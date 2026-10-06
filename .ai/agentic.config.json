@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dominikwozniak/dw-sdlc/main/plugins/guardrails/config/agentic.config.schema.json",
+  "version": 1,
+  "packageManagers": {
+    "node": "pnpm"
+  },
+  "commit": {
+    "convention": "conventional"
+  }
+}
