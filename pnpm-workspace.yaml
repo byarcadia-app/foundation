@@ -26,3 +26,10 @@ strictDepBuilds: true
 
 audit:
   level: high
+
+# --- Overrides: each one names the reason it exists and when it goes ---
+overrides:
+  # vitest asks for ^3.2.1. 3.2.2 shipped without the provenance 3.2.1 had, which `trustPolicy`
+  # rejects as a downgrade. Same publisher, so most likely a manual publish, but 3.2.1 is in range
+  # and attested. Drop once a later release carries provenance again.
+  why-is-node-running: 3.2.1
