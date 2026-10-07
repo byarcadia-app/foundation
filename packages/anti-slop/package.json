@@ -9,6 +9,9 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"

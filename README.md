@@ -23,6 +23,9 @@ Node 24 and pnpm 11 (the exact version is pinned in `packageManager`).
 
 1. Create `packages/<name>/` with a `package.json` named `@byarcadia-app/<name>`, `"type": "module"`,
    `"sideEffects": false`, `"files": ["dist"]`, `"license": "MIT"` and `private: true` until its first release.
+   Add `"imports": { "#src/*": "./src/*" }`, plus `#test/*` when it has a `test/` directory. Code
+   reaches a parent directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#`
+   specifier carries its extension; lint enforces both.
 2. Add a `tsconfig.json` that extends `../../tsconfig.base.json` and includes `src` and `*.config.ts`.
 3. Add a `tsdown.config.ts` that spreads `base` from `../../tsdown.base.ts` and sets `entry`.
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
