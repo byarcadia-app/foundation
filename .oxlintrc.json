@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "unicorn", "import", "oxc"],
+  // The built plugin, never its source: `pnpm lint` builds it first.
+  "jsPlugins": ["./packages/anti-slop/dist/index.js"],
 
   // `suspicious` at `error` is a ratchet: an oxlint bump that adds a rule fails the gate instead
   // of printing into a scroll nobody reads. Step it back to `warn` if a bump lands a noisy one.

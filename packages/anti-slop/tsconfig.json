@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // The plugin runs inside oxlint on Node, never on a device.
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "*.config.ts", "vitest.setup.ts", "vitest.setup.test.ts"]
+}

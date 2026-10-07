@@ -9,15 +9,15 @@ Node 24 and pnpm 11 (the exact version is pinned in `packageManager`).
 
 ## Commands
 
-| command          | what it does                                                          |
-| ---------------- | --------------------------------------------------------------------- |
-| `pnpm check`     | the quality gate: lint, format, typecheck, test, build                |
-| `pnpm lint`      | oxlint with type-aware rules; `lint:fix` applies fixes                |
-| `pnpm format`    | oxfmt check; `format:fix` writes                                      |
-| `pnpm typecheck` | `tsc` over the root configs and every Package                         |
-| `pnpm test`      | vitest, one project per Package                                       |
-| `pnpm build`     | tsdown per Package: ESM + `.d.ts`, `exports` written, publint checked |
-| `pnpm changeset` | record a change a Consumer App can observe                            |
+| command          | what it does                                                            |
+| ---------------- | ----------------------------------------------------------------------- |
+| `pnpm check`     | the quality gate: lint, format, typecheck, test, build                  |
+| `pnpm lint`      | builds `anti-slop`, then oxlint with type-aware rules; `lint:fix` fixes |
+| `pnpm format`    | oxfmt check; `format:fix` writes                                        |
+| `pnpm typecheck` | `tsc` over the root configs and every Package                           |
+| `pnpm test`      | vitest, one project per Package                                         |
+| `pnpm build`     | tsdown per Package: ESM + `.d.ts`, `exports` written, publint checked   |
+| `pnpm changeset` | record a change a Consumer App can observe                              |
 
 ## Adding a Package
 

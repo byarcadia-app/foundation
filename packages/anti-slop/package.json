@@ -1,0 +1,23 @@
+{
+  "name": "@byarcadia-app/anti-slop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "oxlint plugin for the patterns oxlint's built-in rules miss.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "1.86.0"
+  }
+}
