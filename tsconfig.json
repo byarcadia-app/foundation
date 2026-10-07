@@ -1,0 +1,8 @@
+{
+  // The root's own configuration files, which run on Node.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["*.ts"]
+}

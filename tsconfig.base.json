@@ -1,0 +1,24 @@
+{
+  // Shared by every Package. Nothing here emits: tsdown builds, `tsc` only checks.
+  "compilerOptions": {
+    // Never raise past what Hermes ships: a builtin it lacks typechecks and then crashes on a device.
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": [],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "customConditions": ["react-native"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    // Declarations come from Oxc, which needs every export typed explicitly.
+    "isolatedDeclarations": true,
+    "declaration": true,
+    // Package tsdown configs import the shared base by its `.ts` path; Node strips the types.
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}
