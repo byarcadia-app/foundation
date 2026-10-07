@@ -1,0 +1,46 @@
+name: Security audit
+
+# Not on `pull_request`: a red X on every PR from a transitive advisory nobody can act on yet is
+# noise. On a schedule it surfaces as a notification instead.
+on:
+  schedule:
+    # Mondays, 06:17 UTC: off the hour, when shared runners are less busy.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - name: 📬 Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The threshold and any reviewed exceptions live in the `audit:` block of pnpm-workspace.yaml.
+      - name: 🛡️ Audit
+        run: pnpm audit

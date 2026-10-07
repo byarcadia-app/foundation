@@ -1,0 +1,13 @@
+# No leading slash: the isolated linker writes one per Package too.
+node_modules
+dist
+
+# Husky writes the wrappers git runs; the hooks themselves are tracked.
+.husky/_/
+
+# Personal agent memory and local overrides.
+/CLAUDE.local.md
+/.claude/settings.local.json
+.claude/worktrees/
+
+.DS_Store

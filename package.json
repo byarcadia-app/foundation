@@ -1,0 +1,36 @@
+{
+  "name": "foundation",
+  "private": true,
+  "description": "Open-source building blocks shared by byArcadia's Expo apps.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
+    "test": "vitest run",
+    "lint": "oxlint --type-aware --disable-nested-config",
+    "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
+    "format": "oxfmt --check --disable-nested-config .",
+    "format:fix": "oxfmt --disable-nested-config .",
+    "prepare": "husky",
+    "changeset": "changeset",
+    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3",
+    "@types/node": "24.19.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "oxfmt": "0.71.0",
+    "oxlint": "1.86.0",
+    "oxlint-tsgolint": "7.0.2003",
+    "publint": "0.3.24",
+    "tsdown": "0.23.0",
+    "typescript": "7.0.2",
+    "vitest": "5.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.21.0"
+}
