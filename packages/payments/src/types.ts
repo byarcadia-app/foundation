@@ -1,7 +1,7 @@
 import type { CustomerInfo, LOG_LEVEL } from "react-native-purchases";
 
-import type { PlutusError } from "./errors";
-import type { PlutusTranslations } from "./translations";
+import type { PlutusError } from "./errors.ts";
+import type { PlutusTranslations } from "./translations.ts";
 
 /**
  * Props of `PlutusProvider`.

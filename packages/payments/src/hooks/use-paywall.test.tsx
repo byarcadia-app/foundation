@@ -10,9 +10,10 @@ import {
   monthlyPackage,
   purchaseResult,
   purchasesError,
-} from "../../test/fixtures";
-import { renderInPlutus } from "../../test/render";
-import { usePaywall } from "./use-paywall";
+} from "#test/fixtures.ts";
+import { renderInPlutus } from "#test/render.tsx";
+
+import { usePaywall } from "./use-paywall.ts";
 
 type Options = Parameters<typeof usePaywall>[0];
 

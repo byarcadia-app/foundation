@@ -3,18 +3,19 @@ import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE } from "react-native-purchas
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vitest";
 
-import { deferred } from "../../test/deferred";
-import { emitCustomerInfo, listenerCount } from "../../test/fake-purchases";
+import { deferred } from "#test/deferred.ts";
+import { emitCustomerInfo, listenerCount } from "#test/fake-purchases.ts";
 import {
   annualPackage,
   customerInfo,
   entitlement,
   purchaseResult,
   purchasesError,
-} from "../../test/fixtures";
-import { renderInPlutus, type ProviderProps } from "../../test/render";
-import { PlutusProvider } from "./plutus-provider";
-import { usePlutus } from "./use-plutus";
+} from "#test/fixtures.ts";
+import { renderInPlutus, type ProviderProps } from "#test/render.tsx";
+
+import { PlutusProvider } from "./plutus-provider.tsx";
+import { usePlutus } from "./use-plutus.ts";
 
 async function renderReady(props: ProviderProps = {}) {
   const rendered = renderInPlutus(() => usePlutus(), props);

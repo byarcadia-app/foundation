@@ -8,9 +8,10 @@ import {
   purchaseResult,
   purchasesError,
   rescuePackage,
-} from "../../test/fixtures";
-import { renderInPlutus } from "../../test/render";
-import { useRescuePaywall } from "./use-rescue-paywall";
+} from "#test/fixtures.ts";
+import { renderInPlutus } from "#test/render.tsx";
+
+import { useRescuePaywall } from "./use-rescue-paywall.ts";
 
 type Options = Parameters<typeof useRescuePaywall>[0];
 

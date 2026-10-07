@@ -86,10 +86,19 @@
 
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    // A Package reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
+    "import/no-relative-parent-imports": "error",
+    // A `#` specifier resolves only with its extension; siblings carry theirs too, so all match.
+    "import/extensions": ["error", "always", { "ignorePackages": true }]
   },
 
   "overrides": [
+    {
+      // Package configs extend the shared root base, which no Package alias reaches.
+      "files": ["packages/*/*.config.ts"],
+      "rules": { "import/no-relative-parent-imports": "off" }
+    },
     {
       // `expect(mock.fn)` and `vi.mocked(sdk.fn)` take a method as a value on purpose.
       "files": ["**/*.test.ts", "**/*.test.tsx", "packages/*/test/**"],

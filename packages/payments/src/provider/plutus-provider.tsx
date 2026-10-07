@@ -17,9 +17,9 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, type PlutusError } from "../errors";
-import { defaultTranslations } from "../translations";
-import type { PlutusConfig } from "../types";
+import { errors, type PlutusError } from "#src/errors.ts";
+import { defaultTranslations } from "#src/translations.ts";
+import type { PlutusConfig } from "#src/types.ts";
 
 const isCancellation = (error: unknown) =>
   typeof error === "object" &&

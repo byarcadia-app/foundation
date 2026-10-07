@@ -1,9 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { PlutusProvider } from "../src/provider/plutus-provider";
-import type { PlutusConfig } from "../src/types";
-import { ENTITLEMENT } from "./fixtures";
+import { PlutusProvider } from "#src/provider/plutus-provider.tsx";
+import type { PlutusConfig } from "#src/types.ts";
+
+import { ENTITLEMENT } from "./fixtures.ts";
 
 export type ProviderProps = Partial<PlutusConfig>;
 

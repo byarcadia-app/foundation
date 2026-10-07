@@ -6,8 +6,8 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, type PlutusError } from "../errors";
-import { usePlutus } from "../provider/use-plutus";
+import { errors, type PlutusError } from "#src/errors.ts";
+import { usePlutus } from "#src/provider/use-plutus.ts";
 
 interface UseOfferingsOptions {
   refetchKey?: string | number;

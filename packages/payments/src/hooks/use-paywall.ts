@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { usePlutus } from "../provider/use-plutus";
+import { usePlutus } from "#src/provider/use-plutus.ts";
 
 interface UsePaywallOptions {
   monthlyOffer?: PurchasesPackage;

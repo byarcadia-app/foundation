@@ -21,6 +21,10 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"

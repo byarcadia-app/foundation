@@ -1,6 +1,6 @@
 import { use } from "react";
 
-import { PlutusContext, type PlutusContextValue } from "./plutus-provider";
+import { PlutusContext, type PlutusContextValue } from "./plutus-provider.tsx";
 
 /**
  * Entitlement state and purchase actions from the nearest `PlutusProvider`.

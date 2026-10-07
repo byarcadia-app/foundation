@@ -2,9 +2,9 @@ import { cleanup } from "@testing-library/react";
 import Purchases from "react-native-purchases";
 import { afterEach, beforeEach, vi } from "vitest";
 
-import { resetFakePurchases } from "./fake-purchases";
-import { customerInfo } from "./fixtures";
-import { Linking, setPlatformOS } from "./react-native";
+import { resetFakePurchases } from "./fake-purchases.ts";
+import { customerInfo } from "./fixtures.ts";
+import { Linking, setPlatformOS } from "./react-native.ts";
 
 beforeEach(() => {
   resetFakePurchases();
