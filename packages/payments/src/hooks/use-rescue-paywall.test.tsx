@@ -9,7 +9,7 @@ import {
   purchasesError,
   rescuePackage,
 } from "#test/fixtures.ts";
-import { renderInPlutus } from "#test/render.tsx";
+import { renderInPayments } from "#test/render.tsx";
 
 import { useRescuePaywall } from "./use-rescue-paywall.ts";
 
@@ -18,7 +18,7 @@ type Options = Parameters<typeof useRescuePaywall>[0];
 function renderRescue(options: Partial<Options> = {}) {
   const onTrackEvent = vi.fn();
   const rescueOffer = rescuePackage();
-  const rendered = renderInPlutus(() => useRescuePaywall({ rescueOffer, ...options }), {
+  const rendered = renderInPayments(() => useRescuePaywall({ rescueOffer, ...options }), {
     callbacks: { onTrackEvent },
   });
 

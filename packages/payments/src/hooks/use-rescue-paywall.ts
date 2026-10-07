@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { usePlutus } from "#src/provider/use-plutus.ts";
+import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseRescuePaywallOptions {
   rescueOffer?: PurchasesPackage;
@@ -45,7 +45,7 @@ export const useRescuePaywall = ({
   termsUrl,
   privacyUrl,
 }: UseRescuePaywallOptions): UseRescuePaywallResult => {
-  const { restorePurchases, purchasePackage, onTrackEvent } = usePlutus();
+  const { restorePurchases, purchasePackage, onTrackEvent } = usePayments();
 
   const [isPurchasing, setIsPurchasing] = useState(false);
 

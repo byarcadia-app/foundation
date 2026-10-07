@@ -1,6 +1,6 @@
 // Provider
-export { PlutusProvider } from "./provider/plutus-provider.tsx";
-export { usePlutus } from "./provider/use-plutus.ts";
+export { PaymentsProvider } from "./provider/payments-provider.tsx";
+export { usePayments } from "./provider/use-payments.ts";
 
 // Hooks
 export { useOfferings } from "./hooks/use-offerings.ts";
@@ -9,8 +9,8 @@ export { useRescuePaywall } from "./hooks/use-rescue-paywall.ts";
 
 // Errors
 export { errors } from "./errors.ts";
-export type { PlutusError, PlutusErrorCode } from "./errors.ts";
+export type { PaymentsError, PaymentsErrorCode } from "./errors.ts";
 
 // Types
-export type { PlutusConfig } from "./types.ts";
-export type { PlutusTranslations } from "./translations.ts";
+export type { PaymentsConfig } from "./types.ts";
+export type { PaymentsTranslations } from "./translations.ts";

@@ -112,7 +112,7 @@
       // cannot see.
       "files": [
         "packages/payments/src/hooks/use-offerings.ts",
-        "packages/payments/src/provider/plutus-provider.tsx"
+        "packages/payments/src/provider/payments-provider.tsx"
       ],
       "rules": { "typescript/no-unnecessary-condition": "off" }
     },

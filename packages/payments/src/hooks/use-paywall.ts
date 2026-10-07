@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { usePlutus } from "#src/provider/use-plutus.ts";
+import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UsePaywallOptions {
   monthlyOffer?: PurchasesPackage;
@@ -49,7 +49,7 @@ export const usePaywall = ({
   termsUrl,
   privacyUrl,
 }: UsePaywallOptions): UsePaywallResult => {
-  const { restorePurchases, purchasePackage, onTrackEvent } = usePlutus();
+  const { restorePurchases, purchasePackage, onTrackEvent } = usePayments();
 
   const [subscriptionType, setSubscriptionType] = useState<"monthly" | "annual">("annual");
   const [isPurchasing, setIsPurchasing] = useState(false);

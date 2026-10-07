@@ -9,4 +9,4 @@ export const defaultTranslations = {
   },
 };
 
-export type PlutusTranslations = typeof defaultTranslations;
+export type PaymentsTranslations = typeof defaultTranslations;

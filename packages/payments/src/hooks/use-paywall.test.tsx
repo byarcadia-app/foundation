@@ -11,7 +11,7 @@ import {
   purchaseResult,
   purchasesError,
 } from "#test/fixtures.ts";
-import { renderInPlutus } from "#test/render.tsx";
+import { renderInPayments } from "#test/render.tsx";
 
 import { usePaywall } from "./use-paywall.ts";
 
@@ -21,7 +21,7 @@ function renderPaywall(options: Partial<Options> = {}) {
   const onTrackEvent = vi.fn();
   const annualOffer = annualPackage();
   const monthlyOffer = monthlyPackage();
-  const rendered = renderInPlutus(() => usePaywall({ annualOffer, monthlyOffer, ...options }), {
+  const rendered = renderInPayments(() => usePaywall({ annualOffer, monthlyOffer, ...options }), {
     callbacks: { onTrackEvent },
   });
 

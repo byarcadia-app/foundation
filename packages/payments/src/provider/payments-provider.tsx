@@ -17,9 +17,9 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, type PlutusError } from "#src/errors.ts";
+import { errors, type PaymentsError } from "#src/errors.ts";
 import { defaultTranslations } from "#src/translations.ts";
-import type { PlutusConfig } from "#src/types.ts";
+import type { PaymentsConfig } from "#src/types.ts";
 
 const isCancellation = (error: unknown) =>
   typeof error === "object" &&
@@ -27,7 +27,7 @@ const isCancellation = (error: unknown) =>
   "code" in error &&
   error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 
-export interface PlutusContextValue {
+export interface PaymentsContextValue {
   isPro: boolean;
   isInTrial: boolean;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
@@ -37,38 +37,38 @@ export interface PlutusContextValue {
   /** When the entitlement ends, in ISO 8601 — the trial's end while in a trial. */
   expirationDate: string | null;
   /** The `INIT_FAILED` error when the SDK could not start; `isReady` then stays false. */
-  initError: PlutusError | null;
+  initError: PaymentsError | null;
   managementURL: string | null;
   /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
   translations: typeof defaultTranslations;
   onTrackEvent?: (name: string, params?: Record<string, unknown>) => void;
-  onError?: (error: PlutusError) => void;
+  onError?: (error: PaymentsError) => void;
   offeringsConfig: { default: string; rescue: string };
 }
 
-export const PlutusContext: Context<PlutusContextValue | null> =
-  createContext<PlutusContextValue | null>(null);
+export const PaymentsContext: Context<PaymentsContextValue | null> =
+  createContext<PaymentsContextValue | null>(null);
 
-interface PlutusProviderProps extends PlutusConfig {
+interface PaymentsProviderProps extends PaymentsConfig {
   children: ReactNode;
 }
 
 /**
  * Configures RevenueCat once per `apiKey` and `logLevel`, reads the person's customer info, and
- * shares entitlement state with every Plutus hook below it.
+ * shares entitlement state with every hook of this Package below it.
  *
  * @example
- * <PlutusProvider
+ * <PaymentsProvider
  *   apiKey={process.env.EXPO_PUBLIC_REVENUECAT_KEY ?? ""}
  *   entitlementName="Pro"
  *   callbacks={{ onError: (error) => report(error.code, error.cause) }}
  * >
  *   <App />
- * </PlutusProvider>
+ * </PaymentsProvider>
  */
-export const PlutusProvider = ({
+export const PaymentsProvider = ({
   children,
   apiKey,
   entitlementName,
@@ -76,13 +76,13 @@ export const PlutusProvider = ({
   offerings,
   callbacks,
   translations: translationOverrides,
-}: PlutusProviderProps): JSX.Element => {
+}: PaymentsProviderProps): JSX.Element => {
   const [isReady, setIsReady] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [isInTrial, setIsInTrial] = useState(false);
   const [isCustomerInfoLoaded, setIsCustomerInfoLoaded] = useState(false);
   const [expirationDate, setExpirationDate] = useState<string | null>(null);
-  const [initError, setInitError] = useState<PlutusError | null>(null);
+  const [initError, setInitError] = useState<PaymentsError | null>(null);
   const [managementURL, setManagementURL] = useState<string | null>(null);
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
@@ -100,7 +100,7 @@ export const PlutusProvider = ({
     latest.current.callbacks?.onTrackEvent?.(...event);
   }, []);
 
-  const onError = useCallback((error: PlutusError) => {
+  const onError = useCallback((error: PaymentsError) => {
     latest.current.callbacks?.onError?.(error);
   }, []);
 
@@ -156,7 +156,7 @@ export const PlutusProvider = ({
       updateCustomerInformation(info);
     };
 
-    const failInit = (error: PlutusError) => {
+    const failInit = (error: PaymentsError) => {
       setInitError(error);
       onError(error);
     };
@@ -164,7 +164,7 @@ export const PlutusProvider = ({
     const init = async () => {
       if (!apiKey?.trim()) {
         failInit(
-          errors.INIT_FAILED(new Error("Plutus: apiKey must not be empty. SDK not initialized.")),
+          errors.INIT_FAILED(new Error("Payments: apiKey must not be empty. SDK not initialized.")),
         );
         return;
       }
@@ -247,7 +247,7 @@ export const PlutusProvider = ({
     }
   }, [updateCustomerInformation, onError]);
 
-  const value = useMemo<PlutusContextValue>(
+  const value = useMemo<PaymentsContextValue>(
     () => ({
       isPro,
       isInTrial,
@@ -280,5 +280,5 @@ export const PlutusProvider = ({
     ],
   );
 
-  return <PlutusContext.Provider value={value}>{children}</PlutusContext.Provider>;
+  return <PaymentsContext.Provider value={value}>{children}</PaymentsContext.Provider>;
 };

@@ -12,19 +12,19 @@ import {
   purchaseResult,
   purchasesError,
 } from "#test/fixtures.ts";
-import { renderInPlutus, type ProviderProps } from "#test/render.tsx";
+import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 
-import { PlutusProvider } from "./plutus-provider.tsx";
-import { usePlutus } from "./use-plutus.ts";
+import { PaymentsProvider } from "./payments-provider.tsx";
+import { usePayments } from "./use-payments.ts";
 
 async function renderReady(props: ProviderProps = {}) {
-  const rendered = renderInPlutus(() => usePlutus(), props);
+  const rendered = renderInPayments(() => usePayments(), props);
   await waitFor(() => expect(rendered.result.current.isReady).toBe(true));
 
   return rendered;
 }
 
-describe("PlutusProvider", () => {
+describe("PaymentsProvider", () => {
   it("configures RevenueCat with the api key at the default log level", async () => {
     await renderReady();
 
@@ -34,7 +34,10 @@ describe("PlutusProvider", () => {
 
   it("never configures RevenueCat without an api key", async () => {
     const onError = vi.fn();
-    const { result } = renderInPlutus(() => usePlutus(), { apiKey: " ", callbacks: { onError } });
+    const { result } = renderInPayments(() => usePayments(), {
+      apiKey: " ",
+      callbacks: { onError },
+    });
 
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "INIT_FAILED" })),
@@ -51,7 +54,7 @@ describe("PlutusProvider", () => {
       throw failure;
     });
 
-    const { result } = renderInPlutus(() => usePlutus(), { callbacks: { onError } });
+    const { result } = renderInPayments(() => usePayments(), { callbacks: { onError } });
 
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith(
@@ -133,7 +136,7 @@ describe("PlutusProvider", () => {
   it("reads customer info right after configuring, before the SDK reports any", async () => {
     vi.mocked(Purchases.getCustomerInfo).mockResolvedValue(customerInfo([entitlement()]));
 
-    const { result } = renderInPlutus(() => usePlutus());
+    const { result } = renderInPayments(() => usePayments());
     expect(result.current.isCustomerInfoLoaded).toBe(false);
 
     await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
@@ -174,9 +177,12 @@ describe("PlutusProvider", () => {
     // Kept beside the one test that renders it.
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     const tree = (onCustomerInfoUpdated: () => void) => (
-      <PlutusProvider apiKey="test_key" entitlementName="Pro" callbacks={{ onCustomerInfoUpdated }}>
+      <PaymentsProvider
+        apiKey="test_key"
+        entitlementName="Pro"
+        callbacks={{ onCustomerInfoUpdated }}>
         {null}
-      </PlutusProvider>
+      </PaymentsProvider>
     );
     const { rerender } = render(tree(first));
     // The start-up read reaches the callbacks of that render.
@@ -196,15 +202,15 @@ describe("PlutusProvider", () => {
     function Probe() {
       // The probe reports what the component saw on its last render.
       // oxlint-disable-next-line react/globals
-      isPro = usePlutus().isPro;
+      isPro = usePayments().isPro;
       return null;
     }
     // Kept beside the one test that renders it.
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     const tree = (entitlementName: string) => (
-      <PlutusProvider apiKey="test_key" entitlementName={entitlementName}>
+      <PaymentsProvider apiKey="test_key" entitlementName={entitlementName}>
         <Probe />
-      </PlutusProvider>
+      </PaymentsProvider>
     );
     const { rerender } = render(tree("Pro"));
     await waitFor(() => expect(listenerCount()).toBe(1));
@@ -219,7 +225,7 @@ describe("PlutusProvider", () => {
   it("leaves RevenueCat alone when unmounted before the start finished", async () => {
     const logLevelSet = deferred<void>();
     vi.mocked(Purchases.setLogLevel).mockReturnValue(logLevelSet.promise);
-    const { unmount } = renderInPlutus(() => usePlutus());
+    const { unmount } = renderInPayments(() => usePayments());
 
     unmount();
     await act(async () => logLevelSet.resolve());
