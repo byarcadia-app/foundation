@@ -9,12 +9,12 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc"
-  },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc"
   }
 }

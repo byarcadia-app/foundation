@@ -7,10 +7,20 @@
   "scripts": {
     "build": "pnpm -r run build",
     "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "oxlint --type-aware --disable-nested-config",
+    "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
+    "format": "oxfmt --check --disable-nested-config .",
+    "format:fix": "oxfmt --disable-nested-config .",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "24.19.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "oxfmt": "0.71.0",
+    "oxlint": "1.86.0",
+    "oxlint-tsgolint": "7.0.2003",
     "publint": "0.3.24",
     "tsdown": "0.23.0",
     "typescript": "7.0.2",
