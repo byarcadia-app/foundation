@@ -1,0 +1,28 @@
+# pnpm 11 reads only auth and registry settings from `.npmrc`; every other setting lives here.
+
+packages:
+  - packages/*
+
+# --- Supply chain security: mandatory, do not remove or weaken ---
+# https://pnpm.io/supply-chain-security
+
+# Minutes a release must have existed before it may be installed: 7 days.
+# A just-published version fails `pnpm add` by design. One-shot bypass for a genuine hotfix:
+#   pnpm add -D <pkg> --config.minimumReleaseAge=0
+minimumReleaseAge: 10080
+
+# When no version in a range clears the age gate, fail instead of falling back to an older one.
+minimumReleaseAgeStrict: true
+
+# Our own direct dependencies may come from git or a tarball URL; a transitive one may not.
+blockExoticSubdeps: true
+
+# Refuse an install whose provenance or trust signals regressed against the lockfile.
+trustPolicy: no-downgrade
+
+# An unreviewed lifecycle script fails the install. Every `allowBuilds` entry is a decision:
+# `true` means someone read that install script and accepts it.
+strictDepBuilds: true
+
+audit:
+  level: high
