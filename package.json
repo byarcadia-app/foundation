@@ -12,9 +12,11 @@
     "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
     "format": "oxfmt --check --disable-nested-config .",
     "format:fix": "oxfmt --disable-nested-config .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "changeset": "changeset"
   },
   "devDependencies": {
+    "@changesets/cli": "3.0.3",
     "@types/node": "24.19.0",
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
