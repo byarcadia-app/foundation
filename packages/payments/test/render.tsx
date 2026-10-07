@@ -1,22 +1,22 @@
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { PlutusProvider } from "#src/provider/plutus-provider.tsx";
-import type { PlutusConfig } from "#src/types.ts";
+import { PaymentsProvider } from "#src/provider/payments-provider.tsx";
+import type { PaymentsConfig } from "#src/types.ts";
 
 import { ENTITLEMENT } from "./fixtures.ts";
 
-export type ProviderProps = Partial<PlutusConfig>;
+export type ProviderProps = Partial<PaymentsConfig>;
 
 /**
- * Renders a hook inside a `PlutusProvider`. The props object is created once, so callbacks keep
+ * Renders a hook inside a `PaymentsProvider`. The props object is created once, so callbacks keep
  * their identity across re-renders the way a memoizing app passes them.
  */
-export function renderInPlutus<Result>(hook: () => Result, props: ProviderProps = {}) {
+export function renderInPayments<Result>(hook: () => Result, props: ProviderProps = {}) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <PlutusProvider apiKey="test_key" entitlementName={ENTITLEMENT} {...props}>
+    <PaymentsProvider apiKey="test_key" entitlementName={ENTITLEMENT} {...props}>
       {children}
-    </PlutusProvider>
+    </PaymentsProvider>
   );
 
   return renderHook(hook, { wrapper });

@@ -15,12 +15,12 @@ import {
   standardOfferings,
 } from "#test/fixtures.ts";
 import { setPlatformOS } from "#test/react-native.ts";
-import { renderInPlutus, type ProviderProps } from "#test/render.tsx";
+import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 
 import { useOfferings } from "./use-offerings.ts";
 
 async function renderLoaded(props: ProviderProps = {}) {
-  const rendered = renderInPlutus(() => useOfferings(), props);
+  const rendered = renderInPayments(() => useOfferings(), props);
   await waitFor(() => expect(rendered.result.current.annualOffer).toBeDefined());
 
   return rendered;
@@ -121,7 +121,7 @@ describe("useOfferings", () => {
       vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
       vi.mocked(Purchases.checkTrialOrIntroductoryPriceEligibility).mockReturnValue(answer.promise);
 
-      const { result } = renderInPlutus(() => useOfferings());
+      const { result } = renderInPayments(() => useOfferings());
       await waitFor(() =>
         expect(Purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalled(),
       );
@@ -183,7 +183,7 @@ describe("useOfferings", () => {
   it("reads as loading from the first frame until the offers arrive", async () => {
     vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
 
-    const { result } = renderInPlutus(() => useOfferings());
+    const { result } = renderInPayments(() => useOfferings());
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.annualOffer).toBeUndefined();
@@ -193,7 +193,7 @@ describe("useOfferings", () => {
   });
 
   it("stops loading and hands over the init error when the SDK never started", async () => {
-    const { result } = renderInPlutus(() => useOfferings(), { apiKey: "" });
+    const { result } = renderInPayments(() => useOfferings(), { apiKey: "" });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatchObject({ code: "INIT_FAILED" });
@@ -205,7 +205,7 @@ describe("useOfferings", () => {
       .mockRejectedValueOnce(new Error("network"))
       .mockResolvedValueOnce(standardOfferings());
 
-    const { result } = renderInPlutus(() => useOfferings());
+    const { result } = renderInPayments(() => useOfferings());
     await waitFor(() => expect(result.current.error).toMatchObject({ code: "OFFERINGS_FAILED" }));
 
     act(() => result.current.refetch());
@@ -222,7 +222,7 @@ describe("useOfferings", () => {
       .mockResolvedValueOnce(standardOfferings());
     let refetchKey = 1;
 
-    const { rerender, result } = renderInPlutus(() => useOfferings({ refetchKey }));
+    const { rerender, result } = renderInPayments(() => useOfferings({ refetchKey }));
     await waitFor(() => expect(Purchases.getOfferings).toHaveBeenCalledOnce());
     refetchKey = 2;
     rerender();
@@ -238,7 +238,7 @@ describe("useOfferings", () => {
     const fetch = deferred<PurchasesOfferings>();
     vi.mocked(Purchases.getOfferings).mockReturnValue(fetch.promise);
 
-    const { result } = renderInPlutus(() => useOfferings());
+    const { result } = renderInPayments(() => useOfferings());
     await waitFor(() => expect(result.current.isLoading).toBe(true));
 
     fetch.resolve(standardOfferings());
@@ -251,7 +251,7 @@ describe("useOfferings", () => {
     const onError = vi.fn();
     vi.mocked(Purchases.getOfferings).mockRejectedValue(new Error("network"));
 
-    const { result } = renderInPlutus(() => useOfferings(), { callbacks: { onError } });
+    const { result } = renderInPayments(() => useOfferings(), { callbacks: { onError } });
 
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "OFFERINGS_FAILED" })),
@@ -265,7 +265,7 @@ describe("useOfferings", () => {
     vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
     let refetchKey = "2026-09-26";
 
-    const { rerender, result } = renderInPlutus(() => useOfferings({ refetchKey }));
+    const { rerender, result } = renderInPayments(() => useOfferings({ refetchKey }));
     await waitFor(() => expect(result.current.annualOffer).toBeDefined());
 
     refetchKey = "2026-09-27";

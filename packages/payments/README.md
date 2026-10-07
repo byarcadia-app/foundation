@@ -4,8 +4,7 @@
 SDK and tracks the person's entitlement; hooks load offerings and drive the paywall. Analytics,
 alerts and navigation stay in the app: the Package reports through callbacks.
 
-Its API and behaviour match `@byarcadia-app/plutus@0.2.0`, built as ESM only. A Consumer App moves
-over by changing the import.
+It replaces `@byarcadia-app/plutus@0.2.0`, with the same behaviour, ESM only, and each `Plutus*` name as `Payments*`.
 
 ## Installation
 
@@ -25,14 +24,14 @@ dashboard and store setup.
 
 ## Quick start
 
-Wrap the app in `PlutusProvider`:
+Wrap the app in `PaymentsProvider`:
 
 ```tsx
-import { PlutusProvider } from "@byarcadia-app/payments";
+import { PaymentsProvider } from "@byarcadia-app/payments";
 
 export default function App() {
   return (
-    <PlutusProvider
+    <PaymentsProvider
       apiKey={process.env.EXPO_PUBLIC_REVENUECAT_KEY ?? ""}
       entitlementName="Pro"
       callbacks={{
@@ -40,7 +39,7 @@ export default function App() {
         onTrackEvent: (name, params) => analytics.track(name, params),
       }}>
       <Root />
-    </PlutusProvider>
+    </PaymentsProvider>
   );
 }
 ```
@@ -48,12 +47,12 @@ export default function App() {
 Read the entitlement anywhere below it:
 
 ```tsx
-import { usePlutus } from "@byarcadia-app/payments";
+import { usePayments } from "@byarcadia-app/payments";
 
-const { isPro, isCustomerInfoLoaded, expirationDate } = usePlutus();
+const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 ```
 
-## PlutusProvider
+## PaymentsProvider
 
 | prop              | type                                    | default                                    |
 | ----------------- | --------------------------------------- | ------------------------------------------ |
@@ -62,11 +61,11 @@ const { isPro, isCustomerInfoLoaded, expirationDate } = usePlutus();
 | `logLevel`        | `LOG_LEVEL`                             | `LOG_LEVEL.ERROR`                          |
 | `offerings`       | `{ default?: string; rescue?: string }` | `{ default: "default", rescue: "rescue" }` |
 | `callbacks`       | see below                               | none                                       |
-| `translations`    | `Partial<PlutusTranslations>`           | English strings                            |
+| `translations`    | `Partial<PaymentsTranslations>`         | English strings                            |
 
 | callback                | called with                                                       |
 | ----------------------- | ----------------------------------------------------------------- |
-| `onError`               | a `PlutusError`                                                   |
+| `onError`               | a `PaymentsError`                                                 |
 | `onCustomerInfoUpdated` | `CustomerInfo` and `{ isPro, isInTrial, expirationDate }`         |
 | `onTrackEvent`          | an event name and optional params, from every hook in the Package |
 
@@ -76,9 +75,9 @@ again. An empty `apiKey` does not configure the SDK; `onError` receives `INIT_FA
 
 ## Hooks
 
-Every hook must be used inside `PlutusProvider`.
+Every hook must be used inside `PaymentsProvider`.
 
-### usePlutus
+### usePayments
 
 | field                  | meaning                                                                   |
 | ---------------------- | ------------------------------------------------------------------------- |
@@ -129,7 +128,7 @@ and calls no failure callback.
 
 ## Errors
 
-Errors reach `callbacks.onError` as plain `PlutusError` objects: `code`, `message`, the SDK's
+Errors reach `callbacks.onError` as plain `PaymentsError` objects: `code`, `message`, the SDK's
 `cause`, and the `package` on a failed purchase. `errors` builds them, e.g.
 `errors.PURCHASE_FAILED(cause, pack)`.
 
@@ -147,9 +146,9 @@ over `error.code`.
 
 ## Translations
 
-`PlutusTranslations` holds the `title` and `message` of `purchaseError` and `restoreError`, with
+`PaymentsTranslations` holds the `title` and `message` of `purchaseError` and `restoreError`, with
 English defaults. Pass replacements to the provider's `translations`, and read the merged strings
-from `usePlutus().translations`, e.g. for an alert after `onPurchaseFailed`.
+from `usePayments().translations`, e.g. for an alert after `onPurchaseFailed`.
 
 ## License
 

@@ -1,15 +1,15 @@
 import type { CustomerInfo, LOG_LEVEL } from "react-native-purchases";
 
-import type { PlutusError } from "./errors.ts";
-import type { PlutusTranslations } from "./translations.ts";
+import type { PaymentsError } from "./errors.ts";
+import type { PaymentsTranslations } from "./translations.ts";
 
 /**
- * Props of `PlutusProvider`.
+ * Props of `PaymentsProvider`.
  *
  * @example
- * const config: PlutusConfig = { apiKey: "appl_…", entitlementName: "Pro" };
+ * const config: PaymentsConfig = { apiKey: "appl_…", entitlementName: "Pro" };
  */
-export interface PlutusConfig {
+export interface PaymentsConfig {
   apiKey: string;
   entitlementName: string;
   logLevel?: LOG_LEVEL;
@@ -18,12 +18,12 @@ export interface PlutusConfig {
     rescue?: string;
   };
   callbacks?: {
-    onError?: (error: PlutusError) => void;
+    onError?: (error: PaymentsError) => void;
     onCustomerInfoUpdated?: (
       customerInfo: CustomerInfo,
       state: { isPro: boolean; isInTrial: boolean; expirationDate: string | null },
     ) => void;
     onTrackEvent?: (name: string, params?: Record<string, unknown>) => void;
   };
-  translations?: Partial<PlutusTranslations>;
+  translations?: Partial<PaymentsTranslations>;
 }

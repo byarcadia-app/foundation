@@ -6,8 +6,8 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, type PlutusError } from "#src/errors.ts";
-import { usePlutus } from "#src/provider/use-plutus.ts";
+import { errors, type PaymentsError } from "#src/errors.ts";
+import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseOfferingsOptions {
   refetchKey?: string | number;
@@ -22,7 +22,7 @@ const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage 
  */
 const findTrials = async (
   offers: (PurchasesPackage | undefined)[],
-  onError?: (error: PlutusError) => void,
+  onError?: (error: PaymentsError) => void,
 ): Promise<Set<string>> => {
   const identifiers = offers.filter(hasFreeIntroPrice).map((offer) => offer.product.identifier);
 
@@ -99,7 +99,7 @@ interface Offers {
 
 interface UseOfferingsResult {
   isLoading: boolean;
-  error: PlutusError | null;
+  error: PaymentsError | null;
   refetch: () => void;
   monthlyOffer: PurchasesPackage | undefined;
   annualOffer: PurchasesPackage | undefined;
@@ -122,13 +122,13 @@ const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
  * if (error) return <Retry onPress={refetch} />;
  */
 export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult => {
-  const { isReady, initError, offeringsConfig, onError } = usePlutus();
+  const { isReady, initError, offeringsConfig, onError } = usePayments();
 
   const [{ monthlyOffer, annualOffer, rescueOffer, monthlyHasTrial, annualHasTrial }, setOffers] =
     useState<Offers>(NO_OFFERS);
   // Starts true: until the SDK is ready and the first fetch settles, there is nothing to show yet.
   const [isFetching, setIsFetching] = useState(true);
-  const [error, setError] = useState<PlutusError | null>(null);
+  const [error, setError] = useState<PaymentsError | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
