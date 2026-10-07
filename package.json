@@ -13,7 +13,8 @@
     "format": "oxfmt --check --disable-nested-config .",
     "format:fix": "oxfmt --disable-nested-config .",
     "prepare": "husky",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
