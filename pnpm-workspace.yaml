@@ -20,6 +20,13 @@ blockExoticSubdeps: true
 # Refuse an install whose provenance or trust signals regressed against the lockfile.
 trustPolicy: no-downgrade
 
+# Each exclusion is one exact version, with the reason it exists and when it goes.
+trustPolicyExclude:
+  # Reached through react-native → @babel/core, which asks for ^6.3.1. 6.3.1 is npm's backport of
+  # the ReDoS fix to the 6.x line, published by hand after 7.5.2 shipped with provenance. It is the
+  # last 6.x, so no attested version satisfies the range. Drop once @babel/core moves off semver 6.
+  - semver@6.3.1
+
 # An unreviewed lifecycle script fails the install. Every `allowBuilds` entry is a decision:
 # `true` means someone read that install script and accepts it.
 strictDepBuilds: true

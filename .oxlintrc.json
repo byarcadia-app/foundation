@@ -89,6 +89,32 @@
     "import/no-unassigned-import": "off"
   },
 
+  "overrides": [
+    {
+      // `expect(mock.fn)` and `vi.mocked(sdk.fn)` take a method as a value on purpose.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "packages/*/test/**"],
+      "rules": { "typescript/unbound-method": "off" }
+    },
+    // Type-aware rules are switched off here, not by a directive in the file: lint-staged runs
+    // without `--type-aware`, where such a directive reads as unused.
+    {
+      // The guards on SDK data stay although its types rule the case out: dropping one changes what
+      // a malformed answer does. `isCurrent` and `isActive` flip in effect cleanups, which narrowing
+      // cannot see.
+      "files": [
+        "packages/payments/src/hooks/use-offerings.ts",
+        "packages/payments/src/provider/plutus-provider.tsx"
+      ],
+      "rules": { "typescript/no-unnecessary-condition": "off" }
+    },
+    {
+      // Fixtures build whole SDK objects: the types still require the fields they deprecate, and
+      // the SDK does not export the VERIFICATION_RESULT enum one fixture casts to.
+      "files": ["packages/payments/test/fixtures.ts"],
+      "rules": { "typescript/no-deprecated": "off", "typescript/no-unsafe-type-assertion": "off" }
+    }
+  ],
+
   // Generated output and the isolated linker's symlinks, which would lint each Package twice.
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
 }
