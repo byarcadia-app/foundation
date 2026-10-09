@@ -33,6 +33,61 @@ Node 24 and pnpm 11 (the exact version is pinned in `packageManager`).
    bundle anything from `node_modules`.
 5. Run `pnpm build` and commit the `exports` tsdown writes into `package.json`.
 
+## Releasing
+
+`.github/workflows/release.yaml` runs on every push to `main`:
+
+1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
+   versions and writes the changelogs. GitHub does not run the quality gate on it, because
+   `GITHUB_TOKEN` opened it.
+2. Merging it leaves Package versions that npm does not have yet. The workflow runs `pnpm check`,
+   packs those Packages, publishes them with public access, and creates a git tag and a GitHub
+   release for each one. Private Packages are never packed.
+
+To see what the next release publishes, without publishing:
+
+```sh
+pnpm build
+pnpm changeset publish-plan
+pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
+```
+
+### Approving the first release
+
+Nothing is published while the `NPM_TOKEN` repository secret is missing; the run ends with a notice.
+To approve the first release:
+
+1. On npmjs.com, create a granular access token: read and write on the `@byarcadia-app` scope,
+   with "Bypass two-factor authentication" checked.
+2. Save it as the `NPM_TOKEN` repository secret.
+3. Run the Release workflow from the Actions tab, or push to `main`.
+
+### Rotating the token
+
+An npm write token lives at most 90 days, and npm
+[plans to stop](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)
+2FA-bypass tokens from publishing directly around January 2027. Until the switch below, rotate before the expiry: create a new token,
+replace the `NPM_TOKEN` secret, then revoke the old token on npmjs.com.
+
+### Switching to trusted publishing
+
+Trusted publishing replaces the token with a short-lived OIDC credential. Set it up once every
+public Package exists on npm:
+
+1. On npmjs.com, in each Package's settings, add a trusted publisher: GitHub Actions, organization
+   `byarcadia-app`, repository `foundation`, workflow `release.yaml`.
+2. In `release.yaml`, add `id-token: write` to the `publish` job's permissions. Remove
+   `NODE_AUTH_TOKEN` and `registry-url` from that job, and the npm token check and its condition on
+   the `pack` job.
+3. Release once to confirm it works, then delete the `NPM_TOKEN` secret, revoke the token, and set
+   each Package's publishing access to "Require two-factor authentication and disallow tokens".
+
+npm attaches provenance only to packages published from a public repository. While this repository
+is private, trusted publishing works without provenance.
+
+A new Package's first release still needs a token: the trusted publisher lives in the Package's
+settings on npmjs.com, which exist only after its first publish.
+
 ## License
 
 MIT
