@@ -1,0 +1,182 @@
+name: Release
+
+# Pending changesets on `main` open or update the version pull request. Once it merges, every
+# non-private Package whose version is not on npm yet is packed and published.
+on:
+  push:
+    branches: [main]
+  # Starts the first release once the npm token is in place, without waiting for a push.
+  workflow_dispatch:
+
+# Never cancel a run halfway: a cancelled publish can leave npm and the git tags out of sync.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# Each job asks for exactly what it needs.
+permissions: {}
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  select-mode:
+    name: Select mode
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+      npm-token-present: ${{ steps.npm-token.outputs.present }}
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      # No dependency cache in any release job: a poisoned cache would reach what gets published.
+      - name: 📬 Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `version` when changesets are pending, `publish` when a Package version is not on npm yet.
+      - name: 🦋 Select mode
+        id: select-mode
+        uses: changesets/action/select-mode@v2.1.2
+
+      # The npm token is the maintainer's approval: until it exists, nothing is packed or published.
+      # It is a repository secret with its own name, because the organization's NPM_TOKEN reaches
+      # every repository and would approve the release on its own.
+      - name: 🔐 Check the npm token
+        id: npm-token
+        env:
+          FOUNDATION_NPM_TOKEN: ${{ secrets.FOUNDATION_NPM_TOKEN }}
+        run: |
+          if [ -n "$FOUNDATION_NPM_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::FOUNDATION_NPM_TOKEN is not set, so nothing is published."
+          fi
+
+  version:
+    name: Version pull request
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - name: 📬 Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Opened with GITHUB_TOKEN, so the quality gate does not run on this pull request; the pack job
+      # runs it before anything is published.
+      - name: 🦋 Open the version pull request
+        uses: changesets/action/version@v2.1.2
+        with:
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+
+  pack:
+    name: Check and pack
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish' && needs.select-mode.outputs.npm-token-present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - name: 📬 Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The same gate as every pull request; its build is what gets packed.
+      - name: ✅ Check
+        run: pnpm check
+
+      - name: 🧾 No uncommitted build output
+        run: git diff --exit-code
+
+      - name: 📦 Pack
+        id: pack
+        uses: changesets/action/pack@v2.1.2
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    name: Publish
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # `contents: write` pushes the git tags and creates one GitHub release per Package.
+    permissions:
+      contents: write
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      # `registry-url` writes the user-level .npmrc that reads NODE_AUTH_TOKEN.
+      - name: 📬 Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Publishes the tarballs the pack job built; access comes from `.changeset/config.json`, and
+      # private Packages are never in the plan.
+      - name: 🚀 Publish
+        uses: changesets/action/publish@v2.1.2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.FOUNDATION_NPM_TOKEN }}
