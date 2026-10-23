@@ -5,7 +5,7 @@ Open-source building blocks shared by byArcadia's Expo apps. Each one ships to n
 ## Language
 
 **Package**:
-A unit of this repository meant for npm as `@byarcadia-app/<name>`, for Consumer Apps to install; it stays private until its first release.
+A unit of this repository meant for npm as `@byarcadia-app/<name>`, for Consumer Apps to install.
 _Avoid_: library, module, lib
 
 **Tool**:
