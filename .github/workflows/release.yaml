@@ -55,15 +55,17 @@ jobs:
         uses: changesets/action/select-mode@v2.1.2
 
       # The npm token is the maintainer's approval: until it exists, nothing is packed or published.
+      # It is a repository secret with its own name, because the organization's NPM_TOKEN reaches
+      # every repository and would approve the release on its own.
       - name: 🔐 Check the npm token
         id: npm-token
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          FOUNDATION_NPM_TOKEN: ${{ secrets.FOUNDATION_NPM_TOKEN }}
         run: |
-          if [ -n "$NPM_TOKEN" ]; then
+          if [ -n "$FOUNDATION_NPM_TOKEN" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::NPM_TOKEN is not set, so nothing is published."
+            echo "::notice::FOUNDATION_NPM_TOKEN is not set, so nothing is published."
           fi
 
   version:
@@ -177,4 +179,4 @@ jobs:
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.FOUNDATION_NPM_TOKEN }}

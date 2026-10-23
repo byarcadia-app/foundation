@@ -54,12 +54,13 @@ pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 
 ### Approving the first release
 
-Nothing is published while the `NPM_TOKEN` repository secret is missing; the run ends with a notice.
-To approve the first release:
+Nothing is published while the `FOUNDATION_NPM_TOKEN` repository secret is missing; the run ends
+with a notice. The organization's `NPM_TOKEN` does not count: it reaches every repository in the
+organization, so it cannot stand for approving this one. To approve the first release:
 
 1. On npmjs.com, create a granular access token: read and write on the `@byarcadia-app` scope,
    with "Bypass two-factor authentication" checked.
-2. Save it as the `NPM_TOKEN` repository secret.
+2. Save it as the `FOUNDATION_NPM_TOKEN` repository secret.
 3. Run the Release workflow from the Actions tab, or push to `main`.
 
 ### Rotating the token
@@ -67,7 +68,7 @@ To approve the first release:
 An npm write token lives at most 90 days, and npm
 [plans to stop](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)
 2FA-bypass tokens from publishing directly around January 2027. Until the switch below, rotate before the expiry: create a new token,
-replace the `NPM_TOKEN` secret, then revoke the old token on npmjs.com.
+replace the `FOUNDATION_NPM_TOKEN` secret, then revoke the old token on npmjs.com.
 
 ### Switching to trusted publishing
 
@@ -79,8 +80,8 @@ public Package exists on npm:
 2. In `release.yaml`, add `id-token: write` to the `publish` job's permissions. Remove
    `NODE_AUTH_TOKEN` and `registry-url` from that job, and the npm token check and its condition on
    the `pack` job.
-3. Release once to confirm it works, then delete the `NPM_TOKEN` secret, revoke the token, and set
-   each Package's publishing access to "Require two-factor authentication and disallow tokens".
+3. Release once to confirm it works, then delete the `FOUNDATION_NPM_TOKEN` secret, revoke the
+   token, and set each Package's publishing access to "Require two-factor authentication and disallow tokens".
 
 npm attaches provenance only to packages published from a public repository. While this repository
 is private, trusted publishing works without provenance.
