@@ -43,3 +43,10 @@ overrides:
   # Reached through vitest → vite → postcss, which asks for ^1.2.1. 1.2.2 fixes GHSA-68fv-2mgg-jv7q
   # (event-loop DoS through indexed source-map section offsets). Drop once postcss asks for ^1.2.2.
   source-map-js: 1.2.2
+  # Reached through vitest, which takes vite as a peer at ^8.0.0. 8.3.3 fixes GHSA-587h-7wmj-h5pm
+  # (Windows existence-check bypass in the bundled launch-editor). Drop with the move to Vite+,
+  # which replaces vite.
+  vite: 8.3.4
+  # Reached through @changesets/cli, which asks for ^2.14.1. 2.14.2 fixes GHSA-587h-7wmj-h5pm
+  # (Windows existence-check bypass). Drop once @changesets/cli asks for ^2.14.2.
+  launch-editor: 2.14.2
