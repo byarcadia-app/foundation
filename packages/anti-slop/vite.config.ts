@@ -1,7 +1,11 @@
-import { defineConfig } from "vite-plus";
+import { defineProject } from "vite-plus";
+import type { UserWorkspaceConfig } from "vite-plus";
 
-import tsdownConfig from "./tsdown.config.js";
+import { base } from "../../pack.base.ts";
 
-export default defineConfig({
-  pack: tsdownConfig,
+const config: UserWorkspaceConfig = defineProject({
+  pack: { ...base, entry: "src/index.ts" },
+  test: { setupFiles: ["./vitest.setup.ts"] },
 });
+
+export default config;

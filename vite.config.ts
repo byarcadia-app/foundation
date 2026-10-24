@@ -38,7 +38,7 @@ export default defineConfig({
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
-      "./packages/anti-slop/dist/index.js",
+      "./packages/anti-slop/src/index.ts",
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
@@ -160,5 +160,11 @@ export default defineConfig({
       },
     ],
     ignorePatterns: ["**/node_modules/**", "**/dist/**"],
+  },
+  test: {
+    projects: ["packages/*"],
+  },
+  staged: {
+    "*": "vp check --fix --no-error-on-unmatched-pattern",
   },
 });
