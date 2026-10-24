@@ -137,6 +137,7 @@ function storeProduct(spec: ProductSpec, offeringIdentifier: string): PurchasesS
       placementIdentifier: null,
       targetingContext: null,
     },
+    installmentsInfo: null,
   };
 }
 
