@@ -1,7 +1,7 @@
 import { act, render, waitFor } from "@testing-library/react";
 import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { CustomerInfo } from "react-native-purchases";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { deferred } from "#test/deferred.ts";
 import { emitCustomerInfo, listenerCount } from "#test/fake-purchases.ts";
