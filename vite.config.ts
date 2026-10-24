@@ -38,12 +38,16 @@ export default defineConfig({
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
+      // From source: lint needs no build first.
       "./packages/anti-slop/src/index.ts",
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
       },
     ],
+
+    // `suspicious` at `error` is a ratchet: a Vite+ bump whose oxlint adds a rule fails the gate
+    // instead of printing into a scroll nobody reads. Step it back to `warn` if a bump lands a noisy one.
     categories: {
       correctness: "error",
       suspicious: "error",
@@ -51,10 +55,14 @@ export default defineConfig({
       style: "off",
     },
     options: {
+      // A dead `oxlint-disable` is a lie about the code. Make it fail.
       reportUnusedDisableDirectives: "error",
+      // `pnpm check` and the pre-commit hook both run the type-aware rules.
       typeAware: true,
+      // Replaces `tsc`: each file is checked with the tsconfig that includes it.
       typeCheck: true,
     },
+
     rules: {
       "typescript/no-explicit-any": "error",
       "no-unused-vars": [
@@ -64,12 +72,16 @@ export default defineConfig({
           varsIgnorePattern: "^_",
         },
       ],
+      // Pairs with `verbatimModuleSyntax`; autofixable.
       "typescript/consistent-type-imports": "error",
+
+      // Type-aware.
       "typescript/await-thenable": "error",
       "typescript/consistent-type-exports": "error",
       "typescript/dot-notation": "error",
       "typescript/no-array-delete": "error",
       "typescript/no-base-to-string": "error",
+      // Fires on whatever a dependency deprecates; step to `warn` during a bump if it gets noisy.
       "typescript/no-deprecated": "error",
       "typescript/no-duplicate-type-constituents": "error",
       "typescript/no-floating-promises": "error",
@@ -109,17 +121,26 @@ export default defineConfig({
       "typescript/switch-exhaustiveness-check": "error",
       "typescript/unbound-method": "error",
       "typescript/use-unknown-in-catch-callback-variable": "error",
+      // Off: false positives on exhaustive switches and effects with an early return.
       "typescript/consistent-return": "off",
+
+      // Off: the advice (`toSorted`, `toReversed`) is ES2023, which Hermes lacks; `lib` stops at ES2022.
       "unicorn/no-array-sort": "off",
       "unicorn/no-array-reverse": "off",
+
+      // React 19 uses the automatic JSX transform.
       "react/react-in-jsx-scope": "off",
       "react/self-closing-comp": "error",
+      // A component defined inside render remounts its subtree on every render.
       "react/no-unstable-nested-components": "error",
       "react-hooks/exhaustive-deps": "error",
+
       "import/no-cycle": "error",
       "import/no-duplicates": "error",
       "import/no-unassigned-import": "off",
+      // A Package reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
       "import/no-relative-parent-imports": "error",
+      // A `#` specifier resolves only with its extension; siblings carry theirs too, so all match.
       "import/extensions": [
         "error",
         "always",
@@ -127,22 +148,31 @@ export default defineConfig({
           ignorePackages: true,
         },
       ],
+
+      // `vitest` and `vite` imports come from Vite+. A Package that depends on `@oxlint/plugins` or
+      // `oxlint`, as anti-slop does, keeps oxlint's own imports.
       "vite-plus/prefer-vite-plus-imports": "error",
     },
+
     overrides: [
       {
+        // Package configs extend the shared root base, which no Package alias reaches.
         files: ["packages/*/*.config.ts"],
         rules: {
           "import/no-relative-parent-imports": "off",
         },
       },
       {
+        // `expect(mock.fn)` and `vi.mocked(sdk.fn)` take a method as a value on purpose.
         files: ["**/*.test.ts", "**/*.test.tsx", "packages/*/test/**"],
         rules: {
           "typescript/unbound-method": "off",
         },
       },
       {
+        // The guards on SDK data stay although its types rule the case out: dropping one changes what
+        // a malformed answer does. `isCurrent` and `isActive` flip in effect cleanups, which narrowing
+        // cannot see.
         files: [
           "packages/payments/src/hooks/use-offerings.ts",
           "packages/payments/src/provider/payments-provider.tsx",
@@ -152,6 +182,8 @@ export default defineConfig({
         },
       },
       {
+        // Fixtures build whole SDK objects: the types still require the fields they deprecate, and
+        // the SDK does not export the VERIFICATION_RESULT enum one fixture casts to.
         files: ["packages/payments/test/fixtures.ts"],
         rules: {
           "typescript/no-deprecated": "off",
@@ -159,11 +191,15 @@ export default defineConfig({
         },
       },
     ],
+
+    // Generated output and the isolated linker's symlinks, which would lint each Package twice.
     ignorePatterns: ["**/node_modules/**", "**/dist/**"],
   },
   test: {
+    // One project per Package; each Package's `vite.config.ts` holds its own test setup.
     projects: ["packages/*"],
   },
+  // The pre-commit hook: format, lint and type check on the staged files.
   staged: {
     "*": "vp check --fix --no-error-on-unmatched-pattern",
   },

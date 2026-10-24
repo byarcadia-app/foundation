@@ -1,6 +1,6 @@
 import type { UserConfig } from "vite-plus/pack";
 
-// Every Package spreads this and adds its own `entry`.
+// Every Package spreads this into `pack` in its `vite.config.ts` and adds its own `entry`.
 export const base: UserConfig = {
   format: "esm",
   platform: "neutral",
