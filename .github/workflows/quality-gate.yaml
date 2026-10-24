@@ -16,7 +16,8 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "24"
+  # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
+  NODE_VERSION: "24.22.1"
 
 jobs:
   check:
@@ -51,7 +52,7 @@ jobs:
       - name: ✅ Check
         run: pnpm check
 
-      # tsdown writes each Package's `exports`; a build that changes a tracked file means the
+      # The build writes each Package's `exports`; a build that changes a tracked file means the
       # committed package.json is stale.
       - name: 🧾 No uncommitted build output
         run: git diff --exit-code
