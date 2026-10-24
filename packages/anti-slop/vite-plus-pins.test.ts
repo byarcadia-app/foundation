@@ -1,0 +1,59 @@
+import { readFileSync, realpathSync } from "node:fs";
+import { findPackageJSON } from "node:module";
+import { pathToFileURL } from "node:url";
+
+import { expect, test } from "vite-plus/test";
+
+// One Vite+ bump moves four pins (ADR 0005). Dependabot proposes `vite-plus`, `oxlint` and
+// `@oxlint/plugins`, never the `vite` catalog alias, so a bump that splits them fails here.
+
+interface Installed {
+  name: string;
+  version: string;
+  url: URL;
+}
+
+function installed(specifier: string, base: URL): Installed {
+  const path = findPackageJSON(specifier, base);
+  if (path === undefined) {
+    throw new Error(`${specifier} is not installed where ${base.href} resolves it`);
+  }
+
+  const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (
+    typeof manifest !== "object" ||
+    manifest === null ||
+    !("name" in manifest) ||
+    typeof manifest.name !== "string" ||
+    !("version" in manifest) ||
+    typeof manifest.version !== "string"
+  ) {
+    throw new Error(`${path} has no name and version`);
+  }
+
+  // pnpm links each package from its store; its own dependencies resolve from the real path.
+  return { name: manifest.name, version: manifest.version, url: pathToFileURL(realpathSync(path)) };
+}
+
+function nameAtVersion({ name, version }: Installed): string {
+  return `${name}@${version}`;
+}
+
+const here = new URL(import.meta.url);
+
+test("the `vite` catalog alias names the core of the `vite-plus` release the catalog pins", () => {
+  const workspace = readFileSync(new URL("../../pnpm-workspace.yaml", here), "utf8");
+  // The `catalog:` block: its indented `name: version` lines, up to the first blank line.
+  const block = /^catalog:\n((?: +.*\n)+)/m.exec(workspace)?.[1] ?? "";
+  const catalog = new Map(
+    [...block.matchAll(/^ +([^\s:#]+): (\S+)$/gm)].map(([, name, version]) => [name, version]),
+  );
+
+  expect(catalog.get("vite")).toBe(`npm:@voidzero-dev/vite-plus-core@${catalog.get("vite-plus")}`);
+});
+
+test.each(["oxlint", "@oxlint/plugins"])("anti-slop runs on the %s Vite+ ships", (name) => {
+  const vitePlus = installed("vite-plus", here);
+
+  expect(nameAtVersion(installed(name, here))).toBe(nameAtVersion(installed(name, vitePlus.url)));
+});
