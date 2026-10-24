@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 /** The slice of react-native the hooks touch. */
 export const Linking = {

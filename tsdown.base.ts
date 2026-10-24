@@ -1,4 +1,4 @@
-import type { UserConfig } from "tsdown";
+import type { UserConfig } from "vite-plus/pack";
 
 // Every Package spreads this and adds its own `entry`.
 export const base: UserConfig = {

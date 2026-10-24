@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { defineProject } from "vitest/config";
+import { defineProject } from "vite-plus";
 
 const fromHere = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 

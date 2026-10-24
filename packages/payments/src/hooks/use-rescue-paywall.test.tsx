@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   customerInfo,

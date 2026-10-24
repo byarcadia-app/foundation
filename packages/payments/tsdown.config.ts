@@ -1,4 +1,4 @@
-import type { UserConfig } from "tsdown";
+import type { UserConfig } from "vite-plus/pack";
 
 import { base } from "../../tsdown.base.ts";
 

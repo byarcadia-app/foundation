@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 
 import plugin from "./index.ts";
 
