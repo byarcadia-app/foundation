@@ -28,8 +28,12 @@ trustPolicyExclude:
   - semver@6.3.1
 
 # An unreviewed lifecycle script fails the install. Every `allowBuilds` entry is a decision:
-# `true` means someone read that install script and accepts it.
+# `true` means someone read that install script and accepts it, `false` that it never runs.
 strictDepBuilds: true
+
+# Empty: no dependency in the lockfile has an install script. Each entry gets a comment on what its
+# script does and why it may or may not run.
+allowBuilds: {}
 
 audit:
   level: high

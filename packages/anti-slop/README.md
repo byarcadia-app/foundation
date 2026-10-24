@@ -24,6 +24,6 @@ A guard test fails when a registered rule has no test beside it.
 ## Versions
 
 `@oxlint/plugins` and `oxlint` here are pinned to the exact oxlint version that `vite-plus` depends
-on, and they move with every Vite+ bump. The JS plugin API is alpha and outside semver. The
-Package imports from oxlint's own packages, never from `vite-plus`, so installing it never pulls in
-Foundation's toolchain.
+on, and they move with every Vite+ bump; `vite-plus-pins.test.ts` fails until they match. The JS
+plugin API is alpha and outside semver. The Package imports from oxlint's own packages, never from
+`vite-plus`, so installing it never pulls in Foundation's toolchain.

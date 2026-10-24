@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # The cooldown matches `minimumReleaseAge` in pnpm-workspace.yaml: Dependabot's `pnpm install`
+  # refuses a version younger than 7 days.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    # The types track the Node major CI runs on (`NODE_VERSION` in the workflows); a new major moves
+    # them by hand, with the runtime.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
+    # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: anti-slop's
+    # `vite-plus-pins.test.ts` fails until the four pins of ADR 0005 match, on that pull request.
+    groups:
+      dependencies:
+        patterns: ["*"]
+
+  # Bumps the SHA-pinned external actions in .github/workflows/.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
