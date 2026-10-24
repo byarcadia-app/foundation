@@ -14,6 +14,10 @@ The five canonical triage roles use their default label names (`needs-triage`, `
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by all packages. See `docs/agents/domain.md`.
 
+### References
+
+`references/` holds repositories cloned for reading: library sources at the installed version, and Consumer Apps. `references/AGENTS.md` lists them and the rules for reading them. Never edit, build, lint or import from a clone.
+
 ## Commands
 
 `pnpm check` is the quality gate CI runs; CI also fails when the build changes a tracked file. The other commands and the steps to add a Package are in `README.md`.

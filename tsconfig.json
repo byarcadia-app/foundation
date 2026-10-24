@@ -1,9 +1,9 @@
 {
-  // The root's own configuration files, which run on Node and never ship as declarations.
+  // The root's own configuration files and scripts, which run on Node and never ship as declarations.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
     "isolatedDeclarations": false
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "scripts"]
 }

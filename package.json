@@ -13,6 +13,7 @@
     "format:fix": "vp fmt",
     "prepare": "vp config --no-agent",
     "changeset": "changeset",
+    "references:sync": "node scripts/references-sync.ts",
     "check": "vp check && vp test run && pnpm build"
   },
   "devDependencies": {

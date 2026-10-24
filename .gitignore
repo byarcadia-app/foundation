@@ -5,6 +5,11 @@ dist
 # Vite+ writes the dispatcher git runs; the hooks themselves are tracked.
 .vite-hooks/_/
 
+# References are cloned on each machine by `pnpm references:sync`; only the router is tracked.
+references/*
+!references/AGENTS.md
+!references/CLAUDE.md
+
 # Personal agent memory and local overrides.
 /CLAUDE.local.md
 /.claude/settings.local.json
