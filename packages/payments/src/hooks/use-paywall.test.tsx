@@ -1,7 +1,7 @@
 import { act } from "@testing-library/react";
 import { Linking } from "react-native";
 import Purchases, { PACKAGE_TYPE, PURCHASES_ERROR_CODE } from "react-native-purchases";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   annualPackage,

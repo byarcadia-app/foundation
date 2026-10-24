@@ -2,8 +2,8 @@
 node_modules
 dist
 
-# Husky writes the wrappers git runs; the hooks themselves are tracked.
-.husky/_/
+# Vite+ writes the dispatcher git runs; the hooks themselves are tracked.
+.vite-hooks/_/
 
 # Personal agent memory and local overrides.
 /CLAUDE.local.md
@@ -11,3 +11,4 @@ dist
 .claude/worktrees/
 
 .DS_Store
+.vitest/

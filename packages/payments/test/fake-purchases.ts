@@ -1,6 +1,6 @@
 import type RealPurchases from "react-native-purchases";
 import type { CustomerInfoUpdateListener, CustomerInfo } from "react-native-purchases";
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 // The SDK's enums, with the values react-native-purchases 9 and 10 ship. Only the members the
 // source and the tests read are listed.

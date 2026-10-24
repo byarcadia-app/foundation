@@ -1,8 +1,8 @@
 # @byarcadia-app/anti-slop
 
 An oxlint JS plugin for the patterns oxlint's built-in rules miss. Foundation lints itself with it:
-`.oxlintrc.json` loads the built plugin from `dist`, and `pnpm lint` builds it first. It stays
-private until its own release is decided.
+the root `vite.config.ts` loads it from source, so lint needs no build first. It stays private until
+its own release is decided.
 
 The plugin ships as built JS, never as raw `.ts`: Node does not strip types inside `node_modules`.
 
@@ -17,11 +17,13 @@ no code has shown yet is not added.
 2. Test it in `src/rules/<rule-name>.test.ts` with `RuleTester` from `oxlint/plugins-dev`.
    `vitest.setup.ts` already wires it to vitest and parses every case as TSX.
 3. Register it under `<rule-name>` in `src/index.ts`, and turn it on as `anti-slop/<rule-name>` in
-   `.oxlintrc.json`.
+   the `lint` rules of the root `vite.config.ts`.
 
 A guard test fails when a registered rule has no test beside it.
 
 ## Versions
 
-`@oxlint/plugins` here and `oxlint` at the root are pinned to the same exact version. The JS plugin
-API is alpha and outside semver, so bump them together.
+`@oxlint/plugins` and `oxlint` here are pinned to the exact oxlint version that `vite-plus` depends
+on, and they move with every Vite+ bump. The JS plugin API is alpha and outside semver. The
+Package imports from oxlint's own packages, never from `vite-plus`, so installing it never pulls in
+Foundation's toolchain.

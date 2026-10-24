@@ -17,10 +17,14 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc"
+    "build": "vp pack"
   },
   "dependencies": {
-    "@oxlint/plugins": "1.86.0"
+    "@oxlint/plugins": "1.88.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "oxlint": "1.88.0",
+    "vite-plus": "catalog:"
   }
 }

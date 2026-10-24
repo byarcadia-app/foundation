@@ -6,32 +6,24 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
-    "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
-    "test": "vitest run",
-    "build:anti-slop": "pnpm --filter @byarcadia-app/anti-slop build",
-    "lint": "pnpm build:anti-slop && oxlint --type-aware --disable-nested-config",
-    "lint:fix": "pnpm build:anti-slop && oxlint --type-aware --disable-nested-config --fix",
-    "format": "oxfmt --check --disable-nested-config .",
-    "format:fix": "oxfmt --disable-nested-config .",
-    "prepare": "husky && pnpm build:anti-slop",
+    "test": "vp test run",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "format": "vp fmt --check",
+    "format:fix": "vp fmt",
+    "prepare": "vp config --no-agent",
     "changeset": "changeset",
-    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test && pnpm build"
+    "check": "vp check && vp test run && pnpm build"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.0",
-    "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "oxfmt": "0.71.0",
-    "oxlint": "1.86.0",
-    "oxlint-tsgolint": "7.0.2003",
     "publint": "0.3.24",
-    "tsdown": "0.23.0",
     "typescript": "7.0.2",
-    "vitest": "5.0.2"
+    "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.11.0"
   },
-  "packageManager": "pnpm@11.21.0"
+  "packageManager": "pnpm@12.14.0"
 }

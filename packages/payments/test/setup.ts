@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import Purchases from "react-native-purchases";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vite-plus/test";
 
 import { resetFakePurchases } from "./fake-purchases.ts";
 import { customerInfo } from "./fixtures.ts";

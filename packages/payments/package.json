@@ -30,8 +30,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc && tsc -p tsconfig.test.json"
+    "build": "vp pack"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",

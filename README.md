@@ -5,19 +5,25 @@ Open-source building blocks shared by byArcadia's Expo apps, published to npm un
 
 ## Requirements
 
-Node 24 and pnpm 11 (the exact version is pinned in `packageManager`).
+Node 24.11 or later and pnpm 12 (the exact version is pinned in `packageManager`). The toolchain is
+Vite+: one `vite-plus` dependency brings the formatter, linter, type checker, test runner and
+packer, configured in the root `vite.config.ts`.
 
 ## Commands
 
-| command          | what it does                                                            |
-| ---------------- | ----------------------------------------------------------------------- |
-| `pnpm check`     | the quality gate: lint, format, typecheck, test, build                  |
-| `pnpm lint`      | builds `anti-slop`, then oxlint with type-aware rules; `lint:fix` fixes |
-| `pnpm format`    | oxfmt check; `format:fix` writes                                        |
-| `pnpm typecheck` | `tsc` over the root configs and every Package                           |
-| `pnpm test`      | vitest, one project per Package                                         |
-| `pnpm build`     | tsdown per Package: ESM + `.d.ts`, `exports` written, publint checked   |
-| `pnpm changeset` | record a change a Consumer App can observe                              |
+| command          | what it does                                                                  |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `pnpm check`     | the quality gate: `vp check` (format, lint, type check), then test and build  |
+| `pnpm lint`      | type-aware rules and the type check, anti-slop loaded from source; `lint:fix` |
+| `pnpm format`    | format check; `format:fix` writes                                             |
+| `pnpm test`      | one test project per Package                                                  |
+| `pnpm build`     | `vp pack` per Package: ESM + `.d.ts`, `exports` written, publint checked      |
+| `pnpm changeset` | record a change a Consumer App can observe                                    |
+
+`pnpm install` installs a pre-commit hook that formats, lints and type-checks the staged files.
+Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
+clone, so a clone where another hook manager set it gets no hook until
+`git config --unset core.hooksPath && pnpm install`.
 
 ## Adding a Package
 
@@ -27,11 +33,15 @@ Node 24 and pnpm 11 (the exact version is pinned in `packageManager`).
    Add `"imports": { "#src/*": "./src/*" }`, plus `#test/*` when it has a `test/` directory. Code
    reaches a parent directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#`
    specifier carries its extension; lint enforces both.
-2. Add a `tsconfig.json` that extends `../../tsconfig.base.json` and includes `src` and `*.config.ts`.
-3. Add a `tsdown.config.ts` that spreads `base` from `../../tsdown.base.ts` and sets `entry`.
+2. Add a `tsconfig.json` that extends `../../tsconfig.base.json` and includes `src` and
+   `vite.config.ts`. When tests need other options, such as DOM types, make it a solution file that
+   references a config for `src` and one that includes only the test files: the type check uses the
+   options of the config that includes a file.
+3. Add a `vite.config.ts` with `defineProject` from `vite-plus`. Its `pack` spreads `base` from
+   `../../pack.base.ts` and sets `entry`; its `test` holds any test setup.
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
-5. Run `pnpm build` and commit the `exports` tsdown writes into `package.json`.
+5. Run `pnpm build` and commit the `exports` the build writes into `package.json`.
 
 ## Releasing
 
