@@ -33,6 +33,7 @@ export default defineConfig({
       "CLAUDE.md",
       "pnpm-lock.yaml",
       "skills-lock.json",
+      "references/*/",
     ],
   },
   lint: {
@@ -192,12 +193,14 @@ export default defineConfig({
       },
     ],
 
-    // Generated output and the isolated linker's symlinks, which would lint each Package twice.
-    ignorePatterns: ["**/node_modules/**", "**/dist/**"],
+    // Generated output, the isolated linker's symlinks, which would lint each Package twice, and the
+    // read-only clones.
+    ignorePatterns: ["**/node_modules/**", "**/dist/**", "references/*/"],
   },
   test: {
-    // One project per Package; each Package's `vite.config.ts` holds its own test setup.
-    projects: ["packages/*"],
+    // One project per Package; each Package's `vite.config.ts` holds its own test setup. The root's
+    // scripts are one more.
+    projects: ["packages/*", { test: { name: "scripts", include: ["scripts/*.test.ts"] } }],
   },
   // The pre-commit hook: format, lint and type check on the staged files.
   staged: {
