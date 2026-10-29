@@ -110,6 +110,8 @@ export default defineConfig({
       "anti-slop/no-reduce-accumulator-copy": "error",
       "anti-slop/no-reflect-apply": "error",
       "anti-slop/no-reflect-get": "error",
+      // Foundation parses by hand, with no schema library: a type predicate is where a `typeof` goes.
+      "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
       "anti-slop/no-unknown-returns": "error",
       "anti-slop/no-unknown-type-aliases": "error",
       "anti-slop/no-widen-then-assert": "error",
@@ -172,6 +174,7 @@ export default defineConfig({
         files: ["packages/anti-slop/upstream/**"],
         rules: {
           "anti-slop/no-chained-type-assertions": "off",
+          "anti-slop/no-runtime-typeof": "off",
           "anti-slop/require-safety-comment-for-type-assertion": "off",
           "import/no-relative-parent-imports": "off",
           "no-underscore-dangle": "off",

@@ -21,7 +21,9 @@ import { errors, type PaymentsError } from "#src/errors.ts";
 import { defaultTranslations } from "#src/translations.ts";
 import type { PaymentsConfig } from "#src/types.ts";
 
-const isCancellation = (error: unknown) =>
+const isCancellation = (
+  error: unknown,
+): error is { code: PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR } =>
   typeof error === "object" &&
   error !== null &&
   "code" in error &&
