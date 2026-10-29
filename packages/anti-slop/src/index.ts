@@ -23,6 +23,7 @@ import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noLiveQueryRule } from "./rules/no-live-query.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
+import { noReanimatedRunOnRule } from "./rules/no-reanimated-run-on.ts";
 import { noReferenceImportRule } from "./rules/no-reference-import.ts";
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
 import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
@@ -56,6 +57,7 @@ const plugin: Plugin = definePlugin({
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-live-query": noLiveQueryRule,
     "no-manual-memoization": noManualMemoizationRule,
+    "no-reanimated-run-on": noReanimatedRunOnRule,
     "no-reference-import": noReferenceImportRule,
     "no-stylesheet-create": noStyleSheetCreateRule,
     "no-use-translation-return-type": noUseTranslationReturnTypeRule,
