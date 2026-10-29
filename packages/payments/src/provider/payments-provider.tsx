@@ -19,7 +19,7 @@ import Purchases, {
 
 import { errors, type PaymentsError } from "#src/errors.ts";
 import { defaultTranslations } from "#src/translations.ts";
-import type { PaymentsConfig } from "#src/types.ts";
+import type { PaymentsConfig, PaymentsEventParams } from "#src/types.ts";
 
 const isCancellation = (
   error: unknown,
@@ -45,7 +45,7 @@ export interface PaymentsContextValue {
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
   translations: typeof defaultTranslations;
-  onTrackEvent?: (name: string, params?: Record<string, unknown>) => void;
+  onTrackEvent?: (name: string, params?: PaymentsEventParams) => void;
   onError?: (error: PaymentsError) => void;
   offeringsConfig: { default: string; rescue: string };
 }
@@ -89,7 +89,7 @@ export const PaymentsProvider = ({
   });
 
   // Forwards the arguments as given: an event without params still arrives with one argument.
-  const onTrackEvent = useCallback((...event: [name: string, params?: Record<string, unknown>]) => {
+  const onTrackEvent = useCallback((...event: [name: string, params?: PaymentsEventParams]) => {
     latest.current.callbacks?.onTrackEvent?.(...event);
   }, []);
 

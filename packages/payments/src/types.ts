@@ -3,6 +3,9 @@ import type { CustomerInfo, LOG_LEVEL } from "react-native-purchases";
 import type { PaymentsError } from "./errors.ts";
 import type { PaymentsTranslations } from "./translations.ts";
 
+/** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
+export type PaymentsEventParams = Record<string, string | number | boolean>;
+
 /**
  * Props of `PaymentsProvider`.
  *
@@ -23,7 +26,7 @@ export interface PaymentsConfig {
       customerInfo: CustomerInfo,
       state: { isPro: boolean; isInTrial: boolean; expirationDate: string | null },
     ) => void;
-    onTrackEvent?: (name: string, params?: Record<string, unknown>) => void;
+    onTrackEvent?: (name: string, params?: PaymentsEventParams) => void;
   };
   translations?: Partial<PaymentsTranslations>;
 }

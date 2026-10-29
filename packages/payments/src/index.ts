@@ -12,5 +12,5 @@ export { errors } from "./errors.ts";
 export type { PaymentsError, PaymentsErrorCode } from "./errors.ts";
 
 // Types
-export type { PaymentsConfig } from "./types.ts";
+export type { PaymentsConfig, PaymentsEventParams } from "./types.ts";
 export type { PaymentsTranslations } from "./translations.ts";

@@ -63,11 +63,11 @@ const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 | `callbacks`       | see below                               | none                                       |
 | `translations`    | `Partial<PaymentsTranslations>`         | English strings                            |
 
-| callback                | called with                                                       |
-| ----------------------- | ----------------------------------------------------------------- |
-| `onError`               | a `PaymentsError`                                                 |
-| `onCustomerInfoUpdated` | `CustomerInfo` and `{ isPro, isInTrial, expirationDate }`         |
-| `onTrackEvent`          | an event name and optional params, from every hook in the Package |
+| callback                | called with                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `onError`               | a `PaymentsError`                                                                |
+| `onCustomerInfoUpdated` | `CustomerInfo` and `{ isPro, isInTrial, expirationDate }`                        |
+| `onTrackEvent`          | an event name and optional `PaymentsEventParams`, from every hook in the Package |
 
 The provider configures RevenueCat once per `apiKey` and `logLevel`. Callbacks may be passed
 inline: the latest ones receive every event, and a new callbacks object never configures the SDK
