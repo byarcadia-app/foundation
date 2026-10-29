@@ -64,46 +64,22 @@ export default defineConfig({
       typeCheck: true,
     },
 
+    // Lists only a rule its category leaves at another level. The categories cover type-aware
+    // rules too, so a rule they already set to `error` stays out.
     rules: {
       "typescript/no-explicit-any": "error",
-      "no-unused-vars": [
-        "error",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-        },
-      ],
       // Pairs with `verbatimModuleSyntax`; autofixable.
       "typescript/consistent-type-imports": "error",
 
       // Type-aware.
-      "typescript/await-thenable": "error",
       "typescript/consistent-type-exports": "error",
       "typescript/dot-notation": "error",
-      "typescript/no-array-delete": "error",
-      "typescript/no-base-to-string": "error",
       // Fires on whatever a dependency deprecates; step to `warn` during a bump if it gets noisy.
       "typescript/no-deprecated": "error",
-      "typescript/no-duplicate-type-constituents": "error",
-      "typescript/no-floating-promises": "error",
-      "typescript/no-for-in-array": "error",
-      "typescript/no-implied-eval": "error",
-      "typescript/no-meaningless-void-operator": "error",
       "typescript/no-misused-promises": "error",
-      "typescript/no-misused-spread": "error",
       "typescript/no-mixed-enums": "error",
-      "typescript/no-redundant-type-constituents": "error",
-      "typescript/no-unnecessary-boolean-literal-compare": "error",
       "typescript/no-unnecessary-condition": "error",
       "typescript/no-unnecessary-qualifier": "error",
-      "typescript/no-unnecessary-template-expression": "error",
-      "typescript/no-unnecessary-type-arguments": "error",
-      "typescript/no-unnecessary-type-assertion": "error",
-      "typescript/no-unnecessary-type-conversion": "error",
-      "typescript/no-unnecessary-type-parameters": "error",
-      "typescript/no-unsafe-enum-comparison": "error",
-      "typescript/no-unsafe-unary-minus": "error",
-      "typescript/no-useless-default-assignment": "error",
       "typescript/only-throw-error": "error",
       "typescript/prefer-find": "error",
       "typescript/prefer-includes": "error",
@@ -115,12 +91,9 @@ export default defineConfig({
       "typescript/prefer-return-this-type": "error",
       "typescript/prefer-string-starts-ends-with": "error",
       "typescript/related-getter-setter-pairs": "error",
-      "typescript/require-array-sort-compare": "error",
       "typescript/restrict-plus-operands": "error",
-      "typescript/restrict-template-expressions": "error",
       "typescript/return-await": "error",
       "typescript/switch-exhaustiveness-check": "error",
-      "typescript/unbound-method": "error",
       "typescript/use-unknown-in-catch-callback-variable": "error",
       // Off: false positives on exhaustive switches and effects with an early return.
       "typescript/consistent-return": "off",
@@ -132,9 +105,6 @@ export default defineConfig({
       // React 19 uses the automatic JSX transform.
       "react/react-in-jsx-scope": "off",
       "react/self-closing-comp": "error",
-      // A component defined inside render remounts its subtree on every render.
-      "react/no-unstable-nested-components": "error",
-      "react-hooks/exhaustive-deps": "error",
 
       "import/no-cycle": "error",
       "import/no-duplicates": "error",
