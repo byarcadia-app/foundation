@@ -1,10 +1,41 @@
 import { definePlugin } from "@oxlint/plugins";
 import type { Plugin } from "@oxlint/plugins";
 
-// Register each rule here by its kebab-case name; its file and test sit in `rules/`.
+import { noChainedTypeAssertionsRule } from "#upstream/rules/no-chained-type-assertions.ts";
+import { noKnownValueWideningRule } from "#upstream/rules/no-known-value-widening.ts";
+import { noModuleMockingRule } from "#upstream/rules/no-module-mocking.ts";
+import { noObjectParametersRule } from "#upstream/rules/no-object-parameters.ts";
+import { noReduceAccumulatorCopyRule } from "#upstream/rules/no-reduce-accumulator-copy.ts";
+import { noReflectApplyRule } from "#upstream/rules/no-reflect-apply.ts";
+import { noReflectGetRule } from "#upstream/rules/no-reflect-get.ts";
+import { noRuntimeTypeofRule } from "#upstream/rules/no-runtime-typeof.ts";
+import { noUnknownParametersRule } from "#upstream/rules/no-unknown-parameters.ts";
+import { noUnknownReturnsRule } from "#upstream/rules/no-unknown-returns.ts";
+import { noUnknownTypeAliasesRule } from "#upstream/rules/no-unknown-type-aliases.ts";
+import { noUnsafeDictionaryTypeRule } from "#upstream/rules/no-unsafe-dictionary-type.ts";
+import { noWidenThenAssertRule } from "#upstream/rules/no-widen-then-assert.ts";
+import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/require-safety-comment-for-type-assertion.ts";
+
+// Each rule registers under its kebab-case name. Vendored rules come from `#upstream/rules/`
+// (`upstream/UPSTREAM.md`); first-party rules sit in `rules/`, each with its test.
 const plugin: Plugin = definePlugin({
   meta: { name: "anti-slop" },
-  rules: {},
+  rules: {
+    "no-chained-type-assertions": noChainedTypeAssertionsRule,
+    "no-known-value-widening": noKnownValueWideningRule,
+    "no-module-mocking": noModuleMockingRule,
+    "no-object-parameters": noObjectParametersRule,
+    "no-reduce-accumulator-copy": noReduceAccumulatorCopyRule,
+    "no-reflect-apply": noReflectApplyRule,
+    "no-reflect-get": noReflectGetRule,
+    "no-runtime-typeof": noRuntimeTypeofRule,
+    "no-unknown-parameters": noUnknownParametersRule,
+    "no-unknown-returns": noUnknownReturnsRule,
+    "no-unknown-type-aliases": noUnknownTypeAliasesRule,
+    "no-unsafe-dictionary-type": noUnsafeDictionaryTypeRule,
+    "no-widen-then-assert": noWidenThenAssertRule,
+    "require-safety-comment-for-type-assertion": requireSafetyCommentForTypeAssertionRule,
+  },
 });
 
 export default plugin;

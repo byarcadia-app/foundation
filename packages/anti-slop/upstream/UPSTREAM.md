@@ -32,8 +32,13 @@ Copied byte for byte from upstream's `src/`:
 
 ## Local divergences
 
-No vendored file differs from upstream. Foundation's toolchain treats the directory differently:
+No vendored file differs from upstream. Foundation registers the rules and treats the directory
+differently:
 
+- **Registration**: `../src/index.ts` registers the rules taken, through `#upstream/*` and
+  `definePlugin`. Upstream's `index.ts` uses `eslintCompatPlugin`, which only adds ESLint-style
+  `create` methods to `createOnce` rules. oxlint ignores those, and on oxlint 1.88.0 both entry
+  points report identical diagnostics.
 - **Format**: the root `vite.config.ts` lists it in `fmt.ignorePatterns`.
 - **Lint**: an override in the root `vite.config.ts` turns off the seven rules upstream's code breaks.
   Every other rule, and the type check, still run here.
