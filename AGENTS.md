@@ -27,6 +27,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 - `temporal-language`: docs say what is true, not what changed.
 - `comment-budget`: a comment block holds at most three lines of prose.
 - `decision-records`: the ADRs are numbered with no gap, and each has a title and a `status` (`docs/agents/domain.md`).
+- `markdown-budget`: each doc in `docs/agents/` stays within 100 lines and 6 KB.
 
 The other commands and the steps to add a Package are in `README.md`.
 

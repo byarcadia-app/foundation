@@ -17,7 +17,7 @@
     "checks": {
       "primitives": false,
       "agents-map": true,
-      "markdown-budget": false,
+      "markdown-budget": true,
       "markdown-refs": true,
       "temporal-language": true,
       "decision-records": true,
