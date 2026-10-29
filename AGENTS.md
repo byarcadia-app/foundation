@@ -16,12 +16,12 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ### References
 
-`references/` holds repositories cloned for reading: library sources at the installed version, and Consumer Apps. `references/AGENTS.md` lists them and the rules for reading them. Never edit, build, lint or import from a clone.
+`references/` holds repositories cloned for reading: library sources at the installed version, and Consumer Apps. The `references` key of `.ai/agentic.config.json` declares them, the sdlc plugin syncs them as a session starts, and `/sdlc-references-add <repository>` adds one. `references/AGENTS.md` holds their table and the rules for reading them. Never edit, build, lint or import from a clone.
 
 ## Commands
 
-`pnpm check` is the quality gate CI runs; CI also fails when the build changes a tracked file. The other commands and the steps to add a Package are in `README.md`.
+`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, test, build. Its Checks then each judge the tree: `agents-map` (this file names `pnpm check` and stays within budget; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree), `markdown-refs` (relative links resolve), `temporal-language` (docs say what is true, not what changed) and `comment-budget` (a comment block holds at most three lines of prose). The other commands and the steps to add a Package are in `README.md`.
 
 - Every export carries an explicit type: declarations come from Oxc through `isolatedDeclarations`.
 - `pnpm build` rewrites each Package's `exports`; commit the result, or CI fails on the diff.
-- Dependencies are pinned exactly and must be at least 7 days old (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
+- Dependencies are pinned exactly and must be at least 7 days old, `dw-sdlc` aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.

@@ -13,12 +13,14 @@
     "format:fix": "vp fmt",
     "prepare": "vp config --no-agent",
     "changeset": "changeset",
-    "references:sync": "node scripts/references-sync.ts",
-    "check": "vp check && vp test run && pnpm build"
+    "references:sync": "dw-sdlc references sync",
+    "references:setup": "dw-sdlc references setup",
+    "check": "dw-sdlc gate"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.2",
+    "dw-sdlc": "0.5.0",
     "publint": "0.3.25",
     "typescript": "7.0.2",
     "vite-plus": "catalog:"

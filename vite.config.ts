@@ -133,9 +133,8 @@ export default defineConfig({
     ],
   },
   test: {
-    // One project per Package; each Package's `vite.config.ts` holds its own test setup. The root's
-    // scripts are one more.
-    projects: ["packages/*", { test: { name: "scripts", include: ["scripts/*.test.ts"] } }],
+    // One project per Package; each Package's `vite.config.ts` holds its own test setup.
+    projects: ["packages/*"],
   },
   // The pre-commit hook: format, lint and type check on the staged files.
   staged: {

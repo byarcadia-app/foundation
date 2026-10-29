@@ -58,15 +58,6 @@ interface PaymentsProviderProps extends PaymentsConfig {
 /**
  * Configures RevenueCat once per `apiKey` and `logLevel`, reads the person's customer info, and
  * shares entitlement state with every hook of this Package below it.
- *
- * @example
- * <PaymentsProvider
- *   apiKey={process.env.EXPO_PUBLIC_REVENUECAT_KEY ?? ""}
- *   entitlementName="Pro"
- *   callbacks={{ onError: (error) => report(error.code, error.cause) }}
- * >
- *   <App />
- * </PaymentsProvider>
  */
 export const PaymentsProvider = ({
   children,

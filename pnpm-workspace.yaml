@@ -14,6 +14,11 @@ minimumReleaseAge: 10080
 # When no version in a range clears the age gate, fail instead of falling back to an older one.
 minimumReleaseAgeStrict: true
 
+# Exempt from the wait with the owner's yes: dw-sdlc is the owner's own package, published only
+# through npm trusted publishing. It goes if dw-sdlc ever publishes another way.
+minimumReleaseAgeExclude:
+  - dw-sdlc
+
 # Our own direct dependencies may come from git or a tarball URL; a transitive one may not.
 blockExoticSubdeps: true
 

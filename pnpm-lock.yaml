@@ -182,6 +182,9 @@ importers:
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
+      dw-sdlc:
+        specifier: 0.5.0
+        version: 0.5.0
       publint:
         specifier: 0.3.25
         version: 0.3.25
@@ -1363,6 +1366,11 @@ packages:
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
+
+  dw-sdlc@0.5.0:
+    resolution: {integrity: sha512-S1pI9+3PJtQRZzt0F23vpwG/LUyQgZJglFPYTkpO83d0Z1TknK959Zyoy1IN5TuJirKypuTUMlum2TCnJxNR4A==}
+    engines: {node: '>=24'}
+    hasBin: true
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
@@ -3217,6 +3225,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   dom-accessibility-api@0.5.16: {}
+
+  dw-sdlc@0.5.0: {}
 
   ee-first@1.1.1: {}
 

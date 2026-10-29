@@ -4,12 +4,6 @@ import { PaymentsContext, type PaymentsContextValue } from "./payments-provider.
 
 /**
  * Entitlement state and purchase actions from the nearest `PaymentsProvider`.
- *
- * @example
- * const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
- * if (isCustomerInfoLoaded && isPro) {
- *   showProBadge(expirationDate);
- * }
  */
 export const usePayments = (): PaymentsContextValue => {
   const context = use(PaymentsContext);
