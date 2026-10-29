@@ -3,7 +3,7 @@ import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
 // The binding a name refers to at this node, found by walking the lexical scopes outward.
 export function resolveVariable(
   sourceCode: SourceCode,
-  identifier: ESTree.IdentifierReference,
+  identifier: Extract<ESTree.Node, { type: "Identifier" }>,
 ): Variable | null {
   for (let scope: Scope | null = sourceCode.getScope(identifier); scope !== null;) {
     const variable = scope.set.get(identifier.name);

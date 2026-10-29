@@ -1,5 +1,25 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
+import { isStringLiteral } from "./syntax.ts";
+
+// Class text fixed at parse time. An expression-free template is the same class as a string.
+export function staticClassText(node: ESTree.Node): string | null {
+  if (isStringLiteral(node)) {
+    return node.value;
+  }
+
+  if (node.type !== "TemplateLiteral" || node.expressions.length > 0) {
+    return null;
+  }
+
+  return node.quasis[0]?.value.cooked ?? null;
+}
+
+// The utility a token sets, without its variants: `pt-6` for `dark:pt-6`.
+export function utilityOf(token: string): string {
+  return token.slice(token.lastIndexOf(":") + 1);
+}
+
 function isClassNameAttribute(node: ESTree.JSXAttribute): boolean {
   const { name } = node;
 
