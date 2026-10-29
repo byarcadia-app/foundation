@@ -17,6 +17,7 @@ import { noWidenThenAssertRule } from "#upstream/rules/no-widen-then-assert.ts";
 import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/require-safety-comment-for-type-assertion.ts";
 
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
+import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
@@ -45,6 +46,7 @@ const plugin: Plugin = definePlugin({
 
     // First-party: traps of the Expo stack that oxlint's built-in rules do not cover.
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
+    "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-manual-memoization": noManualMemoizationRule,
     "no-stylesheet-create": noStyleSheetCreateRule,
