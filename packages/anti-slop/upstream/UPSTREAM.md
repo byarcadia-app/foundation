@@ -6,6 +6,7 @@
 - Licence: MIT. `LICENSE` here is upstream's, copied verbatim.
 
 Two files here are Foundation's own: this one and `tsconfig.json`. Everything else is upstream's.
+The refresh steps are in `../README.md`, under Refreshing upstream.
 
 ## Taken
 
