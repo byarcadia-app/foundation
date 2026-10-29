@@ -21,6 +21,7 @@ import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
 import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
+import { noLiveQueryRule } from "./rules/no-live-query.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
 import { noReferenceImportRule } from "./rules/no-reference-import.ts";
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
@@ -53,6 +54,7 @@ const plugin: Plugin = definePlugin({
     "no-dynamic-process-env": noDynamicProcessEnvRule,
     "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
+    "no-live-query": noLiveQueryRule,
     "no-manual-memoization": noManualMemoizationRule,
     "no-reference-import": noReferenceImportRule,
     "no-stylesheet-create": noStyleSheetCreateRule,
