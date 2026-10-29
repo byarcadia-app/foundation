@@ -12,6 +12,7 @@ export interface NamedImport {
 export class ModuleImports {
   readonly #source: string;
   readonly #namespaces: Set<string> = new Set();
+  readonly #renamed: Map<string, string> = new Map();
 
   constructor(source: string) {
     this.#source = source;
@@ -19,6 +20,7 @@ export class ModuleImports {
 
   reset(): void {
     this.#namespaces.clear();
+    this.#renamed.clear();
   }
 
   // Remembers what the declaration brings in from this module and returns its named imports.
@@ -33,10 +35,9 @@ export class ModuleImports {
         this.#namespaces.add(specifier.local.name);
       } else if (specifier.type === "ImportSpecifier") {
         const { imported } = specifier;
-        named.push({
-          specifier,
-          imported: imported.type === "Identifier" ? imported.name : imported.value,
-        });
+        const name = imported.type === "Identifier" ? imported.name : imported.value;
+        this.#renamed.set(specifier.local.name, name);
+        named.push({ specifier, imported: name });
       }
     }
 
@@ -51,5 +52,15 @@ export class ModuleImports {
     }
 
     return staticMemberName(node);
+  }
+
+  // The name a callee stands for: a renamed import's original, a namespace member, or a bare name
+  // as written. A member of anything but a namespace from this module is none.
+  referencedName(node: ESTree.Node): string | null {
+    if (node.type === "Identifier") {
+      return this.#renamed.get(node.name) ?? node.name;
+    }
+
+    return node.type === "MemberExpression" ? this.namespaceMember(node) : null;
   }
 }
