@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # Vite+ is the toolchain
 
 Formatting, linting, type checking, tests and packing all come from Vite+ (`vite-plus`, one exact pin), configured in one root `vite.config.ts` plus a `vite.config.ts` per Package for packing and test setup. Foundation already ran the tools Vite+ bundles (oxfmt, oxlint with tsgolint, vitest, tsdown). One dependency replaces seven (oxfmt, oxlint, tsgolint, tsdown, vitest, husky, lint-staged). One root config replaces four, and each Package's tsdown and vitest configs become one. anti-slop lints from source with no build first, and the pre-commit hook runs the same type-aware check as CI. The spike in #17 showed the move leaves every packed file byte for byte the same.

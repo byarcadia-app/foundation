@@ -20,7 +20,7 @@
       "markdown-budget": false,
       "markdown-refs": true,
       "temporal-language": true,
-      "decision-records": false,
+      "decision-records": true,
       "file-size-ratchet": false,
       "comment-budget": true
     }
