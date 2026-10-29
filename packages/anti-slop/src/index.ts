@@ -16,11 +16,14 @@ import { noUnsafeDictionaryTypeRule } from "#upstream/rules/no-unsafe-dictionary
 import { noWidenThenAssertRule } from "#upstream/rules/no-widen-then-assert.ts";
 import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/require-safety-comment-for-type-assertion.ts";
 
+import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
+
 // Each rule registers under its kebab-case name. Vendored rules come from `#upstream/rules/`
 // (`upstream/UPSTREAM.md`); first-party rules sit in `rules/`, each with its test.
 const plugin: Plugin = definePlugin({
   meta: { name: "anti-slop" },
   rules: {
+    // Vendored from dmmulroy/anti-slop.
     "no-chained-type-assertions": noChainedTypeAssertionsRule,
     "no-known-value-widening": noKnownValueWideningRule,
     "no-module-mocking": noModuleMockingRule,
@@ -35,6 +38,9 @@ const plugin: Plugin = definePlugin({
     "no-unsafe-dictionary-type": noUnsafeDictionaryTypeRule,
     "no-widen-then-assert": noWidenThenAssertRule,
     "require-safety-comment-for-type-assertion": requireSafetyCommentForTypeAssertionRule,
+
+    // First-party: traps of the Expo stack that oxlint's built-in rules do not cover.
+    "no-async-transaction-callback": noAsyncTransactionCallbackRule,
   },
 });
 
