@@ -25,6 +25,7 @@ import { noLiveQueryRule } from "./rules/no-live-query.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
 import { noReanimatedRunOnRule } from "./rules/no-reanimated-run-on.ts";
 import { noReferenceImportRule } from "./rules/no-reference-import.ts";
+import { noSharedValuePropertyAccessRule } from "./rules/no-shared-value-property-access.ts";
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
 import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
 
@@ -59,6 +60,7 @@ const plugin: Plugin = definePlugin({
     "no-manual-memoization": noManualMemoizationRule,
     "no-reanimated-run-on": noReanimatedRunOnRule,
     "no-reference-import": noReferenceImportRule,
+    "no-shared-value-property-access": noSharedValuePropertyAccessRule,
     "no-stylesheet-create": noStyleSheetCreateRule,
     "no-use-translation-return-type": noUseTranslationReturnTypeRule,
   },
