@@ -38,6 +38,10 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         └── docs/adr/
 ```
 
+## ADR status
+
+Each ADR opens with frontmatter that holds its `status`: `proposed`, `accepted`, `active`, `deprecated` or `superseded`, nothing else. A superseded record names its successor in its body, not in the status. The Gate's `decision-records` Check fails a record without one, and a gap in the numbering.
+
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.

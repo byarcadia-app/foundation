@@ -17,11 +17,11 @@
     "checks": {
       "primitives": false,
       "agents-map": true,
-      "markdown-budget": false,
+      "markdown-budget": true,
       "markdown-refs": true,
       "temporal-language": true,
-      "decision-records": false,
-      "file-size-ratchet": false,
+      "decision-records": true,
+      "file-size-ratchet": true,
       "comment-budget": true
     }
   },
