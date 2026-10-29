@@ -16,6 +16,7 @@ import { noUnsafeDictionaryTypeRule } from "#upstream/rules/no-unsafe-dictionary
 import { noWidenThenAssertRule } from "#upstream/rules/no-widen-then-assert.ts";
 import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/require-safety-comment-for-type-assertion.ts";
 
+import { noAnimatedColorRule } from "./rules/no-animated-color.ts";
 import { noAnimationCallbackWithoutReduceMotionRule } from "./rules/no-animation-callback-without-reduce-motion.ts";
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
 import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
@@ -52,6 +53,7 @@ const plugin: Plugin = definePlugin({
     "require-safety-comment-for-type-assertion": requireSafetyCommentForTypeAssertionRule,
 
     // First-party: traps of the Expo stack that oxlint's built-in rules do not cover.
+    "no-animated-color": noAnimatedColorRule,
     "no-animation-callback-without-reduce-motion": noAnimationCallbackWithoutReduceMotionRule,
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
     "no-cross-platform-branch": noCrossPlatformBranchRule,
