@@ -26,6 +26,20 @@ function memberObjectName(node: ESTree.MemberExpression): string | null {
   return object.type === "MemberExpression" ? staticMemberName(object) : null;
 }
 
+// An object property's key fixed at parse time: `{ a: 1 }` and `{ "a": 1 }` alike.
+export function staticPropertyKey(node: ESTree.Node): string | null {
+  if (node.type !== "Property") {
+    return null;
+  }
+
+  const { key } = node;
+  if (key.type === "Identifier" && !node.computed) {
+    return key.name;
+  }
+
+  return isStringLiteral(key) ? key.value : null;
+}
+
 export function isStaticMember(node: ESTree.Node, object: string, property: string): boolean {
   if (node.type !== "MemberExpression") {
     return false;
