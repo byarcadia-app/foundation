@@ -14,3 +14,22 @@ export function staticMemberName(node: ESTree.MemberExpression): string | null {
 
   return isStringLiteral(property) ? property.value : null;
 }
+
+// The last static name of the object, so a namespace import cannot hide the member:
+// `StyleSheet` for both `StyleSheet.create` and `RN.StyleSheet.create`.
+function memberObjectName(node: ESTree.MemberExpression): string | null {
+  const { object } = node;
+  if (object.type === "Identifier") {
+    return object.name;
+  }
+
+  return object.type === "MemberExpression" ? staticMemberName(object) : null;
+}
+
+export function isStaticMember(node: ESTree.Node, object: string, property: string): boolean {
+  if (node.type !== "MemberExpression") {
+    return false;
+  }
+
+  return staticMemberName(node) === property && memberObjectName(node) === object;
+}
