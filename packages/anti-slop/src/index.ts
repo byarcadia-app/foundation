@@ -22,6 +22,7 @@ import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
 import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
+import { noReferenceImportRule } from "./rules/no-reference-import.ts";
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
 import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
 
@@ -53,6 +54,7 @@ const plugin: Plugin = definePlugin({
     "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-manual-memoization": noManualMemoizationRule,
+    "no-reference-import": noReferenceImportRule,
     "no-stylesheet-create": noStyleSheetCreateRule,
     "no-use-translation-return-type": noUseTranslationReturnTypeRule,
   },
