@@ -20,6 +20,7 @@ import { noAnimatedColorRule } from "./rules/no-animated-color.ts";
 import { noAnimationCallbackWithoutReduceMotionRule } from "./rules/no-animation-callback-without-reduce-motion.ts";
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
 import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
+import { noDynamicClassNameRule } from "./rules/no-dynamic-class-name.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
 import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
@@ -57,6 +58,7 @@ const plugin: Plugin = definePlugin({
     "no-animation-callback-without-reduce-motion": noAnimationCallbackWithoutReduceMotionRule,
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
     "no-cross-platform-branch": noCrossPlatformBranchRule,
+    "no-dynamic-class-name": noDynamicClassNameRule,
     "no-dynamic-process-env": noDynamicProcessEnvRule,
     "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
