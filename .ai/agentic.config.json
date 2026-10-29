@@ -22,7 +22,9 @@
       "temporal-language": true,
       "decision-records": true,
       "file-size-ratchet": true,
-      "comment-budget": true
+      "comment-budget": {
+        "roots": ["packages", "plugins", "scripts", "src", ":(exclude)packages/anti-slop/upstream"]
+      }
     }
   },
   "references": [
