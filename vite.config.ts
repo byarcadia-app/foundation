@@ -6,7 +6,15 @@ export default defineConfig({
   fmt: {
     bracketSameLine: true,
     sortImports: true,
-    ignorePatterns: [".agents", ".claude", "CLAUDE.md", "pnpm-lock.yaml", "skills-lock.json"],
+    ignorePatterns: [
+      ".agents",
+      ".claude",
+      "CLAUDE.md",
+      // Vendored and kept byte-close to upstream, so a three-way refresh applies (its UPSTREAM.md).
+      "packages/anti-slop/upstream",
+      "pnpm-lock.yaml",
+      "skills-lock.json",
+    ],
   },
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
