@@ -24,8 +24,6 @@ export default defineConfig({
     categories: {
       correctness: "error",
       suspicious: "error",
-      pedantic: "off",
-      style: "off",
     },
     options: {
       // A dead `oxlint-disable` is a lie about the code. Make it fail.
@@ -80,7 +78,6 @@ export default defineConfig({
 
       "import/no-cycle": "error",
       "import/no-duplicates": "error",
-      "import/no-unassigned-import": "off",
       // A Package reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
       "import/no-relative-parent-imports": "error",
       // A `#` specifier resolves only with its extension; siblings carry theirs too, so all match.
@@ -134,10 +131,6 @@ export default defineConfig({
         },
       },
     ],
-
-    // Generated output, the isolated linker's symlinks, which would lint each Package twice, and the
-    // read-only clones.
-    ignorePatterns: ["**/node_modules/**", "**/dist/**", "references/*/"],
   },
   test: {
     // One project per Package; each Package's `vite.config.ts` holds its own test setup. The root's
