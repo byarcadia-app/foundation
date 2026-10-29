@@ -19,6 +19,7 @@ import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/requir
 import { noAnimatedColorRule } from "./rules/no-animated-color.ts";
 import { noAnimationCallbackWithoutReduceMotionRule } from "./rules/no-animation-callback-without-reduce-motion.ts";
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
+import { noCardSpacingClassRule } from "./rules/no-card-spacing-class.ts";
 import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
 import { noDynamicClassNameRule } from "./rules/no-dynamic-class-name.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
@@ -59,6 +60,7 @@ const plugin: Plugin = definePlugin({
     "no-animated-color": noAnimatedColorRule,
     "no-animation-callback-without-reduce-motion": noAnimationCallbackWithoutReduceMotionRule,
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
+    "no-card-spacing-class": noCardSpacingClassRule,
     "no-cross-platform-branch": noCrossPlatformBranchRule,
     "no-dynamic-class-name": noDynamicClassNameRule,
     "no-dynamic-process-env": noDynamicProcessEnvRule,
