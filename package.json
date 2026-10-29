@@ -15,7 +15,7 @@
     "changeset": "changeset",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
-    "check": "vp check && vp test run && pnpm build"
+    "check": "dw-sdlc gate"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",

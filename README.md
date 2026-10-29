@@ -11,16 +11,16 @@ packer, configured in the root `vite.config.ts`.
 
 ## Commands
 
-| command                 | what it does                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm check`            | the quality gate: `vp check` (format, lint, type check), then test and build                          |
-| `pnpm lint`             | type-aware rules and the type check, anti-slop loaded from source; `lint:fix`                         |
-| `pnpm format`           | format check; `format:fix` writes                                                                     |
-| `pnpm test`             | one test project per Package                                                                          |
-| `pnpm build`            | `vp pack` per Package: ESM + `.d.ts`, `exports` written, publint checked                              |
-| `pnpm changeset`        | record a change a Consumer App can observe                                                            |
-| `pnpm references:sync`  | bring each repository the `references` key lists to its ref; the sdlc plugin runs it at session start |
-| `pnpm references:setup` | write the `references/AGENTS.md` table from the key; `--check` fails when it is behind                |
+| command                 | what it does                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), the References table, test and build, then its Checks |
+| `pnpm lint`             | type-aware rules and the type check, anti-slop loaded from source; `lint:fix`                                          |
+| `pnpm format`           | format check; `format:fix` writes                                                                                      |
+| `pnpm test`             | one test project per Package                                                                                           |
+| `pnpm build`            | `vp pack` per Package: ESM + `.d.ts`, `exports` written, publint checked                                               |
+| `pnpm changeset`        | record a change a Consumer App can observe                                                                             |
+| `pnpm references:sync`  | bring each repository the `references` key lists to its ref; the sdlc plugin runs it at session start                  |
+| `pnpm references:setup` | write the `references/AGENTS.md` table from the key; `--check` fails when it is behind                                 |
 
 `pnpm install` installs a pre-commit hook that formats, lints and type-checks the staged files.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
