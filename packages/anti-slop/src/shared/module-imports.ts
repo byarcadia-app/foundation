@@ -54,6 +54,11 @@ export class ModuleImports {
     return staticMemberName(node);
   }
 
+  // The export a local name was imported as from this module; none when it came from elsewhere.
+  importedAs(local: string): string | null {
+    return this.#renamed.get(local) ?? null;
+  }
+
   // The name a callee stands for: a renamed import's original, a namespace member, or a bare name
   // as written. A member of anything but a namespace from this module is none.
   referencedName(node: ESTree.Node): string | null {

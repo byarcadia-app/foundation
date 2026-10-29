@@ -27,6 +27,7 @@ import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-
 import { noLiveQueryRule } from "./rules/no-live-query.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
 import { noPaddingInClassAndStyleRule } from "./rules/no-padding-in-class-and-style.ts";
+import { noPressableAroundChipRule } from "./rules/no-pressable-around-chip.ts";
 import { noReanimatedRunOnRule } from "./rules/no-reanimated-run-on.ts";
 import { noReferenceImportRule } from "./rules/no-reference-import.ts";
 import { noSharedValuePropertyAccessRule } from "./rules/no-shared-value-property-access.ts";
@@ -66,6 +67,7 @@ const plugin: Plugin = definePlugin({
     "no-live-query": noLiveQueryRule,
     "no-manual-memoization": noManualMemoizationRule,
     "no-padding-in-class-and-style": noPaddingInClassAndStyleRule,
+    "no-pressable-around-chip": noPressableAroundChipRule,
     "no-reanimated-run-on": noReanimatedRunOnRule,
     "no-reference-import": noReferenceImportRule,
     "no-shared-value-property-access": noSharedValuePropertyAccessRule,
