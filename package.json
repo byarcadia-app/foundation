@@ -13,7 +13,8 @@
     "format:fix": "vp fmt",
     "prepare": "vp config --no-agent",
     "changeset": "changeset",
-    "references:sync": "node scripts/references-sync.ts",
+    "references:sync": "dw-sdlc references sync",
+    "references:setup": "dw-sdlc references setup",
     "check": "vp check && vp test run && pnpm build"
   },
   "devDependencies": {
