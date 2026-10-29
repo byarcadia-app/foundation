@@ -21,7 +21,7 @@
       "markdown-refs": true,
       "temporal-language": true,
       "decision-records": true,
-      "file-size-ratchet": false,
+      "file-size-ratchet": true,
       "comment-budget": true
     }
   },
