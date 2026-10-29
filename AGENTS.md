@@ -20,8 +20,8 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ## Commands
 
-`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, test, build. Its Checks then each judge the tree: `agents-map` (this file names `pnpm check` and stays within budget), `markdown-refs` (relative links resolve), `temporal-language` (docs say what is true, not what changed) and `comment-budget` (a comment block holds at most three lines of prose). The other commands and the steps to add a Package are in `README.md`.
+`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, test, build. Its Checks then each judge the tree: `agents-map` (this file names `pnpm check` and stays within budget; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree), `markdown-refs` (relative links resolve), `temporal-language` (docs say what is true, not what changed) and `comment-budget` (a comment block holds at most three lines of prose). The other commands and the steps to add a Package are in `README.md`.
 
 - Every export carries an explicit type: declarations come from Oxc through `isolatedDeclarations`.
 - `pnpm build` rewrites each Package's `exports`; commit the result, or CI fails on the diff.
-- Dependencies are pinned exactly and must be at least 7 days old (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
+- Dependencies are pinned exactly and must be at least 7 days old, `dw-sdlc` aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
