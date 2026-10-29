@@ -138,6 +138,20 @@ export default defineConfig({
           "typescript/no-unsafe-type-assertion": "off",
         },
       },
+      {
+        // Vendored and byte-close to upstream (its UPSTREAM.md): only the rules upstream's code breaks
+        // are off. Ignoring the directory instead would drop its type check as well.
+        files: ["packages/anti-slop/upstream/**"],
+        rules: {
+          "import/no-relative-parent-imports": "off",
+          "no-underscore-dangle": "off",
+          "typescript/no-unnecessary-boolean-literal-compare": "off",
+          "typescript/no-unnecessary-condition": "off",
+          "typescript/no-unsafe-type-assertion": "off",
+          "typescript/prefer-optional-chain": "off",
+          "typescript/switch-exhaustiveness-check": "off",
+        },
+      },
     ],
   },
   test: {
