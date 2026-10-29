@@ -1,40 +1,12 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // Only what differs from oxfmt's defaults; `.gitignore` already keeps out `node_modules`, `dist`
+  // and the clones.
   fmt: {
-    printWidth: 100,
-    semi: true,
-    singleQuote: false,
-    trailingComma: "all",
-    arrowParens: "always",
     bracketSameLine: true,
-    bracketSpacing: true,
-    tabWidth: 2,
-    useTabs: false,
-    insertFinalNewline: true,
-    sortImports: {
-      groups: [
-        "builtin",
-        "external",
-        ["internal", "subpath"],
-        ["parent", "sibling", "index"],
-        "style",
-        "unknown",
-      ],
-      newlinesBetween: true,
-      order: "asc",
-    },
-    sortPackageJson: true,
-    ignorePatterns: [
-      "node_modules",
-      "dist",
-      ".agents",
-      ".claude",
-      "CLAUDE.md",
-      "pnpm-lock.yaml",
-      "skills-lock.json",
-      "references/*/",
-    ],
+    sortImports: true,
+    ignorePatterns: [".agents", ".claude", "CLAUDE.md", "pnpm-lock.yaml", "skills-lock.json"],
   },
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
