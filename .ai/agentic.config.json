@@ -1,10 +1,23 @@
 {
-  "$schema": "https://raw.githubusercontent.com/dominikwozniak/dw-sdlc/main/plugins/guardrails/config/agentic.config.schema.json",
+  "$schema": "../node_modules/dw-sdlc/config/agentic.config.schema.json",
   "version": 1,
   "packageManagers": {
     "node": "pnpm"
   },
   "commit": {
     "convention": "conventional"
+  },
+  "gate": {
+    "steps": ["pnpm exec vp check", "pnpm exec vp test run", "pnpm build"],
+    "checks": {
+      "primitives": false,
+      "agents-map": true,
+      "markdown-budget": false,
+      "markdown-refs": true,
+      "temporal-language": true,
+      "decision-records": false,
+      "file-size-ratchet": false,
+      "comment-budget": true
+    }
   }
 }
