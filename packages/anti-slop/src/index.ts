@@ -19,6 +19,7 @@ import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/requir
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
+import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
 
 // Each rule registers under its kebab-case name. Vendored rules come from `#upstream/rules/`
 // (`upstream/UPSTREAM.md`); first-party rules sit in `rules/`, each with its test.
@@ -45,6 +46,7 @@ const plugin: Plugin = definePlugin({
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-manual-memoization": noManualMemoizationRule,
+    "no-use-translation-return-type": noUseTranslationReturnTypeRule,
   },
 });
 
