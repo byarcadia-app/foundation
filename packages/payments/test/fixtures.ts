@@ -18,7 +18,7 @@ import type {
   PurchasesStoreProduct,
 } from "react-native-purchases";
 
-// react-native-purchases does not re-export its VERIFICATION_RESULT enum; this is the SDK's value.
+// SAFETY: react-native-purchases does not re-export its VERIFICATION_RESULT enum; this is its value.
 const NOT_REQUESTED = "NOT_REQUESTED" as PurchasesEntitlementInfo["verification"];
 
 const PURCHASED_AT = "2026-09-01T10:00:00.000Z";

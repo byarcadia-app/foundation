@@ -113,6 +113,7 @@ export default defineConfig({
       "anti-slop/no-unknown-returns": "error",
       "anti-slop/no-unknown-type-aliases": "error",
       "anti-slop/no-widen-then-assert": "error",
+      "anti-slop/require-safety-comment-for-type-assertion": "error",
       "anti-slop/no-animation-callback-without-reduce-motion": "error",
       "anti-slop/no-async-transaction-callback": "error",
       "anti-slop/no-card-spacing-class": "error",
@@ -171,6 +172,7 @@ export default defineConfig({
         files: ["packages/anti-slop/upstream/**"],
         rules: {
           "anti-slop/no-chained-type-assertions": "off",
+          "anti-slop/require-safety-comment-for-type-assertion": "off",
           "import/no-relative-parent-imports": "off",
           "no-underscore-dangle": "off",
           "typescript/no-unnecessary-boolean-literal-compare": "off",
