@@ -46,6 +46,11 @@ new RuleTester().run("no-collapsed-list-group-content", noCollapsedListGroupCont
       errors: collapsed,
     },
     {
+      name: "an important modifier",
+      code: `${HEROUI} <ListGroup.ItemContent className="!flex-none" />;`,
+      errors: collapsed,
+    },
+    {
       name: "flex-initial in a template",
       code: `${HEROUI} <ListGroup.ItemContent className={\`flex-initial\`} />;`,
       errors: collapsed,

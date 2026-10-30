@@ -43,7 +43,7 @@ const STYLE_EDGES: ReadonlyMap<string, readonly Edge[]> = new Map([
   ["paddingInlineStart", ["left"]],
 ]);
 
-const PADDING_UTILITY = /^!?(p|px|py|pt|pr|pb|pl|ps|pe)-./;
+const PADDING_UTILITY = /^(p|px|py|pt|pr|pb|pl|ps|pe)-./;
 
 function utilityEdges(token: string): readonly Edge[] {
   const prefix = PADDING_UTILITY.exec(utilityOf(token))?.[1];

@@ -84,6 +84,16 @@ new RuleTester().run("no-card-spacing-class", noCardSpacingClassRule, {
       errors: lost("rounded-xl"),
     },
     {
+      name: "an important modifier in front",
+      code: `${HEROUI} <Card className="!p-4" />;`,
+      errors: lost("!p-4"),
+    },
+    {
+      name: "an important modifier behind a variant",
+      code: `${HEROUI} <Card className="dark:rounded-xl!" />;`,
+      errors: lost("dark:rounded-xl!"),
+    },
+    {
       name: "a key of a class helper's object",
       code: `${HEROUI} <Card className={cn({ "px-4": roomy })} />;`,
       errors: lost("px-4"),

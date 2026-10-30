@@ -19,9 +19,10 @@ export function classTokensIn(text: string): string[] {
   return text.split(/\s+/).filter((token) => token !== "");
 }
 
-// The utility a token sets, without its variants: `pt-6` for `dark:pt-6`.
+// The utility a token sets, without its variants or important modifier: `pt-6` for `dark:pt-6`,
+// `!pt-6` and `pt-6!`.
 export function utilityOf(token: string): string {
-  return token.slice(token.lastIndexOf(":") + 1);
+  return token.slice(token.lastIndexOf(":") + 1).replace(/^!|!$/g, "");
 }
 
 function isClassNameAttribute(node: ESTree.JSXAttribute): boolean {
