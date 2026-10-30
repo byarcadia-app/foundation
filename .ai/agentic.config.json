@@ -15,7 +15,7 @@
       "pnpm build"
     ],
     "checks": {
-      "primitives": false,
+      "primitives": true,
       "agents-map": true,
       "markdown-budget": true,
       "markdown-refs": true,

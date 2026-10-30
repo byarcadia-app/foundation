@@ -44,6 +44,8 @@ clone, so a clone where another hook manager set it gets no hook until
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
 5. Run `pnpm build` and commit the `exports` the build writes into `package.json`.
+6. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
+   fails on a file no Primitive names.
 
 ## Releasing
 
