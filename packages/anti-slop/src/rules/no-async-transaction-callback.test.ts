@@ -8,6 +8,10 @@ new RuleTester().run("no-async-transaction-callback", noAsyncTransactionCallback
   valid: [
     { name: "a synchronous arrow", code: "db.transaction((tx) => { deletePosts(tx).run(); });" },
     {
+      name: "a synchronous function expression",
+      code: "db.transaction(function (tx) { replaceTags(tx).run(); });",
+    },
+    {
       name: "a named callback, whose kind is a type question",
       code: "db.transaction(replaceAll);",
     },

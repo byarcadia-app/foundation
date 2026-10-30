@@ -22,6 +22,11 @@ new RuleTester().run("no-dynamic-process-env", noDynamicProcessEnvRule, {
       errors: [{ messageId: "dynamicEnvVar" }],
     },
     {
+      name: "a bracketed process.env with a variable key",
+      code: 'const value = process["env"][name];',
+      errors: [{ messageId: "dynamicEnvVar" }],
+    },
+    {
       name: "destructuring",
       code: "const { EXPO_PUBLIC_API_URL } = process.env;",
       errors: [{ messageId: "envDestructuring" }],
