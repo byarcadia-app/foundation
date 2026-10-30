@@ -5,16 +5,16 @@ the root `vite.config.ts` loads it from source, so lint needs no build first. It
 its own release is decided.
 
 The plugin ships as built JS, never as raw `.ts`: Node does not strip types inside `node_modules`.
-The build bundles the vendored upstream code into `dist/index.js`, so a release ships upstream's
-`LICENSE` with it.
+The build bundles the vendored upstream code into `dist/index.js`, and `files` lists only `dist`:
+a release adds `upstream/LICENSE` to `files` first, so upstream's licence ships with its code.
 
 ## Sources
 
 One plugin, named `anti-slop`, holds rules from two sources:
 
 - **Upstream**: rules vendored from [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) into
-  `upstream/`, byte for byte, with their tests. `upstream/UPSTREAM.md` records the commit, what was
-  taken, what was left out and why, and how Foundation's toolchain treats the directory.
+  `upstream/`, byte for byte, with their tests. `upstream/UPSTREAM.md` records the commit, what it
+  takes, what it leaves out and why, and how Foundation's toolchain treats the directory.
   `upstream/LICENSE` is upstream's MIT licence.
 - **First-party**: rules in `src/rules/`, with their helpers in `src/shared/`. Most have a
   counterpart in grateful-me-app-v2's own plugin, the app where their bugs first showed.
@@ -52,7 +52,7 @@ from `./rules/`.
 | rule                                          | source      | reports                                                                                             | in Foundation                                                                      |
 | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `no-chained-type-assertions`                  | upstream    | `x as A as B` chains, unless every link is `as const`                                               | error                                                                              |
-| `no-known-value-widening`                     | upstream    | an annotation that widens a known value to `unknown`, `object`, an anonymous object or a dictionary | off: it reports returning an empty-dictionary accumulator through its own type     |
+| `no-known-value-widening`                     | upstream    | an annotation that widens a known value to `unknown`, `object`, an anonymous object or a dictionary | off: an upstream false positive (`upstream/UPSTREAM.md`)                           |
 | `no-module-mocking`                           | upstream    | `vi.mock`, `jest.mock` and their kin                                                                | error                                                                              |
 | `no-object-parameters`                        | upstream    | `object` as a parameter type                                                                        | error                                                                              |
 | `no-reduce-accumulator-copy`                  | upstream    | copying a reducer's accumulator on every step                                                       | error, beside oxlint's `oxc/no-accumulating-spread`                                |
@@ -67,13 +67,13 @@ from `./rules/`.
 | `require-safety-comment-for-type-assertion`   | upstream    | a type assertion without a `SAFETY:` comment                                                        | error                                                                              |
 | `no-animated-color`                           | first-party | `interpolateColor`, and `backgroundColor` or `borderColor` returned from `useAnimatedStyle`         | error                                                                              |
 | `no-animation-callback-without-reduce-motion` | first-party | a Reanimated animation with a completion callback and no inline `reduceMotion`                      | error                                                                              |
-| `no-async-transaction-callback`               | first-party | an `async` callback passed to `transaction()`                                                       | error                                                                              |
-| `no-card-spacing-class`                       | first-party | padding, radius or overflow classes on HeroUI's `Card`                                              | error                                                                              |
+| `no-async-transaction-callback`               | first-party | an `async` callback passed to a `transaction()` method                                              | error                                                                              |
+| `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                | error                                                                              |
 | `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it            | error                                                                              |
 | `no-cross-platform-branch`                    | first-party | web or android branches, and loading `react-native-web` or `react-dom`                              | off: an iOS-only app's policy, and `payments` handles Android                      |
 | `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                   | error                                                                              |
 | `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                          | error                                                                              |
-| `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX                                                                     | error                                                                              |
+| `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX children                                                            | error                                                                              |
 | `no-inline-focus-effect-callback`             | first-party | an inline callback passed to `useFocusEffect`                                                       | error                                                                              |
 | `no-live-query`                               | first-party | drizzle's `useLiveQuery`                                                                            | error                                                                              |
 | `no-manual-memoization`                       | first-party | `useMemo` and `useCallback`, for an app on the React Compiler                                       | off: `payments` memoizes on purpose, for its effects and its context value         |
@@ -85,9 +85,15 @@ from `./rules/`.
 | `no-stylesheet-create`                        | first-party | `StyleSheet.create`                                                                                 | error                                                                              |
 | `no-use-translation-return-type`              | first-party | `ReturnType<typeof useTranslation>`                                                                 | error                                                                              |
 
-The HeroUI rules report only a component imported from `heroui-native`, so an app's own `Card` is
-never mistaken for it. `no-dynamic-process-env` assumes no file layout: a Consumer App turns it off
-through `overrides` for files that run in Node, such as `app.config.ts`.
+Where the rules stop:
+
+- The HeroUI rules report only a component imported by name from `heroui-native`, so an app's own
+  `Card` is never mistaken for it. One reached through a namespace, as `HeroUI.Card`, goes unseen.
+- `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
+  a condition.
+- `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
+  layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
+  `app.config.ts`.
 
 ## Adding a rule
 

@@ -18,7 +18,7 @@ export const noReanimatedRunOnRule: Rule = defineRule({
     },
     messages: {
       reanimatedRunOn:
-        "`{{imported}}` is Reanimated's superseded scheduling API. Use `{{replacement}}` from `react-native-worklets` instead. Guides and agent skills still teach `{{imported}}`, which is why this is a rule and not a sentence in a doc.",
+        "`{{imported}}` is Reanimated's superseded scheduling API. Use `{{replacement}}` from `react-native-worklets` instead. Guides and agent skills teach `{{imported}}`; translate such code rather than copy it.",
     },
   },
   createOnce(context) {

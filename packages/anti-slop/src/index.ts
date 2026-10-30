@@ -56,7 +56,8 @@ const plugin: Plugin = definePlugin({
     "no-widen-then-assert": noWidenThenAssertRule,
     "require-safety-comment-for-type-assertion": requireSafetyCommentForTypeAssertionRule,
 
-    // First-party: traps of the Expo stack that oxlint's built-in rules do not cover.
+    // First-party: traps byArcadia's Expo apps and repositories meet, which oxlint's built-in rules
+    // do not cover.
     "no-animated-color": noAnimatedColorRule,
     "no-animation-callback-without-reduce-motion": noAnimationCallbackWithoutReduceMotionRule,
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,

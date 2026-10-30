@@ -1,6 +1,6 @@
 {
-  // The vendored rules are checked as upstream checks them: it sets neither flag below, and its code
-  // stays byte-close so a three-way refresh applies cleanly (UPSTREAM.md).
+  // Upstream sets neither flag below, and its code fails both. Turning them off here keeps that code
+  // byte-identical, so a three-way refresh applies cleanly (UPSTREAM.md).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "noUncheckedIndexedAccess": false,

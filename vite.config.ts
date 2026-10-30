@@ -10,7 +10,7 @@ export default defineConfig({
       ".agents",
       ".claude",
       "CLAUDE.md",
-      // Vendored and kept byte-close to upstream, so a three-way refresh applies (its UPSTREAM.md).
+      // Vendored and kept byte-identical to upstream, so a three-way refresh applies (its UPSTREAM.md).
       "packages/anti-slop/upstream",
       "pnpm-lock.yaml",
       "skills-lock.json",
@@ -174,7 +174,7 @@ export default defineConfig({
         },
       },
       {
-        // Vendored and byte-close to upstream (its UPSTREAM.md): only the rules upstream's code breaks
+        // Vendored and byte-identical to upstream (its UPSTREAM.md): only the rules upstream's code breaks
         // are off. Ignoring the directory instead would drop its type check as well.
         files: ["packages/anti-slop/upstream/**"],
         rules: {
