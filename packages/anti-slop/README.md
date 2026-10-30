@@ -29,6 +29,10 @@ from `./rules/`.
 - In the root `vite.config.ts`, the `fmt.ignorePatterns` entry for `packages/anti-slop/upstream`
   and the override that turns off, for that directory only, the rules upstream's code breaks.
   Ignoring the directory in lint instead would drop its type check.
+- For the Gate, in `.ai/`: the `comment-budget` roots in `agentic.config.json`, whose exclude
+  pathspec leaves `packages/anti-slop/upstream` out, and the entry in
+  `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts` at its
+  upstream length.
 
 ## Rule policy
 
@@ -111,7 +115,8 @@ A refresh follows the three-way flow of upstream's `skills/install-anti-slop/ref
 3. Review each rule upstream adds. Take it only with its test, measure it on Foundation, and record
    the decision in `UPSTREAM.md` and in the table above.
 4. Run `pnpm check`. When Foundation's lint flags new upstream code, add that rule to the vendored
-   override in the root `vite.config.ts` instead of editing the file.
+   override in the root `vite.config.ts` instead of editing the file. When a vendored file grows
+   past the Gate's file-size limit, its baseline entry is a decision for the owner, not a split.
 5. Rewrite `upstream/UPSTREAM.md` for the new commit: date, what was taken, what was left out, the
    divergences, and the upstream issues still open.
 
