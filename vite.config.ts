@@ -6,7 +6,15 @@ export default defineConfig({
   fmt: {
     bracketSameLine: true,
     sortImports: true,
-    ignorePatterns: [".agents", ".claude", "CLAUDE.md", "pnpm-lock.yaml", "skills-lock.json"],
+    ignorePatterns: [
+      ".agents",
+      ".claude",
+      "CLAUDE.md",
+      // Vendored and kept byte-identical to upstream, so a three-way refresh applies (its UPSTREAM.md).
+      "packages/anti-slop/upstream",
+      "pnpm-lock.yaml",
+      "skills-lock.json",
+    ],
   },
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
@@ -92,6 +100,41 @@ export default defineConfig({
       // `vitest` and `vite` imports come from Vite+. A Package that depends on `@oxlint/plugins` or
       // `oxlint`, as anti-slop does, keeps oxlint's own imports.
       "vite-plus/prefer-vite-plus-imports": "error",
+
+      // anti-slop, loaded from source above. Its plugin rules have no category, so each is listed.
+      // Pairs with `anti-slop/no-reduce-accumulator-copy`.
+      "oxc/no-accumulating-spread": "error",
+      "anti-slop/no-chained-type-assertions": "error",
+      "anti-slop/no-module-mocking": "error",
+      "anti-slop/no-object-parameters": "error",
+      "anti-slop/no-reduce-accumulator-copy": "error",
+      "anti-slop/no-reflect-apply": "error",
+      "anti-slop/no-reflect-get": "error",
+      // Foundation parses by hand, with no schema library: a type predicate is where a `typeof` goes.
+      "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
+      "anti-slop/no-unknown-parameters": "error",
+      "anti-slop/no-unknown-returns": "error",
+      "anti-slop/no-unknown-type-aliases": "error",
+      "anti-slop/no-unsafe-dictionary-type": "error",
+      "anti-slop/no-widen-then-assert": "error",
+      "anti-slop/require-safety-comment-for-type-assertion": "error",
+      "anti-slop/no-animated-color": "error",
+      "anti-slop/no-animation-callback-without-reduce-motion": "error",
+      "anti-slop/no-async-transaction-callback": "error",
+      "anti-slop/no-card-spacing-class": "error",
+      "anti-slop/no-collapsed-list-group-content": "error",
+      "anti-slop/no-dynamic-class-name": "error",
+      "anti-slop/no-dynamic-process-env": "error",
+      "anti-slop/no-hardcoded-jsx-text": "error",
+      "anti-slop/no-inline-focus-effect-callback": "error",
+      "anti-slop/no-live-query": "error",
+      "anti-slop/no-padding-in-class-and-style": "error",
+      "anti-slop/no-pressable-around-chip": "error",
+      "anti-slop/no-reanimated-run-on": "error",
+      "anti-slop/no-reference-import": "error",
+      "anti-slop/no-shared-value-property-access": "error",
+      "anti-slop/no-stylesheet-create": "error",
+      "anti-slop/no-use-translation-return-type": "error",
     },
 
     overrides: [
@@ -128,6 +171,25 @@ export default defineConfig({
         rules: {
           "typescript/no-deprecated": "off",
           "typescript/no-unsafe-type-assertion": "off",
+        },
+      },
+      {
+        // Vendored and byte-identical to upstream (its UPSTREAM.md): only the rules upstream's code breaks
+        // are off. Ignoring the directory instead would drop its type check as well.
+        files: ["packages/anti-slop/upstream/**"],
+        rules: {
+          "anti-slop/no-chained-type-assertions": "off",
+          "anti-slop/no-runtime-typeof": "off",
+          "anti-slop/no-unknown-parameters": "off",
+          "anti-slop/no-unsafe-dictionary-type": "off",
+          "anti-slop/require-safety-comment-for-type-assertion": "off",
+          "import/no-relative-parent-imports": "off",
+          "no-underscore-dangle": "off",
+          "typescript/no-unnecessary-boolean-literal-compare": "off",
+          "typescript/no-unnecessary-condition": "off",
+          "typescript/no-unsafe-type-assertion": "off",
+          "typescript/prefer-optional-chain": "off",
+          "typescript/switch-exhaustiveness-check": "off",
         },
       },
     ],

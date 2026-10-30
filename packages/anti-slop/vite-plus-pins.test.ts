@@ -13,6 +13,17 @@ interface Installed {
   url: URL;
 }
 
+function isManifest(value: unknown): value is Pick<Installed, "name" | "version"> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "version" in value &&
+    typeof value.version === "string"
+  );
+}
+
 function installed(specifier: string, base: URL): Installed {
   const path = findPackageJSON(specifier, base);
   if (path === undefined) {
@@ -20,14 +31,7 @@ function installed(specifier: string, base: URL): Installed {
   }
 
   const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
-  if (
-    typeof manifest !== "object" ||
-    manifest === null ||
-    !("name" in manifest) ||
-    typeof manifest.name !== "string" ||
-    !("version" in manifest) ||
-    typeof manifest.version !== "string"
-  ) {
+  if (!isManifest(manifest)) {
     throw new Error(`${path} has no name and version`);
   }
 

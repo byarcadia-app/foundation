@@ -10,7 +10,8 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#upstream/*": "./upstream/*"
   },
   "exports": {
     ".": "./dist/index.js",
