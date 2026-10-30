@@ -4,15 +4,18 @@ import type { ESTree, Rule } from "@oxlint/plugins";
 import { importedName } from "#src/shared/module-imports.ts";
 import { loadedModule } from "#src/shared/module-source.ts";
 
-function isDrizzle(source: string | null): boolean {
-  return source !== null && (source === "drizzle-orm" || source.startsWith("drizzle-orm/"));
+// The expo-sqlite driver's entry and the file that defines the hook, with or without an extension.
+const LIVE_QUERY_MODULE = /^drizzle-orm\/expo-sqlite(\/(index|query)(\.c?js)?)?$/;
+
+function isDrizzle(source: string): boolean {
+  return source === "drizzle-orm" || source.startsWith("drizzle-orm/");
 }
 
 // A namespace import, `require` and `import()` reach every export, so each answers for
-// `useLiveQuery`; otherwise any of them would turn the rule off.
-function reachesLiveQuery(specifier: ESTree.ImportDeclarationSpecifier): boolean {
+// `useLiveQuery` when its module exports it; otherwise any of them would turn the rule off.
+function reachesLiveQuery(specifier: ESTree.ImportDeclarationSpecifier, source: string): boolean {
   if (specifier.type === "ImportNamespaceSpecifier") {
-    return true;
+    return LIVE_QUERY_MODULE.test(source);
   }
 
   return specifier.type === "ImportSpecifier" && importedName(specifier) === "useLiveQuery";
@@ -32,19 +35,21 @@ export const noLiveQueryRule: Rule = defineRule({
   },
   createOnce(context) {
     function checkWholeModule(node: ESTree.Node) {
-      if (isDrizzle(loadedModule(node))) {
+      const source = loadedModule(node);
+      if (source !== null && LIVE_QUERY_MODULE.test(source)) {
         context.report({ node, messageId: "liveQuery" });
       }
     }
 
     return {
       ImportDeclaration(node) {
-        if (!isDrizzle(node.source.value)) {
+        const source = node.source.value;
+        if (!isDrizzle(source)) {
           return;
         }
 
         for (const specifier of node.specifiers) {
-          if (reachesLiveQuery(specifier)) {
+          if (reachesLiveQuery(specifier, source)) {
             context.report({ node: specifier, messageId: "liveQuery" });
           }
         }

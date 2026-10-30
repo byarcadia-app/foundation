@@ -11,6 +11,15 @@ new RuleTester().run("no-live-query", noLiveQueryRule, {
       name: "the same name from another module",
       code: 'import { useLiveQuery } from "./live-query";',
     },
+    {
+      name: "a namespace import of the schema builders",
+      code: 'import * as t from "drizzle-orm/sqlite-core";',
+    },
+    { name: "a require of the core", code: 'const { sql } = require("drizzle-orm");' },
+    {
+      name: "a dynamic import of the migrator",
+      code: 'const { migrate } = await import("drizzle-orm/expo-sqlite/migrator");',
+    },
   ],
   invalid: [
     {
@@ -36,6 +45,11 @@ new RuleTester().run("no-live-query", noLiveQueryRule, {
     {
       name: "a dynamic import",
       code: 'const driver = await import("drizzle-orm/expo-sqlite");',
+      errors,
+    },
+    {
+      name: "a namespace import of the module that defines it",
+      code: 'import * as live from "drizzle-orm/expo-sqlite/query";',
       errors,
     },
   ],
