@@ -28,6 +28,8 @@ export const noReferenceImportRule: Rule = defineRule({
 
     return {
       ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
       ImportExpression: check,
       CallExpression: check,
     };

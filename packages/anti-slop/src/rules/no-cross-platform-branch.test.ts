@@ -72,5 +72,15 @@ new RuleTester().run("no-cross-platform-branch", noCrossPlatformBranchRule, {
       code: 'const web = await import("react-native-web");',
       errors: imported("react-native-web"),
     },
+    {
+      name: "a re-export",
+      code: 'export { createRoot } from "react-dom/client";',
+      errors: imported("react-dom/client"),
+    },
+    {
+      name: "a re-export of everything",
+      code: 'export * from "react-native-web";',
+      errors: imported("react-native-web"),
+    },
   ],
 });

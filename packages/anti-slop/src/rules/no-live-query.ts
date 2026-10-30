@@ -21,6 +21,13 @@ function reachesLiveQuery(specifier: ESTree.ImportDeclarationSpecifier, source: 
   return specifier.type === "ImportSpecifier" && importedName(specifier) === "useLiveQuery";
 }
 
+// The source module's name for what a re-export passes on: `a` for `export { a as b } from`.
+function reexportedName(specifier: ESTree.ExportSpecifier): string {
+  const { local } = specifier;
+
+  return local.type === "Literal" ? local.value : local.name;
+}
+
 export const noLiveQueryRule: Rule = defineRule({
   meta: {
     type: "problem",
@@ -54,6 +61,19 @@ export const noLiveQueryRule: Rule = defineRule({
           }
         }
       },
+      ExportNamedDeclaration(node) {
+        const source = node.source?.value;
+        if (source === undefined || !isDrizzle(source)) {
+          return;
+        }
+
+        for (const specifier of node.specifiers) {
+          if (reexportedName(specifier) === "useLiveQuery") {
+            context.report({ node: specifier, messageId: "liveQuery" });
+          }
+        }
+      },
+      ExportAllDeclaration: checkWholeModule,
       ImportExpression: checkWholeModule,
       CallExpression: checkWholeModule,
     };

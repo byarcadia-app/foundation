@@ -16,6 +16,8 @@ new RuleTester().run("no-reference-import", noReferenceImportRule, {
       name: "an alias into such a folder",
       code: 'import { usePreferences } from "@/features/preferences/hooks";',
     },
+    { name: "a re-export from the app", code: 'export { Paywall } from "@/modules/paywall";' },
+    { name: "an export of a local", code: "const x = 1; export { x };" },
   ],
   invalid: [
     {
@@ -33,6 +35,16 @@ new RuleTester().run("no-reference-import", noReferenceImportRule, {
     {
       name: "a dynamic import",
       code: 'const db = await import("../references/other-app/src/db");',
+      errors,
+    },
+    {
+      name: "a re-export",
+      code: 'export { Paywall } from "../references/other-app/src/paywall";',
+      errors,
+    },
+    {
+      name: "a re-export of everything",
+      code: 'export * from "../../references/lib/src";',
       errors,
     },
   ],

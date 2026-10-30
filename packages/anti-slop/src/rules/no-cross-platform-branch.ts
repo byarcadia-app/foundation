@@ -34,7 +34,7 @@ export const noCrossPlatformBranchRule: Rule = defineRule({
       foreignPlatformBranch:
         "This app ships for iOS only, so a `{{platform}}` branch is dead code that reads as support. Delete the branch and keep the iOS path; ported code carries such guards, and they are what to drop.",
       foreignModuleImport:
-        "`{{source}}` is a web module, and this app ships for iOS only. Nothing may load it, in any form: `import`, `require` or `import()`.",
+        "`{{source}}` is a web module, and this app ships for iOS only. Nothing may load it, through `import`, `export … from`, `require` or `import()`.",
     },
   },
   createOnce(context) {
@@ -53,6 +53,8 @@ export const noCrossPlatformBranchRule: Rule = defineRule({
 
     return {
       ImportDeclaration: checkModule,
+      ExportNamedDeclaration: checkModule,
+      ExportAllDeclaration: checkModule,
       ImportExpression: checkModule,
       BinaryExpression(node) {
         reportBranch(node, EQUALITY.has(node.operator) ? comparedPlatform(node) : null);
