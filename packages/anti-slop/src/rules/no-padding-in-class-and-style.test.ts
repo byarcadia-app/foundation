@@ -56,6 +56,10 @@ new RuleTester().run("no-padding-in-class-and-style", noPaddingInClassAndStyleRu
       name: "a record key holding no padding",
       code: 'const INSET = { top: "pt-4", side: "px-4" }; const view = <View className={INSET.side} style={{ paddingTop: 0 }} />;',
     },
+    {
+      name: "a destructured binding is not its object",
+      code: 'const { inner } = { padding: 4, inner: { margin: 1 } }; const view = <View className="pt-4" style={inner} />;',
+    },
   ],
   invalid: [
     {

@@ -17,7 +17,8 @@ export function resolveVariable(
   return null;
 }
 
-// The initializer of a binding declared once, as `const`: nothing can be assigned over it.
+// The initializer of a binding declared once, as `const`: nothing can be assigned over it. A
+// destructured name has none of its own; the initializer belongs to the whole pattern.
 export function constantInit(variable: Variable): ESTree.Expression | null {
   const [definition] = variable.defs;
   if (variable.defs.length !== 1 || definition?.type !== "Variable") {
@@ -26,7 +27,11 @@ export function constantInit(variable: Variable): ESTree.Expression | null {
 
   const declarator = definition.node;
   const declaration = definition.parent;
-  if (declarator.type !== "VariableDeclarator" || declaration?.type !== "VariableDeclaration") {
+  if (
+    declarator.type !== "VariableDeclarator" ||
+    declarator.id.type !== "Identifier" ||
+    declaration?.type !== "VariableDeclaration"
+  ) {
     return null;
   }
 
