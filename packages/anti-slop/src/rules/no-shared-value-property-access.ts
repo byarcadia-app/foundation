@@ -1,6 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 import type { Rule } from "@oxlint/plugins";
 
+import { ModuleImports } from "#src/shared/module-imports.ts";
 import { constantInit, resolveVariable } from "#src/shared/scope.ts";
 import { staticMemberName } from "#src/shared/syntax.ts";
 
@@ -17,7 +18,15 @@ export const noSharedValuePropertyAccessRule: Rule = defineRule({
     },
   },
   createOnce(context) {
+    const reanimated = new ModuleImports("react-native-reanimated");
+
     return {
+      before() {
+        reanimated.reset();
+      },
+      ImportDeclaration(node) {
+        reanimated.record(node);
+      },
       MemberExpression(node) {
         const { object } = node;
         if (object.type !== "Identifier" || staticMemberName(node) !== "value") {
@@ -29,8 +38,7 @@ export const noSharedValuePropertyAccessRule: Rule = defineRule({
         const init = variable === null ? null : constantInit(variable);
         if (
           init?.type === "CallExpression" &&
-          init.callee.type === "Identifier" &&
-          init.callee.name === "useSharedValue"
+          reanimated.referencedName(init.callee) === "useSharedValue"
         ) {
           context.report({
             node,

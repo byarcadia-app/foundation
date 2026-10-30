@@ -43,5 +43,15 @@ new RuleTester().run("no-shared-value-property-access", noSharedValuePropertyAcc
       code: "const offset = useSharedValue(0); const onEnd = () => { offset.value += 1; };",
       errors: accessed("offset"),
     },
+    {
+      name: "under another local name",
+      code: 'import { useSharedValue as useSV } from "react-native-reanimated"; const sv = useSV(0); const read = sv.value;',
+      errors: accessed("sv"),
+    },
+    {
+      name: "through a namespace",
+      code: 'import * as Reanimated from "react-native-reanimated"; const sv = Reanimated.useSharedValue(0); const read = sv.value;',
+      errors: accessed("sv"),
+    },
   ],
 });
