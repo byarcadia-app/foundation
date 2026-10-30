@@ -1,16 +1,16 @@
 <!-- LEDE — one paragraph, at most 4 sentences. Why now: the problem this change answers.
      Present tense, as if the branch had always looked this way. No file list, no history, no
      "previously / now" — what changed since the last review goes in the chat.
-     e.g. "`pnpm references:sync` runs only by hand, so a fresh worktree starts without the clones.
-     A SessionStart hook runs it whenever a session opens." -->
+     e.g. "An agent that opens a file in a Package has no map to its part and the doc that explains it.
+     `.ai/primitives.json` is that map, and the `primitives` Check holds it true." -->
 
 ## What changes
 
 <!-- One to four bullets, one per unit of work, at most two lines each. Lead with the `path` or the
      **script**, then what it does. Nothing the diff already says, nothing merely planned.
      e.g.
-     - `.claude/hooks/sync-references.sh` — runs the sync at session start and never fails the session.
-     - **references:sync** — reports a directory the table no longer lists instead of deleting it. -->
+     - `.ai/primitives.json` — maps each file under `packages/` to the Primitive that owns it and its docs.
+     - `AGENTS.md` — a Task Router row sends an agent to the catalogue, as `agents-map` requires. -->
 
 ## How it flows
 
@@ -19,7 +19,7 @@
      heading included. No prose around it; the diagram stands alone. A fenced `mermaid` block
      holding something like:
          flowchart LR
-           start[session start] ==> hook[sync-references.sh] ==> sync[references:sync]
+           check[pnpm check] ==> steps[Steps, in order] ==> checks[Checks]
      Inside this comment the arrows are thick (==>), since a thin one would close the comment. -->
 
 ## Test plan
@@ -28,8 +28,8 @@
      names its regression test. Whatever is left to do by hand goes last, marked "by hand".
      e.g.
      - `pnpm check` — pass
-     - `pnpm references:sync` — 1 clone at head
-     - by hand: opened a session in a fresh worktree, the hook cloned the references -->
+     - `pnpm exec dw-sdlc primitives --paths <file>` — names the expected Primitive and its docs
+     - by hand: added a Package with no Primitive, the Gate failed on each of its files -->
 
 ## Risk
 
