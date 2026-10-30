@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "groups": [
+    { "id": "payments", "name": "@byarcadia-app/payments" },
+    { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" }
+  ],
+  "primitives": [
+    {
+      "id": "payments-package",
+      "name": "payments Package",
+      "group": "payments",
+      "summary": "RevenueCat purchases for Expo apps: the entry point, manifest, build and test config, and changelog",
+      "code": ["packages/payments"],
+      "docs": ["packages/payments/README.md", "packages/payments/CHANGELOG.md"]
+    },
+    {
+      "id": "payments-provider",
+      "name": "PaymentsProvider and usePayments",
+      "group": "payments",
+      "summary": "Configures the SDK, tracks the entitlement and reports through callbacks; usePayments reads it",
+      "code": ["packages/payments/src/provider", "packages/payments/src/types.ts"],
+      "docs": [
+        "packages/payments/README.md#paymentsprovider",
+        "packages/payments/README.md#usepayments"
+      ]
+    },
+    {
+      "id": "payments-hooks",
+      "name": "Offering and paywall hooks",
+      "group": "payments",
+      "summary": "useOfferings loads the offerings; usePaywall and useRescuePaywall drive the main and the rescue paywall",
+      "code": ["packages/payments/src/hooks"],
+      "docs": ["packages/payments/README.md#hooks"]
+    },
+    {
+      "id": "payments-errors",
+      "name": "Errors and translations",
+      "group": "payments",
+      "summary": "The PaymentsError codes and the default alert copy an app may translate",
+      "code": ["packages/payments/src/errors.ts", "packages/payments/src/translations.ts"],
+      "docs": ["packages/payments/README.md#errors", "packages/payments/README.md#translations"]
+    },
+    {
+      "id": "anti-slop-package",
+      "name": "anti-slop Package",
+      "group": "anti-slop",
+      "summary": "The oxlint JS plugin: the entry point that registers every rule, its manifest, build and test config",
+      "code": ["packages/anti-slop"],
+      "docs": ["packages/anti-slop/README.md#sources", "packages/anti-slop/README.md#what-is-ours"]
+    },
+    {
+      "id": "anti-slop-rules",
+      "name": "First-party rules",
+      "group": "anti-slop",
+      "summary": "Foundation's own lint rules, one file per rule",
+      "code": ["packages/anti-slop/src/rules"],
+      "docs": [
+        "packages/anti-slop/README.md#rule-policy",
+        "packages/anti-slop/README.md#adding-a-rule"
+      ]
+    },
+    {
+      "id": "anti-slop-shared",
+      "name": "Rule helpers",
+      "group": "anti-slop",
+      "summary": "Class text, import, module source, scope and syntax helpers the first-party rules share",
+      "code": ["packages/anti-slop/src/shared"],
+      "docs": ["packages/anti-slop/README.md#sources"]
+    },
+    {
+      "id": "anti-slop-upstream",
+      "name": "Vendored upstream rules",
+      "group": "anti-slop",
+      "summary": "Rules from dmmulroy/anti-slop, byte for byte, with their helpers; only UPSTREAM.md and tsconfig.json are ours",
+      "code": ["packages/anti-slop/upstream"],
+      "docs": [
+        "packages/anti-slop/upstream/UPSTREAM.md",
+        "packages/anti-slop/README.md#refreshing-upstream"
+      ]
+    }
+  ]
+}
