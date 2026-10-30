@@ -14,6 +14,14 @@ new RuleTester().run("no-dynamic-class-name", noDynamicClassNameRule, {
     },
     { name: "a record keyed by the variant", code: "<View className={TONE_CLASSES[tone]} />" },
     {
+      name: "a record keyed by a template",
+      code: "<View className={SIZE_CLASSES[`${variant}-${size}`]} />",
+    },
+    {
+      name: "a const read for its length inside a class",
+      code: 'const label = `${count} items`; const text = <Text className={label.length > 20 ? "text-sm" : "text-base"} />;',
+    },
+    {
       name: "a template that never reaches a class",
       code: "const label = `Hi ${name}`; const text = <Text>{label}</Text>;",
     },
@@ -44,6 +52,16 @@ new RuleTester().run("no-dynamic-class-name", noDynamicClassNameRule, {
     {
       name: "through a const",
       code: "const tone = `text-${level}`; const text = <Text className={tone} />;",
+      errors,
+    },
+    {
+      name: "a const holding cn()",
+      code: 'const tone = cn("text-sm", `text-${level}`); const text = <Text className={tone} />;',
+      errors,
+    },
+    {
+      name: "a const picking a template",
+      code: 'const tone = active ? `bg-${color}` : "bg-surface"; const view = <View className={tone} />;',
       errors,
     },
   ],

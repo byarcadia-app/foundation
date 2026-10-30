@@ -32,37 +32,75 @@ function isClassNameAttribute(node: ESTree.JSXAttribute): boolean {
   );
 }
 
-// The `className` or `*ClassName` attribute a node is written in. The walk stops at the first
-// attribute it meets, so text in a child of a classed element never counts as that element's class.
-function enclosingClassNameAttribute(node: ESTree.Node): ESTree.JSXAttribute | null {
-  for (let current: ESTree.Node | null = node; current !== null; current = current.parent) {
-    if (current.type === "JSXAttribute") {
-      return isClassNameAttribute(current) ? current : null;
-    }
+const PASSES_WHOLE: ReadonlySet<ESTree.Node["type"]> = new Set([
+  "ArrayExpression",
+  "ChainExpression",
+  "JSXExpressionContainer",
+  "LogicalExpression",
+  "ObjectExpression",
+  "ParenthesizedExpression",
+  "SpreadElement",
+  "TemplateLiteral",
+  "TSAsExpression",
+  "TSNonNullExpression",
+  "TSSatisfiesExpression",
+]);
+
+// Whether `parent` hands `child` on as class text: a branch, a concatenation, a class helper's
+// argument or object key. A member access or a comparison reads the value instead.
+function passesOn(parent: ESTree.Node, child: ESTree.Node): boolean {
+  if (parent.type === "ConditionalExpression") {
+    return child !== parent.test;
   }
 
-  return null;
+  if (parent.type === "BinaryExpression") {
+    return parent.operator === "+";
+  }
+
+  if (parent.type === "CallExpression") {
+    return child !== parent.callee;
+  }
+
+  if (parent.type === "Property") {
+    return child === parent.key;
+  }
+
+  return PASSES_WHOLE.has(parent.type);
 }
 
-// The class attribute a value reaches: written into it, or bound by `const` to a name used in it.
-// A value held in an object member stays out of reach, which keeps records of whole literals legal.
+// Where a value ends up: the parent of the outermost node that still carries it as class text.
+function holderOf(node: ESTree.Node): ESTree.Node | null {
+  let current = node;
+  while (current.parent !== null && passesOn(current.parent, current)) {
+    current = current.parent;
+  }
+
+  return current.parent;
+}
+
+function asClassNameAttribute(node: ESTree.Node | null): ESTree.JSXAttribute | null {
+  return node?.type === "JSXAttribute" && isClassNameAttribute(node) ? node : null;
+}
+
+// The class attribute a value reaches: written into it, or held by a `const` whose name is. A
+// record lookup reads its key rather than passing it on, which keeps records of whole literals legal.
 export function reachedClassNameAttribute(
   node: ESTree.Node,
   sourceCode: SourceCode,
 ): ESTree.JSXAttribute | null {
-  const direct = enclosingClassNameAttribute(node);
-  const { parent } = node;
-  if (direct !== null || parent?.type !== "VariableDeclarator" || parent.init !== node) {
-    return direct;
+  const holder = holderOf(node);
+  if (
+    holder?.type !== "VariableDeclarator" ||
+    holder.id.type !== "Identifier" ||
+    holder.parent.type !== "VariableDeclaration" ||
+    holder.parent.kind !== "const"
+  ) {
+    return asClassNameAttribute(holder);
   }
 
-  if (parent.parent.type !== "VariableDeclaration" || parent.parent.kind !== "const") {
-    return null;
-  }
-
-  for (const variable of sourceCode.getDeclaredVariables(parent)) {
+  for (const variable of sourceCode.getDeclaredVariables(holder)) {
     for (const reference of variable.references) {
-      const attribute = enclosingClassNameAttribute(reference.identifier);
+      const attribute = asClassNameAttribute(holderOf(reference.identifier));
       if (attribute !== null) {
         return attribute;
       }

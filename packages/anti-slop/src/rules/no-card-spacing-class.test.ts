@@ -73,5 +73,20 @@ new RuleTester().run("no-card-spacing-class", noCardSpacingClassRule, {
       code: `${HEROUI} const CLS = "gap-2 pe-4"; <Card className={CLS} />;`,
       errors: lost("pe-4"),
     },
+    {
+      name: "a const picking a class",
+      code: `${HEROUI} const CLS = compact ? "p-2" : "gap-2"; <Card className={CLS} />;`,
+      errors: lost("p-2"),
+    },
+    {
+      name: "a const holding cn()",
+      code: `${HEROUI} const CLS = cn("gap-2", "rounded-xl"); <Card className={CLS} />;`,
+      errors: lost("rounded-xl"),
+    },
+    {
+      name: "a key of a class helper's object",
+      code: `${HEROUI} <Card className={cn({ "px-4": roomy })} />;`,
+      errors: lost("px-4"),
+    },
   ],
 });
