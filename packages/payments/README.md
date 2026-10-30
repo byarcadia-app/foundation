@@ -14,9 +14,9 @@ pnpm add @byarcadia-app/payments react-native-purchases
 
 | peer dependency          | version |
 | ------------------------ | ------- |
-| `react`                  | >= 19   |
+| `react`                  | ^19.0.0 |
 | `react-native`           | >= 0.86 |
-| `react-native-purchases` | >= 10   |
+| `react-native-purchases` | ^10.0.0 |
 
 The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
 RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
