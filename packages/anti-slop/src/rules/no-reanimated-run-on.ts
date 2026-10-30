@@ -3,7 +3,7 @@ import type { ESTree, Rule } from "@oxlint/plugins";
 
 import { ModuleImports } from "#src/shared/module-imports.ts";
 
-// Reanimated 4 still exports both; the scheduling pair moved to react-native-worklets.
+// Reanimated 4 exports both, but worklet scheduling belongs to react-native-worklets.
 const REPLACEMENTS: ReadonlyMap<string, string> = new Map([
   ["runOnJS", "scheduleOnRN"],
   ["runOnUI", "scheduleOnUI"],

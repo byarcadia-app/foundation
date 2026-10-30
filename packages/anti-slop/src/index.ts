@@ -36,8 +36,7 @@ import { noSharedValuePropertyAccessRule } from "./rules/no-shared-value-propert
 import { noStyleSheetCreateRule } from "./rules/no-stylesheet-create.ts";
 import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
 
-// Each rule registers under its kebab-case name. Vendored rules come from `#upstream/rules/`
-// (`upstream/UPSTREAM.md`); first-party rules sit in `rules/`, each with its test.
+// Each rule registers under its kebab-case name; `upstream/UPSTREAM.md` records the vendored ones.
 const plugin: Plugin = definePlugin({
   meta: { name: "anti-slop" },
   rules: {

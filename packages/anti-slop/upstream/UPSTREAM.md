@@ -25,8 +25,8 @@ Copied byte for byte from upstream's `src/`:
   ES2022 ceiling.
 - `rules/no-conditional-empty-object-spread` and `rules/no-shape-in-symbol-names`: style and naming
   taste, with no class of bug behind them.
-- `rules/require-readable-spacing`, its CLI test and `vendor/eslint-stylistic/`, which only that rule
-  uses: blank lines are formatting, and formatting belongs to oxfmt.
+- `rules/require-readable-spacing`, its CLI test and `vendor/eslint-stylistic/`, which only that
+  rule uses: blank lines are formatting, and formatting belongs to oxfmt.
 - `effect/`: Effect architecture rules, and no Package depends on `effect`.
 - `index.ts`: Foundation registers the rules it takes in its own entry point.
 - Everything outside `src/`: the README, the install skill and upstream's tooling.
@@ -41,10 +41,13 @@ differently:
   `create` methods to `createOnce` rules. oxlint ignores those, and on oxlint 1.88.0 both entry
   points report identical diagnostics.
 - **Format**: the root `vite.config.ts` lists it in `fmt.ignorePatterns`.
-- **Lint**: an override in the root `vite.config.ts` turns off the seven rules upstream's code breaks.
-  Every other rule, and the type check, still run here.
+- **Lint**: an override in the root `vite.config.ts` turns off the rules upstream's code breaks,
+  Foundation's own and anti-slop's alike. Every other rule, and the type check, still run here.
 - **Type check**: `tsconfig.json` turns off `noUncheckedIndexedAccess` and `isolatedDeclarations`,
-  which upstream does not set.
+  which upstream does not set. ADR 0002's explicit export types bind Foundation's own code; the
+  build's declarations cover only the plugin's entry, so no vendored export reaches them.
+- **Gate**: the `comment-budget` roots in `.ai/agentic.config.json` leave this directory out, and
+  `.ai/file-size-ratchet.baseline.json` holds `shared/dictionary-types.ts` at its 515 lines.
 - **Tests**: the RuleTester tests run unchanged in the Package's vitest project through
   `../vitest.setup.ts`; each test's own `lang: "ts"` overrides that setup's TSX default.
 - **Versions**: upstream pins oxlint 1.78.0. Here the rules run on the oxlint Vite+ ships.

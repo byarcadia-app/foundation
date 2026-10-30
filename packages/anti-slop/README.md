@@ -16,8 +16,8 @@ One plugin, named `anti-slop`, holds rules from two sources:
   `upstream/`, byte for byte, with their tests. `upstream/UPSTREAM.md` records the commit, what was
   taken, what was left out and why, and how Foundation's toolchain treats the directory.
   `upstream/LICENSE` is upstream's MIT licence.
-- **First-party**: rules in `src/rules/`, with their helpers in `src/shared/`. Most began in
-  grateful-me-app-v2's own plugin and were written again here in Foundation's idiom.
+- **First-party**: rules in `src/rules/`, with their helpers in `src/shared/`. Most have a
+  counterpart in grateful-me-app-v2's own plugin, the app where their bugs first showed.
 
 `src/index.ts` registers both: vendored rules through the `#upstream/*` import, first-party rules
 from `./rules/`.
