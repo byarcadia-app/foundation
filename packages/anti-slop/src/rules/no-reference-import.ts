@@ -3,6 +3,9 @@ import type { ESTree, Rule } from "@oxlint/plugins";
 
 import { loadedModule } from "#src/shared/module-source.ts";
 
+// A whole path segment: `./preferences/store` only contains the letters.
+const INTO_REFERENCES = /(^|\/)references\//;
+
 export const noReferenceImportRule: Rule = defineRule({
   meta: {
     type: "problem",
@@ -17,7 +20,8 @@ export const noReferenceImportRule: Rule = defineRule({
   },
   createOnce(context) {
     function check(node: ESTree.Node) {
-      if (loadedModule(node)?.includes("references/") === true) {
+      const source = loadedModule(node);
+      if (source !== null && INTO_REFERENCES.test(source)) {
         context.report({ node, messageId: "referenceImport" });
       }
     }
