@@ -15,6 +15,10 @@ export function staticClassText(node: ESTree.Node): string | null {
   return node.quasis[0]?.value.cooked ?? null;
 }
 
+export function classTokensIn(text: string): string[] {
+  return text.split(/\s+/).filter((token) => token !== "");
+}
+
 // The utility a token sets, without its variants: `pt-6` for `dark:pt-6`.
 export function utilityOf(token: string): string {
   return token.slice(token.lastIndexOf(":") + 1);
@@ -66,4 +70,20 @@ export function reachedClassNameAttribute(
   }
 
   return null;
+}
+
+export interface ReachedClass {
+  element: ESTree.JSXElementName;
+  tokens: string[];
+}
+
+// The tokens of fixed class text and the element whose class attribute the text reaches.
+export function reachedClass(node: ESTree.Node, sourceCode: SourceCode): ReachedClass | null {
+  const text = staticClassText(node);
+  const element = text === null ? null : reachedClassNameAttribute(node, sourceCode)?.parent;
+  if (text === null || element?.type !== "JSXOpeningElement") {
+    return null;
+  }
+
+  return { element: element.name, tokens: classTokensIn(text) };
 }

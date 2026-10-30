@@ -7,6 +7,13 @@ export interface NamedImport {
   imported: string;
 }
 
+// The export a specifier brings in, whatever local name it takes: `a` for `import { a as b }`.
+export function importedName(specifier: ESTree.ImportSpecifier): string {
+  const { imported } = specifier;
+
+  return imported.type === "Identifier" ? imported.name : imported.value;
+}
+
 // What one file imports from one module. `createOnce` builds a rule's visitor once for the whole
 // run, so the rule calls `reset` from its `before` hook.
 export class ModuleImports {
@@ -34,8 +41,7 @@ export class ModuleImports {
       if (specifier.type === "ImportNamespaceSpecifier") {
         this.#namespaces.add(specifier.local.name);
       } else if (specifier.type === "ImportSpecifier") {
-        const { imported } = specifier;
-        const name = imported.type === "Identifier" ? imported.name : imported.value;
+        const name = importedName(specifier);
         this.#renamed.set(specifier.local.name, name);
         named.push({ specifier, imported: name });
       }

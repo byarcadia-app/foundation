@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
-import { reachedClassNameAttribute, staticClassText, utilityOf } from "#src/shared/class-name.ts";
+import { reachedClass, utilityOf } from "#src/shared/class-name.ts";
 import { ModuleImports } from "#src/shared/module-imports.ts";
 
 // Beside the `flex: 1` HeroUI gives the content, each leaves Yoga a flex basis of 0.
@@ -20,7 +20,7 @@ function enclosingElement(node: ESTree.Node): ESTree.JSXElement | null {
   return null;
 }
 
-const GRAMMAR =
+const REMEDY =
   "Put a bare `ListGroup.ItemTitle` in the item instead, with `flex-1` on the suffix and `truncate` on the value.";
 
 export const noCollapsedListGroupContentRule: Rule = defineRule({
@@ -31,8 +31,8 @@ export const noCollapsedListGroupContentRule: Rule = defineRule({
         "Disallow classes that collapse HeroUI's `ListGroup.ItemContent`; beside its own `flex: 1` they squeeze the title to nothing.",
     },
     messages: {
-      collapsedContent: `\`{{utility}}\` on \`ListGroup.ItemContent\` draws a zero-wide box, so the title beside a value goes blank. HeroUI gives the content \`flex: 1\`, which no class unsets, and next to it \`{{utility}}\` leaves Yoga a flex basis of 0. ${GRAMMAR}`,
-      valueBesideContent: `Text in a \`ListGroup.ItemSuffix\` beside a \`ListGroup.ItemContent\` squeezes the title, which wraps one letter per line under a long value. The content's \`flex: 1\` is a flex basis of 0 in Yoga, and the suffix never shrinks, so the value keeps its width and the title gets what is left. ${GRAMMAR}`,
+      collapsedContent: `\`{{utility}}\` on \`ListGroup.ItemContent\` draws a zero-wide box, so the title beside a value goes blank. HeroUI gives the content \`flex: 1\`, which no class unsets, and next to it \`{{utility}}\` leaves Yoga a flex basis of 0. ${REMEDY}`,
+      valueBesideContent: `Text in a \`ListGroup.ItemSuffix\` beside a \`ListGroup.ItemContent\` squeezes the title, which wraps one letter per line under a long value. The content's \`flex: 1\` is a flex basis of 0 in Yoga, and the suffix never shrinks, so the value keeps its width and the title gets what is left. ${REMEDY}`,
     },
   },
   createOnce(context) {
@@ -78,15 +78,13 @@ export const noCollapsedListGroupContentRule: Rule = defineRule({
     }
 
     function check(node: ESTree.Node) {
-      const text = staticClassText(node);
-      const attribute = text === null ? null : reachedClassNameAttribute(node, context.sourceCode);
-      const element = attribute?.parent;
-      if (text === null || element?.type !== "JSXOpeningElement") {
+      const reached = reachedClass(node, context.sourceCode);
+      if (reached === null || partName(reached.element) !== "ListGroup.ItemContent") {
         return;
       }
 
-      const utility = text.split(/\s+/).find((token) => COLLAPSING.has(utilityOf(token)));
-      if (utility !== undefined && partName(element.name) === "ListGroup.ItemContent") {
+      const utility = reached.tokens.find((token) => COLLAPSING.has(utilityOf(token)));
+      if (utility !== undefined) {
         context.report({ node, messageId: "collapsedContent", data: { utility } });
       }
     }

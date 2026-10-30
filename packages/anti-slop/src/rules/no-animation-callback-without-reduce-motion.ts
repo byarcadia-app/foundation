@@ -53,12 +53,16 @@ export const noAnimationCallbackWithoutReduceMotionRule: Rule = defineRule({
       },
       CallExpression(node) {
         const name = reanimated.referencedName(node.callee);
-        const at = name === null ? undefined : ANIMATIONS.get(name);
-        if (name === null || at === undefined || !isCallback(node.arguments[at.callback])) {
+        const positions = name === null ? undefined : ANIMATIONS.get(name);
+        if (
+          name === null ||
+          positions === undefined ||
+          !isCallback(node.arguments[positions.callback])
+        ) {
           return;
         }
 
-        if (!statesReduceMotion(node.arguments[at.config])) {
+        if (!statesReduceMotion(node.arguments[positions.config])) {
           context.report({ node, messageId: "missingReduceMotion", data: { name } });
         }
       },

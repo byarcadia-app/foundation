@@ -1,16 +1,11 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
+import { importedName } from "#src/shared/module-imports.ts";
 import { loadedModule } from "#src/shared/module-source.ts";
 
 function isDrizzle(source: string | null): boolean {
   return source !== null && (source === "drizzle-orm" || source.startsWith("drizzle-orm/"));
-}
-
-function importedName(specifier: ESTree.ImportSpecifier): string {
-  const { imported } = specifier;
-
-  return imported.type === "Identifier" ? imported.name : imported.value;
 }
 
 // A namespace import, `require` and `import()` reach every export, so each answers for

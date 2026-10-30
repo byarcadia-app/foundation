@@ -1,9 +1,9 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule, SourceCode } from "@oxlint/plugins";
 
-import { staticClassText, utilityOf } from "#src/shared/class-name.ts";
+import { classTokensIn, staticClassText, utilityOf } from "#src/shared/class-name.ts";
 import { constantInit, resolveVariable } from "#src/shared/scope.ts";
-import { isStringLiteral, staticPropertyKey } from "#src/shared/syntax.ts";
+import { staticMemberName, staticPropertyKey } from "#src/shared/syntax.ts";
 
 type Edge = "top" | "right" | "bottom" | "left";
 
@@ -69,14 +69,6 @@ function unwrap(node: ESTree.Node): ESTree.Node {
   return current;
 }
 
-function memberKey(node: ESTree.MemberExpression): string | null {
-  if (!node.computed) {
-    return node.property.type === "Identifier" ? node.property.name : null;
-  }
-
-  return isStringLiteral(node.property) ? node.property.value : null;
-}
-
 // Every expression a node may evaluate to: through `const` bindings, both branches of `?:`, `&&`,
 // `||` and `??`, and a record read by its key, or by any key when the key is not fixed.
 function candidates(sourceCode: SourceCode, node: ESTree.Node, depth: number): ESTree.Node[] {
@@ -108,7 +100,7 @@ function candidates(sourceCode: SourceCode, node: ESTree.Node, depth: number): E
   }
 
   if (current.type === "MemberExpression") {
-    const key = memberKey(current);
+    const key = staticMemberName(current);
 
     return candidates(sourceCode, current.object, next).flatMap((record) =>
       record.type !== "ObjectExpression"
@@ -139,7 +131,7 @@ function classTokens(sourceCode: SourceCode, node: ESTree.Node, depth: number): 
 
     const text = staticClassText(value);
 
-    return text === null ? [] : text.split(/\s+/).filter((token) => token !== "");
+    return text === null ? [] : classTokensIn(text);
   });
 }
 

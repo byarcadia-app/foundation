@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
-import { reachedClassNameAttribute, staticClassText, utilityOf } from "#src/shared/class-name.ts";
+import { reachedClass, utilityOf } from "#src/shared/class-name.ts";
 import { ModuleImports } from "#src/shared/module-imports.ts";
 
 // Everything HeroUI's card surface hard-sets: padding, border radius, overflow and border curve.
@@ -17,15 +17,6 @@ function losesToSurface(token: string): boolean {
   const utility = utilityOf(token);
 
   return SPACING.test(utility) || RADIUS.test(utility) || OVERRIDDEN.has(utility);
-}
-
-function elementName(attribute: ESTree.JSXAttribute): string | null {
-  const element = attribute.parent;
-  if (element.type !== "JSXOpeningElement") {
-    return null;
-  }
-
-  return element.name.type === "JSXIdentifier" ? element.name.name : null;
 }
 
 export const noCardSpacingClassRule: Rule = defineRule({
@@ -44,14 +35,13 @@ export const noCardSpacingClassRule: Rule = defineRule({
     const heroui = new ModuleImports("heroui-native");
 
     function check(node: ESTree.Node) {
-      const text = staticClassText(node);
-      const attribute = text === null ? null : reachedClassNameAttribute(node, context.sourceCode);
-      const element = attribute === null ? null : elementName(attribute);
-      if (text === null || element === null || heroui.importedAs(element) !== "Card") {
+      const reached = reachedClass(node, context.sourceCode);
+      const element = reached?.element;
+      if (element?.type !== "JSXIdentifier" || heroui.importedAs(element.name) !== "Card") {
         return;
       }
 
-      const utility = text.split(/\s+/).find((token) => token !== "" && losesToSurface(token));
+      const utility = reached?.tokens.find((token) => losesToSurface(token));
       if (utility !== undefined) {
         context.report({ node, messageId: "cardSpacingClass", data: { utility } });
       }

@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
-import { staticMemberName } from "#src/shared/syntax.ts";
+import { isInlineFunction, staticMemberName } from "#src/shared/syntax.ts";
 
 function isTransactionCall(node: ESTree.CallExpression): boolean {
   return node.callee.type === "MemberExpression" && staticMemberName(node.callee) === "transaction";
@@ -9,11 +9,7 @@ function isTransactionCall(node: ESTree.CallExpression): boolean {
 
 // Only an inline callback is judged: whether a named one is `async` is a type question.
 function isAsyncCallback(node: ESTree.Node): boolean {
-  if (node.type !== "ArrowFunctionExpression" && node.type !== "FunctionExpression") {
-    return false;
-  }
-
-  return node.async;
+  return isInlineFunction(node) && node.async;
 }
 
 export const noAsyncTransactionCallbackRule: Rule = defineRule({

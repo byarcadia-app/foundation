@@ -4,6 +4,12 @@ export function isStringLiteral(node: ESTree.Node): node is ESTree.StringLiteral
   return node.type === "Literal" && typeof node.value === "string";
 }
 
+export function isInlineFunction(
+  node: ESTree.Node,
+): node is ESTree.ArrowFunctionExpression | ESTree.Function {
+  return node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression";
+}
+
 // `a.b` and `a["b"]` name the same member: a rule that read only the first would be dodged by a
 // keystroke.
 export function staticMemberName(node: ESTree.MemberExpression): string | null {

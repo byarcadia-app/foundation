@@ -1,6 +1,8 @@
 import { defineRule } from "@oxlint/plugins";
 import type { Rule } from "@oxlint/plugins";
 
+import { isInlineFunction } from "#src/shared/syntax.ts";
+
 export const noInlineFocusEffectCallbackRule: Rule = defineRule({
   meta: {
     type: "problem",
@@ -22,7 +24,7 @@ export const noInlineFocusEffectCallbackRule: Rule = defineRule({
           return;
         }
 
-        if (effect?.type === "ArrowFunctionExpression" || effect?.type === "FunctionExpression") {
+        if (effect !== undefined && isInlineFunction(effect)) {
           context.report({ node: effect, messageId: "inlineFocusEffectCallback" });
         }
       },

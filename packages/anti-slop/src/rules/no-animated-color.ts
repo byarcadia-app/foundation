@@ -2,7 +2,7 @@ import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
 import { ModuleImports } from "#src/shared/module-imports.ts";
-import { staticPropertyKey } from "#src/shared/syntax.ts";
+import { isInlineFunction, staticPropertyKey } from "#src/shared/syntax.ts";
 
 const COLOR_PROPERTIES: ReadonlySet<string> = new Set(["backgroundColor", "borderColor"]);
 
@@ -40,7 +40,7 @@ function returnsIn(statement: ESTree.Node | null): ESTree.ObjectExpression[] {
 
 // Objects written inline only: a style built elsewhere is a cross-file question.
 function returnedObjects(callback: ESTree.Node): ESTree.ObjectExpression[] {
-  if (callback.type !== "ArrowFunctionExpression" && callback.type !== "FunctionExpression") {
+  if (!isInlineFunction(callback)) {
     return [];
   }
 
