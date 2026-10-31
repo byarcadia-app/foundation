@@ -20,7 +20,7 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm format`           | format check; `format:fix` writes                                                                                                          |
 | `pnpm test`             | one test project per Package and per Tool                                                                                                  |
 | `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                               |
-| `pnpm changeset`        | record a change a Consumer App can observe                                                                                                 |
+| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does       |
 | `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one has a changeset; `--update` writes them                   |
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                          |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                         |
@@ -77,8 +77,8 @@ Packages and Tools release the same way: each one that is not private is publish
 changesets. `.github/workflows/release.yaml` runs on every push to `main`:
 
 1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
-   versions and writes the changelogs. GitHub does not run the quality gate on it, because
-   `GITHUB_TOKEN` opened it.
+   versions and writes the changelogs, then `vp fmt` formats them. GitHub does not run the quality
+   gate on it, because `GITHUB_TOKEN` opened it.
 2. Merging it leaves versions that npm does not have yet. The workflow runs `pnpm check`, packs
    those Packages and Tools, publishes them with public access, and creates a git tag and a GitHub
    release for each one. A private Package or Tool is never packed.
