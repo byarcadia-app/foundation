@@ -3,7 +3,8 @@
   "groups": [
     { "id": "payments", "name": "@byarcadia-app/payments" },
     { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
-    { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" }
+    { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
+    { "id": "storage", "name": "@byarcadia-app/storage" }
   ],
   "primitives": [
     {
@@ -115,6 +116,25 @@
       "summary": "captureException and reportRejection, tagged by the app's own Operation union; development logs instead",
       "code": ["packages/error-reporting/src/error-reporter.ts"],
       "docs": ["packages/error-reporting/README.md#createerrorreporter"]
+    },
+    {
+      "id": "storage-package",
+      "name": "storage Package",
+      "group": "storage",
+      "summary": "Typed MMKV storage for Expo apps: the entry point, manifest, build and test config, and the MMKV stand-in",
+      "code": ["packages/storage"],
+      "docs": ["packages/storage/README.md#setup"]
+    },
+    {
+      "id": "storage-registry",
+      "name": "createStorage and the registry",
+      "group": "storage",
+      "summary": "Reads, writes and a hook over the app's MMKV instance, each value parsed with its entry's schema or read as its default",
+      "code": ["packages/storage/src/create-storage.ts"],
+      "docs": [
+        "packages/storage/README.md#createstorage",
+        "packages/storage/README.md#reading-and-writing"
+      ]
     }
   ]
 }
