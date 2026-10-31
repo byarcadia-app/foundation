@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/tsconfig",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "TypeScript preset for Expo apps: strict options under the ES2022 ceiling Hermes sets.",
   "keywords": [
     "expo",
