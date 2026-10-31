@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/references.schema.json",
+  "version": 1,
+  "references": [
+    {
+      "dir": "vite-plus",
+      "repository": "https://github.com/voidzero-dev/vite-plus",
+      "ref": "v{vite-plus}",
+      "skip": ["crates", ".claude"],
+      "what": "the source of Vite+, the toolchain behind `vp`, at the installed version: `docs/` the guide and config reference, `packages/cli/` the CLI, `rfcs/` the why",
+      "when": "a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly"
+    },
+    {
+      "dir": "grateful-me-app-v2",
+      "repository": "https://github.com/byarcadia-app/grateful-me-app-v2",
+      "ref": "main",
+      "skip": [".claude", ".agents", ".ai", "references"],
+      "what": "a Consumer App: byArcadia's Expo app on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
+      "when": "a change to `payments` touches what a Consumer App calls: the provider, a hook, an error"
+    }
+  ]
+}
