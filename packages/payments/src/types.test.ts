@@ -9,6 +9,7 @@ import type {
 
 type OnTrackEvent = NonNullable<NonNullable<PaymentsConfig["callbacks"]>["onTrackEvent"]>;
 
+// The type check proves these: the handler fits `OnTrackEvent`, and each branch sees narrowed params.
 const narrowingHandler: OnTrackEvent = (name, params) => {
   if (name === "restore_failed") {
     expectTypeOf(params).toEqualTypeOf<{ source: string }>();

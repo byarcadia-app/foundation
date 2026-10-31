@@ -55,15 +55,20 @@ describe("useRestore", () => {
     expect(onTrackEvent).toHaveBeenLastCalledWith("restore_failed", { source: "settings" });
   });
 
-  it("calls onRestoreFailed when the store fails", async () => {
-    const { result, onRestoreFailed } = renderRestore();
+  it("resolves false, tracks and calls onRestoreFailed when the store fails", async () => {
+    const { result, onTrackEvent, onRestoreFailed } = renderRestore();
     vi.mocked(Purchases.restorePurchases).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
     );
 
-    await act(() => result.current.restore());
+    let isRestored = true;
+    await act(async () => {
+      isRestored = await result.current.restore();
+    });
 
+    expect(isRestored).toBe(false);
     expect(onRestoreFailed).toHaveBeenCalledOnce();
+    expect(onTrackEvent).toHaveBeenLastCalledWith("restore_failed", { source: "settings" });
   });
 
   it("is restoring until the store answers", async () => {

@@ -6,8 +6,8 @@ paywall and restore purchases. Analytics, alerts and navigation stay in the app:
 through callbacks.
 
 It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutus*` export
-`Payments*`. The provider state Grateful Me read around it, `useRestore`, the paywall guard and
-`isTestStoreKeyInRelease` come from `byarcadia-app/grateful-me-app-v2` at `7093192f`.
+`Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
+`isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
 
 ## Installation
 

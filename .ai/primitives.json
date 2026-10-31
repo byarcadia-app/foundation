@@ -17,7 +17,7 @@
       "id": "payments-provider",
       "name": "PaymentsProvider and usePayments",
       "group": "payments",
-      "summary": "Waits for the app to configure RevenueCat, tracks the entitlement, reports through typed callbacks",
+      "summary": "Waits for the app to configure RevenueCat, guards its key, tracks the entitlement, reports via typed callbacks",
       "code": [
         "packages/payments/src/provider",
         "packages/payments/src/types.ts",

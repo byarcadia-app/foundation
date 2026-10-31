@@ -86,7 +86,7 @@ export const PaymentsProvider = ({
   const customerInfoVersion = useRef(0);
 
   // The SDK listener and the actions read these through a ref, so a new callbacks object or
-  // entitlement name never re-configures RevenueCat.
+  // entitlement name never starts the provider again.
   const latest = useRef({ entitlementName, callbacks });
   useLayoutEffect(() => {
     latest.current = { entitlementName, callbacks };
