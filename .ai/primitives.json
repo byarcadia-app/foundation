@@ -8,7 +8,8 @@
     { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" },
     { "id": "analytics", "name": "@byarcadia-app/analytics" },
     { "id": "i18n", "name": "@byarcadia-app/i18n" },
-    { "id": "api-report", "name": "@byarcadia-app/api-report" }
+    { "id": "api-report", "name": "@byarcadia-app/api-report" },
+    { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" }
   ],
   "primitives": [
     {
@@ -214,6 +215,18 @@
       "summary": "The Gate step: each public unit's committed .d.ts matches its build, and a change since origin/main has a changeset",
       "code": ["tools/api-report"],
       "docs": ["tools/api-report/README.md#usage", "README.md#the-api-report"]
+    },
+    {
+      "id": "oxlint-config-tool",
+      "name": "oxlint-config Tool",
+      "group": "oxlint-config",
+      "summary": "The preset an Expo app's .oxlintrc.json extends by path: plugins, categories and rules, its manifest and test",
+      "code": ["tools/oxlint-config"],
+      "docs": [
+        "tools/oxlint-config/README.md#setup",
+        "tools/oxlint-config/README.md#what-it-sets",
+        "tools/oxlint-config/README.md#what-it-leaves-to-the-app"
+      ]
     }
   ]
 }

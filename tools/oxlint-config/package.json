@@ -1,0 +1,33 @@
+{
+  "name": "@byarcadia-app/oxlint-config",
+  "version": "0.0.0",
+  "description": "oxlint preset for Expo apps: the categories and rules byArcadia's apps share.",
+  "keywords": [
+    "expo",
+    "lint",
+    "oxlint",
+    "oxlint-config",
+    "react-native"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/tools/oxlint-config#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "tools/oxlint-config"
+  },
+  "files": [
+    "preset.json"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./preset.json",
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "vite-plus": "catalog:"
+  }
+}
