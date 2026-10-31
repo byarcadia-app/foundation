@@ -5,16 +5,16 @@ import { createSentryOptions } from "./index.ts";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
-function releaseOptions(keptBreadcrumbCategories: readonly string[]): ReactNativeOptions {
+function optionsKeeping(keptBreadcrumbCategories: readonly string[]): ReactNativeOptions {
   return createSentryOptions({ dsn: DSN, environment: "production", keptBreadcrumbCategories });
 }
 
 async function send(event: ErrorEvent): Promise<ErrorEvent | null | undefined> {
-  return releaseOptions(["expo.updates"]).beforeSend?.(event, {});
+  return optionsKeeping(["expo.updates"]).beforeSend?.(event, {});
 }
 
 function record(breadcrumb: Breadcrumb): Breadcrumb | null | undefined {
-  return releaseOptions(["expo.updates", "navigation"]).beforeBreadcrumb?.(breadcrumb);
+  return optionsKeeping(["expo.updates", "navigation"]).beforeBreadcrumb?.(breadcrumb);
 }
 
 describe("in a release build", () => {

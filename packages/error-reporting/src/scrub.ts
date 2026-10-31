@@ -9,11 +9,14 @@ function withoutParams(text: string): string {
   return start === -1 ? text : text.slice(0, start);
 }
 
-export function keepsBreadcrumb({ category }: Breadcrumb, kept: ReadonlySet<string>): boolean {
-  return category !== undefined && kept.has(category);
+export function keepsBreadcrumb(
+  { category }: Breadcrumb,
+  keptCategories: ReadonlySet<string>,
+): boolean {
+  return category !== undefined && keptCategories.has(category);
 }
 
-export function scrubEvent(event: ErrorEvent, keptBreadcrumbs: ReadonlySet<string>): ErrorEvent {
+export function scrubEvent(event: ErrorEvent, keptCategories: ReadonlySet<string>): ErrorEvent {
   for (const exception of event.exception?.values ?? []) {
     if (exception.value !== undefined) {
       exception.value = withoutParams(exception.value);
@@ -28,7 +31,7 @@ export function scrubEvent(event: ErrorEvent, keptBreadcrumbs: ReadonlySet<strin
 
   if (event.breadcrumbs !== undefined) {
     event.breadcrumbs = event.breadcrumbs.filter((breadcrumb) =>
-      keepsBreadcrumb(breadcrumb, keptBreadcrumbs),
+      keepsBreadcrumb(breadcrumb, keptCategories),
     );
   }
 

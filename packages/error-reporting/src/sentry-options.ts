@@ -15,7 +15,7 @@ export function createSentryOptions({
   environment,
   keptBreadcrumbCategories,
 }: SentryOptionsConfig): ReactNativeOptions {
-  const keptBreadcrumbs = new Set(keptBreadcrumbCategories);
+  const keptCategories = new Set(keptBreadcrumbCategories);
 
   return {
     dsn,
@@ -27,8 +27,8 @@ export function createSentryOptions({
     attachScreenshot: false,
     attachViewHierarchy: false,
     enableAutoSessionTracking: true,
-    beforeSend: (event) => scrubEvent(event, keptBreadcrumbs),
+    beforeSend: (event) => scrubEvent(event, keptCategories),
     beforeBreadcrumb: (breadcrumb) =>
-      keepsBreadcrumb(breadcrumb, keptBreadcrumbs) ? breadcrumb : null,
+      keepsBreadcrumb(breadcrumb, keptCategories) ? breadcrumb : null,
   };
 }

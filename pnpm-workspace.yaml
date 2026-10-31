@@ -39,8 +39,8 @@ strictDepBuilds: true
 
 # Each entry gets a comment on what its script does and why it may or may not run.
 allowBuilds:
-  # Reached through @sentry/react-native, error-reporting's peer. Its postinstall downloads the
-  # sentry-cli binary for source map uploads; nothing in this repository runs the CLI.
+  # Reached through @sentry/react-native, which error-reporting's tests install. Its postinstall
+  # downloads the sentry-cli binary for source map uploads; nothing in this repository runs the CLI.
   "@sentry/cli": false
 
 audit:

@@ -12,6 +12,7 @@ export default defineProject({
       // the stand-in under `test/`.
       {
         find: /^@sentry\/react-native$/,
+        // Not `new URL(…)`: this file's type check sees React Native's `URL`, which Node refuses.
         replacement: join(import.meta.dirname, "test/fake-sentry.ts"),
       },
     ],

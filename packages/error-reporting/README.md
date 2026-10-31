@@ -57,8 +57,7 @@ void updateWidget().catch(reportRejection("widget.update"));
 | ---------------------- | ------- |
 | `@sentry/react-native` | ^8.0.0  |
 
-The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
-An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
+The Package ships ESM with type declarations. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
 `pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
 Packages that depend on it the same day.
 
@@ -96,9 +95,11 @@ its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
 - It keeps only the breadcrumbs whose category is listed.
 
 `beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
-recorded. Grateful Me lists only `expo.updates`, which the SDK builds from its own strings:
-`sentry.event` repeats the previous event's message, and the other categories can carry what a
-person typed or touched.
+recorded.
+
+Grateful Me lists only `expo.updates`. The SDK builds that category from its own strings.
+`sentry.event` repeats the previous event's message. The other categories can carry what a person
+typed or touched.
 
 ## createErrorReporter
 
