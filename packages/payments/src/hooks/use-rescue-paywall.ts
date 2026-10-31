@@ -1,7 +1,8 @@
-import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
+import { useOneAtATime } from "#src/hooks/use-one-at-a-time.ts";
+import { useRestore } from "#src/hooks/use-restore.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseRescuePaywallOptions {
@@ -38,34 +39,19 @@ export const useRescuePaywall = ({
   termsUrl,
   privacyUrl,
 }: UseRescuePaywallOptions): UseRescuePaywallResult => {
-  const { restorePurchases, purchasePackage, onTrackEvent } = usePayments();
+  const { purchasePackage, onTrackEvent } = usePayments();
+  const { restore } = useRestore({ source: "rescue_paywall", onRestoreSuccess, onRestoreFailed });
+  const { isBusy: isPurchasing, run } = useOneAtATime();
 
-  const [isPurchasing, setIsPurchasing] = useState(false);
-
-  const handleRestorePurchases = async () => {
-    onTrackEvent?.("paywall_restore_purchases");
-    setIsPurchasing(true);
-
-    try {
-      const restored = await restorePurchases();
-
-      if (restored) {
-        onTrackEvent?.("paywall_restore_purchases_success");
-        onRestoreSuccess?.();
-      } else {
-        onTrackEvent?.("paywall_restore_failed");
-        onRestoreFailed?.();
-      }
-    } finally {
-      setIsPurchasing(false);
-    }
-  };
+  const handleRestorePurchases = () =>
+    run(async () => {
+      await restore();
+    });
 
   const handlePurchasePackage = async () => {
     if (!rescueOffer) return;
 
-    try {
-      setIsPurchasing(true);
+    await run(async () => {
       onTrackEvent?.("paywall_purchase_package", {
         is_rescue_offer: true,
       });
@@ -82,12 +68,10 @@ export const useRescuePaywall = ({
           is_rescue_offer: true,
         });
       } else {
-        onTrackEvent?.("paywall_purchase_failed");
+        onTrackEvent?.("paywall_purchase_failed", { is_rescue_offer: true });
         onPurchaseFailed?.();
       }
-    } finally {
-      setIsPurchasing(false);
-    }
+    });
   };
 
   const handleClosePress = () => {
@@ -98,14 +82,14 @@ export const useRescuePaywall = ({
   };
 
   const handleTermsPress = () => {
-    onTrackEvent?.("paywall_terms_pressed");
+    onTrackEvent?.("paywall_terms_pressed", { is_rescue_offer: true });
     if (termsUrl) {
       void Linking.openURL(termsUrl);
     }
   };
 
   const handlePrivacyPress = () => {
-    onTrackEvent?.("paywall_privacy_pressed");
+    onTrackEvent?.("paywall_privacy_pressed", { is_rescue_offer: true });
     if (privacyUrl) {
       void Linking.openURL(privacyUrl);
     }

@@ -1,8 +1,10 @@
 import { act } from "@testing-library/react";
 import { Linking } from "react-native";
 import Purchases, { PACKAGE_TYPE, PURCHASES_ERROR_CODE } from "react-native-purchases";
+import type { CustomerInfo, MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { deferred } from "#test/deferred.ts";
 import {
   annualPackage,
   customerInfo,
@@ -75,7 +77,10 @@ describe("usePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", {
+      type: "annual",
+      is_rescue_offer: false,
+    });
   });
 
   it("tracks a cancelled purchase as a cancel, not a failure", async () => {
@@ -92,7 +97,7 @@ describe("usePaywall", () => {
       type: "annual",
       is_rescue_offer: false,
     });
-    expect(onTrackEvent).not.toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent.mock.calls.map(([name]) => name)).not.toContain("paywall_purchase_failed");
     expect(result.current.isPurchasing).toBe(false);
   });
 
@@ -112,7 +117,7 @@ describe("usePaywall", () => {
     await act(() => result.current.handleRestorePurchases());
 
     expect(onRestoreSuccess).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_restore_purchases_success");
+    expect(onTrackEvent).toHaveBeenCalledWith("restore_purchases_success", { source: "paywall" });
   });
 
   it("reports a restore that finds nothing", async () => {
@@ -123,7 +128,43 @@ describe("usePaywall", () => {
     await act(() => result.current.handleRestorePurchases());
 
     expect(onRestoreFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_restore_failed");
+    expect(onTrackEvent).toHaveBeenCalledWith("restore_failed", { source: "paywall" });
+  });
+
+  it("starts nothing else while a purchase runs", async () => {
+    const onPurchaseSuccess = vi.fn();
+    const { result, annualOffer } = renderPaywall({ onPurchaseSuccess });
+    const answer = deferred<MakePurchaseResult>();
+    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+
+    await act(async () => {
+      const first = result.current.handlePurchasePackage();
+      const second = result.current.handlePurchasePackage();
+      const restore = result.current.handleRestorePurchases();
+      answer.resolve(purchaseResult(customerInfo([entitlement()]), annualOffer));
+      await Promise.all([first, second, restore]);
+    });
+
+    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(onPurchaseSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isPurchasing).toBe(false);
+  });
+
+  it("starts no purchase while a restore runs", async () => {
+    const { result } = renderPaywall();
+    const answer = deferred<CustomerInfo>();
+    vi.mocked(Purchases.restorePurchases).mockReturnValue(answer.promise);
+
+    await act(async () => {
+      const restore = result.current.handleRestorePurchases();
+      const purchase = result.current.handlePurchasePackage();
+      answer.resolve(customerInfo());
+      await Promise.all([restore, purchase]);
+    });
+
+    expect(Purchases.restorePurchases).toHaveBeenCalledOnce();
+    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
   });
 
   it("closes and tracks the close", () => {
@@ -139,12 +180,16 @@ describe("usePaywall", () => {
   });
 
   it("opens the terms and privacy links it is given, and nothing without them", () => {
-    const { result } = renderPaywall({ termsUrl: "https://example.com/terms" });
+    const { result, onTrackEvent } = renderPaywall({ termsUrl: "https://example.com/terms" });
 
     act(() => result.current.handleTermsPress());
     act(() => result.current.handlePrivacyPress());
 
     expect(Linking.openURL).toHaveBeenCalledOnce();
     expect(Linking.openURL).toHaveBeenCalledWith("https://example.com/terms");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_terms_pressed", { is_rescue_offer: false });
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_privacy_pressed", {
+      is_rescue_offer: false,
+    });
   });
 });

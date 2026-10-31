@@ -1,7 +1,9 @@
 import { act } from "@testing-library/react";
 import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
+import type { MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { deferred } from "#test/deferred.ts";
 import {
   customerInfo,
   entitlement,
@@ -55,7 +57,7 @@ describe("useRescuePaywall", () => {
     expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_cancelled", {
       is_rescue_offer: true,
     });
-    expect(onTrackEvent).not.toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent.mock.calls.map(([name]) => name)).not.toContain("paywall_purchase_failed");
   });
 
   it("calls onPurchaseFailed when the store fails", async () => {
@@ -68,7 +70,7 @@ describe("useRescuePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", { is_rescue_offer: true });
   });
 
   it("buys nothing without a rescue offer", async () => {
@@ -77,6 +79,49 @@ describe("useRescuePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+  });
+
+  it("tracks a restore as the rescue paywall's", async () => {
+    const onRestoreSuccess = vi.fn();
+    const { result, onTrackEvent } = renderRescue({ onRestoreSuccess });
+    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+
+    await act(() => result.current.handleRestorePurchases());
+
+    expect(onRestoreSuccess).toHaveBeenCalledOnce();
+    expect(onTrackEvent).toHaveBeenCalledWith("restore_purchases_success", {
+      source: "rescue_paywall",
+    });
+  });
+
+  it("starts nothing else while a purchase runs", async () => {
+    const onPurchaseSuccess = vi.fn();
+    const { result, rescueOffer } = renderRescue({ onPurchaseSuccess });
+    const answer = deferred<MakePurchaseResult>();
+    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+
+    await act(async () => {
+      const first = result.current.handlePurchasePackage();
+      const second = result.current.handlePurchasePackage();
+      const restore = result.current.handleRestorePurchases();
+      answer.resolve(purchaseResult(customerInfo([entitlement()]), rescueOffer));
+      await Promise.all([first, second, restore]);
+    });
+
+    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(onPurchaseSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isPurchasing).toBe(false);
+  });
+
+  it("tracks the legal links as the rescue paywall's", () => {
+    const { result, onTrackEvent } = renderRescue();
+
+    act(() => result.current.handleTermsPress());
+    act(() => result.current.handlePrivacyPress());
+
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_terms_pressed", { is_rescue_offer: true });
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_privacy_pressed", { is_rescue_offer: true });
   });
 
   it("tracks the close as the rescue paywall's", () => {

@@ -39,6 +39,7 @@ const notStubbed = (name: string) => () => Promise.reject(new Error(`${name} is 
 
 const Purchases = {
   configure: vi.fn<typeof RealPurchases.configure>(),
+  isConfigured: vi.fn<typeof RealPurchases.isConfigured>(),
   setLogLevel: vi.fn<typeof RealPurchases.setLogLevel>(),
   addCustomerInfoUpdateListener: vi.fn<typeof RealPurchases.addCustomerInfoUpdateListener>(),
   removeCustomerInfoUpdateListener: vi.fn<typeof RealPurchases.removeCustomerInfoUpdateListener>(),
@@ -52,11 +53,12 @@ const Purchases = {
 
 export default Purchases;
 
-/** Back to a configured-but-empty SDK: any call a test did not stub rejects loudly. */
+/** Back to an SDK the app has configured, and empty: any call a test did not stub rejects loudly. */
 export function resetFakePurchases() {
   listeners.clear();
 
   Purchases.configure.mockReset();
+  Purchases.isConfigured.mockReset().mockResolvedValue(true);
   Purchases.setLogLevel.mockReset().mockResolvedValue(undefined);
   Purchases.addCustomerInfoUpdateListener.mockReset().mockImplementation((listener) => {
     listeners.add(listener);

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
+import { useOneAtATime } from "#src/hooks/use-one-at-a-time.ts";
+import { useRestore } from "#src/hooks/use-restore.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UsePaywallOptions {
@@ -42,40 +44,26 @@ export const usePaywall = ({
   termsUrl,
   privacyUrl,
 }: UsePaywallOptions): UsePaywallResult => {
-  const { restorePurchases, purchasePackage, onTrackEvent } = usePayments();
+  const { purchasePackage, onTrackEvent } = usePayments();
+  const { restore } = useRestore({ source: "paywall", onRestoreSuccess, onRestoreFailed });
+  const { isBusy: isPurchasing, run } = useOneAtATime();
 
   const [subscriptionType, setSubscriptionType] = useState<"monthly" | "annual">("annual");
-  const [isPurchasing, setIsPurchasing] = useState(false);
 
   const handleSubscriptionTypeChange = (type: "monthly" | "annual") => {
     onTrackEvent?.("paywall_subscription_type_changed", { type });
     setSubscriptionType(type);
   };
 
-  const handleRestorePurchases = async () => {
-    onTrackEvent?.("paywall_restore_purchases");
-    setIsPurchasing(true);
-
-    try {
-      const restored = await restorePurchases();
-
-      if (restored) {
-        onTrackEvent?.("paywall_restore_purchases_success");
-        onRestoreSuccess?.();
-      } else {
-        onTrackEvent?.("paywall_restore_failed");
-        onRestoreFailed?.();
-      }
-    } finally {
-      setIsPurchasing(false);
-    }
-  };
+  const handleRestorePurchases = () =>
+    run(async () => {
+      await restore();
+    });
 
   const handlePurchasePackage = async () => {
     if (!monthlyOffer || !annualOffer) return;
 
-    try {
-      setIsPurchasing(true);
+    await run(async () => {
       onTrackEvent?.("paywall_purchase_package", {
         type: subscriptionType,
         is_rescue_offer: false,
@@ -96,12 +84,13 @@ export const usePaywall = ({
           is_rescue_offer: false,
         });
       } else {
-        onTrackEvent?.("paywall_purchase_failed");
+        onTrackEvent?.("paywall_purchase_failed", {
+          type: subscriptionType,
+          is_rescue_offer: false,
+        });
         onPurchaseFailed?.();
       }
-    } finally {
-      setIsPurchasing(false);
-    }
+    });
   };
 
   const handleClosePress = () => {
@@ -112,14 +101,14 @@ export const usePaywall = ({
   };
 
   const handleTermsPress = () => {
-    onTrackEvent?.("paywall_terms_pressed");
+    onTrackEvent?.("paywall_terms_pressed", { is_rescue_offer: false });
     if (termsUrl) {
       void Linking.openURL(termsUrl);
     }
   };
 
   const handlePrivacyPress = () => {
-    onTrackEvent?.("paywall_privacy_pressed");
+    onTrackEvent?.("paywall_privacy_pressed", { is_rescue_offer: false });
     if (privacyUrl) {
       void Linking.openURL(privacyUrl);
     }

@@ -1,0 +1,47 @@
+import { describe, expectTypeOf, it } from "vite-plus/test";
+
+import type {
+  PaymentsConfig,
+  PaymentsEvent,
+  PaymentsEventMap,
+  PaymentsEventParams,
+} from "./types.ts";
+
+type OnTrackEvent = NonNullable<NonNullable<PaymentsConfig["callbacks"]>["onTrackEvent"]>;
+
+// The type check proves these: the handler fits `OnTrackEvent`, and each branch sees narrowed params.
+const narrowingHandler: OnTrackEvent = (name, params) => {
+  if (name === "restore_failed") {
+    expectTypeOf(params).toEqualTypeOf<{ source: string }>();
+  }
+
+  if (name === "paywall_subscription_type_changed") {
+    expectTypeOf(params).toEqualTypeOf<{ type: "monthly" | "annual" }>();
+  }
+
+  if (name === "paywall_terms_pressed") {
+    expectTypeOf(params).toEqualTypeOf<{ is_rescue_offer: boolean }>();
+  }
+};
+
+const plainHandler = (_name: string, _params?: PaymentsEventParams) => {};
+
+describe("PaymentsEventMap", () => {
+  it("narrows a handler's params by the event name", () => {
+    expectTypeOf(narrowingHandler).toBeFunction();
+  });
+
+  it("takes a handler written against plain names and flat params", () => {
+    expectTypeOf(plainHandler).toExtend<OnTrackEvent>();
+  });
+
+  it("hands every event's params as flat values", () => {
+    expectTypeOf<PaymentsEventMap[keyof PaymentsEventMap]>().toExtend<PaymentsEventParams>();
+  });
+
+  it("refuses an event this Package does not track, or one without its params", () => {
+    expectTypeOf<["paywall_opened"]>().not.toExtend<PaymentsEvent>();
+    expectTypeOf<["restore_failed"]>().not.toExtend<PaymentsEvent>();
+    expectTypeOf<["restore_failed", { source: "settings" }]>().toExtend<PaymentsEvent>();
+  });
+});

@@ -14,7 +14,7 @@ export type ProviderProps = Partial<PaymentsConfig>;
  */
 export function renderInPayments<Result>(hook: () => Result, props: ProviderProps = {}) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <PaymentsProvider apiKey="test_key" entitlementName={ENTITLEMENT} {...props}>
+    <PaymentsProvider entitlementName={ENTITLEMENT} {...props}>
       {children}
     </PaymentsProvider>
   );

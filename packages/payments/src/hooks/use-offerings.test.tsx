@@ -193,7 +193,8 @@ describe("useOfferings", () => {
   });
 
   it("stops loading and hands over the init error when the SDK never started", async () => {
-    const { result } = renderInPayments(() => useOfferings(), { apiKey: "" });
+    vi.mocked(Purchases.isConfigured).mockResolvedValue(false);
+    const { result } = renderInPayments(() => useOfferings());
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatchObject({ code: "INIT_FAILED" });

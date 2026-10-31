@@ -7,6 +7,8 @@ import { customerInfo } from "./fixtures.ts";
 import { Linking, setPlatformOS } from "./react-native.ts";
 
 beforeEach(() => {
+  // Metro defines it in every app build; a test of a Release build stubs it false.
+  vi.stubGlobal("__DEV__", true);
   resetFakePurchases();
   // A fresh install on iOS: RevenueCat knows the person, they own nothing, and the store has no
   // eligibility answer for any product.
@@ -19,4 +21,5 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
