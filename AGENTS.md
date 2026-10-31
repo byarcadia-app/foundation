@@ -28,7 +28,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ## Commands
 
-`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, test, build. Its Checks then each judge the tree:
+`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, test, build, `api-report`. Its Checks then each judge the tree:
 
 - `agents-map`: this file names `pnpm check` and stays within budget; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree.
 - `markdown-refs`: relative links resolve.
@@ -43,4 +43,5 @@ The other commands and the steps to add a Package or a Tool are in `README.md`.
 
 - Every export carries an explicit type: declarations come from Oxc through `isolatedDeclarations`.
 - `pnpm build` rewrites the `exports` of each Package and Tool; commit the result, or CI fails on the diff.
+- Each public Package and Tool with a `build` script commits its API report, the `.d.ts` its build emits, under `api-report/`. `pnpm api-report --update` writes it after `pnpm build`; a report that differs from `origin/main` needs a changeset for its unit.
 - Dependencies are pinned exactly and must be at least 7 days old, `dw-sdlc` aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.

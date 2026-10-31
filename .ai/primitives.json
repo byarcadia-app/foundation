@@ -6,7 +6,8 @@
     { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
     { "id": "storage", "name": "@byarcadia-app/storage" },
     { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" },
-    { "id": "analytics", "name": "@byarcadia-app/analytics" }
+    { "id": "analytics", "name": "@byarcadia-app/analytics" },
+    { "id": "api-report", "name": "@byarcadia-app/api-report" }
   ],
   "primitives": [
     {
@@ -180,6 +181,14 @@
         "packages/analytics/README.md#the-clients-options",
         "packages/analytics/README.md#the-allowlist"
       ]
+    },
+    {
+      "id": "api-report-tool",
+      "name": "api-report Tool",
+      "group": "api-report",
+      "summary": "The Gate step: each public unit's committed .d.ts matches its build, and a change since origin/main has a changeset",
+      "code": ["tools/api-report"],
+      "docs": ["tools/api-report/README.md#usage", "README.md#the-api-report"]
     }
   ]
 }

@@ -13,16 +13,17 @@ packer, configured in the root `vite.config.ts`.
 
 ## Commands
 
-| command                 | what it does                                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, test and build, then its Checks |
-| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                      |
-| `pnpm format`           | format check; `format:fix` writes                                                                                            |
-| `pnpm test`             | one test project per Package and per Tool                                                                                    |
-| `pnpm build`            | `vp pack` per Package and per Tool: ESM + `.d.ts`, `exports` written, publint checked                                        |
-| `pnpm changeset`        | record a change a Consumer App can observe                                                                                   |
-| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start            |
-| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change           |
+| command                 | what it does                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, test, build and `api-report`, then its Checks |
+| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                    |
+| `pnpm format`           | format check; `format:fix` writes                                                                                                          |
+| `pnpm test`             | one test project per Package and per Tool                                                                                                  |
+| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                               |
+| `pnpm changeset`        | record a change a Consumer App can observe                                                                                                 |
+| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one has a changeset; `--update` writes them                   |
+| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                          |
+| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                         |
 
 `pnpm install` builds anti-slop, which lint loads as a Consumer App does, and installs a pre-commit
 hook that formats, lints and type-checks the staged files. A rule edit reaches lint after `pnpm build`.
@@ -46,7 +47,9 @@ clone, so a clone where another hook manager set it gets no hook until
    `../../pack.base.ts` and sets `entry`; its `test` holds any test setup.
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
-5. Run `pnpm build` and commit the `exports` the build writes into `package.json`.
+5. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
+   private, run `pnpm api-report --update` and commit its `api-report/` (see
+   [The API report](#the-api-report)).
 6. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
    fails on a file no Primitive names.
 
@@ -63,6 +66,10 @@ A Tool takes the steps of a Package, with two differences:
 A Tool that ships only a JSON file, as `tsconfig` does, has nothing to pack: no `build` script and
 no `pack` block. Its `files` and `exports` name the file, and `pnpm exec publint run tools/<name>`
 checks what npm would serve, since `pnpm build` skips it.
+
+A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
+`pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the
+types.
 
 ## Releasing
 
@@ -114,6 +121,27 @@ A breaking changeset looks like this:
 + useThing({ id, refresh: true });
 ```
 ````
+
+### The API report
+
+Each Package and Tool that is not private and has a `build` script commits its API report: the
+`.d.ts` files its build emits into `dist`, byte for byte, under its `api-report/`. The build emits
+the same declarations from the same source, so a review sees each change to the public API as a
+diff of that directory. A private one keeps no report, and neither does one with no build, such as
+`tsconfig`, which ships a JSON file.
+
+The Gate's `pnpm api-report` step runs after the build and fails when:
+
+- a report differs from what the build emits. Run `pnpm build && pnpm api-report --update`, review
+  the diff and commit it.
+- a report differs from the one where HEAD leaves `origin/main`, or is the first of a unit that kept
+  none there, and no changeset added or edited since then releases its unit. A `none` bump releases
+  nothing.
+- a unit that keeps no report has one. `pnpm api-report --update` removes it.
+
+The report holds every doc comment, so a new `@deprecated` or `@beta` needs a changeset like any
+change to a signature. It also holds each source file's path in a `//#region` comment, so moving an
+export to another file changes the report too.
 
 ### The npm token
 
