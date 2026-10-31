@@ -21,7 +21,7 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm test`             | one test project per Package and per Tool                                                                                                  |
 | `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                               |
 | `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does       |
-| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one has a changeset; `--update` writes them                   |
+| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them   |
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                          |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                         |
 
@@ -93,7 +93,7 @@ pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 
 ### Writing a changeset
 
-The changelog doubles as the migration guide, so three kinds of change follow a convention, in a
+The changelog doubles as the migration guide, so four kinds of change follow a convention, in a
 Package and in a Tool alike:
 
 - **A breaking change** to a stable export bumps the major, or the minor while the version is 0.x.
@@ -106,6 +106,9 @@ Package and in a Tool alike:
 - **An unstable export** carries `@alpha` or `@beta` in its doc comment. The README labels it
   `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
   step. Its changeset still opens with **Breaking:**.
+- **A peer range that drops a version it accepted** is a breaking change too: a Consumer App on
+  that version has to move it with the unit. anti-slop's exact `oxlint` peer drops one on every
+  move (ADR 0008).
 
 A breaking changeset looks like this:
 
@@ -137,6 +140,9 @@ The Gate's `pnpm api-report` step runs after the build and fails when:
 - a report differs from the one where HEAD leaves `origin/main`, or is the first of a unit that kept
   none there, and no changeset added or edited since then releases its unit. A `none` bump releases
   nothing.
+- a public unit's `peerDependencies` or `peerDependenciesMeta` differ from that commit's, and no
+  such changeset releases it. A moved peer reaches every Consumer App that installs the unit, so it
+  needs a changeset whether or not the unit keeps a report.
 - a unit that keeps no report has one. `pnpm api-report --update` removes it.
 
 The report holds every doc comment, so a new `@deprecated` or `@beta` needs a changeset like any

@@ -7,6 +7,8 @@ const baseRef = "origin/main";
 
 const usage = "Usage: pnpm api-report [--update]";
 
+const askForChangeset = `and no changeset added or edited since then names it. Run \`pnpm changeset\` (README, "Writing a changeset").`;
+
 function message({ unit, reason }: Problem): string {
   switch (reason) {
     case "stale": {
@@ -19,7 +21,10 @@ function message({ unit, reason }: Problem): string {
       return `${unit}: its build emitted no declarations under dist. Run \`pnpm build\`.`;
     }
     case "no-changeset": {
-      return `${unit}: its API differs from ${baseRef}, and no changeset added or edited since then names it. Run \`pnpm changeset\` (README, "Writing a changeset").`;
+      return `${unit}: its API differs from ${baseRef}, ${askForChangeset}`;
+    }
+    case "peers-no-changeset": {
+      return `${unit}: its peerDependencies or peerDependenciesMeta differ from ${baseRef}, ${askForChangeset}`;
     }
   }
 }

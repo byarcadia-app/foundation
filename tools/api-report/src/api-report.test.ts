@@ -9,8 +9,15 @@ import { commit, repository, write } from "#test/fixture.ts";
 const twoExports = "export declare function a(): void;\nexport declare function b(): void;\n";
 const oneExport = "export declare function a(): void;\n";
 
+type Manifest = {
+  name: string;
+  private?: boolean;
+  peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional: boolean }>;
+};
+
 /** A unit whose `build` script packs it, as every Package's does. */
-function unit(root: string, dir: string, manifest: { name: string; private?: boolean }): void {
+function unit(root: string, dir: string, manifest: Manifest): void {
   write(
     root,
     `${dir}/package.json`,
@@ -203,4 +210,83 @@ test("a private unit that keeps a report fails the check", () => {
   const base = commit(root);
 
   expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/p", reason: "stray" }]);
+});
+
+/** Commits `@fixture/a`, built and reported, with the peers `manifest` gives it, as the base. */
+function peersAtBase(root: string, manifest: Omit<Manifest, "name">): string {
+  unit(root, "tools/a", { name: "@fixture/a", ...manifest });
+  build(root, "tools/a", oneExport);
+  updateApiReports(root);
+  return commit(root);
+}
+
+test("a peer moved since the base with no changeset for its unit fails the check", () => {
+  const root = repository();
+  const base = peersAtBase(root, { peerDependencies: { oxlint: "1.88.0" } });
+
+  unit(root, "tools/a", { name: "@fixture/a", peerDependencies: { oxlint: "1.89.0" } });
+
+  expect(checkApiReports(root, base)).toEqual([
+    { unit: "@fixture/a", reason: "peers-no-changeset" },
+  ]);
+});
+
+test("a changeset for its unit covers a moved peer", () => {
+  const root = repository();
+  const base = peersAtBase(root, { peerDependencies: { oxlint: "1.88.0" } });
+
+  unit(root, "tools/a", { name: "@fixture/a", peerDependencies: { oxlint: "1.89.0" } });
+  changeset(root, "oxlint", "@fixture/a");
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a peer turned from optional to required needs a changeset", () => {
+  const root = repository();
+  const peerDependencies = { oxlint: "1.88.0" };
+  const base = peersAtBase(root, {
+    peerDependencies,
+    peerDependenciesMeta: { oxlint: { optional: true } },
+  });
+
+  unit(root, "tools/a", { name: "@fixture/a", peerDependencies });
+
+  expect(checkApiReports(root, base)).toEqual([
+    { unit: "@fixture/a", reason: "peers-no-changeset" },
+  ]);
+});
+
+/** The manifest of a public unit with no build script, such as a JSON preset, that peers on `oxlint`. */
+function presetManifest(oxlint: string): string {
+  return JSON.stringify({ name: "@fixture/preset", peerDependencies: { oxlint } });
+}
+
+test("a public unit with no build script fails the check when a peer moves", () => {
+  const root = repository();
+  write(root, "tools/preset/package.json", presetManifest("1.88.0"));
+  const base = commit(root);
+
+  write(root, "tools/preset/package.json", presetManifest("1.89.0"));
+
+  expect(checkApiReports(root, base)).toEqual([
+    { unit: "@fixture/preset", reason: "peers-no-changeset" },
+  ]);
+});
+
+test("a private unit passes the check when a peer moves", () => {
+  const root = repository();
+  unit(root, "tools/p", {
+    name: "@fixture/p",
+    private: true,
+    peerDependencies: { oxlint: "1.88.0" },
+  });
+  const base = commit(root);
+
+  unit(root, "tools/p", {
+    name: "@fixture/p",
+    private: true,
+    peerDependencies: { oxlint: "1.89.0" },
+  });
+
+  expect(checkApiReports(root, base)).toEqual([]);
 });

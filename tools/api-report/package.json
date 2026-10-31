@@ -2,7 +2,7 @@
   "name": "@byarcadia-app/api-report",
   "version": "0.0.0",
   "private": true,
-  "description": "The Gate's check that each public Package and Tool commits the declarations its build emits.",
+  "description": "The Gate's check that each public Package and Tool commits the declarations its build emits, and that a change to them or to its peers has a changeset.",
   "license": "MIT",
   "type": "module",
   "imports": {
