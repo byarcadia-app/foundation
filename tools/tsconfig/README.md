@@ -19,16 +19,16 @@ Grateful Me keeps its own copy.
 2. Extend Expo's base, then the preset. When two entries of `extends` set the same option, the later
    one wins, so the preset's `target` and `lib` replace Expo's `ESNext`.
 
-```jsonc
-// tsconfig.json
-{
-  "extends": ["expo/tsconfig.base", "@byarcadia-app/tsconfig"],
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] },
-  },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-}
-```
+   ```jsonc
+   // tsconfig.json
+   {
+     "extends": ["expo/tsconfig.base", "@byarcadia-app/tsconfig"],
+     "compilerOptions": {
+       "paths": { "@/*": ["./src/*"] },
+     },
+     "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+   }
+   ```
 
 `paths`, `include` and `exclude` stay in the app. TypeScript resolves them against the file that
 sets them, so the preset sets none of them.
