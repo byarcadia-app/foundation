@@ -11,6 +11,7 @@
     "steps": [
       "pnpm exec vp check",
       "pnpm references:setup --check",
+      "pnpm skill-sections",
       "pnpm exec vp test run",
       "pnpm build",
       "pnpm api-report"

@@ -17,7 +17,9 @@
     "directory": "packages/payments"
   },
   "files": [
-    "dist"
+    "CHANGELOG.md",
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
