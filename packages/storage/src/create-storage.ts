@@ -16,18 +16,18 @@ export type StorageEntry<Schema extends z.$ZodType> = {
 };
 
 /** The schema of each entry, by the name the app reads and writes it under. */
-type Schemas = Record<string, z.$ZodType>;
+type SchemaMap = Record<string, z.$ZodType>;
 
 /** What a write takes: the schema's input, which JSON can hold, so `undefined` is left out. */
 type Written<Schema extends z.$ZodType> = Exclude<z.input<Schema>, undefined>;
 
-export type Storage<S extends Schemas> = {
-  getStored: <Name extends keyof S>(name: Name) => z.output<S[Name]>;
-  setStored: <Name extends keyof S>(name: Name, value: Written<S[Name]>) => void;
-  removeStored: (name: keyof S) => void;
-  useStored: <Name extends keyof S>(
+export type Storage<Schemas extends SchemaMap> = {
+  getStored: <Name extends keyof Schemas>(name: Name) => z.output<Schemas[Name]>;
+  setStored: <Name extends keyof Schemas>(name: Name, value: Written<Schemas[Name]>) => void;
+  removeStored: (name: keyof Schemas) => void;
+  useStored: <Name extends keyof Schemas>(
     name: Name,
-  ) => [value: z.output<S[Name]>, setValue: (value: Written<S[Name]>) => void];
+  ) => [value: z.output<Schemas[Name]>, setValue: (value: Written<Schemas[Name]>) => void];
 };
 
 function parseStored<Schema extends z.$ZodType>(
@@ -50,18 +50,24 @@ function parseStored<Schema extends z.$ZodType>(
 }
 
 /** Reads and writes the app's own MMKV instance through its registry; it never creates one. */
-export function createStorage<S extends Schemas>(
+export function createStorage<Schemas extends SchemaMap>(
   instance: StorageInstance,
-  entries: { [Name in keyof S]: StorageEntry<S[Name]> },
-): Storage<S> {
-  const getStored: Storage<S>["getStored"] = (name) =>
-    parseStored(instance.getString(entries[name].key), entries[name]);
+  entries: { [Name in keyof Schemas]: StorageEntry<Schemas[Name]> },
+): Storage<Schemas> {
+  const getStored: Storage<Schemas>["getStored"] = (name) => {
+    const entry = entries[name];
+    return parseStored(instance.getString(entry.key), entry);
+  };
 
-  const setStored: Storage<S>["setStored"] = (name, value) => {
+  const setStored: Storage<Schemas>["setStored"] = (name, value) => {
     instance.set(entries[name].key, JSON.stringify(value));
   };
 
-  const useStored: Storage<S>["useStored"] = (name) => {
+  const removeStored: Storage<Schemas>["removeStored"] = (name) => {
+    instance.remove(entries[name].key);
+  };
+
+  const useStored: Storage<Schemas>["useStored"] = (name) => {
     const entry = entries[name];
     const { key } = entry;
 
@@ -86,7 +92,7 @@ export function createStorage<S extends Schemas>(
     );
     const value = useMemo(() => parseStored(stored, entry), [stored, entry]);
     const setValue = useCallback(
-      (next: Written<S[typeof name]>) => {
+      (next: Written<Schemas[typeof name]>) => {
         setStored(name, next);
       },
       [name],
@@ -95,12 +101,5 @@ export function createStorage<S extends Schemas>(
     return [value, setValue];
   };
 
-  return {
-    getStored,
-    setStored,
-    removeStored: (name) => {
-      instance.remove(entries[name].key);
-    },
-    useStored,
-  };
+  return { getStored, setStored, removeStored, useStored };
 }

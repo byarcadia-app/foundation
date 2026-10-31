@@ -108,10 +108,12 @@ have stored: renaming one leaves every value written under the old one behind.
 
 - Every value is stored as a JSON string, so a schema describes a JSON value: a date is an ISO
   string, such as `z.iso.datetime()`, never a `Date`.
-- A read never throws. A missing key, a truncated JSON write and a value the schema rejects all read
-  as the entry's default.
+- A missing key, a truncated JSON write and a value the schema rejects all read as the entry's
+  default, never as an error. A schema that throws on its own, with an async refinement or a
+  transform that throws, still throws from the read.
 - `useStored` and `getStored` parse the same string with the same entry, so a switch and the code
-  outside React never disagree. The hook re-renders on any write to its key: `setStored`,
-  `removeStored`, its own `setValue`, or a call on the app's instance, such as `mmkv.clearAll()`.
+  outside React never disagree. The hook re-renders on `setStored`, `removeStored` and its own
+  `setValue`. On iOS and Android it also re-renders on a call on the app's instance, such as
+  `mmkv.clearAll()`.
 - `useStored` returns the same object on every render while the stored string is unchanged, so an
   effect that depends on it runs once per change.
