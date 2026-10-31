@@ -19,8 +19,8 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm test`             | one test project per Package                                                                                                 |
 | `pnpm build`            | `vp pack` per Package: ESM + `.d.ts`, `exports` written, publint checked                                                     |
 | `pnpm changeset`        | record a change a Consumer App can observe                                                                                   |
-| `pnpm references:sync`  | bring each repository the `references` key lists to its ref; the sdlc plugin runs the same Sync at session start             |
-| `pnpm references:setup` | write the Router, its table from the key and the ignore rules; `--check` fails when one would change                         |
+| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start            |
+| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change           |
 
 `pnpm install` installs a pre-commit hook that formats, lints and type-checks the staged files.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
