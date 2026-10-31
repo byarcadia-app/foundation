@@ -9,7 +9,8 @@
     { "id": "analytics", "name": "@byarcadia-app/analytics" },
     { "id": "i18n", "name": "@byarcadia-app/i18n" },
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
-    { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" }
+    { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
+    { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" }
   ],
   "primitives": [
     {
@@ -18,7 +19,15 @@
       "group": "payments",
       "summary": "RevenueCat purchases for Expo apps: the entry point, manifest, build and test config, and changelog",
       "code": ["packages/payments"],
-      "docs": ["packages/payments/README.md", "packages/payments/CHANGELOG.md"]
+      "docs": ["packages/payments/README.md#setup", "packages/payments/CHANGELOG.md"]
+    },
+    {
+      "id": "payments-skill",
+      "name": "The payments agent skill",
+      "group": "payments",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors as messages, migration; README parts copied",
+      "code": ["packages/payments/skills"],
+      "docs": ["packages/payments/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "payments-provider",
@@ -227,6 +236,14 @@
         "tools/oxlint-config/README.md#what-it-sets",
         "tools/oxlint-config/README.md#what-it-leaves-to-the-app"
       ]
+    },
+    {
+      "id": "skill-sections-tool",
+      "name": "skill-sections Tool",
+      "group": "skill-sections",
+      "summary": "The Gate step: each README section a unit's skill repeats matches the README, from a section a Primitive names",
+      "code": ["tools/skill-sections"],
+      "docs": ["tools/skill-sections/README.md#usage", "README.md#a-packages-agent-skill"]
     }
   ]
 }

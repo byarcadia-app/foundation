@@ -9,10 +9,51 @@ It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutu
 `Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
 `isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
 
-## Installation
+## Setup
+
+The app installs RevenueCat and configures it once, at module scope in its root layout. The
+Package never calls `Purchases.configure` itself.
 
 ```bash
 pnpm add @byarcadia-app/payments react-native-purchases
+```
+
+```tsx
+// app/_layout.tsx
+import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/payments";
+import { Stack } from "expo-router";
+import Purchases, { LOG_LEVEL } from "react-native-purchases";
+
+const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
+
+// RevenueCat aborts a Release build configured with a Test Store key.
+if (isTestStoreKeyInRelease(apiKey)) {
+  report(new Error("A Test Store key in a Release build"));
+} else if (apiKey) {
+  void Purchases.setLogLevel(LOG_LEVEL.ERROR);
+  Purchases.configure({ apiKey });
+}
+
+export default function RootLayout() {
+  return (
+    <PaymentsProvider
+      entitlementName="Pro"
+      callbacks={{
+        onError: (error) => report(error.code, error.cause),
+        onTrackEvent: (name, params) => analytics.track(name, params),
+      }}>
+      <Stack />
+    </PaymentsProvider>
+  );
+}
+```
+
+Read the entitlement on any screen below it:
+
+```tsx
+import { usePayments } from "@byarcadia-app/payments";
+
+const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 ```
 
 | peer dependency          | version |
@@ -27,46 +68,6 @@ An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAge
 Packages that depend on it the same day.
 RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
-
-## Quick start
-
-Configure RevenueCat at module scope in the app's root, then wrap the app in `PaymentsProvider`:
-
-```tsx
-import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/payments";
-import Purchases, { LOG_LEVEL } from "react-native-purchases";
-
-const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
-
-// RevenueCat aborts a Release build configured with a Test Store key.
-if (isTestStoreKeyInRelease(apiKey)) {
-  report(new Error("A Test Store key in a Release build"));
-} else if (apiKey) {
-  void Purchases.setLogLevel(LOG_LEVEL.ERROR);
-  Purchases.configure({ apiKey });
-}
-
-export default function App() {
-  return (
-    <PaymentsProvider
-      entitlementName="Pro"
-      callbacks={{
-        onError: (error) => report(error.code, error.cause),
-        onTrackEvent: (name, params) => analytics.track(name, params),
-      }}>
-      <Root />
-    </PaymentsProvider>
-  );
-}
-```
-
-Read the entitlement anywhere below it:
-
-```tsx
-import { usePayments } from "@byarcadia-app/payments";
-
-const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
-```
 
 ## PaymentsProvider
 
@@ -214,6 +215,19 @@ over `error.code`.
 `PaymentsTranslations` holds the `title` and `message` of `purchaseError` and `restoreError`, with
 English defaults. Pass replacements to the provider's `translations`, and read the merged strings
 from `usePayments().translations`, e.g. for an alert after `onPurchaseFailed`.
+
+## Agent skill
+
+The Package ships an agent skill for the Consumer App's coding agent,
+`skills/byarcadia-app-payments/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
+which errors to report and which to show, and the migration between versions, for the version
+installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.7.4 experimental_sync
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skill.
 
 ## License
 
