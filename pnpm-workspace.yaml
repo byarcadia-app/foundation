@@ -37,9 +37,11 @@ trustPolicyExclude:
 # `true` means someone read that install script and accepts it, `false` that it never runs.
 strictDepBuilds: true
 
-# Empty: no dependency in the lockfile has an install script. Each entry gets a comment on what its
-# script does and why it may or may not run.
-allowBuilds: {}
+# Each entry gets a comment on what its script does and why it may or may not run.
+allowBuilds:
+  # Reached through @sentry/react-native, error-reporting's peer. Its postinstall downloads the
+  # sentry-cli binary for source map uploads; nothing in this repository runs the CLI.
+  "@sentry/cli": false
 
 audit:
   level: high

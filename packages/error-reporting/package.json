@@ -1,0 +1,44 @@
+{
+  "name": "@byarcadia-app/error-reporting",
+  "version": "0.0.0",
+  "description": "Sentry options with privacy defaults and a typed error reporter for React Native apps.",
+  "keywords": [
+    "error-reporting",
+    "privacy",
+    "react-native",
+    "sentry"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/error-reporting#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/error-reporting"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "devDependencies": {
+    "@sentry/react-native": "8.32.0",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "react-native": "0.88.0"
+  },
+  "peerDependencies": {
+    "@sentry/react-native": "^8.0.0"
+  }
+}

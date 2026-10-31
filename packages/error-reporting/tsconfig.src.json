@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The code runs under React Native, whose types declare `__DEV__` and `console`.
+    "types": ["react-native"]
+  },
+  "include": ["src"],
+  // Tests run on Node; tsconfig.test.json checks them with Node's types.
+  "exclude": ["src/**/*.test.ts"]
+}

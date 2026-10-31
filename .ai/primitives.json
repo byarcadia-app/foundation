@@ -2,7 +2,8 @@
   "version": 1,
   "groups": [
     { "id": "payments", "name": "@byarcadia-app/payments" },
-    { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" }
+    { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
+    { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" }
   ],
   "primitives": [
     {
@@ -74,6 +75,36 @@
         "tools/anti-slop/upstream/UPSTREAM.md",
         "tools/anti-slop/README.md#refreshing-upstream"
       ]
+    },
+    {
+      "id": "error-reporting-package",
+      "name": "error-reporting Package",
+      "group": "error-reporting",
+      "summary": "Sentry error reporting for Expo apps: the entry point, manifest, build and test config, and the Sentry stand-in",
+      "code": ["packages/error-reporting"],
+      "docs": ["packages/error-reporting/README.md#setup"]
+    },
+    {
+      "id": "error-reporting-sentry-options",
+      "name": "createSentryOptions and the scrub",
+      "group": "error-reporting",
+      "summary": "Options for the app's Sentry.init with privacy defaults; the scrub strips query params, extra and unlisted breadcrumbs",
+      "code": [
+        "packages/error-reporting/src/sentry-options.ts",
+        "packages/error-reporting/src/scrub.ts"
+      ],
+      "docs": [
+        "packages/error-reporting/README.md#createsentryoptions",
+        "packages/error-reporting/README.md#the-scrub"
+      ]
+    },
+    {
+      "id": "error-reporting-reporter",
+      "name": "createErrorReporter",
+      "group": "error-reporting",
+      "summary": "captureException and reportRejection, tagged by the app's own Operation union; development logs instead",
+      "code": ["packages/error-reporting/src/error-reporter.ts"],
+      "docs": ["packages/error-reporting/README.md#createerrorreporter"]
     }
   ]
 }
