@@ -93,7 +93,7 @@ pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 
 ### Writing a changeset
 
-The changelog doubles as the migration guide, so three kinds of change follow a convention, in a
+The changelog doubles as the migration guide, so four kinds of change follow a convention, in a
 Package and in a Tool alike:
 
 - **A breaking change** to a stable export bumps the major, or the minor while the version is 0.x.
@@ -106,6 +106,9 @@ Package and in a Tool alike:
 - **An unstable export** carries `@alpha` or `@beta` in its doc comment. The README labels it
   `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
   step. Its changeset still opens with **Breaking:**.
+- **A peer range that drops a version it accepted** is a breaking change too: a Consumer App on
+  that version has to move it with the unit. anti-slop's exact `oxlint` peer drops one on every
+  move (ADR 0008).
 
 A breaking changeset looks like this:
 
