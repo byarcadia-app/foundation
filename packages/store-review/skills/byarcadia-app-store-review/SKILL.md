@@ -54,6 +54,7 @@ pnpm add @byarcadia-app/store-review expo-store-review
 ```ts
 // src/utils/storage.ts
 export const { getStored, setStored } = createStorage(mmkv, {
+  savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
   storeReviewAskedAt: {
     key: "@my-app/store-review-asked-at",
     schema: z.number().nullable(),
@@ -73,7 +74,7 @@ import { getStored, setStored } from "./storage";
 export const { askForStoreReviewIfDue } = createStoreReview({
   isAvailableAsync,
   requestReview,
-  isEligible: () => getStored("postCount") >= 3,
+  isEligible: () => getStored("savedPostCount") >= 3,
   getLastAskedAt: () => getStored("storeReviewAskedAt"),
   setLastAskedAt: (at) => {
     setStored("storeReviewAskedAt", at);
@@ -148,16 +149,21 @@ day.
 - An ask skipped at that second, or a `requestReview` that throws, spends nothing, and the next call
   asks again. iOS throws without a foreground scene, Android when Play's review flow fails.
 - One ask waits at a time, so a double tap asks once.
-- A throw from `isEligible` or `getLastAskedAt` reaches the caller. One from `setLastAskedAt` or
-  `onAsked` comes a second later, as an unhandled promise rejection.
 
 <!-- /README.md#when-it-asks -->
+
+<!-- README.md#errors -->
 
 ## Errors
 
 The Package reports nothing and shows nothing. An ask that cannot go out spends nothing, and the
-next call asks again, so the app has no error to handle. A throw from one of the app's own
-functions reaches the app, as the last point of When it asks says.
+next call asks again, so the app has no error of the Package's to handle.
+
+A throw from one of the app's own functions reaches the app. One from `isEligible` or
+`getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One from `setLastAskedAt` or
+`onAsked` comes a second later, as an unhandled promise rejection.
+
+<!-- /README.md#errors -->
 
 ## Migrate between versions
 

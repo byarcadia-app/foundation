@@ -49,8 +49,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       }
       await config.requestReview();
     } catch {
-      // iOS throws without a foreground scene, Android when Play's review flow fails. Nothing is
-      // spent, so the next call asks again.
+      // iOS throws without a foreground scene, Android when Play's review flow fails.
       return;
     }
 

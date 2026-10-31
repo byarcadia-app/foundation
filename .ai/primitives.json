@@ -243,7 +243,8 @@
       "code": ["packages/store-review/src/create-store-review.ts"],
       "docs": [
         "packages/store-review/README.md#createstorereview",
-        "packages/store-review/README.md#when-it-asks"
+        "packages/store-review/README.md#when-it-asks",
+        "packages/store-review/README.md#errors"
       ]
     },
     {

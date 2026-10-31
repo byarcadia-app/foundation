@@ -14,6 +14,5 @@ export default defineProject({
   },
   test: {
     include: ["src/**/*.test.ts"],
-    restoreMocks: true,
   },
 });
