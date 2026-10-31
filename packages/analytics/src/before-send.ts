@@ -8,6 +8,9 @@ type CaptureEvent = Parameters<BeforeSend>[0];
 type Properties = NonNullable<CaptureEvent["properties"]>;
 type Allows = (key: string, value: Properties[string]) => boolean;
 
+/** Sent and flushed as the switch turns off: the one event the Package sends of its own. */
+export const OPTED_OUT_EVENT = "analytics_opted_out";
+
 /** The SDK's lifecycle events and the props each keeps: `Application Opened`'s `url` is the deep link. */
 const LIFECYCLE_EVENTS = new Map<string, readonly string[]>([
   ["Application Installed", []],
@@ -91,7 +94,10 @@ export type Allowlist = {
  */
 export function createBeforeSend({ events, personProperties, environment }: Allowlist): BeforeSend {
   const eventAllows = new Map(
-    Object.entries(events).map(([name, props]) => [name, allowsOf(props)]),
+    Object.entries({ [OPTED_OUT_EVENT]: {}, ...events }).map(([name, props]) => [
+      name,
+      allowsOf(props),
+    ]),
   );
   const personAllows = allowsOf(personProperties);
 

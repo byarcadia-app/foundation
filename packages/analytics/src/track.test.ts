@@ -2,6 +2,21 @@ import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { createAppAnalytics } from "#test/app-analytics.ts";
 
+import { createAnalytics } from "./index.ts";
+import type { EventRegistry, PropRegistry } from "./index.ts";
+
+/** Analytics over a registry alone, with the switch off and no client. */
+function analyticsOver(events: EventRegistry, personProperties: PropRegistry) {
+  return createAnalytics({
+    events,
+    personProperties,
+    environment: "preview",
+    isEnabled: () => false,
+    setEnabled: () => undefined,
+    createClient: () => null,
+  });
+}
+
 describe("track", () => {
   it("sends a registry event with the props it declares", () => {
     const { startAnalytics, track, client } = createAppAnalytics();
@@ -65,5 +80,39 @@ describe("the registry", () => {
     });
     // @ts-expect-error: a declared prop may not be left out.
     expectTypeOf(track).toBeCallableWith("post_saved", { is_first: true, surface: "composer" });
+  });
+
+  // PostHog types a property once per project, so a second kind would break its breakdowns.
+  it("refuses a prop name with a second kind in another event", () => {
+    expect(() =>
+      analyticsOver(
+        {
+          post_saved: { count: { kind: "integer" } },
+          journal_exported: { count: { kind: "boolean" } },
+        },
+        {},
+      ),
+    ).toThrow('"count" is integer in post_saved and boolean in journal_exported');
+  });
+
+  it("refuses a person property with a second kind in an event", () => {
+    expect(() =>
+      analyticsOver(
+        { guidance_changed: { mode: { kind: "boolean" } } },
+        { mode: { kind: "oneOf", values: ["guided", "free"] } },
+      ),
+    ).toThrow('"mode" is boolean in guidance_changed and oneOf in the person properties');
+  });
+
+  it("takes one prop name in several events with one kind", () => {
+    expect(() =>
+      analyticsOver(
+        {
+          paywall_viewed: { source: { kind: "oneOf", values: ["onboarding", "settings"] } },
+          paywall_dismissed: { source: { kind: "oneOf", values: ["onboarding"] } },
+        },
+        {},
+      ),
+    ).not.toThrow();
   });
 });

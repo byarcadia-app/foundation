@@ -26,3 +26,27 @@ type ValueOf<Spec extends PropSpec> = Spec extends {
 export type PropValues<Props extends PropRegistry> = {
   readonly [Name in keyof Props]: ValueOf<Props[Name]>;
 };
+
+/**
+ * Throws when a prop name takes two kinds across the events and the person properties: PostHog
+ * types a property once per project, and breaks the other kind's values down as none.
+ */
+export function assertOneKindPerProp(events: EventRegistry, personProperties: PropRegistry): void {
+  const owners: [owner: string, props: PropRegistry][] = [
+    ...Object.entries(events),
+    ["the person properties", personProperties],
+  ];
+  const seen = new Map<string, { kind: PropSpec["kind"]; owner: string }>();
+
+  for (const [owner, props] of owners) {
+    for (const [name, { kind }] of Object.entries(props)) {
+      const first = seen.get(name);
+      if (first && first.kind !== kind) {
+        throw new Error(
+          `A prop keeps one kind across the registry: "${name}" is ${first.kind} in ${first.owner} and ${kind} in ${owner}.`,
+        );
+      }
+      seen.set(name, first ?? { kind, owner });
+    }
+  }
+}
