@@ -103,6 +103,9 @@ jobs:
       - name: 🦋 Open the version pull request
         uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          # `changeset version` leaves lines `vp fmt --check` rejects in a changeset's code block, so
+          # `vp fmt` formats each changelog it writes before the action commits.
+          script: pnpm changeset:version
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
 
