@@ -17,18 +17,23 @@
       "id": "payments-provider",
       "name": "PaymentsProvider and usePayments",
       "group": "payments",
-      "summary": "Configures the SDK, tracks the entitlement and reports through callbacks; usePayments reads it",
-      "code": ["packages/payments/src/provider", "packages/payments/src/types.ts"],
+      "summary": "Waits for the app to configure RevenueCat, tracks the entitlement, reports through typed callbacks",
+      "code": [
+        "packages/payments/src/provider",
+        "packages/payments/src/types.ts",
+        "packages/payments/src/test-store-key.ts"
+      ],
       "docs": [
         "packages/payments/README.md#paymentsprovider",
-        "packages/payments/README.md#usepayments"
+        "packages/payments/README.md#usepayments",
+        "packages/payments/README.md#events"
       ]
     },
     {
       "id": "payments-hooks",
       "name": "Offering and paywall hooks",
       "group": "payments",
-      "summary": "useOfferings loads the offerings; usePaywall and useRescuePaywall drive the main and the rescue paywall",
+      "summary": "useOfferings loads offerings; usePaywall and useRescuePaywall drive the paywalls; useRestore restores anywhere",
       "code": ["packages/payments/src/hooks"],
       "docs": ["packages/payments/README.md#hooks"]
     },
