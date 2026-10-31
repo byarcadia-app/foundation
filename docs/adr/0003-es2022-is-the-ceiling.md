@@ -9,3 +9,5 @@ Packages compile and type-check against ES2022 (`target` and `lib` in `tsconfig.
 ## Consequences
 
 Lint advice that needs a later level stays off: `unicorn/no-array-sort` and `unicorn/no-array-reverse` point to `toSorted` and `toReversed`, which are ES2023. Raising the ceiling starts with checking what the Hermes version in Consumer Apps supports.
+
+Consumer Apps get the same ceiling from `@byarcadia-app/tsconfig` (`tools/tsconfig/preset.json`), so a change to it moves that preset and `tsconfig.base.json` together.
