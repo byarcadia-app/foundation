@@ -88,16 +88,16 @@ It returns:
 | `fallbackLng`               | the fallback language, which also fills a key a bundle lacks    |
 | `interpolation.escapeValue` | `false`: React escapes, and escaping twice shows `'` as `&#39;` |
 
-- Each call returns a new object, because `init` rewrites the options it is given.
-- `compatibilityJSON` stays unset. Its default, the v4 format, names plural keys `_one`, `_few`,
-  `_many` and `_other`, and counts them with `Intl.PluralRules`.
+- Each call returns a new object, because `init` rewrites the options it is given. `resources` is
+  the app's own object: i18next keeps it as its store, and `addResourceBundle` writes into it.
 - The app adds its own options by spreading: `init({ ...initOptions(), debug: __DEV__ })`.
 - `getDeviceLanguage()` calls `getLocales` each time, so `i18n.changeLanguage(getDeviceLanguage())`
   applies what the device reports at that moment, as Grateful Me does after it wipes its data.
 
 ## Plural rules
 
-i18next picks a plural key with `Intl.PluralRules`. Without it, i18next counts 1 as `one` and every
+i18next names plural keys `_one`, `_few`, `_many` and `_other`, and picks one with
+`Intl.PluralRules`. Without it, i18next counts 1 as `one` and every
 other count as `other`, so Polish never reaches `_few` or `_many`. `createI18n` asks the engine, for
 each language of `pluralRules`, which categories it counts. When the engine has no
 `Intl.PluralRules`, or names other categories than the rule, `createI18n` replaces
@@ -107,10 +107,12 @@ own.
 The shim:
 
 - reads a locale by its language, so `pl-PL` counts as `pl`.
-- counts a language outside the table as English does, as i18next's own fallback does.
+- counts a language outside the table as English does.
 - counts every ordinal as `other`, so an `_ordinal_` key resolves to its `_ordinal_other` form.
+- counts every fraction digit a count shows, where Node's `Intl.PluralRules` rounds to three.
 
-The Package ships two rules, each held equal to Node's `Intl.PluralRules` by the tests:
+The Package ships two rules. The tests hold them equal to Node's `Intl.PluralRules` over every
+integer up to 20 000, whole millions, and fractions of one or two digits:
 
 | rule                | categories                    | counts as it                 |
 | ------------------- | ----------------------------- | ---------------------------- |

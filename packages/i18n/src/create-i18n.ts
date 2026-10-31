@@ -32,8 +32,8 @@ export type I18n<Language extends string> = {
 const LANGUAGE_CODE = /^[a-z]{2,3}$/;
 
 /**
- * Installs the plural rules where the engine has none or miscounts, so it runs before the app's
- * `init`: i18next builds each language's rule on first use and keeps it.
+ * Installs the plural rules where the engine has none or names other categories, so it runs before
+ * the app's `init`: i18next builds each language's rule on first use and keeps it.
  */
 export function createI18n<Language extends string>(config: I18nConfig<Language>): I18n<Language> {
   const { resources, fallbackLanguage, pluralRules, getLocales } = config;
@@ -62,7 +62,6 @@ export function createI18n<Language extends string>(config: I18nConfig<Language>
       fallbackLng: fallbackLanguage,
       // React escapes already; escaping twice shows an apostrophe as `&#39;`.
       interpolation: { escapeValue: false },
-      // `compatibilityJSON` stays unset: its v4 default counts with `Intl.PluralRules`, as Polish needs.
     }),
     getDeviceLanguage,
     isSupportedLanguage,

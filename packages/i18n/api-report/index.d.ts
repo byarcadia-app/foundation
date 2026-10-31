@@ -39,8 +39,8 @@ type I18n<Language extends string> = {
   isSupportedLanguage: (code: string | null | undefined) => code is Language;
 };
 /**
- * Installs the plural rules where the engine has none or miscounts, so it runs before the app's
- * `init`: i18next builds each language's rule on first use and keeps it.
+ * Installs the plural rules where the engine has none or names other categories, so it runs before
+ * the app's `init`: i18next builds each language's rule on first use and keeps it.
  */
 export declare function createI18n<Language extends string>(config: I18nConfig<Language>): I18n<Language>;
 //#endregion

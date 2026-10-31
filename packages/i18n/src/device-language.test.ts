@@ -1,32 +1,30 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { deviceIn, resources } from "#test/app-i18n.ts";
+import { appI18n, deviceIn, pluralRules, resources } from "#test/app-i18n.ts";
 
 import { createI18n, englishPluralRule, polishPluralRule } from "./index.ts";
 
-function i18nOn(getLocales: () => { languageCode: string | null }[]) {
-  return createI18n({
-    resources,
-    fallbackLanguage: "en",
-    pluralRules: { en: englishPluralRule, pl: polishPluralRule },
-    getLocales,
-  });
-}
-
 describe("getDeviceLanguage", () => {
   it("lowercases the language code the device reports", () => {
-    expect(i18nOn(deviceIn("PL")).getDeviceLanguage()).toBe("pl");
+    expect(appI18n("PL").getDeviceLanguage()).toBe("pl");
   });
 
   it("falls back on a device that reports no language code", () => {
-    expect(i18nOn(deviceIn(null)).getDeviceLanguage()).toBe("en");
-    expect(i18nOn(() => []).getDeviceLanguage()).toBe("en");
+    expect(appI18n(null).getDeviceLanguage()).toBe("en");
+    const { getDeviceLanguage } = createI18n({
+      resources,
+      fallbackLanguage: "en",
+      pluralRules,
+      getLocales: () => [],
+    });
+
+    expect(getDeviceLanguage()).toBe("en");
   });
 });
 
 describe("isSupportedLanguage", () => {
   it("accepts a language with a bundle and nothing else", () => {
-    const { isSupportedLanguage } = i18nOn(deviceIn("en"));
+    const { isSupportedLanguage } = appI18n("en");
 
     expect(isSupportedLanguage("pl")).toBe(true);
     expect(isSupportedLanguage("de")).toBe(false);

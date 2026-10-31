@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { deviceIn, initI18next, resources } from "#test/app-i18n.ts";
+import { appI18n, initI18next } from "#test/app-i18n.ts";
 import {
   englishOnlyPluralRules,
   NodePluralRules,
@@ -8,22 +8,12 @@ import {
   restorePluralRules,
 } from "#test/engine.ts";
 
-import { createI18n, englishPluralRule, polishPluralRule } from "./index.ts";
-
-const pluralRules = { en: englishPluralRule, pl: polishPluralRule };
-
 afterEach(() => {
   restorePluralRules();
 });
 
 async function cyclesIn(languageCode: string, counts: readonly number[]): Promise<string[]> {
-  const { initOptions } = createI18n({
-    resources,
-    fallbackLanguage: "en",
-    pluralRules,
-    getLocales: deviceIn(languageCode),
-  });
-  const i18n = await initI18next(initOptions());
+  const i18n = await initI18next(appI18n(languageCode));
   return counts.map((count) => i18n.t("cycle", { count }));
 }
 
@@ -64,9 +54,10 @@ describe("on an engine without Intl.PluralRules", () => {
     Number.POSITIVE_INFINITY,
   ];
 
-  it.each(["en", "pl"])("counts %s as Node's Intl.PluralRules does", (language) => {
+  // `de` and `nl` lie outside the table, so they count by `englishPluralRule`.
+  it.each(["en", "pl", "de", "nl"])("counts %s as Node's Intl.PluralRules does", (language) => {
     removePluralRules();
-    createI18n({ resources, fallbackLanguage: "en", pluralRules, getLocales: deviceIn("pl") });
+    appI18n("pl");
     const shim = new Intl.PluralRules(language);
     const node = new NodePluralRules(language);
 
@@ -76,23 +67,19 @@ describe("on an engine without Intl.PluralRules", () => {
     expect(COUNTS.filter((count) => shim.select(count) !== node.select(count))).toEqual([]);
   });
 
-  it("reads a locale by its language, and counts one outside the table as English", () => {
+  it("reads a locale by its language", () => {
     removePluralRules();
-    createI18n({ resources, fallbackLanguage: "en", pluralRules, getLocales: deviceIn("pl") });
+    appI18n("pl");
 
     expect(new Intl.PluralRules("pl-PL").select(3)).toBe("few");
-    expect(new Intl.PluralRules("de").resolvedOptions().pluralCategories).toEqual(["one", "other"]);
-    expect([1, 3].map((count) => new Intl.PluralRules("de").select(count))).toEqual([
-      "one",
-      "other",
-    ]);
   });
 
   it("counts every ordinal as other", () => {
     removePluralRules();
-    createI18n({ resources, fallbackLanguage: "en", pluralRules, getLocales: deviceIn("pl") });
+    appI18n("pl");
     const ordinal = new Intl.PluralRules("en", { type: "ordinal" });
 
+    expect(ordinal.resolvedOptions().pluralCategories).toEqual(["other"]);
     expect([1, 2, 3].map((count) => ordinal.select(count))).toEqual(["other", "other", "other"]);
   });
 });
@@ -106,9 +93,8 @@ describe("on an engine whose Intl.PluralRules counts every language as English",
 });
 
 describe("on an engine whose Intl.PluralRules counts each language", () => {
-  it("keeps the engine's own", () => {
-    createI18n({ resources, fallbackLanguage: "en", pluralRules, getLocales: deviceIn("pl") });
-
+  it("keeps the engine's own", async () => {
+    expect(await cyclesIn("pl", [1, 3, 5])).toEqual(["1 cykl", "3 cykle", "5 cykli"]);
     expect(Intl.PluralRules).toBe(NodePluralRules);
   });
 });

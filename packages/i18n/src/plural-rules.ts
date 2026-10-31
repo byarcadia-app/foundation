@@ -33,22 +33,30 @@ export const polishPluralRule: PluralRule = {
   },
 };
 
+/** An ordinal counts with the one category every language has. */
+const ordinalRule: PluralRule = {
+  categories: ["other"],
+  select: () => "other",
+};
+
 /** `Intl.PluralRules` from the app's table; a language outside it counts as English does. */
 function createPluralRulesShim(table: ReadonlyMap<string, PluralRule>) {
   return class PluralRulesShim {
     readonly locale: string;
-    readonly rule: PluralRule | null;
+    readonly type: Intl.PluralRuleType;
+    readonly rule: PluralRule;
 
     /** One locale, as i18next passes it: a list of fallbacks has no reader here. */
     constructor(locale = "en", options?: { readonly type?: Intl.PluralRuleType }) {
       const [language = ""] = locale.toLowerCase().split(/[-_]/);
       this.locale = locale;
-      // An ordinal has the one category every language has.
-      this.rule = options?.type === "ordinal" ? null : (table.get(language) ?? englishPluralRule);
+      this.type = options?.type ?? "cardinal";
+      this.rule =
+        this.type === "ordinal" ? ordinalRule : (table.get(language) ?? englishPluralRule);
     }
 
     select(count: number): Intl.LDMLPluralRule {
-      if (this.rule === null || !Number.isFinite(count)) {
+      if (!Number.isFinite(count)) {
         return "other";
       }
       const [, fraction = ""] = String(Math.abs(count)).split(".");
@@ -59,8 +67,8 @@ function createPluralRulesShim(table: ReadonlyMap<string, PluralRule>) {
     resolvedOptions() {
       return {
         locale: this.locale,
-        type: this.rule === null ? "ordinal" : "cardinal",
-        pluralCategories: this.rule === null ? ["other"] : [...this.rule.categories],
+        type: this.type,
+        pluralCategories: [...this.rule.categories],
       };
     }
   };
@@ -69,7 +77,7 @@ function createPluralRulesShim(table: ReadonlyMap<string, PluralRule>) {
 const sortedCategories = (categories: readonly string[]): string =>
   [...categories].sort().join(" ");
 
-/** A probe, not a presence check: a rule that exists and miscounts a language is as unusable as none. */
+/** Whether the engine names, for each language of the table, the categories of its rule. */
 function engineCounts(table: ReadonlyMap<string, PluralRule>): boolean {
   try {
     return [...table].every(
@@ -82,7 +90,7 @@ function engineCounts(table: ReadonlyMap<string, PluralRule>): boolean {
   }
 }
 
-/** Puts the shim in place of an engine's `Intl.PluralRules` that cannot count the table's languages. */
+/** Puts the shim in place of an engine's `Intl.PluralRules` that is absent or names other categories. */
 export function installPluralRules(table: ReadonlyMap<string, PluralRule>): void {
   if (engineCounts(table)) {
     return;
