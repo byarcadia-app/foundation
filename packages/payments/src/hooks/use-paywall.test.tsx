@@ -77,7 +77,10 @@ describe("usePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", {
+      type: "annual",
+      is_rescue_offer: false,
+    });
   });
 
   it("tracks a cancelled purchase as a cancel, not a failure", async () => {
@@ -94,7 +97,7 @@ describe("usePaywall", () => {
       type: "annual",
       is_rescue_offer: false,
     });
-    expect(onTrackEvent).not.toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent.mock.calls.map(([name]) => name)).not.toContain("paywall_purchase_failed");
     expect(result.current.isPurchasing).toBe(false);
   });
 
@@ -177,12 +180,16 @@ describe("usePaywall", () => {
   });
 
   it("opens the terms and privacy links it is given, and nothing without them", () => {
-    const { result } = renderPaywall({ termsUrl: "https://example.com/terms" });
+    const { result, onTrackEvent } = renderPaywall({ termsUrl: "https://example.com/terms" });
 
     act(() => result.current.handleTermsPress());
     act(() => result.current.handlePrivacyPress());
 
     expect(Linking.openURL).toHaveBeenCalledOnce();
     expect(Linking.openURL).toHaveBeenCalledWith("https://example.com/terms");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_terms_pressed", { is_rescue_offer: false });
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_privacy_pressed", {
+      is_rescue_offer: false,
+    });
   });
 });

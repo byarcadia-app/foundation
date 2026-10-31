@@ -84,7 +84,10 @@ export const usePaywall = ({
           is_rescue_offer: false,
         });
       } else {
-        onTrackEvent?.("paywall_purchase_failed");
+        onTrackEvent?.("paywall_purchase_failed", {
+          type: subscriptionType,
+          is_rescue_offer: false,
+        });
         onPurchaseFailed?.();
       }
     });
@@ -98,14 +101,14 @@ export const usePaywall = ({
   };
 
   const handleTermsPress = () => {
-    onTrackEvent?.("paywall_terms_pressed");
+    onTrackEvent?.("paywall_terms_pressed", { is_rescue_offer: false });
     if (termsUrl) {
       void Linking.openURL(termsUrl);
     }
   };
 
   const handlePrivacyPress = () => {
-    onTrackEvent?.("paywall_privacy_pressed");
+    onTrackEvent?.("paywall_privacy_pressed", { is_rescue_offer: false });
     if (privacyUrl) {
       void Linking.openURL(privacyUrl);
     }

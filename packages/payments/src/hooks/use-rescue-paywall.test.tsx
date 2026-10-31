@@ -57,7 +57,7 @@ describe("useRescuePaywall", () => {
     expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_cancelled", {
       is_rescue_offer: true,
     });
-    expect(onTrackEvent).not.toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent.mock.calls.map(([name]) => name)).not.toContain("paywall_purchase_failed");
   });
 
   it("calls onPurchaseFailed when the store fails", async () => {
@@ -70,7 +70,7 @@ describe("useRescuePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed");
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", { is_rescue_offer: true });
   });
 
   it("buys nothing without a rescue offer", async () => {
@@ -112,6 +112,16 @@ describe("useRescuePaywall", () => {
     expect(Purchases.restorePurchases).not.toHaveBeenCalled();
     expect(onPurchaseSuccess).toHaveBeenCalledOnce();
     expect(result.current.isPurchasing).toBe(false);
+  });
+
+  it("tracks the legal links as the rescue paywall's", () => {
+    const { result, onTrackEvent } = renderRescue();
+
+    act(() => result.current.handleTermsPress());
+    act(() => result.current.handlePrivacyPress());
+
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_terms_pressed", { is_rescue_offer: true });
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_privacy_pressed", { is_rescue_offer: true });
   });
 
   it("tracks the close as the rescue paywall's", () => {
