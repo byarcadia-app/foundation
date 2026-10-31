@@ -138,7 +138,7 @@
       ]
     },
     {
-      "id": "tsconfig-preset",
+      "id": "tsconfig-package",
       "name": "tsconfig Tool",
       "group": "tsconfig",
       "summary": "The preset an Expo app extends after Expo's base: strict options under the ES2022 ceiling, its manifest and test",

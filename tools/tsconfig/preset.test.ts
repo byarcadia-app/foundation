@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, onTestFinished, test } from "vite-plus/test";
 
-const tool = fileURLToPath(new URL(".", import.meta.url));
+const toolDir = fileURLToPath(new URL(".", import.meta.url));
 
 // The compiler options of `expo/tsconfig.base` at expo 57.0.24, the base a Consumer App lists first.
 const expoBase = {
@@ -51,7 +51,7 @@ function consumerApp(sources: Record<string, string>): string {
 
   write(root, "node_modules/expo/tsconfig.base.json", JSON.stringify(expoBase));
   mkdirSync(join(root, "node_modules/@byarcadia-app"));
-  symlinkSync(tool, join(root, "node_modules/@byarcadia-app/tsconfig"), "dir");
+  symlinkSync(toolDir, join(root, "node_modules/@byarcadia-app/tsconfig"), "dir");
   write(
     root,
     "tsconfig.json",
@@ -64,21 +64,21 @@ function consumerApp(sources: Record<string, string>): string {
   return root;
 }
 
-function tsc(root: string, flags: string[]): { status: number | null; stdout: string } {
+function tsc(root: string, flags: string[]): { status: number | null; output: string } {
   const run = spawnSync(process.execPath, [tscPath(), "-p", root, ...flags], { encoding: "utf8" });
   if (run.error !== undefined) {
     throw run.error;
   }
 
-  return { status: run.status, stdout: `${run.stdout}${run.stderr}` };
+  return { status: run.status, output: `${run.stdout}${run.stderr}` };
 }
 
 // The codes `tsc` reports for the app, such as `TS2550`, in the order it reports them.
-function typeCheck(sources: Record<string, string>): string[] {
-  const { status, stdout } = tsc(consumerApp(sources), ["--pretty", "false"]);
-  const codes = stdout.match(/(?<=error )TS\d+(?=:)/g) ?? [];
+function errorCodes(sources: Record<string, string>): string[] {
+  const { status, output } = tsc(consumerApp(sources), ["--pretty", "false"]);
+  const codes = output.match(/(?<=error )TS\d+(?=:)/g) ?? [];
   if (status !== 0 && codes.length === 0) {
-    throw new Error(`tsc exited ${String(status)} with no diagnostic:\n${stdout}`);
+    throw new Error(`tsc exited ${String(status)} with no diagnostic:\n${output}`);
   }
 
   return codes;
@@ -86,47 +86,53 @@ function typeCheck(sources: Record<string, string>): string[] {
 
 // The app's configuration as `tsc` resolves it from both bases, as JSON.
 function showConfig(): string {
-  const { status, stdout } = tsc(consumerApp({ "index.ts": "export {};\n" }), ["--showConfig"]);
+  const { status, output } = tsc(consumerApp({ "index.ts": "export {};\n" }), ["--showConfig"]);
   if (status !== 0) {
-    throw new Error(`tsc --showConfig exited ${String(status)}:\n${stdout}`);
+    throw new Error(`tsc --showConfig exited ${String(status)}:\n${output}`);
   }
 
-  return stdout;
+  return output;
 }
 
 test("a Consumer App's DOM globals and ES2022 builtins type-check", () => {
   const index =
     'export const host = new URL("https://byarcadia.app").host;\nexport const last = ["a"].at(-1);\n';
 
-  expect(typeCheck({ "index.ts": index })).toEqual([]);
+  expect(errorCodes({ "index.ts": index })).toEqual([]);
 });
 
 test("a builtin past ES2022 fails, although Expo's base allows ESNext", () => {
   const index = "export const sorted = [2, 1].toSorted();\n";
 
-  expect(typeCheck({ "index.ts": index })).toEqual(["TS2550"]);
+  expect(errorCodes({ "index.ts": index })).toEqual(["TS2550"]);
 });
 
 test("a regular expression flag past ES2022 fails", () => {
   const index = "export const letters = /\\p{L}+/v;\n";
 
-  expect(typeCheck({ "index.ts": index })).toEqual(["TS1501"]);
+  expect(errorCodes({ "index.ts": index })).toEqual(["TS1501"]);
 });
 
 test("an index read used without a check fails", () => {
   const index = 'const names: string[] = ["a"];\nexport const length = names[0].length;\n';
 
-  expect(typeCheck({ "index.ts": index })).toEqual(["TS2532"]);
+  expect(errorCodes({ "index.ts": index })).toEqual(["TS2532"]);
 });
 
 test("a type imported without `type` fails", () => {
   const types = "export interface Entry {\n  id: string;\n}\n";
   const index = 'import { Entry } from "./types";\n\nexport const entry: Entry = { id: "a" };\n';
 
-  expect(typeCheck({ "types.ts": types, "index.ts": index })).toEqual(["TS1484"]);
+  expect(errorCodes({ "types.ts": types, "index.ts": index })).toEqual(["TS1484"]);
 });
 
-test("`strict` is on, also on TypeScript 5, whose default leaves it off", () => {
+test("an implicit `any` fails", () => {
+  const index = "export function echo(value) {\n  return value;\n}\n";
+
+  expect(errorCodes({ "index.ts": index })).toEqual(["TS7006"]);
+});
+
+test("`strict` is set, which TypeScript before 6.0 leaves off by default", () => {
   const config: unknown = JSON.parse(showConfig());
 
   expect(config).toHaveProperty(["compilerOptions", "strict"], true);
