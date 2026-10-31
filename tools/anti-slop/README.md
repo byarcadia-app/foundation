@@ -13,7 +13,7 @@ The build bundles the vendored upstream code into `dist/index.js`, and `files` l
 
 1. Install it as an exact dev dependency. An app that runs oxlint itself also installs the exact
    `oxlint` the release names as its peer. An app on Vite+ runs the oxlint inside `vite-plus` and
-   installs none.
+   installs none; its `vite-plus` must ship the oxlint the peer names.
 
    ```sh
    pnpm add -D -E @byarcadia-app/anti-slop oxlint@<its peer>
@@ -64,7 +64,8 @@ from `./rules/`.
 ## Rule policy
 
 - A rule ships when it is generic TypeScript or holds for any byArcadia Expo app. A rule that names
-  one app's own components, modules, files or setup stays in that app: Grateful Me keeps nine.
+  one app's own components, modules, files or setup stays in that app; ADR 0008 names the ones
+  Grateful Me keeps.
 - A first-party rule arrives when a real bug or review finding in Foundation or a Consumer App calls
   for it, written test first.
 - Foundation turns each registered rule on at `error` or leaves it off; nothing sits at `warn`. A

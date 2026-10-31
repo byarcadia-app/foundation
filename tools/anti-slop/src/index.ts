@@ -10,7 +10,7 @@ import { noReduceAccumulatorCopyRule } from "#upstream/rules/no-reduce-accumulat
 import { noReflectApplyRule } from "#upstream/rules/no-reflect-apply.ts";
 import { noReflectGetRule } from "#upstream/rules/no-reflect-get.ts";
 import { noRuntimeTypeofRule } from "#upstream/rules/no-runtime-typeof.ts";
-import { noForbiddenTermInSymbolNamesRule } from "#upstream/rules/no-shape-in-symbol-names.ts";
+import { noForbiddenTermInSymbolNamesRule as noShapeInSymbolNamesRule } from "#upstream/rules/no-shape-in-symbol-names.ts";
 import { noUnknownParametersRule } from "#upstream/rules/no-unknown-parameters.ts";
 import { noUnknownReturnsRule } from "#upstream/rules/no-unknown-returns.ts";
 import { noUnknownTypeAliasesRule } from "#upstream/rules/no-unknown-type-aliases.ts";
@@ -52,7 +52,7 @@ const plugin: Plugin = definePlugin({
     "no-reflect-apply": noReflectApplyRule,
     "no-reflect-get": noReflectGetRule,
     "no-runtime-typeof": noRuntimeTypeofRule,
-    "no-shape-in-symbol-names": noForbiddenTermInSymbolNamesRule,
+    "no-shape-in-symbol-names": noShapeInSymbolNamesRule,
     "no-unknown-parameters": noUnknownParametersRule,
     "no-unknown-returns": noUnknownReturnsRule,
     "no-unknown-type-aliases": noUnknownTypeAliasesRule,

@@ -102,7 +102,7 @@ export default defineConfig({
       // `oxlint`, as anti-slop does, keeps oxlint's own imports.
       "vite-plus/prefer-vite-plus-imports": "error",
 
-      // anti-slop, loaded above. Its plugin rules have no category, so each one on is listed.
+      // anti-slop, loaded above. Its rules have no category, so each rule Foundation runs is listed.
       // Pairs with `anti-slop/no-reduce-accumulator-copy`.
       "oxc/no-accumulating-spread": "error",
       "anti-slop/no-chained-type-assertions": "error",

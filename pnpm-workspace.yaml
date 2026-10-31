@@ -56,7 +56,7 @@ overrides:
   vite@*: "catalog:"
 
 # One Vite+ bump is one change across five pins: both entries here, and anti-slop's `@oxlint/plugins`,
-# `oxlint` and `oxlint` peer, which match the exact oxlint the new vite-plus depends on.
+# `oxlint` dev dependency and `oxlint` peer, which match the exact oxlint the new vite-plus depends on.
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.3.0
   vite-plus: 1.3.0

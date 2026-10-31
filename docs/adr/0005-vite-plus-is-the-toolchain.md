@@ -15,7 +15,7 @@ Formatting, linting, type checking, tests and packing all come from Vite+ (`vite
 
 - One vendor sets the pace of five tools. vite-plus pins its oxlint, oxfmt, tsgolint and vitest exactly, so a fix in one of them arrives only with a Vite+ release.
 - Vite+ ships about one minor a week, and the seven-day gate (ADR 0004) keeps Foundation one to two weeks behind the latest release.
-- One bump moves five pins in one change: the `vite-plus` and `vite` catalog entries, and anti-slop's `@oxlint/plugins`, `oxlint` and `oxlint` peer (ADR 0008). anti-slop imports oxlint's own packages, so installing it never pulls in Vite+.
+- One bump moves five pins in one change: the `vite-plus` and `vite` catalog entries, and anti-slop's `@oxlint/plugins`, its `oxlint` dev dependency and its `oxlint` peer (ADR 0008). anti-slop imports oxlint's own packages, so installing it never pulls in Vite+.
 - Dependabot never proposes the `vite` catalog alias, and its `oxlint` can run ahead of the one Vite+ pins. Its grouped pull request stays red on anti-slop's `vite-plus-pins.test.ts` until the five pins match by hand.
 - `vp migrate` writes release-age exclusions for Vite+'s packages. They are removed: the gate holds for Vite+ like any dependency.
 - Lint and format settings live only in the root config. A Package changes them through `overrides` there.
