@@ -52,7 +52,12 @@
       "group": "anti-slop",
       "summary": "The oxlint JS plugin: the entry point that registers every rule, its manifest, build and test config",
       "code": ["tools/anti-slop"],
-      "docs": ["tools/anti-slop/README.md#sources", "tools/anti-slop/README.md#what-is-ours"]
+      "docs": [
+        "tools/anti-slop/README.md#setup",
+        "tools/anti-slop/README.md#sources",
+        "tools/anti-slop/README.md#what-is-ours",
+        "tools/anti-slop/README.md#versions"
+      ]
     },
     {
       "id": "anti-slop-rules",

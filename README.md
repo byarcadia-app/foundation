@@ -16,7 +16,7 @@ packer, configured in the root `vite.config.ts`.
 | command                 | what it does                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, test and build, then its Checks |
-| `pnpm lint`             | type-aware rules and the type check, anti-slop loaded from source; `lint:fix`                                                |
+| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                      |
 | `pnpm format`           | format check; `format:fix` writes                                                                                            |
 | `pnpm test`             | one test project per Package and per Tool                                                                                    |
 | `pnpm build`            | `vp pack` per Package and per Tool: ESM + `.d.ts`, `exports` written, publint checked                                        |
@@ -24,7 +24,8 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start            |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change           |
 
-`pnpm install` installs a pre-commit hook that formats, lints and type-checks the staged files.
+`pnpm install` builds anti-slop, which lint loads as a Consumer App does, and installs a pre-commit
+hook that formats, lints and type-checks the staged files. A rule edit reaches lint after `pnpm build`.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
 clone, so a clone where another hook manager set it gets no hook until
 `git config --unset core.hooksPath && pnpm install`.

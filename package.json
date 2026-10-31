@@ -11,13 +11,14 @@
     "lint:fix": "vp lint --fix",
     "format": "vp fmt --check",
     "format:fix": "vp fmt",
-    "prepare": "vp config --no-agent",
+    "prepare": "vp config --no-agent && pnpm --filter @byarcadia-app/anti-slop run build",
     "changeset": "changeset",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
     "check": "dw-sdlc gate"
   },
   "devDependencies": {
+    "@byarcadia-app/anti-slop": "workspace:*",
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.2",
     "dw-sdlc": "0.6.0",

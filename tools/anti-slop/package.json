@@ -1,11 +1,25 @@
 {
   "name": "@byarcadia-app/anti-slop",
   "version": "0.0.0",
-  "private": true,
   "description": "oxlint plugin for the patterns oxlint's built-in rules miss.",
+  "keywords": [
+    "expo",
+    "lint",
+    "oxlint",
+    "oxlint-plugin",
+    "react-native"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/tools/anti-slop#readme",
   "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "tools/anti-slop"
+  },
   "files": [
-    "dist"
+    "dist",
+    "upstream/LICENSE"
   ],
   "type": "module",
   "sideEffects": false,
@@ -27,5 +41,13 @@
     "@types/node": "24.19.2",
     "oxlint": "1.88.0",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "oxlint": "1.88.0"
+  },
+  "peerDependenciesMeta": {
+    "oxlint": {
+      "optional": true
+    }
   }
 }
