@@ -66,6 +66,36 @@ pnpm changeset publish-plan
 pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 ```
 
+### Writing a changeset
+
+A change a Consumer App can observe gets a changeset from `pnpm changeset`. The changelog doubles as
+the migration guide, so three kinds of change follow a convention:
+
+- **A breaking change** bumps the major, or the minor while the Package is 0.x: a caret range stays
+  within one 0.x minor. Its changeset opens with a bold **Breaking:** paragraph and shows the change
+  in a code block, before and after. A 0.x changelog files it under Minor Changes, and that
+  paragraph is what marks it.
+- **An export goes away** only after at least one minor in which its doc comment carries
+  `@deprecated` and names the replacement. The doc comment reaches the published `.d.ts`, so
+  `typescript/no-deprecated` flags each use in a Consumer App during that minor.
+- **An unstable export** carries `@alpha` or `@beta` in its doc comment, and the Package's README
+  marks it where it documents the export. It may change or go away in any minor without the
+  deprecation step; a breaking change to it still opens with **Breaking:**.
+
+````md
+---
+"@byarcadia-app/payments": minor
+---
+
+**Breaking:** the app configures RevenueCat, and `PaymentsProvider` takes no `apiKey`.
+
+```diff
++ Purchases.configure({ apiKey });
+- <PaymentsProvider apiKey={apiKey} entitlementName="Pro">
++ <PaymentsProvider entitlementName="Pro">
+```
+````
+
 ### The npm token
 
 The release publishes with the `NPM_TOKEN` secret, the name every byArcadia repository uses. The
