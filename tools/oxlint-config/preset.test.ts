@@ -28,12 +28,11 @@ function installedDir(specifier: string, base: URL): string {
 }
 
 // The oxlint and tsgolint Vite+ ships, which Foundation lints with.
-const vitePlusDir = installedDir("vite-plus", new URL(import.meta.url));
-const oxlintDir = installedDir("oxlint", pathToFileURL(join(vitePlusDir, "package.json")));
-const tsgolintDir = installedDir(
-  "oxlint-tsgolint",
-  pathToFileURL(join(vitePlusDir, "package.json")),
+const vitePlus = pathToFileURL(
+  join(installedDir("vite-plus", new URL(import.meta.url)), "package.json"),
 );
+const oxlintDir = installedDir("oxlint", vitePlus);
+const tsgolintDir = installedDir("oxlint-tsgolint", vitePlus);
 
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -152,6 +151,16 @@ function findings(sources: Record<string, string>, flags: string[] = []): string
   });
 }
 
+function hasRules(value: unknown): value is { rules: object } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "rules" in value &&
+    typeof value.rules === "object" &&
+    value.rules !== null
+  );
+}
+
 interface Preset {
   plugins: unknown;
   categories: unknown;
@@ -159,15 +168,7 @@ interface Preset {
 }
 
 function isPreset(value: unknown): value is Preset {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "plugins" in value &&
-    "categories" in value &&
-    "rules" in value &&
-    typeof value.rules === "object" &&
-    value.rules !== null
-  );
+  return hasRules(value) && "plugins" in value && "categories" in value;
 }
 
 function readPreset(): Preset {
@@ -179,14 +180,8 @@ function readPreset(): Preset {
   return preset;
 }
 
-function hasRules(value: unknown): value is { rules: object } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "rules" in value &&
-    typeof value.rules === "object" &&
-    value.rules !== null
-  );
+function byName(a: string, b: string): number {
+  return a.localeCompare(b);
 }
 
 // Each rule's level, such as `deny`, as oxlint resolves the app's `.oxlintrc.json`.
@@ -238,23 +233,58 @@ test("a type-aware rule fails under `--type-aware`, and only there", () => {
   expect(findings({ "index.ts": index })).toEqual([]);
 });
 
-test("a React Compiler check fails: state set in an effect", () => {
-  const greeting = [
+// A component that runs `body` before it renders `<Text>`.
+function component(body: string[]): string {
+  return [
     'import { useEffect, useState } from "react";',
     'import { Text } from "react-native";',
     "",
     "export function Greeting({ name }: { name: string }) {",
-    '  const [text, setText] = useState("");',
-    "  useEffect(() => {",
-    "    setText(`Hello, ${name}`);",
-    "  }, [name]);",
+    ...body.map((line) => `  ${line}`),
     "",
-    "  return <Text>{text}</Text>;",
+    "  return <Text>{name}</Text>;",
     "}",
     "",
   ].join("\n");
+}
+
+test("a React Compiler check fails: state set in an effect", () => {
+  const greeting = component([
+    "const [seen, setSeen] = useState(false);",
+    "useEffect(() => {",
+    "  setSeen(true);",
+    "}, []);",
+    "console.log(seen);",
+  ]);
 
   expect(findings({ "greeting.tsx": greeting })).toEqual(["react(set-state-in-effect)"]);
+});
+
+test("state an effect derives from props fails, as the React Compiler reports it", () => {
+  const greeting = component([
+    'const [text, setText] = useState("");',
+    "useEffect(() => {",
+    "  setText(`Hello, ${name}`);",
+    "}, [name]);",
+    "console.log(text);",
+  ]);
+
+  expect(findings({ "greeting.tsx": greeting })).toEqual([
+    "react(no-deriving-state-in-effects)",
+    "react(set-state-in-effect)",
+  ]);
+});
+
+test("a React rule disabled inside a component fails, as the React Compiler reports it", () => {
+  const greeting = component([
+    "const [count] = useState(0);",
+    "useEffect(() => {",
+    "  console.log(count);",
+    "  // oxlint-disable-next-line react/exhaustive-deps",
+    "}, []);",
+  ]);
+
+  expect(findings({ "greeting.tsx": greeting })).toEqual(["react(rule-suppression)"]);
 });
 
 test("a disable directive that disables nothing fails", () => {
@@ -295,13 +325,12 @@ test("oxlint knows each rule the preset lists, and each sets a level its categor
   const { plugins, categories, rules } = readPreset();
   const fromPreset = resolvedRules(extendsPreset);
   const fromCategories = resolvedRules({ plugins, categories });
-  const changed = [...new Set([...fromPreset.keys(), ...fromCategories.keys()])].filter(
-    (rule) => (fromPreset.get(rule) ?? "allow") !== (fromCategories.get(rule) ?? "allow"),
-  );
+  const changed = [...new Set([...fromPreset.keys(), ...fromCategories.keys()])]
+    .filter((rule) => (fromPreset.get(rule) ?? "allow") !== (fromCategories.get(rule) ?? "allow"))
+    // A config names the plugin `jsx-a11y`, and `--print-config` prints it as `jsx_a11y`.
+    .map((rule) => rule.replace(/^jsx_a11y\//, "jsx-a11y/"));
 
-  expect(changed, `rules the preset changes: ${changed.join(", ")}`).toHaveLength(
-    Object.keys(rules).length,
-  );
+  expect(changed.toSorted(byName)).toEqual(Object.keys(rules).toSorted(byName));
 });
 
 test("the app's JS plugins, its ignores and when type-aware rules run stay the app's to set", () => {

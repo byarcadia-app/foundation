@@ -41,6 +41,8 @@
 
     "react/react-in-jsx-scope": "off",
     "react/self-closing-comp": "error",
+    "react/no-deriving-state-in-effects": "error",
+    "react/rule-suppression": "error",
 
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
