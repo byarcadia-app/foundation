@@ -111,7 +111,8 @@ export default defineConfig({
       "anti-slop/no-reduce-accumulator-copy": "error",
       "anti-slop/no-reflect-apply": "error",
       "anti-slop/no-reflect-get": "error",
-      // Foundation parses by hand, with no schema library: a type predicate is where a `typeof` goes.
+      // Foundation parses what crosses a boundary with zod (ADR 0009): a `typeof` goes only in a type
+      // predicate, which narrows a value and keeps nothing of it.
       "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
       "anti-slop/no-unknown-parameters": "error",
       "anti-slop/no-unknown-returns": "error",

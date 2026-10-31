@@ -1,0 +1,18 @@
+---
+status: accepted
+---
+
+# Foundation parses with zod, never by hand
+
+A Package parses what crosses a boundary into it with a zod schema: a value read back from storage, a payload from a vendor SDK, a deep link's params, JSON from the network. A hand-written run of `typeof` and `in` checks narrows the fields it names and lets the rest through on trust. A schema is also the value's type, so the check and the type cannot drift apart, and `safeParse` returns a failure as a value the Package turns into a default or an error. Grateful Me already parses this way: `parseJsonValue` decodes its stored JSON with a schema, and its environment, backup file and analytics payloads go through zod schemas too.
+
+## Considered options
+
+- **Parse by hand, with type predicates.** No dependency, but each Package writes its own checks, and nothing ties a predicate to the type it claims.
+- **Standard Schema**, any library that implements it. A Package would accept valibot or ArkType as well, at the cost of typing and testing against an interface Grateful Me, the Source App, does not need: it already uses zod.
+
+## Consequences
+
+- zod is a peer of each Package that parses, and the build never bundles it (`pack.base.ts`), so an app and its Packages share one copy. Package code imports from `zod/v4/core`, as zod's guide for library authors asks, and reads schemas through `$ZodType`.
+- `storage` parses each stored value with its entry's schema, and a value the schema rejects reads as the entry's default.
+- `anti-slop/no-runtime-typeof` stays on, with `allowInTypeGuards`. A type predicate stays where code narrows a value and keeps nothing of it, such as `payments` reading the one `code` of what a purchase throws to spot RevenueCat's cancellation. Data a Package keeps, returns or hands on goes through a schema.

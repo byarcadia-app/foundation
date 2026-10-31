@@ -9,7 +9,7 @@
   app's `Purchases.configure` call, so configure at module scope in the app's root.
   `isTestStoreKeyInRelease` tells the app to skip a Test Store key in a Release build, where
   RevenueCat aborts.
-  
+
   ```diff
   + import { isTestStoreKeyInRelease } from "@byarcadia-app/payments";
   + import Purchases, { LOG_LEVEL } from "react-native-purchases";
@@ -20,10 +20,11 @@
   +   void Purchases.setLogLevel(LOG_LEVEL.ERROR);
   +   Purchases.configure({ apiKey });
   + }
-  
+
   - <PaymentsProvider apiKey={apiKey} logLevel={LOG_LEVEL.ERROR} entitlementName="Pro">
   + <PaymentsProvider entitlementName="Pro">
   ```
+
 - d92b1a2: `usePayments()` gives `willRenew` and `customerInfoError`, the start-up read's failure.
   `devOverride` stands in for the store's entitlement in a development build; a Release build ignores
   it. `useRestore` restores from any screen. A paywall runs one purchase or restore at a time, even
@@ -33,7 +34,7 @@
   `paywall_purchase_failed` names its plan as the other purchase events do, and the legal links say
   which paywall. A handler typed `(name: string, params?: PaymentsEventParams) => void` still fits;
   an app's dashboards move to the new names.
-  
+
   ```diff
   - paywall_restore_purchases
   - paywall_restore_purchases_success
@@ -41,7 +42,7 @@
   + restore_purchases            { source: "paywall" | "rescue_paywall" | <useRestore's source> }
   + restore_purchases_success    { source }
   + restore_failed               { source }
-  
+
   - paywall_purchase_failed
   + paywall_purchase_failed      { type, is_rescue_offer: false } | { is_rescue_offer: true }
   - paywall_terms_pressed
