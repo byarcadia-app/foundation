@@ -3,8 +3,8 @@ import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { customerInfo, entitlement, purchasesError } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
-import { customerInfo, entitlement, purchasesError } from "#test/fixtures.ts";
 import { renderInPayments } from "#test/render.tsx";
 
 import { useRestore } from "./use-restore.ts";

@@ -2,9 +2,8 @@ import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { PaymentsProvider } from "#src/provider/payments-provider.tsx";
+import { ENTITLEMENT } from "#src/testing/index.ts";
 import type { PaymentsConfig } from "#src/types.ts";
-
-import { ENTITLEMENT } from "./fixtures.ts";
 
 export type ProviderProps = Partial<PaymentsConfig>;
 

@@ -3,14 +3,14 @@ import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { deferred } from "#test/deferred.ts";
 import {
   customerInfo,
   entitlement,
   purchaseResult,
   purchasesError,
   rescuePackage,
-} from "#test/fixtures.ts";
+} from "#src/testing/index.ts";
+import { deferred } from "#test/deferred.ts";
 import { renderInPayments } from "#test/render.tsx";
 
 import { useRescuePaywall } from "./use-rescue-paywall.ts";

@@ -4,7 +4,6 @@ import Purchases, { PACKAGE_TYPE, PURCHASES_ERROR_CODE } from "react-native-purc
 import type { CustomerInfo, MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { deferred } from "#test/deferred.ts";
 import {
   annualPackage,
   customerInfo,
@@ -12,7 +11,8 @@ import {
   monthlyPackage,
   purchaseResult,
   purchasesError,
-} from "#test/fixtures.ts";
+} from "#src/testing/index.ts";
+import { deferred } from "#test/deferred.ts";
 import { renderInPayments } from "#test/render.tsx";
 
 import { usePaywall } from "./use-paywall.ts";
