@@ -1,12 +1,39 @@
 # @byarcadia-app/anti-slop
 
-An oxlint JS plugin for the patterns oxlint's built-in rules miss. Foundation lints itself with it:
-the root `vite.config.ts` loads it from source, so lint needs no build first. It stays private until
-its own release is decided.
+An oxlint JS plugin for the patterns oxlint's built-in rules miss. A Consumer App installs it as a
+dev dependency in place of a vendored copy. Foundation lints itself with the same build: the root
+`vite.config.ts` loads the package through its `exports`, as a Consumer App does. ADR 0008 records
+why it ships as a plugin alone, pinned to one oxlint.
 
 The plugin ships as built JS, never as raw `.ts`: Node does not strip types inside `node_modules`.
-The build bundles the vendored upstream code into `dist/index.js`, and `files` lists only `dist`:
-a release adds `upstream/LICENSE` to `files` first, so upstream's licence ships with its code.
+The build bundles the vendored upstream code into `dist/index.js`, and `files` lists `dist` and
+`upstream/LICENSE`, so upstream's licence ships with its code.
+
+## Setup
+
+1. Install it as an exact dev dependency. An app that runs oxlint itself also installs the exact
+   `oxlint` the release names as its peer. An app on Vite+ runs the oxlint inside `vite-plus` and
+   installs none.
+
+   ```sh
+   pnpm add -D -E @byarcadia-app/anti-slop oxlint@<its peer>
+   ```
+
+2. List it in `jsPlugins`, in `.oxlintrc.json` or in the `lint` block of `vite.config.ts`.
+3. Turn on each rule the app wants as `anti-slop/<rule>`. A plugin rule has no category, so it stays
+   off until the config lists it.
+
+```json
+{
+  "jsPlugins": ["@byarcadia-app/anti-slop"],
+  "rules": {
+    "anti-slop/no-module-mocking": "error"
+  }
+}
+```
+
+A repository that is not an Expo app may install it, but nothing is supported for it: a rule
+changes only for Consumer Apps.
 
 ## Sources
 
@@ -37,7 +64,7 @@ from `./rules/`.
 ## Rule policy
 
 - A rule ships when it is generic TypeScript or holds for any byArcadia Expo app. A rule that names
-  one app's own components, modules or files stays in that app.
+  one app's own components, modules, files or setup stays in that app: Grateful Me keeps nine.
 - A first-party rule arrives when a real bug or review finding in Foundation or a Consumer App calls
   for it, written test first.
 - Foundation turns each registered rule on at `error` or leaves it off; nothing sits at `warn`. A
@@ -104,9 +131,11 @@ Where the rules stop:
 2. Write the rule in `src/rules/<rule-name>.ts` with `defineRule` from `@oxlint/plugins`, its export
    typed `Rule`. Helpers shared between rules live in `src/shared/`.
 3. Register it under `<rule-name>` in `src/index.ts`.
-4. Measure it on Foundation. Turn it on as `anti-slop/<rule-name>` at `error` in the root
+4. Run `pnpm build`: Foundation's lint loads the build, not the source.
+5. Measure it on Foundation. Turn it on as `anti-slop/<rule-name>` at `error` in the root
    `vite.config.ts` with its findings fixed in the same commit, or leave it off and give the
    reason in the table above.
+6. Add a changeset: a new rule is a change a Consumer App can observe.
 
 A guard test fails when a registered rule has no test beside it, and when a vendored rule goes
 unregistered.
@@ -130,8 +159,12 @@ A refresh follows the three-way flow of upstream's `skills/install-anti-slop/ref
 
 ## Versions
 
-`@oxlint/plugins` and `oxlint` here are pinned to the exact oxlint version that `vite-plus` depends
-on, and they move with every Vite+ bump; `vite-plus-pins.test.ts` fails until they match. The JS
-plugin API is alpha and outside semver. The Tool imports from oxlint's own packages, never from
-`vite-plus`, so installing it never pulls in Foundation's toolchain. Upstream pins an older oxlint;
-its rules run here on the one Vite+ ships, and their tests must pass on it.
+`@oxlint/plugins`, the `oxlint` dev dependency and the `oxlint` peer are pinned to the exact oxlint
+version that `vite-plus` depends on, and they move with every Vite+ bump; `vite-plus-pins.test.ts`
+fails until they match. The JS plugin API is alpha and outside semver, so the peer is exact, and
+optional for an app that runs the oxlint inside `vite-plus`. A Vite+ bump carries a changeset for
+the Tool, so each one ships a release, and a Consumer App bumps `oxlint` and the Tool in one commit.
+
+The Tool imports from oxlint's own packages, never from `vite-plus`, so installing it never pulls
+in Foundation's toolchain. Upstream pins an older oxlint; its rules run here on the one Vite+ ships,
+and their tests must pass on it.

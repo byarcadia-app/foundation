@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 
 import { expect, test } from "vite-plus/test";
 
-// One Vite+ bump moves four pins (ADR 0005). Dependabot proposes `vite-plus`, `oxlint` and
+// One Vite+ bump moves five pins (ADR 0005). Dependabot proposes `vite-plus`, `oxlint` and
 // `@oxlint/plugins`, never the `vite` catalog alias, so a bump that splits them fails here.
 
 interface Installed {
@@ -60,4 +60,14 @@ test.each(["oxlint", "@oxlint/plugins"])("anti-slop runs on the %s Vite+ ships",
   const vitePlus = installed("vite-plus", here);
 
   expect(nameAtVersion(installed(name, here))).toBe(nameAtVersion(installed(name, vitePlus.url)));
+});
+
+test("a Consumer App's oxlint must be the exact one Vite+ ships, unless it runs Vite+'s own", () => {
+  const { version } = installed("oxlint", installed("vite-plus", here).url);
+  const manifest: unknown = JSON.parse(readFileSync(new URL("package.json", here), "utf8"));
+
+  expect(manifest).toMatchObject({
+    peerDependencies: { oxlint: version },
+    peerDependenciesMeta: { oxlint: { optional: true } },
+  });
 });

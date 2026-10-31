@@ -176,6 +176,9 @@ importers:
 
   .:
     devDependencies:
+      '@byarcadia-app/anti-slop':
+        specifier: workspace:*
+        version: link:tools/anti-slop
       '@changesets/cli':
         specifier: 3.0.3
         version: 3.0.3

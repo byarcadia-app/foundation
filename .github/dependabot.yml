@@ -17,7 +17,7 @@ updates:
         update-types: ["version-update:semver-major"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
     # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: anti-slop's
-    # `vite-plus-pins.test.ts` fails until the four pins of ADR 0005 match, on that pull request.
+    # `vite-plus-pins.test.ts` fails until the five pins of ADR 0005 match, on that pull request.
     groups:
       dependencies:
         patterns: ["*"]

@@ -19,8 +19,9 @@ export default defineConfig({
   lint: {
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
-      // From source: lint needs no build first.
-      "./tools/anti-slop/src/index.ts",
+      // The build the release ships, resolved through its `exports` as a Consumer App resolves it.
+      // `pnpm install` builds it; a rule edit reaches lint after `pnpm build`.
+      "@byarcadia-app/anti-slop",
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
@@ -101,7 +102,7 @@ export default defineConfig({
       // `oxlint`, as anti-slop does, keeps oxlint's own imports.
       "vite-plus/prefer-vite-plus-imports": "error",
 
-      // anti-slop, loaded from source above. Its plugin rules have no category, so each is listed.
+      // anti-slop, loaded above. Its plugin rules have no category, so each one on is listed.
       // Pairs with `anti-slop/no-reduce-accumulator-copy`.
       "oxc/no-accumulating-spread": "error",
       "anti-slop/no-chained-type-assertions": "error",
