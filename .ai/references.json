@@ -15,8 +15,8 @@
       "repository": "https://github.com/byarcadia-app/grateful-me-app-v2",
       "ref": "main",
       "skip": [".claude", ".agents", ".ai", "references"],
-      "what": "a Consumer App: byArcadia's Expo app on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
-      "when": "a change to `payments` touches what a Consumer App calls: the provider, a hook, an error"
+      "what": "the Source App: byArcadia's Expo app whose code Packages are extracted from, on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
+      "when": "a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error"
     }
   ]
 }

@@ -1,17 +1,21 @@
 # Foundation
 
-Open-source building blocks shared by byArcadia's Expo apps. Each one ships to npm under the `@byarcadia-app/*` scope; apps live in their own repositories and install them from npm.
+Open-source building blocks for byArcadia's Expo apps: Packages that run inside an app, and Tools that build, lint and test one. Each one that is not private ships to npm under the `@byarcadia-app/*` scope; apps live in their own repositories and install them from npm.
 
 ## Language
 
 **Package**:
-A unit of this repository meant for npm as `@byarcadia-app/<name>`, for Consumer Apps to install.
+A unit of this repository that runs inside a Consumer App, published to npm as `@byarcadia-app/<name>`.
 _Avoid_: library, module, lib
 
 **Tool**:
-An internal unit of this repository that supports building, linting or testing Packages and is never published.
+A unit of this repository that runs on Node while Packages or Consumer Apps are built, linted or tested, never inside an app. A Tool may be published.
 _Avoid_: dev package, internal package, utility
 
 **Consumer App**:
-A byArcadia Expo app, in its own repository, that installs Packages from npm.
+A byArcadia Expo app, in its own repository, that installs Packages and Tools from npm.
 _Avoid_: client, host app, user
+
+**Source App**:
+A byArcadia Expo app whose code a Package is extracted from. It keeps its own copy and need not install the Package.
+_Avoid_: reference app, example app, donor app

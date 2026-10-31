@@ -130,6 +130,6 @@ A refresh follows the three-way flow of upstream's `skills/install-anti-slop/ref
 
 `@oxlint/plugins` and `oxlint` here are pinned to the exact oxlint version that `vite-plus` depends
 on, and they move with every Vite+ bump; `vite-plus-pins.test.ts` fails until they match. The JS
-plugin API is alpha and outside semver. The Package imports from oxlint's own packages, never from
+plugin API is alpha and outside semver. The Tool imports from oxlint's own packages, never from
 `vite-plus`, so installing it never pulls in Foundation's toolchain. Upstream pins an older oxlint;
 its rules run here on the one Vite+ ships, and their tests must pass on it.
