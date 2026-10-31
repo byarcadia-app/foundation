@@ -9,7 +9,7 @@
 <!-- One to four bullets, one per unit of work, at most two lines each. Lead with the `path` or the
      **script**, then what it does. Nothing the diff already says, nothing merely planned.
      e.g.
-     - `.ai/primitives.json` — maps each file under `packages/` to the Primitive that owns it and its docs.
+     - `.ai/primitives.json` — maps each file under `packages/` and `tools/` to the Primitive that owns it and its docs.
      - `AGENTS.md` — a Task Router row sends an agent to the catalogue, as `agents-map` requires. -->
 
 ## How it flows

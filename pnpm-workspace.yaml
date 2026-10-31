@@ -2,6 +2,7 @@
 
 packages:
   - packages/*
+  - tools/*
 
 # --- Supply chain security: mandatory, do not remove or weaken ---
 # https://pnpm.io/supply-chain-security

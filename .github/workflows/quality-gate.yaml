@@ -43,8 +43,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
-      # No node_modules cache: the isolated linker also writes one per Package, and restoring the
-      # root tree alone would skip an install the Packages still need.
+      # No node_modules cache: the isolated linker also writes one per Package and Tool, and
+      # restoring the root tree alone would skip an install they still need.
       - name: 🧰 Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -52,7 +52,7 @@ jobs:
       - name: ✅ Check
         run: pnpm check
 
-      # The build writes each Package's `exports`; a build that changes a tracked file means the
-      # committed package.json is stale.
+      # The build writes the `exports` of each Package and Tool; a build that changes a tracked
+      # file means the committed package.json is stale.
       - name: 🧾 No uncommitted build output
         run: git diff --exit-code

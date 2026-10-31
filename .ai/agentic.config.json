@@ -15,7 +15,9 @@
       "pnpm build"
     ],
     "checks": {
-      "primitives": true,
+      "primitives": {
+        "roots": ["packages", "tools", "plugins", "scripts", "src"]
+      },
       "agents-map": true,
       "markdown-budget": true,
       "markdown-refs": true,
@@ -23,7 +25,14 @@
       "decision-records": true,
       "file-size-ratchet": true,
       "comment-budget": {
-        "roots": ["packages", "plugins", "scripts", "src", ":(exclude)packages/anti-slop/upstream"]
+        "roots": [
+          "packages",
+          "tools",
+          "plugins",
+          "scripts",
+          "src",
+          ":(exclude)tools/anti-slop/upstream"
+        ]
       }
     }
   }

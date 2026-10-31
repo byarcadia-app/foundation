@@ -1,4 +1,4 @@
-# No leading slash: the isolated linker writes one per Package too.
+# No leading slash: the isolated linker writes one per Package and Tool too.
 node_modules
 dist
 

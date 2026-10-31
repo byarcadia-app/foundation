@@ -1,7 +1,9 @@
 # @byarcadia-app/foundation
 
 Open-source building blocks shared by byArcadia's Expo apps, published to npm under the
-`@byarcadia-app/*` scope. Each Package lives in `packages/` and is versioned on its own.
+`@byarcadia-app/*` scope. A Package runs inside an app and lives in `packages/`. A Tool runs on Node
+while Packages or apps are built, linted or tested, and lives in `tools/`. Each one is versioned on
+its own.
 
 ## Requirements
 
@@ -16,8 +18,8 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, test and build, then its Checks |
 | `pnpm lint`             | type-aware rules and the type check, anti-slop loaded from source; `lint:fix`                                                |
 | `pnpm format`           | format check; `format:fix` writes                                                                                            |
-| `pnpm test`             | one test project per Package                                                                                                 |
-| `pnpm build`            | `vp pack` per Package: ESM + `.d.ts`, `exports` written, publint checked                                                     |
+| `pnpm test`             | one test project per Package and per Tool                                                                                    |
+| `pnpm build`            | `vp pack` per Package and per Tool: ESM + `.d.ts`, `exports` written, publint checked                                        |
 | `pnpm changeset`        | record a change a Consumer App can observe                                                                                   |
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start            |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change           |
@@ -47,16 +49,27 @@ clone, so a clone where another hook manager set it gets no hook until
 6. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
    fails on a file no Primitive names.
 
+## Adding a Tool
+
+A Tool takes the steps of a Package, with two differences:
+
+1. It lives in `tools/<name>/`. The workspace, the test projects and the `primitives` and
+   `comment-budget` Checks cover `tools/` as they cover `packages/`.
+2. Its `tsconfig.json` extends `../../tsconfig.node.json`, the Node base: the strictness of
+   `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
+   ADR 0003 holds for Packages only, because only Packages run on Hermes.
+
 ## Releasing
 
-`.github/workflows/release.yaml` runs on every push to `main`:
+Packages and Tools release the same way: each one that is not private is published from its own
+changesets. `.github/workflows/release.yaml` runs on every push to `main`:
 
 1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
    versions and writes the changelogs. GitHub does not run the quality gate on it, because
    `GITHUB_TOKEN` opened it.
-2. Merging it leaves Package versions that npm does not have yet. The workflow runs `pnpm check`,
-   packs those Packages, publishes them with public access, and creates a git tag and a GitHub
-   release for each one. Private Packages are never packed.
+2. Merging it leaves versions that npm does not have yet. The workflow runs `pnpm check`, packs
+   those Packages and Tools, publishes them with public access, and creates a git tag and a GitHub
+   release for each one. A private Package or Tool is never packed.
 
 To see what the next release publishes, without publishing:
 
@@ -68,17 +81,18 @@ pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 
 ### Writing a changeset
 
-The changelog doubles as the migration guide, so three kinds of change follow a convention:
+The changelog doubles as the migration guide, so three kinds of change follow a convention, in a
+Package and in a Tool alike:
 
-- **A breaking change** to a stable export bumps the major, or the minor while the Package is 0.x.
+- **A breaking change** to a stable export bumps the major, or the minor while the version is 0.x.
   A caret range stays within one 0.x minor. The changeset opens with a bold **Breaking:** paragraph
   and shows the change in a code block, before and after. A 0.x changelog files it under Minor
   Changes, so that paragraph is what marks it.
 - **An export goes away** only after at least one minor in which its doc comment carries
   `@deprecated` and names the replacement. The doc comment reaches the published `.d.ts`. A Consumer
   App that lints with `typescript/no-deprecated` sees each use flagged during that minor.
-- **An unstable export** carries `@alpha` or `@beta` in its doc comment. The Package's README labels
-  it `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
+- **An unstable export** carries `@alpha` or `@beta` in its doc comment. The README labels it
+  `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
   step. Its changeset still opens with **Breaking:**.
 
 A breaking changeset looks like this:
@@ -101,7 +115,7 @@ A breaking changeset looks like this:
 The release publishes with the `NPM_TOKEN` secret, the name every byArcadia repository uses. The
 organization's `NPM_TOKEN` reaches this repository, and a repository secret of the same name
 overrides it. Without either, the run ends with a notice and publishes nothing; with one, a Package
-version that npm does not have yet is published on the next push to `main`.
+or Tool version that npm does not have yet is published on the next push to `main`.
 
 To give this repository a token of its own:
 
@@ -119,20 +133,20 @@ replace the `NPM_TOKEN` secret, then revoke the old token on npmjs.com.
 ### Switching to trusted publishing
 
 Trusted publishing replaces the token with a short-lived OIDC credential. Set it up once every
-public Package exists on npm:
+public Package and Tool exists on npm:
 
-1. On npmjs.com, in each Package's settings, add a trusted publisher: GitHub Actions, organization
+1. On npmjs.com, in the settings of each one, add a trusted publisher: GitHub Actions, organization
    `byarcadia-app`, repository `foundation`, workflow `release.yaml`.
 2. In `release.yaml`, add `id-token: write` to the `publish` job's permissions. Remove
    `NODE_AUTH_TOKEN` and `registry-url` from that job, and the npm token check and its condition on
    the `pack` job.
 3. Release once to confirm it works, then delete this repository's `NPM_TOKEN` secret, if it has
-   one, revoke the token, and set each Package's publishing access to "Require two-factor authentication and disallow tokens".
+   one, revoke the token, and set the publishing access of each one to "Require two-factor authentication and disallow tokens".
 
 npm attaches provenance only to packages published from a public repository. While this repository
 is private, trusted publishing works without provenance.
 
-A new Package's first release still needs a token: the trusted publisher lives in the Package's
+A new Package or Tool still needs a token for its first release: the trusted publisher lives in its
 settings on npmjs.com, which exist only after its first publish.
 
 ## License

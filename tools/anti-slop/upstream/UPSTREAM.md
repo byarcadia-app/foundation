@@ -21,8 +21,8 @@ Copied byte for byte from upstream's `src/`:
 
 ## Left out
 
-- `rules/no-array-filter-map`: its main advice, iterator helpers, is ES2025, above Foundation's
-  ES2022 ceiling.
+- `rules/no-array-filter-map`: its main advice, iterator helpers, is ES2025, above the ES2022
+  ceiling of code that runs on Hermes (ADR 0003).
 - `rules/no-conditional-empty-object-spread` and `rules/no-shape-in-symbol-names`: style and naming
   taste, with no class of bug behind them.
 - `rules/require-readable-spacing`, its CLI test and `vendor/eslint-stylistic/`, which only that
@@ -48,7 +48,7 @@ differently:
   build's declarations cover only the plugin's entry, so no vendored export reaches them.
 - **Gate**: the `comment-budget` roots in `.ai/agentic.config.json` leave this directory out, and
   `.ai/file-size-ratchet.baseline.json` holds `shared/dictionary-types.ts` at its 515 lines.
-- **Tests**: the RuleTester tests run unchanged in the Package's vitest project through
+- **Tests**: the RuleTester tests run unchanged in the Tool's vitest project through
   `../vitest.setup.ts`; each test's own `lang: "ts"` overrides that setup's TSX default.
 - **Versions**: upstream pins oxlint 1.78.0. Here the rules run on the oxlint Vite+ ships.
 
