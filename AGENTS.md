@@ -24,7 +24,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ### References
 
-`references/` holds repositories cloned for reading: library sources at the installed version, and Consumer Apps. The `references` key of `.ai/agentic.config.json` declares them, the sdlc plugin syncs them as a session starts, and `/sdlc-references-add <repository>` adds one. `references/AGENTS.md` holds their table and the rules for reading them. Never edit, build, lint or import from a clone.
+`references/` holds repositories cloned for reading: library sources at the installed version, and Consumer Apps. `.ai/references.json` declares them, the sdlc plugin syncs them as a session starts, and `/sdlc-references-add <repository>` adds one. `references/AGENTS.md` holds their table and the rules for reading them. Never edit, build, lint or import from a clone.
 
 ## Commands
 
