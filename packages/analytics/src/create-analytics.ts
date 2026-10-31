@@ -14,11 +14,17 @@ export type AnalyticsClient = Pick<
 >;
 
 export type AnalyticsConfig<Events extends EventRegistry, Person extends PropRegistry> = {
+  /** Every event the app sends and the props each carries; nothing else leaves the device. */
   events: Events;
+  /** Stamped on every later event and set on the install's person profile. */
   personProperties: Person;
+  /** Stamped on every event, the SDK's lifecycle events included. */
   environment: string;
+  /** Reads the analytics switch from the app's storage. */
   isEnabled: () => boolean;
+  /** Writes the analytics switch to the app's storage. */
   setEnabled: (isEnabled: boolean) => void;
+  /** Builds the app's client from these options, or returns `null` without a key. */
   createClient: (options: PostHogOptions) => AnalyticsClient | null;
 };
 

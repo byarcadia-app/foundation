@@ -43,5 +43,10 @@
     "react-dom": "19.3.1",
     "react-native": "0.88.0",
     "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "posthog-react-native": "^4.78.0",
+    "react": "^19.0.0",
+    "zod": "^4.0.0"
   }
 }

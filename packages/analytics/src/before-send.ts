@@ -87,10 +87,8 @@ export type Allowlist = {
 };
 
 /**
- * The allowlist `before_send` runs: an event outside the registry and the SDK's lifecycle is
- * dropped, every prop it carries is cut to what was declared for it and the SDK's own, and the
- * app's environment is stamped on what is left. `register()` would wait for the SDK's init, which
- * the install and open events do not.
+ * Drops an event outside the registry and the SDK's lifecycle, cuts each prop to what was declared
+ * and the SDK's own, and stamps the environment: `register()` would wait for the SDK's init.
  */
 export function createBeforeSend({ events, personProperties, environment }: Allowlist): BeforeSend {
   const eventAllows = new Map(
