@@ -1,0 +1,206 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, test } from "vite-plus/test";
+
+import { checkApiReports, updateApiReports } from "#src/api-report.ts";
+import { commit, repository, write } from "#test/fixture.ts";
+
+const twoExports = "export declare function a(): void;\nexport declare function b(): void;\n";
+const oneExport = "export declare function a(): void;\n";
+
+/** A unit whose `build` script packs it, as every Package's does. */
+function unit(root: string, dir: string, manifest: { name: string; private?: boolean }): void {
+  write(
+    root,
+    `${dir}/package.json`,
+    JSON.stringify({ ...manifest, scripts: { build: "vp pack" } }),
+  );
+}
+
+function build(root: string, dir: string, declarations: string): void {
+  write(root, `${dir}/dist/index.d.ts`, declarations);
+}
+
+function changeset(root: string, id: string, ...names: string[]): void {
+  const releases = names.map((name) => `"${name}": minor\n`).join("");
+  write(root, `.changeset/${id}.md`, `---\n${releases}---\n\nA change.\n`);
+}
+
+test("removing an export fails the check until the report is regenerated", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a" });
+  build(root, "packages/a", twoExports);
+  updateApiReports(root);
+  const base = commit(root);
+
+  build(root, "packages/a", oneExport);
+  changeset(root, "remove-b", "@fixture/a");
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "stale" }]);
+  updateApiReports(root);
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+/** Commits `@fixture/a` with two exports as the base, then drops one and regenerates its report. */
+function dropExportSinceBase(root: string): string {
+  unit(root, "packages/a", { name: "@fixture/a" });
+  build(root, "packages/a", twoExports);
+  updateApiReports(root);
+  const base = commit(root);
+  build(root, "packages/a", oneExport);
+  updateApiReports(root);
+  return base;
+}
+
+test("a report changed since the base with no changeset for its unit fails the check", () => {
+  const root = repository();
+  const base = dropExportSinceBase(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a changeset for another unit leaves a changed report uncovered", () => {
+  const root = repository();
+  unit(root, "packages/b", { name: "@fixture/b" });
+  build(root, "packages/b", oneExport);
+  const base = dropExportSinceBase(root);
+  updateApiReports(root);
+  changeset(root, "b-only", "@fixture/b");
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a changeset already on the base leaves a changed report uncovered", () => {
+  const root = repository();
+  changeset(root, "earlier", "@fixture/a");
+  const base = dropExportSinceBase(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a changeset from the base edited since then covers a changed report", () => {
+  const root = repository();
+  changeset(root, "earlier", "@fixture/b");
+  const base = dropExportSinceBase(root);
+  changeset(root, "earlier", "@fixture/a", "@fixture/b");
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a changeset may name its unit in single quotes or bare", () => {
+  const root = repository();
+  const base = dropExportSinceBase(root);
+  write(root, ".changeset/quotes.md", "---\n'@fixture/a': patch\nother: minor\n---\n\nA change.\n");
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a changeset whose frontmatter names no release fails loudly", () => {
+  const root = repository();
+  const base = dropExportSinceBase(root);
+  write(root, ".changeset/broken.md", "---\n@fixture/a minor\n---\n\nA change.\n");
+
+  expect(() => checkApiReports(root, base)).toThrow(/broken\.md/);
+});
+
+test("a `none` bump leaves a changed report uncovered", () => {
+  const root = repository();
+  const base = dropExportSinceBase(root);
+  write(root, ".changeset/none.md", '---\n"@fixture/a": none\n---\n');
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a changeset with CRLF line endings and a comment covers a changed report", () => {
+  const root = repository();
+  const base = dropExportSinceBase(root);
+  write(root, ".changeset/crlf.md", '---\r\n# why\r\n"@fixture/a": patch\r\n---\r\n\r\nFix.\r\n');
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a new public unit needs a changeset for its first report", () => {
+  const root = repository();
+  const base = commit(root);
+  unit(root, "packages/a", { name: "@fixture/a" });
+  build(root, "packages/a", oneExport);
+  updateApiReports(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a unit that turns public needs a changeset for its first report", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a", private: true });
+  const base = commit(root);
+  unit(root, "packages/a", { name: "@fixture/a" });
+  build(root, "packages/a", oneExport);
+  updateApiReports(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
+});
+
+test("a unit already public at the base needs no changeset for its first report", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a" });
+  const base = commit(root);
+  build(root, "packages/a", oneExport);
+  updateApiReports(root);
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a public unit with no build script, such as a JSON preset, passes the check with no report", () => {
+  const root = repository();
+  write(root, "tools/preset/package.json", JSON.stringify({ name: "@fixture/preset" }));
+  const base = commit(root);
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a public unit whose build emitted no declarations fails the check", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a" });
+  const base = commit(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "unbuilt" }]);
+});
+
+test("updating keeps the report of a public unit whose build emitted no declarations", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a" });
+  write(root, "packages/a/api-report/index.d.ts", oneExport);
+
+  expect(updateApiReports(root)).toEqual([{ unit: "@fixture/a", reason: "unbuilt" }]);
+  expect(existsSync(join(root, "packages/a/api-report/index.d.ts"))).toBe(true);
+});
+
+test("a private unit gets no report", () => {
+  const root = repository();
+  unit(root, "tools/p", { name: "@fixture/p", private: true });
+  build(root, "tools/p", oneExport);
+
+  updateApiReports(root);
+
+  expect(existsSync(join(root, "tools/p/api-report"))).toBe(false);
+});
+
+test("a private unit passes the check with no report", () => {
+  const root = repository();
+  unit(root, "tools/p", { name: "@fixture/p", private: true });
+  build(root, "tools/p", oneExport);
+  const base = commit(root);
+
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
+test("a private unit that keeps a report fails the check", () => {
+  const root = repository();
+  unit(root, "tools/p", { name: "@fixture/p", private: true });
+  build(root, "tools/p", oneExport);
+  write(root, "tools/p/api-report/index.d.ts", oneExport);
+  const base = commit(root);
+
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/p", reason: "stray" }]);
+});

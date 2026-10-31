@@ -13,6 +13,7 @@
     "format:fix": "vp fmt",
     "prepare": "vp config --no-agent && pnpm --filter @byarcadia-app/anti-slop run build",
     "changeset": "changeset",
+    "api-report": "node tools/api-report/src/cli.ts",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
     "check": "dw-sdlc gate"

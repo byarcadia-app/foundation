@@ -12,11 +12,16 @@ export default defineConfig({
       "CLAUDE.md",
       // Vendored and kept byte-identical to upstream, so a three-way refresh applies (its UPSTREAM.md).
       "tools/anti-slop/upstream",
+      // The declarations the build emits, byte for byte (`pnpm api-report`).
+      "packages/*/api-report",
+      "tools/*/api-report",
       "pnpm-lock.yaml",
       "skills-lock.json",
     ],
   },
   lint: {
+    // The build's declarations, kept as it emits them; the source they come from is linted.
+    ignorePatterns: ["packages/*/api-report", "tools/*/api-report"],
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
       // The build the release ships, resolved through its `exports` as a Consumer App resolves it.
