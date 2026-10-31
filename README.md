@@ -68,31 +68,31 @@ pnpm changeset pack --out-dir /tmp/release   # the tarballs npm would receive
 
 ### Writing a changeset
 
-A change a Consumer App can observe gets a changeset from `pnpm changeset`. The changelog doubles as
-the migration guide, so three kinds of change follow a convention:
+The changelog doubles as the migration guide, so three kinds of change follow a convention:
 
-- **A breaking change** bumps the major, or the minor while the Package is 0.x: a caret range stays
-  within one 0.x minor. Its changeset opens with a bold **Breaking:** paragraph and shows the change
-  in a code block, before and after. A 0.x changelog files it under Minor Changes, and that
-  paragraph is what marks it.
+- **A breaking change** to a stable export bumps the major, or the minor while the Package is 0.x.
+  A caret range stays within one 0.x minor. The changeset opens with a bold **Breaking:** paragraph
+  and shows the change in a code block, before and after. A 0.x changelog files it under Minor
+  Changes, so that paragraph is what marks it.
 - **An export goes away** only after at least one minor in which its doc comment carries
-  `@deprecated` and names the replacement. The doc comment reaches the published `.d.ts`, so
-  `typescript/no-deprecated` flags each use in a Consumer App during that minor.
-- **An unstable export** carries `@alpha` or `@beta` in its doc comment, and the Package's README
-  marks it where it documents the export. It may change or go away in any minor without the
-  deprecation step; a breaking change to it still opens with **Breaking:**.
+  `@deprecated` and names the replacement. The doc comment reaches the published `.d.ts`. A Consumer
+  App that lints with `typescript/no-deprecated` sees each use flagged during that minor.
+- **An unstable export** carries `@alpha` or `@beta` in its doc comment. The Package's README labels
+  it `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
+  step. Its changeset still opens with **Breaking:**.
+
+A breaking changeset looks like this:
 
 ````md
 ---
-"@byarcadia-app/payments": minor
+"@byarcadia-app/<name>": minor
 ---
 
-**Breaking:** the app configures RevenueCat, and `PaymentsProvider` takes no `apiKey`.
+**Breaking:** `useThing` takes one options object in place of positional arguments.
 
 ```diff
-+ Purchases.configure({ apiKey });
-- <PaymentsProvider apiKey={apiKey} entitlementName="Pro">
-+ <PaymentsProvider entitlementName="Pro">
+- useThing(id, true);
++ useThing({ id, refresh: true });
 ```
 ````
 
