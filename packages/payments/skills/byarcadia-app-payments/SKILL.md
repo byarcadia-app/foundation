@@ -26,9 +26,7 @@ An app on `@byarcadia-app/plutus` moves to this Package: see
 
 ## Set it up in an Expo Router app
 
-The app owns RevenueCat: it installs `react-native-purchases`, configures it once at module scope in
-its root layout, and renders `PaymentsProvider` below that call. The Package never configures the
-SDK and takes no API key.
+Take these steps in order; the Setup section below holds the code they put in the app.
 
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and the providers it renders;
@@ -37,10 +35,9 @@ SDK and takes no API key.
    - the `.env*` files, and `eas.json` when the app builds with EAS.
 2. Install with pnpm, as the Setup section below shows. `react-native-purchases` is a native module,
    so the development build needs a rebuild before it runs.
-3. Configure RevenueCat at module scope in the root layout, never in an effect, as RevenueCat's own
-   sample does: a parent's `useEffect` runs after the provider's own, and the provider then reports
-   `INIT_FAILED`. RevenueCat gives each store its own public key; an app on both stores picks one by
-   `Platform.OS`.
+3. Configure RevenueCat at module scope in the root layout. RevenueCat's own sample configures in a
+   `useEffect`, which runs too late here: see `PaymentsProvider` below. RevenueCat gives each store
+   its own public key; an app on both stores picks one by `Platform.OS`.
 4. Render `PaymentsProvider` around every screen that calls a hook of the Package. A callback that
    needs a context, such as an analytics hook, needs its provider above `PaymentsProvider`.
 5. Ask the owner for what only the RevenueCat dashboard knows:
@@ -156,26 +153,30 @@ provider reports `INIT_FAILED` and the paywall gets no offers, but the app launc
 
 ## Turn errors into messages
 
-Each failure reaches `callbacks.onError` once, as a `PaymentsError`. A purchase cancelled by the
-person is no failure and reaches nothing. Decide per code whether the app reports it or shows it:
+An SDK call that throws reaches `callbacks.onError` as a `PaymentsError`, from every hook instance
+that makes it. Decide per code whether the app reports it, shows it or lets it pass:
 
 - Report `PURCHASE_FAILED` and `RESTORE_FAILED` with `error.cause`, the SDK's own error. With
   `@byarcadia-app/error-reporting`, call
   `captureException(error.cause, { operation: "payments.purchase" })` with an operation of the
   app's own `Operation` union.
-- Show the reads that fail offline, `OFFERINGS_FAILED`, `CUSTOMER_INFO_FAILED` and
-  `TRIAL_ELIGIBILITY_FAILED`, rather than report them. `useOfferings().error` drives a retry state
-  that calls `refetch()`; `usePayments().customerInfoError` says the entitlement is unknown.
+- Show the reads that fail offline, `OFFERINGS_FAILED` and `CUSTOMER_INFO_FAILED`, rather than
+  report them. `useOfferings().error` holding `OFFERINGS_FAILED` drives a retry that calls
+  `refetch()`; `usePayments().customerInfoError` says the entitlement is unknown.
+- `TRIAL_ELIGIBILITY_FAILED` leaves the offers loaded, each without a trial, so there is nothing
+  to show.
 - `INIT_FAILED` means the app rendered the provider before configuring RevenueCat, or skipped
-  `Purchases.configure` for a missing key or a Test Store key in a Release build. Fix the setup in
-  development; in a Release build, report it.
-- Keep a `default` branch in a `switch` over `error.code`: a minor release may add a code while the
-  Package is 0.x.
+  `Purchases.configure` for a missing key or a Test Store key in a Release build. `useOfferings`
+  then holds it as its `error`, and `refetch()` loads nothing. Fix the setup in development; in a
+  Release build, report it.
 
 The person sees a message from the paywall's callbacks, not from `onError`:
 
 - `onPurchaseFailed` and `onRestoreFailed` show an alert with
   `usePayments().translations.purchaseError` or `.restoreError`, each a `title` and a `message`.
+- `onPurchaseFailed` also runs when the store completes a purchase that leaves the entitlement
+  inactive, which reaches no `onError`.
+- A purchase the person cancels calls neither, and tracks `paywall_purchase_cancelled`.
 - A restore elsewhere goes through `useRestore`, whose `onRestoreFailed` covers a store that finds
   nothing as well as one that fails.
 - The app's own copy goes into the provider's `translations`, built from its i18n strings in a
@@ -249,8 +250,6 @@ The changelog is the migration guide, and it ships in the Package:
 3. Follow the changelog from 0.1.0 up, as above: 0.3.0 moves `apiKey` and `logLevel` out of the
    provider into the app's own `Purchases.configure` call, and renames the restore events.
 
-## Hooks and events
-
 <!-- README.md#hooks -->
 
 ## Hooks
@@ -259,19 +258,19 @@ Every hook must be used inside `PaymentsProvider`.
 
 ### usePayments
 
-| field                  | meaning                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                          |
-| `isReady`              | the app configured RevenueCat, and the provider listens to it                 |
-| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known               |
-| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                    |
-| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one            |
-| `initError`            | the `INIT_FAILED` error when the provider could not start                     |
-| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives |
-| `managementURL`        | the store's subscription management page                                      |
-| `purchasePackage`      | resolves `true` on success, `false` on a failure, `undefined` on a cancel     |
-| `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement             |
-| `translations`         | the English strings merged with the provider's `translations`                 |
+| field                  | meaning                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                                              |
+| `isReady`              | the app configured RevenueCat, and the provider listens to it                                                     |
+| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known                                                   |
+| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                                                        |
+| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one                                                |
+| `initError`            | the `INIT_FAILED` error when the provider could not start                                                         |
+| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives                                     |
+| `managementURL`        | the store's subscription management page                                                                          |
+| `purchasePackage`      | resolves `true` with the entitlement active after it, `false` on a failure or without it, `undefined` on a cancel |
+| `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement                                                 |
+| `translations`         | the English strings merged with the provider's `translations`                                                     |
 
 ### useOfferings
 

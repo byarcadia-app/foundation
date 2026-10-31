@@ -107,19 +107,19 @@ Every hook must be used inside `PaymentsProvider`.
 
 ### usePayments
 
-| field                  | meaning                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                          |
-| `isReady`              | the app configured RevenueCat, and the provider listens to it                 |
-| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known               |
-| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                    |
-| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one            |
-| `initError`            | the `INIT_FAILED` error when the provider could not start                     |
-| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives |
-| `managementURL`        | the store's subscription management page                                      |
-| `purchasePackage`      | resolves `true` on success, `false` on a failure, `undefined` on a cancel     |
-| `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement             |
-| `translations`         | the English strings merged with the provider's `translations`                 |
+| field                  | meaning                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                                              |
+| `isReady`              | the app configured RevenueCat, and the provider listens to it                                                     |
+| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known                                                   |
+| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                                                        |
+| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one                                                |
+| `initError`            | the `INIT_FAILED` error when the provider could not start                                                         |
+| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives                                     |
+| `managementURL`        | the store's subscription management page                                                                          |
+| `purchasePackage`      | resolves `true` with the entitlement active after it, `false` on a failure or without it, `undefined` on a cancel |
+| `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement                                                 |
+| `translations`         | the English strings merged with the provider's `translations`                                                     |
 
 ### useOfferings
 

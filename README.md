@@ -35,7 +35,7 @@ clone, so a clone where another hook manager set it gets no hook until
 ## Adding a Package
 
 1. Create `packages/<name>/` with a `package.json` named `@byarcadia-app/<name>`, `"type": "module"`,
-   `"sideEffects": false`, `"files": ["dist"]` and `"license": "MIT"`. Add `private: true` while its
+   `"sideEffects": false`, `"files": ["CHANGELOG.md", "dist", "skills"]` and `"license": "MIT"`. Add `private: true` while its
    release is not decided yet; the release pipeline skips a private Package.
    Add `"imports": { "#src/*": "./src/*" }`, plus `#test/*` when it has a `test/` directory. Code
    reaches a parent directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#`
@@ -53,16 +53,16 @@ clone, so a clone where another hook manager set it gets no hook until
    [The API report](#the-api-report)).
 6. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
    fails on a file no Primitive names.
-7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, add `skills` and `CHANGELOG.md`
-   to `files`, and give the skill a Primitive (see
+7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
    [A Package's agent skill](#a-packages-agent-skill)).
 
 ### A Package's agent skill
 
-Each Package ships an agent skill for the coding agent of a Consumer App that installs it, inside
-its tarball, so the skill matches the installed version. `skills/<skill>/SKILL.md` is where the
-`skills` CLI's `experimental_sync` and TanStack Intent look for one in `node_modules`. The skill is
-named `byarcadia-app-<name>`, after the Package, so its name stays apart from the app's own skills. It says:
+A Package ships an agent skill for the coding agent of a Consumer App that installs it, inside its
+tarball, so the skill matches the installed version; `payments` ships the first.
+`skills/<skill>/SKILL.md` is where the `skills` CLI's `experimental_sync` and TanStack Intent look
+for one in `node_modules`. The skill is named `byarcadia-app-<name>`, after the Package, so its name
+stays apart from the app's own skills. It says:
 
 - when to reach for the Package, and when to call the vendor SDK directly;
 - how to set it up in an Expo Router app, where the app owns the SDK and its init (ADR 0007);

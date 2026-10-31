@@ -53,7 +53,7 @@ function skillFiles(root: string): SkillFile[] {
 }
 
 /** The skill file with each part written from its README section, and what stays wrong with it. */
-function generate(
+function renderParts(
   root: string,
   listed: Set<string>,
   file: SkillFile,
@@ -87,14 +87,14 @@ function generate(
 /** What is wrong with each part of each skill the units under `root` ship. */
 export function checkSkillSections(root: string): Problem[] {
   const listed = listedDocs(root);
-  return skillFiles(root).flatMap((file) => generate(root, listed, file).problems);
+  return skillFiles(root).flatMap((file) => renderParts(root, listed, file).problems);
 }
 
 /** Writes each part from its README section; returns what writing cannot fix. */
 export function updateSkillSections(root: string): Problem[] {
   const listed = listedDocs(root);
   return skillFiles(root).flatMap((file) => {
-    const { content, problems } = generate(root, listed, file);
+    const { content, problems } = renderParts(root, listed, file);
     writeFileSync(join(root, file.path), content);
     return problems.filter((problem) => problem.reason !== "stale");
   });
