@@ -53,6 +53,9 @@ clone, so a clone where another hook manager set it gets no hook until
    does the Package's own. So the entry imports only types from the peer: a value import would
    resolve to the entry itself. It imports no test runner either, and the build refuses one as it
    refuses any undeclared dependency. `payments` shows the setup in its README's Testing section.
+   A peer that ships its own test mock, such as `react-native-reanimated`, gets no fake: the app's
+   tests swap it for that mock, and the Package's README lists what it calls, as `accessibility`
+   does.
 6. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
    private, run `pnpm api-report --update` and commit its `api-report/` (see
    [The API report](#the-api-report)).

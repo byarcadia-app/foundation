@@ -1,0 +1,54 @@
+{
+  "name": "@byarcadia-app/accessibility",
+  "version": "0.0.0",
+  "description": "Live Reduce Motion and Reduce Transparency for React Native apps, and the bridge that carries a change to Reanimated.",
+  "keywords": [
+    "accessibility",
+    "react-native",
+    "reanimated",
+    "reduce-motion",
+    "reduce-transparency"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/accessibility#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/accessibility"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.88.0",
+    "react-native-reanimated": "4.7.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-native": ">=0.86",
+    "react-native-reanimated": "^4.0.0"
+  }
+}
