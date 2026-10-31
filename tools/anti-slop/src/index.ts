@@ -2,6 +2,7 @@ import { definePlugin } from "@oxlint/plugins";
 import type { Plugin } from "@oxlint/plugins";
 
 import { noChainedTypeAssertionsRule } from "#upstream/rules/no-chained-type-assertions.ts";
+import { noConditionalEmptyObjectSpreadRule } from "#upstream/rules/no-conditional-empty-object-spread.ts";
 import { noKnownValueWideningRule } from "#upstream/rules/no-known-value-widening.ts";
 import { noModuleMockingRule } from "#upstream/rules/no-module-mocking.ts";
 import { noObjectParametersRule } from "#upstream/rules/no-object-parameters.ts";
@@ -9,6 +10,7 @@ import { noReduceAccumulatorCopyRule } from "#upstream/rules/no-reduce-accumulat
 import { noReflectApplyRule } from "#upstream/rules/no-reflect-apply.ts";
 import { noReflectGetRule } from "#upstream/rules/no-reflect-get.ts";
 import { noRuntimeTypeofRule } from "#upstream/rules/no-runtime-typeof.ts";
+import { noForbiddenTermInSymbolNamesRule } from "#upstream/rules/no-shape-in-symbol-names.ts";
 import { noUnknownParametersRule } from "#upstream/rules/no-unknown-parameters.ts";
 import { noUnknownReturnsRule } from "#upstream/rules/no-unknown-returns.ts";
 import { noUnknownTypeAliasesRule } from "#upstream/rules/no-unknown-type-aliases.ts";
@@ -42,6 +44,7 @@ const plugin: Plugin = definePlugin({
   rules: {
     // Vendored from dmmulroy/anti-slop.
     "no-chained-type-assertions": noChainedTypeAssertionsRule,
+    "no-conditional-empty-object-spread": noConditionalEmptyObjectSpreadRule,
     "no-known-value-widening": noKnownValueWideningRule,
     "no-module-mocking": noModuleMockingRule,
     "no-object-parameters": noObjectParametersRule,
@@ -49,6 +52,7 @@ const plugin: Plugin = definePlugin({
     "no-reflect-apply": noReflectApplyRule,
     "no-reflect-get": noReflectGetRule,
     "no-runtime-typeof": noRuntimeTypeofRule,
+    "no-shape-in-symbol-names": noForbiddenTermInSymbolNamesRule,
     "no-unknown-parameters": noUnknownParametersRule,
     "no-unknown-returns": noUnknownReturnsRule,
     "no-unknown-type-aliases": noUnknownTypeAliasesRule,

@@ -12,19 +12,22 @@ The refresh steps are in `../README.md`, under Refreshing upstream.
 
 Copied byte for byte from upstream's `src/`:
 
-- `rules/`, fourteen rules, each with its RuleTester test: `no-chained-type-assertions`,
-  `no-known-value-widening`, `no-module-mocking`, `no-object-parameters`,
-  `no-reduce-accumulator-copy`, `no-reflect-apply`, `no-reflect-get`, `no-runtime-typeof`,
-  `no-unknown-parameters`, `no-unknown-returns`, `no-unknown-type-aliases`,
-  `no-unsafe-dictionary-type`, `no-widen-then-assert`, `require-safety-comment-for-type-assertion`.
+- `rules/`, sixteen rules, each with its RuleTester test: `no-chained-type-assertions`,
+  `no-conditional-empty-object-spread`, `no-known-value-widening`, `no-module-mocking`,
+  `no-object-parameters`, `no-reduce-accumulator-copy`, `no-reflect-apply`, `no-reflect-get`,
+  `no-runtime-typeof`, `no-shape-in-symbol-names`, `no-unknown-parameters`, `no-unknown-returns`,
+  `no-unknown-type-aliases`, `no-unsafe-dictionary-type`, `no-widen-then-assert`,
+  `require-safety-comment-for-type-assertion`.
 - `shared/`, all seven modules.
+
+`no-conditional-empty-object-spread` and `no-shape-in-symbol-names` are style and naming taste, with
+no class of bug behind them. They ship for Grateful Me, which turns them on, and stay off in
+Foundation.
 
 ## Left out
 
 - `rules/no-array-filter-map`: its main advice, iterator helpers, is ES2025, above the ES2022
   ceiling of code that runs on Hermes (ADR 0003).
-- `rules/no-conditional-empty-object-spread` and `rules/no-shape-in-symbol-names`: style and naming
-  taste, with no class of bug behind them.
 - `rules/require-readable-spacing`, its CLI test and `vendor/eslint-stylistic/`, which only that
   rule uses: blank lines are formatting, and formatting belongs to oxfmt.
 - `effect/`: Effect architecture rules, and no Package depends on `effect`.
