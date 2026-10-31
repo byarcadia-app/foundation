@@ -48,12 +48,17 @@ clone, so a clone where another hook manager set it gets no hook until
    `../../pack.base.ts` and sets `entry`; its `test` holds any test setup.
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
-5. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
+5. When the Package has a native peer, ship its fakes as a `./testing` entry: `src/testing/index.ts`,
+   a second `entry` of its `pack`. A Consumer App's test config points the peer's name at it, and so
+   does the Package's own. So the entry imports only types from the peer: a value import would
+   resolve to the entry itself. It imports no test runner either, and the build refuses one as it
+   refuses any undeclared dependency. `payments` shows the setup in its README's Testing section.
+6. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
    private, run `pnpm api-report --update` and commit its `api-report/` (see
    [The API report](#the-api-report)).
-6. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
+7. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
    fails on a file no Primitive names.
-7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
+8. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
    [A Package's agent skill](#a-packages-agent-skill)).
 
 ### A Package's agent skill

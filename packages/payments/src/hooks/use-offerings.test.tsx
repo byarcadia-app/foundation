@@ -3,7 +3,6 @@ import Purchases, { INTRO_ELIGIBILITY_STATUS } from "react-native-purchases";
 import type { IntroEligibility, PurchasesOfferings } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { deferred } from "#test/deferred.ts";
 import {
   annualPackage,
   discountedFirstMonth,
@@ -13,7 +12,8 @@ import {
   offerings,
   rescuePackage,
   standardOfferings,
-} from "#test/fixtures.ts";
+} from "#src/testing/index.ts";
+import { deferred } from "#test/deferred.ts";
 import { setPlatformOS } from "#test/react-native.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 

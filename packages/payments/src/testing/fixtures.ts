@@ -1,14 +1,13 @@
-import {
-  PACKAGE_TYPE,
-  PRODUCT_CATEGORY,
-  PRODUCT_TYPE,
-  PURCHASES_ERROR_CODE,
-} from "react-native-purchases";
 import type {
   CustomerInfo,
-  INTRO_ELIGIBILITY_STATUS,
+  INTRO_ELIGIBILITY_STATUS as SdkIntroEligibilityStatus,
   IntroEligibility,
+  LOG_LEVEL as SdkLogLevel,
   MakePurchaseResult,
+  PACKAGE_TYPE as SdkPackageType,
+  PRODUCT_CATEGORY as SdkProductCategory,
+  PRODUCT_TYPE as SdkProductType,
+  PURCHASES_ERROR_CODE as SdkPurchasesErrorCode,
   PurchasesEntitlementInfo,
   PurchasesError,
   PurchasesIntroPrice,
@@ -18,14 +17,59 @@ import type {
   PurchasesStoreProduct,
 } from "react-native-purchases";
 
+// The SDK's enums, typed as the SDK types them: the real ones would load its native module.
+// `LOG_LEVEL` and `INTRO_ELIGIBILITY_STATUS` are whole; the others hold only the members listed.
+
+// SAFETY: each value is the one the SDK's string enum holds.
+export const LOG_LEVEL = {
+  VERBOSE: "VERBOSE",
+  DEBUG: "DEBUG",
+  INFO: "INFO",
+  WARN: "WARN",
+  ERROR: "ERROR",
+} as typeof SdkLogLevel;
+
+// SAFETY: each value is the one the SDK's string enum holds.
+export const PURCHASES_ERROR_CODE = {
+  PURCHASE_CANCELLED_ERROR: "1",
+  STORE_PROBLEM_ERROR: "2",
+} as Pick<typeof SdkPurchasesErrorCode, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR">;
+
+export const INTRO_ELIGIBILITY_STATUS: typeof SdkIntroEligibilityStatus = {
+  INTRO_ELIGIBILITY_STATUS_UNKNOWN: 0,
+  INTRO_ELIGIBILITY_STATUS_INELIGIBLE: 1,
+  INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2,
+  INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS: 3,
+};
+
+// SAFETY: each value is the one the SDK's string enum holds.
+export const PACKAGE_TYPE = { ANNUAL: "ANNUAL", MONTHLY: "MONTHLY" } as Pick<
+  typeof SdkPackageType,
+  "ANNUAL" | "MONTHLY"
+>;
+
+// SAFETY: the value is the one the SDK's string enum holds.
+const PRODUCT_CATEGORY = { SUBSCRIPTION: "SUBSCRIPTION" } as Pick<
+  typeof SdkProductCategory,
+  "SUBSCRIPTION"
+>;
+
+// SAFETY: the value is the one the SDK's string enum holds.
+const PRODUCT_TYPE = { AUTO_RENEWABLE_SUBSCRIPTION: "AUTO_RENEWABLE_SUBSCRIPTION" } as Pick<
+  typeof SdkProductType,
+  "AUTO_RENEWABLE_SUBSCRIPTION"
+>;
+
 // SAFETY: react-native-purchases does not re-export its VERIFICATION_RESULT enum; this is its value.
 const NOT_REQUESTED = "NOT_REQUESTED" as PurchasesEntitlementInfo["verification"];
 
 const PURCHASED_AT = "2026-09-01T10:00:00.000Z";
 const EXPIRES_AT = "2026-10-01T10:00:00.000Z";
 
+/** The entitlement `entitlement()` grants unless given another `identifier`. */
 export const ENTITLEMENT = "Pro";
 
+/** An active, renewing `ENTITLEMENT` bought on the annual plan; `overrides` change any field. */
 export function entitlement(
   overrides: Partial<PurchasesEntitlementInfo> = {},
 ): PurchasesEntitlementInfo {
@@ -54,6 +98,7 @@ export function entitlement(
   };
 }
 
+/** A person who owns the `active` entitlements; none is a fresh install. */
 export function customerInfo(
   active: PurchasesEntitlementInfo[] = [],
   managementURL: string | null = null,
@@ -82,6 +127,7 @@ export function customerInfo(
   };
 }
 
+/** A free first week, the intro price `annualPackage()` carries by default. */
 export const freeWeek: PurchasesIntroPrice = {
   price: 0,
   priceString: "0,00 zł",
@@ -91,6 +137,7 @@ export const freeWeek: PurchasesIntroPrice = {
   periodNumberOfUnits: 1,
 };
 
+/** A paid intro price: a discounted first month, which is no free trial. */
 export const discountedFirstMonth: PurchasesIntroPrice = {
   price: 4.99,
   priceString: "4,99 zł",
@@ -142,7 +189,7 @@ function storeProduct(spec: ProductSpec, offeringIdentifier: string): PurchasesS
 }
 
 function purchasesPackage(
-  packageType: PACKAGE_TYPE,
+  packageType: SdkPackageType,
   spec: ProductSpec,
   offeringIdentifier: string,
 ): PurchasesPackage {
@@ -160,10 +207,11 @@ function purchasesPackage(
   };
 }
 
+/** The annual plan at 99,99 zł, with a free week unless given another intro price. */
 export function annualPackage(
   introPrice: PurchasesIntroPrice | null = freeWeek,
   offeringIdentifier = "default",
-) {
+): PurchasesPackage {
   return purchasesPackage(
     PACKAGE_TYPE.ANNUAL,
     {
@@ -177,10 +225,11 @@ export function annualPackage(
   );
 }
 
+/** The monthly plan at 14,99 zł, with no intro price unless given one. */
 export function monthlyPackage(
   introPrice: PurchasesIntroPrice | null = null,
   offeringIdentifier = "default",
-) {
+): PurchasesPackage {
   return purchasesPackage(
     PACKAGE_TYPE.MONTHLY,
     {
@@ -194,7 +243,8 @@ export function monthlyPackage(
   );
 }
 
-export function rescuePackage(offeringIdentifier = "rescue") {
+/** The rescue offer: an annual plan at 69,99 zł. */
+export function rescuePackage(offeringIdentifier = "rescue"): PurchasesPackage {
   return purchasesPackage(
     PACKAGE_TYPE.ANNUAL,
     { identifier: "rescue_annual", price: 69.99, pricePerYear: 69.99, subscriptionPeriod: "P1Y" },
@@ -202,8 +252,9 @@ export function rescuePackage(offeringIdentifier = "rescue") {
   );
 }
 
+/** An offering of `packages`, with `annual` and `monthly` filled from them. */
 export function offering(identifier: string, packages: PurchasesPackage[]): PurchasesOffering {
-  const byType = (type: PACKAGE_TYPE) => packages.find((pkg) => pkg.packageType === type) ?? null;
+  const byType = (type: SdkPackageType) => packages.find((pkg) => pkg.packageType === type) ?? null;
 
   return {
     identifier,
@@ -221,6 +272,7 @@ export function offering(identifier: string, packages: PurchasesPackage[]): Purc
   };
 }
 
+/** The SDK's answer to `getOfferings`: the first offering is `current`. */
 export function offerings(...list: PurchasesOffering[]): PurchasesOfferings {
   return {
     all: Object.fromEntries(list.map((item) => [item.identifier, item])),
@@ -229,13 +281,14 @@ export function offerings(...list: PurchasesOffering[]): PurchasesOfferings {
 }
 
 /** The default and rescue offerings a typical app configures. */
-export function standardOfferings() {
+export function standardOfferings(): PurchasesOfferings {
   return offerings(
     offering("default", [annualPackage(), monthlyPackage()]),
     offering("rescue", [rescuePackage()]),
   );
 }
 
+/** The SDK's answer to a purchase of `pkg` that leaves the person with `info`. */
 export function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage): MakePurchaseResult {
   return {
     productIdentifier: pkg.product.identifier,
@@ -251,7 +304,8 @@ export function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage): MakeP
   };
 }
 
-export function purchasesError(code: PURCHASES_ERROR_CODE): PurchasesError {
+/** What the SDK throws: a cancel for `PURCHASE_CANCELLED_ERROR`, a store problem otherwise. */
+export function purchasesError(code: SdkPurchasesErrorCode): PurchasesError {
   const cancelled = code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 
   return {
@@ -267,7 +321,7 @@ export function purchasesError(code: PURCHASES_ERROR_CODE): PurchasesError {
 /** The store's answer for one product, keyed the way the SDK returns it. */
 export function eligibility(
   productIdentifier: string,
-  status: INTRO_ELIGIBILITY_STATUS,
+  status: SdkIntroEligibilityStatus,
 ): Record<string, IntroEligibility> {
   return { [productIdentifier]: { status, description: "" } };
 }

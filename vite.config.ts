@@ -172,9 +172,10 @@ export default defineConfig({
         },
       },
       {
-        // Fixtures build whole SDK objects: the types still require the fields they deprecate, and
-        // the SDK does not export the VERIFICATION_RESULT enum one fixture casts to.
-        files: ["packages/payments/test/fixtures.ts"],
+        // Fixtures build whole SDK objects: the types still require the fields they deprecate. They
+        // cast plain values to the SDK's enums: importing the real enums loads the native module, and
+        // the SDK does not export VERIFICATION_RESULT.
+        files: ["packages/payments/src/testing/fixtures.ts"],
         rules: {
           "typescript/no-deprecated": "off",
           "typescript/no-unsafe-type-assertion": "off",

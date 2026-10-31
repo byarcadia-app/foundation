@@ -3,15 +3,16 @@ import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { deferred } from "#test/deferred.ts";
-import { emitCustomerInfo, listenerCount } from "#test/fake-purchases.ts";
 import {
   annualPackage,
   customerInfo,
+  emitCustomerInfo,
   entitlement,
+  listenerCount,
   purchaseResult,
   purchasesError,
-} from "#test/fixtures.ts";
+} from "#src/testing/index.ts";
+import { deferred } from "#test/deferred.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 
 import { PaymentsProvider } from "./payments-provider.tsx";

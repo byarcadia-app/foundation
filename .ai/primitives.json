@@ -62,6 +62,14 @@
       "docs": ["packages/payments/README.md#errors", "packages/payments/README.md#translations"]
     },
     {
+      "id": "payments-testing",
+      "name": "The ./testing entry",
+      "group": "payments",
+      "summary": "The fake react-native-purchases and its fixtures, for the Package's own tests and a Consumer App's",
+      "code": ["packages/payments/src/testing"],
+      "docs": ["packages/payments/README.md#testing", "README.md#adding-a-package"]
+    },
+    {
       "id": "anti-slop-package",
       "name": "anti-slop Tool",
       "group": "anti-slop",
