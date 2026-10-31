@@ -4,7 +4,7 @@ status: accepted
 
 # Apps reuse code through Packages, not a copied starter
 
-byArcadia's next apps build on Packages from this repository; none starts as a copy of Grateful Me or of a slimmed-down starter. Grateful Me is the Source App. The cross-cutting layers its production build runs, such as error reporting, analytics, i18n, storage and reminders, are extracted into a family of Packages, one per area, each versioned on its own.
+byArcadia's next apps build on Packages from this repository; none starts as a copy of Grateful Me or of a slimmed-down starter. Grateful Me is the Source App, and the only one: older byArcadia apps run an older stack, so they name areas worth extracting, never code to copy. The cross-cutting layers its production build runs, such as error reporting, analytics, i18n, storage and reminders, are extracted into a family of Packages, one per area, each versioned on its own and named after what it does, not after the vendor it builds on: `payments`, not `revenuecat`.
 
 A layer qualifies when it runs in Grateful Me's production build, everything specific to Grateful Me (copy, i18n keys, storage keys, routes, brand) becomes a parameter or a type parameter, and a test drives it through its public API. Feature modules, screens, onboarding flows and the brand stay in the app, and HeroUI Native stays the UI kit.
 
@@ -18,5 +18,5 @@ A layer qualifies when it runs in Grateful Me's production build, everything spe
 
 - Grateful Me keeps its copies, so a Package and its source diverge from the extraction on. Each Package's README names the Grateful Me commit it was extracted from.
 - Until a Consumer App installs one, no app runs a Package under Metro and Hermes. Tests run on Node against fakes at the native boundary; a bundle check over the packed Packages comes before the first Consumer App.
-- A Package may depend on another Package.
+- A Package may depend on another Package. Code several Packages share is a Package of its own that they depend on, never a copy bundled into each: the build bundles nothing from `node_modules` (`pack.base.ts`).
 - Consumer Apps exclude `@byarcadia-app/*` from their release-age gate: a fix to one Package releases its dependents too, and the same owner publishes them all.
