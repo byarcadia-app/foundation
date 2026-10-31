@@ -9,10 +9,10 @@ A Package parses what crosses a boundary into it with a zod schema: a value read
 ## Considered options
 
 - **Parse by hand, with type predicates.** No dependency, but each Package writes its own checks, and nothing ties a predicate to the type it claims.
-- **Standard Schema**, any library that implements it. A Package would accept valibot or ArkType as well, at the cost of typing and testing against an interface no byArcadia app needs: each one already uses zod.
+- **Standard Schema**, any library that implements it. A Package would accept valibot or ArkType as well, at the cost of typing and testing against an interface Grateful Me, the Source App, does not need: it already uses zod.
 
 ## Consequences
 
 - zod is a peer of each Package that parses, and the build never bundles it (`pack.base.ts`), so an app and its Packages share one copy. Package code imports from `zod/v4/core`, as zod's guide for library authors asks, and reads schemas through `$ZodType`.
-- `storage` is the first: it parses each stored value with its entry's schema, and a value the schema rejects reads as the entry's default.
-- `anti-slop/no-runtime-typeof` stays on, with `allowInTypeGuards`. A type predicate still narrows a value whose type an SDK already gives, such as `payments` telling RevenueCat's cancellation apart from the other errors a purchase throws.
+- `storage` parses each stored value with its entry's schema, and a value the schema rejects reads as the entry's default.
+- `anti-slop/no-runtime-typeof` stays on, with `allowInTypeGuards`. A type predicate stays where code narrows a value and keeps nothing of it, such as `payments` reading the one `code` of what a purchase throws to spot RevenueCat's cancellation. Data a Package keeps, returns or hands on goes through a schema.
