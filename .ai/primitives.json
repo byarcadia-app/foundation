@@ -7,6 +7,7 @@
     { "id": "storage", "name": "@byarcadia-app/storage" },
     { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" },
     { "id": "analytics", "name": "@byarcadia-app/analytics" },
+    { "id": "i18n", "name": "@byarcadia-app/i18n" },
     { "id": "api-report", "name": "@byarcadia-app/api-report" }
   ],
   "primitives": [
@@ -181,6 +182,30 @@
         "packages/analytics/README.md#the-clients-options",
         "packages/analytics/README.md#the-allowlist"
       ]
+    },
+    {
+      "id": "i18n-package",
+      "name": "i18n Package",
+      "group": "i18n",
+      "summary": "i18next setup for Expo apps: the entry point, manifest, build and test config, and the engine stand-ins",
+      "code": ["packages/i18n"],
+      "docs": ["packages/i18n/README.md#setup"]
+    },
+    {
+      "id": "i18n-create",
+      "name": "createI18n and the init options",
+      "group": "i18n",
+      "summary": "The options for the app's own init in the device's language, and the languages its resources hold",
+      "code": ["packages/i18n/src/create-i18n.ts"],
+      "docs": ["packages/i18n/README.md#createi18n", "packages/i18n/README.md#the-init-options"]
+    },
+    {
+      "id": "i18n-plural-rules",
+      "name": "The plural rules and their shim",
+      "group": "i18n",
+      "summary": "English and Polish rules, and the Intl.PluralRules shim installed where the engine cannot count a language",
+      "code": ["packages/i18n/src/plural-rules.ts"],
+      "docs": ["packages/i18n/README.md#plural-rules"]
     },
     {
       "id": "api-report-tool",
