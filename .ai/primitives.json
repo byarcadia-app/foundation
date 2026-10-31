@@ -212,7 +212,7 @@
       "id": "api-report-tool",
       "name": "api-report Tool",
       "group": "api-report",
-      "summary": "The Gate step: each public unit's committed .d.ts matches its build, and a change since origin/main has a changeset",
+      "summary": "The Gate step: a public unit's .d.ts matches its build, and a change to it or its peers has a changeset",
       "code": ["tools/api-report"],
       "docs": ["tools/api-report/README.md#usage", "README.md#the-api-report"]
     },

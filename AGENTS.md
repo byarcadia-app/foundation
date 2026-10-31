@@ -43,5 +43,5 @@ The other commands and the steps to add a Package or a Tool are in `README.md`.
 
 - Every export carries an explicit type: declarations come from Oxc through `isolatedDeclarations`.
 - `pnpm build` rewrites the `exports` of each Package and Tool; commit the result, or CI fails on the diff.
-- Each public Package and Tool with a `build` script commits its API report, the `.d.ts` its build emits, under `api-report/`. `pnpm api-report --update` writes it after `pnpm build`; a report that differs from `origin/main` needs a changeset for its unit.
+- Each public Package and Tool with a `build` script commits its API report, the `.d.ts` its build emits, under `api-report/`. `pnpm api-report --update` writes it after `pnpm build`; a report that differs from `origin/main` needs a changeset for its unit, and so do a public unit's moved peers.
 - Dependencies are pinned exactly and must be at least 7 days old, `dw-sdlc` aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.

@@ -21,6 +21,9 @@ function message({ unit, reason }: Problem): string {
     case "no-changeset": {
       return `${unit}: its API differs from ${baseRef}, and no changeset added or edited since then names it. Run \`pnpm changeset\` (README, "Writing a changeset").`;
     }
+    case "peers-no-changeset": {
+      return `${unit}: its peerDependencies or peerDependenciesMeta differ from ${baseRef}, and no changeset added or edited since then names it. Run \`pnpm changeset\` (README, "Writing a changeset").`;
+    }
   }
 }
 

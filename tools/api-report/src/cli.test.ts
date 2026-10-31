@@ -59,6 +59,24 @@ test("a changed report without a changeset names the unit and the fix", () => {
   });
 });
 
+test("a moved peer without a changeset names the unit, its peers and the fix", () => {
+  const root = published();
+  write(
+    root,
+    "packages/a/package.json",
+    JSON.stringify({
+      name: "@fixture/a",
+      scripts: { build: "vp pack" },
+      peerDependencies: { oxlint: "1.89.0" },
+    }),
+  );
+
+  expect(run(root)).toEqual({
+    status: 1,
+    stderr: expect.stringMatching(/@fixture\/a.*peerDependencies.*origin\/main.*pnpm changeset/s),
+  });
+});
+
 test("the check fails when it cannot find `origin/main`", () => {
   const root = published();
   git(root, "update-ref", "-d", "refs/remotes/origin/main");

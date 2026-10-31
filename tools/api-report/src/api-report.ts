@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { unitsReleasedSince } from "#src/changesets.ts";
 import { filesIn, sameFiles } from "#src/files.ts";
@@ -13,7 +14,19 @@ const unitRoots = ["packages", "tools"];
 
 export type Problem = {
   unit: string;
-  reason: "stale" | "stray" | "unbuilt" | "no-changeset";
+  reason: "stale" | "stray" | "unbuilt" | "no-changeset" | "peers-no-changeset";
+};
+
+/** The peers a unit asks a Consumer App for; compared whole, so their shape is never read. */
+type Peers = {
+  peerDependencies?: unknown;
+  peerDependenciesMeta?: unknown;
+};
+
+type Manifest = Peers & {
+  name: string;
+  private?: boolean;
+  scripts?: { build?: string };
 };
 
 type Unit = {
@@ -21,12 +34,7 @@ type Unit = {
   /** Public, with a build that emits declarations: only such a unit keeps a report. */
   reported: boolean;
   dir: string;
-};
-
-type Manifest = {
-  name: string;
-  private?: boolean;
-  scripts?: { build?: string };
+  manifest: Manifest;
 };
 
 function isScripts(value: unknown): value is Manifest["scripts"] {
@@ -49,9 +57,15 @@ function isManifest(value: unknown): value is Manifest {
 }
 
 /** Whether a unit's manifest makes it keep a report. */
-function reported(path: string, content: string): boolean {
-  const manifest = parseManifest(path, content);
+function isReported(manifest: Manifest): boolean {
   return manifest.private !== true && manifest.scripts?.build !== undefined;
+}
+
+function peers(manifest: Manifest | undefined): Peers {
+  return {
+    peerDependencies: manifest?.peerDependencies,
+    peerDependenciesMeta: manifest?.peerDependenciesMeta,
+  };
 }
 
 function parseManifest(path: string, content: string): Manifest {
@@ -75,17 +89,23 @@ function units(root: string): Unit[] {
       .map((entry) => {
         const dir = join(unitRoot, entry.name);
         const path = join(root, dir, "package.json");
-        const content = readFileSync(path, "utf8");
-        return { name: parseManifest(path, content).name, reported: reported(path, content), dir };
+        const manifest = parseManifest(path, readFileSync(path, "utf8"));
+        return { name: manifest.name, reported: isReported(manifest), dir, manifest };
       });
   });
 }
 
-/** Whether the unit kept a report at commit `base` by its manifest, so it predates the reports. */
-function wasReportedAt(root: string, base: string, unit: Unit): boolean {
+/** The unit's manifest at commit `base`, if it had one. */
+function manifestAt(root: string, base: string, unit: Unit): Manifest | undefined {
   const path = "package.json";
   const content = filesAt(root, base, unit.dir, (file) => file === path).get(path);
-  return content !== undefined && reported(`${base}:${unit.dir}/${path}`, content);
+  return content === undefined ? undefined : parseManifest(`${base}:${unit.dir}/${path}`, content);
+}
+
+/** Whether the unit kept a report at commit `base` by its manifest, so it predates the reports. */
+function wasReportedAt(root: string, base: string, unit: Unit): boolean {
+  const manifest = manifestAt(root, base, unit);
+  return manifest !== undefined && isReported(manifest);
 }
 
 /** ESM only (ADR 0001), so the build emits `.d.ts` and nothing else. */
@@ -98,31 +118,48 @@ function declarations(root: string, unit: Unit): Map<string, string> {
 }
 
 /**
- * Each reported unit's report must be what its build emits; one that differs from its report at
+ * A reported unit's report must be what its build emits; one that differs from its report at
  * `base`, or is a new unit's first, needs a changeset since then. Any other unit keeps none.
  */
+function reportProblems(root: string, base: string, unit: Unit, released: Set<string>): Problem[] {
+  const committed = filesIn(join(root, unit.dir, reportDir), isDeclaration);
+  if (!unit.reported) {
+    return committed.size > 0 ? [{ unit: unit.name, reason: "stray" }] : [];
+  }
+  const built = declarations(root, unit);
+  if (built.size === 0) {
+    return [{ unit: unit.name, reason: "unbuilt" }];
+  }
+  const atBase = filesAt(root, base, join(unit.dir, reportDir), isDeclaration);
+  const problems: Problem[] = [];
+  if (!sameFiles(built, committed)) {
+    problems.push({ unit: unit.name, reason: "stale" });
+  }
+  const changed = atBase.size > 0 ? !sameFiles(built, atBase) : !wasReportedAt(root, base, unit);
+  if (changed && !released.has(unit.name)) {
+    problems.push({ unit: unit.name, reason: "no-changeset" });
+  }
+  return problems;
+}
+
+/** A public unit whose peers differ from its manifest at `base` needs a changeset since then. */
+function peerProblems(root: string, base: string, unit: Unit, released: Set<string>): Problem[] {
+  if (unit.manifest.private === true) {
+    return [];
+  }
+  const moved = !isDeepStrictEqual(peers(unit.manifest), peers(manifestAt(root, base, unit)));
+  return moved && !released.has(unit.name)
+    ? [{ unit: unit.name, reason: "peers-no-changeset" }]
+    : [];
+}
+
+/** Each unit's report problems, then its peer problems. */
 export function checkApiReports(root: string, base: string): Problem[] {
   const released = unitsReleasedSince(root, base);
-  return units(root).flatMap((unit): Problem[] => {
-    const committed = filesIn(join(root, unit.dir, reportDir), isDeclaration);
-    if (!unit.reported) {
-      return committed.size > 0 ? [{ unit: unit.name, reason: "stray" }] : [];
-    }
-    const built = declarations(root, unit);
-    if (built.size === 0) {
-      return [{ unit: unit.name, reason: "unbuilt" }];
-    }
-    const atBase = filesAt(root, base, join(unit.dir, reportDir), isDeclaration);
-    const problems: Problem[] = [];
-    if (!sameFiles(built, committed)) {
-      problems.push({ unit: unit.name, reason: "stale" });
-    }
-    const changed = atBase.size > 0 ? !sameFiles(built, atBase) : !wasReportedAt(root, base, unit);
-    if (changed && !released.has(unit.name)) {
-      problems.push({ unit: unit.name, reason: "no-changeset" });
-    }
-    return problems;
-  });
+  return units(root).flatMap((unit) => [
+    ...reportProblems(root, base, unit, released),
+    ...peerProblems(root, base, unit, released),
+  ]);
 }
 
 /** Writes each reported unit's report from its build, and removes any other unit's. */
