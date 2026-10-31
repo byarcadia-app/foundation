@@ -13,6 +13,6 @@ A Package parses what crosses a boundary into it with a zod schema: a value read
 
 ## Consequences
 
-- zod is a peer of each Package that parses, and the build never bundles it (`pack.base.ts`), so an app and its Packages share one copy. Package code imports from `zod/v4/core`, as zod's guide for library authors asks, and reads schemas through `$ZodType`.
+- zod is a peer of each Package that parses, and the build never bundles it (`pack.base.ts`), so an app and its Packages share one copy. Package code that takes the app's schemas imports from `zod/v4/core`, as zod's guide for library authors asks, and reads them through `$ZodType`. A Package that builds its own schemas, as `analytics` builds its allowlist, builds them with `zod/mini`, the smallest public API that can.
 - `storage` parses each stored value with its entry's schema, and a value the schema rejects reads as the entry's default.
 - `anti-slop/no-runtime-typeof` stays on, with `allowInTypeGuards`. A type predicate stays where code narrows a value and keeps nothing of it, such as `payments` reading the one `code` of what a purchase throws to spot RevenueCat's cancellation. Data a Package keeps, returns or hands on goes through a schema.
