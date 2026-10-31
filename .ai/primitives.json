@@ -4,7 +4,8 @@
     { "id": "payments", "name": "@byarcadia-app/payments" },
     { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
     { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
-    { "id": "storage", "name": "@byarcadia-app/storage" }
+    { "id": "storage", "name": "@byarcadia-app/storage" },
+    { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" }
   ],
   "primitives": [
     {
@@ -134,6 +135,18 @@
       "docs": [
         "packages/storage/README.md#createstorage",
         "packages/storage/README.md#reading-and-writing"
+      ]
+    },
+    {
+      "id": "tsconfig-package",
+      "name": "tsconfig Tool",
+      "group": "tsconfig",
+      "summary": "The preset an Expo app extends after Expo's base: strict options under the ES2022 ceiling, its manifest and test",
+      "code": ["tools/tsconfig"],
+      "docs": [
+        "tools/tsconfig/README.md#setup",
+        "tools/tsconfig/README.md#what-it-sets",
+        "tools/tsconfig/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]
