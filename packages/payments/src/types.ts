@@ -1,4 +1,4 @@
-import type { CustomerInfo, LOG_LEVEL } from "react-native-purchases";
+import type { CustomerInfo } from "react-native-purchases";
 
 import type { PaymentsError } from "./errors.ts";
 import type { PaymentsTranslations } from "./translations.ts";
@@ -10,12 +10,15 @@ export type PaymentsEventParams = Record<string, string | number | boolean>;
  * Props of `PaymentsProvider`.
  *
  * @example
- * const config: PaymentsConfig = { apiKey: "appl_…", entitlementName: "Pro" };
+ * const config: PaymentsConfig = { entitlementName: "Pro" };
  */
 export interface PaymentsConfig {
-  apiKey: string;
   entitlementName: string;
-  logLevel?: LOG_LEVEL;
+  /**
+   * Stands in for the store's entitlement in a development build: `isPro` takes its value, with no
+   * trial, expiry or renewal. A Release build ignores it.
+   */
+  devOverride?: boolean;
   offerings?: {
     default?: string;
     rescue?: string;

@@ -12,7 +12,6 @@ import {
 } from "react";
 import Purchases, {
   type CustomerInfo,
-  LOG_LEVEL,
   PURCHASES_ERROR_CODE,
   type PurchasesPackage,
 } from "react-native-purchases";
@@ -38,8 +37,12 @@ export interface PaymentsContextValue {
   isCustomerInfoLoaded: boolean;
   /** When the entitlement ends, in ISO 8601 — the trial's end while in a trial. */
   expirationDate: string | null;
+  /** Whether the entitlement renews: false once a trial or subscription is cancelled; null without one. */
+  willRenew: boolean | null;
   /** The `INIT_FAILED` error when the SDK could not start; `isReady` then stays false. */
   initError: PaymentsError | null;
+  /** The `CUSTOMER_INFO_FAILED` error of the start-up read, such as offline with no cache; null once customer info arrives. */
+  customerInfoError: PaymentsError | null;
   managementURL: string | null;
   /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
@@ -58,14 +61,13 @@ interface PaymentsProviderProps extends PaymentsConfig {
 }
 
 /**
- * Configures RevenueCat once per `apiKey` and `logLevel`, reads the person's customer info, and
- * shares entitlement state with every hook of this Package below it.
+ * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
+ * state with every hook of this Package below it.
  */
 export const PaymentsProvider = ({
   children,
-  apiKey,
   entitlementName,
-  logLevel,
+  devOverride,
   offerings,
   callbacks,
   translations: translationOverrides,
@@ -75,7 +77,9 @@ export const PaymentsProvider = ({
   const [isInTrial, setIsInTrial] = useState(false);
   const [isCustomerInfoLoaded, setIsCustomerInfoLoaded] = useState(false);
   const [expirationDate, setExpirationDate] = useState<string | null>(null);
+  const [willRenew, setWillRenew] = useState<boolean | null>(null);
   const [initError, setInitError] = useState<PaymentsError | null>(null);
+  const [customerInfoError, setCustomerInfoError] = useState<PaymentsError | null>(null);
   const [managementURL, setManagementURL] = useState<string | null>(null);
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
@@ -132,7 +136,9 @@ export const PaymentsProvider = ({
     setIsPro(newIsPro);
     setIsInTrial(newIsInTrial);
     setExpirationDate(newExpirationDate);
+    setWillRenew(entitlement?.willRenew ?? null);
     setIsCustomerInfoLoaded(true);
+    setCustomerInfoError(null);
     setManagementURL(customerInfo.managementURL);
 
     latest.current.callbacks?.onCustomerInfoUpdated?.(customerInfo, {
@@ -155,29 +161,31 @@ export const PaymentsProvider = ({
     };
 
     const init = async () => {
-      if (!apiKey?.trim()) {
-        failInit(
-          errors.INIT_FAILED(new Error("Payments: apiKey must not be empty. SDK not initialized.")),
-        );
-        return;
-      }
-
       try {
-        await Purchases.setLogLevel(logLevel ?? LOG_LEVEL.ERROR);
+        const isConfigured = await Purchases.isConfigured();
 
-        // Unmounted while the log level was set: a later run owns the SDK.
+        // Unmounted while the check ran: a later run owns the listener.
         if (!isActive) {
           return;
         }
 
-        Purchases.configure({ apiKey });
+        if (!isConfigured) {
+          failInit(
+            errors.INIT_FAILED(
+              new Error("Payments: call Purchases.configure before rendering PaymentsProvider."),
+            ),
+          );
+          return;
+        }
 
         Purchases.addCustomerInfoUpdateListener(customerInfoUpdateListener);
 
         setInitError(null);
         setIsReady(true);
       } catch (error) {
-        failInit(errors.INIT_FAILED(error));
+        if (isActive) {
+          failInit(errors.INIT_FAILED(error));
+        }
         return;
       }
 
@@ -190,9 +198,16 @@ export const PaymentsProvider = ({
           updateCustomerInformation(customerInfo);
         }
       } catch (error) {
-        if (isActive) {
-          onError(errors.CUSTOMER_INFO_FAILED(error));
+        if (!isActive) {
+          return;
         }
+
+        const failure = errors.CUSTOMER_INFO_FAILED(error);
+
+        if (customerInfoVersion.current === version) {
+          setCustomerInfoError(failure);
+        }
+        onError(failure);
       }
     };
 
@@ -202,7 +217,7 @@ export const PaymentsProvider = ({
       isActive = false;
       Purchases.removeCustomerInfoUpdateListener(customerInfoUpdateListener);
     };
-  }, [apiKey, logLevel, updateCustomerInformation, onError]);
+  }, [updateCustomerInformation, onError]);
 
   const purchasePackage = useCallback(
     async (pack: PurchasesPackage): Promise<boolean | undefined> => {
@@ -240,14 +255,20 @@ export const PaymentsProvider = ({
     }
   }, [updateCustomerInformation, onError]);
 
+  // Read here, not by the app, so an override left in place never grants Pro in a Release build.
+  const override = __DEV__ ? devOverride : undefined;
+  const isStoreAnswer = override === undefined;
+
   const value = useMemo<PaymentsContextValue>(
     () => ({
-      isPro,
-      isInTrial,
+      isPro: override ?? isPro,
+      isInTrial: isStoreAnswer && isInTrial,
       isReady,
-      isCustomerInfoLoaded,
-      expirationDate,
+      isCustomerInfoLoaded: !isStoreAnswer || isCustomerInfoLoaded,
+      expirationDate: isStoreAnswer ? expirationDate : null,
+      willRenew: isStoreAnswer ? willRenew : null,
       initError,
+      customerInfoError,
       managementURL,
       purchasePackage,
       restorePurchases,
@@ -257,12 +278,16 @@ export const PaymentsProvider = ({
       offeringsConfig,
     }),
     [
+      override,
+      isStoreAnswer,
       isPro,
       isInTrial,
       isReady,
       isCustomerInfoLoaded,
       expirationDate,
+      willRenew,
       initError,
+      customerInfoError,
       managementURL,
       purchasePackage,
       restorePurchases,
