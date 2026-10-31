@@ -31,10 +31,12 @@ type Manifest = Peers & {
 
 type Unit = {
   name: string;
+  /** Not private, so a changeset releases it to npm. */
+  public: boolean;
   /** Public, with a build that emits declarations: only such a unit keeps a report. */
   reported: boolean;
   dir: string;
-  manifest: Manifest;
+  peers: Peers;
 };
 
 function isScripts(value: unknown): value is Manifest["scripts"] {
@@ -56,9 +58,13 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
+function isPublic(manifest: Manifest): boolean {
+  return manifest.private !== true;
+}
+
 /** Whether a unit's manifest makes it keep a report. */
 function isReported(manifest: Manifest): boolean {
-  return manifest.private !== true && manifest.scripts?.build !== undefined;
+  return isPublic(manifest) && manifest.scripts?.build !== undefined;
 }
 
 function peers(manifest: Manifest | undefined): Peers {
@@ -90,12 +96,18 @@ function units(root: string): Unit[] {
         const dir = join(unitRoot, entry.name);
         const path = join(root, dir, "package.json");
         const manifest = parseManifest(path, readFileSync(path, "utf8"));
-        return { name: manifest.name, reported: isReported(manifest), dir, manifest };
+        return {
+          name: manifest.name,
+          public: isPublic(manifest),
+          reported: isReported(manifest),
+          dir,
+          peers: peers(manifest),
+        };
       });
   });
 }
 
-/** The unit's manifest at commit `base`, if it had one. */
+/** The unit's manifest at commit `base`. */
 function manifestAt(root: string, base: string, unit: Unit): Manifest | undefined {
   const path = "package.json";
   const content = filesAt(root, base, unit.dir, (file) => file === path).get(path);
@@ -144,16 +156,15 @@ function reportProblems(root: string, base: string, unit: Unit, released: Set<st
 
 /** A public unit whose peers differ from its manifest at `base` needs a changeset since then. */
 function peerProblems(root: string, base: string, unit: Unit, released: Set<string>): Problem[] {
-  if (unit.manifest.private === true) {
+  if (!unit.public) {
     return [];
   }
-  const moved = !isDeepStrictEqual(peers(unit.manifest), peers(manifestAt(root, base, unit)));
+  const moved = !isDeepStrictEqual(unit.peers, peers(manifestAt(root, base, unit)));
   return moved && !released.has(unit.name)
     ? [{ unit: unit.name, reason: "peers-no-changeset" }]
     : [];
 }
 
-/** Each unit's report problems, then its peer problems. */
 export function checkApiReports(root: string, base: string): Problem[] {
   const released = unitsReleasedSince(root, base);
   return units(root).flatMap((unit) => [

@@ -256,17 +256,17 @@ test("a peer turned from optional to required needs a changeset", () => {
   ]);
 });
 
-/** A public unit with no build script, such as a JSON preset, that asks for `oxlint` as a peer. */
-function preset(oxlint: string): string {
+/** The manifest of a public unit with no build script, such as a JSON preset, that peers on `oxlint`. */
+function presetManifest(oxlint: string): string {
   return JSON.stringify({ name: "@fixture/preset", peerDependencies: { oxlint } });
 }
 
 test("a public unit with no build script fails the check when a peer moves", () => {
   const root = repository();
-  write(root, "tools/preset/package.json", preset("1.88.0"));
+  write(root, "tools/preset/package.json", presetManifest("1.88.0"));
   const base = commit(root);
 
-  write(root, "tools/preset/package.json", preset("1.89.0"));
+  write(root, "tools/preset/package.json", presetManifest("1.89.0"));
 
   expect(checkApiReports(root, base)).toEqual([
     { unit: "@fixture/preset", reason: "peers-no-changeset" },
