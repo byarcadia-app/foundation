@@ -15,6 +15,6 @@ Each vendor documents one init at the app's root: Sentry tells libraries not to 
 ## Consequences
 
 - For `payments` the app configures RevenueCat before it renders `PaymentsProvider`; the provider waits for `Purchases.isConfigured()` and takes no `apiKey` or `logLevel`. That is a breaking change for its consumers.
-- `analytics` takes a function in which the app creates its PostHog client from the options the Package builds, and calls it only while the app's analytics switch is on: a client never built sends nothing, where `optOut()` alone still fetches remote config. `i18n` exports the init options and the plural rules for the app's own `init`.
+- `analytics` takes a function in which the app creates its PostHog client from the options the Package builds, and calls it only while the app's analytics switch is on: a client never built sends nothing, where `optOut()` alone still fetches remote config. `i18n` builds the options for the app's own `init` and installs the plural rules before it; the app keeps `react-i18next`. It takes `getLocales` from the app rather than declaring `expo-localization` a peer, because that SDK's own peer is all of `expo`.
 - Tracking and errors reach the app through typed callbacks: `onTrackEvent`, typed by each Package's `<Name>EventMap`, and `onError`. A Package never imports `analytics` or `error-reporting`, so an app without PostHog or Sentry still installs it.
 - Each Package's README opens its setup with the app installing and initializing the SDK.

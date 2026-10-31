@@ -1,0 +1,41 @@
+{
+  "name": "@byarcadia-app/i18n",
+  "version": "0.0.0",
+  "description": "i18next init options, the device's language and plural rules where Hermes has none, for React Native apps.",
+  "keywords": [
+    "i18n",
+    "i18next",
+    "plural-rules",
+    "react-native"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/i18n#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/i18n"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "devDependencies": {
+    "i18next": "26.5.10"
+  },
+  "peerDependencies": {
+    "i18next": "^26.0.0"
+  }
+}
