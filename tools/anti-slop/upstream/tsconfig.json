@@ -1,7 +1,7 @@
 {
   // Upstream sets neither flag below, and its code fails both. Turning them off here keeps that code
   // byte-identical, so a three-way refresh applies cleanly (UPSTREAM.md).
-  "extends": "../../../tsconfig.base.json",
+  "extends": "../../../tsconfig.node.json",
   "compilerOptions": {
     "noUncheckedIndexedAccess": false,
     "isolatedDeclarations": false

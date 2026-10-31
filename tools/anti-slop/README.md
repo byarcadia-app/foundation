@@ -26,11 +26,11 @@ from `./rules/`.
 
 - Everything in `src/`.
 - In `upstream/`, only `UPSTREAM.md` and `tsconfig.json`. No other file there is edited.
-- In the root `vite.config.ts`, the `fmt.ignorePatterns` entry for `packages/anti-slop/upstream`
+- In the root `vite.config.ts`, the `fmt.ignorePatterns` entry for `tools/anti-slop/upstream`
   and the override that turns off, for that directory only, the rules upstream's code breaks.
   Ignoring the directory in lint instead would drop its type check.
 - For the Gate, in `.ai/`: the `comment-budget` roots in `agentic.config.json`, whose exclude
-  pathspec leaves `packages/anti-slop/upstream` out, and the entry in
+  pathspec leaves `tools/anti-slop/upstream` out, and the entry in
   `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts` at its
   upstream length.
 

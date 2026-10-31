@@ -45,37 +45,34 @@
       "name": "anti-slop Tool",
       "group": "anti-slop",
       "summary": "The oxlint JS plugin: the entry point that registers every rule, its manifest, build and test config",
-      "code": ["packages/anti-slop"],
-      "docs": ["packages/anti-slop/README.md#sources", "packages/anti-slop/README.md#what-is-ours"]
+      "code": ["tools/anti-slop"],
+      "docs": ["tools/anti-slop/README.md#sources", "tools/anti-slop/README.md#what-is-ours"]
     },
     {
       "id": "anti-slop-rules",
       "name": "First-party rules",
       "group": "anti-slop",
       "summary": "Foundation's own lint rules, one file per rule",
-      "code": ["packages/anti-slop/src/rules"],
-      "docs": [
-        "packages/anti-slop/README.md#rule-policy",
-        "packages/anti-slop/README.md#adding-a-rule"
-      ]
+      "code": ["tools/anti-slop/src/rules"],
+      "docs": ["tools/anti-slop/README.md#rule-policy", "tools/anti-slop/README.md#adding-a-rule"]
     },
     {
       "id": "anti-slop-shared",
       "name": "Rule helpers",
       "group": "anti-slop",
       "summary": "Class text, import, module source, scope and syntax helpers the first-party rules share",
-      "code": ["packages/anti-slop/src/shared"],
-      "docs": ["packages/anti-slop/README.md#sources"]
+      "code": ["tools/anti-slop/src/shared"],
+      "docs": ["tools/anti-slop/README.md#sources"]
     },
     {
       "id": "anti-slop-upstream",
       "name": "Vendored upstream rules",
       "group": "anti-slop",
       "summary": "Rules from dmmulroy/anti-slop, byte for byte, with their helpers; only UPSTREAM.md and tsconfig.json are ours",
-      "code": ["packages/anti-slop/upstream"],
+      "code": ["tools/anti-slop/upstream"],
       "docs": [
-        "packages/anti-slop/upstream/UPSTREAM.md",
-        "packages/anti-slop/README.md#refreshing-upstream"
+        "tools/anti-slop/upstream/UPSTREAM.md",
+        "tools/anti-slop/README.md#refreshing-upstream"
       ]
     }
   ]

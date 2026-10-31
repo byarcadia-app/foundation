@@ -1,0 +1,12 @@
+{
+  // Shared by every Tool: the Hermes base's strictness at the language level of Node 24, the
+  // `engines` floor. ADR 0003's ceiling holds for Packages only, which run on Hermes.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2025",
+    "lib": ["ES2025"],
+    "types": ["node"],
+    // Node resolves a dependency's `node` export condition, never its `react-native` one.
+    "customConditions": ["node"]
+  }
+}

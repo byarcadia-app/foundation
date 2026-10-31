@@ -1,5 +1,6 @@
 {
-  // Shared by every Package. Nothing here emits: `vp pack` builds, the lint type check only checks.
+  // The Hermes base, shared by every Package; `tsconfig.node.json` raises its level for Tools.
+  // Nothing here emits: `vp pack` builds, the lint type check only checks.
   "compilerOptions": {
     // Never raise past what Hermes ships: a builtin it lacks typechecks and then crashes on a device.
     "target": "ES2022",
@@ -16,7 +17,7 @@
     // Declarations come from Oxc, which needs every export typed explicitly.
     "isolatedDeclarations": true,
     "declaration": true,
-    // Package Vite+ configs import the shared pack base by its `.ts` path; Node strips the types.
+    // Vite+ configs import the shared pack base by its `.ts` path; Node strips the types.
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true

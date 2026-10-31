@@ -11,7 +11,7 @@ export default defineConfig({
       ".claude",
       "CLAUDE.md",
       // Vendored and kept byte-identical to upstream, so a three-way refresh applies (its UPSTREAM.md).
-      "packages/anti-slop/upstream",
+      "tools/anti-slop/upstream",
       "pnpm-lock.yaml",
       "skills-lock.json",
     ],
@@ -20,7 +20,7 @@ export default defineConfig({
     plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
       // From source: lint needs no build first.
-      "./packages/anti-slop/src/index.ts",
+      "./tools/anti-slop/src/index.ts",
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
@@ -86,7 +86,7 @@ export default defineConfig({
 
       "import/no-cycle": "error",
       "import/no-duplicates": "error",
-      // A Package reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
+      // Code reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
       "import/no-relative-parent-imports": "error",
       // A `#` specifier resolves only with its extension; siblings carry theirs too, so all match.
       "import/extensions": [
@@ -97,7 +97,7 @@ export default defineConfig({
         },
       ],
 
-      // `vitest` and `vite` imports come from Vite+. A Package that depends on `@oxlint/plugins` or
+      // `vitest` and `vite` imports come from Vite+. A Tool that depends on `@oxlint/plugins` or
       // `oxlint`, as anti-slop does, keeps oxlint's own imports.
       "vite-plus/prefer-vite-plus-imports": "error",
 
@@ -139,15 +139,15 @@ export default defineConfig({
 
     overrides: [
       {
-        // Package configs extend the shared root base, which no Package alias reaches.
-        files: ["packages/*/*.config.ts"],
+        // Package and Tool configs extend the shared root base, which no `imports` alias reaches.
+        files: ["packages/*/*.config.ts", "tools/*/*.config.ts"],
         rules: {
           "import/no-relative-parent-imports": "off",
         },
       },
       {
         // `expect(mock.fn)` and `vi.mocked(sdk.fn)` take a method as a value on purpose.
-        files: ["**/*.test.ts", "**/*.test.tsx", "packages/*/test/**"],
+        files: ["**/*.test.ts", "**/*.test.tsx", "packages/*/test/**", "tools/*/test/**"],
         rules: {
           "typescript/unbound-method": "off",
         },
@@ -176,7 +176,7 @@ export default defineConfig({
       {
         // Vendored and byte-identical to upstream (its UPSTREAM.md): only the rules upstream's code breaks
         // are off. Ignoring the directory instead would drop its type check as well.
-        files: ["packages/anti-slop/upstream/**"],
+        files: ["tools/anti-slop/upstream/**"],
         rules: {
           "anti-slop/no-chained-type-assertions": "off",
           "anti-slop/no-runtime-typeof": "off",
@@ -195,8 +195,8 @@ export default defineConfig({
     ],
   },
   test: {
-    // One project per Package; each Package's `vite.config.ts` holds its own test setup.
-    projects: ["packages/*"],
+    // One project per Package and per Tool; each one's `vite.config.ts` holds its own test setup.
+    projects: ["packages/*", "tools/*"],
   },
   // The pre-commit hook: format, lint and type check on the staged files.
   staged: {
