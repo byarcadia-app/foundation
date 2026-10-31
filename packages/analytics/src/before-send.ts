@@ -1,10 +1,13 @@
 import type { PostHogOptions } from "posthog-react-native";
 import * as z from "zod/mini";
 
+import { ENVIRONMENT_PROP } from "./registry.ts";
 import type { EventRegistry, PropRegistry, PropSpec } from "./registry.ts";
 
-type BeforeSend = Exclude<NonNullable<PostHogOptions["before_send"]>, readonly object[]>;
-type CaptureEvent = Parameters<BeforeSend>[0];
+/** One link of the SDK's `before_send` chain. */
+export type BeforeSend = Exclude<NonNullable<PostHogOptions["before_send"]>, readonly object[]>;
+/** An event as `before_send` receives it. */
+export type CaptureEvent = Parameters<BeforeSend>[0];
 type Properties = NonNullable<CaptureEvent["properties"]>;
 type Allows = (key: string, value: Properties[string]) => boolean;
 
@@ -125,7 +128,7 @@ export function createBeforeSend({ events, personProperties, environment }: Allo
 
     return {
       ...captured,
-      properties: { ...properties, environment },
+      properties: { ...properties, [ENVIRONMENT_PROP]: environment },
       $set: captured.event === "$set" ? keep(captured.$set, personAllows) : undefined,
       $set_once: undefined,
     };

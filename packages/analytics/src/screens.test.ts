@@ -1,16 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createAppAnalytics } from "#test/app-analytics.ts";
-import { SDK_STAMP } from "#test/fake-posthog.ts";
-
-const STAMP = { ...SDK_STAMP, environment: "preview" };
-
-function startedAnalytics() {
-  const analytics = createAppAnalytics();
-  analytics.startAnalytics();
-  return { ...analytics, client: analytics.client() };
-}
+import { createAppAnalytics, STAMP, startedAnalytics } from "#test/app-analytics.ts";
 
 describe("useScreenTracking", () => {
   it("sends a screen named by its route template, groups kept", () => {

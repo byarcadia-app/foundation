@@ -1,9 +1,7 @@
 import type { PostHogOptions } from "posthog-react-native";
 
+import type { CaptureEvent } from "#src/before-send.ts";
 import type { AnalyticsClient } from "#src/index.ts";
-
-type BeforeSend = Exclude<NonNullable<PostHogOptions["before_send"]>, readonly object[]>;
-export type CaptureEvent = Parameters<BeforeSend>[0];
 
 /** A slice of what the SDK stamps on every event before `before_send` sees it. */
 export const SDK_STAMP = { $lib: "posthog-react-native", $lib_version: "4.83.0" } as const;

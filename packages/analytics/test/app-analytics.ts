@@ -1,6 +1,6 @@
 import { createAnalytics } from "#src/index.ts";
 
-import { createFakePostHog } from "./fake-posthog.ts";
+import { createFakePostHog, SDK_STAMP } from "./fake-posthog.ts";
 import type { FakePostHog } from "./fake-posthog.ts";
 
 type AppAnalyticsOptions = {
@@ -56,4 +56,14 @@ export function createAppAnalytics({ isEnabled = true, hasKey = true }: AppAnaly
       return client;
     },
   };
+}
+
+/** What every event the app's analytics sends keeps: the SDK's own props and its environment. */
+export const STAMP = { ...SDK_STAMP, environment: "preview" };
+
+/** The app's analytics, started, and the client it built, which the SDK captures through too. */
+export function startedAnalytics() {
+  const analytics = createAppAnalytics();
+  analytics.startAnalytics();
+  return { ...analytics, client: analytics.client() };
 }

@@ -104,6 +104,15 @@ describe("the registry", () => {
     ).toThrow('"mode" is boolean in guidance_changed and oneOf in the person properties');
   });
 
+  it("refuses a prop named environment, which the stamp would overwrite", () => {
+    expect(() =>
+      analyticsOver({ post_saved: { environment: { kind: "oneOf", values: ["staging"] } } }, {}),
+    ).toThrow('"environment" is stamped on every event; the registry may not declare it');
+    expect(() => analyticsOver({}, { environment: { kind: "boolean" } })).toThrow(
+      '"environment" is stamped on every event',
+    );
+  });
+
   it("takes one prop name in several events with one kind", () => {
     expect(() =>
       analyticsOver(

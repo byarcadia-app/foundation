@@ -1,15 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
-import { createAppAnalytics } from "#test/app-analytics.ts";
-import { SDK_STAMP } from "#test/fake-posthog.ts";
-
-const STAMP = { ...SDK_STAMP, environment: "preview" };
-
-function startedAnalytics() {
-  const analytics = createAppAnalytics();
-  analytics.startAnalytics();
-  return { ...analytics, client: analytics.client() };
-}
+import { createAppAnalytics, STAMP, startedAnalytics } from "#test/app-analytics.ts";
 
 describe("describePerson", () => {
   it("sets the properties on the person's profile", () => {

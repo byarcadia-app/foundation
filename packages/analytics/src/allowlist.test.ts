@@ -1,18 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { createAppAnalytics } from "#test/app-analytics.ts";
+import { STAMP, startedAnalytics } from "#test/app-analytics.ts";
 import { SDK_STAMP } from "#test/fake-posthog.ts";
 import type { FakePostHog } from "#test/fake-posthog.ts";
-
-/** The app's started analytics and the client it built, which the SDK captures through too. */
-function startedAnalytics() {
-  const analytics = createAppAnalytics();
-  analytics.startAnalytics();
-  return { ...analytics, client: analytics.client() };
-}
-
-/** What every sent event keeps: the SDK's own props and the app's environment. */
-const STAMP = { ...SDK_STAMP, environment: "preview" };
 
 /** The properties of each event the client would queue. */
 const sentProperties = (client: FakePostHog) => client.sent.map(({ properties }) => properties);

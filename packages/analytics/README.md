@@ -22,6 +22,15 @@ the IP.
 pnpm add @byarcadia-app/analytics posthog-react-native zod
 ```
 
+The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
+
+```ts
+// src/utils/storage.ts
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
+  analyticsEnabled: { key: "@my-app/analytics-enabled", schema: z.boolean(), default: true },
+});
+```
+
 ```ts
 // src/utils/analytics.ts
 import { createAnalytics } from "@byarcadia-app/analytics";
@@ -61,9 +70,19 @@ export const {
 });
 ```
 
-The switch is an entry of the app's storage, such as `@byarcadia-app/storage`, with `true` as its
-default. The settings switch reads the same entry through the app's own hook, so it moves when
-`turnAnalyticsOff` or `turnAnalyticsOn` writes it.
+The settings switch reads the same entry through the app's own hook, so it moves when
+`turnAnalyticsOff` or `turnAnalyticsOn` writes it:
+
+```tsx
+export function AnalyticsSwitch() {
+  const [isEnabled] = useStored("analyticsEnabled");
+  const toggle = () => {
+    void (isEnabled ? turnAnalyticsOff() : turnAnalyticsOn()).catch(() => undefined);
+  };
+
+  return <Switch value={isEnabled} onValueChange={toggle} />;
+}
+```
 
 Start it once, at module scope in the root layout, and track screens below it:
 
@@ -119,6 +138,8 @@ arrive in:
   values as literals.
 - A prop name keeps one kind across the events and the person properties: PostHog types a
   property once per project. `createAnalytics` throws on a second kind.
+- No prop may be named `environment`: the allowlist stamps it on every event, and
+  `createAnalytics` throws on one.
 - `analytics_opted_out`, which `turnAnalyticsOff` sends, is the Package's own; the registry needs
   no entry for it.
 
@@ -184,7 +205,7 @@ An app that sets its own `before_send` replaces the allowlist.
 - `turnAnalyticsOff` opts out when the flush fails offline, then rejects with the failure. The
   next launch builds no client.
 - `resetAnalytics` keeps the install's build and version, so the lifecycle events do not fire as
-  a fresh install, and the described person properties. A flush that fails offline does not hold
-  it back: the queue leaves under the new id.
+  a fresh install. It keeps the described person properties too. A flush that fails offline does
+  not hold it back: the queue leaves under the new id.
 - A data wipe that clears the app's storage keeps the switch: read it before the wipe and write
   it back after.

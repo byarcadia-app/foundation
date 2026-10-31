@@ -4,7 +4,7 @@ status: accepted
 
 # The Consumer App owns every vendor SDK
 
-A Consumer App lists each vendor SDK a Package builds on, such as `@sentry/react-native`, `react-native-purchases`, `posthog-react-native` or `i18next`, in its own dependencies, and initializes it once, at its root. The Package declares the SDK as a peer and takes options or the configured client. It may export a function that builds the init options, such as `createSentryOptions`, but never calls init itself.
+A Consumer App lists each vendor SDK a Package builds on, such as `@sentry/react-native`, `react-native-purchases`, `posthog-react-native` or `i18next`, in its own dependencies, and initializes it once, at its root. The Package declares the SDK as a peer and takes options, the configured client, or a function in which the app creates its client. It may export a function that builds the init options, such as `createSentryOptions`, but its own code never calls init.
 
 Each vendor documents one init at the app's root: Sentry tells libraries not to call `Sentry.init()` because it pollutes global state, RevenueCat configures one shared instance once, and i18next says not to call `init` more than once. Under pnpm's isolated layout an app reaches only the packages it declares, and the app imports Sentry in its Metro config and root layout in any case. One rule across the family means every Consumer App sets up every SDK the same way, and every option of an SDK stays in reach without a Package forwarding it.
 

@@ -27,11 +27,14 @@ export type PropValues<Props extends PropRegistry> = {
   readonly [Name in keyof Props]: ValueOf<Props[Name]>;
 };
 
+/** The prop the allowlist stamps on every event, with the app's environment. */
+export const ENVIRONMENT_PROP = "environment";
+
 /**
- * Throws when a prop name takes two kinds across the events and the person properties: PostHog
- * types a property once per project, and breaks the other kind's values down as none.
+ * Throws when a prop name takes two kinds across the events and the person properties, since
+ * PostHog types a property once per project, or when a prop is named as the stamped environment.
  */
-export function assertOneKindPerProp(events: EventRegistry, personProperties: PropRegistry): void {
+export function assertRegistry(events: EventRegistry, personProperties: PropRegistry): void {
   const owners: [owner: string, props: PropRegistry][] = [
     ...Object.entries(events),
     ["the person properties", personProperties],
@@ -40,6 +43,11 @@ export function assertOneKindPerProp(events: EventRegistry, personProperties: Pr
 
   for (const [owner, props] of owners) {
     for (const [name, { kind }] of Object.entries(props)) {
+      if (name === ENVIRONMENT_PROP) {
+        throw new Error(
+          `"${ENVIRONMENT_PROP}" is stamped on every event; the registry may not declare it, as ${owner} does.`,
+        );
+      }
       const first = seen.get(name);
       if (first && first.kind !== kind) {
         throw new Error(

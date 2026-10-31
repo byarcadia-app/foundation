@@ -4,7 +4,7 @@ import type { PostHogOptions } from "posthog-react-native";
 import { useEffect } from "react";
 
 import { createBeforeSend, OPTED_OUT_EVENT, screenNameOf } from "./before-send.ts";
-import { assertOneKindPerProp } from "./registry.ts";
+import { assertRegistry } from "./registry.ts";
 import type { EventRegistry, PropRegistry, PropValue, PropValues } from "./registry.ts";
 
 /** The calls the Package makes on the app's PostHog client. */
@@ -62,7 +62,7 @@ export function createAnalytics<
   const Events extends EventRegistry,
   const Person extends PropRegistry,
 >(config: AnalyticsConfig<Events, Person>): Analytics<Events, Person> {
-  assertOneKindPerProp(config.events, config.personProperties);
+  assertRegistry(config.events, config.personProperties);
   let client: AnalyticsClient | null = null;
 
   const startAnalytics: Analytics<Events, Person>["startAnalytics"] = () => {
@@ -152,8 +152,8 @@ export function createAnalytics<
       // Offline, the queue leaves under the new id rather than holding the reset back.
     }
 
-    // The install's build and version keep the lifecycle events from firing as a fresh install, and
-    // the described person stays: the store, not the device, holds what it says.
+    // Kept: the build and version, so the lifecycle events do not fire as a fresh install, and the
+    // described person, which a wipe of the app's data does not change.
     client.reset([
       PostHogPersistedProperty.InstalledAppBuild,
       PostHogPersistedProperty.InstalledAppVersion,
