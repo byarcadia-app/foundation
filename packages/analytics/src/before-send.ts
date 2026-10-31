@@ -1,5 +1,5 @@
 import type { PostHogOptions } from "posthog-react-native";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import type { EventRegistry, PropRegistry, PropSpec } from "./registry.ts";
 
@@ -40,7 +40,15 @@ const SDK_PROPERTIES = new Set([
   "$screen_width",
 ]);
 
-function schemaOf(spec: PropSpec): z.ZodType {
+/** Route segments as `useSegments()` gives them: templates such as `[id]`, never a value. */
+const screenNameSchema = z.string().check(z.regex(/^[a-z0-9_+()[\]-]+(?:\/[a-z0-9_+()[\]-]+)*$/));
+
+/** A screen's name, its segments joined; `null` for the root or a segment that is not a template. */
+export function screenNameOf(segments: readonly string[]): string | null {
+  return z.safeParse(screenNameSchema, segments.join("/")).data ?? null;
+}
+
+function schemaOf(spec: PropSpec): z.ZodMiniType {
   switch (spec.kind) {
     case "oneOf":
       return z.enum(spec.values);
@@ -53,7 +61,10 @@ function schemaOf(spec: PropSpec): z.ZodType {
 
 function allowsOf(registry: PropRegistry): Allows {
   const schemas = new Map(Object.entries(registry).map(([key, spec]) => [key, schemaOf(spec)]));
-  return (key, value) => schemas.get(key)?.safeParse(value).success ?? false;
+  return (key, value) => {
+    const schema = schemas.get(key);
+    return schema !== undefined && z.safeParse(schema, value).success;
+  };
 }
 
 function keep(from: Properties | undefined, allows: Allows): Properties {
@@ -66,14 +77,19 @@ function keep(from: Properties | undefined, allows: Allows): Properties {
   return kept;
 }
 
+export type Allowlist = {
+  events: EventRegistry;
+  personProperties: PropRegistry;
+  environment: string;
+};
+
 /**
  * The allowlist `before_send` runs: an event outside the registry and the SDK's lifecycle is
- * dropped, and every prop it carries is cut to what was declared for it and the SDK's own.
+ * dropped, every prop it carries is cut to what was declared for it and the SDK's own, and the
+ * app's environment is stamped on what is left. `register()` would wait for the SDK's init, which
+ * the install and open events do not.
  */
-export function createBeforeSend(
-  events: EventRegistry,
-  personProperties: PropRegistry,
-): BeforeSend {
+export function createBeforeSend({ events, personProperties, environment }: Allowlist): BeforeSend {
   const eventAllows = new Map(
     Object.entries(events).map(([name, props]) => [name, allowsOf(props)]),
   );
@@ -84,6 +100,9 @@ export function createBeforeSend(
     if (lifecycle) {
       return (key) => lifecycle.includes(key);
     }
+    if (event === "$screen" || event === "$set") {
+      return () => false;
+    }
     return eventAllows.get(event) ?? null;
   };
 
@@ -93,11 +112,18 @@ export function createBeforeSend(
       return null;
     }
 
-    const properties = keep(
-      captured.properties,
-      (key, value) => SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value),
-    );
+    const properties = keep(captured.properties, (key, value) => {
+      if (key === "$screen_name") {
+        return z.safeParse(screenNameSchema, value).success;
+      }
+      return SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value);
+    });
 
-    return { ...captured, properties, $set: undefined, $set_once: undefined };
+    return {
+      ...captured,
+      properties: { ...properties, environment },
+      $set: captured.event === "$set" ? keep(captured.$set, personAllows) : undefined,
+      $set_once: undefined,
+    };
   };
 }

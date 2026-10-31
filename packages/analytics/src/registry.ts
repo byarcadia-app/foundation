@@ -10,7 +10,10 @@ export type PropRegistry = Readonly<Record<string, PropSpec>>;
 /** Every event the app sends, by name, and the props each carries. */
 export type EventRegistry = Readonly<Record<string, PropRegistry>>;
 
-type PropValue<Spec extends PropSpec> = Spec extends {
+/** What any prop holds, whatever its spec. */
+export type PropValue = string | boolean | number;
+
+type ValueOf<Spec extends PropSpec> = Spec extends {
   kind: "oneOf";
   values: readonly (infer Value extends string)[];
 }
@@ -21,5 +24,5 @@ type PropValue<Spec extends PropSpec> = Spec extends {
 
 /** The values a registry's props take: a listed literal, a boolean or an integer. */
 export type PropValues<Props extends PropRegistry> = {
-  readonly [Name in keyof Props]: PropValue<Props[Name]>;
+  readonly [Name in keyof Props]: ValueOf<Props[Name]>;
 };
