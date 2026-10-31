@@ -163,8 +163,10 @@ A refresh follows the three-way flow of upstream's `skills/install-anti-slop/ref
 `@oxlint/plugins`, the `oxlint` dev dependency and the `oxlint` peer are pinned to the exact oxlint
 version that `vite-plus` depends on, and they move with every Vite+ bump; `vite-plus-pins.test.ts`
 fails until they match. The JS plugin API is alpha and outside semver, so the peer is exact, and
-optional for an app that runs the oxlint inside `vite-plus`. A Vite+ bump carries a changeset for
-the Tool, so each one ships a release, and a Consumer App bumps `oxlint` and the Tool in one commit.
+optional for an app that runs the oxlint inside `vite-plus`. Each Vite+ bump that moves the peer
+ships a release, and a Consumer App bumps `oxlint`, or `vite-plus`, and the Tool in one commit. That
+makes the release breaking: a minor while the Tool is 0.x, whose changeset opens with **Breaking:**
+and shows the old and new peer. `pnpm api-report` fails a peer change that no changeset names.
 
 The Tool imports from oxlint's own packages, never from `vite-plus`, so installing it never pulls
 in Foundation's toolchain. Upstream pins an older oxlint; its rules run here on the one Vite+ ships,
