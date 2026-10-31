@@ -1,0 +1,146 @@
+import type { Breadcrumb, ErrorEvent, ReactNativeOptions } from "@sentry/react-native";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { createSentryOptions } from "./index.ts";
+
+const DSN = "https://public@o0.ingest.sentry.io/0";
+
+function optionsKeeping(keptBreadcrumbCategories: readonly string[]): ReactNativeOptions {
+  return createSentryOptions({ dsn: DSN, environment: "production", keptBreadcrumbCategories });
+}
+
+async function send(event: ErrorEvent): Promise<ErrorEvent | null | undefined> {
+  return optionsKeeping(["expo.updates"]).beforeSend?.(event, {});
+}
+
+function record(breadcrumb: Breadcrumb): Breadcrumb | null | undefined {
+  return optionsKeeping(["expo.updates", "navigation"]).beforeBreadcrumb?.(breadcrumb);
+}
+
+describe("in a release build", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+  });
+
+  it("reports errors to the DSN, never the screen", () => {
+    const options = createSentryOptions({
+      dsn: DSN,
+      environment: "production",
+      keptBreadcrumbCategories: [],
+    });
+
+    expect(options).toMatchObject({
+      dsn: DSN,
+      enabled: true,
+      environment: "production",
+      sampleRate: 1,
+      attachScreenshot: false,
+      attachViewHierarchy: false,
+      enableAutoSessionTracking: true,
+    });
+    expect(options).not.toHaveProperty("sendDefaultPii");
+  });
+
+  it("is off without a DSN", () => {
+    const options = createSentryOptions({
+      dsn: undefined,
+      environment: "production",
+      keptBreadcrumbCategories: [],
+    });
+
+    expect(options.enabled).toBe(false);
+  });
+});
+
+describe("the scrub before an event is sent", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+  });
+
+  it("strips the params Drizzle appends to a failed query", async () => {
+    const failedQuery = "Failed query: insert into posts (body) values (?)";
+    const withParams = `${failedQuery}\nparams: What I am grateful for today`;
+
+    const sent = await send({
+      type: undefined,
+      message: withParams,
+      exception: {
+        values: [
+          { type: "Error", value: withParams },
+          { type: "Error", value: "database or disk is full" },
+        ],
+      },
+    });
+
+    expect(sent).toEqual({
+      type: undefined,
+      message: failedQuery,
+      exception: {
+        values: [
+          { type: "Error", value: failedQuery },
+          { type: "Error", value: "database or disk is full" },
+        ],
+      },
+    });
+  });
+
+  it("drops the extra data", async () => {
+    const sent = await send({
+      type: undefined,
+      message: "Export failed",
+      extra: { entry: "What I am grateful for today" },
+    });
+
+    expect(sent).toEqual({ type: undefined, message: "Export failed" });
+  });
+
+  it("keeps only the breadcrumbs of a listed category", async () => {
+    const sent = await send({
+      type: undefined,
+      breadcrumbs: [
+        { category: "expo.updates", message: "Update downloaded" },
+        { category: "ui.input", message: "What I am grateful for today" },
+        { category: "sentry.event", message: "Export failed" },
+        { message: "A breadcrumb without a category" },
+      ],
+    });
+
+    expect(sent?.breadcrumbs).toEqual([{ category: "expo.updates", message: "Update downloaded" }]);
+  });
+});
+
+describe("a breadcrumb as it is recorded", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+  });
+
+  it("is kept when its category is listed", () => {
+    const breadcrumb = { category: "navigation", message: "Opened settings" };
+
+    expect(record(breadcrumb)).toBe(breadcrumb);
+  });
+
+  it("is dropped when its category is not listed", () => {
+    expect(record({ category: "ui.input", message: "What I am grateful for today" })).toBeNull();
+  });
+
+  it("is dropped when it has no category", () => {
+    expect(record({ message: "A breadcrumb without a category" })).toBeNull();
+  });
+});
+
+describe("in a development build", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", true);
+  });
+
+  it("is off, although a DSN is set", () => {
+    const options = createSentryOptions({
+      dsn: DSN,
+      environment: "development",
+      keptBreadcrumbCategories: [],
+    });
+
+    expect(options.enabled).toBe(false);
+  });
+});

@@ -1,0 +1,117 @@
+# @byarcadia-app/error-reporting
+
+[Sentry](https://sentry.io/) error reporting for Expo apps that sends errors, never what a person
+wrote and never the screen. `createSentryOptions` builds the options for the app's own
+`Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations.
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/capture-exception.ts`, `src/utils/sentry-scrub.ts` and the options in
+`src/utils/sentry.ts`. Grateful Me keeps its own copy.
+
+## Setup
+
+The app installs Sentry and initializes it once, at its root. The Package builds the options and
+never calls `Sentry.init` itself.
+
+```bash
+pnpm add @byarcadia-app/error-reporting @sentry/react-native
+```
+
+```ts
+// app/_layout.tsx
+import { createSentryOptions } from "@byarcadia-app/error-reporting";
+import * as Sentry from "@sentry/react-native";
+
+Sentry.init(
+  createSentryOptions({
+    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    environment: process.env.EXPO_PUBLIC_ENVIRONMENT ?? "unknown",
+    keptBreadcrumbCategories: ["expo.updates"],
+  }),
+);
+```
+
+Create the reporter once, typed by the app's own list of operations:
+
+```ts
+// src/utils/error-reporter.ts
+import { createErrorReporter } from "@byarcadia-app/error-reporting";
+
+type Operation = "post.create" | "settings.export-journal" | "widget.update";
+
+export const { captureException, reportRejection } = createErrorReporter<Operation>();
+```
+
+```ts
+try {
+  await createPost(text);
+} catch (cause) {
+  captureException(cause, { operation: "post.create" });
+}
+
+void updateWidget().catch(reportRejection("widget.update"));
+```
+
+| peer dependency        | version |
+| ---------------------- | ------- |
+| `@sentry/react-native` | ^8.0.0  |
+
+The Package ships ESM with type declarations. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
+`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
+Packages that depend on it the same day.
+
+## createSentryOptions
+
+| parameter                  | type                  |                                                   |
+| -------------------------- | --------------------- | ------------------------------------------------- |
+| `dsn`                      | `string \| undefined` | Sentry stays off without one                      |
+| `environment`              | `string`              | the environment each event carries                |
+| `keptBreadcrumbCategories` | `readonly string[]`   | the categories a breadcrumb needs to reach Sentry |
+
+It returns `ReactNativeOptions` with:
+
+| option                      | value                           | why                                                          |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------ |
+| `enabled`                   | `!__DEV__ && dsn !== undefined` | development logs instead of reporting                        |
+| `sampleRate`                | `1`                             | every error is sent                                          |
+| `sendDefaultPii`            | unset, which is off             | integrations attach no personal data                         |
+| `attachScreenshot`          | `false`                         | the screen shows what a person wrote                         |
+| `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device |
+| `enableAutoSessionTracking` | `true`                          | release health counts crash-free sessions                    |
+| `beforeSend`                | the scrub                       | see below                                                    |
+| `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                    |
+
+Every other option is the app's: spread the result into `Sentry.init` and add it. An app that sets
+its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
+
+### The scrub
+
+`beforeSend` changes each event before it leaves the device:
+
+- It strips the `params:` tail Drizzle appends to a failed query, from the message and from each
+  exception value. The params are what a person wrote.
+- It drops `extra`.
+- It keeps only the breadcrumbs whose category is listed.
+
+`beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
+recorded.
+
+Grateful Me lists only `expo.updates`. The SDK builds that category from its own strings.
+`sentry.event` repeats the previous event's message. The other categories can carry what a person
+typed or touched.
+
+## createErrorReporter
+
+`createErrorReporter<Operation>()` returns an `ErrorReporter<Operation>`:
+
+| function                                 | what it does                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `captureException(cause, { operation })` | reports `cause` to Sentry with the tag `operation`               |
+| `reportRejection(operation)`             | returns a `.catch` handler that calls `captureException` with it |
+
+- An operation is a tag, never a message: a fixed list cannot carry what a person wrote.
+- An `Error` keeps its stack. Any other thrown value is reported as an `Error` with the message
+  `A thrown non-Error value`, without the value, which may be a person's text.
+- In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
+  instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.

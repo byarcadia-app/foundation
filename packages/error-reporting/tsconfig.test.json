@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Tests and their helpers never ship as declarations.
+    "isolatedDeclarations": false
+  },
+  "include": ["src/**/*.test.ts", "test", "vite.config.ts"]
+}
