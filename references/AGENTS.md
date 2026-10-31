@@ -38,9 +38,9 @@ skip, writes the entry, rewrites the table and syncs the clone.
 
 <!-- references:start — written from .ai/agentic.config.json by the setup; edit the key -->
 
-| dir                  | reach for it when                                                                            |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| `vite-plus`          | a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly |
-| `grateful-me-app-v2` | a change to `payments` touches what a Consumer App calls: the provider, a hook, an error     |
+| dir                  | reach for it when                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `vite-plus`          | a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly                                 |
+| `grateful-me-app-v2` | a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error |
 
 <!-- references:end -->

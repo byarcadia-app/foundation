@@ -19,6 +19,9 @@ pnpm add @byarcadia-app/payments react-native-purchases
 | `react-native-purchases` | ^10.0.0 |
 
 The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
+An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
+`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
+Packages that depend on it the same day.
 RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
 

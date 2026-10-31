@@ -42,7 +42,7 @@
     },
     {
       "id": "anti-slop-package",
-      "name": "anti-slop Package",
+      "name": "anti-slop Tool",
       "group": "anti-slop",
       "summary": "The oxlint JS plugin: the entry point that registers every rule, its manifest, build and test config",
       "code": ["packages/anti-slop"],
