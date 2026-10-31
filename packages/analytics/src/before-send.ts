@@ -1,0 +1,136 @@
+import type { PostHogOptions } from "posthog-react-native";
+import * as z from "zod/mini";
+
+import { ENVIRONMENT_PROP } from "./registry.ts";
+import type { EventRegistry, PropRegistry, PropSpec } from "./registry.ts";
+
+/** One link of the SDK's `before_send` chain. */
+export type BeforeSend = Exclude<NonNullable<PostHogOptions["before_send"]>, readonly object[]>;
+/** An event as `before_send` receives it. */
+export type CaptureEvent = Parameters<BeforeSend>[0];
+type Properties = NonNullable<CaptureEvent["properties"]>;
+type Allows = (key: string, value: Properties[string]) => boolean;
+
+/** Sent and flushed as the switch turns off: the one event the Package sends of its own. */
+export const OPTED_OUT_EVENT = "analytics_opted_out";
+
+/** The SDK's lifecycle events and the props each keeps: `Application Opened`'s `url` is the deep link. */
+const LIFECYCLE_EVENTS = new Map<string, readonly string[]>([
+  ["Application Installed", []],
+  ["Application Updated", ["previous_version", "previous_build"]],
+  ["Application Opened", []],
+  ["Application Became Active", []],
+  ["Application Backgrounded", []],
+]);
+
+/** What the SDK stamps on every event; a prop a later SDK adds is cut until it is named here. */
+const SDK_PROPERTIES = new Set([
+  "$lib",
+  "$lib_version",
+  "$session_id",
+  "$process_person_profile",
+  "$is_identified",
+  "$app_build",
+  "$app_name",
+  "$app_namespace",
+  "$app_version",
+  "$device_type",
+  "$device_manufacturer",
+  "$device_name",
+  "$os_name",
+  "$os_version",
+  "$is_emulator",
+  "$locale",
+  "$timezone",
+  "$screen_height",
+  "$screen_width",
+]);
+
+/** Route segments as `useSegments()` gives them: templates such as `[id]`, never a value. */
+const screenNameSchema = z.string().check(z.regex(/^[a-z0-9_+()[\]-]+(?:\/[a-z0-9_+()[\]-]+)*$/));
+
+/** A screen's name, its segments joined; `null` for the root or a segment that is not a template. */
+export function screenNameOf(segments: readonly string[]): string | null {
+  return z.safeParse(screenNameSchema, segments.join("/")).data ?? null;
+}
+
+function schemaOf(spec: PropSpec): z.ZodMiniType {
+  switch (spec.kind) {
+    case "oneOf":
+      return z.enum(spec.values);
+    case "boolean":
+      return z.boolean();
+    case "integer":
+      return z.int();
+  }
+}
+
+function allowsOf(registry: PropRegistry): Allows {
+  const schemas = new Map(Object.entries(registry).map(([key, spec]) => [key, schemaOf(spec)]));
+  return (key, value) => {
+    const schema = schemas.get(key);
+    return schema !== undefined && z.safeParse(schema, value).success;
+  };
+}
+
+function keep(from: Properties | undefined, allows: Allows): Properties {
+  const kept: Properties = {};
+  for (const [key, value] of Object.entries(from ?? {})) {
+    if (allows(key, value)) {
+      kept[key] = value;
+    }
+  }
+  return kept;
+}
+
+export type Allowlist = {
+  events: EventRegistry;
+  personProperties: PropRegistry;
+  environment: string;
+};
+
+/**
+ * Drops an event outside the registry and the SDK's lifecycle, cuts each prop to what was declared
+ * and the SDK's own, and stamps the environment: `register()` would wait for the SDK's init.
+ */
+export function createBeforeSend({ events, personProperties, environment }: Allowlist): BeforeSend {
+  const eventAllows = new Map(
+    Object.entries({ [OPTED_OUT_EVENT]: {}, ...events }).map(([name, props]) => [
+      name,
+      allowsOf(props),
+    ]),
+  );
+  const personAllows = allowsOf(personProperties);
+
+  const allowsFor = (event: string): Allows | null => {
+    const lifecycle = LIFECYCLE_EVENTS.get(event);
+    if (lifecycle) {
+      return (key) => lifecycle.includes(key);
+    }
+    if (event === "$screen" || event === "$set") {
+      return () => false;
+    }
+    return eventAllows.get(event) ?? null;
+  };
+
+  return (captured) => {
+    const declared = allowsFor(captured.event);
+    if (!declared) {
+      return null;
+    }
+
+    const properties = keep(captured.properties, (key, value) => {
+      if (key === "$screen_name") {
+        return z.safeParse(screenNameSchema, value).success;
+      }
+      return SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value);
+    });
+
+    return {
+      ...captured,
+      properties: { ...properties, [ENVIRONMENT_PROP]: environment },
+      $set: captured.event === "$set" ? keep(captured.$set, personAllows) : undefined,
+      $set_once: undefined,
+    };
+  };
+}

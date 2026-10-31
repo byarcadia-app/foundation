@@ -5,7 +5,8 @@
     { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
     { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
     { "id": "storage", "name": "@byarcadia-app/storage" },
-    { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" }
+    { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" },
+    { "id": "analytics", "name": "@byarcadia-app/analytics" }
   ],
   "primitives": [
     {
@@ -147,6 +148,37 @@
         "tools/tsconfig/README.md#setup",
         "tools/tsconfig/README.md#what-it-sets",
         "tools/tsconfig/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "analytics-package",
+      "name": "analytics Package",
+      "group": "analytics",
+      "summary": "Typed PostHog analytics for Expo apps: the entry point, manifest, build and test config, and the PostHog stand-in",
+      "code": ["packages/analytics"],
+      "docs": ["packages/analytics/README.md#setup"]
+    },
+    {
+      "id": "analytics-registry",
+      "name": "createAnalytics and the registry",
+      "group": "analytics",
+      "summary": "A typed track, describePerson and screens over the app's client, built only while its switch is on; off, on, reset",
+      "code": ["packages/analytics/src/create-analytics.ts", "packages/analytics/src/registry.ts"],
+      "docs": [
+        "packages/analytics/README.md#createanalytics",
+        "packages/analytics/README.md#tracking",
+        "packages/analytics/README.md#the-switch"
+      ]
+    },
+    {
+      "id": "analytics-allowlist",
+      "name": "The before_send allowlist",
+      "group": "analytics",
+      "summary": "Drops events outside the registry, cuts props to their spec, the SDK's own and route templates, stamps the environment",
+      "code": ["packages/analytics/src/before-send.ts"],
+      "docs": [
+        "packages/analytics/README.md#the-clients-options",
+        "packages/analytics/README.md#the-allowlist"
       ]
     }
   ]
