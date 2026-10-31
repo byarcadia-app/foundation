@@ -1,7 +1,9 @@
 import { act } from "@testing-library/react";
 import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
+import type { MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { deferred } from "#test/deferred.ts";
 import {
   customerInfo,
   entitlement,
@@ -77,6 +79,39 @@ describe("useRescuePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+  });
+
+  it("tracks a restore as the rescue paywall's", async () => {
+    const onRestoreSuccess = vi.fn();
+    const { result, onTrackEvent } = renderRescue({ onRestoreSuccess });
+    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+
+    await act(() => result.current.handleRestorePurchases());
+
+    expect(onRestoreSuccess).toHaveBeenCalledOnce();
+    expect(onTrackEvent).toHaveBeenCalledWith("restore_purchases_success", {
+      source: "rescue_paywall",
+    });
+  });
+
+  it("starts nothing else while a purchase runs", async () => {
+    const onPurchaseSuccess = vi.fn();
+    const { result, rescueOffer } = renderRescue({ onPurchaseSuccess });
+    const answer = deferred<MakePurchaseResult>();
+    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+
+    await act(async () => {
+      const first = result.current.handlePurchasePackage();
+      const second = result.current.handlePurchasePackage();
+      const restore = result.current.handleRestorePurchases();
+      answer.resolve(purchaseResult(customerInfo([entitlement()]), rescueOffer));
+      await Promise.all([first, second, restore]);
+    });
+
+    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(onPurchaseSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isPurchasing).toBe(false);
   });
 
   it("tracks the close as the rescue paywall's", () => {

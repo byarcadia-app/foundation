@@ -1,7 +1,8 @@
-import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
+import { useOneAtATime } from "#src/hooks/use-one-at-a-time.ts";
+import { useRestore } from "#src/hooks/use-restore.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseRescuePaywallOptions {
@@ -38,34 +39,19 @@ export const useRescuePaywall = ({
   termsUrl,
   privacyUrl,
 }: UseRescuePaywallOptions): UseRescuePaywallResult => {
-  const { restorePurchases, purchasePackage, onTrackEvent } = usePayments();
+  const { purchasePackage, onTrackEvent } = usePayments();
+  const { restore } = useRestore({ source: "rescue_paywall", onRestoreSuccess, onRestoreFailed });
+  const { isBusy: isPurchasing, run } = useOneAtATime();
 
-  const [isPurchasing, setIsPurchasing] = useState(false);
-
-  const handleRestorePurchases = async () => {
-    onTrackEvent?.("paywall_restore_purchases");
-    setIsPurchasing(true);
-
-    try {
-      const restored = await restorePurchases();
-
-      if (restored) {
-        onTrackEvent?.("paywall_restore_purchases_success");
-        onRestoreSuccess?.();
-      } else {
-        onTrackEvent?.("paywall_restore_failed");
-        onRestoreFailed?.();
-      }
-    } finally {
-      setIsPurchasing(false);
-    }
-  };
+  const handleRestorePurchases = () =>
+    run(async () => {
+      await restore();
+    });
 
   const handlePurchasePackage = async () => {
     if (!rescueOffer) return;
 
-    try {
-      setIsPurchasing(true);
+    await run(async () => {
       onTrackEvent?.("paywall_purchase_package", {
         is_rescue_offer: true,
       });
@@ -85,9 +71,7 @@ export const useRescuePaywall = ({
         onTrackEvent?.("paywall_purchase_failed");
         onPurchaseFailed?.();
       }
-    } finally {
-      setIsPurchasing(false);
-    }
+    });
   };
 
   const handleClosePress = () => {
