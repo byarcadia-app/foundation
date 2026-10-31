@@ -111,7 +111,7 @@ export default defineConfig({
       "anti-slop/no-reduce-accumulator-copy": "error",
       "anti-slop/no-reflect-apply": "error",
       "anti-slop/no-reflect-get": "error",
-      // Foundation parses what crosses a boundary with zod (ADR 0008): a `typeof` goes only in a type
+      // Foundation parses what crosses a boundary with zod (ADR 0009): a `typeof` goes only in a type
       // predicate, which narrows a value and keeps nothing of it.
       "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
       "anti-slop/no-unknown-parameters": "error",
