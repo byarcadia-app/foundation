@@ -1,5 +1,21 @@
 # @byarcadia-app/payments
 
+## 0.4.0
+
+### Minor Changes
+
+- 5da5c83: `@byarcadia-app/payments/testing` stands in for `react-native-purchases` in a Consumer App's tests:
+  a fake SDK that imports no test runner, and fixtures for customer info, offerings, purchases and
+  errors. A paywall screen renders over it without the native module and without `vi.mock`; the
+  README's Testing section shows the Vitest config.
+
+### Patch Changes
+
+- c49ebe4: The tarball ships an agent skill, `skills/byarcadia-app-payments/`, and `CHANGELOG.md`. The skill
+  tells a Consumer App's coding agent how to set the Package up in an Expo Router app, which errors to
+  report and which to show, and how to migrate between versions. `pnpm dlx skills@1.7.4 experimental_sync`
+  links it into the app's agent skills.
+
 ## 0.3.0
 
 ### Minor Changes
