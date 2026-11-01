@@ -130,6 +130,24 @@ function declarations(root: string, unit: Unit): Map<string, string> {
 }
 
 /**
+ * The declarations without the bundler's `//#region` comments, which name source files, not
+ * exports: a split file, or a bundler that stops writing them, changes no API.
+ */
+function apiOf(files: Map<string, string>): Map<string, string> {
+  const region = /^\/\/#(?:end)?region\b/;
+  return new Map(
+    [...files].map(([path, content]) => [
+      path,
+      content
+        .split("\n")
+        .filter((line) => !region.test(line))
+        .join("\n")
+        .trimEnd(),
+    ]),
+  );
+}
+
+/**
  * A reported unit's report must be what its build emits; one that differs from its report at
  * `base`, or is a new unit's first, needs a changeset since then. Any other unit keeps none.
  */
@@ -147,7 +165,8 @@ function reportProblems(root: string, base: string, unit: Unit, released: Set<st
   if (!sameFiles(built, committed)) {
     problems.push({ unit: unit.name, reason: "stale" });
   }
-  const changed = atBase.size > 0 ? !sameFiles(built, atBase) : !wasReportedAt(root, base, unit);
+  const changed =
+    atBase.size > 0 ? !sameFiles(apiOf(built), apiOf(atBase)) : !wasReportedAt(root, base, unit);
   if (changed && !released.has(unit.name)) {
     problems.push({ unit: unit.name, reason: "no-changeset" });
   }
