@@ -1,5 +1,4 @@
 import { ReactNativeOptions } from "@sentry/react-native";
-//#region src/error-reporter.d.ts
 type ErrorReporter<Operation extends string> = {
   captureException: (cause: unknown, context: {
     operation: Operation;
@@ -8,8 +7,6 @@ type ErrorReporter<Operation extends string> = {
   reportRejection: (operation: Operation) => (cause: unknown) => void;
 };
 export declare function createErrorReporter<Operation extends string>(): ErrorReporter<Operation>;
-//#endregion
-//#region src/sentry-options.d.ts
 type SentryOptionsConfig = {
   dsn: string | undefined;
   environment: string;
@@ -18,5 +15,4 @@ type SentryOptionsConfig = {
 };
 /** Options for the app's own `Sentry.init`: errors only, never content and never the screen. */
 export declare function createSentryOptions({ dsn, environment, keptBreadcrumbCategories }: SentryOptionsConfig): ReactNativeOptions;
-//#endregion
 export type { ErrorReporter, SentryOptionsConfig };

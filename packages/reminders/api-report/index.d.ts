@@ -1,5 +1,4 @@
 import * as z from "zod/mini";
-//#region src/notifications.d.ts
 /** The permission as iOS reports it: granted, and whether iOS would still show its dialog. */
 type ReminderPermission = {
   granted: boolean;
@@ -41,8 +40,6 @@ type ReminderNotifications<Content, Types extends ReminderTriggerTypes> = {
   cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
   scheduleNotificationAsync: (request: ReminderRequest<Content, NoInfer<Types>>) => Promise<string>;
 };
-//#endregion
-//#region src/reminder.d.ts
 /** The four rhythms. `notNow` is an answer too: the person declined, and nothing is scheduled. */
 export declare const REMINDER_CADENCES: readonly ["daily", "selectedDays", "weekly", "notNow"];
 type ReminderCadence = (typeof REMINDER_CADENCES)[number];
@@ -86,16 +83,12 @@ export declare function withWeekday(setting: ReminderSetting, weekday: Weekday):
  */
 export declare function reminderTimeToDate({ hour, minute }: ReminderTime): Date;
 export declare function reminderTimeFromDate(date: Date): ReminderTime;
-//#endregion
-//#region src/use-reminder-permission.d.ts
 type ReminderPermissionState = {
   /** `null` until the first read answers. */
   permission: ReminderPermission | null;
   /** Reads again, as after the app's own request, and returns what it read. */
   refresh: () => Promise<ReminderPermission>;
 };
-//#endregion
-//#region src/create-reminders.d.ts
 /** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
 type ReminderStorage = {
   read: () => ReminderSetting | null;
@@ -124,12 +117,9 @@ type Reminders = {
   useReminderPermission: () => ReminderPermissionState;
 };
 export declare function createReminders<Content, Types extends ReminderTriggerTypes>(config: RemindersConfig<Content, Types>): Reminders;
-//#endregion
-//#region src/schema.d.ts
 /**
  * A stored rhythm, for the app's storage registry. Its input type is the setting too, so a write
  * through `@byarcadia-app/storage` takes a `ReminderSetting` and nothing else.
  */
 export declare const reminderSettingSchema: z.ZodMiniType<ReminderSetting, ReminderSetting>;
-//#endregion
 export type { ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, Weekday };

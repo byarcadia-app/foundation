@@ -1,4 +1,3 @@
-//#region src/create-store-review.d.ts
 type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
   isAvailableAsync: () => Promise<boolean>;
@@ -19,5 +18,4 @@ type StoreReview = {
 };
 /** Asks for a store rating at most once in 122 days, keeping the time of the last ask in the app. */
 export declare function createStoreReview(config: StoreReviewConfig): StoreReview;
-//#endregion
 export type { StoreReview, StoreReviewConfig };

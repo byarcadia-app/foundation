@@ -1,4 +1,3 @@
-//#region src/calendar.d.ts
 /** A day as a span of time. A day on the calendar counts from local midnight instead. */
 export declare const DAY_MS = 864e5;
 /** Whether two moments fall on the same calendar day. */
@@ -17,8 +16,6 @@ export declare function shiftMonth(date: Date, months: number): Date;
 export declare function sameDayMonthsBefore(date: Date, months: number): Date;
 /** The Monday at midnight that opens the week `date` falls in. */
 export declare function startOfWeek(date: Date): Date;
-//#endregion
-//#region src/labels.d.ts
 /** The weekday, the day and the month: `Sunday, November 1`, `niedziela, 1 listopada`. */
 export declare function fullDateLabel(language: string, date: Date): string;
 /**
@@ -37,14 +34,10 @@ export declare function monthLabel(language: string, date: Date, now?: Date): st
 export declare function monthYearLabel(language: string, date: Date): string;
 /** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
 export declare function sentenceCase(label: string, language: string): string;
-//#endregion
-//#region src/month-segment.d.ts
 /** The month as `YYYY-MM`, for a route segment or a key. */
 export declare function monthSegment(date: Date): string;
 /** A `YYYY-MM` segment read back as its month's first day at midnight, or `null` for anything else. */
 export declare function monthOfSegment(segment: string): Date | null;
-//#endregion
-//#region src/relative-day-label.d.ts
 /** The words for the two days a label names, already translated into the app's language. */
 interface RelativeDayLabels {
   today: string;
@@ -56,5 +49,4 @@ interface RelativeDayLabels {
  * as today.
  */
 export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, now?: Date): string;
-//#endregion
 export type { RelativeDayLabels };

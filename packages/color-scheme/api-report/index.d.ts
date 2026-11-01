@@ -1,5 +1,4 @@
 import { ThemeName } from "uniwind";
-//#region src/create-color-scheme.d.ts
 /** The choices a picker offers, in its order. `system` is no choice: the scheme follows the system. */
 export declare const COLOR_SCHEMES: readonly ["system", "light", "dark"];
 type ColorScheme = (typeof COLOR_SCHEMES)[number];
@@ -28,5 +27,4 @@ type ColorSchemeControls = {
   useColorScheme: () => ColorSchemeState;
 };
 export declare function createColorScheme({ storage }: ColorSchemeConfig): ColorSchemeControls;
-//#endregion
 export type { ColorScheme, ColorSchemeConfig, ColorSchemeControls, ColorSchemeState, ColorSchemeStorage };

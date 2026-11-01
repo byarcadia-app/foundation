@@ -1,5 +1,4 @@
 import PostHog, { PostHogOptions } from "posthog-react-native";
-//#region src/registry.d.ts
 /** What one prop may hold. There is no `string` kind, so free text has no type to arrive in. */
 type PropSpec = {
   readonly kind: "oneOf";
@@ -21,8 +20,6 @@ type ValueOf<Spec extends PropSpec> = Spec extends {
 } ? boolean : number;
 /** The values a registry's props take: a listed literal, a boolean or an integer. */
 type PropValues<Props extends PropRegistry> = { readonly [Name in keyof Props]: ValueOf<Props[Name]>; };
-//#endregion
-//#region src/create-analytics.d.ts
 /** The calls the Package makes on the app's PostHog client. */
 type AnalyticsClient = Pick<PostHog, "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersonProperties">;
 type AnalyticsConfig<Events extends EventRegistry, Person extends PropRegistry> = {
@@ -50,5 +47,4 @@ type Analytics<Events extends EventRegistry, Person extends PropRegistry> = {
   resetAnalytics: () => Promise<void>;
 };
 export declare function createAnalytics<const Events extends EventRegistry, const Person extends PropRegistry>(config: AnalyticsConfig<Events, Person>): Analytics<Events, Person>;
-//#endregion
 export type { Analytics, AnalyticsClient, AnalyticsConfig, EventRegistry, PropRegistry, PropSpec, PropValues };

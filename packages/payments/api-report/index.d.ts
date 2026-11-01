@@ -1,6 +1,5 @@
 import { JSX, ReactNode } from "react";
 import { CustomerInfo, PurchasesPackage } from "react-native-purchases";
-//#region src/errors.d.ts
 type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
 interface PaymentsError {
   readonly code: PaymentsErrorCode;
@@ -22,8 +21,6 @@ export declare const errors: {
   TRIAL_ELIGIBILITY_FAILED: (cause: unknown) => PaymentsError;
   RESTORE_FAILED: (cause: unknown) => PaymentsError;
 };
-//#endregion
-//#region src/translations.d.ts
 declare const defaultTranslations: {
   purchaseError: {
     title: string;
@@ -35,8 +32,6 @@ declare const defaultTranslations: {
   };
 };
 type PaymentsTranslations = typeof defaultTranslations;
-//#endregion
-//#region src/types.d.ts
 /** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
 type PaymentsEventParams = Record<string, string | number | boolean>;
 type PlanType = "monthly" | "annual";
@@ -104,8 +99,6 @@ interface PaymentsConfig {
   };
   translations?: Partial<PaymentsTranslations>;
 }
-//#endregion
-//#region src/provider/payments-provider.d.ts
 interface PaymentsContextValue {
   isPro: boolean;
   isInTrial: boolean;
@@ -141,21 +134,15 @@ interface PaymentsProviderProps extends PaymentsConfig {
  * state with every hook of this Package below it.
  */
 export declare const PaymentsProvider: ({ children, entitlementName, devOverride, offerings, callbacks, translations: translationOverrides }: PaymentsProviderProps) => JSX.Element;
-//#endregion
-//#region src/provider/use-payments.d.ts
 /**
  * Entitlement state and purchase actions from the nearest `PaymentsProvider`.
  */
 export declare const usePayments: () => PaymentsContextValue;
-//#endregion
-//#region src/test-store-key.d.ts
 /**
  * Whether `apiKey` is a RevenueCat Test Store key in a Release build, where RevenueCat aborts the
  * app it configures with one. The README's quick start shows the app's guard around `configure`.
  */
 export declare const isTestStoreKeyInRelease: (apiKey: string | undefined) => boolean;
-//#endregion
-//#region src/hooks/use-offerings.d.ts
 interface UseOfferingsOptions {
   refetchKey?: string | number;
 }
@@ -176,8 +163,6 @@ interface UseOfferingsResult {
  * savings between plans. Loading from the first render until everything has arrived.
  */
 export declare const useOfferings: (options?: UseOfferingsOptions) => UseOfferingsResult;
-//#endregion
-//#region src/hooks/use-paywall.d.ts
 interface UsePaywallOptions {
   monthlyOffer?: PurchasesPackage;
   annualOffer?: PurchasesPackage;
@@ -204,8 +189,6 @@ interface UsePaywallResult {
  * purchase is tracked as `paywall_purchase_cancelled` and calls no failure callback.
  */
 export declare const usePaywall: ({ monthlyOffer, annualOffer, onClose, onPurchaseSuccess, onPurchaseFailed, onRestoreSuccess, onRestoreFailed, termsUrl, privacyUrl }: UsePaywallOptions) => UsePaywallResult;
-//#endregion
-//#region src/hooks/use-rescue-paywall.d.ts
 interface UseRescuePaywallOptions {
   rescueOffer?: PurchasesPackage;
   onClose?: () => void;
@@ -229,8 +212,6 @@ interface UseRescuePaywallResult {
  * `paywall_purchase_cancelled` and calls no failure callback.
  */
 export declare const useRescuePaywall: ({ rescueOffer, onClose, onPurchaseSuccess, onPurchaseFailed, onRestoreSuccess, onRestoreFailed, termsUrl, privacyUrl }: UseRescuePaywallOptions) => UseRescuePaywallResult;
-//#endregion
-//#region src/hooks/use-restore.d.ts
 interface UseRestoreOptions {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
   source: string;
@@ -247,5 +228,4 @@ interface UseRestoreResult {
  * store that fails both call `onRestoreFailed`.
  */
 export declare const useRestore: ({ source, onRestoreSuccess, onRestoreFailed }: UseRestoreOptions) => UseRestoreResult;
-//#endregion
 export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsTranslations };
