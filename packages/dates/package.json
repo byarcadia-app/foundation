@@ -1,0 +1,36 @@
+{
+  "name": "@byarcadia-app/dates",
+  "version": "0.0.0",
+  "description": "Calendar days, weeks and months in the device's time zone, and their labels through Intl, for React Native apps.",
+  "keywords": [
+    "calendar",
+    "dates",
+    "intl",
+    "react-native"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/dates#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/dates"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  }
+}

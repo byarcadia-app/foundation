@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  // Tests run on Node; tsconfig.test.json checks them with Node's types.
+  "exclude": ["src/**/*.test.ts"]
+}
