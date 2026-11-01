@@ -117,6 +117,16 @@ entries reads it:
 for anything else, such as `2026-13`, `2026-1` or `2026-11-01`. A route reads a malformed param as
 no month, and never as a month JavaScript rolls over.
 
+## Errors
+
+The Package reports nothing and shows nothing.
+
+- `monthOfSegment` returns `null` for a segment it cannot read. A route that takes a month handles
+  it, such as by redirecting to the current month.
+- A label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as ECMA-402
+  specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
+  invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-dates/`,

@@ -51,8 +51,9 @@ interface RelativeDayLabels {
   yesterday: string;
 }
 /**
- * How long ago a day was, the way a card reads it: today, yesterday, the weekday inside the last
- * week, then the day and month, with the year outside the current one. A later day reads as today.
+ * How long ago a day was, the way a list of entries reads it: today, yesterday, the weekday inside
+ * the last week, then the day and month, with the year outside the current one. A later day reads
+ * as today.
  */
 export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, now?: Date): string;
 //#endregion

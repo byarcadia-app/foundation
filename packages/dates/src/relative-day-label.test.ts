@@ -15,12 +15,16 @@ describe("relativeDayLabel", () => {
   it("counts a day of 23 or 25 hours as one day", () => {
     // Europe/Warsaw moves its clocks forward on 29 March 2026 and back on 25 October 2026.
     const spring = new Date(2026, 2, 30, 0, 30);
-    const autumn = new Date(2026, 9, 26, 23, 30);
+    const autumn = new Date(2026, 9, 26, 0, 30);
 
     expect(relativeDayLabel("en", new Date(2026, 2, 29, 0, 30), english, spring)).toBe("Yesterday");
-    expect(relativeDayLabel("en", new Date(2026, 9, 25, 23, 30), english, autumn)).toBe(
-      "Yesterday",
-    );
+    expect(relativeDayLabel("en", new Date(2026, 9, 25, 0, 30), english, autumn)).toBe("Yesterday");
+  });
+
+  it("reads more than 24 hours inside a 25-hour day as today", () => {
+    const now = new Date(2026, 9, 25, 23, 59);
+
+    expect(relativeDayLabel("en", new Date(2026, 9, 25, 0, 30), english, now)).toBe("Today");
   });
 
   it("reads a later day as today", () => {

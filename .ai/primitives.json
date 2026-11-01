@@ -304,7 +304,7 @@
       "group": "dates",
       "summary": "Calendar days, weeks and months and their Intl labels for Expo apps: the entry point, manifest, build and test config",
       "code": ["packages/dates"],
-      "docs": ["packages/dates/README.md#setup"]
+      "docs": ["packages/dates/README.md#setup", "packages/dates/README.md#errors"]
     },
     {
       "id": "dates-calendar",

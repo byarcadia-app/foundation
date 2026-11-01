@@ -1,12 +1,14 @@
 /** A day as a span of time. A day on the calendar counts from local midnight instead. */
 export const DAY_MS = 86_400_000;
 
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
 /** Calendar days from `date` to `now`, midnight to midnight: 23:59 and 00:01 are a day apart. */
 export function calendarDaysBefore(date: Date, now: Date): number {
-  const then = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-  return Math.round((today - then) / DAY_MS);
+  // A day that changes the clock lasts 23 or 25 hours, so the span rounds to whole days.
+  return Math.round((startOfDay(now).getTime() - startOfDay(date).getTime()) / DAY_MS);
 }
 
 /** Whether two moments fall on the same calendar day. */
@@ -42,7 +44,7 @@ export function sameDayMonthsBefore(date: Date, months: number): Date {
 
 /** The Monday at midnight that opens the week `date` falls in. */
 export function startOfWeek(date: Date): Date {
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const monday = startOfDay(date);
   // `getDay()` counts from Sunday, so a Sunday closes the week rather than opening it.
   const daysSinceMonday = (monday.getDay() + 6) % 7;
 
