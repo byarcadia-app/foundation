@@ -13,7 +13,8 @@
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
-    { "id": "reminders", "name": "@byarcadia-app/reminders" }
+    { "id": "reminders", "name": "@byarcadia-app/reminders" },
+    { "id": "dates", "name": "@byarcadia-app/dates" }
   ],
   "primitives": [
     {
@@ -296,6 +297,46 @@
       "summary": "The cadences, weekdays and wall-clock time of a rhythm, the helpers that edit one, and the zod schema it is stored with",
       "code": ["packages/reminders/src/reminder.ts", "packages/reminders/src/schema.ts"],
       "docs": ["packages/reminders/README.md#rhythms"]
+    },
+    {
+      "id": "dates-package",
+      "name": "dates Package",
+      "group": "dates",
+      "summary": "Calendar days, weeks and months and their Intl labels for Expo apps: the entry point, manifest, build and test config",
+      "code": ["packages/dates"],
+      "docs": ["packages/dates/README.md#setup", "packages/dates/README.md#errors"]
+    },
+    {
+      "id": "dates-calendar",
+      "name": "The calendar",
+      "group": "dates",
+      "summary": "Compares, starts and shifts days, weeks and months in the device's time zone, counting from local midnight",
+      "code": ["packages/dates/src/calendar.ts"],
+      "docs": ["packages/dates/README.md#calendar"]
+    },
+    {
+      "id": "dates-labels",
+      "name": "The labels and relativeDayLabel",
+      "group": "dates",
+      "summary": "Names a date or a month through Intl in the app's language, and a recent day as today, yesterday or its weekday",
+      "code": ["packages/dates/src/labels.ts", "packages/dates/src/relative-day-label.ts"],
+      "docs": ["packages/dates/README.md#labels", "packages/dates/README.md#relativedaylabel"]
+    },
+    {
+      "id": "dates-month-segment",
+      "name": "The month segment",
+      "group": "dates",
+      "summary": "Writes a month as YYYY-MM and reads one back, null for anything else",
+      "code": ["packages/dates/src/month-segment.ts"],
+      "docs": ["packages/dates/README.md#month-segment"]
+    },
+    {
+      "id": "dates-skill",
+      "name": "The dates agent skill",
+      "group": "dates",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
+      "code": ["packages/dates/skills"],
+      "docs": ["packages/dates/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "api-report-tool",

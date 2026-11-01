@@ -1,0 +1,60 @@
+//#region src/calendar.d.ts
+/** A day as a span of time. A day on the calendar counts from local midnight instead. */
+export declare const DAY_MS = 864e5;
+/** Whether two moments fall on the same calendar day. */
+export declare function isSameDay(date: Date, other: Date): boolean;
+/** Whether two moments fall in the same calendar month of the same year. */
+export declare function isSameMonth(date: Date, other: Date): boolean;
+/**
+ * The first day of the month `months` away, at midnight. A month keeps no day of its own: the 31st
+ * shifted by a month would otherwise skip a shorter month.
+ */
+export declare function shiftMonth(date: Date, months: number): Date;
+/**
+ * The same day of the month `months` back, at midnight, clamped to that month's last day: 31 March
+ * a month back is the last day of February, never 3 March.
+ */
+export declare function sameDayMonthsBefore(date: Date, months: number): Date;
+/** The Monday at midnight that opens the week `date` falls in. */
+export declare function startOfWeek(date: Date): Date;
+//#endregion
+//#region src/labels.d.ts
+/** The weekday, the day and the month: `Sunday, November 1`, `niedziela, 1 listopada`. */
+export declare function fullDateLabel(language: string, date: Date): string;
+/**
+ * The day and the month, with no weekday: `November 1`, `1 listopada`. Polish declines a weekday
+ * after a preposition, and `Intl` only ever names it in the nominative.
+ */
+export declare function dayMonthLabel(language: string, date: Date): string;
+/** The day, the month and the year: `November 1, 2026`, `1 listopada 2026`. */
+export declare function dayMonthYearLabel(language: string, date: Date): string;
+/**
+ * The month alone inside the year of `now`, with the year outside it: `January`, `November 2025`.
+ * Two months a year apart never read as one.
+ */
+export declare function monthLabel(language: string, date: Date, now?: Date): string;
+/** The month with its year always, for a label read away from the moment it was made. */
+export declare function monthYearLabel(language: string, date: Date): string;
+/** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
+export declare function sentenceCase(label: string, language: string): string;
+//#endregion
+//#region src/month-segment.d.ts
+/** The month as `YYYY-MM`, for a route segment or a key. */
+export declare function monthSegment(date: Date): string;
+/** A `YYYY-MM` segment read back as its month's first day at midnight, or `null` for anything else. */
+export declare function monthOfSegment(segment: string): Date | null;
+//#endregion
+//#region src/relative-day-label.d.ts
+/** The words for the two days a label names, already translated into the app's language. */
+interface RelativeDayLabels {
+  today: string;
+  yesterday: string;
+}
+/**
+ * How long ago a day was, the way a list of entries reads it: today, yesterday, the weekday inside
+ * the last week, then the day and month, with the year outside the current one. A later day reads
+ * as today.
+ */
+export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, now?: Date): string;
+//#endregion
+export type { RelativeDayLabels };
