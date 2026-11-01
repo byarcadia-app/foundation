@@ -48,7 +48,8 @@ SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its
 epoch milliseconds. With `@byarcadia-app/storage`:
 
 ```bash
-pnpm add @byarcadia-app/store-review expo-store-review
+pnpm add @byarcadia-app/store-review
+pnpm expo install expo-store-review
 ```
 
 ```ts

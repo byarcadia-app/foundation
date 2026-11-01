@@ -17,7 +17,8 @@ The Package never calls `init` and never imports react-i18next or expo-localizat
 `getLocales` in.
 
 ```bash
-pnpm add @byarcadia-app/i18n i18next react-i18next expo-localization
+pnpm add @byarcadia-app/i18n i18next react-i18next
+pnpm expo install expo-localization
 ```
 
 ```ts
