@@ -1,6 +1,5 @@
 import * as z from "zod/v4/core";
 import { MMKV } from "react-native-mmkv";
-//#region src/create-storage.d.ts
 /** The calls the Package makes on the app's MMKV instance. */
 type StorageInstance = Pick<MMKV, "addOnValueChangedListener" | "getString" | "remove" | "set">;
 /** One stored value: the MMKV key it lives under, the schema it is parsed with, and its default. */
@@ -21,5 +20,4 @@ type Storage<Schemas extends SchemaMap> = {
 };
 /** Reads and writes the app's own MMKV instance through its registry; it never creates one. */
 export declare function createStorage<Schemas extends SchemaMap>(instance: StorageInstance, entries: { [Name in keyof Schemas]: StorageEntry<Schemas[Name]>; }): Storage<Schemas>;
-//#endregion
 export type { Storage, StorageEntry, StorageInstance };

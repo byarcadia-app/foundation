@@ -1,5 +1,4 @@
 import { InitOptions, ResourceLanguage } from "i18next";
-//#region src/plural-rules.d.ts
 /** CLDR's operands of a count: `i`, its integer digits, and `v`, how many fraction digits it shows. */
 type PluralOperands = {
   readonly i: number;
@@ -14,8 +13,6 @@ type PluralRule = {
 export declare const englishPluralRule: PluralRule;
 /** Polish: one, few for 2–4 outside the teens, many for the other integers, other for a fraction. */
 export declare const polishPluralRule: PluralRule;
-//#endregion
-//#region src/create-i18n.d.ts
 /** A locale as `getLocales` from `expo-localization` reports it. */
 type DeviceLocale = {
   readonly languageCode: string | null;
@@ -43,5 +40,4 @@ type I18n<Language extends string> = {
  * the app's `init`: i18next builds each language's rule on first use and keeps it.
  */
 export declare function createI18n<Language extends string>(config: I18nConfig<Language>): I18n<Language>;
-//#endregion
 export type { DeviceLocale, I18n, I18nConfig, PluralOperands, PluralRule };

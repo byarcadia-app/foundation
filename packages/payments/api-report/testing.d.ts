@@ -1,5 +1,4 @@
 import Purchases$1, { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, LOG_LEVEL as LOG_LEVEL$1, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
-//#region src/testing/fake-purchases.d.ts
 /** The SDK calls the Package makes, and the two an app makes at its root. */
 type FakePurchases = Pick<typeof Purchases$1, "configure" | "isConfigured" | "setLogLevel" | "addCustomerInfoUpdateListener" | "removeCustomerInfoUpdateListener" | "getCustomerInfo" | "getOfferings" | "purchasePackage" | "restorePurchases" | "checkTrialOrIntroductoryPriceEligibility">;
 /**
@@ -13,8 +12,6 @@ export declare function resetFakePurchases(): void;
 export declare function emitCustomerInfo(info: CustomerInfo): void;
 /** How many customer info listeners are registered: none once every provider has unmounted. */
 export declare function listenerCount(): number;
-//#endregion
-//#region src/testing/fixtures.d.ts
 export declare const LOG_LEVEL: typeof LOG_LEVEL$1;
 export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR">;
 export declare const INTRO_ELIGIBILITY_STATUS: typeof INTRO_ELIGIBILITY_STATUS$1;
@@ -47,5 +44,4 @@ export declare function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage
 export declare function purchasesError(code: PURCHASES_ERROR_CODE$1): PurchasesError;
 /** The store's answer for one product, keyed the way the SDK returns it. */
 export declare function eligibility(productIdentifier: string, status: INTRO_ELIGIBILITY_STATUS$1): Record<string, IntroEligibility>;
-//#endregion
 export { type FakePurchases, Purchases as default };
