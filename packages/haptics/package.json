@@ -1,0 +1,37 @@
+{
+  "name": "@byarcadia-app/haptics",
+  "version": "0.0.0",
+  "description": "Haptic feedback for Expo apps, behind the app's own switch: three impacts, three notifications and the selection tick.",
+  "keywords": [
+    "expo-haptics",
+    "haptics",
+    "react-native",
+    "vibration"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/haptics"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  }
+}

@@ -16,7 +16,8 @@
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
-    { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" }
+    { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" },
+    { "id": "haptics", "name": "@byarcadia-app/haptics" }
   ],
   "primitives": [
     {
@@ -440,6 +441,34 @@
       "docs": [
         "packages/color-scheme/README.md#createcolorscheme",
         "packages/color-scheme/README.md#usecolorscheme"
+      ]
+    },
+    {
+      "id": "haptics-package",
+      "name": "haptics Package",
+      "group": "haptics",
+      "summary": "Haptics for Expo apps behind the app's switch: the entry point, manifest, build and test config, the fake expo-haptics",
+      "code": ["packages/haptics"],
+      "docs": ["packages/haptics/README.md#setup", "packages/haptics/README.md#testing"]
+    },
+    {
+      "id": "haptics-skill",
+      "name": "The haptics agent skill",
+      "group": "haptics",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the settings switch, migration; README parts copied",
+      "code": ["packages/haptics/skills"],
+      "docs": ["packages/haptics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "haptics-create",
+      "name": "createHaptics and the seven calls",
+      "group": "haptics",
+      "summary": "Plays three impacts, three notifications and the selection tick on the app's expo-haptics, while its switch is on",
+      "code": ["packages/haptics/src/create-haptics.ts", "packages/haptics/src/haptics-module.ts"],
+      "docs": [
+        "packages/haptics/README.md#createhaptics",
+        "packages/haptics/README.md#playing",
+        "packages/haptics/README.md#errors"
       ]
     }
   ]
