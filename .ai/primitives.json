@@ -11,7 +11,8 @@
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
-    { "id": "accessibility", "name": "@byarcadia-app/accessibility" }
+    { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
+    { "id": "store-review", "name": "@byarcadia-app/store-review" }
   ],
   "primitives": [
     {
@@ -225,6 +226,34 @@
       "summary": "English and Polish rules, and the Intl.PluralRules shim installed where the engine cannot count a language",
       "code": ["packages/i18n/src/plural-rules.ts"],
       "docs": ["packages/i18n/README.md#plural-rules"]
+    },
+    {
+      "id": "store-review-package",
+      "name": "store-review Package",
+      "group": "store-review",
+      "summary": "The store rating prompt for Expo apps: the entry point, manifest, build and test config, and the AppState stand-in",
+      "code": ["packages/store-review"],
+      "docs": ["packages/store-review/README.md#setup"]
+    },
+    {
+      "id": "store-review-ask",
+      "name": "createStoreReview and the ask",
+      "group": "store-review",
+      "summary": "Decides at the call whether an ask is due, 122 days apart, and asks a second later while the app is active",
+      "code": ["packages/store-review/src/create-store-review.ts"],
+      "docs": [
+        "packages/store-review/README.md#createstorereview",
+        "packages/store-review/README.md#when-it-asks",
+        "packages/store-review/README.md#errors"
+      ]
+    },
+    {
+      "id": "store-review-skill",
+      "name": "The store-review agent skill",
+      "group": "store-review",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, where to ask, migration; README parts copied",
+      "code": ["packages/store-review/skills"],
+      "docs": ["packages/store-review/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "api-report-tool",

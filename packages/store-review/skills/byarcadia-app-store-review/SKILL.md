@@ -1,0 +1,180 @@
+---
+name: byarcadia-app-store-review
+description: Set up, use and upgrade @byarcadia-app/store-review, the App Store and Google Play rating prompt for a byArcadia Expo Router app. The app passes expo-store-review's functions in, keeps the time of the last ask in its storage and says which moments may ask; the Package asks a second after the call, at most once in 122 days. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes.
+---
+
+# @byarcadia-app/store-review
+
+This skill ships inside the Package, so it describes the version installed in
+`node_modules/@byarcadia-app/store-review`. Its README sections below are copied from that
+version's README.
+
+## When to reach for it
+
+- The app asks for a rating in the native prompt, `requestReview` of expo-store-review, after a
+  moment that went well, such as a saved entry or a finished task.
+- It wants the three showings iOS allows a year spread over the year, not spent on three days in
+  a row.
+
+Call expo-store-review directly for a write-review link in Settings, through `storeUrl()`: a
+person opens it on purpose, and iOS does not limit it.
+
+## Set it up in an Expo Router app
+
+Take these steps in order; the Setup section below holds the code they put in the app.
+
+1. Read the app first:
+   - `package.json`, for `@byarcadia-app/store-review`, `@byarcadia-app/storage`,
+     `@byarcadia-app/analytics` and `expo-store-review`;
+   - the app's storage registry, and its analytics registry when it has one.
+2. Install with pnpm, as the Setup section below shows. `expo-store-review` is a native module, so
+   the development build needs a rebuild before it runs.
+3. Add an entry for the time of the last ask to the app's storage: a number or `null`, `null` by
+   default.
+4. Ask the owner which moments may ask: the rule `isEligible` returns. Pick a moment that went
+   well, not launch.
+5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate.
+6. Wire `onAsked` to the app's analytics. With `@byarcadia-app/analytics`, the app's registry
+   declares the event, or its allowlist drops it.
+7. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
+   development build, clear the stored time.
+
+<!-- README.md#setup -->
+
+## Setup
+
+The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
+SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its own storage, in
+epoch milliseconds. With `@byarcadia-app/storage`:
+
+```bash
+pnpm add @byarcadia-app/store-review expo-store-review
+```
+
+```ts
+// src/utils/storage.ts
+export const { getStored, setStored } = createStorage(mmkv, {
+  savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
+  storeReviewAskedAt: {
+    key: "@my-app/store-review-asked-at",
+    schema: z.number().nullable(),
+    default: null,
+  },
+});
+```
+
+```ts
+// src/utils/store-review.ts
+import { createStoreReview } from "@byarcadia-app/store-review";
+import { isAvailableAsync, requestReview } from "expo-store-review";
+
+import { track } from "./analytics";
+import { getStored, setStored } from "./storage";
+
+export const { askForStoreReviewIfDue } = createStoreReview({
+  isAvailableAsync,
+  requestReview,
+  isEligible: () => getStored("savedPostCount") >= 3,
+  getLastAskedAt: () => getStored("storeReviewAskedAt"),
+  setLastAskedAt: (at) => {
+    setStored("storeReviewAskedAt", at);
+  },
+  onAsked: () => {
+    track("store_review_requested");
+  },
+});
+```
+
+Call it from the tap that ends a good moment, then navigate. The prompt opens a second later, over
+the next screen:
+
+```tsx
+const finish = () => {
+  askForStoreReviewIfDue();
+  router.replace("/");
+};
+```
+
+| peer dependency | version |
+| --------------- | ------- |
+| `react-native`  | >= 0.86 |
+
+The Package ships ESM with type declarations. An app with a release-age gate lists
+`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
+publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
+day.
+
+<!-- /README.md#setup -->
+
+<!-- README.md#createstorereview -->
+
+## createStoreReview
+
+`createStoreReview(config)` returns `{ askForStoreReviewIfDue }`:
+
+| field              | type                     |                                                          |
+| ------------------ | ------------------------ | -------------------------------------------------------- |
+| `isAvailableAsync` | `() => Promise<boolean>` | `isAvailableAsync` from expo-store-review                |
+| `requestReview`    | `() => Promise<void>`    | `requestReview` from expo-store-review                   |
+| `isEligible`       | `() => boolean`          | the app's own rule for whether the moment may ask at all |
+| `getLastAskedAt`   | `() => number \| null`   | reads the time of the last ask, `null` for none          |
+| `setLastAskedAt`   | `(at: number) => void`   | writes the time of an ask                                |
+| `onAsked`          | `() => void`, optional   | called once an ask is spent                              |
+
+- `isEligible` holds what only the app knows: a count of saved moments, a later day than another
+  one-time sheet, a Premium state. The Package adds the 122 days between asks.
+- The Package keeps no key of its own. To make the next call ask in a development build, clear the
+  stored time and make `isEligible()` true.
+- `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
+
+<!-- /README.md#createstorereview -->
+
+<!-- README.md#when-it-asks -->
+
+## When it asks
+
+`askForStoreReviewIfDue()` decides at the call and asks a second later:
+
+- An ask is due when `isEligible()` is true and no ask went out in the last 122 days. iOS shows the
+  prompt at most three times in 365 days and ignores every call past that; 3 × 122 = 366, so the
+  three showings spread over the year.
+- The prompt follows 1 s after the call, never inside it. StoreKit says not to ask in response to
+  a button tap, and Expo not to ask from a button or while the person navigates.
+- Whether it is due is read at the call, so a moment that stops being eligible within the second
+  still asks.
+- At that second it asks only while `AppState.currentState` is `active` and `isAvailableAsync()`
+  resolves `true`: never on TestFlight, nor on Android without the Play Store.
+- An ask is spent once `requestReview` returns: the Package writes the time of the call through
+  `setLastAskedAt`, then calls `onAsked`. iOS never says whether the prompt showed.
+- An ask skipped at that second, or a `requestReview` that throws, spends nothing, and the next call
+  asks again. iOS throws without a foreground scene, Android when Play's review flow fails.
+- One ask waits at a time, so a double tap asks once.
+
+<!-- /README.md#when-it-asks -->
+
+<!-- README.md#errors -->
+
+## Errors
+
+The Package reports nothing and shows nothing. An ask that cannot go out spends nothing, and the
+next call asks again, so the app has no error of the Package's to handle.
+
+A throw from one of the app's own functions reaches the app. One from `isEligible` or
+`getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One from `setLastAskedAt` or
+`onAsked` comes a second later, as an unhandled promise rejection.
+
+<!-- /README.md#errors -->
+
+## Migrate between versions
+
+The changelog is the migration guide, and it ships in the Package:
+`node_modules/@byarcadia-app/store-review/CHANGELOG.md`.
+
+1. Note the version the app has, from its `package.json` and lockfile.
+2. Install the target version: `pnpm add @byarcadia-app/store-review@<version>`. While the Package
+   is 0.x, each minor may break, and a caret range stays within one minor.
+3. Read every changelog entry above the version the app had. Each one that opens with
+   **Breaking:** shows its change as a diff, before and after: apply each one to the app.
+4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
+   later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
+5. Run the app's type check and tests, then the app.
