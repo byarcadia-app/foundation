@@ -10,7 +10,8 @@
     { "id": "i18n", "name": "@byarcadia-app/i18n" },
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
-    { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" }
+    { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
+    { "id": "accessibility", "name": "@byarcadia-app/accessibility" }
   ],
   "primitives": [
     {
@@ -252,6 +253,45 @@
       "summary": "The Gate step: each README section a unit's skill repeats matches the README, from a section a Primitive names",
       "code": ["tools/skill-sections"],
       "docs": ["tools/skill-sections/README.md#usage", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "accessibility-package",
+      "name": "accessibility Package",
+      "group": "accessibility",
+      "summary": "Live Reduce Motion and Reduce Transparency for Expo apps: entry point, manifest, build and test config, stand-ins",
+      "code": ["packages/accessibility"],
+      "docs": ["packages/accessibility/README.md#setup", "packages/accessibility/README.md#testing"]
+    },
+    {
+      "id": "accessibility-skill",
+      "name": "The accessibility agent skill",
+      "group": "accessibility",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup with the bridge and HeroUI, migration; README parts copied",
+      "code": ["packages/accessibility/skills"],
+      "docs": ["packages/accessibility/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "accessibility-hooks",
+      "name": "useReduceMotion and useReduceTransparency",
+      "group": "accessibility",
+      "summary": "Each setting, live: a mount starts from the last value read, or before the first answer from the launch value or false",
+      "code": [
+        "packages/accessibility/src/system-setting.ts",
+        "packages/accessibility/src/use-reduce-motion.ts",
+        "packages/accessibility/src/use-reduce-transparency.ts"
+      ],
+      "docs": [
+        "packages/accessibility/README.md#usereducemotion",
+        "packages/accessibility/README.md#usereducetransparency"
+      ]
+    },
+    {
+      "id": "accessibility-bridge",
+      "name": "ReduceMotionBridge",
+      "group": "accessibility",
+      "summary": "Mounts Reanimated's ReducedMotionConfig only while Reduce Motion differs from its launch value",
+      "code": ["packages/accessibility/src/reduce-motion-bridge.tsx"],
+      "docs": ["packages/accessibility/README.md#reducemotionbridge"]
     }
   ]
 }
