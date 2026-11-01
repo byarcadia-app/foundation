@@ -14,7 +14,8 @@
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
-    { "id": "dates", "name": "@byarcadia-app/dates" }
+    { "id": "dates", "name": "@byarcadia-app/dates" },
+    { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" }
   ],
   "primitives": [
     {
@@ -404,6 +405,33 @@
       "summary": "Mounts Reanimated's ReducedMotionConfig only while Reduce Motion differs from its launch value",
       "code": ["packages/accessibility/src/reduce-motion-bridge.tsx"],
       "docs": ["packages/accessibility/README.md#reducemotionbridge"]
+    },
+    {
+      "id": "color-scheme-package",
+      "name": "color-scheme Package",
+      "group": "color-scheme",
+      "summary": "Light, dark or system colour scheme on Uniwind: entry point, manifest, build and test config, stand-ins",
+      "code": ["packages/color-scheme"],
+      "docs": ["packages/color-scheme/README.md#setup", "packages/color-scheme/README.md#testing"]
+    },
+    {
+      "id": "color-scheme-skill",
+      "name": "The color-scheme agent skill",
+      "group": "color-scheme",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, storage entry, migration; README parts copied",
+      "code": ["packages/color-scheme/skills"],
+      "docs": ["packages/color-scheme/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "color-scheme-controls",
+      "name": "createColorScheme and useColorScheme",
+      "group": "color-scheme",
+      "summary": "Paints the stored choice at launch, writes and paints a new one, and reads the scheme painted and the choice live",
+      "code": ["packages/color-scheme/src/create-color-scheme.ts"],
+      "docs": [
+        "packages/color-scheme/README.md#createcolorscheme",
+        "packages/color-scheme/README.md#usecolorscheme"
+      ]
     }
   ]
 }
