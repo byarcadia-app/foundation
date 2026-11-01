@@ -11,6 +11,7 @@
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
+    { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
@@ -366,6 +367,14 @@
       "summary": "The Gate step: each README section a unit's skill repeats matches the README, from a section a Primitive names",
       "code": ["tools/skill-sections"],
       "docs": ["tools/skill-sections/README.md#usage", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "install-commands-tool",
+      "name": "install-commands Tool",
+      "group": "install-commands",
+      "summary": "The Gate's step that fails on a pnpm add of an expo-* module in a Package's README or skill",
+      "code": ["tools/install-commands"],
+      "docs": ["tools/install-commands/README.md#usage", "README.md#adding-a-package"]
     },
     {
       "id": "accessibility-package",
