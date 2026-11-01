@@ -48,14 +48,16 @@ clone, so a clone where another hook manager set it gets no hook until
    `../../pack.base.ts` and sets `entry`; its `test` holds any test setup.
 4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
-5. When the Package has a native peer, ship its fakes as a `./testing` entry: `src/testing/index.ts`,
-   a second `entry` of its `pack`. A Consumer App's test config points the peer's name at it, and so
-   does the Package's own. So the entry imports only types from the peer: a value import would
-   resolve to the entry itself. It imports no test runner either, and the build refuses one as it
-   refuses any undeclared dependency. `payments` shows the setup in its README's Testing section.
-   A peer that ships its own test mock, such as `react-native-reanimated`, gets no fake: the app's
-   tests swap it for that mock, and the Package's README lists what it calls, as `accessibility`
-   does.
+5. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
+   as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
+   test config points the peer's name at it, and so does the Package's own. So the entry imports
+   only types from the peer: a value import would resolve to the entry itself. It imports no test
+   runner either, and the build refuses one as it refuses any undeclared dependency. `payments`
+   shows the setup in its README's Testing section. A peer that ships its own test mock, such as
+   `react-native-reanimated`, gets no fake: the app's tests swap it for that mock, and the Package's
+   README lists what it calls, as `accessibility` does. A peer of plain JavaScript, such as
+   `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
+   stand in for it, and the Package's README lists what it calls, as `color-scheme` does.
 6. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
    private, run `pnpm api-report --update` and commit its `api-report/` (see
    [The API report](#the-api-report)).
