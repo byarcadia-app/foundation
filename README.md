@@ -176,8 +176,8 @@ The Gate's `pnpm api-report` step runs after the build and fails when:
 - a unit that keeps no report has one. `pnpm api-report --update` removes it.
 
 The report holds every doc comment, so a new `@deprecated` or `@beta` needs a changeset like any
-change to a signature. It also holds each source file's path in a `//#region` comment, so moving an
-export to another file changes the report too.
+change to a signature. A bundler's `//#region` comment names a source file, not an export, so the
+comparison with `origin/main` skips it: moving an export to another file needs no changeset.
 
 ### The npm token
 

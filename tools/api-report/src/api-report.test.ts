@@ -67,6 +67,21 @@ test("a report changed since the base with no changeset for its unit fails the c
   expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "no-changeset" }]);
 });
 
+test("a report whose `//#region` comments alone changed since the base needs no changeset", () => {
+  const root = repository();
+  unit(root, "packages/a", { name: "@fixture/a" });
+  build(root, "packages/a", `//#region src/a.d.ts\n${oneExport}//#endregion\n`);
+  updateApiReports(root);
+  const base = commit(root);
+
+  build(root, "packages/a", `//#region src/index.d.ts\n${oneExport}//#endregion\n`);
+  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "stale" }]);
+
+  build(root, "packages/a", oneExport);
+  updateApiReports(root);
+  expect(checkApiReports(root, base)).toEqual([]);
+});
+
 test("a changeset for another unit leaves a changed report uncovered", () => {
   const root = repository();
   unit(root, "packages/b", { name: "@fixture/b" });
