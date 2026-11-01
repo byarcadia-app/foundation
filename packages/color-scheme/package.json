@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/color-scheme",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The person's light, dark or system colour scheme for Expo apps on Uniwind: stored, applied before the first frame, and read live.",
   "keywords": [
     "color-scheme",

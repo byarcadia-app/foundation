@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/accessibility",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Live Reduce Motion and Reduce Transparency for React Native apps, and the bridge that carries a change to Reanimated.",
   "keywords": [
     "accessibility",
