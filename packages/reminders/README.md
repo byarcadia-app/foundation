@@ -1,0 +1,221 @@
+# @byarcadia-app/reminders
+
+Local reminders for Expo apps, on the app's own
+[expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/). The person picks a
+rhythm and a time; `createReminders` stores it, schedules it, puts it back on every launch, and
+reads the notification permission without ever asking for it unprompted.
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/modules/reminders/utils/permission.ts`, `schedule.ts`, `launch.ts`, `reminder.ts`,
+`storage.ts` and `hooks/use-reminder-permission.ts`. Grateful Me keeps its own copy.
+
+## Setup
+
+The app installs expo-notifications, sets its notification handler at module scope in its root
+layout, and passes the module in. The Package never imports expo-notifications: the SDK's peer is
+all of `expo`, so its version follows the app's Expo SDK.
+
+```bash
+pnpm add @byarcadia-app/reminders zod
+pnpm expo install expo-notifications
+```
+
+```ts
+// src/utils/reminders.ts
+import { createReminders, reminderSettingSchema } from "@byarcadia-app/reminders";
+import { createStorage } from "@byarcadia-app/storage";
+import * as Notifications from "expo-notifications";
+import { z } from "zod";
+
+import i18n from "@/utils/i18n";
+import { mmkv } from "@/utils/mmkv";
+
+const { getStored, setStored, useStored } = createStorage(mmkv, {
+  reminder: { key: "@my-app/reminder", schema: z.nullable(reminderSettingSchema), default: null },
+});
+
+export const useStoredReminder = () => useStored("reminder")[0];
+
+export const {
+  applyReminder,
+  rescheduleStoredReminder,
+  requestReminderPermission,
+  useReminderPermission,
+} = createReminders({
+  notifications: Notifications,
+  idPrefix: "reminder:",
+  content: () => ({ body: i18n.t("reminder.body") }),
+  storage: {
+    read: () => getStored("reminder"),
+    write: (setting) => setStored("reminder", setting),
+  },
+});
+```
+
+```tsx
+// app/_layout.tsx
+import * as Notifications from "expo-notifications";
+
+import { rescheduleStoredReminder } from "@/utils/reminders";
+
+// Without a handler, a reminder that arrives while the app is open shows nothing.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+rescheduleStoredReminder().catch(report);
+```
+
+| peer dependency | version |
+| --------------- | ------- |
+| `react`         | ^19.0.0 |
+| `react-native`  | >= 0.86 |
+| `zod`           | ^4.0.0  |
+
+The Package ships ESM with type declarations. An app with a release-age gate lists
+`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
+publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
+day.
+
+## createReminders
+
+| field           | type                                                |                                                                     |
+| --------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| `notifications` | `ReminderNotifications`                             | the app's `import * as Notifications from "expo-notifications"`     |
+| `idPrefix`      | `string`                                            | names every reminder, as `<idPrefix>0`, `<idPrefix>1` and on        |
+| `content`       | `(weekday) => content`                              | what the notification on that weekday shows, typed as the SDK types |
+| `storage`       | `{ read: () => setting; write: (setting) => void }` | where the rhythm lives; `null` is no rhythm                         |
+
+- `createReminders` throws on an empty `idPrefix`: every identifier starts with one, so a cancel
+  would reach all of the app's notifications. A notification the app schedules itself, such as a
+  trial notice, takes a prefix of its own.
+- `content` is read each time a rhythm is scheduled, never cached. When what it returns depends on
+  the app's state, apply the rhythm again once that state changes.
+- `reminderSettingSchema` parses a stored rhythm, for the app's storage registry; its input type is
+  `ReminderSetting` too. A value it rejects reads as the entry's default, so a corrupt store means
+  no reminder rather than an error.
+
+It returns:
+
+| function                                      | what it does                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog            |
+| `hasReminderPermission()`                     | `granted` alone                                                                 |
+| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer             |
+| `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels every reminder, and schedules it with the permission |
+| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads                 |
+| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground  |
+
+## Rhythms
+
+A `ReminderSetting` is a cadence, a `time` and what that cadence needs:
+
+| cadence        | needs                        | schedules                                       |
+| -------------- | ---------------------------- | ----------------------------------------------- |
+| `daily`        | nothing                      | one daily trigger, or one weekly trigger a day  |
+| `selectedDays` | `days`, a list of `WEEKDAYS` | one weekly trigger per day, in the week's order |
+| `weekly`       | `day`, a weekday or `null`   | one weekly trigger, or none while `day` is null |
+| `notNow`       | nothing                      | nothing: the person declined                    |
+
+- One trigger carries one content. So `daily` is one daily trigger while `content` returns the same
+  for all seven weekdays, and seven weekly triggers once one day differs, such as a Sunday review.
+  Content is compared as the JSON the native module receives.
+- `time` is wall-clock local time, `{ hour, minute }`, with no timezone. A trigger fires in the zone
+  the device is in, so 20:00 stays 20:00 after a flight.
+- `WEEKDAYS` starts on Monday. The Package numbers each day as the weekly trigger does, 1 for Sunday
+  to 7 for Saturday.
+
+Helpers for the screens that edit a rhythm:
+
+| function                     | returns                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `rhythmCovers(setting, day)` | whether the rhythm reminds on `day`; `null`, no answer yet, reminds on none |
+| `withWeekday(setting, day)`  | the one rhythm with `day` added: `notNow` becomes `weekly` on that day      |
+| `reminderTimeToDate(time)`   | the time on today's date, for a time picker that takes a `Date`             |
+| `reminderTimeFromDate(date)` | the `{ hour, minute }` of the date a picker returns                         |
+
+`withWeekday` keeps `daily`, adds the day to `selectedDays`, and turns a `weekly` on another day
+into `selectedDays` of both. A rhythm with no answer yet starts from
+`{ cadence: "notNow", time }`.
+
+## Permission
+
+Only a person's tap shows iOS's dialog: call `requestReminderPermission()` from the button that
+turns a reminder on, never from a launch or a "Next". Everything else reads.
+
+- It resolves `true` without the dialog once the permission is granted.
+- With `canAskAgain: false`, iOS shows no dialog, and asking would return the old refusal without
+  saying it never asked. It resolves `false` without calling the SDK; send the person to Settings.
+- The `permission` of `useReminderPermission()` is `null` until the first read answers. The hook
+  reads again on every return to the foreground, so a grant made in Settings reaches the screen as
+  the person comes back. An unchanged answer keeps its identity, and `refresh()` reads on demand.
+
+A grant made in Settings schedules nothing by itself. Apply the stored rhythm once it lands:
+
+```tsx
+const { permission } = useReminderPermission();
+const wasGranted = useRef<boolean | null>(null);
+
+useEffect(() => {
+  if (permission === null) {
+    return;
+  }
+  if (wasGranted.current === false && permission.granted) {
+    rescheduleStoredReminder().catch(report);
+  }
+  wasGranted.current = permission.granted;
+}, [permission]);
+```
+
+## Scheduling
+
+`applyReminder(setting, isPermissionGranted)` is the one writer of reminders. Each call states the
+whole rhythm:
+
+1. It writes `setting` to the storage first, before the permission counts: a denial keeps the
+   person's answer, which the launch and a later grant schedule.
+2. It cancels every scheduled notification whose identifier starts with `idPrefix`, and only those.
+3. It schedules the rhythm when `setting` is not `null` and the permission is granted.
+
+Calls run one after another, in the order they were made, so two quick changes leave the second
+rhythm scheduled. A call that rejects, such as a native failure, rejects to its caller and the next
+call still runs. `rescheduleStoredReminder()` applies the stored rhythm on launch, because iOS drops
+scheduled notifications on a restore, a reinstall or past its limit of 64. It never shows the
+dialog, and with no stored rhythm it touches nothing.
+
+## Testing
+
+The Package reaches the SDK only through the module the app passes in. In the app's tests, pass an
+object of type `ReminderNotifications` in its place: the five calls of the table below, and
+`SchedulableTriggerInputTypes` with `DAILY: "daily"` and `WEEKLY: "weekly"`.
+
+| call                                | the Package passes or reads                          |
+| ----------------------------------- | ---------------------------------------------------- |
+| `getPermissionsAsync`               | reads `granted` and `canAskAgain`                    |
+| `requestPermissionsAsync`           | reads `granted`                                      |
+| `getAllScheduledNotificationsAsync` | reads each `identifier`                              |
+| `cancelScheduledNotificationAsync`  | an identifier under `idPrefix`                       |
+| `scheduleNotificationAsync`         | `{ identifier, content, trigger }`, one per reminder |
+
+## Agent skill
+
+The Package ships an agent skill for the Consumer App's coding agent,
+`skills/byarcadia-app-reminders/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
+app, the permission flow and the migration between versions, for the version installed. Link it
+into the app's `.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.7.4 experimental_sync
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## License
+
+MIT

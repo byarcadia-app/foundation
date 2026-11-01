@@ -12,7 +12,8 @@
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
-    { "id": "store-review", "name": "@byarcadia-app/store-review" }
+    { "id": "store-review", "name": "@byarcadia-app/store-review" },
+    { "id": "reminders", "name": "@byarcadia-app/reminders" }
   ],
   "primitives": [
     {
@@ -254,6 +255,47 @@
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, where to ask, migration; README parts copied",
       "code": ["packages/store-review/skills"],
       "docs": ["packages/store-review/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "reminders-package",
+      "name": "reminders Package",
+      "group": "reminders",
+      "summary": "Local reminders for Expo apps: the entry point, manifest, build and test config, and the fake expo-notifications",
+      "code": ["packages/reminders"],
+      "docs": ["packages/reminders/README.md#setup", "packages/reminders/README.md#testing"]
+    },
+    {
+      "id": "reminders-skill",
+      "name": "The reminders agent skill",
+      "group": "reminders",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the permission flow, migration; README parts copied",
+      "code": ["packages/reminders/skills"],
+      "docs": ["packages/reminders/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "reminders-create",
+      "name": "createReminders, the permission and the schedule",
+      "group": "reminders",
+      "summary": "Reads and requests the permission, stores the rhythm, and schedules it under the app's prefix, one call at a time",
+      "code": [
+        "packages/reminders/src/create-reminders.ts",
+        "packages/reminders/src/notifications.ts",
+        "packages/reminders/src/schedule.ts",
+        "packages/reminders/src/use-reminder-permission.ts"
+      ],
+      "docs": [
+        "packages/reminders/README.md#createreminders",
+        "packages/reminders/README.md#permission",
+        "packages/reminders/README.md#scheduling"
+      ]
+    },
+    {
+      "id": "reminders-rhythm",
+      "name": "The rhythm and its stored schema",
+      "group": "reminders",
+      "summary": "The cadences, weekdays and wall-clock time of a rhythm, the helpers that edit one, and the zod schema it is stored with",
+      "code": ["packages/reminders/src/reminder.ts", "packages/reminders/src/schema.ts"],
+      "docs": ["packages/reminders/README.md#rhythms"]
     },
     {
       "id": "api-report-tool",
