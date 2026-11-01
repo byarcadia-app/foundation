@@ -57,6 +57,10 @@ overrides:
 
 # One Vite+ bump is one change across five pins: both entries here, and anti-slop's `@oxlint/plugins`,
 # `oxlint` dev dependency and `oxlint` peer, which match the exact oxlint the new vite-plus depends on.
+#
+# A dependency that brings an optional peer of vite-plus-core, as uniwind brings jiti, can split
+# vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus
+# is not the one `pack.base.ts` is typed against. `pnpm dedupe` joins them again.
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.3.0
   vite-plus: 1.3.0
