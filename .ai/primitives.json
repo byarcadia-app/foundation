@@ -19,7 +19,8 @@
     { "id": "dates", "name": "@byarcadia-app/dates" },
     { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" },
     { "id": "haptics", "name": "@byarcadia-app/haptics" },
-    { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" }
+    { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
+    { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" }
   ],
   "primitives": [
     {
@@ -502,6 +503,18 @@
         "tools/oxfmt-config/README.md#setup",
         "tools/oxfmt-config/README.md#what-it-sets",
         "tools/oxfmt-config/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "pnpm-config-tool",
+      "name": "pnpm-config Tool",
+      "group": "pnpm-config",
+      "summary": "The config dependency an app delegates its supply-chain settings to through include: config.yaml, manifest and test",
+      "code": ["tools/pnpm-config"],
+      "docs": [
+        "tools/pnpm-config/README.md#setup",
+        "tools/pnpm-config/README.md#what-it-sets",
+        "tools/pnpm-config/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]
