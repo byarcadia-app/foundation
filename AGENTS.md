@@ -28,7 +28,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ## Commands
 
-`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, test, build, `api-report`. Its Checks then each judge the tree:
+`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it; CI also fails when the build changes a tracked file. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, `adr-consequences`, test, build, `api-report`. Its Checks then each judge the tree:
 
 - `agents-map`: this file names `pnpm check` and stays within budget; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree.
 - `markdown-refs`: relative links resolve.

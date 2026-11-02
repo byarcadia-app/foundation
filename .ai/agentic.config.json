@@ -16,6 +16,7 @@
       "pnpm references:setup --check",
       "pnpm skill-sections",
       "pnpm install-commands",
+      "pnpm adr-consequences",
       "pnpm exec vp test run",
       "pnpm build",
       "pnpm api-report"

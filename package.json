@@ -17,6 +17,7 @@
     "api-report": "node tools/api-report/src/cli.ts",
     "skill-sections": "node tools/skill-sections/src/cli.ts",
     "install-commands": "node tools/install-commands/src/cli.ts",
+    "adr-consequences": "node tools/adr-consequences/src/cli.ts",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
     "check": "dw-sdlc gate"
