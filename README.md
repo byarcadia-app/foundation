@@ -101,9 +101,9 @@ A Tool takes the steps of a Package, with two differences:
    `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
    ADR 0003 holds for Packages only, because only Packages run on Hermes.
 
-A Tool that ships only a JSON file, as `tsconfig` and `oxlint-config` do, has nothing to pack: no
-`build` script and no `pack` block. Its `files` and `exports` name the file, and
-`pnpm exec publint run tools/<name>` checks what npm would serve, since `pnpm build` skips it.
+A Tool that ships only a JSON file, as `tsconfig`, `oxlint-config` and `oxfmt-config` do, has
+nothing to pack: no `build` script and no `pack` block. Its `files` and `exports` name the file,
+and `pnpm exec publint run tools/<name>` checks what npm would serve, since `pnpm build` skips it.
 
 A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
 `pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the

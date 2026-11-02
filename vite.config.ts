@@ -1,11 +1,11 @@
+import oxfmtConfig from "@byarcadia-app/oxfmt-config" with { type: "json" };
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  // Only what differs from oxfmt's defaults; `.gitignore` already keeps out `node_modules`, `dist`
-  // and the clones.
+  // The preset a Consumer App installs, resolved through its `exports`; Foundation keeps only its
+  // ignores. `.gitignore` already keeps out `node_modules`, `dist` and the clones.
   fmt: {
-    bracketSameLine: true,
-    sortImports: true,
+    ...oxfmtConfig,
     ignorePatterns: [
       ".agents",
       ".claude",
