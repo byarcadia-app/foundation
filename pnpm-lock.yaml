@@ -186,8 +186,8 @@ importers:
         specifier: 24.19.2
         version: 24.19.2
       dw-sdlc:
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       publint:
         specifier: 0.3.25
         version: 0.3.25
@@ -424,6 +424,8 @@ importers:
         version: 1.4.0(@types/node@24.19.2)(@vitest/ui@5.0.5)(happy-dom@21.0.4)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.0.2)(yaml@2.9.1)
 
   tools/api-report: {}
+
+  tools/install-commands: {}
 
   tools/oxlint-config:
     devDependencies:
@@ -2208,8 +2210,8 @@ packages:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
-  dw-sdlc@0.6.0:
-    resolution: {integrity: sha512-6r3dLHJ/cAMCiiCGm04mSJAoB04GazDat1aGCcCLihhI1OuZcElUoMVyfSshplejOULdAYWW8qpxDTFaeQvi+Q==}
+  dw-sdlc@0.7.0:
+    resolution: {integrity: sha512-Ar6rGfLpedwoYBg00mseJsWYg3CLQ/vtkx3YJk68uKAh+BzT/vo1HoSNnIKVaVI0Xn6vkbGih4q1cxWUy5Lnow==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -5156,7 +5158,7 @@ snapshots:
 
   dotenv@17.4.2: {}
 
-  dw-sdlc@0.6.0: {}
+  dw-sdlc@0.7.0: {}
 
   ee-first@1.1.1: {}
 
