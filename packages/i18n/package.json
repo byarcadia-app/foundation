@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/i18n",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "i18next init options, the device's language and plural rules where Hermes has none, for React Native apps.",
   "keywords": [
     "i18n",
