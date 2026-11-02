@@ -33,11 +33,15 @@ export const { getStored, useStored } = createStorage(mmkv, {
 import { createHaptics } from "@byarcadia-app/haptics";
 import * as Haptics from "expo-haptics";
 
+import { captureException } from "./error-reporter";
 import { getStored } from "./storage";
 
 export const haptics = createHaptics({
   haptics: Haptics,
   isEnabled: () => getStored("hapticsEnabled"),
+  onError: ({ cause }) => {
+    captureException(cause, { operation: "haptics" });
+  },
 });
 ```
 
@@ -76,10 +80,11 @@ day.
 
 `createHaptics(config)` returns a `Haptics`:
 
-| field       | type            |                                                             |
-| ----------- | --------------- | ----------------------------------------------------------- |
-| `haptics`   | `HapticsModule` | the app's module: `import * as Haptics from "expo-haptics"` |
-| `isEnabled` | `() => boolean` | reads the haptics switch from the app's storage             |
+| field       | type                                      |                                                             |
+| ----------- | ----------------------------------------- | ----------------------------------------------------------- |
+| `haptics`   | `HapticsModule`                           | the app's module: `import * as Haptics from "expo-haptics"` |
+| `isEnabled` | `() => boolean`                           | reads the haptics switch from the app's storage             |
+| `onError`   | `(error: HapticsError) => void`, optional | called with each haptic the SDK rejects                     |
 
 - The Package keeps no key of its own. The switch's default lives in the app's storage, so the
   settings switch and every haptic read the same value.
@@ -101,17 +106,26 @@ day.
 
 - Each call reads `isEnabled()` first and plays nothing while it is `false`. A switch turned off
   silences the next call; nothing subscribes to it.
-- A call returns at once. The Package drops the SDK's promise and any rejection of it: expo-haptics
-  rejects with `UnavailabilityError` on a build without its native module, and a haptic has
-  nothing to tell the person.
+- A call returns at once, and never waits for the SDK. A rejection reaches `onError` (see
+  [Errors](#errors)), never the person.
 - `ImpactFeedbackStyle.Soft`, `ImpactFeedbackStyle.Rigid` and `performAndroidHapticsAsync` have no
   call. The app calls expo-haptics for them, and reads its switch itself.
 
 ## Errors
 
-The Package reports nothing and shows nothing. It drops a rejected haptic, so the app has no error
-of the Package's to report or to show. A throw from the app's own `isEnabled` reaches the caller of
-the haptic, which then plays nothing.
+The Package shows nothing: a haptic that fails has nothing to tell the person. It hands each
+haptic expo-haptics rejects to `onError` as a `HapticsError`, and the app reports it:
+
+| field      | type            |                                                 |
+| ---------- | --------------- | ----------------------------------------------- |
+| `feedback` | `keyof Haptics` | the call whose haptic failed, such as `"light"` |
+| `cause`    | `unknown`       | what expo-haptics rejected with                 |
+
+- expo-haptics rejects with `UnavailabilityError` on a build without its native module, and then
+  every call does. Each one reaches `onError`.
+- Without `onError`, the Package drops the rejection.
+- A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
+  A throw from `onError` reaches the app as an unhandled promise rejection.
 
 ## Testing
 

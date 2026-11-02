@@ -5,6 +5,8 @@ export type HapticsConfig<Impact extends ImpactStyles, Notification extends Noti
   haptics: HapticsModule<Impact, Notification>;
   /** Reads the app's haptics switch, at each call. */
   isEnabled: () => boolean;
+  /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
+  onError?: (error: HapticsError) => void;
 };
 
 /** Each call plays its haptic while the switch is on, and returns at once. */
@@ -25,6 +27,14 @@ export type Haptics = {
   selection: () => void;
 };
 
+/** A haptic expo-haptics rejected, as on a build without its native module. */
+export type HapticsError = {
+  /** The call whose haptic failed. */
+  readonly feedback: keyof Haptics;
+  /** What expo-haptics rejected with. */
+  readonly cause: unknown;
+};
+
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export function createHaptics<Impact extends ImpactStyles, Notification extends NotificationTypes>(
   config: HapticsConfig<Impact, Notification>,
@@ -32,21 +42,28 @@ export function createHaptics<Impact extends ImpactStyles, Notification extends 
   const { haptics } = config;
   const { ImpactFeedbackStyle: impact, NotificationFeedbackType: notification } = haptics;
 
-  const whileEnabled = (feedback: () => Promise<void>) => () => {
+  const play = async (feedback: keyof Haptics, call: () => Promise<void>) => {
+    try {
+      await call();
+    } catch (cause) {
+      config.onError?.({ feedback, cause });
+    }
+  };
+
+  const whileEnabled = (feedback: keyof Haptics, call: () => Promise<void>) => () => {
     if (!config.isEnabled()) {
       return;
     }
-    // expo-haptics rejects on a build without its native module; a haptic has nothing to report.
-    void feedback().catch(() => undefined);
+    void play(feedback, call);
   };
 
   return {
-    light: whileEnabled(() => haptics.impactAsync(impact.Light)),
-    medium: whileEnabled(() => haptics.impactAsync(impact.Medium)),
-    heavy: whileEnabled(() => haptics.impactAsync(impact.Heavy)),
-    success: whileEnabled(() => haptics.notificationAsync(notification.Success)),
-    warning: whileEnabled(() => haptics.notificationAsync(notification.Warning)),
-    error: whileEnabled(() => haptics.notificationAsync(notification.Error)),
-    selection: whileEnabled(() => haptics.selectionAsync()),
+    light: whileEnabled("light", () => haptics.impactAsync(impact.Light)),
+    medium: whileEnabled("medium", () => haptics.impactAsync(impact.Medium)),
+    heavy: whileEnabled("heavy", () => haptics.impactAsync(impact.Heavy)),
+    success: whileEnabled("success", () => haptics.notificationAsync(notification.Success)),
+    warning: whileEnabled("warning", () => haptics.notificationAsync(notification.Warning)),
+    error: whileEnabled("error", () => haptics.notificationAsync(notification.Error)),
+    selection: whileEnabled("selection", () => haptics.selectionAsync()),
   };
 }

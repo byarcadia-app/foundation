@@ -1,5 +1,5 @@
 import { createHaptics } from "#src/index.ts";
-import type { Haptics } from "#src/index.ts";
+import type { Haptics, HapticsConfig, ImpactStyles, NotificationTypes } from "#src/index.ts";
 
 import { createFakeHaptics } from "./fake-haptics.ts";
 
@@ -8,6 +8,7 @@ type Setup = {
   isEnabled?: boolean;
   /** The app's read of its switch, in place of the one the test flips. */
   readSwitch?: () => boolean;
+  onError?: HapticsConfig<ImpactStyles, NotificationTypes>["onError"];
 };
 
 /** An app's `createHaptics` over a fake expo-haptics and a switch the test flips. */
@@ -18,6 +19,7 @@ export function appHaptics(setup: Setup = {}) {
   const haptics: Haptics = createHaptics({
     haptics: device,
     isEnabled: setup.readSwitch ?? (() => isEnabled),
+    onError: setup.onError,
   });
 
   return {

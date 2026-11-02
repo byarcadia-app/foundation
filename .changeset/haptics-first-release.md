@@ -2,7 +2,8 @@
 "@byarcadia-app/haptics": minor
 ---
 
-First release. `createHaptics(config)` takes the app's expo-haptics module and `isEnabled`, a read
-of the haptics switch in the app's storage. It returns `light`, `medium`, `heavy`, `success`,
-`warning`, `error` and `selection`. Each reads the switch at the call, plays only while it is on,
-and drops a rejection from the SDK. The Package ships an agent skill for Consumer Apps.
+First release. `createHaptics(config)` takes the app's expo-haptics module, `isEnabled`, a read of
+the haptics switch in the app's storage, and an optional `onError`. It returns `light`, `medium`,
+`heavy`, `success`, `warning`, `error` and `selection`. Each reads the switch at the call and plays
+only while it is on. A haptic the SDK rejects reaches `onError` as a `HapticsError`, never the
+person. The Package ships an agent skill for Consumer Apps.

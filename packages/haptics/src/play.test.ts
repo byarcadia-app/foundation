@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import type { HapticsError } from "#src/index.ts";
 import { appHaptics, settle } from "#test/app-haptics.ts";
 
 describe("a haptic", () => {
@@ -48,7 +49,7 @@ describe("a haptic", () => {
     expect(app.device.played).toEqual(["selection", "notification:success"]);
   });
 
-  it("drops a call that rejects, as one does on a build without the native module", async () => {
+  it("without onError, drops a call that rejects, as one does on a build without the module", async () => {
     const app = appHaptics();
     app.device.failure = new Error("The method or property Haptic.impactAsync is not available");
     let unhandled = 0;
@@ -67,6 +68,49 @@ describe("a haptic", () => {
     }
 
     expect(unhandled).toBe(0);
+  });
+
+  it("hands each rejected call and its cause to the app's onError", async () => {
+    const reported: HapticsError[] = [];
+    const app = appHaptics({
+      onError: (error) => {
+        reported.push(error);
+      },
+    });
+    const failure = new Error("The method or property Haptic.impactAsync is not available");
+    app.device.failure = failure;
+
+    app.light();
+    app.selection();
+    await settle();
+
+    expect(reported).toEqual([
+      { feedback: "light", cause: failure },
+      { feedback: "selection", cause: failure },
+    ]);
+  });
+
+  it("lets a throw from the app's onError reach the app, as an unhandled rejection", async () => {
+    const app = appHaptics({
+      onError: () => {
+        throw new Error("the reporter is gone");
+      },
+    });
+    app.device.failure = new Error("The method or property Haptic.selectionAsync is not available");
+    let unhandled = 0;
+    const record = () => {
+      unhandled += 1;
+    };
+
+    process.on("unhandledRejection", record);
+    try {
+      app.selection();
+      await settle();
+    } finally {
+      process.off("unhandledRejection", record);
+    }
+
+    expect(unhandled).toBe(1);
   });
 
   it("lets a throw from the app's read of its switch reach the caller, and plays nothing", async () => {
