@@ -1,8 +1,8 @@
 # @byarcadia-app/oxlint-config
 
 An oxlint preset for byArcadia's Expo apps: the plugins, the `correctness` and `suspicious`
-categories at `error`, and the rules those categories leave at another level. A Consumer App points
-its `.oxlintrc.json` at the preset and loads `@byarcadia-app/anti-slop` beside it.
+categories at `error`, and the rules those categories leave at another level. A Consumer App extends
+it from its lint config and loads `@byarcadia-app/anti-slop` beside it.
 
 The settings come from Grateful Me's `.oxlintrc.json` at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a),
@@ -10,32 +10,83 @@ minus its anti-slop plugin and rules and its `ignorePatterns`. Grateful Me keeps
 
 ## Setup
 
-1. Install it as an exact dev dependency:
+Install it as an exact dev dependency:
 
-   ```sh
-   pnpm add -D -E @byarcadia-app/oxlint-config
-   ```
+```sh
+pnpm add -D -E @byarcadia-app/oxlint-config
+```
 
-2. Extend it by path. In `.oxlintrc.json`, `extends` takes a file path relative to the config, not a
-   package name. The app's own `rules` come after the preset and win over it.
+Then extend it from the app's lint config, in one of three setups below. In each, the app's own
+`rules` come after the preset and win over it.
 
-   ```jsonc
-   // .oxlintrc.json
-   {
-     "extends": ["./node_modules/@byarcadia-app/oxlint-config/preset.json"],
-     "jsPlugins": ["@byarcadia-app/anti-slop"],
-     "rules": {
-       "anti-slop/require-safety-comment-for-type-assertion": "error",
-     },
-     "ignorePatterns": ["node_modules", ".expo", "dist", "ios", "android"],
-   }
-   ```
+`preset.json` holds the settings, and `.oxlintrc.json` extends it by path. A config in TypeScript
+extends config objects instead, so the package's default export is a typed entry built from
+`preset.json`. TypeScript types each level of a JSON file as a `string`, and oxlint's types refuse
+it. The typed entry narrows each level to oxlint's own, so a config extends it with no cast.
 
-3. For the type-aware rules, install `oxlint-tsgolint` and run `oxlint --type-aware` in the
-   project-wide lint script. Without the flag, oxlint skips those rules.
+### `.oxlintrc.json`
 
-An app on Vite+ configures lint in `vite.config.ts`, and oxlint reads that file in place of
-`.oxlintrc.json`, so this setup is for an app that runs oxlint itself.
+`extends` takes a file path relative to the config, not a package name.
+
+```jsonc
+// .oxlintrc.json
+{
+  "extends": ["./node_modules/@byarcadia-app/oxlint-config/preset.json"],
+  "jsPlugins": ["@byarcadia-app/anti-slop"],
+  "rules": {
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+  },
+  "ignorePatterns": ["node_modules", ".expo", "dist", "ios", "android"],
+}
+```
+
+### `oxlint.config.mts`
+
+An Expo app's `package.json` sets no `"type": "module"`, and there Node loads an `oxlint.config.ts`
+only after a `MODULE_TYPELESS_PACKAGE_JSON` warning on every run, so the config is
+`oxlint.config.mts`. An app whose `package.json` sets it may name the file `oxlint.config.ts`.
+
+```ts
+// oxlint.config.mts
+import oxlintConfig from "@byarcadia-app/oxlint-config";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [oxlintConfig],
+  jsPlugins: ["@byarcadia-app/anti-slop"],
+  rules: {
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+  },
+  ignorePatterns: ["node_modules", ".expo", "dist", "ios", "android"],
+});
+```
+
+For the type-aware rules in either setup above, install `oxlint-tsgolint` and run
+`oxlint --type-aware` in the project-wide lint script. Without the flag, oxlint skips those rules.
+
+### An app on Vite+
+
+oxlint reads `lint` from `vite.config.ts` in place of a config of its own, and `vp lint` and
+`vp check` run it. Vite+ ships `oxlint-tsgolint`, and `options.typeAware` turns on the type-aware
+rules.
+
+```ts
+// vite.config.ts
+import oxlintConfig from "@byarcadia-app/oxlint-config";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    extends: [oxlintConfig],
+    jsPlugins: ["@byarcadia-app/anti-slop"],
+    rules: {
+      "anti-slop/require-safety-comment-for-type-assertion": "error",
+    },
+    ignorePatterns: ["node_modules", ".expo", "dist", "ios", "android"],
+    options: { typeAware: true },
+  },
+});
+```
 
 ## What it sets
 
@@ -64,7 +115,7 @@ of `no-unused-vars`, which ignores a name that starts with `_` by default. `no-u
 
 ### The React Compiler's checks
 
-oxlint 1.88.0 reports each kind of React Compiler check as a rule of its own, such as
+oxlint 1.89.0 reports each kind of React Compiler check as a rule of its own, such as
 `react/set-state-in-effect`. Grateful Me's oxlint 1.76.0 reports them under one rule,
 `react/react-compiler`. The categories turn on the rules in `correctness` and `suspicious`, and the
 preset adds two more that 1.76.0 reports. `react/todo` and `react/unsupported-syntax` stay off: they
@@ -77,11 +128,14 @@ reports neither.
 - **`ignorePatterns`, `env` and `settings`.** oxlint's `extends` does not carry them, so the app sets
   its own.
 - **When type-aware rules run.** The preset sets no `typeAware` and no `typeCheck`, so a per-file
-  lint on edit stays fast; the app passes `--type-aware` where it wants them.
+  lint on edit stays fast; the app passes `--type-aware`, or sets `options.typeAware` on Vite+,
+  where it wants them.
 
 ## Versions
 
-The test lints a Consumer App with the oxlint and `oxlint-tsgolint` that Foundation's Vite+ ships,
-1.88.0 and 7.0.2004. An oxlint that lacks a rule the preset names refuses the config with
+The test lints a Consumer App in each setup with the oxlint and `oxlint-tsgolint` that Foundation's
+Vite+ ships, 1.89.0 and 7.0.2004, and type-checks its config in TypeScript with oxlint's
+`--type-check`. A TypeScript config needs Node 22.18.0 or later, which strips the types. An oxlint
+that lacks a rule the preset names refuses the config with
 `Rule '<name>' not found in plugin '<plugin>'`. oxlint 1.76.0 refuses it so: it has no
 `react/no-deriving-state-in-effects` and no `react/rule-suppression`.
