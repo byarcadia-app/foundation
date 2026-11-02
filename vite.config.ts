@@ -1,4 +1,5 @@
 import oxfmtConfig from "@byarcadia-app/oxfmt-config" with { type: "json" };
+import oxlintConfig from "@byarcadia-app/oxlint-config";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -20,9 +21,11 @@ export default defineConfig({
     ],
   },
   lint: {
+    // The preset every Consumer App extends. The rest is Foundation's own: its JS plugins, the
+    // type-aware run, its ignores, rules and overrides.
+    extends: [oxlintConfig],
     // The build's declarations, kept as it emits them; the source they come from is linted.
     ignorePatterns: ["packages/*/api-report", "tools/*/api-report"],
-    plugins: ["react", "typescript", "unicorn", "import", "oxc"],
     jsPlugins: [
       // The build the release ships, resolved through its `exports` as a Consumer App resolves it.
       // `pnpm install` builds it; a rule edit reaches lint after `pnpm build`.
@@ -33,65 +36,22 @@ export default defineConfig({
       },
     ],
 
-    // `suspicious` at `error` is a ratchet: a Vite+ bump whose oxlint adds a rule fails the gate
-    // instead of printing into a scroll nobody reads. Step it back to `warn` if a bump lands a noisy one.
-    categories: {
-      correctness: "error",
-      suspicious: "error",
-    },
     options: {
-      // A dead `oxlint-disable` is a lie about the code. Make it fail.
-      reportUnusedDisableDirectives: "error",
       // `pnpm check` and the pre-commit hook both run the type-aware rules.
       typeAware: true,
       // Replaces `tsc`: each file is checked with the tsconfig that includes it.
       typeCheck: true,
     },
 
-    // Lists only a rule its category leaves at another level. The categories cover type-aware
-    // rules too, so a rule they already set to `error` stays out.
+    // Lists only a rule the preset leaves at another level. A Vite+ bump whose oxlint adds a noisy
+    // rule to the preset's categories steps that rule to `warn` here.
     rules: {
-      "typescript/no-explicit-any": "error",
-      // Pairs with `verbatimModuleSyntax`; autofixable.
-      "typescript/consistent-type-imports": "error",
+      // The preset turns these off for Consumer Apps, which cast under anti-slop's safety comment and
+      // import a stylesheet for its side effects. Foundation's code needs neither outside the
+      // overrides below, so both stay on.
+      "typescript/no-unsafe-type-assertion": "error",
+      "import/no-unassigned-import": "error",
 
-      // Type-aware.
-      "typescript/consistent-type-exports": "error",
-      "typescript/dot-notation": "error",
-      // Fires on whatever a dependency deprecates; step to `warn` during a bump if it gets noisy.
-      "typescript/no-deprecated": "error",
-      "typescript/no-misused-promises": "error",
-      "typescript/no-mixed-enums": "error",
-      "typescript/no-unnecessary-condition": "error",
-      "typescript/no-unnecessary-qualifier": "error",
-      "typescript/only-throw-error": "error",
-      "typescript/prefer-find": "error",
-      "typescript/prefer-includes": "error",
-      "typescript/prefer-optional-chain": "error",
-      "typescript/prefer-promise-reject-errors": "error",
-      "typescript/prefer-readonly": "error",
-      "typescript/prefer-reduce-type-parameter": "error",
-      "typescript/prefer-regexp-exec": "error",
-      "typescript/prefer-return-this-type": "error",
-      "typescript/prefer-string-starts-ends-with": "error",
-      "typescript/related-getter-setter-pairs": "error",
-      "typescript/restrict-plus-operands": "error",
-      "typescript/return-await": "error",
-      "typescript/switch-exhaustiveness-check": "error",
-      "typescript/use-unknown-in-catch-callback-variable": "error",
-      // Off: false positives on exhaustive switches and effects with an early return.
-      "typescript/consistent-return": "off",
-
-      // Off: the advice (`toSorted`, `toReversed`) is ES2023, which Hermes lacks; `lib` stops at ES2022.
-      "unicorn/no-array-sort": "off",
-      "unicorn/no-array-reverse": "off",
-
-      // React 19 uses the automatic JSX transform.
-      "react/react-in-jsx-scope": "off",
-      "react/self-closing-comp": "error",
-
-      "import/no-cycle": "error",
-      "import/no-duplicates": "error",
       // Code reaches up through its `imports` map (`#src/…`, `#test/…`), never through `../`.
       "import/no-relative-parent-imports": "error",
       // A `#` specifier resolves only with its extension; siblings carry theirs too, so all match.

@@ -182,6 +182,9 @@ importers:
       '@byarcadia-app/oxfmt-config':
         specifier: workspace:*
         version: link:tools/oxfmt-config
+      '@byarcadia-app/oxlint-config':
+        specifier: workspace:*
+        version: link:tools/oxlint-config
       '@changesets/cli':
         specifier: 3.0.3
         version: 3.0.3
