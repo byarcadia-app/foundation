@@ -179,6 +179,9 @@ importers:
       '@byarcadia-app/anti-slop':
         specifier: workspace:*
         version: link:tools/anti-slop
+      '@byarcadia-app/oxfmt-config':
+        specifier: workspace:*
+        version: link:tools/oxfmt-config
       '@changesets/cli':
         specifier: 3.0.3
         version: 3.0.3
@@ -305,6 +308,8 @@ importers:
         specifier: 0.88.0
         version: 0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)
 
+  packages/haptics: {}
+
   packages/i18n:
     devDependencies:
       i18next:
@@ -426,6 +431,18 @@ importers:
   tools/api-report: {}
 
   tools/install-commands: {}
+
+  tools/oxfmt-config:
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.4.0(@types/node@24.19.2)(@vitest/ui@5.0.5)(happy-dom@21.0.4)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.0.2)(yaml@2.9.1)
 
   tools/oxlint-config:
     devDependencies:

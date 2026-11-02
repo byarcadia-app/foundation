@@ -18,7 +18,8 @@
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
     { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" },
-    { "id": "haptics", "name": "@byarcadia-app/haptics" }
+    { "id": "haptics", "name": "@byarcadia-app/haptics" },
+    { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" }
   ],
   "primitives": [
     {
@@ -478,6 +479,18 @@
         "packages/haptics/README.md#createhaptics",
         "packages/haptics/README.md#playing",
         "packages/haptics/README.md#errors"
+      ]
+    },
+    {
+      "id": "oxfmt-config-tool",
+      "name": "oxfmt-config Tool",
+      "group": "oxfmt-config",
+      "summary": "The preset an app spreads into its oxfmt config or Vite+'s fmt: options that differ from oxfmt's defaults, and its test",
+      "code": ["tools/oxfmt-config"],
+      "docs": [
+        "tools/oxfmt-config/README.md#setup",
+        "tools/oxfmt-config/README.md#what-it-sets",
+        "tools/oxfmt-config/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]
