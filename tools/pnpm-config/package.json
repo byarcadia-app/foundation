@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/pnpm-config",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "pnpm config dependency with the supply-chain policy byArcadia's apps install under.",
   "keywords": [
     "config-dependency",

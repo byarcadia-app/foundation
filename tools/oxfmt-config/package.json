@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/oxfmt-config",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "oxfmt preset for Expo apps: the formatter options byArcadia's apps share.",
   "keywords": [
     "expo",
