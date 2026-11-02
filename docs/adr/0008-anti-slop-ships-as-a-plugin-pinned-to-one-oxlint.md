@@ -8,7 +8,7 @@ status: accepted
 
 ## Considered options
 
-- **The plugin plus a shared oxlint config.** One install would carry the rules and the settings. oxlint's `extends` takes a file path, not a package name, and Foundation's and Grateful Me's configs differ well beyond anti-slop. The shared config belongs in a Tool of its own (#49).
+- **The plugin plus a shared oxlint config.** One install would carry the rules and the settings. In `.oxlintrc.json`, oxlint's `extends` takes a file path, not a package name, and Foundation's and Grateful Me's configs differ well beyond anti-slop. The shared config belongs in a Tool of its own (#49).
 - **A caret peer on oxlint.** An app could move oxlint on its own, and an alpha API that breaks in a patch would surface in its lint run instead of at install.
 - **A required peer.** An app on Vite+ runs the oxlint inside `vite-plus` and has none of its own, so it would see a missing peer on every install.
 - **A patch for a peer move.** The plugin's API stays the same, so the peer could count as metadata. But a caret range on the Tool would then pull in a release that the app's own oxlint does not satisfy.

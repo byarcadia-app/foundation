@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export const ReduceMotion = { System: "system", Always: "always", Never: "never" } as const;
 
@@ -22,14 +22,14 @@ export function useReducedMotion(): boolean {
 
 /** Overrides the launch value while mounted, warns as a development build does, and restores it on unmount. */
 export function ReducedMotionConfig({ mode }: { mode: Mode }): null {
+  // Reanimated warns once per mount, with the first mode.
+  const firstMode = useRef(mode);
   useEffect(() => {
-    warnings.push(`Reduced motion setting is overwritten with mode '${mode}'.`);
+    warnings.push(`Reduced motion setting is overwritten with mode '${firstMode.current}'.`);
     mountedConfigs += 1;
     return () => {
       mountedConfigs -= 1;
     };
-    // Reanimated warns once per mount, with the first mode.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

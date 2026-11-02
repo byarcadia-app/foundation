@@ -28,10 +28,10 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                    |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                   |
 
-`pnpm install` builds anti-slop, which lint loads as a Consumer App does, and `oxlint-config`'s typed
-entry, which its tests extend before the Gate's build step. It also installs a pre-commit hook that
-formats, lints and type-checks the staged files. A rule edit reaches lint, and an edit to
-`oxlint-config`'s `preset.json` reaches its typed entry, after `pnpm build`.
+`pnpm install` builds anti-slop and `oxlint-config`'s typed entry. Lint loads both as a Consumer App
+does, so they exist before the Gate's build step. It also installs a pre-commit hook that formats,
+lints and type-checks the staged files. An edit to an anti-slop rule, or to `oxlint-config`'s
+`preset.json`, reaches lint after `pnpm build`.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
 clone, so a clone where another hook manager set it gets no hook until
 `git config --unset core.hooksPath && pnpm install`.
