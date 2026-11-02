@@ -24,7 +24,7 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                                                             |
 | `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                                       |
 | `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                                |
-| `pnpm adr-consequences` | each bullet of an ADR's Consequences names at most one Package as its subject                                                                                                                        |
+| `pnpm adr-consequences` | each bullet of an ADR's Consequences is about one Package, or shared by all of them                                                                                                                  |
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                    |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                   |
 

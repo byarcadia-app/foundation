@@ -8,7 +8,7 @@ export type Problem = {
   line: number;
   /** The Package the bullet opens with; none for a shared bullet. */
   subject: string | undefined;
-  /** The other Packages that open one of its sentences. */
+  /** The other Packages its sentences open with. */
   others: string[];
 };
 
@@ -32,8 +32,8 @@ function hasName(value: unknown): value is { name: string } {
   );
 }
 
-/** Each spelling of a Package in `packages/`, its directory's name and its published one, to the first. */
-function packageNames(root: string): Map<string, string> {
+/** Maps each name a record may give a Package, its directory's and its published one, to the first. */
+function packageSpellings(root: string): Map<string, string> {
   const parent = join(root, "packages");
   if (!existsSync(parent)) {
     return new Map();
@@ -43,15 +43,16 @@ function packageNames(root: string): Map<string, string> {
       .filter(
         (entry) => entry.isDirectory() && existsSync(join(parent, entry.name, "package.json")),
       )
-      .flatMap(({ name }): [string, string][] => {
-        const manifest = join(parent, name, "package.json");
-        const parsed: unknown = JSON.parse(readFileSync(manifest, "utf8"));
-        return hasName(parsed)
-          ? [
-              [name, name],
-              [parsed.name, name],
-            ]
-          : [[name, name]];
+      .flatMap(({ name: directory }): [string, string][] => {
+        const path = `packages/${directory}/package.json`;
+        const manifest: unknown = JSON.parse(readFileSync(join(root, path), "utf8"));
+        if (!hasName(manifest)) {
+          throw new Error(`${path} has no name`);
+        }
+        return [
+          [directory, directory],
+          [manifest.name, directory],
+        ];
       }),
   );
 }
@@ -62,32 +63,50 @@ type Bullet = {
   text: string;
 };
 
+const FENCE = /^\s*(?:```|~~~)/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const INDENTED = /^\s+\S/;
 
-/** The bullets under the `## Consequences` heading; an indented line goes on in the bullet above it. */
+/**
+ * The bullets under the `## Consequences` heading, fenced blocks left out. A bullet goes on in an
+ * indented line, and in an unindented one right below its text.
+ */
 function consequences(markdown: string): Bullet[] {
   const bullets: Bullet[] = [];
   let isInSection = false;
+  let isInFence = false;
   let current: Bullet | undefined;
+  let isBelowBulletText = false;
   for (const [index, text] of markdown.split("\n").entries()) {
+    if (FENCE.test(text)) {
+      isInFence = !isInFence;
+      isBelowBulletText = false;
+      continue;
+    }
+    if (isInFence) {
+      continue;
+    }
     const bullet = BULLET.exec(text);
+    const isBlank = text.trim() === "";
     if (text.startsWith("## ")) {
       isInSection = text.slice(3).trim() === "Consequences";
       current = undefined;
     } else if (isInSection && bullet) {
       current = { line: index + 1, text: bullet[1] ?? "" };
       bullets.push(current);
-    } else if (current && INDENTED.test(text)) {
+    } else if (current && !isBlank && (isBelowBulletText || INDENTED.test(text))) {
       current.text += ` ${text.trim()}`;
-    } else if (text.trim() !== "") {
+    } else if (!isBlank) {
       current = undefined;
     }
+    isBelowBulletText = current !== undefined && !isBlank;
   }
   return bullets;
 }
 
-const OPENING_CODE = /^`([^`]+)`/;
+/** The code spans a sentence opens with, joined by commas, `and` or `or`: its subjects. */
+const OPENING_CODE = /^`[^`]+`(?:(?:,|,?\s+and|,?\s+or)\s+`[^`]+`)*/;
+const CODE = /`([^`]+)`/g;
 
 const SENTENCE_END = new Set([".", "!", "?", ";"]);
 
@@ -108,20 +127,28 @@ function sentences(text: string): string[] {
   return [...found, text.slice(start).trim()];
 }
 
-function judge(file: string, { line, text }: Bullet, packages: Map<string, string>): Problem[] {
-  const [subject, ...rest] = sentences(text).map((sentence) => {
-    const code = OPENING_CODE.exec(sentence)?.[1];
-    return code === undefined ? undefined : packages.get(code);
+/** The Packages a sentence opens with, as their directory's names. */
+function subjects(sentence: string, packages: Map<string, string>): string[] {
+  const opening = OPENING_CODE.exec(sentence)?.[0] ?? "";
+  return [...opening.matchAll(CODE)].flatMap(([, code = ""]) => {
+    const name = packages.get(code);
+    return name === undefined ? [] : [name];
   });
-  const others = new Set(
-    rest.filter((opener): opener is string => opener !== undefined && opener !== subject),
-  );
+}
+
+function judge(file: string, { line, text }: Bullet, packages: Map<string, string>): Problem[] {
+  const [first = [], ...rest] = sentences(text).map((sentence) => subjects(sentence, packages));
+  const [subject, ...joined] = first;
+  const others = new Set([...joined, ...rest.flat()].filter((name) => name !== subject));
   return others.size > 0 ? [{ file, line, subject, others: [...others] }] : [];
 }
 
-/** Every Consequences bullet of a decision record that names more than one Package as its subject. */
+/**
+ * Every Consequences bullet of a decision record that names a Package other than its own as a
+ * subject: a second one, or any one in a shared bullet.
+ */
 export function checkAdrConsequences(root: string): Problem[] {
-  const packages = packageNames(root);
+  const packages = packageSpellings(root);
   return records(root).flatMap((file) =>
     consequences(readFileSync(join(root, file), "utf8")).flatMap((bullet) =>
       judge(file, bullet, packages),

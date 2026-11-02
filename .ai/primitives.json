@@ -382,7 +382,7 @@
       "id": "adr-consequences-tool",
       "name": "adr-consequences Tool",
       "group": "adr-consequences",
-      "summary": "The Gate's step that fails an ADR's Consequences bullet that names more than one Package as its subject",
+      "summary": "The Gate's step that fails an ADR Consequences bullet with a second Package as its subject, or a shared bullet with any",
       "code": ["tools/adr-consequences"],
       "docs": ["tools/adr-consequences/README.md#usage", "docs/agents/domain.md#adr-consequences"]
     },

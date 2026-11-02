@@ -62,6 +62,48 @@ test("only the bullets under the Consequences heading are judged", () => {
   expect(checkAdrConsequences(root)).toEqual([]);
 });
 
+test("Packages joined at a sentence's start are each its subject", () => {
+  const root = repository("a", "b", "c");
+  write(
+    root,
+    RECORD,
+    adr("`a` and `b` take the app's module whole.", "`b`, `c` or `a` takes `onError`."),
+  );
+
+  expect(checkAdrConsequences(root)).toEqual([
+    { file: RECORD, line: FIRST_BULLET, subject: "a", others: ["b"] },
+    { file: RECORD, line: FIRST_BULLET + 1, subject: "b", others: ["c", "a"] },
+  ]);
+});
+
+test("a fenced block is not read: neither its bullets nor its headings", () => {
+  const root = repository("a", "b");
+  write(
+    root,
+    RECORD,
+    [
+      "## Consequences",
+      "",
+      "- `a` takes the module whole:",
+      "",
+      "  ```md",
+      "  - `b` takes it too. `a` takes it as well.",
+      "  ```",
+      "",
+      "```md",
+      "## Setup",
+      "```",
+      "",
+      "- `a` takes `onError`. `b` takes it too.",
+      "",
+    ].join("\n"),
+  );
+
+  expect(checkAdrConsequences(root)).toEqual([
+    { file: RECORD, line: 13, subject: "a", others: ["b"] },
+  ]);
+});
+
 test("a clause after a semicolon opens a sentence too", () => {
   const root = repository("a", "b");
   write(root, RECORD, adr("`a` takes the module whole; `b` takes it too!"));
@@ -84,16 +126,21 @@ test("a Package's published name opens a sentence as its short name does", () =>
   ]);
 });
 
-test("a bullet that wraps goes on in its indented lines, and the next bullet starts a new one", () => {
+test("a bullet goes on in the lines it wraps onto, and the next bullet starts a new one", () => {
   const root = repository("a", "b");
   write(
     root,
     RECORD,
-    adr("`a` takes the module whole.\n  `b` takes it too.", "`b` takes `onError`."),
+    adr(
+      "`a` takes the module whole.\n  `b` takes it too.",
+      "`b` takes `onError`.",
+      "`a` takes `onAsked`.\n`b` takes it too.",
+    ),
   );
 
   expect(checkAdrConsequences(root)).toEqual([
     { file: RECORD, line: FIRST_BULLET, subject: "a", others: ["b"] },
+    { file: RECORD, line: FIRST_BULLET + 3, subject: "a", others: ["b"] },
   ]);
 });
 
