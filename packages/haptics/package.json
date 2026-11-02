@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/haptics",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Haptic feedback for Expo apps, behind the app's own switch: three impacts, three notifications and the selection tick.",
   "keywords": [
     "expo-haptics",

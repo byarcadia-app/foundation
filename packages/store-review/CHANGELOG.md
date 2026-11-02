@@ -1,5 +1,12 @@
 # @byarcadia-app/store-review
 
+## 0.1.1
+
+### Patch Changes
+
+- 43f5405: The setup in the README and the agent skill installs expo-store-review with `pnpm expo install`, so
+  its version follows the app's Expo SDK.
+
 ## 0.1.0
 
 ### Minor Changes

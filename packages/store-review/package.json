@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/store-review",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The App Store and Google Play rating prompt for React Native apps: when to ask, at most three times a year.",
   "keywords": [
     "app-store",
