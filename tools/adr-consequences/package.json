@@ -1,0 +1,12 @@
+{
+  "name": "@byarcadia-app/adr-consequences",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Gate's check that each bullet of an ADR's Consequences names at most one Package as its subject.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  }
+}

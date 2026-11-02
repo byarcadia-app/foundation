@@ -12,6 +12,7 @@
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
+    { "id": "adr-consequences", "name": "@byarcadia-app/adr-consequences" },
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
@@ -376,6 +377,14 @@
       "summary": "The Gate's step that fails on a pnpm add of an expo-* module in a Package's README or skill",
       "code": ["tools/install-commands"],
       "docs": ["tools/install-commands/README.md#usage", "README.md#adding-a-package"]
+    },
+    {
+      "id": "adr-consequences-tool",
+      "name": "adr-consequences Tool",
+      "group": "adr-consequences",
+      "summary": "The Gate's step that fails an ADR's Consequences bullet that names more than one Package as its subject",
+      "code": ["tools/adr-consequences"],
+      "docs": ["tools/adr-consequences/README.md#usage", "docs/agents/domain.md#adr-consequences"]
     },
     {
       "id": "accessibility-package",

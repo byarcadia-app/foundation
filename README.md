@@ -13,19 +13,20 @@ packer, configured in the root `vite.config.ts`.
 
 ## Commands
 
-| command                 | what it does                                                                                                                                                                     |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, test, build and `api-report`, then its Checks |
-| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                                                          |
-| `pnpm format`           | format check; `format:fix` writes                                                                                                                                                |
-| `pnpm test`             | one test project per Package and per Tool                                                                                                                                        |
-| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                     |
-| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                             |
-| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                                         |
-| `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                   |
-| `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                            |
-| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                |
-| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                               |
+| command                 | what it does                                                                                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, `adr-consequences`, test, build and `api-report`, then its Checks |
+| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                                                                              |
+| `pnpm format`           | format check; `format:fix` writes                                                                                                                                                                    |
+| `pnpm test`             | one test project per Package and per Tool                                                                                                                                                            |
+| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                         |
+| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                                 |
+| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                                                             |
+| `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                                       |
+| `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                                |
+| `pnpm adr-consequences` | each bullet of an ADR's Consequences names at most one Package as its subject                                                                                                                        |
+| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                    |
+| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                   |
 
 `pnpm install` builds anti-slop, which lint loads as a Consumer App does, and installs a pre-commit
 hook that formats, lints and type-checks the staged files. A rule edit reaches lint after `pnpm build`.
