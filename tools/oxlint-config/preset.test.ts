@@ -28,11 +28,10 @@ function installedDir(specifier: string, base: URL): string {
 }
 
 // The oxlint and tsgolint Vite+ ships, which Foundation lints with.
-const vitePlus = pathToFileURL(
-  join(installedDir("vite-plus", new URL(import.meta.url)), "package.json"),
-);
-const oxlintDir = installedDir("oxlint", vitePlus);
-const tsgolintDir = installedDir("oxlint-tsgolint", vitePlus);
+const vitePlusDir = installedDir("vite-plus", new URL(import.meta.url));
+const vitePlusManifest = pathToFileURL(join(vitePlusDir, "package.json"));
+const oxlintDir = installedDir("oxlint", vitePlusManifest);
+const tsgolintDir = installedDir("oxlint-tsgolint", vitePlusManifest);
 
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -50,9 +49,25 @@ const extendsPreset: Oxlintrc = {
   extends: ["./node_modules/@byarcadia-app/oxlint-config/preset.json"],
 };
 
-// A Consumer App that installs the Tool, linked into its `node_modules` as pnpm links it. Its
-// `.oxlintrc.json` extends the preset by path and sets nothing else, unless a test passes another.
-function consumerApp(sources: Record<string, string>, oxlintrc: Oxlintrc = extendsPreset): string {
+// How the app sets up lint: the config file it writes, that file's text, and whether oxlint runs
+// under Vite+, which reads `lint` from `vite.config.ts`.
+interface Setup {
+  configFile: string;
+  config: string;
+  vitePlus: boolean;
+}
+
+function oxlintrcSetup(oxlintrc: Oxlintrc): Setup {
+  return { configFile: ".oxlintrc.json", config: JSON.stringify(oxlintrc), vitePlus: false };
+}
+
+// A Consumer App that installs the Tool, oxlint and Vite+, linked into its `node_modules` as pnpm
+// links them. Its `.oxlintrc.json` extends the preset by path and sets nothing else, unless a test
+// passes another setup.
+function consumerApp(
+  sources: Record<string, string>,
+  setup: Setup = oxlintrcSetup(extendsPreset),
+): string {
   const root = mkdtempSync(join(tmpdir(), "byarcadia-oxlint-config-"));
   onTestFinished(() => {
     rmSync(root, { recursive: true, force: true });
@@ -60,7 +75,9 @@ function consumerApp(sources: Record<string, string>, oxlintrc: Oxlintrc = exten
 
   mkdirSync(join(root, "node_modules/@byarcadia-app"), { recursive: true });
   symlinkSync(toolDir, join(root, "node_modules/@byarcadia-app/oxlint-config"), "dir");
-  write(root, ".oxlintrc.json", JSON.stringify(oxlintrc));
+  symlinkSync(oxlintDir, join(root, "node_modules/oxlint"), "dir");
+  symlinkSync(vitePlusDir, join(root, "node_modules/vite-plus"), "dir");
+  write(root, setup.configFile, setup.config);
   write(
     root,
     "tsconfig.json",
@@ -70,9 +87,10 @@ function consumerApp(sources: Record<string, string>, oxlintrc: Oxlintrc = exten
         jsx: "react-jsx",
         module: "preserve",
         moduleResolution: "bundler",
+        skipLibCheck: true,
         noEmit: true,
       },
-      include: ["src"],
+      include: ["src", "*.ts", "*.mts"],
     }),
   );
   for (const [path, source] of Object.entries(sources)) {
@@ -82,15 +100,19 @@ function consumerApp(sources: Record<string, string>, oxlintrc: Oxlintrc = exten
   return root;
 }
 
-// oxlint as the app runs it on its own. Under `VP_VERSION`, which Vite+ sets for this test, oxlint
-// loads `vite.config.ts` in place of the app's `.oxlintrc.json`.
-function oxlint(root: string, flags: string[]): { status: number | null; output: string } {
+// oxlint as the app runs it: under `VP_VERSION`, which Vite+ sets for this test too, oxlint loads
+// `vite.config.ts` in place of the app's own config, so a run on its own drops it.
+function oxlint(
+  root: string,
+  setup: Setup,
+  flags: string[],
+): { status: number | null; output: string } {
   const run = spawnSync(process.execPath, [join(oxlintDir, "bin", "oxlint"), ...flags], {
     cwd: root,
     encoding: "utf8",
     env: {
       ...process.env,
-      VP_VERSION: undefined,
+      VP_VERSION: setup.vitePlus ? process.env.VP_VERSION : undefined,
       OXLINT_TSGOLINT_PATH: join(tsgolintDir, "bin", "tsgolint.js"),
     },
   });
@@ -134,8 +156,16 @@ function isReport(value: unknown): value is { diagnostics: Diagnostic[] } {
 
 // What oxlint reports for the app, each finding by its rule, such as `eslint(no-debugger)`, or by
 // its message when no rule reports it. Every finding the preset turns on is an error.
-function findings(sources: Record<string, string>, flags: string[] = []): string[] {
-  const { output } = oxlint(consumerApp(sources), ["--format", "json", ...flags, "src"]);
+function findings(
+  sources: Record<string, string>,
+  flags: string[] = [],
+  setup: Setup = oxlintrcSetup(extendsPreset),
+): string[] {
+  return findingsIn(consumerApp(sources, setup), setup, [...flags, "src"]);
+}
+
+function findingsIn(root: string, setup: Setup, flags: string[]): string[] {
+  const { output } = oxlint(root, setup, ["--format", "json", ...flags]);
   // A config oxlint refuses, such as one naming a rule it lacks, prints text in place of JSON.
   const report: unknown = output.startsWith("{") ? JSON.parse(output) : undefined;
   if (!isReport(report)) {
@@ -186,7 +216,8 @@ function byName(a: string, b: string): number {
 
 // Each rule's level, such as `deny`, as oxlint resolves the app's `.oxlintrc.json`.
 function resolvedRules(oxlintrc: Oxlintrc): Map<string, unknown> {
-  const { status, output } = oxlint(consumerApp({}, oxlintrc), ["--print-config"]);
+  const setup = oxlintrcSetup(oxlintrc);
+  const { status, output } = oxlint(consumerApp({}, setup), setup, ["--print-config"]);
   const config: unknown = status === 0 && output.startsWith("{") ? JSON.parse(output) : undefined;
   if (!hasRules(config)) {
     throw new Error(`oxlint --print-config exited ${String(status)}:\n${output}`);
@@ -341,3 +372,58 @@ test("the app's JS plugins, its ignores and when type-aware rules run stay the a
   expect(preset).not.toHaveProperty(["options", "typeAware"]);
   expect(preset).not.toHaveProperty(["options", "typeCheck"]);
 });
+
+// The README's setups in TypeScript: each config imports the typed entry and extends it.
+const typedSetups: Setup[] = [
+  {
+    configFile: "oxlint.config.mts",
+    config: [
+      'import oxlintConfig from "@byarcadia-app/oxlint-config";',
+      'import { defineConfig } from "oxlint";',
+      "",
+      "export default defineConfig({ extends: [oxlintConfig] });",
+      "",
+    ].join("\n"),
+    vitePlus: false,
+  },
+  {
+    configFile: "vite.config.ts",
+    config: [
+      'import oxlintConfig from "@byarcadia-app/oxlint-config";',
+      'import { defineConfig } from "vite-plus";',
+      "",
+      "export default defineConfig({ lint: { extends: [oxlintConfig] } });",
+      "",
+    ].join("\n"),
+    vitePlus: true,
+  },
+];
+
+test.each(typedSetups)(
+  "an app that extends the typed entry in `$configFile` lints by the preset",
+  (setup) => {
+    const index = [
+      "export function greet(name: any): string {",
+      "  debugger;",
+      '  return "Hello, " + "world, " + String(name);',
+      "}",
+      "",
+    ].join("\n");
+
+    expect(findings({ "index.ts": index }, [], setup).toSorted(byName)).toEqual([
+      "eslint(no-debugger)",
+      "eslint(no-useless-concat)",
+      "typescript(no-explicit-any)",
+    ]);
+  },
+);
+
+// `--type-check` runs TypeScript over the files it lints, as Foundation's lint replaces `tsc`.
+test.each(typedSetups)(
+  "`$configFile` takes the typed entry with no cast, and type-checks",
+  (setup) => {
+    const root = consumerApp({}, setup);
+
+    expect(findingsIn(root, setup, ["--type-aware", "--type-check", setup.configFile])).toEqual([]);
+  },
+);

@@ -28,8 +28,10 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                    |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                   |
 
-`pnpm install` builds anti-slop, which lint loads as a Consumer App does, and installs a pre-commit
-hook that formats, lints and type-checks the staged files. A rule edit reaches lint after `pnpm build`.
+`pnpm install` builds anti-slop, which lint loads as a Consumer App does, and `oxlint-config`'s typed
+entry, which its tests extend before the Gate's build step. It also installs a pre-commit hook that
+formats, lints and type-checks the staged files. A rule edit reaches lint, and an edit to
+`oxlint-config`'s `preset.json` reaches its typed entry, after `pnpm build`.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
 clone, so a clone where another hook manager set it gets no hook until
 `git config --unset core.hooksPath && pnpm install`.
@@ -101,9 +103,11 @@ A Tool takes the steps of a Package, with two differences:
    `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
    ADR 0003 holds for Packages only, because only Packages run on Hermes.
 
-A Tool that ships only a JSON file, as `tsconfig`, `oxlint-config` and `oxfmt-config` do, has
-nothing to pack: no `build` script and no `pack` block. Its `files` and `exports` name the file,
-and `pnpm exec publint run tools/<name>` checks what npm would serve, since `pnpm build` skips it.
+A Tool that ships only a JSON file, as `tsconfig` and `oxfmt-config` do, has nothing to pack: no
+`build` script and no `pack` block. Its `files` and `exports` name the file, and
+`pnpm exec publint run tools/<name>` checks what npm would serve, since `pnpm build` skips it.
+`oxlint-config` ships a JSON file too, beside a typed entry its build packs, so it keeps an API
+report like any packed Tool.
 
 A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
 `pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the

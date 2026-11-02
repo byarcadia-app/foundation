@@ -18,13 +18,20 @@
     "directory": "tools/oxlint-config"
   },
   "files": [
+    "dist",
     "preset.json"
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#preset.json": "./preset.json"
+  },
   "exports": {
-    ".": "./preset.json",
+    ".": "./dist/index.js",
     "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
