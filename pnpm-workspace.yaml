@@ -51,6 +51,9 @@ allowBuilds:
   # Reached through @sentry/react-native, which error-reporting's tests install. Its postinstall
   # downloads the sentry-cli binary for source map uploads; nothing in this repository runs the CLI.
   "@sentry/cli": false
+  # Reached through drizzle-kit, which generates the migrations of database's test fixture. Its
+  # postinstall checks the binary that its platform package, an optional dependency, already installs.
+  esbuild: false
 
 # The weekly Security audit workflow's `pnpm audit` fails on an advisory at level high or above.
 audit:

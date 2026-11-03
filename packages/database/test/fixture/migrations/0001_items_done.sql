@@ -1,0 +1,1 @@
+ALTER TABLE `items` ADD `done` integer DEFAULT false NOT NULL;

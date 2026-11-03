@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The entry runs only in the app's tests, on Node, and opens `node:sqlite`.
+    "types": ["node"]
+  },
+  "include": ["src/testing"],
+  "exclude": ["src/**/*.test.ts"]
+}
