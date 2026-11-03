@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { chmodSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
@@ -87,4 +87,29 @@ test("refuses a name the catalogue holds as a group, and writes nothing", () => 
   }).toThrow('@byarcadia-app/widgets is taken: .ai/primitives.json has a group "widgets"');
   expect(existsSync(join(root, "packages/widgets"))).toBe(false);
   expect(read(root, ".ai/primitives.json")).toBe(withGroup);
+});
+
+test("refuses a name whose Primitive id the catalogue already holds, and writes nothing", () => {
+  const root = repository();
+  const withPrimitive = catalogue.replace('"id": "dates-package"', '"id": "widgets-package"');
+  write(root, ".ai/primitives.json", withPrimitive);
+
+  expect(() => {
+    newPackage(root, "widgets");
+  }).toThrow(
+    '@byarcadia-app/widgets is taken: .ai/primitives.json has a Primitive "widgets-package"',
+  );
+  expect(existsSync(join(root, "packages/widgets"))).toBe(false);
+  expect(read(root, ".ai/primitives.json")).toBe(withPrimitive);
+});
+
+test("a template file it cannot read writes nothing, so the name stays free", () => {
+  const root = repository();
+  chmodSync(join(root, "templates/package/src/index.ts"), 0o000);
+
+  expect(() => {
+    newPackage(root, "widgets");
+  }).toThrow("EACCES");
+  expect(existsSync(join(root, "packages/widgets"))).toBe(false);
+  expect(read(root, ".ai/primitives.json")).toBe(catalogue);
 });

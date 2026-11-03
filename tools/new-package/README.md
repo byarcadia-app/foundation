@@ -29,8 +29,10 @@ It refuses a name that `packages/` or `tools/` already holds, since a Package an
 `@byarcadia-app` scope, and one the catalogue already lists as a group. A refused name writes
 nothing.
 
-The copy is a private Package with one export, `example`, its test, and a README of the sections
-every Package README holds.
+The copy is a private Package with one export, `example`, and its test. Its README skeleton holds
+the Grateful Me commit and files the code is read from, a Setup in which the app installs and
+initializes the vendor SDK, with the peer table and the release-age note, a section for `example`,
+Errors and License.
 
 ## The template
 

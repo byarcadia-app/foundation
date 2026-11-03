@@ -58,7 +58,8 @@ one the Gate accepts. From the copy:
    carries its extension; lint enforces both. A `test/` directory takes a `#test/*` entry in
    `imports`. An option only the tests need, such as DOM types, goes in `tsconfig.test.json`: the
    type check uses the options of the config that includes a file.
-2. Fill the README skeleton: what the Package does, the Grateful Me files its code is read from, the
+2. Fill the README skeleton: what the Package does, the Grateful Me commit and files its code is
+   read from, the
    setup in which the app installs and initializes the vendor SDK (ADR 0007), a section per export,
    and its errors. Open the summary of its Primitive with what the Package does.
 3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
@@ -109,7 +110,8 @@ copy. The `payments` skill is the example to follow.
 
 ## Adding a Tool
 
-A Tool has the layout the template gives a Package, with two differences:
+A Tool takes the `package.json` fields and `imports`, the `vite.config.ts` and the test layout of
+the Package template, `templates/package/`, by hand, with two differences:
 
 1. It lives in `tools/<name>/`. The workspace, the test projects and the `primitives` and
    `comment-budget` Checks cover `tools/` as they cover `packages/`.

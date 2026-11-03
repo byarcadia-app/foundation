@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 
 /** The name the template holds wherever a Package's own name goes. */
 const placeholder = "package-name";
@@ -14,27 +14,30 @@ const catalogueFile = ".ai/primitives.json";
 /** The directory name of a Package, and the part of `@byarcadia-app/<name>` after the scope. */
 const packageName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
-type Entries = { groups: { id: string }[]; primitives: object[] };
+/** A group or a Primitive: only its id is read, and every other field is written back as it is. */
+type Entry = { id: string };
+
+/** The groups and Primitives of the catalogue, or the ones the template adds to it. */
+type Entries = { groups: Entry[]; primitives: Entry[] };
 
 type Catalogue = Entries & { version: number };
 
-function isObject(value: unknown): value is object {
-  return typeof value === "object" && value !== null;
-}
-
-function isGroup(value: unknown): value is Entries["groups"][number] {
-  return isObject(value) && "id" in value && typeof value.id === "string";
+function isEntry(value: unknown): value is Entry {
+  return (
+    typeof value === "object" && value !== null && "id" in value && typeof value.id === "string"
+  );
 }
 
 function isEntries(value: unknown): value is Entries {
   return (
-    isObject(value) &&
+    typeof value === "object" &&
+    value !== null &&
     "groups" in value &&
     Array.isArray(value.groups) &&
-    value.groups.every(isGroup) &&
+    value.groups.every(isEntry) &&
     "primitives" in value &&
     Array.isArray(value.primitives) &&
-    value.primitives.every(isObject)
+    value.primitives.every(isEntry)
   );
 }
 
@@ -42,12 +45,13 @@ function isCatalogue(value: unknown): value is Catalogue {
   return isEntries(value) && "version" in value && typeof value.version === "number";
 }
 
-function readEntries(root: string, file: string, name: string): Entries {
+function readTemplateEntries(root: string, name: string): Entries {
+  const file = join(template, templatePrimitives);
   const parsed: unknown = JSON.parse(
     readFileSync(join(root, file), "utf8").replaceAll(placeholder, name),
   );
   if (!isEntries(parsed)) {
-    throw new Error(`${file} holds no groups of string ids, or no primitives array of objects`);
+    throw new Error(`${file} holds no groups and primitives arrays of entries with a string id`);
   }
   return parsed;
 }
@@ -56,13 +60,35 @@ function readCatalogue(root: string): Catalogue {
   const parsed: unknown = JSON.parse(readFileSync(join(root, catalogueFile), "utf8"));
   if (!isCatalogue(parsed)) {
     throw new Error(
-      `${catalogueFile} holds no version, no groups of string ids, or no primitives array of objects`,
+      `${catalogueFile} holds no version, or no groups and primitives arrays of entries with a string id`,
     );
   }
   return parsed;
 }
 
-function lines(entries: object[]): string {
+/** Why `name` is taken, or `undefined` while it is free. */
+function takenBy(
+  root: string,
+  name: string,
+  catalogue: Catalogue,
+  added: Entries,
+): string | undefined {
+  const unit = [join("packages", name), join("tools", name)].find((path) =>
+    existsSync(join(root, path)),
+  );
+  if (unit !== undefined) {
+    return `${unit} exists`;
+  }
+  if (catalogue.groups.some((group) => group.id === name)) {
+    return `${catalogueFile} has a group "${name}"`;
+  }
+  const clash = added.primitives.find(({ id }) =>
+    catalogue.primitives.some((primitive) => primitive.id === id),
+  );
+  return clash === undefined ? undefined : `${catalogueFile} has a Primitive "${clash.id}"`;
+}
+
+function lines(entries: Entry[]): string {
   return entries.map((entry) => JSON.stringify(entry)).join(",\n");
 }
 
@@ -73,7 +99,8 @@ function serialize({ version, groups, primitives }: Catalogue): string {
 
 /**
  * Copies the template into `packages/<name>`, with `name` in place of the placeholder, and adds the
- * template's group and Primitive to the catalogue. Returns the paths it wrote, for the formatter.
+ * template's group and Primitive to the catalogue. Reads everything before it writes, so a refusal
+ * or a failed read writes nothing. Returns the paths it wrote, for the formatter.
  */
 export function newPackage(root: string, name: string): string[] {
   if (!packageName.test(name)) {
@@ -81,25 +108,24 @@ export function newPackage(root: string, name: string): string[] {
       `${JSON.stringify(name)} is no Package name: lowercase words of letters and digits, joined by single hyphens, the first opening with a letter`,
     );
   }
-  const target = join("packages", name);
-  for (const unit of [target, join("tools", name)]) {
-    if (existsSync(join(root, unit))) {
-      throw new Error(`@byarcadia-app/${name} is taken: ${unit} exists`);
-    }
-  }
   const catalogue = readCatalogue(root);
-  if (catalogue.groups.some((group) => group.id === name)) {
-    throw new Error(`@byarcadia-app/${name} is taken: ${catalogueFile} has a group "${name}"`);
+  const added = readTemplateEntries(root, name);
+  const taken = takenBy(root, name, catalogue, added);
+  if (taken !== undefined) {
+    throw new Error(`@byarcadia-app/${name} is taken: ${taken}`);
   }
-  const added = readEntries(root, join(template, templatePrimitives), name);
-  const files = readdirSync(join(root, template), { recursive: true, withFileTypes: true })
+  const target = join("packages", name);
+  const copies = readdirSync(join(root, template), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name).slice(join(root, template).length + 1))
-    .filter((file) => file !== templatePrimitives);
-  for (const file of files) {
-    const content = readFileSync(join(root, template, file), "utf8");
-    mkdirSync(dirname(join(root, target, file)), { recursive: true });
-    writeFileSync(join(root, target, file), content.replaceAll(placeholder, name));
+    .map((entry) => relative(join(root, template), join(entry.parentPath, entry.name)))
+    .filter((file) => file !== templatePrimitives)
+    .map((file) => ({
+      path: join(root, target, file),
+      content: readFileSync(join(root, template, file), "utf8").replaceAll(placeholder, name),
+    }));
+  for (const { path, content } of copies) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
   }
   writeFileSync(
     join(root, catalogueFile),
