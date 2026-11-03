@@ -1,6 +1,11 @@
 #!/usr/bin/env node
+import * as z from "zod/mini";
+
 import { nativeFingerprint } from "#src/native-fingerprint.ts";
 import type { Mode } from "#src/native-fingerprint.ts";
+
+// zod/mini loads no locale, and an issue reads "Invalid input" without one.
+z.config(z.locales.en());
 
 const usage = "Usage: native-fingerprint [--write [--force]]";
 

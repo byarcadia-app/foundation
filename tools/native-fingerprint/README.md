@@ -12,7 +12,7 @@ Grateful Me keeps its own copy.
 
 ## Setup
 
-The app runs Expo SDK 57 or later, and its config sets `runtimeVersion: { policy: "appVersion" }`.
+The app runs Expo SDK 57 or 58, and its config sets `runtimeVersion: { policy: "appVersion" }`.
 The Tool loads `expo/fingerprint` and `expo/config` from the app's own `expo`, so it installs no
 `expo` of its own.
 
@@ -47,14 +47,17 @@ The Tool loads `expo/fingerprint` and `expo/config` from the app's own `expo`, s
 | `native-fingerprint --write`         | records the fingerprint, and refuses one that changed under the recorded `version`              |
 | `native-fingerprint --write --force` | records the fingerprint under the recorded `version`, for a native package's JavaScript release |
 
-The command exits with 0 when it passes or records, 1 when it fails, and 2 on an argument it does
-not know. Each failure says what to do:
+The command exits with 0 when it passes or records, 1 when it fails, and 2 with the usage on any
+other arguments. Each failure says what to do, in terms of the bare command; run it through the
+app's scripts, so `env -u` applies:
 
 - **The native surface changed under the recorded `version`.** It lists each entry added, removed
   or changed. Bump `version` in the app config, then run `--write`. `--force` is only for a release
   of a native package that changed no native code; unsure, bump.
 - **The record holds another `version`.** Run `--write`.
 - **The record is missing.** Run `--write`.
+- **The record is not one the command wrote**, such as one a merge left conflicted. Run
+  `--write --force`.
 
 ## What it fingerprints
 
@@ -74,3 +77,10 @@ not know. Each failure says what to do:
 - **The variant.** The app's script unsets the variable its config reads, as in Setup.
 - **The `runtimeVersion` policy.** The command takes `appVersion` as given and never reads
   `runtimeVersion`; under another policy its record guards nothing.
+
+## Versions
+
+The packed command runs on an app on Expo SDK 57.0.31 and one on 58.0.19. SDK 58 writes React
+Native's autolinking config as a list where SDK 57 keys it by package; both split per package. An
+SDK whose `expo/fingerprint` or `expo/config` lacks a call the command makes fails with that call
+named. Its tests run on Node 24, against a fake `expo`.

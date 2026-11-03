@@ -76,6 +76,21 @@ describe("summarize", () => {
     ]);
   });
 
+  test("gives each package of React Native's autolinking an entry in the list Expo SDK 58 writes", () => {
+    const rnAutolinking = {
+      id: "rncoreAutolinkingConfig:ios",
+      contents: JSON.stringify([
+        { name: "expo", platforms: { ios: { version: "58.0.19" } } },
+        { name: "react-native-mmkv", platforms: { ios: { version: "4.1.0" } } },
+      ]),
+    };
+
+    expect(Object.keys(summarize([rnAutolinking]).sources)).toEqual([
+      "rn module expo",
+      "rn module react-native-mmkv",
+    ]);
+  });
+
   test("hashes one package at one version the same in any pnpm store path", () => {
     const before = summarize(inStore("@babel+core@7.29.6"));
     const after = summarize(inStore("@babel+core@7.29.7"));

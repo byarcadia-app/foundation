@@ -44,7 +44,7 @@ const configSchema = z.object({
     input: [z.string(), z.object({ skipSDKVersionRequirement: z.boolean() })],
     output: z.object({
       exp: z.object({
-        version: z.string({ error: "the app config sets no `version`" }),
+        version: z.string(),
         platforms: z.array(z.string()),
       }),
     }),
@@ -53,6 +53,13 @@ const configSchema = z.object({
 
 function isPlatform(name: string): name is Platform {
   return platformSchema.safeParse(name).success;
+}
+
+/** One line per issue, under the path into the value where zod found it. */
+function describe(error: z.core.$ZodError): string {
+  return error.issues
+    .map(({ path, message }) => `  \`${path.map(String).join(".")}\`: ${message}`)
+    .join("\n");
 }
 
 /** Loads `name` from the `expo` the app installs, so the fingerprint follows the app's Expo SDK. */
@@ -70,25 +77,22 @@ function load<T>(root: string, name: string, schema: z.ZodMiniType<T>): T {
   const loaded = schema.safeParse(require(path));
   if (!loaded.success) {
     throw new Error(
-      `the app's \`${name}\` lacks a call native-fingerprint makes; it needs Expo SDK 57 or later.`,
+      `the app's \`${name}\` lacks what native-fingerprint calls on Expo SDK 57 and 58:\n${describe(loaded.error)}`,
       { cause: loaded.error },
     );
   }
   return loaded.data;
 }
 
-/** Runs a call into the app's `expo`, and names what it returned that the Tool cannot read. */
-async function call<T>(name: string, run: () => T | Promise<T>): Promise<T> {
+/** Calls into the app's `expo`, and names where what it returned breaks the Tool's schema. */
+async function callExpo<T>(name: string, run: () => T | Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {
     if (error instanceof z.core.$ZodError) {
-      const issues = error.issues.map(({ message }) => message);
       throw new Error(
-        `\`${name}\` returned what native-fingerprint cannot read: ${issues.join("; ")}.`,
-        {
-          cause: error,
-        },
+        `the app's \`${name}\` returned what native-fingerprint cannot read:\n${describe(error)}`,
+        { cause: error },
       );
     }
     throw error;
@@ -101,7 +105,7 @@ export async function readApp(root: string): Promise<{ version: string; sources:
   const fingerprint = load(root, "expo/fingerprint", fingerprintSchema);
 
   // The config the store's users run: the app's script unsets the variant its config reads.
-  const { exp } = await call("expo/config", () =>
+  const { exp } = await callExpo("expo/config", () =>
     config.getConfig(root, { skipSDKVersionRequirement: true }),
   );
   const platforms = exp.platforms.filter(isPlatform);
@@ -110,7 +114,7 @@ export async function readApp(root: string): Promise<{ version: string; sources:
   }
 
   const { DEFAULT_SOURCE_SKIPS, SourceSkips } = fingerprint;
-  const { sources } = await call("expo/fingerprint", () =>
+  const { sources } = await callExpo("expo/fingerprint", () =>
     fingerprint.createFingerprintAsync(root, {
       platforms,
       silent: true,

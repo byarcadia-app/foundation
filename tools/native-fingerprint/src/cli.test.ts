@@ -143,14 +143,46 @@ test("an app config that names neither iOS nor Android fails", () => {
   });
 });
 
-test("a record it cannot read, such as one a merge left conflicted, fails and says how to replace it", () => {
+test("a record it cannot read, such as one a merge left conflicted, fails until `--write --force` replaces it", () => {
   const root = app();
   write(root, "native-fingerprint.json", '<<<<<<< HEAD\n{ "version": "1.0.0" }\n');
 
-  expect(run(root)).toEqual({
+  const checked = run(root);
+  const forced = run(root, "--write", "--force");
+
+  expect(checked).toEqual({
     status: 1,
     stdout: "",
     stderr:
-      "native-fingerprint: native-fingerprint.json is not a record native-fingerprint wrote; delete it and run `native-fingerprint --write`.\n",
+      "native-fingerprint: native-fingerprint.json is not a record native-fingerprint wrote; `native-fingerprint --write --force` records it anew.\n",
   });
+  expect(forced.status).toBe(0);
+  expect(run(root).status).toBe(0);
+});
+
+test("an `expo` that lacks a call it makes fails and names the call", () => {
+  const root = app();
+  write(root, "node_modules/expo/fingerprint.js", "exports.DEFAULT_SOURCE_SKIPS = 512;\n");
+
+  expect(run(root).stderr).toBe(
+    [
+      "native-fingerprint: the app's `expo/fingerprint` lacks what native-fingerprint calls on Expo SDK 57 and 58:",
+      "  `SourceSkips`: Invalid input: expected object, received undefined",
+      "  `createFingerprintAsync`: Invalid input: expected function, received undefined",
+      "",
+    ].join("\n"),
+  );
+});
+
+test("an `expo` that returns what it cannot read fails and names where", () => {
+  const root = app();
+  write(root, "fingerprint-sources.json", '[{ "type": "file", "hash": "1c0n" }]');
+
+  expect(run(root).stderr).toBe(
+    [
+      "native-fingerprint: the app's `expo/fingerprint` returned what native-fingerprint cannot read:",
+      "  `sources.0`: Invalid input",
+      "",
+    ].join("\n"),
+  );
 });

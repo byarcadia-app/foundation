@@ -22,10 +22,16 @@ const expoAutolinkingSchema = z.looseObject({
   modules: z.array(z.looseObject({ packageName: z.string() })),
 });
 
-const keyedSchema = z.record(z.string(), z.unknown());
+// Expo SDK 57 keys React Native's autolinking by package; SDK 58 lists each package with its name.
+const rnAutolinkingSchema = z.union([
+  z.array(z.looseObject({ name: z.string() })),
+  z.record(z.string(), z.unknown()),
+]);
+
+const appConfigSchema = z.record(z.string(), z.unknown());
 
 /** The autolinking configs by package and the app config by key, so a change names what moved. */
-function split(id: string, text: string): [string, unknown][] | undefined {
+function splitByPackageOrKey(id: string, text: string): [string, unknown][] | undefined {
   if (id.startsWith("expoAutolinkingConfig:")) {
     const parsed = expoAutolinkingSchema.safeParse(JSON.parse(text));
     if (!parsed.success) {
@@ -37,28 +43,36 @@ function split(id: string, text: string): [string, unknown][] | undefined {
       ...modules.map((module): [string, unknown] => [`expo module ${module.packageName}`, module]),
     ];
   }
-  const prefix =
-    id === "expoConfig"
-      ? "app config"
-      : id.startsWith("rncoreAutolinkingConfig:")
-        ? "rn module"
-        : undefined;
-  if (prefix === undefined) {
-    return undefined;
+  if (id.startsWith("rncoreAutolinkingConfig:")) {
+    const parsed = rnAutolinkingSchema.safeParse(JSON.parse(text));
+    if (!parsed.success) {
+      return undefined;
+    }
+    const packages = Array.isArray(parsed.data)
+      ? parsed.data.map((entry): [string, unknown] => [entry.name, entry])
+      : Object.entries(parsed.data);
+    return packages.map(([name, entry]): [string, unknown] => [`rn module ${name}`, entry]);
   }
-  const parsed = keyedSchema.safeParse(JSON.parse(text));
-  return parsed.success
-    ? Object.entries(parsed.data).map(([key, value]): [string, unknown] => [
-        `${prefix} ${key}`,
-        value,
-      ])
-    : undefined;
+  if (id === "expoConfig") {
+    const parsed = appConfigSchema.safeParse(JSON.parse(text));
+    return parsed.success
+      ? Object.entries(parsed.data).map(([key, value]): [string, unknown] => [
+          `app config ${key}`,
+          value,
+        ])
+      : undefined;
+  }
+  return undefined;
 }
 
 /** Each entry of a source and the text that hashes it; any other source is one entry. */
-function entries(id: string, contents: string): [string, string][] {
+function entriesOf(id: string, contents: string): [string, string][] {
   const text = normalize(contents);
-  return split(id, text)?.map(([key, value]) => [key, JSON.stringify(value)]) ?? [[id, text]];
+  return (
+    splitByPackageOrKey(id, text)?.map(([key, value]) => [key, JSON.stringify(value)]) ?? [
+      [id, text],
+    ]
+  );
 }
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -74,7 +88,7 @@ export function summarize(sources: readonly Source[]): Summary {
   };
   for (const source of sources) {
     if ("contents" in source) {
-      for (const [key, text] of entries(source.id, source.contents)) {
+      for (const [key, text] of entriesOf(source.id, source.contents)) {
         add(key, sha1(text));
       }
     } else if (source.hash !== null) {
@@ -83,7 +97,7 @@ export function summarize(sources: readonly Source[]): Summary {
   }
   const sorted = [...hashes]
     .map(([key, all]): [string, string] => [key, combine(all)])
-    .sort(([a], [b]) => byCodeUnit(a, b));
+    .toSorted(([a], [b]) => byCodeUnit(a, b));
   return {
     hash: sha1(sorted.map(([key, hash]) => `${key} ${hash}\n`).join("")),
     sources: Object.fromEntries(sorted),
@@ -92,7 +106,7 @@ export function summarize(sources: readonly Source[]): Summary {
 
 /** One line per entry added, removed or changed from `before` to `after`. */
 export function changes(before: Record<string, string>, after: Record<string, string>): string[] {
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort(byCodeUnit);
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].toSorted(byCodeUnit);
   return keys.flatMap((key) => {
     if (!(key in before)) {
       return [`  added    ${key}`];

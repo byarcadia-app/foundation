@@ -5,6 +5,7 @@ import * as z from "zod/mini";
 
 import { readApp } from "#src/expo.ts";
 import { changes, summarize } from "#src/summary.ts";
+import type { Summary } from "#src/summary.ts";
 
 /** `check` compares; `write` records unless the surface moved under the recorded version; `force` records. */
 export type Mode = "check" | "write" | "force";
@@ -13,13 +14,14 @@ export type Outcome = { ok: boolean; message: string };
 
 const RECORD = "native-fingerprint.json";
 
-const recordSchema = z.object({
+type FingerprintRecord = Summary & { version: string };
+
+// The annotation fails the type check when the schema and the summary `summarize` returns drift apart.
+const recordSchema: z.ZodMiniType<FingerprintRecord, FingerprintRecord> = z.object({
   version: z.string(),
   hash: z.string(),
   sources: z.record(z.string(), z.string()),
 });
-
-type FingerprintRecord = z.infer<typeof recordSchema>;
 
 function readRecord(root: string): FingerprintRecord | undefined {
   const path = join(root, RECORD);
@@ -31,7 +33,7 @@ function readRecord(root: string): FingerprintRecord | undefined {
     return recordSchema.parse(JSON.parse(text));
   } catch (error) {
     throw new Error(
-      `${RECORD} is not a record native-fingerprint wrote; delete it and run \`native-fingerprint --write\`.`,
+      `${RECORD} is not a record native-fingerprint wrote; \`native-fingerprint --write --force\` records it anew.`,
       { cause: error },
     );
   }
@@ -40,7 +42,8 @@ function readRecord(root: string): FingerprintRecord | undefined {
 export async function nativeFingerprint(root: string, mode: Mode): Promise<Outcome> {
   const { version, sources } = await readApp(root);
   const current = summarize(sources);
-  const recorded = readRecord(root);
+  // `force` replaces the record whatever it holds, one a merge left conflicted included.
+  const recorded = mode === "force" ? undefined : readRecord(root);
   const sameVersion = recorded?.version === version;
 
   if (sameVersion && recorded.hash !== current.hash && mode !== "force") {
