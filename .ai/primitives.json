@@ -20,7 +20,8 @@
     { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" },
     { "id": "haptics", "name": "@byarcadia-app/haptics" },
     { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
-    { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" }
+    { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
+    { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" }
   ],
   "primitives": [
     {
@@ -515,6 +516,19 @@
         "tools/pnpm-config/README.md#setup",
         "tools/pnpm-config/README.md#what-it-sets",
         "tools/pnpm-config/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "native-fingerprint-tool",
+      "name": "native-fingerprint Tool",
+      "group": "native-fingerprint",
+      "summary": "The command that fails an Expo app's native change under its recorded version: record, per-package hash, tests",
+      "code": ["tools/native-fingerprint"],
+      "docs": [
+        "tools/native-fingerprint/README.md#setup",
+        "tools/native-fingerprint/README.md#usage",
+        "tools/native-fingerprint/README.md#what-it-fingerprints",
+        "tools/native-fingerprint/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]
