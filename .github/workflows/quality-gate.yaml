@@ -58,3 +58,10 @@ jobs:
       # file means the committed package.json is stale.
       - name: 🧾 No uncommitted build output
         run: git diff --exit-code
+
+      # A Package copied from the template passes the Gate before its first edit. After the diff
+      # above, since the copy adds its Primitive to `.ai/primitives.json`.
+      - name: 📦 Gate on a copy of the Package template
+        run: |
+          pnpm new-package template-check
+          pnpm check
