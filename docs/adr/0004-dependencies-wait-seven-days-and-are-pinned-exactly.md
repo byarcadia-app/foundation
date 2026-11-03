@@ -4,7 +4,7 @@ status: accepted
 
 # Dependencies wait seven days and are pinned exactly
 
-A dependency resolves only after it has been public for seven days (`minimumReleaseAge` with `minimumReleaseAgeStrict`), and every one is pinned to an exact version. The week gives a compromised release time to be found and pulled before it reaches the lockfile of a repository that publishes to npm. `pnpm-workspace.yaml` adds `trustPolicy: no-downgrade`, `blockExoticSubdeps`, `strictDepBuilds` and a weekly audit at level high.
+A dependency resolves only after it has been public for seven days (`minimumReleaseAge` with `minimumReleaseAgeStrict`), and every one is pinned to an exact version. The week gives a compromised release time to be found and pulled before it reaches the lockfile of a repository that publishes to npm. The policy adds `trustPolicy: no-downgrade`, `blockExoticSubdeps` and `strictDepBuilds`, which `@byarcadia-app/pnpm-config` ships and `pnpm-workspace.yaml` includes, and a weekly audit at level high.
 
 ## Consequences
 

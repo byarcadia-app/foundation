@@ -7,24 +7,35 @@ packages:
 # --- Supply chain security: mandatory, do not remove or weaken ---
 # https://pnpm.io/supply-chain-security
 
-# Minutes a release must have existed before it may be installed: 7 days.
-# A just-published version fails `pnpm add` by design. One-shot bypass for a genuine hotfix:
-#   pnpm add -D <pkg> --config.minimumReleaseAge=0
-minimumReleaseAge: 10080
+# Foundation installs under the policy it publishes: the five settings `include` names come from
+# `@byarcadia-app/pnpm-config`, whose README says what each one does. Pinned with its integrity, the
+# Tool skips the seven-day wait, with the owner's yes: the owner publishes every release of it.
+configDependencies:
+  "@byarcadia-app/pnpm-config": "0.1.1+sha512-85jFbgP6mBpeiHnE6D3nGvkgsIIhpeWLlR3OPfHdyu/RtH2JvYJi6etDqpNvROvWn7shPdR6eGSCP7Ud/g3kig=="
 
-# When no version in a range clears the age gate, fail instead of falling back to an older one.
-minimumReleaseAgeStrict: true
+# The Tool's seven-day wait fails `pnpm add` of a just-published version by design. One-shot bypass
+# for a genuine hotfix, with the owner's yes (ADR 0004):
+#   pnpm add -D <pkg> --config.minimumReleaseAge=0
+include:
+  "@byarcadia-app/pnpm-config":
+    - minimumReleaseAge
+    - minimumReleaseAgeStrict
+    - blockExoticSubdeps
+    - trustPolicy
+    - strictDepBuilds
+
+# pnpm installs config dependencies, and the pnpm that `packageManager` names, before it loads the
+# Tool's settings; an unset `bootConfig` setting falls back to global config, the environment or the
+# default. These hold the pnpm `packageManager` names to the seven-day wait and no-downgrade policy.
+bootConfig:
+  minimumReleaseAge: 10080
+  minimumReleaseAgeStrict: true
+  trustPolicy: no-downgrade
 
 # Exempt from the wait with the owner's yes: dw-sdlc is the owner's own package, published only
 # through npm trusted publishing. It goes if dw-sdlc ever publishes another way.
 minimumReleaseAgeExclude:
   - dw-sdlc
-
-# Our own direct dependencies may come from git or a tarball URL; a transitive one may not.
-blockExoticSubdeps: true
-
-# Refuse an install whose provenance or trust signals regressed against the lockfile.
-trustPolicy: no-downgrade
 
 # Each exclusion is one exact version, with the reason it exists and when it goes.
 trustPolicyExclude:
@@ -33,16 +44,15 @@ trustPolicyExclude:
   # last 6.x, so no attested version satisfies the range. Drop once @babel/core moves off semver 6.
   - semver@6.3.1
 
-# An unreviewed lifecycle script fails the install. Every `allowBuilds` entry is a decision:
-# `true` means someone read that install script and accepts it, `false` that it never runs.
-strictDepBuilds: true
-
-# Each entry gets a comment on what its script does and why it may or may not run.
+# The Tool's `strictDepBuilds` fails an install on an unreviewed lifecycle script. Every entry is a
+# decision: `true` means someone read that script and accepts it, `false` that it never runs. Each
+# one gets a comment on what its script does and why it may or may not run.
 allowBuilds:
   # Reached through @sentry/react-native, which error-reporting's tests install. Its postinstall
   # downloads the sentry-cli binary for source map uploads; nothing in this repository runs the CLI.
   "@sentry/cli": false
 
+# The weekly Security audit workflow's `pnpm audit` fails on an advisory at level high or above.
 audit:
   level: high
 

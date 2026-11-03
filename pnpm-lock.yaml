@@ -4,13 +4,19 @@ lockfileVersion: '9.0'
 importers:
 
   .:
-    configDependencies: {}
+    configDependencies:
+      '@byarcadia-app/pnpm-config':
+        specifier: 0.1.1
+        version: 0.1.1
     packageManagerDependencies:
       pnpm:
         specifier: 12.16.0
         version: 12.16.0
 
 packages:
+
+  '@byarcadia-app/pnpm-config@0.1.1':
+    resolution: {integrity: sha512-85jFbgP6mBpeiHnE6D3nGvkgsIIhpeWLlR3OPfHdyu/RtH2JvYJi6etDqpNvROvWn7shPdR6eGSCP7Ud/g3kig==}
 
   '@pnpm/exe.android-arm64@12.16.0':
     resolution: {integrity: sha512-Air4kk1RA4C8PGkkIH91eme/ERTV6xEmPfJS+OO1UMMzx7ZDeM44WGfcizGPnQbWiqfJ0l7TSttzYzQ0FvRLIA==}
@@ -95,6 +101,8 @@ packages:
     hasBin: true
 
 snapshots:
+
+  '@byarcadia-app/pnpm-config@0.1.1': {}
 
   '@pnpm/exe.android-arm64@12.16.0':
     optional: true
