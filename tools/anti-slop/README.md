@@ -65,7 +65,7 @@ from `./rules/`.
 
 - A rule ships when it is generic TypeScript or holds for any byArcadia Expo app. A rule that names
   one app's own components, modules, files or setup stays in that app; ADR 0008 names the ones
-  Grateful Me keeps.
+  Grateful Me keeps. A rule that needs one file of the app takes its path as an option.
 - A first-party rule arrives when a real bug or review finding in Foundation or a Consumer App calls
   for it, written test first.
 - Foundation turns each registered rule on at `error` or leaves it off; nothing sits at `warn`. A
@@ -101,6 +101,7 @@ from `./rules/`.
 | `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                | error                                                                              |
 | `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it            | error                                                                              |
 | `no-cross-platform-branch`                    | first-party | web or android branches, and loading `react-native-web` or `react-dom`                              | off: an iOS-only app's policy, and `payments` handles Android                      |
+| `no-database-open-outside-client`             | first-party | expo-sqlite's `openDatabaseSync` outside the file `{ "owner": "src/db/client.ts" }` names           | error: no Package opens the app's connection (ADR 0010)                            |
 | `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                   | error                                                                              |
 | `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                          | error                                                                              |
 | `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX children                                                            | error                                                                              |
@@ -121,6 +122,12 @@ Where the rules stop:
   `Card` is never mistaken for it. One reached through a namespace, as `HeroUI.Card`, goes unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
+- `no-database-open-outside-client` takes `owner` as a path from the app's root, `src/db/client.ts`
+  unless the app sets another, and resolves it against the directory lint runs in, so an app lints
+  from its root. A namespace import, `require`, `import()` and `export *` of `expo-sqlite`
+  reach every export, so each is reported whichever export the file reads. It reads the package's
+  root entry alone, and `openDatabaseSync` alone: `openDatabaseAsync` and `SQLiteProvider` open a
+  connection it does not see.
 - `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.
@@ -131,6 +138,8 @@ Where the rules stop:
    `oxlint/plugins-dev`. `vitest.setup.ts` wires it to vitest and parses every case as TSX.
 2. Write the rule in `src/rules/<rule-name>.ts` with `defineRule` from `@oxlint/plugins`, its export
    typed `Rule`. Helpers shared between rules live in `src/shared/`.
+   A rule with an option declares its `schema` and `defaultOptions`, and its row in the table below
+   shows how an app sets it.
 3. Register it under `<rule-name>` in `src/index.ts`.
 4. Run `pnpm build`: Foundation's lint loads the build, not the source.
 5. Measure it on Foundation. Turn it on as `anti-slop/<rule-name>` at `error` in the root
