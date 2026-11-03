@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/native-fingerprint",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Holds an Expo app's native surface to its version, for apps whose runtime version is the app version.",
   "keywords": [
     "eas-update",
