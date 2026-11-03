@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncOptions } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, normalize } from "node:path";
@@ -66,6 +66,21 @@ function workspace(): string {
   return root;
 }
 
+// Runs a command to its end and returns what it printed; a run that fails or exits non-zero throws.
+function run(command: string, args: string[], options: Omit<SpawnSyncOptions, "encoding">): string {
+  const result = spawnSync(command, args, { ...options, encoding: "utf8" });
+  if (result.error !== undefined) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} ${args.join(" ")} exited ${String(result.status)}:\n${result.stderr}`,
+    );
+  }
+
+  return result.stdout.trim();
+}
+
 // The pnpm on PATH: the one `packageManager` pins, which Vite+ puts first for this test and CI
 // installs. An older one ignores `include`, so every value reads `undefined`. It runs blind to the
 // machine's global config and to the settings a parent pnpm hands its scripts.
@@ -73,19 +88,8 @@ function pnpm(root: string, args: string[]): string {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !/^p?npm_config_/i.test(name)),
   );
-  const result = spawnSync("pnpm", args, {
-    cwd: root,
-    encoding: "utf8",
-    env: { ...env, XDG_CONFIG_HOME: configHome },
-  });
-  if (result.error !== undefined) {
-    throw result.error;
-  }
-  if (result.status !== 0) {
-    throw new Error(`pnpm ${args.join(" ")} exited ${String(result.status)}:\n${result.stderr}`);
-  }
 
-  return result.stdout.trim();
+  return run("pnpm", args, { cwd: root, env: { ...env, XDG_CONFIG_HOME: configHome } });
 }
 
 test.each(policy)("`pnpm config get %s` prints %s", (setting, value) => {
@@ -98,21 +102,49 @@ function isPackedFile(value: unknown): value is { path: string } {
   );
 }
 
-function isPackList(value: unknown): value is { files: { path: string }[] } {
+interface PackReport {
+  filename: string;
+  files: { path: string }[];
+}
+
+function isPackReport(value: unknown): value is PackReport {
   return (
     typeof value === "object" &&
     value !== null &&
+    "filename" in value &&
+    typeof value.filename === "string" &&
     "files" in value &&
     Array.isArray(value.files) &&
     value.files.every(isPackedFile)
   );
 }
 
-test("the tarball ships the file the `pnpm.config` field names", () => {
-  const packed: unknown = JSON.parse(pnpm(toolDir, ["pack", "--dry-run", "--json"]));
-  if (!isPackList(packed)) {
-    throw new Error("pnpm pack printed no file list");
+// Packs the Tool's tarball into a temporary directory and returns what `pnpm pack --json` reports.
+function pack(): PackReport {
+  const destination = mkdtempSync(join(tmpdir(), "byarcadia-pnpm-config-pack-"));
+  onTestFinished(() => {
+    rmSync(destination, { recursive: true, force: true });
+  });
+
+  const report: unknown = JSON.parse(
+    pnpm(toolDir, ["pack", "--json", "--pack-destination", destination]),
+  );
+  if (!isPackReport(report)) {
+    throw new Error("pnpm pack printed no tarball and file list");
   }
 
-  expect(packed.files.map(({ path }) => path)).toContain(configFile);
+  return report;
+}
+
+test("the tarball ships the file the `pnpm.config` field names", () => {
+  expect(pack().files.map(({ path }) => path)).toContain(configFile);
+});
+
+// pnpm reads the field from the installed `package.json` and refuses a config dependency without it.
+test("the tarball's package.json keeps the `pnpm.config` field", () => {
+  const manifest: unknown = JSON.parse(
+    run("tar", ["-xzOf", pack().filename, "package/package.json"], {}),
+  );
+
+  expect(hasPnpmConfig(manifest) ? normalize(manifest.pnpm.config) : undefined).toBe(configFile);
 });
