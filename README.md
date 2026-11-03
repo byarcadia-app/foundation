@@ -62,6 +62,9 @@ clone, so a clone where another hook manager set it gets no hook until
    README lists what it calls, as `accessibility` does. A peer of plain JavaScript, such as
    `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
    stand in for it, and the Package's README lists what it calls, as `color-scheme` does.
+   A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
+   `openTestDb` does: a `tsconfig.testing.json` checks it with Node's types, and its `pack` keeps
+   `node:` imports external.
 6. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
    private, run `pnpm api-report --update` and commit its `api-report/` (see
    [The API report](#the-api-report)).

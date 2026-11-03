@@ -23,7 +23,8 @@
     { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
     { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
     { "id": "route-types", "name": "@byarcadia-app/route-types" },
-    { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" }
+    { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
+    { "id": "database", "name": "@byarcadia-app/database" }
   ],
   "primitives": [
     {
@@ -556,6 +557,40 @@
         "tools/locale-keys/README.md#usage",
         "tools/locale-keys/README.md#what-counts-as-a-read",
         "tools/locale-keys/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "database-package",
+      "name": "database Package",
+      "group": "database",
+      "summary": "Drizzle on the app's expo-sqlite connection: entry points, manifest, build and test config, fixture, fake connection",
+      "code": ["packages/database"],
+      "docs": ["packages/database/README.md#setup", "packages/database/README.md#testing"]
+    },
+    {
+      "id": "database-create",
+      "name": "createDatabase and Db",
+      "group": "database",
+      "summary": "Turns on foreign keys and WAL on the app's connection, returns its Drizzle database; Db types query functions",
+      "code": [
+        "packages/database/src/create-database.ts",
+        "packages/database/src/db.ts",
+        "packages/database/src/pragmas.ts"
+      ],
+      "docs": [
+        "packages/database/README.md#setup",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
+    },
+    {
+      "id": "database-testing",
+      "name": "The ./testing entry",
+      "group": "database",
+      "summary": "openTestDb: node:sqlite dressed as Drizzle's durable-sqlite storage, at the app's latest migration",
+      "code": ["packages/database/src/testing"],
+      "docs": [
+        "packages/database/README.md#testing",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     }
   ]

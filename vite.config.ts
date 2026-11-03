@@ -145,6 +145,14 @@ export default defineConfig({
         },
       },
       {
+        // The fake connection casts the calls Drizzle makes to expo-sqlite's `SQLiteDatabase`: the
+        // class's statements carry private fields, so no plain object satisfies it.
+        files: ["packages/database/test/fake-connection.ts"],
+        rules: {
+          "typescript/no-unsafe-type-assertion": "off",
+        },
+      },
+      {
         // Vendored and byte-identical to upstream (its UPSTREAM.md): only the rules upstream's code breaks
         // are off. Ignoring the directory instead would drop its type check as well.
         files: ["tools/anti-slop/upstream/**"],
