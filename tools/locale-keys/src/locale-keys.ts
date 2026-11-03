@@ -11,8 +11,8 @@ export type Outcome = { ok: boolean; lines: string[] };
 
 // i18next resolves `t("items", { count })` to `items_one` or `items_other`, by the language's rules.
 const PLURAL = /_(zero|one|two|few|many|other)$/;
-// `${prefix}.name` could build any key, so only a template that names its namespace reads one.
-const NAMESPACE_HEAD = /^[A-Za-z]\w*\./;
+// `${prefix}.name` could build any key, so only a template that starts with a fixed segment reads one.
+const FIXED_SEGMENT = /^[A-Za-z]\w*\./;
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -20,10 +20,10 @@ function isStringLiteral(node: Expression): node is StringLiteral {
   return node.type === "Literal" && typeof node.value === "string";
 }
 
-/** What the code under `src/` reads: its string literals, and a pattern per namespaced template. */
+/** What the code under `src/` reads: its string literals, and a pattern per template it can match. */
 type Readers = { literals: Set<string>; templates: RegExp[] };
 
-function readers(root: string): Readers {
+function readCode(root: string): Readers {
   const literals = new Set<string>();
   const templates: RegExp[] = [];
   const visitor = new Visitor({
@@ -36,8 +36,8 @@ function readers(root: string): Readers {
       const [head, ...spans] = quasis.map(({ value }) => value.cooked ?? value.raw);
       if (expressions.length === 0) {
         literals.add(head ?? "");
-      } else if (head !== undefined && NAMESPACE_HEAD.test(head)) {
-        const pattern = spans.reduce((sum, span) => `${sum}.+${escape(span)}`, escape(head));
+      } else if (head !== undefined && FIXED_SEGMENT.test(head)) {
+        const pattern = spans.reduce((source, span) => `${source}.+${escape(span)}`, escape(head));
         templates.push(new RegExp(`^${pattern}$`));
       }
     },
@@ -68,9 +68,11 @@ function isRead({ literals, templates }: Readers, key: string): boolean {
   );
 }
 
-const nestedSchema = z.record(z.string(), z.json());
+const keysSchema = z.record(z.string(), z.json());
 const textSchema = z.string();
 
+// One recursive schema would name only the top key of a bad branch, since zod reports a union's
+// failure where the union starts; each level parses its own values, so the path is exact.
 /** The dotted path of each text in a bundle, which holds text or nested keys and nothing else. */
 function keysOf(
   file: string,
@@ -82,7 +84,7 @@ function keysOf(
     if (textSchema.safeParse(value).success) {
       return [here.join(".")];
     }
-    const nested = nestedSchema.safeParse(value);
+    const nested = keysSchema.safeParse(value);
     if (!nested.success) {
       throw new Error(`\`${file}\` holds neither text nor nested keys at \`${here.join(".")}\`.`);
     }
@@ -100,11 +102,11 @@ function readBundle(root: string, path: string): string[] {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`\`${file}\` is not JSON: ${reason}`, { cause: error });
   }
-  const keys = nestedSchema.safeParse(json);
-  if (!keys.success) {
+  const parsed = keysSchema.safeParse(json);
+  if (!parsed.success) {
     throw new Error(`\`${file}\` holds no object of keys.`);
   }
-  return keysOf(file, keys.data);
+  return keysOf(file, parsed.data);
 }
 
 /** Each bundle under `src/localization`, `<language>/<namespace>.json`, by its path there. */
@@ -130,14 +132,16 @@ function bundles(root: string): string[] {
 
 export function localeKeys(root: string): Outcome {
   const paths = bundles(root);
-  const read = readers(root);
+  const readers = readCode(root);
   const unread = new Map<string, string[]>();
   let keyCount = 0;
   for (const path of paths) {
     const keys = readBundle(root, path);
     keyCount += keys.length;
-    for (const key of keys.filter((it) => !isRead(read, it))) {
-      unread.set(key, [...(unread.get(key) ?? []), path]);
+    for (const key of keys) {
+      if (!isRead(readers, key)) {
+        unread.set(key, [...(unread.get(key) ?? []), path]);
+      }
     }
   }
   if (unread.size > 0) {
@@ -148,14 +152,14 @@ export function localeKeys(root: string): Outcome {
           .toSorted(([a], [b]) => a.localeCompare(b))
           .map(([key, held]) => `${key} is read by nothing in src/ (${held.join(", ")}).`),
         `${unread.size} key(s) nothing reads; delete them as text, never through a JSON round-trip.`,
-        "a key built at runtime is read only when its template starts with the namespace: `knowledge.exercises.${id}.name`, never `${prefix}.name`.",
+        "a key built at runtime is read only when its template starts with a fixed segment: `knowledge.exercises.${id}.name`, never `${prefix}.name`.",
       ],
     };
   }
   return {
     ok: true,
     lines: [
-      `${keyCount} key(s) in ${paths.length} bundle(s), each read from src/ (${read.templates.length} template reader(s)).`,
+      `${keyCount} key(s) in ${paths.length} bundle(s), each read from src/ (${readers.templates.length} template reader(s)).`,
     ],
   };
 }

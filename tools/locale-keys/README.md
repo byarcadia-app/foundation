@@ -40,8 +40,8 @@ with a message otherwise:
 
 - **A key nothing reads.** It names the key and each bundle that holds it. Delete the key as text
   in each bundle, so the rest of the file keeps its formatting; a JSON round-trip rewrites it all.
-- **A key built at runtime that it reports anyway.** Its template does not start with the
-  namespace. Write `` `knowledge.exercises.${id}.name` ``, never `` `${prefix}.name` ``.
+- **A key built at runtime that it reports anyway.** Its template does not start with a fixed
+  segment. Write `` `knowledge.exercises.${id}.name` ``, never `` `${prefix}.name` ``.
 - **No bundle under `src/localization`**, a bundle that is not JSON, or one that holds anything but
   text and nested keys. It names the file, and the key that holds a value that is not text.
 - **A source file that does not parse.** It names the file: a literal in it could read any key.
@@ -53,9 +53,9 @@ with a message otherwise:
   unread key but never reports a read one.
 - **A literal that equals the key's plural base.** i18next reads `items_one` and `items_other` for
   `t("items", { count })`; the suffixes are `_zero`, `_one`, `_two`, `_few`, `_many` and `_other`.
-- **A template whose static head names a namespace.** `` `onboarding.paths.${id}.title` `` reads
-  each `onboarding.paths.<any>.title`. A template with no such head, `` `${prefix}.name` ``, could
-  build any key, so it reads none.
+- **A template that starts with a fixed segment.** `` `onboarding.paths.${id}.title` `` reads each
+  `onboarding.paths.<any>.title`. A template that starts with an expression, `` `${prefix}.name` ``,
+  could build any key, so it reads none.
 - **Not** a comment, JSX text, or a `.d.ts` file: a declaration reads nothing at runtime, and the
   types `i18next-cli types` writes name every key.
 

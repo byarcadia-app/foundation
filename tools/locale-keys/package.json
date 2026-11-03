@@ -24,6 +24,7 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#src/*": "./src/*",
     "#test/*": "./test/*"

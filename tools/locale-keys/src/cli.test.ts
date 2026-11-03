@@ -3,49 +3,50 @@ import { describe, expect, test } from "vite-plus/test";
 import { app, bundle, run, write } from "#test/fixture.ts";
 
 describe("locale-keys", () => {
-  test("names a key nothing in src/ reads, and passes once it is gone", () => {
-    const root = app({ "app/home.tsx": 'export const title = t("home.title");\n' });
-    bundle(root, "en/translation.json", { home: { title: "Home", subtitle: "Welcome" } });
+  test("names only the key nothing in src/ reads, and passes once it is gone", () => {
+    const root = app({
+      "app/home.tsx": [
+        'export const title = t("home.title");',
+        'export const count = t("list.items", { count: 2 });',
+        "export const path = (id: string) => t(`onboarding.paths.${id}.title`);",
+        "",
+      ].join("\n"),
+    });
+    const read = {
+      home: { title: "Home" },
+      list: { items_one: "{{count}} item", items_other: "{{count}} items" },
+      onboarding: { paths: { calm: { title: "Calm" } } },
+    };
+    bundle(root, "en/translation.json", { ...read, home: { title: "Home", subtitle: "Welcome" } });
+    bundle(root, "pl/translation.json", { ...read, home: { title: "Start", subtitle: "Witaj" } });
 
     const failed = run(root);
+    expect(failed.stderr.split("\n")).toStrictEqual([
+      "locale-keys: home.subtitle is read by nothing in src/ (en/translation.json, pl/translation.json).",
+      "locale-keys: 1 key(s) nothing reads; delete them as text, never through a JSON round-trip.",
+      "locale-keys: a key built at runtime is read only when its template starts with a fixed segment: `knowledge.exercises.${id}.name`, never `${prefix}.name`.",
+      "",
+    ]);
     expect(failed.status).toBe(1);
-    expect(failed.stderr).toContain(
-      "locale-keys: home.subtitle is read by nothing in src/ (en/translation.json).",
-    );
-    expect(failed.stderr).not.toContain("home.title");
 
-    bundle(root, "en/translation.json", { home: { title: "Home" } });
+    bundle(root, "en/translation.json", read);
+    bundle(root, "pl/translation.json", read);
     const passed = run(root);
     expect(passed.stderr).toBe("");
     expect(passed.stdout).toBe(
-      "locale-keys: 1 key(s) in 1 bundle(s), each read from src/ (0 template reader(s)).\n",
+      "locale-keys: 8 key(s) in 2 bundle(s), each read from src/ (1 template reader(s)).\n",
     );
     expect(passed.status).toBe(0);
   });
 
-  test("reads a key through its plural base and through a template that starts with a namespace", () => {
+  test("reads no key through a template that starts with no fixed segment", () => {
     const root = app({
-      "app/list.tsx": [
-        'export const count = t("list.items", { count: 2 });',
-        "export const path = (id: string) => t(`onboarding.paths.${id}.title`);",
-        "export const prefixed = (prefix: string) => t(`${prefix}.name`);",
-        "",
-      ].join("\n"),
+      "app/tags.tsx": "export const name = (prefix: string) => t(`${prefix}.name`);\n",
     });
-    bundle(root, "en/translation.json", {
-      list: { items_one: "{{count}} item", items_other: "{{count}} items" },
-      onboarding: { paths: { calm: { title: "Calm", body: "Breathe" } } },
-      tags: { name: "Tags" },
-    });
+    bundle(root, "en/translation.json", { tags: { name: "Tags" } });
 
     const { status, stderr } = run(root);
-    expect(stderr.split("\n")).toStrictEqual([
-      "locale-keys: onboarding.paths.calm.body is read by nothing in src/ (en/translation.json).",
-      "locale-keys: tags.name is read by nothing in src/ (en/translation.json).",
-      "locale-keys: 2 key(s) nothing reads; delete them as text, never through a JSON round-trip.",
-      "locale-keys: a key built at runtime is read only when its template starts with the namespace: `knowledge.exercises.${id}.name`, never `${prefix}.name`.",
-      "",
-    ]);
+    expect(stderr).toContain("locale-keys: tags.name is read by nothing in src/");
     expect(status).toBe(1);
   });
 
