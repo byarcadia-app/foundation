@@ -22,7 +22,8 @@
     { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
     { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
     { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
-    { "id": "route-types", "name": "@byarcadia-app/route-types" }
+    { "id": "route-types", "name": "@byarcadia-app/route-types" },
+    { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" }
   ],
   "primitives": [
     {
@@ -542,6 +543,19 @@
         "tools/route-types/README.md#setup",
         "tools/route-types/README.md#what-it-does",
         "tools/route-types/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "locale-keys-tool",
+      "name": "locale-keys Tool",
+      "group": "locale-keys",
+      "summary": "The command that fails on a locale key no code in an app's src/ reads: literals, plural bases, templates, tests",
+      "code": ["tools/locale-keys"],
+      "docs": [
+        "tools/locale-keys/README.md#setup",
+        "tools/locale-keys/README.md#usage",
+        "tools/locale-keys/README.md#what-counts-as-a-read",
+        "tools/locale-keys/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]
