@@ -1,0 +1,45 @@
+{
+  "name": "@byarcadia-app/locale-keys",
+  "version": "0.0.0",
+  "description": "Fails on a locale key that no code in an app's src/ reads, keys built from templates included.",
+  "keywords": [
+    "i18n",
+    "i18next",
+    "locale",
+    "react-native",
+    "translations"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/tools/locale-keys#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "tools/locale-keys"
+  },
+  "bin": {
+    "locale-keys": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "dependencies": {
+    "oxc-parser": "0.156.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "vite-plus": "catalog:"
+  }
+}
