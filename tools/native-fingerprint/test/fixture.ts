@@ -83,13 +83,19 @@ export function app(config: AppConfig = { version: "1.0.0", platforms: ["ios"] }
   return root;
 }
 
+// pnpm's bin shims set `NODE_PATH` to Foundation's hoisted `node_modules`, where `route-types`'s
+// `expo` would stand in for an app's, so it goes.
 export function run(
   root: string,
   ...args: string[]
 ): { status: number | null; stdout: string; stderr: string } {
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => name !== "NODE_PATH"),
+  );
   const { status, stdout, stderr } = spawnSync(process.execPath, [cli, ...args], {
     cwd: root,
     encoding: "utf8",
+    env,
   });
   return { status, stdout, stderr };
 }

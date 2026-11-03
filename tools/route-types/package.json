@@ -1,0 +1,49 @@
+{
+  "name": "@byarcadia-app/route-types",
+  "version": "0.0.0",
+  "description": "Writes Expo Router's typed routes for an Expo app without starting the dev server.",
+  "keywords": [
+    "expo",
+    "expo-router",
+    "react-native",
+    "typed-routes",
+    "typescript"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/tools/route-types#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "tools/route-types"
+  },
+  "bin": {
+    "route-types": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "expo": "57.0.24",
+    "expo-router": "57.0.22",
+    "typescript": "7.0.2",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "expo": ">=57.0.0",
+    "expo-router": ">=57.0.0"
+  }
+}
