@@ -117,6 +117,9 @@ which opens with `#!/usr/bin/env node`, for Node. Its `pack` adds `platform: "no
 executable, and `exports` names only `package.json`. Its API report is the `export {}` the entry
 emits.
 
+A Tool whose code imports Node's built-in modules, such as `anti-slop`, which oxlint loads on Node,
+adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
+
 A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
 `pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the
 types.

@@ -122,12 +122,13 @@ Where the rules stop:
   `Card` is never mistaken for it. One reached through a namespace, as `HeroUI.Card`, goes unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
-- `no-database-open-outside-client` takes `owner` as a path from the app's root, `src/db/client.ts`
-  unless the app sets another, and resolves it against the directory lint runs in, so an app lints
-  from its root. A namespace import, `require`, `import()` and `export *` of `expo-sqlite`
-  reach every export, so each is reported whichever export the file reads. It reads the package's
-  root entry alone, and `openDatabaseSync` alone: `openDatabaseAsync` and `SQLiteProvider` open a
-  connection it does not see.
+- `no-database-open-outside-client` reads `owner` as a path from the app's root, `src/db/client.ts`
+  by default. An app that opens its database elsewhere sets it:
+  `"anti-slop/no-database-open-outside-client": ["error", { "owner": "app/db.ts" }]`. The rule
+  resolves `owner` against the directory lint runs in, so an app lints from its root. A namespace
+  import, `require`, `import()` and `export *` of `expo-sqlite` reach every export, so each is
+  reported. The rule reads the package's root entry and `openDatabaseSync` alone:
+  `openDatabaseAsync` and `SQLiteProvider` open a connection it does not see.
 - `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.
@@ -138,7 +139,7 @@ Where the rules stop:
    `oxlint/plugins-dev`. `vitest.setup.ts` wires it to vitest and parses every case as TSX.
 2. Write the rule in `src/rules/<rule-name>.ts` with `defineRule` from `@oxlint/plugins`, its export
    typed `Rule`. Helpers shared between rules live in `src/shared/`.
-   A rule with an option declares its `schema` and `defaultOptions`, and its row in the table below
+   A rule with an option declares its `schema` and `defaultOptions`, and its row in the table above
    shows how an app sets it.
 3. Register it under `<rule-name>` in `src/index.ts`.
 4. Run `pnpm build`: Foundation's lint loads the build, not the source.

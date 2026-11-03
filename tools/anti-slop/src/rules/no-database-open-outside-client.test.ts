@@ -4,7 +4,7 @@ import { noDatabaseOpenOutsideClientRule } from "./no-database-open-outside-clie
 
 // A relative `filename` sits under the tester's `cwd`, which stands for the app's root.
 const owner = "src/db/client.ts";
-const stranger = "src/db/queries/posts.ts";
+const otherFile = "src/db/queries/posts.ts";
 const movedOwner = "app/database.ts";
 const options = [{ owner: movedOwner }];
 const errors = [{ messageId: "databaseOpenOutsideClient", data: { owner } }];
@@ -42,86 +42,86 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     {
       name: "another export by name",
       code: 'import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "a type import",
       code: 'import type { SQLiteDatabase } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "a type-only namespace import",
       code: 'import type * as SQLite from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "a type-only specifier",
       code: 'import { type openDatabaseSync } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "a re-export of another export",
       code: 'export { SQLiteProvider } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "the same name from another module",
       code: 'import { openDatabaseSync } from "./fake-sqlite";',
-      filename: stranger,
+      filename: otherFile,
     },
     {
       name: "a require of another module",
       code: 'const { openDatabaseSync } = require("./fake-sqlite");',
-      filename: stranger,
+      filename: otherFile,
     },
   ],
   invalid: [
     {
       name: "a named import",
       code: 'import { openDatabaseSync } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "under another local name",
       code: 'import { openDatabaseSync as open } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "beside another export",
       code: 'import { SQLiteProvider, openDatabaseSync } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "a namespace import",
       code: 'import * as SQLite from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "a require",
       code: 'const { openDatabaseSync } = require("expo-sqlite");',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "a dynamic import",
       code: 'const SQLite = await import("expo-sqlite");',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "a re-export",
       code: 'export { openDatabaseSync } from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
       name: "a re-export of everything",
       code: 'export * from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       errors,
     },
     {
@@ -140,7 +140,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     {
       name: "a namespace import outside the owner the option sets",
       code: 'import * as SQLite from "expo-sqlite";',
-      filename: stranger,
+      filename: otherFile,
       options,
       errors: movedErrors,
     },
