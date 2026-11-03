@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
-import { importedName } from "#src/shared/module-imports.ts";
+import { importedName, reexportedName } from "#src/shared/module-imports.ts";
 import { loadedModule } from "#src/shared/module-source.ts";
 
 // The expo-sqlite driver's entry and the file that defines the hook, with or without an extension.
@@ -19,13 +19,6 @@ function reachesLiveQuery(specifier: ESTree.ImportDeclarationSpecifier, source: 
   }
 
   return specifier.type === "ImportSpecifier" && importedName(specifier) === "useLiveQuery";
-}
-
-// The source module's name for what a re-export passes on: `a` for `export { a as b } from`.
-function reexportedName(specifier: ESTree.ExportSpecifier): string {
-  const { local } = specifier;
-
-  return local.type === "Literal" ? local.value : local.name;
 }
 
 export const noLiveQueryRule: Rule = defineRule({

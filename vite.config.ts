@@ -90,6 +90,9 @@ export default defineConfig({
       "anti-slop/no-async-transaction-callback": "error",
       "anti-slop/no-card-spacing-class": "error",
       "anti-slop/no-collapsed-list-group-content": "error",
+      // Foundation has no file at the default owner, so it reports every `openDatabaseSync`: a Package
+      // never opens the app's connection (ADR 0010).
+      "anti-slop/no-database-open-outside-client": "error",
       "anti-slop/no-dynamic-class-name": "error",
       "anti-slop/no-dynamic-process-env": "error",
       "anti-slop/no-hardcoded-jsx-text": "error",

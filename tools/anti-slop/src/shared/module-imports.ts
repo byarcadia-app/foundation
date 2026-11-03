@@ -14,6 +14,13 @@ export function importedName(specifier: ESTree.ImportSpecifier): string {
   return imported.type === "Identifier" ? imported.name : imported.value;
 }
 
+// The source module's name for what a re-export passes on: `a` for `export { a as b } from`.
+export function reexportedName(specifier: ESTree.ExportSpecifier): string {
+  const { local } = specifier;
+
+  return local.type === "Literal" ? local.value : local.name;
+}
+
 // What one file imports from one module. `createOnce` builds a rule's visitor once for the whole
 // run, so the rule calls `reset` from its `before` hook.
 export class ModuleImports {

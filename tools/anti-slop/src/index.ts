@@ -24,6 +24,7 @@ import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-cal
 import { noCardSpacingClassRule } from "./rules/no-card-spacing-class.ts";
 import { noCollapsedListGroupContentRule } from "./rules/no-collapsed-list-group-content.ts";
 import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
+import { noDatabaseOpenOutsideClientRule } from "./rules/no-database-open-outside-client.ts";
 import { noDynamicClassNameRule } from "./rules/no-dynamic-class-name.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
 import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
@@ -68,6 +69,7 @@ const plugin: Plugin = definePlugin({
     "no-card-spacing-class": noCardSpacingClassRule,
     "no-collapsed-list-group-content": noCollapsedListGroupContentRule,
     "no-cross-platform-branch": noCrossPlatformBranchRule,
+    "no-database-open-outside-client": noDatabaseOpenOutsideClientRule,
     "no-dynamic-class-name": noDynamicClassNameRule,
     "no-dynamic-process-env": noDynamicProcessEnvRule,
     "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
