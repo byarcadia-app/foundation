@@ -21,7 +21,8 @@
     { "id": "haptics", "name": "@byarcadia-app/haptics" },
     { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
     { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
-    { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" }
+    { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
+    { "id": "route-types", "name": "@byarcadia-app/route-types" }
   ],
   "primitives": [
     {
@@ -529,6 +530,18 @@
         "tools/native-fingerprint/README.md#usage",
         "tools/native-fingerprint/README.md#what-it-fingerprints",
         "tools/native-fingerprint/README.md#what-it-leaves-to-the-app"
+      ]
+    },
+    {
+      "id": "route-types-tool",
+      "name": "route-types Tool",
+      "group": "route-types",
+      "summary": "The CLI that writes Expo Router's .expo/types/router.d.ts without a dev server; manifest, build, test",
+      "code": ["tools/route-types"],
+      "docs": [
+        "tools/route-types/README.md#setup",
+        "tools/route-types/README.md#what-it-does",
+        "tools/route-types/README.md#what-it-leaves-to-the-app"
       ]
     }
   ]

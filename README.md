@@ -110,9 +110,9 @@ since `pnpm build` skips it.
 `oxlint-config` ships a JSON file too, beside a typed entry its build packs, so it keeps an API
 report like any packed Tool.
 
-A Tool that ships a command, such as `native-fingerprint`, packs `src/cli.ts`, which opens with
-`#!/usr/bin/env node`, for Node. Its `pack` adds `platform: "node"`, `fixedExtension: false`, which
-keeps the `.js` and `.d.ts` extensions `api-report` reads, and
+A Tool that ships a command, such as `native-fingerprint` or `route-types`, packs `src/cli.ts`,
+which opens with `#!/usr/bin/env node`, for Node. Its `pack` adds `platform: "node"`,
+`fixedExtension: false`, which keeps the `.js` and `.d.ts` extensions `api-report` reads, and
 `exports: { bin: "src/cli.ts", exclude: ["cli"] }`. The build writes `bin` and marks the file
 executable, and `exports` names only `package.json`. Its API report is the `export {}` the entry
 emits.
