@@ -29,7 +29,7 @@ Move the app's `packageManager` there first.
 ```yaml
 # pnpm-workspace.yaml
 configDependencies:
-  "@byarcadia-app/pnpm-config": "0.1.0+sha512-…"
+  "@byarcadia-app/pnpm-config": "0.1.1+sha512-…"
 
 include:
   "@byarcadia-app/pnpm-config":
@@ -77,4 +77,9 @@ Each of these names the app's own dependencies, so it stays in the app's `pnpm-w
 
 The Tool needs pnpm 12.15.0 or later. The test includes `config.yaml` by its path in a temporary
 workspace, since a config dependency comes only from the registry. It reads each value back with
-`pnpm config get`, run by the pnpm Foundation pins, 12.15.0.
+`pnpm config get`, run by the pnpm Foundation pins, 12.16.0.
+
+A release is packed with pnpm 12.16.0 or later, the first that keeps `pnpm.config` in the published
+`package.json`. Without that field pnpm refuses the Tool with
+`ERR_PNPM_INVALID_CONFIG_DEPENDENCY_ENTRY`. The test packs the Tool and checks that its tarball keeps
+the field.
