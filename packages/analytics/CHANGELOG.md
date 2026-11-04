@@ -1,5 +1,13 @@
 # @byarcadia-app/analytics
 
+## 0.1.2
+
+### Patch Changes
+
+- a025f9b: The skill's "Events from another Package" tracks `@byarcadia-app/payments`' events with no guard:
+  the registry declares each one with every prop, and the handler passes each event to `track` as it
+  arrives.
+
 ## 0.1.1
 
 ### Patch Changes
