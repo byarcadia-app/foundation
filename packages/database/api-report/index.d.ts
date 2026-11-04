@@ -1,6 +1,6 @@
 import { t as Db } from "./db.js";
 import { ExpoSQLiteDatabase, drizzle } from "drizzle-orm/expo-sqlite/driver";
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { ReactNode } from "react";
 import { QueryClientConfig } from "@tanstack/react-query";
 /** The connection the app opens once with expo-sqlite's `openDatabaseSync`. */
@@ -13,7 +13,7 @@ export declare function createDatabase<TSchema extends Record<string, unknown>>(
   $client: Connection;
 };
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
-type Migrations = Parameters<typeof useMigrations>[1];
+type Migrations = Parameters<typeof migrate>[1];
 /** The app's first-launch rows, and the flag in the app's storage that says they were written. */
 type Seed<TSchema extends Record<string, unknown>> = {
   /** Reads the app's flag. */
@@ -31,7 +31,10 @@ type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   db: Db<TSchema>;
   /** The default export of the app's `migrations.js`. */
   migrations: Migrations;
-  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
+  /**
+   * Called once for each throw of a failed step, and for a foreign key the check finds broken after
+   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   */
   onError: (cause: unknown, context: {
     operation: "migrate" | "seed";
   }) => void;

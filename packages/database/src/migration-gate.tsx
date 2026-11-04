@@ -1,11 +1,12 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { Db } from "#src/db.ts";
+import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
 
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
-export type Migrations = Parameters<typeof useMigrations>[1];
+export type Migrations = Parameters<typeof migrate>[1];
 
 /** The app's first-launch rows, and the flag in the app's storage that says they were written. */
 export type Seed<TSchema extends Record<string, unknown>> = {
@@ -25,13 +26,78 @@ export type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   db: Db<TSchema>;
   /** The default export of the app's `migrations.js`. */
   migrations: Migrations;
-  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
+  /**
+   * Called once for each throw of a failed step, and for a foreign key the check finds broken after
+   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   */
   onError: (cause: unknown, context: { operation: "migrate" | "seed" }) => void;
   /** The app's own screen for a failed migration. */
   renderError: (error: Error) => ReactNode;
   /** Runs once, after the migrations, while its flag reads false. */
   seed?: Seed<TSchema>;
   children: ReactNode;
+};
+
+function toError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(String(cause));
+}
+
+/**
+ * Checks every foreign key: the keys whose rows name no row, with a count each, or SQLite's throw
+ * for a key it cannot follow. Either one is reported, and the app opens.
+ */
+function checkForeignKeys<TSchema extends Record<string, unknown>>(
+  db: Db<TSchema>,
+): Error | undefined {
+  let rows: unknown[][];
+  try {
+    rows = db.values("PRAGMA foreign_key_check");
+  } catch (cause) {
+    return toError(cause);
+  }
+  if (rows.length === 0) {
+    return undefined;
+  }
+  const counts = new Map<string, number>();
+  for (const [table, , parent] of rows) {
+    const key = `${String(table)} → ${String(parent)}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const keys = [...counts].map(
+    ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
+  );
+
+  return new Error(`Rows whose foreign key names no row: ${keys.join(", ")}`);
+}
+
+/**
+ * Runs the migrations with foreign keys off. Drizzle's migrator wraps them in one transaction, where
+ * the `PRAGMA foreign_keys=OFF` drizzle-kit writes before it recreates a table does nothing, and
+ * dropping a parent table would delete, orphan or refuse its children's rows.
+ */
+async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>>(
+  db: Db<TSchema>,
+  migrations: Migrations,
+): Promise<Error | undefined> {
+  db.run(FOREIGN_KEYS_OFF);
+  try {
+    // SAFETY: `migrate` calls only the dialect and session every synchronous Drizzle SQLite
+    // database carries; its type names the Expo driver alone, which the test database is not.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    await migrate(db as ExpoSQLiteDatabase<TSchema>, migrations);
+
+    return checkForeignKeys(db);
+  } finally {
+    db.run(FOREIGN_KEYS_ON);
+  }
+}
+
+type MigrationState = {
+  success: boolean;
+  /** A migration that failed and rolled back: the gate draws the app's error screen. */
+  error?: Error | undefined;
+  /** What the foreign key check found after the migrations: reported, and the app opens. */
+  brokenKeys?: Error | undefined;
 };
 
 /**
@@ -46,22 +112,39 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   seed,
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
-  // SAFETY: `useMigrations` calls only the dialect and session every synchronous Drizzle SQLite
-  // database carries; its type names the Expo driver alone, which the test database is not.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  const { success, error } = useMigrations(db as ExpoSQLiteDatabase<TSchema>, migrations);
+  const [{ success, error, brokenKeys }, setMigration] = useState<MigrationState>({
+    success: false,
+  });
+  const migrateReport = error ?? brokenKeys;
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
   // The app's `onError` may be a new function at each render; the error is reported once.
   const reported = useRef<Error>(undefined);
+  // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
+  const migrated = useRef(false);
 
   useEffect(() => {
-    if (error === undefined || reported.current === error) {
+    if (migrated.current) {
       return;
     }
-    reported.current = error;
-    onError(error, { operation: "migrate" });
-  }, [error, onError]);
+    migrated.current = true;
+    migrateWithForeignKeysOff(db, migrations).then(
+      (broken) => {
+        setMigration({ success: true, brokenKeys: broken });
+      },
+      (cause: unknown) => {
+        setMigration({ success: false, error: toError(cause) });
+      },
+    );
+  }, [db, migrations]);
+
+  useEffect(() => {
+    if (migrateReport === undefined || reported.current === migrateReport) {
+      return;
+    }
+    reported.current = migrateReport;
+    onError(migrateReport, { operation: "migrate" });
+  }, [migrateReport, onError]);
 
   useEffect(() => {
     if (!success || isSeeded || seed === undefined) {

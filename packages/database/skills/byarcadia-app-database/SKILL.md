@@ -138,6 +138,19 @@ After each change to the schema, `pnpm db:generate` writes the next migration, a
 it. A migration that has run on a device is never edited: Drizzle's migrator records it in
 `__drizzle_migrations` and never runs it again. A change goes in a new migration.
 
+Some changes make drizzle-kit recreate a table: a column's type, default, `notNull` or primary key,
+a foreign key, or a `unique` or `check` constraint. It copies the rows into a new table, drops the
+old one and renames the new one, between `PRAGMA foreign_keys=OFF` and `ON`. Drizzle's migrator
+runs all the migrations in one transaction, where SQLite ignores both pragmas. With foreign keys
+on, dropping a parent table would delete the children's rows, empty their reference, or fail the
+migration, by each child's `onDelete`. So `MigrationGate` turns foreign keys off on the connection
+before the migrations, and back on after them.
+
+After the migrations, at each launch, the gate checks every foreign key. A row whose foreign key
+names no row reaches `onError` with `"migrate"`, and so does a key SQLite cannot follow, such as one
+that references a column without a unique index. The app opens either way. The report comes back at
+each launch until the app's next migration fixes the rows.
+
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
 `.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
 `babel.config.js` writes one with `pnpm expo customize babel.config.js`, which also installs
@@ -232,6 +245,9 @@ export default function RootLayout() {
   mounts, and the native splash would stay up over the error screen.
 - `renderError(error)` is the app's own screen, in its own words and styles. A failed migration
   leaves the database in an unknown state, so the gate never renders the children after one.
+- Foreign keys are off while the migrations run. A broken foreign key the gate finds after them
+  reaches `onError` with `"migrate"`, and the children render: the migrations have committed, so
+  holding the app back would repeat at every launch (see [Migrations](#migrations)).
 
 The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
 not in the database, so the gate reads it before it touches a table, and the Package needs no
@@ -304,6 +320,7 @@ both:
 | failure                                       | where it lands                                        | the app                                                     |
 | --------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
 | a migration                                   | `onError` with `"migrate"`, then `renderError`        | reports it, hides its splash screen, renders its own screen |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`; the children render       | reports it and fixes the rows with its next migration       |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                               | reports it; the person sees the app without its defaults    |
 | a read                                        | the query's `isError`, at once, as `retry` is `false` | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                              | reports it and shows a notice in its own words              |
