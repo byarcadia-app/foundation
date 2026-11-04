@@ -37,12 +37,12 @@
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.7",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "happy-dom": "21.0.4",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "uniwind": "1.13.0"
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "uniwind": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -35,7 +35,7 @@
     "build": "vp pack"
   },
   "devDependencies": {
-    "i18next": "26.5.10"
+    "i18next": "catalog:"
   },
   "peerDependencies": {
     "i18next": "^26.0.0"

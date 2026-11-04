@@ -35,10 +35,10 @@
     "build": "vp pack"
   },
   "devDependencies": {
-    "@sentry/react-native": "8.32.0",
-    "@types/react": "19.2.18",
-    "react": "19.2.3",
-    "react-native": "0.86.3"
+    "@sentry/react-native": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
   },
   "peerDependencies": {
     "@sentry/react-native": "^8.0.0"

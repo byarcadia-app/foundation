@@ -16,7 +16,8 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # These follow the oldest Expo SDK the Packages support ("The versions a Package is tested on"
-      # in `README.md`): they move with that SDK, and the two type packages also take a patch.
+      # in `README.md`), pinned in the `catalog` of `pnpm-workspace.yaml`: they move with that SDK,
+      # and the two type packages also take a patch.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"

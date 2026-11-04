@@ -68,8 +68,12 @@ overrides:
   # Vite+ is the toolchain.
   vite@*: "catalog:"
 
-# One Vite+ bump is one change across five pins: both entries here, and anti-slop's `@oxlint/plugins`,
-# `oxlint` dev dependency and `oxlint` peer, which match the exact oxlint the new vite-plus depends on.
+# Every unit that lists one of these takes its version from here, as `catalog:`; `pnpm pack` writes
+# the concrete version into the packed `package.json`.
+#
+# One Vite+ bump is one change across five pins: the `vite` and `vite-plus` entries here, and
+# anti-slop's `@oxlint/plugins`, `oxlint` dev dependency and `oxlint` peer, which match the exact
+# oxlint the new vite-plus depends on.
 #
 # A dependency that brings an optional peer of vite-plus-core, as uniwind brings jiti, can split
 # vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus
@@ -77,6 +81,25 @@ overrides:
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.4.0
   vite-plus: 1.4.0
+  # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
+  # in `README.md`): one change moves them to the next SDK's.
+  react: 19.2.3
+  react-dom: 19.2.3
+  react-native: 0.86.3
+  react-native-reanimated: 4.5.1
+  "@types/react": 19.2.18
+  "@types/react-dom": 19.2.7
+  # Each other peer of a public Package: its own tests and the Gate's Metro bundle (`bundle-check`)
+  # install the same version.
+  "@sentry/react-native": 8.32.0
+  "@tanstack/react-query": 5.105.0
+  drizzle-orm: 0.45.4
+  i18next: 26.5.10
+  posthog-react-native: 4.83.0
+  react-native-mmkv: 4.3.2
+  react-native-purchases: 10.15.1
+  uniwind: 1.13.0
+  zod: 4.6.7
 
 # The core's version is not one vitest's `vite` peer range names.
 peerDependencyRules:
