@@ -177,6 +177,67 @@ describe("MigrationGate", () => {
     expect(seeded).toBe(true);
   });
 
+  it("reports a flag that fails to write and renders the children", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const failure = new Error("The app's storage refused the write");
+    const onError = vi.fn();
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(CREATE_NOTES)}
+        onError={onError}
+        renderError={() => null}
+        seed={{
+          isSeeded: () => false,
+          markSeeded: () => {
+            throw failure;
+          },
+          run: (tx) => {
+            tx.insert(notes).values({ text: "Welcome" }).run();
+          },
+        }}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    const items = await screen.findAllByRole("listitem");
+
+    expect(items.map((item) => item.textContent)).toEqual(["Welcome"]);
+    expect(onError).toHaveBeenCalledExactlyOnceWith(failure, { operation: "seed" });
+  });
+
+  it("reports both a seed that throws and a flag that fails to write, and renders the children", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const runFailure = new Error("A default row the schema refuses");
+    const flagFailure = new Error("The app's storage refused the write");
+    const onError = vi.fn();
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(CREATE_NOTES)}
+        onError={onError}
+        renderError={() => null}
+        seed={{
+          isSeeded: () => false,
+          markSeeded: () => {
+            throw flagFailure;
+          },
+          run: () => {
+            throw runFailure;
+          },
+        }}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    await screen.findByRole("list");
+
+    expect(onError.mock.calls).toEqual([
+      [runFailure, { operation: "seed" }],
+      [flagFailure, { operation: "seed" }],
+    ]);
+  });
+
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
     expectTypeOf<(tx: Db<typeof schema>) => Promise<void>>().not.toExtend<
       Seed<typeof schema>["run"]

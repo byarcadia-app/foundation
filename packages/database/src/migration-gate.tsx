@@ -25,7 +25,7 @@ export type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   db: Db<TSchema>;
   /** The default export of the app's `migrations.js`. */
   migrations: Migrations;
-  /** Called once with what a failed step threw: the app reports it and hides its splash screen. */
+  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
   onError: (cause: unknown, context: { operation: "migrate" | "seed" }) => void;
   /** The app's own screen for a failed migration. */
   renderError: (error: Error) => ReactNode;
@@ -76,7 +76,11 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     } finally {
       // Written after a failure too: the app opens without its defaults rather than retrying a bad
       // row at every launch.
-      seed.markSeeded();
+      try {
+        seed.markSeeded();
+      } catch (cause) {
+        onError(cause, { operation: "seed" });
+      }
       setIsSeeded(true);
     }
   }, [db, seed, onError, success, isSeeded]);
