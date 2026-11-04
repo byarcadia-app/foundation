@@ -182,8 +182,9 @@ const { restore, isRestoring } = useRestore<RestoreSource>({
 `onRestoreFailed`. A call while one runs gets that one's answer. Both paywalls restore through it,
 with `source` `"paywall"` and `"rescue_paywall"`.
 
-`RestoreSource` is the app's union of the sources it restores from, the one its `onTrackEvent`
-handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it.
+Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
+`onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
+and any `source` in a call that names no union.
 
 ## Events
 

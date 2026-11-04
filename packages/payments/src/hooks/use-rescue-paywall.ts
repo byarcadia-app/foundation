@@ -40,7 +40,11 @@ export const useRescuePaywall = ({
   privacyUrl,
 }: UseRescuePaywallOptions): UseRescuePaywallResult => {
   const { purchasePackage, onTrackEvent } = usePayments();
-  const { restore } = useRestore({ source: "rescue_paywall", onRestoreSuccess, onRestoreFailed });
+  const { restore } = useRestore<"rescue_paywall">({
+    source: "rescue_paywall",
+    onRestoreSuccess,
+    onRestoreFailed,
+  });
   const { isBusy: isPurchasing, run } = useOneAtATime();
 
   const handleRestorePurchases = () =>

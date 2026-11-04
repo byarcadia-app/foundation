@@ -14,7 +14,7 @@ type PaywallPurchase =
   | { type: "rescue"; is_rescue_offer: true };
 
 /** Where a restore starts: `"paywall"`, `"rescue_paywall"`, or a source of the app's own union. */
-type RestoreSource<Source extends string> = { source: "paywall" | "rescue_paywall" | Source };
+type RestoreParams<Source extends string> = { source: "paywall" | "rescue_paywall" | Source };
 
 /** A paywall screen: the main one or the rescue one. */
 type PaywallScreen = { is_rescue_offer: boolean };
@@ -32,9 +32,9 @@ export interface PaymentsEventMap<Source extends string = never> {
   paywall_close_button_pressed: PaywallScreen;
   paywall_terms_pressed: PaywallScreen;
   paywall_privacy_pressed: PaywallScreen;
-  restore_purchases: RestoreSource<Source>;
-  restore_purchases_success: RestoreSource<Source>;
-  restore_failed: RestoreSource<Source>;
+  restore_purchases: RestoreParams<Source>;
+  restore_purchases_success: RestoreParams<Source>;
+  restore_failed: RestoreParams<Source>;
 }
 
 /**

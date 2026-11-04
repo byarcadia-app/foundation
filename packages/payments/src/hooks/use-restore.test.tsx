@@ -14,7 +14,7 @@ function renderRestore() {
   const onRestoreSuccess = vi.fn();
   const onRestoreFailed = vi.fn();
   const rendered = renderInPayments(
-    () => useRestore({ source: "settings", onRestoreSuccess, onRestoreFailed }),
+    () => useRestore<"settings">({ source: "settings", onRestoreSuccess, onRestoreFailed }),
     { callbacks: { onTrackEvent } },
   );
 

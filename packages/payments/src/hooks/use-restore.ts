@@ -4,7 +4,7 @@ import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseRestoreOptions<Source extends string> {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
-  source: Source;
+  source: NoInfer<Source>;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
 }
@@ -17,9 +17,9 @@ interface UseRestoreResult {
 
 /**
  * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
- * store that fails both call `onRestoreFailed`. `Source` is the app's union of restore sources.
+ * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.
  */
-export const useRestore = <Source extends string>({
+export const useRestore = <Source extends string = never>({
   source,
   onRestoreSuccess,
   onRestoreFailed,

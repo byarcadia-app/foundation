@@ -44,7 +44,7 @@ type PaywallPurchase = {
   is_rescue_offer: true;
 };
 /** Where a restore starts: `"paywall"`, `"rescue_paywall"`, or a source of the app's own union. */
-type RestoreSource<Source extends string> = {
+type RestoreParams<Source extends string> = {
   source: "paywall" | "rescue_paywall" | Source;
 };
 /** A paywall screen: the main one or the rescue one. */
@@ -66,9 +66,9 @@ interface PaymentsEventMap<Source extends string = never> {
   paywall_close_button_pressed: PaywallScreen;
   paywall_terms_pressed: PaywallScreen;
   paywall_privacy_pressed: PaywallScreen;
-  restore_purchases: RestoreSource<Source>;
-  restore_purchases_success: RestoreSource<Source>;
-  restore_failed: RestoreSource<Source>;
+  restore_purchases: RestoreParams<Source>;
+  restore_purchases_success: RestoreParams<Source>;
+  restore_failed: RestoreParams<Source>;
 }
 /**
  * One tracked event as `onTrackEvent` receives it. A handler that takes `(name, params)` sees
@@ -218,7 +218,7 @@ interface UseRescuePaywallResult {
 export declare const useRescuePaywall: ({ rescueOffer, onClose, onPurchaseSuccess, onPurchaseFailed, onRestoreSuccess, onRestoreFailed, termsUrl, privacyUrl }: UseRescuePaywallOptions) => UseRescuePaywallResult;
 interface UseRestoreOptions<Source extends string> {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
-  source: Source;
+  source: NoInfer<Source>;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
 }
@@ -229,7 +229,7 @@ interface UseRestoreResult {
 }
 /**
  * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
- * store that fails both call `onRestoreFailed`. `Source` is the app's union of restore sources.
+ * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.
  */
-export declare const useRestore: <Source extends string>({ source, onRestoreSuccess, onRestoreFailed }: UseRestoreOptions<Source>) => UseRestoreResult;
+export declare const useRestore: <Source extends string = never>({ source, onRestoreSuccess, onRestoreFailed }: UseRestoreOptions<Source>) => UseRestoreResult;
 export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsTranslations };
