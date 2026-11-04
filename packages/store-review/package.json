@@ -35,8 +35,8 @@
     "build": "vp pack"
   },
   "devDependencies": {
-    "@types/react": "19.2.18",
-    "react-native": "0.86.3"
+    "@types/react": "catalog:",
+    "react-native": "catalog:"
   },
   "peerDependencies": {
     "react-native": ">=0.86"
