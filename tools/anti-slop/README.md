@@ -101,7 +101,7 @@ from `./rules/`.
 | `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                | error                                                                              |
 | `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it            | error                                                                              |
 | `no-cross-platform-branch`                    | first-party | web or android branches, and loading `react-native-web` or `react-dom`                              | off: an iOS-only app's policy, and `payments` handles Android                      |
-| `no-database-open-outside-client`             | first-party | expo-sqlite's `openDatabaseSync` outside the file `{ "owner": "src/db/client.ts" }` names           | error: no Package opens the app's connection (ADR 0010)                            |
+| `no-database-open-outside-client`             | first-party | opening the app's database outside the file `{ "owner": "src/db/client.ts" }` names                 | error: no Package opens the app's connection (ADR 0010)                            |
 | `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                   | error                                                                              |
 | `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                          | error                                                                              |
 | `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX children                                                            | error                                                                              |
@@ -122,13 +122,13 @@ Where the rules stop:
   `Card` is never mistaken for it. One reached through a namespace, as `HeroUI.Card`, goes unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
-- `no-database-open-outside-client` reads `owner` as a path from the app's root, `src/db/client.ts`
-  by default. An app that opens its database elsewhere sets it:
-  `"anti-slop/no-database-open-outside-client": ["error", { "owner": "app/db.ts" }]`. The rule
-  resolves `owner` against the directory lint runs in, so an app lints from its root. A namespace
-  import, `require`, `import()` and `export *` of `expo-sqlite` reach every export, so each is
-  reported. The rule reads the package's root entry and `openDatabaseSync` alone:
-  `openDatabaseAsync` and `SQLiteProvider` open a connection it does not see.
+- `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and
+  `SQLiteProvider` outside `owner`, a path from the app's root, `src/db/client.ts` by default:
+  `"anti-slop/no-database-open-outside-client": ["error", { "owner": "app/db.ts" }]`. It resolves
+  `owner` against the directory lint runs in, so an app lints from its root. A namespace import,
+  `require`, `import()` and `export *` of the root entry reach every export, so each is reported.
+  `deserializeDatabase*` passes: it opens an in-memory database. `withExclusiveTransactionAsync`
+  opens a second connection from the owner's own, which no import shows.
 - `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.

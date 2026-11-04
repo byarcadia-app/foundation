@@ -7,7 +7,11 @@ import { importedName, reexportedName } from "#src/shared/module-imports.ts";
 import { loadedModule } from "#src/shared/module-source.ts";
 
 const SQLITE_MODULE = "expo-sqlite";
-const OPEN_DATABASE = "openDatabaseSync";
+const OPENERS: ReadonlySet<string> = new Set([
+  "openDatabaseSync",
+  "openDatabaseAsync",
+  "SQLiteProvider",
+]);
 const DEFAULT_OWNER = "src/db/client.ts";
 
 interface OwnerOption {
@@ -24,9 +28,9 @@ function isOwnerOption(value: unknown): value is OwnerOption {
   );
 }
 
-// A namespace import reaches every export, so it answers for `openDatabaseSync`; otherwise
+// A namespace import reaches every export, so it answers for the openers; otherwise
 // `import * as SQLite` would turn the rule off.
-function reachesOpenDatabase(specifier: ESTree.ImportDeclarationSpecifier): boolean {
+function reachesOpener(specifier: ESTree.ImportDeclarationSpecifier): boolean {
   if (specifier.type === "ImportNamespaceSpecifier") {
     return true;
   }
@@ -34,7 +38,7 @@ function reachesOpenDatabase(specifier: ESTree.ImportDeclarationSpecifier): bool
   return (
     specifier.type === "ImportSpecifier" &&
     specifier.importKind !== "type" &&
-    importedName(specifier) === OPEN_DATABASE
+    OPENERS.has(importedName(specifier))
   );
 }
 
@@ -43,11 +47,11 @@ export const noDatabaseOpenOutsideClientRule: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Disallow expo-sqlite's `openDatabaseSync` outside the one file that owns the app's database connection.",
+        "Disallow opening the app's expo-sqlite database outside the one file that owns its connection.",
     },
     messages: {
       databaseOpenOutsideClient:
-        "`{{owner}}` opens the app's one connection to its database. A second `openDatabaseSync` is a second connection to the same file, with its own transaction state and without the pragmas the first one turns on, foreign keys among them. Import the connection from `{{owner}}` instead.",
+        "`{{owner}}` opens the app's database. Opening it elsewhere gets that connection only while the database path and options match. Other options or `useNewConnection` open a second connection, without the owner's per-connection pragmas, foreign keys among them. Import the connection from `{{owner}}` instead.",
     },
     schema: [
       {
@@ -87,7 +91,7 @@ export const noDatabaseOpenOutsideClientRule: Rule = defineRule({
         }
 
         for (const specifier of node.specifiers) {
-          if (reachesOpenDatabase(specifier)) {
+          if (reachesOpener(specifier)) {
             report(specifier);
           }
         }
@@ -98,7 +102,7 @@ export const noDatabaseOpenOutsideClientRule: Rule = defineRule({
         }
 
         for (const specifier of node.specifiers) {
-          if (specifier.exportKind !== "type" && reexportedName(specifier) === OPEN_DATABASE) {
+          if (specifier.exportKind !== "type" && OPENERS.has(reexportedName(specifier))) {
             report(specifier);
           }
         }

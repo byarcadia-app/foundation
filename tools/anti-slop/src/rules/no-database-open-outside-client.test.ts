@@ -18,6 +18,11 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
       filename: owner,
     },
     {
+      name: "SQLiteProvider and openDatabaseAsync in the owner",
+      code: 'import { SQLiteProvider, openDatabaseAsync } from "expo-sqlite";',
+      filename: owner,
+    },
+    {
       name: "a namespace import in the owner",
       code: 'import * as SQLite from "expo-sqlite";',
       filename: owner,
@@ -41,7 +46,12 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     },
     {
       name: "another export by name",
-      code: 'import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";',
+      code: 'import { useSQLiteContext } from "expo-sqlite";',
+      filename: otherFile,
+    },
+    {
+      name: "an in-memory database from bytes",
+      code: 'import { deserializeDatabaseAsync, deserializeDatabaseSync } from "expo-sqlite";',
       filename: otherFile,
     },
     {
@@ -61,7 +71,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     },
     {
       name: "a re-export of another export",
-      code: 'export { SQLiteProvider } from "expo-sqlite";',
+      code: 'export { useSQLiteContext } from "expo-sqlite";',
       filename: otherFile,
     },
     {
@@ -90,7 +100,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     },
     {
       name: "beside another export",
-      code: 'import { SQLiteProvider, openDatabaseSync } from "expo-sqlite";',
+      code: 'import { openDatabaseSync, useSQLiteContext } from "expo-sqlite";',
       filename: otherFile,
       errors,
     },
@@ -123,6 +133,24 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
       code: 'export * from "expo-sqlite";',
       filename: otherFile,
       errors,
+    },
+    {
+      name: "openDatabaseAsync by name",
+      code: 'import { openDatabaseAsync } from "expo-sqlite";',
+      filename: otherFile,
+      errors,
+    },
+    {
+      name: "SQLiteProvider by name",
+      code: 'import { SQLiteProvider } from "expo-sqlite";',
+      filename: otherFile,
+      errors,
+    },
+    {
+      name: "a re-export of SQLiteProvider and openDatabaseAsync",
+      code: 'export { SQLiteProvider, openDatabaseAsync as open } from "expo-sqlite";',
+      filename: otherFile,
+      errors: [...errors, ...errors],
     },
     {
       name: "a file named like the owner in another directory",
