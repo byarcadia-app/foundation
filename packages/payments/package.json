@@ -36,6 +36,7 @@
     "build": "vp pack"
   },
   "devDependencies": {
+    "@byarcadia-app/analytics": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "catalog:",

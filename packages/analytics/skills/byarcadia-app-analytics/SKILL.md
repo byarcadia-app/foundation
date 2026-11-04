@@ -243,32 +243,40 @@ its props, or the allowlist drops it.
 
 - `track` takes one event name at a time. A handler that receives any of the Package's events
   switches on the name, with one `case` per event, so TypeScript narrows its params.
-- Every prop the registry declares is on every call, and is one of the three kinds. Where the
-  Package's params are wider, a plain `string` or a prop that only some calls carry, the `case`
-  maps them to what the registry declares.
+- Every prop the registry declares is on every call, and is one of the three kinds: a `oneOf` takes
+  only its listed values. A Package's params fit when the registry lists every value they take.
+
+`@byarcadia-app/payments` types its events to fit. The app names the sources it gives `useRestore`
+as a union, `RestoreSource`, and its registry declares:
+
+| props of                             | declared as                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `paywall_subscription_type_changed`  | `type`: `oneOf` `"monthly"`, `"annual"`                                           |
+| the four `paywall_purchase_*` events | `type`: `oneOf` `"monthly"`, `"annual"`, `"rescue"`; `is_rescue_offer`: `boolean` |
+| the three `paywall_*_pressed` events | `is_rescue_offer`: `boolean`                                                      |
+| the three restore events             | `source`: `oneOf` `"paywall"`, `"rescue_paywall"` and each of `RestoreSource`     |
+
+Each event then reaches `track` as it arrives:
 
 ```ts
-const restoreSources = new Set<string>(["paywall", "rescue_paywall", "settings"]);
-const isRestoreSource = (value: string): value is "paywall" | "rescue_paywall" | "settings" =>
-  restoreSources.has(value);
+type RestoreSource = "settings";
 
-export function trackPayments(...[name, params]: PaymentsEvent): void {
+export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): void {
   switch (name) {
-    case "paywall_close_button_pressed":
+    case "paywall_purchase_package":
       track(name, params);
       break;
     case "restore_purchases":
-      if (isRestoreSource(params.source)) {
-        track(name, { source: params.source });
-      }
+      track(name, params);
       break;
     // one case for each other event of PaymentsEventMap
   }
 }
 ```
 
-`PaymentsEvent` comes from `@byarcadia-app/payments`, and the provider takes
-`callbacks={{ onTrackEvent: trackPayments }}`.
+`PaymentsEvent` comes from `@byarcadia-app/payments`. The provider takes
+`callbacks={{ onTrackEvent: trackPayments }}`, and each `useRestore<RestoreSource>` call names a
+source of the same union.
 
 <!-- README.md#tracking -->
 

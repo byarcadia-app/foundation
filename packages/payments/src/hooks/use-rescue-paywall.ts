@@ -40,7 +40,11 @@ export const useRescuePaywall = ({
   privacyUrl,
 }: UseRescuePaywallOptions): UseRescuePaywallResult => {
   const { purchasePackage, onTrackEvent } = usePayments();
-  const { restore } = useRestore({ source: "rescue_paywall", onRestoreSuccess, onRestoreFailed });
+  const { restore } = useRestore<"rescue_paywall">({
+    source: "rescue_paywall",
+    onRestoreSuccess,
+    onRestoreFailed,
+  });
   const { isBusy: isPurchasing, run } = useOneAtATime();
 
   const handleRestorePurchases = () =>
@@ -52,23 +56,17 @@ export const useRescuePaywall = ({
     if (!rescueOffer) return;
 
     await run(async () => {
-      onTrackEvent?.("paywall_purchase_package", {
-        is_rescue_offer: true,
-      });
+      onTrackEvent?.("paywall_purchase_package", { type: "rescue", is_rescue_offer: true });
 
       const purchased = await purchasePackage(rescueOffer);
 
       if (purchased) {
-        onTrackEvent?.("paywall_purchase_success", {
-          is_rescue_offer: true,
-        });
+        onTrackEvent?.("paywall_purchase_success", { type: "rescue", is_rescue_offer: true });
         onPurchaseSuccess?.();
       } else if (purchased === undefined) {
-        onTrackEvent?.("paywall_purchase_cancelled", {
-          is_rescue_offer: true,
-        });
+        onTrackEvent?.("paywall_purchase_cancelled", { type: "rescue", is_rescue_offer: true });
       } else {
-        onTrackEvent?.("paywall_purchase_failed", { is_rescue_offer: true });
+        onTrackEvent?.("paywall_purchase_failed", { type: "rescue", is_rescue_offer: true });
         onPurchaseFailed?.();
       }
     });

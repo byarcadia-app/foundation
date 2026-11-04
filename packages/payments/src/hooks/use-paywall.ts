@@ -45,7 +45,11 @@ export const usePaywall = ({
   privacyUrl,
 }: UsePaywallOptions): UsePaywallResult => {
   const { purchasePackage, onTrackEvent } = usePayments();
-  const { restore } = useRestore({ source: "paywall", onRestoreSuccess, onRestoreFailed });
+  const { restore } = useRestore<"paywall">({
+    source: "paywall",
+    onRestoreSuccess,
+    onRestoreFailed,
+  });
   const { isBusy: isPurchasing, run } = useOneAtATime();
 
   const [subscriptionType, setSubscriptionType] = useState<"monthly" | "annual">("annual");

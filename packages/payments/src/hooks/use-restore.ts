@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 
 import { usePayments } from "#src/provider/use-payments.ts";
 
-interface UseRestoreOptions {
+interface UseRestoreOptions<Source extends string> {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
-  source: string;
+  source: NoInfer<Source>;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
 }
@@ -17,13 +17,13 @@ interface UseRestoreResult {
 
 /**
  * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
- * store that fails both call `onRestoreFailed`.
+ * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.
  */
-export const useRestore = ({
+export const useRestore = <Source extends string = never>({
   source,
   onRestoreSuccess,
   onRestoreFailed,
-}: UseRestoreOptions): UseRestoreResult => {
+}: UseRestoreOptions<Source>): UseRestoreResult => {
   const { restorePurchases, onTrackEvent } = usePayments();
   const [isRestoring, setIsRestoring] = useState(false);
   // A ref as well as state: two taps in one frame both run before `isRestoring` renders.

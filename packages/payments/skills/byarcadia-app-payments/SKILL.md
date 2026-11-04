@@ -46,8 +46,13 @@ Take these steps in order; the Setup section below holds the code they put in th
 6. Add the key to `.env.local` as `EXPO_PUBLIC_REVENUECAT_KEY=`, and the empty variable to
    `.env.example` when the app has one. An EAS build reads it from the EAS environment its build
    profile names in `eas.json`.
-7. Wire `onTrackEvent` to the app's analytics. With `@byarcadia-app/analytics`, the app's registry
-   declares each event of the [Events](#events) table with its props, or its allowlist drops them.
+7. Wire `onTrackEvent` to the app's analytics through a handler typed by the app's `RestoreSource`
+   union, as [Events](#events) shows, and give each `useRestore` call the same union. With
+   `@byarcadia-app/analytics`, the app's registry declares each event of the Events table with all
+   of its props, or its allowlist drops them: the purchase events' `type` as a `oneOf` of
+   `"monthly"`, `"annual"` and `"rescue"`, and the restore events' `source` as a `oneOf` of
+   `"paywall"`, `"rescue_paywall"` and each source of `RestoreSource`. The handler then passes each
+   event to `track` as it arrives, one `case` per event.
 8. Run the app's type check, then the app: `usePayments().isReady` turns `true` once the provider
    listens to RevenueCat.
 
@@ -84,7 +89,7 @@ export default function RootLayout() {
       entitlementName="Pro"
       callbacks={{
         onError: (error) => report(error.code, error.cause),
-        onTrackEvent: (name, params) => analytics.track(name, params),
+        onTrackEvent: trackPayments,
       }}>
       <Stack />
     </PaymentsProvider>
@@ -313,7 +318,7 @@ nothing, even two taps in one frame, and `isPurchasing` covers both.
 ### useRestore
 
 ```tsx
-const { restore, isRestoring } = useRestore({
+const { restore, isRestoring } = useRestore<RestoreSource>({
   source: "settings",
   onRestoreFailed: () => showNotice(t("restore.nothingFound")),
 });
@@ -324,6 +329,10 @@ const { restore, isRestoring } = useRestore({
 `onRestoreFailed`. A call while one runs gets that one's answer. Both paywalls restore through it,
 with `source` `"paywall"` and `"rescue_paywall"`.
 
+Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
+`onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
+and any `source` in a call that names no union.
+
 <!-- /README.md#hooks -->
 
 <!-- README.md#events -->
@@ -333,18 +342,38 @@ with `source` `"paywall"` and `"rescue_paywall"`.
 `onTrackEvent` receives each event with its params, as `PaymentsEventMap` types them. A handler
 written as `(name, params)` sees `params` narrow with `name`.
 
-| event                               | params                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `paywall_subscription_type_changed` | `{ type: "monthly" \| "annual" }`                                                   |
-| `paywall_purchase_package`          | main paywall `{ type, is_rescue_offer: false }`, rescue `{ is_rescue_offer: true }` |
-| `paywall_purchase_success`          | as `paywall_purchase_package`                                                       |
-| `paywall_purchase_cancelled`        | as `paywall_purchase_package`                                                       |
-| `paywall_purchase_failed`           | as `paywall_purchase_package`                                                       |
-| `paywall_close_button_pressed`      | `{ is_rescue_offer }`                                                               |
-| `paywall_terms_pressed`             | `{ is_rescue_offer }`                                                               |
-| `paywall_privacy_pressed`           | `{ is_rescue_offer }`                                                               |
-| `restore_purchases`                 | `{ source }`, as `useRestore` got it                                                |
-| `restore_purchases_success`         | `{ source }`                                                                        |
-| `restore_failed`                    | `{ source }`; the store found nothing or failed                                     |
+| event                               | params                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| `paywall_subscription_type_changed` | `{ type: "monthly" \| "annual" }`                                            |
+| `paywall_purchase_package`          | `{ type, is_rescue_offer }`: the plan, or `"rescue"` on the rescue paywall   |
+| `paywall_purchase_success`          | as `paywall_purchase_package`                                                |
+| `paywall_purchase_cancelled`        | as `paywall_purchase_package`                                                |
+| `paywall_purchase_failed`           | as `paywall_purchase_package`                                                |
+| `paywall_close_button_pressed`      | `{ is_rescue_offer }`                                                        |
+| `paywall_terms_pressed`             | `{ is_rescue_offer }`                                                        |
+| `paywall_privacy_pressed`           | `{ is_rescue_offer }`                                                        |
+| `restore_purchases`                 | `{ source }`: `"paywall"`, `"rescue_paywall"` or a source of the app's union |
+| `restore_purchases_success`         | `{ source }`                                                                 |
+| `restore_failed`                    | `{ source }`; the store found nothing or failed                              |
+
+Each param is a literal from a closed list or a boolean, and every call of an event carries all of
+its params, so a registry that declares them takes each event as it arrives. The app names the
+sources it gives `useRestore` once, as a union, and types its handler with it:
+
+```ts
+type RestoreSource = "settings";
+
+export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): void {
+  switch (name) {
+    case "restore_purchases":
+      track(name, params);
+      break;
+    // one case for each other event of PaymentsEventMap
+  }
+}
+```
+
+`PaymentsProvider` takes the union from the handler, `callbacks={{ onTrackEvent: trackPayments }}`.
+An inline handler names it on the provider: `<PaymentsProvider<RestoreSource> …>`.
 
 <!-- /README.md#events -->

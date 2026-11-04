@@ -48,7 +48,7 @@ export interface PaymentsContextValue {
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
   translations: typeof defaultTranslations;
-  onTrackEvent?: (...event: PaymentsEvent) => void;
+  onTrackEvent?: (...event: PaymentsEvent<string>) => void;
   onError?: (error: PaymentsError) => void;
   offeringsConfig: { default: string; rescue: string };
 }
@@ -56,22 +56,22 @@ export interface PaymentsContextValue {
 export const PaymentsContext: Context<PaymentsContextValue | null> =
   createContext<PaymentsContextValue | null>(null);
 
-interface PaymentsProviderProps extends PaymentsConfig {
+interface PaymentsProviderProps<Source extends string> extends PaymentsConfig<Source> {
   children: ReactNode;
 }
 
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
- * state with every hook of this Package below it.
+ * state with every hook of this Package below it. `Source` is the union the app gives `useRestore`.
  */
-export const PaymentsProvider = ({
+export const PaymentsProvider = <Source extends string = never>({
   children,
   entitlementName,
   devOverride,
   offerings,
   callbacks,
   translations: translationOverrides,
-}: PaymentsProviderProps): JSX.Element => {
+}: PaymentsProviderProps<Source>): JSX.Element => {
   const [isReady, setIsReady] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [isInTrial, setIsInTrial] = useState(false);
@@ -92,8 +92,11 @@ export const PaymentsProvider = ({
     latest.current = { entitlementName, callbacks };
   });
 
-  const onTrackEvent = useCallback((...event: PaymentsEvent) => {
-    latest.current.callbacks?.onTrackEvent?.(...event);
+  const onTrackEvent = useCallback((...event: PaymentsEvent<string>) => {
+    // SAFETY: a source comes from a paywall, or from a `useRestore` call the app types with the
+    // same `Source` union it gives this provider.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    latest.current.callbacks?.onTrackEvent?.(...(event as PaymentsEvent<Source>));
   }, []);
 
   const onError = useCallback((error: PaymentsError) => {
