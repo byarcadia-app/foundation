@@ -141,3 +141,16 @@ export const czechPluralRule: PluralRule = {
   },
 };
 ```
+
+## Agent skill
+
+The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-i18n/`,
+beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the plural rules installed before
+`init`, the app's own `react-i18next`, and the migration between versions, for the version
+installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.7.4 experimental_sync
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skill.

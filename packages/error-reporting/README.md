@@ -133,3 +133,17 @@ typed or touched.
   `A thrown non-Error value`, without the value, which may be a person's text.
 - In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
   instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
+
+## Agent skill
+
+The Package ships an agent skill for the Consumer App's coding agent,
+`skills/byarcadia-app-error-reporting/`, beside `CHANGELOG.md`. It covers the setup in an Expo
+Router app, the app's `Operation` union, what the scrub keeps, which errors to report and which to
+show, and the migration between versions, for the version installed. Link it into the app's
+`.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.7.4 experimental_sync
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skill.
