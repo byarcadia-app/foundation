@@ -43,7 +43,7 @@
     "@types/react-dom": "catalog:",
     "drizzle-kit": "0.31.11",
     "drizzle-orm": "catalog:",
-    "expo-sqlite": "57.0.3",
+    "expo-sqlite": "catalog:",
     "happy-dom": "21.0.4",
     "react": "catalog:",
     "react-dom": "catalog:",

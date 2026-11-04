@@ -100,21 +100,26 @@ A Package is tested on what a Consumer App on the oldest supported Expo SDK runs
 Its React Native, 0.86, is the floor of every `react-native` peer. The `catalog` of
 `pnpm-workspace.yaml` pins `react`, `react-dom`, `react-native` and `react-native-reanimated` at the
 exact versions that `bundledNativeModules.json` in SDK 57's `expo` package names. It holds
-`@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. A Package that lists one of
-the six in its `devDependencies` takes it as `catalog:`, whether or not it has a `react-native`
-peer. `pnpm pack` writes the concrete version into the packed `package.json`. `tools/bundle-check`'s
-`catalog.test.ts` fails when a `package.json` pins a dependency the catalog holds instead of taking
-it as `catalog:`.
+`@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. It holds `expo`,
+`expo-router` and `expo-sqlite` on SDK 57.
+
+A unit that lists one of the nine in its `devDependencies` takes it as `catalog:`, whether or not
+it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
+`package.json`. `tools/bundle-check`'s `catalog.test.ts` fails when a `package.json` pins a
+dependency the catalog holds instead of taking it as `catalog:`.
 
 The tests run on that React. Where a Package's tests swap React Native or Reanimated for a
 stand-in under `test/`, the pinned version reaches the type check only, through the declarations
 it ships.
 
-Dependabot never moves the four, and moves the two type packages by a patch only
-(`.github/dependabot.yml`). When the oldest supported SDK changes, one change moves the six in the
-catalog to the new SDK's versions. The same change raises each `react-native` peer to that
-SDK's React Native. A peer range that drops a version is breaking, so each Package it moves takes a
-changeset ([Writing a changeset](#writing-a-changeset)).
+Dependabot never moves the four (`.github/dependabot.yml`). It moves the two type packages by a
+patch only. It moves the three Expo modules within the SDK only. `catalog.test.ts` fails when a
+rule for one of the nine differs from these.
+
+When the oldest supported SDK changes, one change moves the nine in the catalog to the new SDK's
+versions. The same change raises each `react-native` peer to that SDK's React Native. A peer range
+that drops a version is breaking, so each Package it moves takes a changeset
+([Writing a changeset](#writing-a-changeset)).
 
 ### A Package's agent skill
 

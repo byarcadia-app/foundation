@@ -89,6 +89,9 @@ catalog:
   react-native-reanimated: 4.5.1
   "@types/react": 19.2.18
   "@types/react-dom": 19.2.7
+  expo: 57.0.24
+  expo-router: 57.0.22
+  expo-sqlite: 57.0.3
   # Each other peer of a public Package: its own tests and the Gate's Metro bundle (`bundle-check`)
   # install the same version.
   "@sentry/react-native": 8.32.0
