@@ -584,6 +584,17 @@
       ]
     },
     {
+      "id": "database-migration-gate",
+      "name": "MigrationGate",
+      "group": "database",
+      "summary": "Holds the app's tree back until its migrations and seed have run; reports a failure to onError and draws renderError",
+      "code": ["packages/database/src/migration-gate.tsx"],
+      "docs": [
+        "packages/database/README.md#the-migration-gate",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
+      ]
+    },
+    {
       "id": "database-testing",
       "name": "The ./testing entry",
       "group": "database",

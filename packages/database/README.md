@@ -4,12 +4,14 @@ The on-device database of an Expo app: one SQLite file, opened with
 [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) and queried with
 [Drizzle ORM](https://orm.drizzle.team/) (ADR 0010). `createDatabase` turns on the pragmas of the
 connection the app opens and returns its Drizzle database. `Db` types the app's query functions.
+`MigrationGate` holds the app's tree back until its migrations, and a first-launch seed, have run.
 `openTestDb`, from the `./testing` entry, gives the app's tests a fresh database at its latest
 migration, on Node.
 
 The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/db/client.ts` and `scripts/db-harness.mjs`. Grateful Me keeps its own copy.
+`src/db/client.ts`, `src/shared-components/providers/db-provider/db-provider.tsx`,
+`src/db/hooks/use-seed-database.ts` and `scripts/db-harness.mjs`. Grateful Me keeps its own copy.
 
 ## Setup
 
@@ -78,6 +80,105 @@ The Package ships ESM with type declarations. An app with a release-age gate lis
 `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
 publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
 day.
+
+## The migration gate
+
+`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
+renders nothing while they run, its children once they are done, and the app's `renderError(error)`
+when a migration fails. It renders no UI of its own and provides no context: a screen imports `db`
+from the app's client.
+
+```tsx
+// src/app/_layout.tsx
+import { MigrationGate } from "@byarcadia-app/database";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+
+import { DatabaseError } from "@/components/database-error";
+import { db } from "@/db/client";
+import migrations from "@/db/migrations/migrations";
+import { seed } from "@/db/seed";
+import { captureException } from "@/utils/error-reporter";
+
+void SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
+
+export default function RootLayout() {
+  return (
+    <MigrationGate
+      db={db}
+      migrations={migrations}
+      seed={seed}
+      onError={(cause, { operation }) => {
+        captureException(cause, { operation: `db.${operation}` });
+        if (operation === "migrate") {
+          void SplashScreen.hideAsync();
+        }
+      }}
+      renderError={(error) => <DatabaseError message={error.message} />}>
+      <QueryClientProvider client={queryClient}>
+        <Stack />
+      </QueryClientProvider>
+    </MigrationGate>
+  );
+}
+```
+
+- `migrations` is the default export of the `migrations.js` drizzle-kit writes beside the `.sql`
+  files under `driver: "expo"`.
+- The gate sits outside `QueryClientProvider`, so no query runs before the migration.
+- `onError(cause, { operation })` is called once for each failure, with `operation` either
+  `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
+  neither `error-reporting` nor `expo-splash-screen`.
+- The app hides its splash screen in `onError` when a migration fails. The gate renders the error
+  screen in place of the children, so the screen that hides the splash on a good start never
+  mounts, and the native splash would stay up over the error screen.
+- `renderError(error)` is the app's own screen, in its own words and styles. A failed migration
+  leaves the database in an unknown state, so the gate never renders the children after one.
+
+The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
+not in the database, so the gate reads it before it touches a table, and the Package needs no
+storage of its own:
+
+```ts
+// src/utils/storage.ts
+export const { getStored, setStored } = createStorage(mmkv, {
+  databaseSeeded: { key: "@my-app/database-seeded", schema: z.boolean(), default: false },
+});
+```
+
+```ts
+// src/db/seed.ts
+import type { Seed } from "@byarcadia-app/database";
+
+import { getStored, setStored } from "@/utils/storage";
+
+import type * as schema from "./schema";
+import { lists } from "./schema";
+
+export const seed: Seed<typeof schema> = {
+  isSeeded: () => getStored("databaseSeeded"),
+  markSeeded: () => {
+    setStored("databaseSeeded", true);
+  },
+  run: (tx) => {
+    tx.insert(lists)
+      .values([{ name: "Groceries" }, { name: "Chores" }])
+      .run();
+  },
+};
+```
+
+- The gate runs `run` once, after the migrations, inside one transaction, when `isSeeded()` reads
+  `false`. `run` is synchronous and ends each statement with `.run()`. It returns `undefined`, so
+  an `async` function, whose writes would land after the commit, fails the type check.
+- It calls `markSeeded()` after the run, whether the run threw or not. A throw rolls the
+  transaction back, reaches `onError` with `"seed"`, and the children render without the defaults:
+  one bad row never blocks the app, nor runs again at each start.
+- From the second launch on, `isSeeded()` reads `true` as the gate mounts, and the children render
+  as soon as the migrations are done.
 
 ## Testing
 

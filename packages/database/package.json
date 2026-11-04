@@ -2,7 +2,7 @@
   "name": "@byarcadia-app/database",
   "version": "0.0.0",
   "private": true,
-  "description": "The on-device database of an Expo app: Drizzle ORM over the app's expo-sqlite connection, and a test database on Node at the app's latest migration.",
+  "description": "The on-device database of an Expo app: Drizzle ORM over the app's expo-sqlite connection, a gate on its migrations and first-launch seed, and a test database on Node at the app's latest migration.",
   "keywords": [
     "drizzle-orm",
     "expo-sqlite",
@@ -38,10 +38,16 @@
   },
   "devDependencies": {
     "@tanstack/react-query": "5.105.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
     "drizzle-orm": "0.45.4",
     "expo-sqlite": "57.0.3",
-    "react": "19.3.1"
+    "happy-dom": "21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
