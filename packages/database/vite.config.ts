@@ -9,7 +9,22 @@ export default defineProject({
     // The `./testing` entry runs on Node and opens `node:sqlite`; the app's entry stays neutral.
     deps: { ...base.deps, neverBundle: [/^node:/] },
   },
+  plugins: [
+    {
+      // drizzle-kit's `migrations.js` imports each `.sql` file, which the app's Babel inlines as text.
+      name: "sql-as-text",
+      transform(code, id) {
+        if (!id.endsWith(".sql")) {
+          return null;
+        }
+        return { code: `export default ${JSON.stringify(code)};`, map: null };
+      },
+    },
+  ],
   test: {
-    include: ["src/**/*.test.ts"],
+    // The migration gate renders into a DOM.
+    environment: "happy-dom",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./test/setup.ts"],
   },
 });

@@ -5,5 +5,5 @@
     "types": ["node"]
   },
   "include": ["src/testing"],
-  "exclude": ["src/**/*.test.ts"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }
