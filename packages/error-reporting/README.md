@@ -57,6 +57,24 @@ void updateWidget().catch(reportRejection("widget.update"));
 | ---------------------- | ------- |
 | `@sentry/react-native` | ^8.0.0  |
 
+The app lists `@sentry/react-native` under `expo.install.exclude` in its `package.json`, so Expo's
+version check leaves Sentry alone:
+
+```json
+{
+  "expo": {
+    "install": {
+      "exclude": ["@sentry/react-native"]
+    }
+  }
+}
+```
+
+The check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app's Expo SDK pins.
+That pin lags the major the Package needs: SDK 57 pins `~7.11.0`. Without the entry, `expo-doctor`
+flags Sentry, and `pnpm expo install --fix` moves it below the peer's range. The app drops the
+entry once its Expo SDK pins a range inside the peer's.
+
 The Package ships ESM with type declarations. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
 `pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
 Packages that depend on it the same day.
