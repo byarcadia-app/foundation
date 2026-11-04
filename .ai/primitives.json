@@ -564,9 +564,25 @@
       "id": "database-package",
       "name": "database Package",
       "group": "database",
-      "summary": "Drizzle on the app's expo-sqlite connection: entry points, manifest, build and test config, fixture, test stand-ins",
+      "summary": "Drizzle on the app's connection: entries, manifest, configs, test stand-ins, and the README's rules for the app's side",
       "code": ["packages/database"],
-      "docs": ["packages/database/README.md#setup", "packages/database/README.md#testing"]
+      "docs": [
+        "packages/database/README.md#setup",
+        "packages/database/README.md#migrations",
+        "packages/database/README.md#drizzle-studio",
+        "packages/database/README.md#query-functions",
+        "packages/database/README.md#a-full-wipe",
+        "packages/database/README.md#lint",
+        "packages/database/README.md#testing"
+      ]
+    },
+    {
+      "id": "database-skill",
+      "name": "The database agent skill",
+      "group": "database",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, a new table, migration; README parts copied",
+      "code": ["packages/database/skills"],
+      "docs": ["packages/database/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "database-create",
@@ -591,6 +607,7 @@
       "code": ["packages/database/src/migration-gate.tsx"],
       "docs": [
         "packages/database/README.md#the-migration-gate",
+        "packages/database/README.md#errors",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
