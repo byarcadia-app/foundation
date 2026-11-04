@@ -181,6 +181,10 @@ export const seed: Seed<typeof schema> = {
 - It calls `markSeeded()` after the run, whether the run threw or not. A throw rolls the
   transaction back, reaches `onError` with `"seed"`, and the children render without the defaults:
   one bad row never blocks the app, nor runs again at each start.
+- A `markSeeded()` that throws reaches `onError` with `"seed"` as well, and the children render: a
+  flag that fails to write never leaves the app on its splash screen. When the run threw too,
+  `onError` gets both throws, the run's first. If the flag still reads `false` at the next launch,
+  the gate runs the seed again.
 - From the second launch on, `isSeeded()` reads `true` as the gate mounts, and the children render
   as soon as the migrations are done.
 
