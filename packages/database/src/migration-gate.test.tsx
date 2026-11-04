@@ -391,6 +391,30 @@ describe("MigrationGate", () => {
     );
   });
 
+  it("reports a foreign key the check cannot follow, and renders the children", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const onError = vi.fn();
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(
+          // `lists.name` is not unique, so SQLite cannot look a tag's list up by it.
+          `${CREATE_NOTES}--> statement-breakpoint\nCREATE TABLE \`tags\` (\`id\` integer PRIMARY KEY, \`list_name\` text REFERENCES \`lists\`(\`name\`));`,
+        )}
+        onError={onError}
+        renderError={() => null}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    await screen.findByRole("list");
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: expect.stringContaining("foreign key mismatch") }),
+      { operation: "migrate" },
+    );
+  });
+
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
     expectTypeOf<(tx: Db<typeof schema>) => Promise<void>>().not.toExtend<
       Seed<typeof schema>["run"]

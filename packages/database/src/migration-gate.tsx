@@ -26,7 +26,10 @@ export type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   db: Db<TSchema>;
   /** The default export of the app's `migrations.js`. */
   migrations: Migrations;
-  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
+  /**
+   * Called once for each throw of a failed step, and for a foreign key the check finds broken after
+   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   */
   onError: (cause: unknown, context: { operation: "migrate" | "seed" }) => void;
   /** The app's own screen for a failed migration. */
   renderError: (error: Error) => ReactNode;
@@ -35,8 +38,23 @@ export type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   children: ReactNode;
 };
 
-/** Names each foreign key the rows of `PRAGMA foreign_key_check` break, with its count of rows. */
-function brokenForeignKeys(rows: unknown[][]): Error | undefined {
+function toError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(String(cause));
+}
+
+/**
+ * Checks every foreign key: the keys whose rows name no row, with a count each, or SQLite's throw
+ * for a key it cannot follow. Either one is reported, and the app opens.
+ */
+function checkForeignKeys<TSchema extends Record<string, unknown>>(
+  db: Db<TSchema>,
+): Error | undefined {
+  let rows: unknown[][];
+  try {
+    rows = db.values("PRAGMA foreign_key_check");
+  } catch (cause) {
+    return toError(cause);
+  }
   if (rows.length === 0) {
     return undefined;
   }
@@ -49,7 +67,7 @@ function brokenForeignKeys(rows: unknown[][]): Error | undefined {
     ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
   );
 
-  return new Error(`The migrations left rows whose foreign key names no row: ${keys.join(", ")}`);
+  return new Error(`Rows whose foreign key names no row: ${keys.join(", ")}`);
 }
 
 /**
@@ -68,7 +86,7 @@ async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     await migrate(db as ExpoSQLiteDatabase<TSchema>, migrations);
 
-    return brokenForeignKeys(db.values("PRAGMA foreign_key_check"));
+    return checkForeignKeys(db);
   } finally {
     db.run(FOREIGN_KEYS_ON);
   }
@@ -78,7 +96,7 @@ type MigrationState = {
   success: boolean;
   /** A migration that failed and rolled back: the gate draws the app's error screen. */
   error?: Error | undefined;
-  /** Rows a committed migration left with a broken foreign key: reported, and the app opens. */
+  /** What the foreign key check found after the migrations: reported, and the app opens. */
   brokenKeys?: Error | undefined;
 };
 
@@ -97,7 +115,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   const [{ success, error, brokenKeys }, setMigration] = useState<MigrationState>({
     success: false,
   });
-  const migrateFailure = error ?? brokenKeys;
+  const migrateReport = error ?? brokenKeys;
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
   // The app's `onError` may be a new function at each render; the error is reported once.
@@ -115,21 +133,18 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
         setMigration({ success: true, brokenKeys: broken });
       },
       (cause: unknown) => {
-        setMigration({
-          success: false,
-          error: cause instanceof Error ? cause : new Error(String(cause)),
-        });
+        setMigration({ success: false, error: toError(cause) });
       },
     );
   }, [db, migrations]);
 
   useEffect(() => {
-    if (migrateFailure === undefined || reported.current === migrateFailure) {
+    if (migrateReport === undefined || reported.current === migrateReport) {
       return;
     }
-    reported.current = migrateFailure;
-    onError(migrateFailure, { operation: "migrate" });
-  }, [migrateFailure, onError]);
+    reported.current = migrateReport;
+    onError(migrateReport, { operation: "migrate" });
+  }, [migrateReport, onError]);
 
   useEffect(() => {
     if (!success || isSeeded || seed === undefined) {

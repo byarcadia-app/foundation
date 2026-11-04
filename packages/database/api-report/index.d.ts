@@ -31,7 +31,10 @@ type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   db: Db<TSchema>;
   /** The default export of the app's `migrations.js`. */
   migrations: Migrations;
-  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
+  /**
+   * Called once for each throw of a failed step, and for a foreign key the check finds broken after
+   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   */
   onError: (cause: unknown, context: {
     operation: "migrate" | "seed";
   }) => void;

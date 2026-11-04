@@ -107,8 +107,10 @@ on, dropping a parent table would delete the children's rows, empty their refere
 migration, by each child's `onDelete`. So `MigrationGate` turns foreign keys off on the connection
 before the migrations, and back on after them.
 
-Once the migrations commit, the gate checks every foreign key. A row whose foreign key names no row
-reaches `onError` with `"migrate"`, and the app opens: its next migration fixes the row.
+After the migrations, at each launch, the gate checks every foreign key. A row whose foreign key
+names no row reaches `onError` with `"migrate"`, and so does a key SQLite cannot follow, such as one
+that references a column without a unique index. The app opens either way. The report comes back at
+each launch until the app's next migration fixes the rows.
 
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
 `.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
@@ -146,10 +148,10 @@ entry in `meta/_journal.json`. Then run `pnpm db:generate` again.
 
 ## The migration gate
 
-`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, with foreign keys off, then
-the app's seed. It renders nothing while they run, its children once they are done, and the app's
-`renderError(error)` when a migration fails. It renders no UI of its own and provides no context: a
-screen imports `db` from the app's client.
+`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
+renders nothing while they run, its children once they are done, and the app's `renderError(error)`
+when a migration fails. It renders no UI of its own and provides no context: a screen imports `db`
+from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
@@ -200,9 +202,9 @@ export default function RootLayout() {
   mounts, and the native splash would stay up over the error screen.
 - `renderError(error)` is the app's own screen, in its own words and styles. A failed migration
   leaves the database in an unknown state, so the gate never renders the children after one.
-- A foreign key the migrations broke reaches `onError` with `"migrate"`, and the children render.
-  The migrations have committed, so holding the app back would repeat at every launch (see
-  [Migrations](#migrations)).
+- Foreign keys are off while the migrations run. A broken foreign key the gate finds after them
+  reaches `onError` with `"migrate"`, and the children render: the migrations have committed, so
+  holding the app back would repeat at every launch (see [Migrations](#migrations)).
 
 The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
 not in the database, so the gate reads it before it touches a table, and the Package needs no
@@ -519,7 +521,7 @@ both:
 | failure                                       | where it lands                                        | the app                                                     |
 | --------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
 | a migration                                   | `onError` with `"migrate"`, then `renderError`        | reports it, hides its splash screen, renders its own screen |
-| a foreign key the migrations broke            | `onError` with `"migrate"`; the children render       | reports it and fixes the rows with its next migration       |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`; the children render       | reports it and fixes the rows with its next migration       |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                               | reports it; the person sees the app without its defaults    |
 | a read                                        | the query's `isError`, at once, as `retry` is `false` | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                              | reports it and shows a notice in its own words              |
