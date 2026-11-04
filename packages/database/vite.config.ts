@@ -10,6 +10,8 @@ export default defineProject({
   pack: {
     ...base,
     entry: { index: "src/index.ts", testing: "src/testing/index.ts" },
+    // Both entries share `Db`: a chunk without a hash keeps its name in the API report.
+    hash: false,
     // The `./testing` entry runs on Node and opens `node:sqlite`; the app's entry stays neutral.
     deps: { ...base.deps, neverBundle: [/^node:/] },
   },

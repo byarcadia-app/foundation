@@ -238,6 +238,43 @@ describe("MigrationGate", () => {
     ]);
   });
 
+  it("seeds again at the next launch when the flag failed to write, and a replacing run leaves one copy", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const run = vi.fn((tx: Db<typeof schema>): undefined => {
+      tx.delete(notes).run();
+      tx.insert(notes)
+        .values([{ text: "Welcome" }, { text: "Tips" }])
+        .run();
+    });
+    const seed: Seed<typeof schema> = {
+      isSeeded: () => false,
+      markSeeded: () => {
+        throw new Error("The app's storage refused the write");
+      },
+      run,
+    };
+    const launch = () =>
+      render(
+        <MigrationGate
+          db={db}
+          migrations={withMigration(CREATE_NOTES)}
+          onError={vi.fn()}
+          renderError={() => null}
+          seed={seed}>
+          <Notes db={db} />
+        </MigrationGate>,
+      );
+
+    const first = launch();
+    await screen.findAllByRole("listitem");
+    first.unmount();
+    launch();
+    const items = await screen.findAllByRole("listitem");
+
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(items.map((item) => item.textContent)).toEqual(["Welcome", "Tips"]);
+  });
+
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
     expectTypeOf<(tx: Db<typeof schema>) => Promise<void>>().not.toExtend<
       Seed<typeof schema>["run"]

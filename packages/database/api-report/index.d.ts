@@ -1,0 +1,60 @@
+import { t as Db } from "./db.js";
+import { ExpoSQLiteDatabase, drizzle } from "drizzle-orm/expo-sqlite/driver";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { ReactNode } from "react";
+import { QueryClientConfig } from "@tanstack/react-query";
+/** The connection the app opens once with expo-sqlite's `openDatabaseSync`. */
+type Connection = Parameters<typeof drizzle>[0];
+/**
+ * Turns on the app connection's pragmas and returns the Drizzle database over it. The app opens
+ * the connection and keeps it; this never opens one.
+ */
+export declare function createDatabase<TSchema extends Record<string, unknown>>(connection: Connection, schema: TSchema): ExpoSQLiteDatabase<TSchema> & {
+  $client: Connection;
+};
+/** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
+type Migrations = Parameters<typeof useMigrations>[1];
+/** The app's first-launch rows, and the flag in the app's storage that says they were written. */
+type Seed<TSchema extends Record<string, unknown>> = {
+  /** Reads the app's flag. */
+  isSeeded: () => boolean;
+  /** Writes the app's flag, after the run. */
+  markSeeded: () => void;
+  /**
+   * Writes the default rows inside the gate's transaction. It returns `undefined`, not `void`, so
+   * an async run, whose writes would land after the commit, fails the type check.
+   */
+  run: (db: Db<TSchema>) => undefined;
+};
+type MigrationGateProps<TSchema extends Record<string, unknown>> = {
+  /** The app's database, from `createDatabase`. */
+  db: Db<TSchema>;
+  /** The default export of the app's `migrations.js`. */
+  migrations: Migrations;
+  /** Called once for each throw of a failed step: the app reports it and hides its splash screen. */
+  onError: (cause: unknown, context: {
+    operation: "migrate" | "seed";
+  }) => void;
+  /** The app's own screen for a failed migration. */
+  renderError: (error: Error) => ReactNode;
+  /** Runs once, after the migrations, while its flag reads false. */
+  seed?: Seed<TSchema>;
+  children: ReactNode;
+};
+/**
+ * Holds the app's tree back until its migrations, and its seed, have run: it renders nothing while
+ * they run, and the children once they are done. It renders no UI of its own.
+ */
+export declare function MigrationGate<TSchema extends Record<string, unknown>>({ db, migrations, onError, renderError, seed, children }: MigrationGateProps<TSchema>): ReactNode;
+/**
+ * Options for the app's own `QueryClient` over a local database. A local read that fails fails again,
+ * so its error shows at once. A read costs little, so a cached one is stale at once: a mount and the
+ * app's return to the foreground read the rows again.
+ */
+export declare function createQueryClientOptions(): QueryClientConfig;
+/**
+ * Tells TanStack Query when the app comes back to the foreground, which React Native never reports
+ * to it on its own, so a query that went stale in the background refetches. Mount it once.
+ */
+export declare function useAppStateFocus(): void;
+export type { Db, MigrationGateProps, Migrations, Seed };
