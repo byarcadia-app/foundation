@@ -1,0 +1,55 @@
+name: Feature request
+description: A new export, option, Package or Tool, or a change to one.
+labels: [enhancement, needs-triage]
+body:
+  - type: checkboxes
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched the open and closed issues and found no duplicate.
+          required: true
+
+  - type: input
+    id: unit
+    attributes:
+      label: Package or Tool
+      description: The one to change, or "a new Package" or "a new Tool".
+      placeholder: "@byarcadia-app/payments"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: >-
+        What an app needs and cannot do with the Package or Tool as it is. A new Package names the
+        layer it holds and the byArcadia app that runs it in production.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: >-
+        The API or behavior you have in mind; code is welcome. A breaking change or a new dependency
+        is agreed here before any pull request, as CONTRIBUTING.md says.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, or the workaround the app runs.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links to the vendor SDK's docs, screenshots, or anything else.
+    validations:
+      required: false
