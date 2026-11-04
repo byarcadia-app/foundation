@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/storage",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Typed MMKV storage for React Native apps: one key registry, every value parsed with zod.",
   "keywords": [
     "mmkv",
