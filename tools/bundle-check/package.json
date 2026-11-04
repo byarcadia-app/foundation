@@ -13,7 +13,7 @@
     "@sentry/react-native": "catalog:",
     "@tanstack/react-query": "catalog:",
     "drizzle-orm": "catalog:",
-    "expo": "57.0.24",
+    "expo": "58.0.21",
     "i18next": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
