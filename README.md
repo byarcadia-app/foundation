@@ -62,7 +62,8 @@ one the Gate accepts. From the copy:
    read from, the setup in which the app installs and initializes the vendor SDK (ADR 0007), a
    section per export, and its errors. Open the summary of its Primitive with what the Package does.
 3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
-   bundle anything from `node_modules`.
+   bundle anything from `node_modules`. Their `devDependencies` follow the oldest Expo SDK the
+   Packages support ([The versions a Package is tested on](#the-versions-a-package-is-tested-on)).
 4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
    as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
    test config points the peer's name at it, and so does the Package's own. So the entry imports
@@ -87,6 +88,25 @@ one the Gate accepts. From the copy:
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
    `pnpm add`. The Gate fails on a `pnpm add` of an `expo-*` module
    ([`install-commands`](tools/install-commands/README.md#usage)).
+
+### The versions a Package is tested on
+
+A Package is tested on what a Consumer App on the oldest supported Expo SDK runs. That SDK is 57.
+Its React Native, 0.86, is the floor of every `react-native` peer. A Package that lists `react`,
+`react-dom`, `react-native` or `react-native-reanimated` in its `devDependencies` pins each one at
+the exact version that `bundledNativeModules.json` in SDK 57's `expo` package names. This holds
+whether or not the Package has a `react-native` peer. `@types/react` and `@types/react-dom` stay on
+that SDK's React minor, 19.2.
+
+The tests run on that React. Where a Package's tests swap React Native or Reanimated for a
+stand-in under `test/`, the pinned version reaches the type check only, through the declarations
+it ships.
+
+Dependabot never moves the four, and moves the two type packages by a patch only
+(`.github/dependabot.yml`). When the oldest supported SDK changes, one change moves all six in
+every Package to the new SDK's versions. The same change raises each `react-native` peer to that
+SDK's React Native. A peer range that drops a version is breaking, so each Package it moves takes a
+changeset ([Writing a changeset](#writing-a-changeset)).
 
 ### A Package's agent skill
 

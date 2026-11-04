@@ -15,6 +15,16 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # These follow the oldest Expo SDK the Packages support ("The versions a Package is tested on"
+      # in `README.md`): they move with that SDK, and the two type packages also take a patch.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
     # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: anti-slop's
     # `vite-plus-pins.test.ts` fails until the five pins of ADR 0005 match, on that pull request.
