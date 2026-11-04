@@ -18,7 +18,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
       filename: owner,
     },
     {
-      name: "the other openers in the owner",
+      name: "SQLiteProvider and openDatabaseAsync in the owner",
       code: 'import { SQLiteProvider, openDatabaseAsync } from "expo-sqlite";',
       filename: owner,
     },
@@ -51,7 +51,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
     },
     {
       name: "an in-memory database from bytes",
-      code: 'import { deserializeDatabaseSync } from "expo-sqlite";',
+      code: 'import { deserializeDatabaseAsync, deserializeDatabaseSync } from "expo-sqlite";',
       filename: otherFile,
     },
     {
@@ -147,7 +147,7 @@ new RuleTester().run("no-database-open-outside-client", noDatabaseOpenOutsideCli
       errors,
     },
     {
-      name: "a re-export of the other openers",
+      name: "a re-export of SQLiteProvider and openDatabaseAsync",
       code: 'export { SQLiteProvider, openDatabaseAsync as open } from "expo-sqlite";',
       filename: otherFile,
       errors: [...errors, ...errors],

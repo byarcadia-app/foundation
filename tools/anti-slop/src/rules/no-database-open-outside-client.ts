@@ -47,11 +47,11 @@ export const noDatabaseOpenOutsideClientRule: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Disallow expo-sqlite's `openDatabaseSync`, `openDatabaseAsync` and `SQLiteProvider` outside the one file that owns the app's database connection.",
+        "Disallow opening the app's expo-sqlite database outside the one file that owns its connection.",
     },
     messages: {
       databaseOpenOutsideClient:
-        "`{{owner}}` opens the app's database, with the file name, the options and the pragmas the app chose. Elsewhere, `openDatabaseSync`, `openDatabaseAsync` or `SQLiteProvider` gets that connection only while the file name and options match. With other options or `useNewConnection`, it opens a second connection, with its own transaction state and without the owner's per-connection pragmas, foreign keys among them. Import the connection from `{{owner}}` instead.",
+        "`{{owner}}` opens the app's database. Opening it elsewhere gets that connection only while the database path and options match. Other options or `useNewConnection` open a second connection, without the owner's per-connection pragmas, foreign keys among them. Import the connection from `{{owner}}` instead.",
     },
     schema: [
       {
