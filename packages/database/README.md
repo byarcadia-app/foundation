@@ -5,13 +5,16 @@ The on-device database of an Expo app: one SQLite file, opened with
 [Drizzle ORM](https://orm.drizzle.team/) (ADR 0010). `createDatabase` turns on the pragmas of the
 connection the app opens and returns its Drizzle database. `Db` types the app's query functions.
 `MigrationGate` holds the app's tree back until its migrations, and a first-launch seed, have run.
-`openTestDb`, from the `./testing` entry, gives the app's tests a fresh database at its latest
-migration, on Node.
+`createQueryClientOptions` builds the options of the app's `QueryClient` for a local database, and
+`useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
+the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
 
 The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/db/client.ts`, `src/shared-components/providers/db-provider/db-provider.tsx`,
-`src/db/hooks/use-seed-database.ts` and `scripts/db-harness.mjs`. Grateful Me keeps its own copy.
+`src/db/hooks/use-seed-database.ts`,
+`src/shared-components/providers/query-provider/query-provider.tsx`, the rules in
+`docs/agents/db.md`, and `scripts/db-harness.mjs`. Grateful Me keeps its own copy.
 
 ## Setup
 
@@ -72,7 +75,8 @@ db.transaction((tx) => {
 });
 ```
 
-The Package declares `drizzle-orm` `^0.45.0`, `@tanstack/react-query` 5 and `react` 19 as peers.
+The Package declares `drizzle-orm` `^0.45.0`, `@tanstack/react-query` 5, `react` 19 and
+`react-native` 0.86 or later as peers.
 The `drizzle-orm` range admits one minor on purpose: the test database reproduces a driver shape
 Drizzle owns (see [Testing](#testing)).
 
@@ -90,7 +94,7 @@ from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
-import { MigrationGate } from "@byarcadia-app/database";
+import { createQueryClientOptions, MigrationGate } from "@byarcadia-app/database";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -103,7 +107,7 @@ import { captureException } from "@/utils/error-reporter";
 
 void SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient(createQueryClientOptions());
 
 export default function RootLayout() {
   return (
@@ -179,6 +183,121 @@ export const seed: Seed<typeof schema> = {
   one bad row never blocks the app, nor runs again at each start.
 - From the second launch on, `isSeeded()` reads `true` as the gate mounts, and the children render
   as soon as the migrations are done.
+
+## Reads
+
+The app reads its rows into React through TanStack Query (ADR 0010). It creates its `QueryClient`
+once, at module scope, from `createQueryClientOptions()`, and renders `QueryClientProvider` itself,
+with `useAppStateFocus()` in the same component. The Package has no provider component:
+
+```tsx
+// src/providers/query-provider.tsx
+import { createQueryClientOptions, useAppStateFocus } from "@byarcadia-app/database";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+
+/** Module scope: a client made inside the component drops the whole cache on every remount. */
+export const queryClient = new QueryClient(createQueryClientOptions());
+
+export function QueryProvider({ children }: { children: ReactNode }) {
+  useAppStateFocus();
+
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+```
+
+Code outside React, such as a full wipe, imports `queryClient`; a hook inside the tree calls
+`useQueryClient()`.
+
+`createQueryClientOptions()` sets:
+
+- `retry: false` on queries. A local read that fails, on a missing table or a broken query, fails
+  again the same way. TanStack Query's default retries it three times, 1, 2 and 4 seconds apart, so
+  its error would show 7 seconds late. A screen reads `isError` and renders something; a mutation
+  that can fail where the person sees it takes an `onError`.
+- `staleTime: 0` on queries, TanStack Query's default, set on purpose: a cached read is stale at
+  once, so a screen that mounts reads its rows again, and so does every mounted query when the app
+  returns to the foreground. A local read costs little.
+- `networkMode: "always"` on queries and mutations. The default, `"online"`, pauses both while
+  `onlineManager` reports offline. SQLite needs no network: an app that wires `onlineManager` to
+  NetInfo for a network API keeps reading and writing its database offline.
+
+`useAppStateFocus()` sets TanStack Query's `focusManager` from React Native's `AppState`: focused
+while the state is `active`, unfocused in any other state. React Native fires no
+`visibilitychange`, so without it TanStack Query never learns the app came back, and a query that
+went stale in the background keeps its old rows. It removes its listener on unmount. Mount it once.
+
+### Query functions
+
+A query function returns `null`, never `undefined`, for a missing row. TanStack Query fails a query
+whose function returns `undefined`, and Drizzle's `.get()` returns `undefined` when no row matches:
+
+```ts
+// src/db/queries/items.ts
+import { eq } from "drizzle-orm";
+
+import type { AppDb } from "../client";
+import { items, type Item } from "../schema";
+
+export function getItem(db: AppDb, id: number): Item | null {
+  return db.select().from(items).where(eq(items.id, id)).get() ?? null;
+}
+```
+
+### Invalidation
+
+The app keeps a key factory per table, with `all` for everything in the table and `lists()` and
+`detail(id)` under it. A list filtered by a parameter extends `lists()`, so it is invalidated with
+it:
+
+```ts
+// src/db/hooks/query-keys.ts
+export const itemKeys = {
+  all: ["items"] as const,
+  lists: () => [...itemKeys.all, "list"] as const,
+  list: (listId: number) => [...itemKeys.lists(), listId] as const,
+  detail: (id: number) => [...itemKeys.all, "detail", id] as const,
+};
+```
+
+A write invalidates what it changed:
+
+- A create invalidates the table's lists, `lists()`.
+- An update invalidates the lists and the row's detail, `lists()` and `detail(id)`.
+- A delete invalidates everything for the table, `all`.
+- A write that reaches another table names that table too. A delete that cascades invalidates the
+  child table. A key over an aggregate, such as a count or a `MAX`, is neither a list nor a
+  detail, so every write that moves it names it.
+
+A mutation's `onSuccess` starts its invalidation with `void` and does not return it. TanStack Query
+waits for what `onSuccess` returns, so a returned `invalidateQueries` keeps `isPending` true until
+every mounted query it matches has refetched, and a saving state waits on reads. `onSuccess`
+returns its invalidation only when the caller waits for the refetched rows, such as a caller that
+awaits `mutateAsync` and then reads them.
+
+```ts
+// src/db/hooks/use-delete-list.ts
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { db } from "../client";
+import { deleteList } from "../queries/lists";
+import { itemKeys, listKeys } from "./query-keys";
+
+export function useDeleteList() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      deleteList(db, id);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: listKeys.all });
+      // The schema's `onDelete: "cascade"` deleted the list's items.
+      void queryClient.invalidateQueries({ queryKey: itemKeys.all });
+    },
+  });
+}
+```
 
 ## Testing
 

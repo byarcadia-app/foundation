@@ -564,7 +564,7 @@
       "id": "database-package",
       "name": "database Package",
       "group": "database",
-      "summary": "Drizzle on the app's expo-sqlite connection: entry points, manifest, build and test config, fixture, fake connection",
+      "summary": "Drizzle on the app's expo-sqlite connection: entry points, manifest, build and test config, fixture, test stand-ins",
       "code": ["packages/database"],
       "docs": ["packages/database/README.md#setup", "packages/database/README.md#testing"]
     },
@@ -591,6 +591,20 @@
       "code": ["packages/database/src/migration-gate.tsx"],
       "docs": [
         "packages/database/README.md#the-migration-gate",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
+      ]
+    },
+    {
+      "id": "database-query-client",
+      "name": "createQueryClientOptions and useAppStateFocus",
+      "group": "database",
+      "summary": "QueryClient options for a local database: no retry, stale at once, any network; AppState drives focusManager",
+      "code": [
+        "packages/database/src/query-client-options.ts",
+        "packages/database/src/use-app-state-focus.ts"
+      ],
+      "docs": [
+        "packages/database/README.md#reads",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
