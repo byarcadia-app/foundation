@@ -18,6 +18,28 @@ const manifestSchema = z.object({
   peerDependencies: versionsSchema,
 });
 
+const major = "version-update:semver-major";
+const minor = "version-update:semver-minor";
+
+/**
+ * Each dependency the units install at the version of the oldest Expo SDK the Packages support, and
+ * the updates Dependabot ignores for it, so none moves off that SDK; an empty list ignores them all.
+ */
+const oldestSdkIgnores: Record<string, string[]> = {
+  react: [],
+  "react-dom": [],
+  "react-native": [],
+  "react-native-reanimated": [],
+  "@types/react": [major, minor],
+  "@types/react-dom": [major, minor],
+  expo: [major],
+  "expo-router": [major],
+  "expo-sqlite": [major],
+};
+
+/** A blank line or one that holds only a comment, in a YAML file. */
+const blankOrComment = /^\s*(?:#.*)?$/;
+
 /** What a `package.json` says about its dependencies. */
 type Manifest = {
   name: string;
@@ -50,7 +72,7 @@ function catalog(): Set<string> {
   const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
   // Its indented lines, blank and comment lines among them, up to the next top-level line.
   const block = /^catalog:\n((?:(?: .*)?\n)+)/m.exec(workspace)?.[1] ?? "";
-  const entries = block.split("\n").filter((line) => !/^\s*(?:#.*)?$/.test(line));
+  const entries = block.split("\n").filter((line) => !blankOrComment.test(line));
   return new Set(
     entries.map((line) => {
       const name = /^ +"?([^\s"#:]+)"?: \S+$/.exec(line)?.[1];
@@ -62,17 +84,37 @@ function catalog(): Set<string> {
   );
 }
 
-test("the catalog holds the six dependencies whose versions a Package is tested on", () => {
-  expect([...catalog()]).toEqual(
-    expect.arrayContaining([
-      "react",
-      "react-dom",
-      "react-native",
-      "react-native-reanimated",
-      "@types/react",
-      "@types/react-dom",
-    ]),
-  );
+/**
+ * The update types each `ignore` entry of `.github/dependabot.yml` names, by dependency; an empty
+ * list ignores every update.
+ */
+function dependabotIgnores(): Map<string, string[]> {
+  const config = readFileSync(join(root, ".github", "dependabot.yml"), "utf8");
+  const ignores = new Map<string, string[]>();
+  let current: string | undefined;
+  for (const line of config.split("\n")) {
+    const name = /^ +- dependency-name: "([^"]+)"$/.exec(line)?.[1];
+    if (name !== undefined) {
+      current = name;
+      ignores.set(name, []);
+    } else if (current !== undefined && /^ +update-types:/.test(line)) {
+      const types = /^ +update-types: \[(.*)\]$/.exec(line)?.[1];
+      if (types === undefined) {
+        throw new Error(`Dependabot's \`update-types\` is not one \`[...]\` line: ${line}`);
+      }
+      ignores.set(
+        current,
+        [...types.matchAll(/"([^"]+)"/g)].flatMap((type) => type[1] ?? []),
+      );
+    } else if (!blankOrComment.test(line)) {
+      current = undefined;
+    }
+  }
+  return ignores;
+}
+
+test("the catalog holds the versions of the oldest supported Expo SDK", () => {
+  expect([...catalog()]).toEqual(expect.arrayContaining(Object.keys(oldestSdkIgnores)));
 });
 
 test("every manifest that lists a dependency the catalog holds takes it as `catalog:`", () => {
@@ -97,4 +139,13 @@ test("the fixture installs each peer of a public Package from the catalog", () =
   );
 
   expect(notFromCatalog).toEqual([]);
+});
+
+test("Dependabot keeps each version of the oldest supported Expo SDK on that SDK", () => {
+  const ignores = dependabotIgnores();
+  const configured = Object.fromEntries(
+    Object.keys(oldestSdkIgnores).map((name) => [name, ignores.get(name) ?? "(updated freely)"]),
+  );
+
+  expect(configured).toEqual(oldestSdkIgnores);
 });

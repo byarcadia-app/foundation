@@ -37,8 +37,8 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "expo": "57.0.24",
-    "expo-router": "57.0.22",
+    "expo": "catalog:",
+    "expo-router": "catalog:",
     "typescript": "7.0.2",
     "vite-plus": "catalog:"
   },

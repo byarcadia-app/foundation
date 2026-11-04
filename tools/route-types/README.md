@@ -81,6 +81,7 @@ tsconfig, `expo-env.d.ts` and `.gitignore` on the way, and never checks that the
 ## Versions
 
 The test runs the CLI on Consumer Apps that install `expo` 57.0.24 and `expo-router` 57.0.22, the
-versions Grateful Me runs, then type-checks each route as an `Href`. Both are peers, at 57.0.0 or
-later. No test runs SDK 58, where `@expo/cli` 58.1.18 calls `regenerateDeclarations` of
-`@expo/router-server` 58.0.20 with the same arguments.
+versions Grateful Me runs, then type-checks each route as an `Href`. The `catalog` of
+`pnpm-workspace.yaml` pins both. Both are peers, at 57.0.0 or later. No test runs SDK 58, where
+`@expo/cli` 58.1.18 calls `regenerateDeclarations` of `@expo/router-server` 58.0.20 with the same
+arguments.
