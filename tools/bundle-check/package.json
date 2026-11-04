@@ -11,6 +11,8 @@
   },
   "devDependencies": {
     "@sentry/react-native": "8.32.0",
+    "@tanstack/react-query": "5.105.0",
+    "drizzle-orm": "0.45.4",
     "expo": "57.0.24",
     "i18next": "26.5.10",
     "posthog-react-native": "4.83.0",
