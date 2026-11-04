@@ -35,6 +35,23 @@ function withMigration(statement: string): Migrations {
   };
 }
 
+/** What drizzle-kit 0.31.11 writes when `lists.name` gains a default: SQLite recreates the table. */
+const RECREATE_LISTS = [
+  "PRAGMA foreign_keys=OFF;",
+  "CREATE TABLE `__new_lists` (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `name` text DEFAULT 'List' NOT NULL);",
+  'INSERT INTO `__new_lists`("id", "name") SELECT "id", "name" FROM `lists`;',
+  "DROP TABLE `lists`;",
+  "ALTER TABLE `__new_lists` RENAME TO `lists`;",
+  "PRAGMA foreign_keys=ON;",
+].join("--> statement-breakpoint\n");
+
+/** A child of `lists` each test creates with its own `onDelete`. */
+const cards = sqliteTable("cards", {
+  id: integer().primaryKey(),
+  listId: integer("list_id"),
+  text: text().notNull(),
+});
+
 /** A screen that reads the notes as it renders. */
 function Notes({ db }: { db: Db<typeof schema> }) {
   const rows = db.select().from(notes).all();
@@ -43,6 +60,19 @@ function Notes({ db }: { db: Db<typeof schema> }) {
     <ul>
       {rows.map((note) => (
         <li key={note.id}>{note.text}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** A screen that reads the cards as it renders. */
+function Cards({ db }: { db: Db<typeof schema> }) {
+  const rows = db.select().from(cards).all();
+
+  return (
+    <ul>
+      {rows.map((card) => (
+        <li key={card.id}>{card.text}</li>
       ))}
     </ul>
   );
@@ -273,6 +303,92 @@ describe("MigrationGate", () => {
 
     expect(run).toHaveBeenCalledTimes(2);
     expect(items.map((item) => item.textContent)).toEqual(["Welcome", "Tips"]);
+  });
+
+  describe("a migration that recreates a parent table", () => {
+    it.each([
+      { onDelete: "cascade", clause: " ON DELETE cascade" },
+      { onDelete: "set null", clause: " ON DELETE set null" },
+      { onDelete: "no action", clause: "" },
+    ])("keeps the rows of a child whose onDelete is $onDelete", async ({ clause }) => {
+      const { db, sqlite } = await openTestDb(schema, migrationsFolder);
+      sqlite.exec(
+        `CREATE TABLE cards (id integer PRIMARY KEY, list_id integer REFERENCES lists(id)${clause}, text text NOT NULL);`,
+      );
+      db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+      db.insert(cards)
+        .values([
+          { listId: 1, text: "Milk" },
+          { listId: 1, text: "Bread" },
+        ])
+        .run();
+      const onError = vi.fn();
+
+      render(
+        <MigrationGate
+          db={db}
+          migrations={withMigration(RECREATE_LISTS)}
+          onError={onError}
+          renderError={(error) => <p role="alert">{error.message}</p>}>
+          <Cards db={db} />
+        </MigrationGate>,
+      );
+      await screen.findAllByRole("listitem");
+
+      expect(db.select().from(cards).all()).toEqual([
+        { id: 1, listId: 1, text: "Milk" },
+        { id: 2, listId: 1, text: "Bread" },
+      ]);
+      expect(onError).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    { outcome: "succeeds", statement: CREATE_NOTES, role: "list" },
+    { outcome: "fails", statement: "CREATE TABLE `notes` (", role: "alert" },
+  ])("turns foreign keys back on once a migration $outcome", async ({ statement, role }) => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(statement)}
+        onError={vi.fn()}
+        renderError={(error) => <p role="alert">{error.message}</p>}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    await screen.findByRole(role);
+    db.delete(schema.lists).run();
+
+    expect(db.select().from(schema.items).all()).toEqual([]);
+  });
+
+  it("reports the foreign keys a migration broke, and renders the children", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const onError = vi.fn();
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(
+          `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
+        )}
+        onError={onError}
+        renderError={() => null}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    await screen.findByRole("list");
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: expect.stringContaining("items → lists (1 row)") }),
+      { operation: "migrate" },
+    );
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {

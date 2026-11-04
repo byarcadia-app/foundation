@@ -138,6 +138,17 @@ After each change to the schema, `pnpm db:generate` writes the next migration, a
 it. A migration that has run on a device is never edited: Drizzle's migrator records it in
 `__drizzle_migrations` and never runs it again. A change goes in a new migration.
 
+Some changes make drizzle-kit recreate a table: a column's type, default, `notNull` or primary key,
+a foreign key, or a `unique` or `check` constraint. It copies the rows into a new table, drops the
+old one and renames the new one, between `PRAGMA foreign_keys=OFF` and `ON`. Drizzle's migrator
+runs all the migrations in one transaction, where SQLite ignores both pragmas. With foreign keys
+on, dropping a parent table would delete the children's rows, empty their reference, or fail the
+migration, by each child's `onDelete`. So `MigrationGate` turns foreign keys off on the connection
+before the migrations, and back on after them.
+
+Once the migrations commit, the gate checks every foreign key. A row whose foreign key names no row
+reaches `onError` with `"migrate"`, and the app opens: its next migration fixes the row.
+
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
 `.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
 `babel.config.js` writes one with `pnpm expo customize babel.config.js`, which also installs
@@ -178,10 +189,10 @@ entry in `meta/_journal.json`. Then run `pnpm db:generate` again.
 
 ## The migration gate
 
-`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
-renders nothing while they run, its children once they are done, and the app's `renderError(error)`
-when a migration fails. It renders no UI of its own and provides no context: a screen imports `db`
-from the app's client.
+`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, with foreign keys off, then
+the app's seed. It renders nothing while they run, its children once they are done, and the app's
+`renderError(error)` when a migration fails. It renders no UI of its own and provides no context: a
+screen imports `db` from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
@@ -232,6 +243,9 @@ export default function RootLayout() {
   mounts, and the native splash would stay up over the error screen.
 - `renderError(error)` is the app's own screen, in its own words and styles. A failed migration
   leaves the database in an unknown state, so the gate never renders the children after one.
+- A foreign key the migrations broke reaches `onError` with `"migrate"`, and the children render.
+  The migrations have committed, so holding the app back would repeat at every launch (see
+  [Migrations](#migrations)).
 
 The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
 not in the database, so the gate reads it before it touches a table, and the Package needs no
@@ -304,6 +318,7 @@ both:
 | failure                                       | where it lands                                        | the app                                                     |
 | --------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
 | a migration                                   | `onError` with `"migrate"`, then `renderError`        | reports it, hides its splash screen, renders its own screen |
+| a foreign key the migrations broke            | `onError` with `"migrate"`; the children render       | reports it and fixes the rows with its next migration       |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                               | reports it; the person sees the app without its defaults    |
 | a read                                        | the query's `isError`, at once, as `retry` is `false` | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                              | reports it and shows a notice in its own words              |
