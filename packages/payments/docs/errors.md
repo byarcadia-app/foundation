@@ -61,8 +61,10 @@ Decide per code whether the app reports it, shows it, or lets it pass:
       switch (error.code) {
         case "OFFERINGS_FAILED":
         case "CUSTOMER_INFO_FAILED":
-        case "TRIAL_ELIGIBILITY_FAILED":
           // The hooks' state shows these.
+          break;
+        case "TRIAL_ELIGIBILITY_FAILED":
+          // The offers load, each with no trial.
           break;
         default:
           report(error.code, error.cause);

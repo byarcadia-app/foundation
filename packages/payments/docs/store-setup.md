@@ -14,10 +14,10 @@ The setup ends with this catalog in RevenueCat:
 | offering          | `default`                          | the monthly and the annual product        | `useOfferings().monthlyOffer`, `.annualOffer` |
 | offering          | `rescue`                           | the rescue product, in its Annual package | `useOfferings().rescueOffer`                  |
 
-Screenshots of each step, taken in March 2026, are in the archive of `@byarcadia-app/plutus`, the
-Package `payments` replaces:
-[`docs/assets/payment-setup`](https://github.com/byarcadia-app/plutus/tree/d331759ae30a405352c2a1e4641c6f1f59643c0e/docs/assets/payment-setup),
-in the order of the steps below. RevenueCat's and Apple's dashboards may look different since.
+Screenshots of each step, in the order of the steps below, are in the archive of
+`@byarcadia-app/plutus`, the Package `payments` replaces:
+[`docs/assets/payment-setup`](https://github.com/byarcadia-app/plutus/tree/d331759ae30a405352c2a1e4641c6f1f59643c0e/docs/assets/payment-setup).
+They show the RevenueCat and App Store Connect dashboards as of March 2026.
 
 ## Before you start
 

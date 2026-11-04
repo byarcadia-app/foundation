@@ -1,8 +1,8 @@
 # Contributing
 
 Foundation holds the building blocks of byArcadia's Expo apps. A Package runs inside an app; a Tool
-runs on Node while an app or a Package is built, linted or tested. Each one is published to npm
-under `@byarcadia-app/*` and versioned on its own. [`GLOSSARY.md`](GLOSSARY.md) defines these
+runs on Node while an app or a Package is built, linted or tested. Each one is versioned on its
+own, and each one that is not private is published to npm under `@byarcadia-app/*`. [`GLOSSARY.md`](GLOSSARY.md) defines these
 terms, and the [README](README.md) holds the commands.
 
 Bug reports, fixes and documentation are welcome. Everyone who takes part follows the
@@ -11,14 +11,14 @@ never in a public issue.
 
 ## Before you start
 
-A change starts from an issue. The bug and feature templates ask for what a maintainer needs to
-triage it. A maintainer labels each new issue `needs-triage`, then `ready-for-agent` or
-`ready-for-human` once it is specified, or `wontfix`.
+A change starts from an issue. The
+[bug and feature templates](https://github.com/byarcadia-app/foundation/issues/new/choose) ask for
+what a maintainer needs to triage it, and label it `needs-triage` until a maintainer does.
 
 Agree on the change in its issue before you write code when it:
 
-- adds a Package or a Tool. A Package comes from a layer a byArcadia app runs in production, so the
-  proposal names the layer and the app
+- adds a Package or a Tool. A Package is extracted from a layer that Grateful Me, the Source App,
+  runs in production, so the proposal names that layer
   ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
 - adds a dependency. Each one is pinned exactly and resolves only after it has been public for seven
   days ([ADR 0004](docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md)).
@@ -61,8 +61,9 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
   client, its options or a function; it never calls the SDK's init
   ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 - A Package reports through typed callbacks: `onError`, and `onTrackEvent` typed by its
-  `<Name>EventMap`. It never imports `analytics` or `error-reporting`.
-- What belongs to one app, such as copy, storage keys, routes or brand, is a parameter.
+  `<Name>EventMap`. It never imports `analytics` or `error-reporting` (ADR 0007).
+- What belongs to one app, such as copy, storage keys, routes or brand, is a parameter
+  ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
 - A value that crosses a boundary into a Package is parsed with a zod schema
   ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
 - Packages ship ESM only and stay within ES2022, because apps run on Hermes
@@ -71,8 +72,8 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
   ([ADR 0002](docs/adr/0002-declarations-come-from-oxc.md)).
 - Code reaches a parent directory as `#src/…`, never `../`, and each relative or `#` specifier
   carries its extension.
-- A test drives the unit through its public API, with fakes at the native boundary. A bug fix
-  carries a regression test.
+- A test drives the unit through its public API, with fakes at the native boundary (ADR 0006). A
+  bug fix carries a regression test.
 - A comment says what the code cannot, in at most three lines. Docs say what is true, not what
   changed.
 

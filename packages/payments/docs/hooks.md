@@ -42,9 +42,10 @@ show, such as a screen for Pro, and never before the whole app renders.
 the store returns. It resolves:
 
 - `true` when the entitlement is active after the purchase;
-- `false` when the purchase fails, after `onError` gets `PURCHASE_FAILED` with `pack`, and when the
-  store completes it but the entitlement stays inactive, which reaches no `onError`;
-- `undefined` when the person cancels, which reaches no `onError` either.
+- `false` when the purchase fails, after `onError` gets `PURCHASE_FAILED` with `pack`;
+- `false` when the store completes the purchase but the entitlement stays inactive, with no
+  `onError`;
+- `undefined` when the person cancels, with no `onError`.
 
 `restorePurchases()` restores with `Purchases.restorePurchases`, applies the customer info, and
 resolves `true` when it carries the entitlement. A store that fails resolves `false`, after
@@ -139,8 +140,16 @@ nothing, even two taps in one frame.
 
 ## useRescuePaywall
 
-Drives the rescue paywall, which offers one discounted plan. It works as `usePaywall` does, with no
-plan to choose.
+Drives the rescue paywall, which offers one discounted plan. It works as `usePaywall` does, with
+no plan to choose:
+
+- `rescueOffer`, from `useOfferings`, takes the place of `monthlyOffer` and `annualOffer`. A
+  purchase does nothing until it is set.
+- `onPurchaseSuccess` takes no argument.
+- It returns no `subscriptionType` and no `handleSubscriptionTypeChange`.
+- `handleRestorePurchases` restores with the source `"rescue_paywall"`.
+
+Its other options and fields are those of [`usePaywall`](#usepaywall).
 
 ```tsx
 import { useOfferings, useRescuePaywall } from "@byarcadia-app/payments";
@@ -152,26 +161,6 @@ const { isPurchasing, handlePurchasePackage, handleClosePress } = useRescuePaywa
   onClose: () => router.back(),
 });
 ```
-
-| option              | type                            | meaning                                                                       |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------- |
-| `rescueOffer`       | `PurchasesPackage \| undefined` | the rescue plan, from `useOfferings`; a purchase does nothing until it is set |
-| `onClose`           | `() => void`                    | the close button was pressed                                                  |
-| `onPurchaseSuccess` | `() => void`                    | a purchase left the entitlement active                                        |
-| `onPurchaseFailed`  | `() => void`                    | a purchase failed, or left the entitlement inactive; a cancel calls nothing   |
-| `onRestoreSuccess`  | `() => void`                    | a restore brought the entitlement back                                        |
-| `onRestoreFailed`   | `() => void`                    | a restore found nothing, or failed                                            |
-| `termsUrl`          | `string`                        | opened with `Linking.openURL` by `handleTermsPress`                           |
-| `privacyUrl`        | `string`                        | opened with `Linking.openURL` by `handlePrivacyPress`                         |
-
-| field                    | type                  | meaning                                                                     |
-| ------------------------ | --------------------- | --------------------------------------------------------------------------- |
-| `isPurchasing`           | `boolean`             | a purchase or a restore runs                                                |
-| `handlePurchasePackage`  | `() => Promise<void>` | buys the rescue plan                                                        |
-| `handleRestorePurchases` | `() => Promise<void>` | restores, as [`useRestore`](#userestore) with the source `"rescue_paywall"` |
-| `handleClosePress`       | `() => void`          | calls `onClose`                                                             |
-| `handleTermsPress`       | `() => void`          | opens `termsUrl` when it is set                                             |
-| `handlePrivacyPress`     | `() => void`          | opens `privacyUrl` when it is set                                           |
 
 ## useRestore
 

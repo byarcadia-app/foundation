@@ -2,13 +2,8 @@
 
 ## Supported versions
 
-Each Package and Tool is versioned on its own. A security fix ships as a new release of the latest
-minor of each public one.
-
-| version                                             | supported |
-| --------------------------------------------------- | --------- |
-| the latest minor of each `@byarcadia-app/*` release | yes       |
-| an older minor                                      | no        |
+Each public Package and Tool is versioned on its own. A security fix ships as a new release of its
+latest minor; an older minor gets none.
 
 ## Reporting a vulnerability
 
@@ -30,15 +25,15 @@ here too when a Package makes it reachable.
 - A first assessment within 5 business days.
 - A fix or a mitigation plan within 30 days for a confirmed vulnerability.
 
-The reporter hears of each step and agrees the disclosure date with the maintainer.
+The reporter hears of each step and agrees the disclosure date with the maintainers.
 
 ## Disclosure
 
 Disclosure is coordinated. A reporter:
 
-1. gives the maintainer reasonable time to ship a fix before disclosing;
+1. gives the maintainers reasonable time to ship a fix before disclosing;
 2. never accesses or modifies another person's data;
-3. acts in good faith and avoids disrupting the project and its users.
+3. acts in good faith and avoids disrupting the project and the apps that install it.
 
 The fix ships as a release of each affected Package or Tool. Its changelog credits the reporter,
 unless they prefer to stay anonymous.

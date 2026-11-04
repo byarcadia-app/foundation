@@ -24,7 +24,7 @@ body:
       label: Problem
       description: >-
         What an app needs and cannot do with the Package or Tool as it is. A new Package names the
-        layer it holds and the byArcadia app that runs it in production.
+        layer it extracts from Grateful Me, the Source App, which runs it in production.
     validations:
       required: true
 
