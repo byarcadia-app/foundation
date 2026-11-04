@@ -25,6 +25,7 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                                       |
 | `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                                |
 | `pnpm adr-consequences` | each bullet of an ADR's Consequences is about one Package, or shared by all of them                                                                                                                  |
+| `pnpm new-package`      | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                              |
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                    |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                   |
 
@@ -38,21 +39,32 @@ clone, so a clone where another hook manager set it gets no hook until
 
 ## Adding a Package
 
-1. Create `packages/<name>/` with a `package.json` named `@byarcadia-app/<name>`, `"type": "module"`,
-   `"sideEffects": false`, `"files": ["CHANGELOG.md", "dist", "skills"]` and `"license": "MIT"`. Add `private: true` while its
-   release is not decided yet; the release pipeline skips a private Package.
-   Add `"imports": { "#src/*": "./src/*" }`, plus `#test/*` when it has a `test/` directory. Code
-   reaches a parent directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#`
-   specifier carries its extension; lint enforces both.
-2. Add a `tsconfig.json` that extends `../../tsconfig.base.json` and includes `src` and
-   `vite.config.ts`. When tests need other options, such as DOM types, make it a solution file that
-   references a config for `src` and one that includes only the test files: the type check uses the
-   options of the config that includes a file.
-3. Add a `vite.config.ts` with `defineProject` from `vite-plus`. Its `pack` spreads `base` from
-   `../../pack.base.ts` and sets `entry`; its `test` holds any test setup.
-4. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
+A Package starts as a copy of the template, `templates/package/`:
+
+```sh
+pnpm new-package <name>
+```
+
+The copy, `packages/<name>/`, is a private Package named `@byarcadia-app/<name>` that passes
+`pnpm check` before its first edit ([`new-package`](tools/new-package/README.md#usage)). It holds
+the `package.json` fields, `imports` and `exports` of every Package, a `tsconfig.json` that
+references one config for `src` and one for the tests, a `vite.config.ts` whose `pack` spreads
+`base` from `../../pack.base.ts`, one test, and a README skeleton. Its group and Primitive go into
+`.ai/primitives.json`. CI copies the template and runs the Gate on the copy, so the template stays
+one the Gate accepts. From the copy:
+
+1. Replace `example`, its test and its README section with the Package's API. Code reaches a parent
+   directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#` specifier
+   carries its extension; lint enforces both. A `test/` directory takes a `#test/*` entry in
+   `imports`. An option only the tests need, such as DOM types, goes in `tsconfig.test.json`: the
+   type check uses the options of the config that includes a file.
+2. Fill the README skeleton: what the Package does, the Grateful Me commit and files its code is
+   read from, the
+   setup in which the app installs and initializes the vendor SDK (ADR 0007), a section per export,
+   and its errors. Open the summary of its Primitive with what the Package does.
+3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
-5. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
+4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
    as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
    test config points the peer's name at it, and so does the Package's own. So the entry imports
    only types from the peer: a value import would resolve to the entry itself. It imports no test
@@ -65,14 +77,14 @@ clone, so a clone where another hook manager set it gets no hook until
    A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
    `openTestDb` does: a `tsconfig.testing.json` checks it with Node's types, and its `pack` keeps
    `node:` imports external.
-6. Run `pnpm build` and commit the `exports` the build writes into `package.json`. Once it is not
-   private, run `pnpm api-report --update` and commit its `api-report/` (see
-   [The API report](#the-api-report)).
-7. Add a group and a Primitive for the Package to `.ai/primitives.json`; the `primitives` Check
-   fails on a file no Primitive names.
-8. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
+5. After a change to the entries, run `pnpm build` and commit the `exports` the build writes into
+   `package.json`.
+6. The Package stays private while its release is not decided; the release pipeline skips a private
+   Package. Once it is not, drop `private`, run `pnpm api-report --update` and commit its
+   `api-report/` (see [The API report](#the-api-report)).
+7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
    [A Package's agent skill](#a-packages-agent-skill)).
-9. In its README and skill, install each Expo SDK module, an `expo-*` package, with
+8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
    `pnpm add`. The Gate fails on a `pnpm add` of an `expo-*` module
    ([`install-commands`](tools/install-commands/README.md#usage)).
@@ -98,7 +110,8 @@ copy. The `payments` skill is the example to follow.
 
 ## Adding a Tool
 
-A Tool takes the steps of a Package, with two differences:
+A Tool takes the `package.json` fields and `imports`, the `vite.config.ts` and the test layout of
+the Package template, `templates/package/`, by hand, with two differences:
 
 1. It lives in `tools/<name>/`. The workspace, the test projects and the `primitives` and
    `comment-budget` Checks cover `tools/` as they cover `packages/`.

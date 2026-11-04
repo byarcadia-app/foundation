@@ -1,0 +1,13 @@
+{
+  "groups": [{ "id": "package-name", "name": "@byarcadia-app/package-name" }],
+  "primitives": [
+    {
+      "id": "package-name-package",
+      "name": "package-name Package",
+      "group": "package-name",
+      "summary": "The entry point, manifest, build and test config",
+      "code": ["packages/package-name"],
+      "docs": ["packages/package-name/README.md#setup", "packages/package-name/README.md#errors"]
+    }
+  ]
+}

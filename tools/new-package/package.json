@@ -1,0 +1,12 @@
+{
+  "name": "@byarcadia-app/new-package",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Starts a Package from the template: copies it into packages/, renames it and adds its Primitive.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  }
+}

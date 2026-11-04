@@ -24,7 +24,8 @@
     { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
     { "id": "route-types", "name": "@byarcadia-app/route-types" },
     { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
-    { "id": "database", "name": "@byarcadia-app/database" }
+    { "id": "database", "name": "@byarcadia-app/database" },
+    { "id": "new-package", "name": "@byarcadia-app/new-package" }
   ],
   "primitives": [
     {
@@ -592,6 +593,14 @@
         "packages/database/README.md#testing",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
+    },
+    {
+      "id": "new-package-tool",
+      "name": "new-package Tool and the Package template",
+      "group": "new-package",
+      "summary": "The template a Package starts from, and the command that copies it into packages/, renamed, with its Primitive",
+      "code": ["tools/new-package", "templates/package"],
+      "docs": ["tools/new-package/README.md#usage", "README.md#adding-a-package"]
     }
   ]
 }

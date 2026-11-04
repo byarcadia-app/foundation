@@ -110,7 +110,7 @@ export default defineConfig({
     overrides: [
       {
         // Package and Tool configs extend the shared root base, which no `imports` alias reaches.
-        files: ["packages/*/*.config.ts", "tools/*/*.config.ts"],
+        files: ["packages/*/*.config.ts", "tools/*/*.config.ts", "templates/*/*.config.ts"],
         rules: {
           "import/no-relative-parent-imports": "off",
         },
