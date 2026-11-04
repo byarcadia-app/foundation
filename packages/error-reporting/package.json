@@ -17,7 +17,9 @@
     "directory": "packages/error-reporting"
   },
   "files": [
-    "dist"
+    "CHANGELOG.md",
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

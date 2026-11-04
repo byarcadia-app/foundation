@@ -17,7 +17,9 @@
     "directory": "packages/storage"
   },
   "files": [
-    "dist"
+    "CHANGELOG.md",
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

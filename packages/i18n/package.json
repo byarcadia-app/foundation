@@ -17,7 +17,9 @@
     "directory": "packages/i18n"
   },
   "files": [
-    "dist"
+    "CHANGELOG.md",
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

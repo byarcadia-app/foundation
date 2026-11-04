@@ -133,6 +133,14 @@
       "docs": ["packages/error-reporting/README.md#setup"]
     },
     {
+      "id": "error-reporting-skill",
+      "name": "The error-reporting agent skill",
+      "group": "error-reporting",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the Operation union, the scrub, migration; README parts",
+      "code": ["packages/error-reporting/skills"],
+      "docs": ["packages/error-reporting/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
       "id": "error-reporting-sentry-options",
       "name": "createSentryOptions and the scrub",
       "group": "error-reporting",
@@ -161,6 +169,14 @@
       "summary": "Typed MMKV storage for Expo apps: the entry point, manifest, build and test config, and the MMKV stand-in",
       "code": ["packages/storage"],
       "docs": ["packages/storage/README.md#setup"]
+    },
+    {
+      "id": "storage-skill",
+      "name": "The storage agent skill",
+      "group": "storage",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, default reads, migration; README parts",
+      "code": ["packages/storage/skills"],
+      "docs": ["packages/storage/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "storage-registry",
@@ -194,6 +210,14 @@
       "docs": ["packages/analytics/README.md#setup"]
     },
     {
+      "id": "analytics-skill",
+      "name": "The analytics agent skill",
+      "group": "analytics",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the registry, the allowlist, migration; README parts",
+      "code": ["packages/analytics/skills"],
+      "docs": ["packages/analytics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
       "id": "analytics-registry",
       "name": "createAnalytics and the registry",
       "group": "analytics",
@@ -223,6 +247,14 @@
       "summary": "i18next setup for Expo apps: the entry point, manifest, build and test config, and the engine stand-ins",
       "code": ["packages/i18n"],
       "docs": ["packages/i18n/README.md#setup"]
+    },
+    {
+      "id": "i18n-skill",
+      "name": "The i18n agent skill",
+      "group": "i18n",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, plural rules, react-i18next, migration; README parts",
+      "code": ["packages/i18n/skills"],
+      "docs": ["packages/i18n/README.md#agent-skill", "README.md#a-packages-agent-skill"]
     },
     {
       "id": "i18n-create",
