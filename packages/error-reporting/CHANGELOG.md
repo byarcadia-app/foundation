@@ -1,5 +1,12 @@
 # @byarcadia-app/error-reporting
 
+## 0.1.1
+
+### Patch Changes
+
+- 6fa745d: The setup in the README has the app list `@sentry/react-native` under `expo.install.exclude`, so
+  Expo's version check leaves Sentry 8 alone while the app's Expo SDK pins a lower major.
+
 ## 0.1.0
 
 ### Minor Changes
