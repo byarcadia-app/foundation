@@ -13,6 +13,7 @@
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
     { "id": "adr-consequences", "name": "@byarcadia-app/adr-consequences" },
+    { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
     { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
@@ -403,6 +404,14 @@
       "summary": "The Gate's step that fails an ADR Consequences bullet with a second Package as its subject, or a shared bullet with any",
       "code": ["tools/adr-consequences"],
       "docs": ["tools/adr-consequences/README.md#usage", "docs/agents/domain.md#adr-consequences"]
+    },
+    {
+      "id": "bundle-check-tool",
+      "name": "bundle-check Tool",
+      "group": "bundle-check",
+      "summary": "The Gate's step: Metro bundles each public Package's tarball for iOS, in an Expo app that installs only their peers",
+      "code": ["tools/bundle-check"],
+      "docs": ["tools/bundle-check/README.md#usage", "tools/bundle-check/README.md#the-fixture"]
     },
     {
       "id": "accessibility-package",

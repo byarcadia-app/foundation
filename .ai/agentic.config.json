@@ -19,7 +19,8 @@
       "pnpm adr-consequences",
       "pnpm exec vp test run",
       "pnpm build",
-      "pnpm api-report"
+      "pnpm api-report",
+      "pnpm bundle-check"
     ],
     "checks": {
       "primitives": {
