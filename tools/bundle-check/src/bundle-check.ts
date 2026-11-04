@@ -20,7 +20,7 @@ import * as z from "zod/mini";
 const toolDir = fileURLToPath(new URL("../", import.meta.url));
 
 /** Foundation's `node_modules`, which holds the real paths of the links. Metro watches it. */
-const storeDir = join(toolDir, "..", "..", "node_modules");
+const foundationModules = join(toolDir, "..", "..", "node_modules");
 
 export type BundleRun = {
   /** Whether `expo export` bundled the app. */
@@ -29,13 +29,14 @@ export type BundleRun = {
   output: string;
 };
 
-type Packed = { name: string; filename: string };
-
 const manifestSchema = z.object({ private: z.optional(z.boolean()) });
 
 const toolManifestSchema = z.object({ devDependencies: z.record(z.string(), z.string()) });
 
+/** What `pnpm pack --json` prints: the Package's name and the tarball's path. */
 const packedSchema = z.object({ name: z.string(), filename: z.string() });
+
+type Packed = z.infer<typeof packedSchema>;
 
 function isPublic(dir: string): boolean {
   const path = join(dir, "package.json");
@@ -51,7 +52,7 @@ function publicPackages(root: string): string[] {
     .filter((dir) => isPublic(dir));
 }
 
-/** Packs the Package in `dir` into `destination` as `pnpm publish` would. */
+/** Packs the Package in `dir` into `destination` with `pnpm pack`, as the release packs it. */
 function pack(dir: string, destination: string): Packed {
   const json = execFileSync("pnpm", ["pack", "--json", "--pack-destination", destination], {
     cwd: dir,
@@ -62,7 +63,7 @@ function pack(dir: string, destination: string): Packed {
 }
 
 /** Unpacks a tarball where an install puts it, without fetching its `dependencies`. */
-function install(app: string, { name, filename }: Packed): void {
+function unpack(app: string, { name, filename }: Packed): void {
   const target = join(app, "node_modules", name);
   mkdirSync(target, { recursive: true });
   execFileSync("tar", ["-xzf", filename, "-C", target, "--strip-components=1"]);
@@ -80,7 +81,7 @@ function linkFixtureModules(app: string): void {
 }
 
 /** The app's entry: it imports every Package and registers a root component that renders nothing. */
-function entry(names: string[]): string {
+function entrySource(names: string[]): string {
   const imports = names.map((name, index) => `import * as p${index} from ${JSON.stringify(name)};`);
   const namespaces = names.map((_, index) => `p${index}`).join(", ");
   return [
@@ -112,15 +113,27 @@ function writeApp(app: string, names: string[]): void {
       'const { getDefaultConfig } = require("expo/metro-config");',
       "",
       "const config = getDefaultConfig(__dirname);",
-      `config.watchFolders = [${JSON.stringify(storeDir)}];`,
+      `config.watchFolders = [${JSON.stringify(foundationModules)}];`,
       "module.exports = config;",
       "",
     ].join("\n"),
   );
-  writeFileSync(join(app, "index.js"), entry(names));
+  writeFileSync(join(app, "index.js"), entrySource(names));
 }
 
-function exportIos(app: string): BundleRun {
+/**
+ * Whether Metro warned that a packed Package's `exports` names a file that does not exist. Metro
+ * then falls back to the Package's `main`, so a Package with one still bundles.
+ */
+function hasBrokenExports(output: string, app: string, names: string[]): boolean {
+  return names.some((name) =>
+    output.includes(
+      `The package ${join(app, "node_modules", name)} contains an invalid package.json configuration`,
+    ),
+  );
+}
+
+function exportIos(app: string, names: string[]): BundleRun {
   const cli = join(app, "node_modules", "expo", "bin", "cli");
   const run = spawnSync(
     process.execPath,
@@ -134,11 +147,12 @@ function exportIos(app: string): BundleRun {
   if (run.error !== undefined) {
     throw run.error;
   }
-  return { ok: run.status === 0, output: `${run.stdout}${run.stderr}` };
+  const output = `${run.stdout}${run.stderr}`;
+  return { ok: run.status === 0 && !hasBrokenExports(output, app, names), output };
 }
 
 /**
- * Packs every public Package under `root/packages`, installs each tarball into an app with no
+ * Packs every public Package under `root/packages`, unpacks each tarball into an app with no
  * screens beside the modules the fixture installs, and bundles the app for iOS with `expo export`.
  */
 export function bundleCheck(root: string): BundleRun {
@@ -149,14 +163,12 @@ export function bundleCheck(root: string): BundleRun {
     mkdirSync(join(app, "node_modules"), { recursive: true });
     const packed = publicPackages(root).map((dir) => pack(dir, tarballs));
     for (const tarball of packed) {
-      install(app, tarball);
+      unpack(app, tarball);
     }
     linkFixtureModules(app);
-    writeApp(
-      app,
-      packed.map(({ name }) => name),
-    );
-    return exportIos(app);
+    const names = packed.map(({ name }) => name);
+    writeApp(app, names);
+    return exportIos(app, names);
   } finally {
     rmSync(app, { recursive: true, force: true });
   }

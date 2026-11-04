@@ -2,7 +2,7 @@
   "name": "@byarcadia-app/bundle-check",
   "version": "0.0.0",
   "private": true,
-  "description": "The Gate's check that Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs their peers.",
+  "description": "The Gate's step in which Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs expo and their peers.",
   "license": "MIT",
   "type": "module",
   "imports": {

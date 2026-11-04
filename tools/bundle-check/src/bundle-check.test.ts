@@ -5,15 +5,13 @@ import { builtPackage, workspace, writePackage } from "#test/fixture.ts";
 
 test("a Package whose entry imports a peer the fixture installs bundles for iOS", () => {
   const root = workspace();
+  const built = builtPackage(
+    "platform",
+    'import { Platform } from "react-native";\nexport const os = Platform.OS;\n',
+  );
   writePackage(root, {
-    ...builtPackage(
-      "platform",
-      'import { Platform } from "react-native";\nexport const os = Platform.OS;\n',
-    ),
-    manifest: {
-      ...builtPackage("platform", "").manifest,
-      peerDependencies: { "react-native": ">=0.86" },
-    },
+    ...built,
+    manifest: { ...built.manifest, peerDependencies: { "react-native": ">=0.86" } },
   });
 
   expect(bundleCheck(root)).toEqual({ ok: true, output: expect.stringContaining("iOS Bundled") });
@@ -33,6 +31,20 @@ test("an `exports` that names a file the tarball lacks fails, though the Package
     output: expect.stringMatching(
       /"exports".*@fixture\/unshipped\/lib\/index\.js.*does not exist/s,
     ),
+  });
+});
+
+test("an `exports` that names a file the tarball lacks fails, though Metro falls back to a shipped `main`", () => {
+  const root = workspace();
+  const built = builtPackage("fallback", "export const shipped = true;\n");
+  writePackage(root, {
+    ...built,
+    manifest: { ...built.manifest, main: "./dist/index.js", exports: { ".": "./dist/missing.js" } },
+  });
+
+  expect(bundleCheck(root)).toEqual({
+    ok: false,
+    output: expect.stringMatching(/@fixture\/fallback contains an invalid package\.json/),
   });
 });
 

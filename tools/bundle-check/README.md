@@ -2,7 +2,8 @@
 
 The Gate's step that bundles the public Packages with Metro, as a Consumer App's build does. The
 tests run each Package on Node against fakes at the native boundary (ADR 0006), so they never see
-how Metro resolves what npm serves. This step packs each Package and bundles the tarballs for iOS.
+how Metro resolves what npm serves. This step packs each public Package and bundles the tarballs
+for iOS.
 
 The Tool is private and never packed: `pnpm bundle-check` runs `src/cli.ts` with Node, which strips
 the types.
@@ -17,14 +18,15 @@ pnpm bundle-check
 It takes no arguments: given one, it prints its usage and exits 2. It runs after the build, since
 a tarball holds the `dist` the build writes. Then it:
 
-1. packs each Package under `packages/` that is not private with `pnpm pack`, as `pnpm publish`
-   packs it;
+1. packs each Package under `packages/` that is not private with `pnpm pack`, as the release packs
+   it;
 2. writes an Expo app with no screens into a temporary directory. Its entry imports the `.` entry
    of each Package and registers a root component that renders nothing;
 3. unpacks each tarball into the app's `node_modules`, and links each of this Tool's
    `devDependencies` beside them, as pnpm links an app's dependencies;
 4. runs `expo export --platform ios`, which bundles the app with Metro and compiles the bundle to
-   Hermes bytecode. On a failure it prints Metro's error and exits 1. It removes the app either way.
+   Hermes bytecode. On a failure it prints Metro's output and exits 1. It removes the app either
+   way.
 
 A `./testing` entry stays out of the app: it runs on Node, in a Consumer App's tests.
 
@@ -48,7 +50,8 @@ An import its own Package does not declare fails that Package's build first (`pa
 ## What fails it
 
 - An `exports` target the tarball lacks, such as a file that `files` leaves out. Metro warns that
-  the file does not exist and falls back to the Package's `main`, which no Package has.
+  the Package's `package.json` is invalid and falls back to its `main`. The step fails on that
+  warning, so a Package whose `main` resolves fails too.
 - An import of a module the fixture does not install: a peer missing from this Tool's
   `devDependencies`, or a module Foundation installs for its own tests only.
 - An import of a Node builtin, such as `node:fs`, which Metro does not resolve for an app.

@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const usage = "Usage: pnpm bundle-check";
 
 const failure =
-  "Metro could not bundle the packed Packages for iOS. A module it cannot resolve is a file the tarball lacks, a peer the fixture does not install, or a module no Consumer App has (tools/bundle-check/README.md).";
+  'The packed Packages do not bundle with Metro for iOS: an `exports` target a tarball lacks, a module the fixture does not install, or a Node builtin ("What fails it" in tools/bundle-check/README.md).';
 
 function run(args: string[]): number {
   if (args.length > 0) {

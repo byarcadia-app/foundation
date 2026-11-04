@@ -11,6 +11,7 @@ export type Manifest = {
   type: "module";
   private?: boolean;
   files: string[];
+  main?: string;
   exports: Record<string, string>;
   peerDependencies?: Record<string, string>;
 };

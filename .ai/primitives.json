@@ -409,7 +409,7 @@
       "id": "bundle-check-tool",
       "name": "bundle-check Tool",
       "group": "bundle-check",
-      "summary": "The Gate's step: Metro bundles each public Package's tarball for iOS, in an Expo app that installs only their peers",
+      "summary": "The Gate's step: Metro bundles each public Package's tarball for iOS, in an Expo app with expo and their peers only",
       "code": ["tools/bundle-check"],
       "docs": ["tools/bundle-check/README.md#usage", "tools/bundle-check/README.md#the-fixture"]
     },
