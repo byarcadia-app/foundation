@@ -14,12 +14,17 @@ import { PaymentsProvider } from "@byarcadia-app/payments";
   callbacks={{
     onError: (error) => report(error.code, error.cause),
     onCustomerInfoUpdated: (customerInfo, { isPro }) => analytics.setUserProperty("is_pro", isPro),
-    onTrackEvent: (name, params) => analytics.track(name, params),
+    onTrackEvent: trackPayments,
   }}
   translations={translations}>
   <Stack />
 </PaymentsProvider>;
 ```
+
+`trackPayments` is the app's handler, typed `PaymentsEvent<RestoreSource>` as
+[Events](../README.md#events) shows. `RestoreSource` is the union of sources the app gives
+`useRestore`, and the provider takes it from the handler. An inline handler names it on the
+provider: `<PaymentsProvider<RestoreSource> …>`.
 
 ## Props
 
@@ -38,7 +43,7 @@ import { PaymentsProvider } from "@byarcadia-app/payments";
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `onError`               | `(error: PaymentsError) => void`                                                                                      | on each failure of the provider or a hook ([Errors](errors.md))                               |
 | `onCustomerInfoUpdated` | `(customerInfo: CustomerInfo, state: { isPro: boolean; isInTrial: boolean; expirationDate: string \| null }) => void` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
-| `onTrackEvent`          | `(...event: PaymentsEvent) => void`                                                                                   | on each event a hook tracks, as `(name, params)` ([Events](../README.md#events))              |
+| `onTrackEvent`          | `(...event: PaymentsEvent<RestoreSource>) => void`                                                                    | on each event a hook tracks, as `(name, params)` ([Events](../README.md#events))              |
 
 `state` is what the store says, even while `devOverride` stands in for it.
 

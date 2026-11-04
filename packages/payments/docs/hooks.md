@@ -148,6 +148,7 @@ no plan to choose:
 - `onPurchaseSuccess` takes no argument.
 - It returns no `subscriptionType` and no `handleSubscriptionTypeChange`.
 - `handleRestorePurchases` restores with the source `"rescue_paywall"`.
+- Its purchase events carry `type: "rescue"` where the main paywall's carry the plan.
 
 Its other options and fields are those of [`usePaywall`](#usepaywall).
 
@@ -170,7 +171,7 @@ restore through it.
 ```tsx
 import { useRestore } from "@byarcadia-app/payments";
 
-const { restore, isRestoring } = useRestore({
+const { restore, isRestoring } = useRestore<RestoreSource>({
   source: "settings",
   onRestoreFailed: () => showNotice(t("restore.nothingFound")),
 });
@@ -178,7 +179,7 @@ const { restore, isRestoring } = useRestore({
 
 | option             | type         | meaning                                                                       |
 | ------------------ | ------------ | ----------------------------------------------------------------------------- |
-| `source`           | `string`     | where the restore starts, such as `"settings"`; each of its events carries it |
+| `source`           | `Source`     | where the restore starts, such as `"settings"`; each of its events carries it |
 | `onRestoreSuccess` | `() => void` | the restore brought the entitlement back                                      |
 | `onRestoreFailed`  | `() => void` | the store found nothing, or failed                                            |
 
@@ -191,3 +192,7 @@ const { restore, isRestoring } = useRestore({
 store that finds nothing and a store that fails both resolve `false` and call `onRestoreFailed`;
 the failure also reaches `onError` as `RESTORE_FAILED`. A call while one runs tracks nothing and
 gets that one's answer.
+
+`Source` is the union the call names: `RestoreSource`, the app's union of the sources it restores
+from, the one its `onTrackEvent` handler is typed with ([Events](../README.md#events)). TypeScript
+refuses a `source` outside it, and any `source` in a call that names no union.
