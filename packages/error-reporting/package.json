@@ -34,9 +34,9 @@
   },
   "devDependencies": {
     "@sentry/react-native": "8.32.0",
-    "@types/react": "19.3.0",
-    "react": "19.3.1",
-    "react-native": "0.88.0"
+    "@types/react": "19.2.18",
+    "react": "19.2.3",
+    "react-native": "0.86.3"
   },
   "peerDependencies": {
     "@sentry/react-native": "^8.0.0"
