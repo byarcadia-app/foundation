@@ -134,14 +134,15 @@ have stored: renaming one leaves every value written under the old one behind.
 
 ## Entry schemas
 
-An entry's schema is the one check a stored value passes, at every read:
+An entry's schema is the one check a stored value passes, at every read, as
+[Reading and writing](#reading-and-writing) says. For the schema the app writes, that means:
 
-- It describes a JSON value. `setStored` writes `JSON.stringify(value)`, so a `Date` comes back as a
-  string, which `z.date()` rejects. Store an ISO string, with `z.iso.datetime()`.
+- A `Date` passed to `setStored` comes back as a string, which `z.date()` rejects, so the entry
+  reads as its default.
 - A write takes the schema's input type and is not parsed. A value the type allows and the schema
   rejects, such as `-1` for `z.int().min(0)`, is written, and reads as the default.
-- A read throws only from a schema that throws on its own: an async refinement, or a transform that
-  throws. Keep refinements synchronous and transforms total.
+- Keep refinements synchronous and transforms total. One that throws throws from `getStored`, and
+  from the render of each component that calls `useStored`.
 
 ### Change an entry
 
@@ -152,15 +153,15 @@ What people have stored outlives each release of the app:
 - A schema that rejects what an earlier release wrote resets each such value to the default at its
   next read, with no error. To keep them, give the entry a new key, and copy each old value across
   in its new shape, as below.
-- A new key string leaves every value written under the old one behind: rename a key only with a
-  copy.
+- Rename a key string only with a copy, as below.
 
 ### Values the app stored before
 
 The Package reads each value with `getString` and parses it as JSON. A value the app stored as JSON,
 `mmkv.set(key, JSON.stringify(value))`, carries over under its key. One it stored with MMKV's own
-setters is not JSON: a boolean or a number, as `useMMKVBoolean` writes, is no string, and a plain
-string such as `"dark"` fails `JSON.parse`. Each reads as the default.
+setters is not JSON the Package reads: a plain string such as `"dark"` fails `JSON.parse` and reads
+as the default, and a boolean or a number, as `useMMKVBoolean` writes, was never stored as a
+string.
 
 Give such an entry a new key string, and copy the old value once, at module scope, after
 `createStorage` and before the first read:
@@ -204,17 +205,14 @@ Here `"hapticsEnabled"` is the old key string, and the entry's key is a new one,
 
 ## Turn errors into messages
 
-The Package has no error type, and the app has nothing of its own to report. What goes wrong with a
-stored value reads as the entry's default:
+The Package has no error type, and the app has nothing of its own to report: what goes wrong with
+a stored value reads as the entry's default, as [Reading and writing](#reading-and-writing) says.
 
-- A missing key, a truncated write and a value the schema rejects all read as the default, with no
-  error. A setting that resets itself points at the entry's schema or key string. Read the raw
-  string with `mmkv.getString(key)` in development, and parse it with the schema.
+- A setting that resets itself points at the entry's schema or its key string. Read the raw string
+  with `mmkv.getString(key)` in development, and parse it with the schema.
 - A write is never checked, so a value the person typed, such as an hour, needs the schema's
   `safeParse` before `setStored`. Show the app's own message, from its i18n strings, for a value it
   rejects.
-- A schema that throws, from an async refinement or a transform, throws from `getStored` and from
-  the render of a component that calls `useStored`.
 
 ## Migrate between versions
 

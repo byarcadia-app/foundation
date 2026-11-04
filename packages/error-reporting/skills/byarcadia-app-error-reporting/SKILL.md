@@ -37,9 +37,10 @@ Take these steps in order; the Setup section below holds the code they put in th
 2. Install with pnpm, as the Setup section below shows, and add the `expo.install.exclude` entry.
    `@sentry/react-native` is a native module, so the development build needs a rebuild before it
    runs.
-3. Call `Sentry.init(createSentryOptions(...))` in its own module, `src/utils/sentry.ts`, and
-   import it first in the root layout. Imports run in order, so a throw in a later import's side
-   effects finds Sentry ready.
+3. Call `Sentry.init(createSentryOptions(...))` at module scope, as the Setup does. A module's
+   imports run before its own body, so a call in the root layout's body runs after the side effects
+   of every module it imports. Put the call in its own module, `src/utils/sentry.ts`, and import
+   that first in the root layout: a throw in a later import's side effects then finds Sentry ready.
 4. Declare the app's `Operation` union and create the reporter, in `src/utils/error-reporter.ts`,
    as [The Operation union](#the-operation-union) says.
 5. Leave `keptBreadcrumbCategories` at `["expo.updates"]` unless the owner names another category,
@@ -208,15 +209,9 @@ typed or touched.
 
 ## What the scrub keeps
 
-The scrub strips three things from an event and keeps the rest as the app and the SDK set it:
-
-| the scrub strips                                      | it keeps                                                          |
-| ----------------------------------------------------- | ----------------------------------------------------------------- |
-| the `params:` tail of a message or an exception value | the rest of the message and value, the stack, the `operation` tag |
-| `extra`, all of it                                    | every other tag, `contexts` and `user` the app or the SDK set     |
-| each breadcrumb whose category is not listed          | the breadcrumbs of the listed categories, `expo.updates` in Setup |
-
-So what the app puts into an event reaches Sentry unless it is one of the three:
+The scrub strips the three things The scrub above lists, and keeps the rest as the app and the SDK
+set it: the rest of each message and exception value, the stack, every tag, `contexts`, `user`, and
+the breadcrumbs of the listed categories. So what the app puts into an event reaches Sentry:
 
 - An `Error` the app throws keeps its message. Never write what a person typed into one; name the
   failure, and let the operation say where.
@@ -240,11 +235,9 @@ failure:
   `captureException(error.cause, { operation: "payments.purchase" })`.
 - The root `ErrorBoundary` reports the render error, then renders the app's crash screen with a
   retry. It renders in place of the root layout, so no provider of the layout stands above it.
-- A thrown value that is not an `Error` arrives as `A thrown non-Error value`, without the value.
-  Throw an `Error`, so the report keeps a message and a stack.
+- Throw an `Error`, never another value, so the report keeps its message and stack.
 
-The Package throws nothing of its own. Without a DSN, or in development, Sentry stays off, and a
-report logs `[sentry] <operation>` in development only.
+The Package throws nothing of its own.
 
 ## Migrate between versions
 

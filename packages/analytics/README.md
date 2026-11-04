@@ -213,10 +213,10 @@ An app that sets its own `before_send` replaces the allowlist.
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
-`skills/byarcadia-app-analytics/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the registry and the events of other Packages, why the
-allowlist drops an event the registry lacks, the switch's errors, and the migration between
-versions, for the version installed.
-Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+`skills/byarcadia-app-analytics/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
+the registry and the events of other Packages, why the allowlist drops an event the registry lacks,
+the switch's errors, and the migration between versions, for the version installed. Link it into the
+app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash
 pnpm dlx skills@1.7.4 experimental_sync

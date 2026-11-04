@@ -21,7 +21,6 @@ README.
 Call `posthog-react-native` directly for an option the Package leaves to the app, such as `host`,
 in `createClient`. What the Package turns off, session replay, surveys and remote feature flags,
 stays off unless the app sets the option after the spread, and then sends what that feature sends.
-Every event still passes the allowlist, however the app captures it.
 
 ## Set it up in an Expo Router app
 
@@ -222,16 +221,14 @@ An app that sets its own `before_send` replaces the allowlist.
 ## The registry decides what leaves the device
 
 The registry is the one list of what the app sends. `track` accepts only its events, and the
-allowlist, the client's `before_send`, drops every other event in the SDK, however it was captured.
-So nothing reaches PostHog that a review of the registry has not seen:
+allowlist, the client's `before_send`, drops every other event the client captures. So no event
+reaches PostHog that a review of the registry has not seen:
 
 - An event the app captures with the client itself, `posthog.capture("x")`, is dropped unless the
   registry declares `x`. So is each of PostHog's own events outside [The allowlist](#the-allowlist),
   such as `$identify` or `$autocapture`.
 - A prop the registry does not declare for that event, or for the person, is cut, and so is a value
   its spec rejects: `1.5` for an `integer`, a string outside a `oneOf`. The event still goes.
-- There is no `string` kind, because a string prop is where a person's text would leave: a post, a
-  name, a search. A fixed choice is a `oneOf`, a count an `integer`.
 - A dropped event and a cut prop raise nothing, and the development log prints before the
   allowlist runs. An event or a prop missing from PostHog points at the registry first.
 
@@ -332,19 +329,19 @@ export function trackPayments(...[name, params]: PaymentsEvent): void {
 
 ## Turn errors into messages
 
-Tracking never fails where the person sees it: before the client is built, or without one, `track`,
-`describePerson` and `useScreenTracking` send nothing and throw nothing. What remains:
+Tracking never fails where the person sees it, as [Tracking](#tracking) says. What remains:
 
-- `createAnalytics` throws when a prop takes two kinds across the registry, or a prop is named
-  `environment`. It runs at module scope, so the app fails at its first launch in development. Fix
-  the registry; there is nothing to report.
-- `turnAnalyticsOff` rejects when the flush fails, offline for one. The switch is already off and
-  the client opted out, so the person needs no message: catch the rejection and drop it, as the
-  Setup's `AnalyticsSwitch` does.
-- `turnAnalyticsOn` rejects when a function the app passed throws, `createClient` among them, or
-  the SDK's `optIn` rejects. The switch is already on, so the person needs no message either. With
-  `@byarcadia-app/error-reporting`, report it: `.catch(reportRejection("analytics.turn-on"))`,
-  an operation of the app's own `Operation` union.
+- `createAnalytics` throws on a registry it refuses, as [createAnalytics](#createanalytics) lists.
+  It runs at module scope, so the app fails at its first launch in development. Fix the registry;
+  there is nothing to report.
+- `turnAnalyticsOff` rejects when the flush fails, offline for one. The switch is off by then and
+  the client opted out, so the person needs no message: drop the rejection, as the Setup's
+  `AnalyticsSwitch` does.
+- `turnAnalyticsOn` rejects when a function the app passed throws, `createClient` or `setEnabled`
+  among them, or the SDK's `optIn` rejects. The `AnalyticsSwitch` drops this one too. An app with
+  `@byarcadia-app/error-reporting` reports it instead, as
+  `turnAnalyticsOn().catch(reportRejection("analytics.turn-on"))`, under an operation of its own
+  `Operation` union.
 - `resetAnalytics` goes on when its flush fails, offline for one, so a data wipe still gives the
   install a new id. The wipe awaits it, and reports a rejection as above.
 

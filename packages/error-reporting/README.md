@@ -137,9 +137,10 @@ typed or touched.
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
-`skills/byarcadia-app-error-reporting/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the app's `Operation` union, what the scrub keeps,
-which errors to report and which to show, and the migration between versions, for the version installed.
-Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+`skills/byarcadia-app-error-reporting/`, beside `CHANGELOG.md`. It covers the setup in an Expo
+Router app, the app's `Operation` union, what the scrub keeps, which errors to report and which to
+show, and the migration between versions, for the version installed. Link it into the app's
+`.agents/skills/` and `.claude/skills/` once:
 
 ```bash
 pnpm dlx skills@1.7.4 experimental_sync

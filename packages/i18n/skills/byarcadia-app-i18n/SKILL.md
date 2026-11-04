@@ -196,16 +196,13 @@ export const czechPluralRule: PluralRule = {
 
 ## Plural rules before init
 
-i18next builds a language's plural rule the first time it counts in that language, and keeps it.
-So the rule is in place before `init`:
+i18next builds a language's plural rule the first time it counts in that language, and keeps it,
+so the rules are in place before `init` runs:
 
-- `createI18n` installs the rules before it returns. The app calls it before `init`, in the same
-  module, and calls `init` nowhere else.
-- It asks the engine, for each language of `pluralRules`, which categories it counts. An engine
-  that counts each one keeps its own `Intl.PluralRules`; Hermes, which has none, gets the shim.
-- The shim replaces `Intl.PluralRules` for the whole app, not for i18next alone. Any other code that
-  counts with it counts by the same table, and a language outside the
-  table counts as English does.
+- The app calls `createI18n` and then `init` in one module, as the Setup does, and calls `init`
+  nowhere else.
+- On Hermes the shim replaces `Intl.PluralRules` for the whole app, not for i18next alone: any other
+  code that counts with it counts by the same table.
 - A plural key carries each category its language's rule names: Polish needs `_one`, `_few`,
   `_many` and `_other`, the last for a fraction.
 
@@ -226,12 +223,10 @@ react-i18next is the app's, and the Package never imports it:
 
 ## Turn errors into messages
 
-The Package's one error is a setup error, and the rest of a missing translation falls back without
-one:
+The Package throws one error, at setup. A missing language or key falls back, with no error:
 
-- `createI18n` throws on a key of `resources` that is not a bare, lowercase language code, such as
-  `pl-PL` or `PL`. It runs at module scope, so the app fails at its first launch in development.
-  Fix the key; there is nothing to report.
+- `createI18n` throws on a key of `resources` such as `pl-PL` or `PL`. It runs at module scope, so
+  the app fails at its first launch in development. Fix the key; there is nothing to report.
 - A device language outside `resources` reads as the fallback language, with no error.
 - A key a bundle lacks reads from the fallback language's bundle. A key no bundle holds shows as
   the key, so typed keys catch it at the type check instead.

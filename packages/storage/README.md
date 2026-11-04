@@ -121,9 +121,10 @@ have stored: renaming one leaves every value written under the old one behind.
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
-`skills/byarcadia-app-storage/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the entry schemas, a rejected value that reads as its
-default, the values the app stored before, and the migration between versions, for the version installed.
-Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+`skills/byarcadia-app-storage/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
+the entry schemas, a rejected value that reads as its default, the values the app stored before, and
+the migration between versions, for the version installed. Link it into the app's `.agents/skills/`
+and `.claude/skills/` once:
 
 ```bash
 pnpm dlx skills@1.7.4 experimental_sync
