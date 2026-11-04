@@ -39,9 +39,10 @@ describe("useRescuePaywall", () => {
 
     expect(Purchases.purchasePackage).toHaveBeenCalledWith(rescueOffer);
     expect(onPurchaseSuccess).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_success", {
-      is_rescue_offer: true,
-    });
+    expect(onTrackEvent.mock.calls).toEqual([
+      ["paywall_purchase_package", { type: "rescue", is_rescue_offer: true }],
+      ["paywall_purchase_success", { type: "rescue", is_rescue_offer: true }],
+    ]);
   });
 
   it("tracks a cancelled purchase as a cancel, not a failure", async () => {
@@ -55,6 +56,7 @@ describe("useRescuePaywall", () => {
 
     expect(onPurchaseFailed).not.toHaveBeenCalled();
     expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_cancelled", {
+      type: "rescue",
       is_rescue_offer: true,
     });
     expect(onTrackEvent.mock.calls.map(([name]) => name)).not.toContain("paywall_purchase_failed");
@@ -70,7 +72,10 @@ describe("useRescuePaywall", () => {
     await act(() => result.current.handlePurchasePackage());
 
     expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", { is_rescue_offer: true });
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", {
+      type: "rescue",
+      is_rescue_offer: true,
+    });
   });
 
   it("buys nothing without a rescue offer", async () => {

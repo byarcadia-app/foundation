@@ -422,6 +422,9 @@ importers:
 
   packages/payments:
     devDependencies:
+      '@byarcadia-app/analytics':
+        specifier: workspace:*
+        version: link:../analytics
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2

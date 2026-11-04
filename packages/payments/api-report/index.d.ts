@@ -35,23 +35,27 @@ type PaymentsTranslations = typeof defaultTranslations;
 /** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
 type PaymentsEventParams = Record<string, string | number | boolean>;
 type PlanType = "monthly" | "annual";
-/** A paywall purchase: the main paywall names its plan, the rescue paywall has one. */
+/** A paywall purchase: the main paywall names the plan, the rescue paywall's plan is `"rescue"`. */
 type PaywallPurchase = {
   type: PlanType;
   is_rescue_offer: false;
 } | {
+  type: "rescue";
   is_rescue_offer: true;
 };
-/** Where a restore starts: `"paywall"`, `"rescue_paywall"`, or the source the app gives `useRestore`. */
-type RestoreSource = {
-  source: string;
+/** Where a restore starts: `"paywall"`, `"rescue_paywall"`, or a source of the app's own union. */
+type RestoreSource<Source extends string> = {
+  source: "paywall" | "rescue_paywall" | Source;
 };
 /** A paywall screen: the main one or the rescue one. */
 type PaywallScreen = {
   is_rescue_offer: boolean;
 };
-/** Each event this Package tracks, by name, with its params. */
-interface PaymentsEventMap {
+/**
+ * Each event this Package tracks, by name, with its params. `Source` is the union of sources the app
+ * gives `useRestore`; the paywalls add `"paywall"` and `"rescue_paywall"`.
+ */
+interface PaymentsEventMap<Source extends string = never> {
   paywall_subscription_type_changed: {
     type: PlanType;
   };
@@ -62,22 +66,22 @@ interface PaymentsEventMap {
   paywall_close_button_pressed: PaywallScreen;
   paywall_terms_pressed: PaywallScreen;
   paywall_privacy_pressed: PaywallScreen;
-  restore_purchases: RestoreSource;
-  restore_purchases_success: RestoreSource;
-  restore_failed: RestoreSource;
+  restore_purchases: RestoreSource<Source>;
+  restore_purchases_success: RestoreSource<Source>;
+  restore_failed: RestoreSource<Source>;
 }
 /**
  * One tracked event as `onTrackEvent` receives it. A handler that takes `(name, params)` sees
  * `params` narrow with `name`.
  */
-type PaymentsEvent = { [Name in keyof PaymentsEventMap]: [name: Name, params: PaymentsEventMap[Name]]; }[keyof PaymentsEventMap];
+type PaymentsEvent<Source extends string = never> = { [Name in keyof PaymentsEventMap]: [name: Name, params: PaymentsEventMap<Source>[Name]]; }[keyof PaymentsEventMap];
 /**
- * Props of `PaymentsProvider`.
+ * Props of `PaymentsProvider`. `Source` is the union of sources the app gives `useRestore`.
  *
  * @example
- * const config: PaymentsConfig = { entitlementName: "Pro" };
+ * const config: PaymentsConfig<"settings"> = { entitlementName: "Pro" };
  */
-interface PaymentsConfig {
+interface PaymentsConfig<Source extends string = never> {
   entitlementName: string;
   /**
    * Stands in for the store's entitlement in a development build: `isPro` takes its value, with no
@@ -95,7 +99,7 @@ interface PaymentsConfig {
       isInTrial: boolean;
       expirationDate: string | null;
     }) => void;
-    onTrackEvent?: (...event: PaymentsEvent) => void;
+    onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
   };
   translations?: Partial<PaymentsTranslations>;
 }
@@ -119,21 +123,21 @@ interface PaymentsContextValue {
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
   translations: typeof defaultTranslations;
-  onTrackEvent?: (...event: PaymentsEvent) => void;
+  onTrackEvent?: (...event: PaymentsEvent<string>) => void;
   onError?: (error: PaymentsError) => void;
   offeringsConfig: {
     default: string;
     rescue: string;
   };
 }
-interface PaymentsProviderProps extends PaymentsConfig {
+interface PaymentsProviderProps<Source extends string> extends PaymentsConfig<Source> {
   children: ReactNode;
 }
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
- * state with every hook of this Package below it.
+ * state with every hook of this Package below it. `Source` is the union the app gives `useRestore`.
  */
-export declare const PaymentsProvider: ({ children, entitlementName, devOverride, offerings, callbacks, translations: translationOverrides }: PaymentsProviderProps) => JSX.Element;
+export declare const PaymentsProvider: <Source extends string = never>({ children, entitlementName, devOverride, offerings, callbacks, translations: translationOverrides }: PaymentsProviderProps<Source>) => JSX.Element;
 /**
  * Entitlement state and purchase actions from the nearest `PaymentsProvider`.
  */
@@ -212,9 +216,9 @@ interface UseRescuePaywallResult {
  * `paywall_purchase_cancelled` and calls no failure callback.
  */
 export declare const useRescuePaywall: ({ rescueOffer, onClose, onPurchaseSuccess, onPurchaseFailed, onRestoreSuccess, onRestoreFailed, termsUrl, privacyUrl }: UseRescuePaywallOptions) => UseRescuePaywallResult;
-interface UseRestoreOptions {
+interface UseRestoreOptions<Source extends string> {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
-  source: string;
+  source: Source;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
 }
@@ -225,7 +229,7 @@ interface UseRestoreResult {
 }
 /**
  * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
- * store that fails both call `onRestoreFailed`.
+ * store that fails both call `onRestoreFailed`. `Source` is the app's union of restore sources.
  */
-export declare const useRestore: ({ source, onRestoreSuccess, onRestoreFailed }: UseRestoreOptions) => UseRestoreResult;
+export declare const useRestore: <Source extends string>({ source, onRestoreSuccess, onRestoreFailed }: UseRestoreOptions<Source>) => UseRestoreResult;
 export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsTranslations };

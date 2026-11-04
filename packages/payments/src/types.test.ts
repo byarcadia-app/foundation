@@ -7,12 +7,21 @@ import type {
   PaymentsEventParams,
 } from "./types.ts";
 
-type OnTrackEvent = NonNullable<NonNullable<PaymentsConfig["callbacks"]>["onTrackEvent"]>;
+type OnTrackEvent = NonNullable<
+  NonNullable<PaymentsConfig<"settings">["callbacks"]>["onTrackEvent"]
+>;
 
 // The type check proves these: the handler fits `OnTrackEvent`, and each branch sees narrowed params.
 const narrowingHandler: OnTrackEvent = (name, params) => {
   if (name === "restore_failed") {
-    expectTypeOf(params).toEqualTypeOf<{ source: string }>();
+    expectTypeOf(params).toEqualTypeOf<{ source: "paywall" | "rescue_paywall" | "settings" }>();
+  }
+
+  if (name === "paywall_purchase_failed") {
+    expectTypeOf(params).toEqualTypeOf<
+      | { type: "monthly" | "annual"; is_rescue_offer: false }
+      | { type: "rescue"; is_rescue_offer: true }
+    >();
   }
 
   if (name === "paywall_subscription_type_changed") {
@@ -42,6 +51,16 @@ describe("PaymentsEventMap", () => {
   it("refuses an event this Package does not track, or one without its params", () => {
     expectTypeOf<["paywall_opened"]>().not.toExtend<PaymentsEvent>();
     expectTypeOf<["restore_failed"]>().not.toExtend<PaymentsEvent>();
-    expectTypeOf<["restore_failed", { source: "settings" }]>().toExtend<PaymentsEvent>();
+    expectTypeOf<
+      ["paywall_purchase_failed", { is_rescue_offer: true }]
+    >().not.toExtend<PaymentsEvent>();
+  });
+
+  it("restores from the paywalls and from the sources the app names", () => {
+    expectTypeOf<["restore_failed", { source: "paywall" }]>().toExtend<PaymentsEvent>();
+    expectTypeOf<["restore_failed", { source: "settings" }]>().not.toExtend<PaymentsEvent>();
+    expectTypeOf<["restore_failed", { source: "settings" }]>().toExtend<
+      PaymentsEvent<"settings">
+    >();
   });
 });
