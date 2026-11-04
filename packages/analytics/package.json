@@ -40,7 +40,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "happy-dom": "21.0.4",
-    "posthog-react-native": "4.83.0",
+    "posthog-react-native": "4.84.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
