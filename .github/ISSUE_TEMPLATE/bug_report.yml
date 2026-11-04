@@ -1,0 +1,78 @@
+name: Bug report
+description: A Package or Tool does not do what its docs say.
+labels: [bug, needs-triage]
+body:
+  - type: checkboxes
+    attributes:
+      label: Preflight
+      options:
+        - label: I use the latest version of the Package or Tool.
+          required: true
+        - label: I searched the open and closed issues and found no duplicate.
+          required: true
+        - label: This is not a vulnerability. A vulnerability goes to contact@byarcadia.app, as SECURITY.md says.
+          required: true
+
+  - type: input
+    id: unit
+    attributes:
+      label: Package or Tool
+      placeholder: "@byarcadia-app/payments"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 0.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: What the Package or Tool did, with the error message or stack trace.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected instead, and the README section or doc that says so.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The fewest steps that show the bug.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: input
+    id: reproduction
+    attributes:
+      label: Reproduction repository
+      description: A minimal repository that shows the bug.
+      placeholder: https://github.com/...
+    validations:
+      required: false
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: >-
+        For a Package: the Expo SDK, React Native, the vendor SDK and its version, and the platform.
+        `pnpm dlx expo-env-info` in the app prints most of them. For a Tool: Node and pnpm.
+      render: shell
+    validations:
+      required: true

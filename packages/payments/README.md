@@ -9,6 +9,15 @@ It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutu
 `Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
 `isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
 
+## Guides
+
+- [Store setup](docs/store-setup.md): RevenueCat and App Store Connect, from a new project to the
+  offerings the hooks read.
+- [PaymentsProvider](docs/provider.md): each prop and callback, and how the provider starts.
+- [Hooks](docs/hooks.md): each option and return value of every hook.
+- [Errors](docs/errors.md): each code, where it reaches the app, and how the app handles it.
+- [Translations](docs/translations.md): the default strings and how to replace them.
+
 ## Setup
 
 The app installs RevenueCat and configures it once, at module scope in its root layout. The

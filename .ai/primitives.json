@@ -35,7 +35,11 @@
       "group": "payments",
       "summary": "RevenueCat purchases for Expo apps: the entry point, manifest, build and test config, and changelog",
       "code": ["packages/payments"],
-      "docs": ["packages/payments/README.md#setup", "packages/payments/CHANGELOG.md"]
+      "docs": [
+        "packages/payments/README.md#setup",
+        "packages/payments/docs/store-setup.md",
+        "packages/payments/CHANGELOG.md"
+      ]
     },
     {
       "id": "payments-skill",
@@ -58,7 +62,8 @@
       "docs": [
         "packages/payments/README.md#paymentsprovider",
         "packages/payments/README.md#usepayments",
-        "packages/payments/README.md#events"
+        "packages/payments/README.md#events",
+        "packages/payments/docs/provider.md"
       ]
     },
     {
@@ -67,7 +72,7 @@
       "group": "payments",
       "summary": "useOfferings loads offerings; usePaywall and useRescuePaywall drive the paywalls; useRestore restores anywhere",
       "code": ["packages/payments/src/hooks"],
-      "docs": ["packages/payments/README.md#hooks"]
+      "docs": ["packages/payments/README.md#hooks", "packages/payments/docs/hooks.md"]
     },
     {
       "id": "payments-errors",
@@ -75,7 +80,12 @@
       "group": "payments",
       "summary": "The PaymentsError codes and the default alert copy an app may translate",
       "code": ["packages/payments/src/errors.ts", "packages/payments/src/translations.ts"],
-      "docs": ["packages/payments/README.md#errors", "packages/payments/README.md#translations"]
+      "docs": [
+        "packages/payments/README.md#errors",
+        "packages/payments/README.md#translations",
+        "packages/payments/docs/errors.md",
+        "packages/payments/docs/translations.md"
+      ]
     },
     {
       "id": "payments-testing",

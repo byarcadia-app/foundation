@@ -284,6 +284,13 @@ is private, trusted publishing works without provenance.
 A new Package or Tool still needs a token for its first release: the trusted publisher lives in its
 settings on npmjs.com, which exist only after its first publish.
 
+## Contributing
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to propose a change, how to set up the repository and
+what a pull request carries. Report a vulnerability privately, as [`SECURITY.md`](SECURITY.md) says,
+never in a public issue. Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+A new issue starts from one of the [issue templates](.github/ISSUE_TEMPLATE/).
+
 ## License
 
 MIT
