@@ -59,9 +59,8 @@ one the Gate accepts. From the copy:
    `imports`. An option only the tests need, such as DOM types, goes in `tsconfig.test.json`: the
    type check uses the options of the config that includes a file.
 2. Fill the README skeleton: what the Package does, the Grateful Me commit and files its code is
-   read from, the
-   setup in which the app installs and initializes the vendor SDK (ADR 0007), a section per export,
-   and its errors. Open the summary of its Primitive with what the Package does.
+   read from, the setup in which the app installs and initializes the vendor SDK (ADR 0007), a
+   section per export, and its errors. Open the summary of its Primitive with what the Package does.
 3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
    bundle anything from `node_modules`.
 4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
