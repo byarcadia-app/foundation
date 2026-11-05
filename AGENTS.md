@@ -38,7 +38,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 - `temporal-language`: docs say what is true, not what changed.
 - `comment-budget`: a comment block holds at most three lines of prose.
 - `decision-records`: the ADRs are numbered with no gap, and each has a title and a `status` (`docs/agents/domain.md`).
-- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes; no markdown file has a line limit.
+- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes, and `GLOSSARY.md` within 8192; no markdown file has a line limit.
 - `file-size-ratchet`: a file of code stays within its group's line limit: 500 for source, 2000 for tests. A file over it may only shrink from the count `.ai/file-size-ratchet.baseline.json` records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
 - `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and `tools/` but the tests, and each path and doc anchor it names exists.
 
