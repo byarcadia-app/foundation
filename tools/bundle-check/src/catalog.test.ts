@@ -33,6 +33,7 @@ const oldestSdkIgnores: Record<string, string[]> = {
   "@types/react": [major, minor],
   "@types/react-dom": [major, minor],
   expo: [major],
+  "expo-local-authentication": [major],
   "expo-router": [major],
   "expo-sqlite": [major],
 };

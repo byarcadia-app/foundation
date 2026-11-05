@@ -26,7 +26,8 @@
     { "id": "route-types", "name": "@byarcadia-app/route-types" },
     { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
     { "id": "database", "name": "@byarcadia-app/database" },
-    { "id": "new-package", "name": "@byarcadia-app/new-package" }
+    { "id": "new-package", "name": "@byarcadia-app/new-package" },
+    { "id": "biometrics", "name": "@byarcadia-app/biometrics" }
   ],
   "primitives": [
     {
@@ -694,6 +695,53 @@
       "summary": "The template a Package starts from, and the command that copies it into packages/, renamed, with its Primitive",
       "code": ["tools/new-package", "templates/package"],
       "docs": ["tools/new-package/README.md#usage", "README.md#adding-a-package"]
+    },
+    {
+      "id": "biometrics-package",
+      "name": "biometrics Package",
+      "group": "biometrics",
+      "summary": "Biometric unlock for Expo apps: the entry point, manifest, build and test config, the AppState stand-in",
+      "code": ["packages/biometrics"],
+      "docs": ["packages/biometrics/README.md#setup"]
+    },
+    {
+      "id": "biometrics-skill",
+      "name": "The biometrics agent skill",
+      "group": "biometrics",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the cover, the switch, migration; README parts copied",
+      "code": ["packages/biometrics/skills"],
+      "docs": ["packages/biometrics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "biometrics-authenticate",
+      "name": "canAuthenticate, authenticate and useBiometricAvailability",
+      "group": "biometrics",
+      "summary": "Checks for the hardware and an enrolled biometric, and prompts with the passcode as a fallback; a throw reads as false",
+      "code": [
+        "packages/biometrics/src/authenticate.ts",
+        "packages/biometrics/src/use-biometric-availability.ts"
+      ],
+      "docs": [
+        "packages/biometrics/README.md#checking-the-device",
+        "packages/biometrics/README.md#authenticate",
+        "packages/biometrics/README.md#errors"
+      ]
+    },
+    {
+      "id": "biometrics-lock",
+      "name": "useBiometricLock",
+      "group": "biometrics",
+      "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
+      "code": ["packages/biometrics/src/use-biometric-lock.ts"],
+      "docs": ["packages/biometrics/README.md#usebiometriclock"]
+    },
+    {
+      "id": "biometrics-testing",
+      "name": "The ./testing entry",
+      "group": "biometrics",
+      "summary": "The fake expo-local-authentication, for the Package's own tests and a Consumer App's",
+      "code": ["packages/biometrics/src/testing"],
+      "docs": ["packages/biometrics/README.md#testing", "README.md#adding-a-package"]
     }
   ]
 }
