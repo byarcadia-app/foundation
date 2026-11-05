@@ -1,0 +1,207 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { useBiometricLock } from "#src/index.ts";
+import { holdPrompts } from "#test/prompt.ts";
+import { appStateListenerCount, moveAppTo } from "#test/react-native.ts";
+
+const promptMessage = "Unlock your journal";
+
+/** The app's lock switch, an entry of its storage the test flips. */
+function lockSwitch(isOn: boolean) {
+  const stored = { isOn };
+  return { stored, isEnabled: () => stored.isOn };
+}
+
+describe("useBiometricLock", () => {
+  it("stays open and asks nothing while the switch is off", () => {
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(false);
+
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    expect(result.current.isLocked).toBe(false);
+    expect(prompts.count()).toBe(0);
+  });
+
+  it("is locked from the first render while the switch is on, and prompts at once", () => {
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    expect(result.current.isLocked).toBe(true);
+    expect(result.current.isPrompting).toBe(true);
+    expect(prompts.count()).toBe(1);
+  });
+
+  it("unlocks on a success", async () => {
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    await act(async () => {
+      prompts.succeed();
+    });
+
+    expect(result.current).toMatchObject({ isLocked: false, isPrompting: false });
+  });
+
+  it("stays locked on a cancel, without prompting on the return to active the sheet brings", async () => {
+    vi.useFakeTimers();
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    await act(async () => {
+      prompts.cancel();
+    });
+    act(() => {
+      moveAppTo("active");
+    });
+
+    expect(result.current).toMatchObject({ isLocked: true, isPrompting: false });
+    expect(prompts.count()).toBe(1);
+  });
+
+  it("prompts again on unlock() only once the cancelled prompt has settled for 300 ms", async () => {
+    vi.useFakeTimers();
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    await act(async () => {
+      prompts.cancel();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(299);
+      result.current.unlock();
+    });
+    expect(prompts.count()).toBe(1);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+      result.current.unlock();
+    });
+
+    expect(result.current.isPrompting).toBe(true);
+    expect(prompts.count()).toBe(2);
+  });
+
+  it.each(["inactive", "background"] as const)("locks on %s while the switch reads on", (state) => {
+    const prompts = holdPrompts();
+    const { stored, isEnabled } = lockSwitch(false);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    stored.isOn = true;
+    act(() => {
+      moveAppTo(state);
+    });
+
+    expect(result.current.isLocked).toBe(true);
+    expect(prompts.count()).toBe(0);
+  });
+
+  it("stays open on background once the switch reads off", async () => {
+    const prompts = holdPrompts();
+    const { stored, isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    await act(async () => {
+      prompts.succeed();
+    });
+
+    stored.isOn = false;
+    act(() => {
+      moveAppTo("background");
+    });
+
+    expect(result.current.isLocked).toBe(false);
+  });
+
+  it("prompts on a return to active while locked, and not while open", async () => {
+    const prompts = holdPrompts();
+    const { stored, isEnabled } = lockSwitch(false);
+    renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    act(() => {
+      moveAppTo("active");
+    });
+    expect(prompts.count()).toBe(0);
+
+    stored.isOn = true;
+    act(() => {
+      moveAppTo("background");
+    });
+    act(() => {
+      moveAppTo("active");
+    });
+    expect(prompts.count()).toBe(1);
+  });
+
+  it("stops listening once unmounted", () => {
+    const { isEnabled } = lockSwitch(false);
+    const { unmount } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    expect(appStateListenerCount()).toBe(1);
+
+    unmount();
+
+    expect(appStateListenerCount()).toBe(0);
+  });
+
+  it("does not re-lock under its own prompt, which moves the app to inactive", async () => {
+    vi.useFakeTimers();
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    act(() => {
+      moveAppTo("inactive");
+    });
+    await act(async () => {
+      prompts.succeed();
+    });
+    act(() => {
+      moveAppTo("active");
+      moveAppTo("inactive");
+    });
+
+    expect(result.current.isLocked).toBe(false);
+    expect(prompts.count()).toBe(1);
+  });
+
+  it("locks again on inactive once the prompt has settled for 300 ms", async () => {
+    vi.useFakeTimers();
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    await act(async () => {
+      prompts.succeed();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(299);
+      moveAppTo("inactive");
+    });
+    expect(result.current.isLocked).toBe(false);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+      moveAppTo("inactive");
+    });
+    expect(result.current.isLocked).toBe(true);
+  });
+
+  it("asks once while a prompt is open, however often unlock() is called", () => {
+    const prompts = holdPrompts();
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    act(() => {
+      result.current.unlock();
+      result.current.unlock();
+      moveAppTo("active");
+    });
+
+    expect(prompts.count()).toBe(1);
+  });
+});
