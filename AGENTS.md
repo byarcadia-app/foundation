@@ -4,11 +4,11 @@
 
 Match this table before researching or coding: read every row that matches.
 
-| task                                                                                          | read                                                                    |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| what a Package, hook, rule or helper is, where it lives and which doc explains it             | `.ai/primitives.json`, or `pnpm exec dw-sdlc primitives --paths <file>` |
-| why a decision holds: module format, toolchain, dependency policy, vendor SDKs, parsing, data | `docs/adr/*.md`                                                         |
-| how an agent skill files issues, applies triage labels or reads the domain docs               | `docs/agents/*.md`                                                      |
+| task                                                                                         | read                                                                    |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| what a Package, hook, rule or helper is, where it lives and which doc explains it            | `.ai/primitives.json`, or `pnpm exec dw-sdlc primitives --paths <file>` |
+| why a rule, a choice or a constraint of this repository holds: the decision record behind it | `docs/adr/*.md`                                                         |
+| how an agent skill files issues, applies triage labels or reads the domain docs              | `docs/agents/*.md`                                                      |
 
 ## Agent skills
 
@@ -30,15 +30,15 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ## Commands
 
-`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it. It prints one line per Step and per Check and the last 50 lines of a command that fails; `--verbose` streams every command's output. A Step that creates, changes or deletes a file git tracks or would track fails it as Drift, locally as in CI. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, `adr-consequences`, test, build, `api-report`, `bundle-check`. Its Checks then each judge the tree:
+`pnpm check` is the Gate, `dw-sdlc gate` from the pinned `dw-sdlc` package, and CI runs it. It prints one line per Step and per Check and the last 50 lines of a command that fails; `--verbose` streams every command's output. A Step that creates, changes or deletes a file git tracks or would track fails the Gate as Drift. The `gate` key of `.ai/agentic.config.json` declares it. Its Steps run in order and the first failure stops it: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, `adr-consequences`, test, build, `api-report`, `bundle-check`. Its Checks then each judge the tree:
 
 - `agents-map`: this file names `pnpm check`, stays within 10240 bytes, and every path its Task Router points at exists; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree.
-- `routed-docs`: a Task Router row or a Primitive's docs reach every doc under `docs/`.
+- `routed-docs`: a Task Router row or a Primitive's docs reach every markdown doc under `docs/` but `docs/research/`.
 - `markdown-refs`: relative links resolve.
 - `temporal-language`: docs say what is true, not what changed.
 - `comment-budget`: a comment block holds at most three lines of prose.
 - `decision-records`: the ADRs are numbered with no gap, and each has a title and a `status` (`docs/agents/domain.md`).
-- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes. Markdown is held by bytes alone, never by lines.
+- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes; no markdown file has a line limit.
 - `file-size-ratchet`: a file of code stays within its group's line limit: 500 for source, 2000 for tests. A file over it may only shrink from the count `.ai/file-size-ratchet.baseline.json` records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
 - `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and `tools/` but the tests, and each path and doc anchor it names exists.
 

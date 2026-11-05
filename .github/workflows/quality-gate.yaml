@@ -54,9 +54,8 @@ jobs:
       - name: ✅ Check
         run: pnpm check
 
-      # A Package copied from the template passes the Gate before its first edit, and its build
-      # rewrites nothing, which Drift holds. After the Gate above, since the copy adds its Primitive
-      # to `.ai/primitives.json`.
+      # A Package copied from the template passes the Gate before its first edit, and Drift fails it
+      # when its build rewrites the copy. The Gate above judges the tree without the copy.
       - name: 📦 Gate on a copy of the Package template
         run: |
           pnpm new-package template-check

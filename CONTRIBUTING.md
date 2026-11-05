@@ -48,8 +48,8 @@ pnpm check
 `pnpm check` is the Gate, and CI runs the same command on every pull request. It formats, lints and
 type-checks, runs the tests, builds each Package and Tool, compares the API reports and bundles the
 public Packages with Metro. Then its Checks judge the tree: links resolve, docs stay in the present
-tense, comments stay short. Each failure names the file and the fix. CI also fails when the build
-changes a tracked file, so commit the `exports` that `pnpm build` writes into a `package.json`.
+tense, comments stay short. Each failure names the file and the fix. A Step that writes a tracked
+file fails the Gate as Drift, so commit the `exports` that `pnpm build` writes into a `package.json`.
 
 `pnpm test`, `pnpm lint` and `pnpm format` each run one part of it.
 
