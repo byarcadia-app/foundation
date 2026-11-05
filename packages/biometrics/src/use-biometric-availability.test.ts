@@ -23,4 +23,14 @@ describe("useBiometricAvailability", () => {
       expect(result.current).toBe(false);
     });
   });
+
+  it("is false when the SDK throws", async () => {
+    fakeLocalAuthentication.hasHardwareAsync = () => Promise.reject(new Error("unavailable"));
+
+    const { result } = renderHook(() => useBiometricAvailability());
+
+    await waitFor(() => {
+      expect(result.current).toBe(false);
+    });
+  });
 });

@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/biometrics",
   "version": "0.0.0",
-  "description": "Biometric unlock for React Native apps on expo-local-authentication: the device check, the prompt, and a lock that re-arms in the background.",
+  "description": "Biometric unlock for Expo apps on expo-local-authentication: the device check, the prompt, and a lock that re-arms in the background.",
   "keywords": [
     "biometrics",
     "expo-local-authentication",

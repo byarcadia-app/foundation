@@ -32,7 +32,8 @@ export function useBiometricLock({
   const [isLocked, setIsLocked] = useState(isEnabled);
   const [isPrompting, setIsPrompting] = useState(false);
   const isLockedRef = useRef(isLocked);
-  const isUnlockingRef = useRef(false);
+  // From the prompt opening until it has settled: the lock ignores the app's moves and `unlock()`.
+  const isPromptBusyRef = useRef(false);
   const unlockRef = useRef<() => void>(null);
   const isEnabledRef = useRef(isEnabled);
 
@@ -41,22 +42,26 @@ export function useBiometricLock({
   });
 
   useEffect(() => {
+    const setLocked = (value: boolean) => {
+      isLockedRef.current = value;
+      setIsLocked(value);
+    };
+
     const unlock = async () => {
-      if (isUnlockingRef.current) {
+      if (isPromptBusyRef.current) {
         return;
       }
-      isUnlockingRef.current = true;
+      isPromptBusyRef.current = true;
       setIsPrompting(true);
 
       const isUnlocked = await authenticate(promptMessage);
 
       setIsPrompting(false);
       if (isUnlocked) {
-        isLockedRef.current = false;
-        setIsLocked(false);
+        setLocked(false);
       }
       setTimeout(() => {
-        isUnlockingRef.current = false;
+        isPromptBusyRef.current = false;
       }, UNLOCK_SETTLE_MS);
     };
 
@@ -68,9 +73,8 @@ export function useBiometricLock({
 
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "inactive" || state === "background") {
-        if (!isUnlockingRef.current && isEnabledRef.current()) {
-          isLockedRef.current = true;
-          setIsLocked(true);
+        if (!isPromptBusyRef.current && isEnabledRef.current()) {
+          setLocked(true);
         }
         return;
       }

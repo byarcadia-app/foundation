@@ -102,21 +102,26 @@ describe("useBiometricLock", () => {
     expect(prompts.count()).toBe(0);
   });
 
-  it("stays open on background once the switch reads off", async () => {
-    const prompts = holdPrompts();
-    const { stored, isEnabled } = lockSwitch(true);
-    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
-    await act(async () => {
-      prompts.succeed();
-    });
+  it.each(["inactive", "background"] as const)(
+    "stays open on %s once the switch reads off",
+    async (state) => {
+      vi.useFakeTimers();
+      const prompts = holdPrompts();
+      const { stored, isEnabled } = lockSwitch(true);
+      const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+      await act(async () => {
+        prompts.succeed();
+      });
 
-    stored.isOn = false;
-    act(() => {
-      moveAppTo("background");
-    });
+      stored.isOn = false;
+      act(() => {
+        vi.advanceTimersByTime(300);
+        moveAppTo(state);
+      });
 
-    expect(result.current.isLocked).toBe(false);
-  });
+      expect(result.current.isLocked).toBe(false);
+    },
+  );
 
   it("prompts on a return to active while locked, and not while open", async () => {
     const prompts = holdPrompts();
