@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { appBiometrics } from "#test/app-biometrics.ts";
@@ -217,6 +217,45 @@ describe("useBiometricLock", () => {
       result.current.unlock();
       result.current.unlock();
       moveAppTo("active");
+    });
+
+    expect(prompts.count()).toBe(1);
+  });
+
+  it("hands a prompt the SDK throws on to onError, and stays locked", async () => {
+    const onError = vi.fn();
+    const { device, useBiometricLock } = appBiometrics({ onError });
+    const cause = new Error("UnavailabilityError");
+    device.authenticateAsync = () => Promise.reject(cause);
+    const { isEnabled } = lockSwitch(true);
+
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "authenticate", cause });
+    });
+    expect(result.current).toMatchObject({ isLocked: true, isPrompting: false });
+  });
+
+  it("can prompt again after an onError that throws", async () => {
+    vi.useFakeTimers();
+    const { device, useBiometricLock } = appBiometrics({
+      onError: () => {
+        throw new Error("the reporter failed");
+      },
+    });
+    device.authenticateAsync = () => Promise.reject(new Error("UnavailabilityError"));
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.isPrompting).toBe(false);
+
+    const prompts = holdPrompts(device);
+    act(() => {
+      vi.advanceTimersByTime(300);
+      result.current.unlock();
     });
 
     expect(prompts.count()).toBe(1);

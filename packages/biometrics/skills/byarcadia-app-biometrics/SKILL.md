@@ -172,7 +172,7 @@ day.
 
 ## createBiometrics
 
-`createBiometrics(config)` returns a `Biometrics`, the four calls below:
+`createBiometrics(config)` returns a `Biometrics`:
 
 | field                 | type                                         |                                                                                      |
 | --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -270,7 +270,9 @@ unlock, and `authenticate` says the person did not. The Package hands each throw
 - A cancel, a failed match or a lockout is an answer, not a throw, and reaches no `onError`.
 - Without `onError`, the Package drops the throw.
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
-  listener after it. A throw from `onError` rejects the call's promise.
+  listener after it. A throw from `onError` rejects the promise of a direct `canAuthenticate()` or
+  `authenticate()`; inside `useBiometricAvailability` and `useBiometricLock` it reads as `false`,
+  so the lock still opens on the next prompt.
 
 <!-- /README.md#errors -->
 

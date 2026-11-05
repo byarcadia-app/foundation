@@ -1,16 +1,7 @@
+import type { LocalAuthenticationModule } from "./local-authentication-module.ts";
 import { createUseBiometricAvailability } from "./use-biometric-availability.ts";
 import { createUseBiometricLock } from "./use-biometric-lock.ts";
 import type { BiometricLock, BiometricLockOptions } from "./use-biometric-lock.ts";
-
-/** The calls the Package makes on the app's expo-local-authentication module, which it passes in whole. */
-export type LocalAuthenticationModule = {
-  hasHardwareAsync: () => Promise<boolean>;
-  isEnrolledAsync: () => Promise<boolean>;
-  authenticateAsync: (options: {
-    promptMessage: string;
-    disableDeviceFallback: boolean;
-  }) => Promise<{ success: boolean }>;
-};
 
 /** A call of the Package whose SDK call threw, as on a build without the native module. */
 export type BiometricsError = {

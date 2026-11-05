@@ -700,7 +700,7 @@
       "id": "biometrics-package",
       "name": "biometrics Package",
       "group": "biometrics",
-      "summary": "Biometric unlock for Expo apps: the entry point, manifest, build and test config, the fake expo-local-authentication",
+      "summary": "Biometric unlock for Expo apps: the entry point, manifest, build and test config, the fake SDK and the AppState stand-in",
       "code": ["packages/biometrics"],
       "docs": ["packages/biometrics/README.md#setup", "packages/biometrics/README.md#testing"]
     },
@@ -719,6 +719,7 @@
       "summary": "Takes the app's expo-local-authentication; a throw reads as false and reaches onError; the passcode stays a fallback",
       "code": [
         "packages/biometrics/src/create-biometrics.ts",
+        "packages/biometrics/src/local-authentication-module.ts",
         "packages/biometrics/src/use-biometric-availability.ts"
       ],
       "docs": [

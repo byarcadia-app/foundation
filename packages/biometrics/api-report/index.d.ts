@@ -1,3 +1,14 @@
+/** The calls the Package makes on the app's expo-local-authentication module, which it passes in whole. */
+type LocalAuthenticationModule = {
+  hasHardwareAsync: () => Promise<boolean>;
+  isEnrolledAsync: () => Promise<boolean>;
+  authenticateAsync: (options: {
+    promptMessage: string;
+    disableDeviceFallback: boolean;
+  }) => Promise<{
+    success: boolean;
+  }>;
+};
 type BiometricLockOptions = {
   /** What the system prompt says, in the app's language. */
   promptMessage: string;
@@ -11,17 +22,6 @@ type BiometricLock = {
   isPrompting: boolean;
   /** Opens the prompt again, as from a button on the cover; nothing while one is open. */
   unlock: () => void;
-};
-/** The calls the Package makes on the app's expo-local-authentication module, which it passes in whole. */
-type LocalAuthenticationModule = {
-  hasHardwareAsync: () => Promise<boolean>;
-  isEnrolledAsync: () => Promise<boolean>;
-  authenticateAsync: (options: {
-    promptMessage: string;
-    disableDeviceFallback: boolean;
-  }) => Promise<{
-    success: boolean;
-  }>;
 };
 /** A call of the Package whose SDK call threw, as on a build without the native module. */
 type BiometricsError = {

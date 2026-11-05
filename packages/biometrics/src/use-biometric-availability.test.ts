@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { appBiometrics } from "#test/app-biometrics.ts";
 
@@ -25,14 +25,17 @@ describe("useBiometricAvailability", () => {
     });
   });
 
-  it("is false when the SDK throws", async () => {
-    const { useBiometricAvailability, device } = appBiometrics();
-    device.hasHardwareAsync = () => Promise.reject(new Error("unavailable"));
+  it("is false when the SDK throws, and hands the throw to onError", async () => {
+    const onError = vi.fn();
+    const { useBiometricAvailability, device } = appBiometrics({ onError });
+    const cause = new Error("UnavailabilityError");
+    device.hasHardwareAsync = () => Promise.reject(cause);
 
     const { result } = renderHook(() => useBiometricAvailability());
 
     await waitFor(() => {
       expect(result.current).toBe(false);
     });
+    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "canAuthenticate", cause });
   });
 });

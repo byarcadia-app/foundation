@@ -1,6 +1,7 @@
 /*
- * The declarations of expo-local-authentication 57.0.3, copied from its `build/LocalAuthentication.d.ts`
- * and `build/LocalAuthentication.types.d.ts` without their doc comments; installing the SDK would bring all of `expo`.
+ * The declarations of expo-local-authentication 57.0.3, from its `build/LocalAuthentication.d.ts` and
+ * `build/LocalAuthentication.types.d.ts`, without doc comments or the deprecated `SecurityLevel.BIOMETRIC`
+ * alias; installing the SDK would bring all of `expo`.
  */
 type LocalAuthenticationResult =
   | { success: true }

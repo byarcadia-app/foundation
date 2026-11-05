@@ -9,11 +9,14 @@ export function createUseBiometricAvailability(
 
     useEffect(() => {
       let isMounted = true;
-      void canAuthenticate().then((answer) => {
-        if (isMounted) {
-          setIsAvailable(answer);
-        }
-      });
+      // Only a throw from the app's `onError` rejects, which reads as "no".
+      void canAuthenticate()
+        .catch(() => false)
+        .then((answer) => {
+          if (isMounted) {
+            setIsAvailable(answer);
+          }
+        });
       return () => {
         isMounted = false;
       };

@@ -1,14 +1,16 @@
 import type { LocalAuthenticationModule } from "#src/index.ts";
 
+type PromptResult = Awaited<ReturnType<LocalAuthenticationModule["authenticateAsync"]>>;
+
 /** Holds each prompt open until the test answers it, and counts the prompts the SDK was asked for. */
 export function holdPrompts(device: LocalAuthenticationModule) {
-  const answers: ((result: { success: boolean }) => void)[] = [];
+  const answers: ((result: PromptResult) => void)[] = [];
   device.authenticateAsync = () =>
     new Promise((resolve) => {
       answers.push(resolve);
     });
 
-  const answer = (result: { success: boolean }) => {
+  const answer = (result: PromptResult) => {
     const resolve = answers.at(-1);
     if (resolve === undefined) {
       throw new Error("No prompt is open.");

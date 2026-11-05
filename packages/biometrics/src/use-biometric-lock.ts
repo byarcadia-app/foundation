@@ -53,7 +53,8 @@ export function createUseBiometricLock(
         isPromptBusyRef.current = true;
         setIsPrompting(true);
 
-        const isUnlocked = await authenticate(promptMessage);
+        // Only a throw from the app's `onError` rejects; the lock must still open the next time.
+        const isUnlocked = await authenticate(promptMessage).catch(() => false);
 
         setIsPrompting(false);
         if (isUnlocked) {
