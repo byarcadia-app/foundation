@@ -27,6 +27,7 @@
         "roots": ["packages", "tools", "plugins", "scripts", "src"]
       },
       "agents-map": true,
+      "routed-docs": true,
       "markdown-budget": true,
       "markdown-refs": true,
       "temporal-language": true,
