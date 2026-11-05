@@ -30,7 +30,7 @@
     "@byarcadia-app/oxlint-config": "workspace:*",
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.2",
-    "dw-sdlc": "0.7.0",
+    "dw-sdlc": "0.9.0",
     "publint": "0.3.25",
     "typescript": "7.0.2",
     "vite-plus": "catalog:"

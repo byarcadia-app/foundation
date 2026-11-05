@@ -54,17 +54,9 @@ jobs:
       - name: ✅ Check
         run: pnpm check
 
-      # The build writes the `exports` of each Package and Tool; a build that changes a tracked
-      # file means the committed package.json is stale.
-      - name: 🧾 No uncommitted build output
-        run: git diff --exit-code
-
-      # A Package copied from the template passes the Gate before its first edit, and its build
-      # rewrites nothing: the copy is staged, so the diff shows only what the Gate wrote. After the
-      # diff above, since the copy adds its Primitive to `.ai/primitives.json`.
+      # A Package copied from the template passes the Gate before its first edit, and Drift fails it
+      # when its build rewrites the copy. The Gate above judges the tree without the copy.
       - name: 📦 Gate on a copy of the Package template
         run: |
           pnpm new-package template-check
-          git add packages/template-check .ai/primitives.json
           pnpm check
-          git diff --exit-code
