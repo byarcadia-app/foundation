@@ -65,11 +65,11 @@ import { usePayments } from "@byarcadia-app/payments";
 const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 ```
 
-| peer dependency          | version              |
-| ------------------------ | -------------------- |
-| `react`                  | ^19.0.0              |
-| `react-native`           | >= 0.86              |
-| `react-native-purchases` | ^10.0.0 \|\| ^11.0.0 |
+| peer dependency          | version |
+| ------------------------ | ------- |
+| `react`                  | ^19.0.0 |
+| `react-native`           | >= 0.86 |
+| `react-native-purchases` | ^10.0.0 |
 
 The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
 An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
