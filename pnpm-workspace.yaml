@@ -97,11 +97,11 @@ catalog:
   "@sentry/react-native": 8.32.0
   "@tanstack/react-query": 5.105.0
   drizzle-orm: 0.45.4
-  i18next: 26.5.10
-  posthog-react-native: 4.83.0
+  i18next: 26.5.11
+  posthog-react-native: 4.84.3
   react-native-mmkv: 4.3.2
   react-native-purchases: 11.0.0
-  uniwind: 1.13.0
+  uniwind: 1.13.1
   zod: 4.6.7
 
 # The core's version is not one vitest's `vite` peer range names.
