@@ -1,16 +1,14 @@
-import type { LocalAuthenticationResult } from "expo-local-authentication";
-
-import { fakeLocalAuthentication } from "#src/testing/index.ts";
+import type { LocalAuthenticationModule } from "#src/index.ts";
 
 /** Holds each prompt open until the test answers it, and counts the prompts the SDK was asked for. */
-export function holdPrompts() {
-  const answers: ((result: LocalAuthenticationResult) => void)[] = [];
-  fakeLocalAuthentication.authenticateAsync = () =>
+export function holdPrompts(device: LocalAuthenticationModule) {
+  const answers: ((result: { success: boolean }) => void)[] = [];
+  device.authenticateAsync = () =>
     new Promise((resolve) => {
       answers.push(resolve);
     });
 
-  const answer = (result: LocalAuthenticationResult) => {
+  const answer = (result: { success: boolean }) => {
     const resolve = answers.at(-1);
     if (resolve === undefined) {
       throw new Error("No prompt is open.");
@@ -22,6 +20,6 @@ export function holdPrompts() {
     /** How many prompts the SDK was asked for. */
     count: () => answers.length,
     succeed: () => answer({ success: true }),
-    cancel: () => answer({ success: false, error: "user_cancel" }),
+    cancel: () => answer({ success: false }),
   };
 }

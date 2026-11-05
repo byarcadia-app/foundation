@@ -1,11 +1,11 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { useBiometricAvailability } from "#src/index.ts";
-import { fakeLocalAuthentication } from "#src/testing/index.ts";
+import { appBiometrics } from "#test/app-biometrics.ts";
 
 describe("useBiometricAvailability", () => {
   it("is null while the device answers, then true", async () => {
+    const { useBiometricAvailability } = appBiometrics();
     const { result } = renderHook(() => useBiometricAvailability());
 
     expect(result.current).toBeNull();
@@ -15,7 +15,8 @@ describe("useBiometricAvailability", () => {
   });
 
   it("is false on a device with nothing enrolled", async () => {
-    fakeLocalAuthentication.isEnrolledAsync = () => Promise.resolve(false);
+    const { useBiometricAvailability, device } = appBiometrics();
+    device.isEnrolledAsync = () => Promise.resolve(false);
 
     const { result } = renderHook(() => useBiometricAvailability());
 
@@ -25,7 +26,8 @@ describe("useBiometricAvailability", () => {
   });
 
   it("is false when the SDK throws", async () => {
-    fakeLocalAuthentication.hasHardwareAsync = () => Promise.reject(new Error("unavailable"));
+    const { useBiometricAvailability, device } = appBiometrics();
+    device.hasHardwareAsync = () => Promise.reject(new Error("unavailable"));
 
     const { result } = renderHook(() => useBiometricAvailability());
 

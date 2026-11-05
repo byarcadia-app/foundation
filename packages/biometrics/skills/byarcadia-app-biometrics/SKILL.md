@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-biometrics
-description: Set up, use and upgrade @byarcadia-app/biometrics, biometric unlock on expo-local-authentication for a byArcadia Expo Router app. The app keeps its lock switch in its storage and renders its own cover from useBiometricLock, which covers the content at launch and on each move to the background and prompts for Face ID, Touch ID or a fingerprint; canAuthenticate, useBiometricAvailability and authenticate check the device and prompt. Use when the app adds an app lock, a Face ID switch in settings, a prompt before a sensitive action, or bumps @byarcadia-app/biometrics to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/biometrics, biometric unlock on the app's own expo-local-authentication for a byArcadia Expo Router app. The app passes the module to createBiometrics with an onError, keeps its lock switch in its storage and renders its own cover from useBiometricLock, which covers the content at launch and on each move to the background and prompts for Face ID, Touch ID or a fingerprint; canAuthenticate, useBiometricAvailability and authenticate check the device and prompt. Use when the app adds an app lock, a Face ID switch in settings, a prompt before a sensitive action, or bumps @byarcadia-app/biometrics to a version with breaking changes.
 ---
 
 # @byarcadia-app/biometrics
@@ -26,29 +26,35 @@ beyond its text, such as `biometricsSecurityLevel`.
 Take these steps in order; the Setup section below holds the code they put in the app.
 
 1. Read the app first:
-   - `package.json`, for `@byarcadia-app/biometrics`, `@byarcadia-app/storage` and
-     `expo-local-authentication`;
-   - `app.config.ts` or `app.json`, its storage registry, its root layout, and every place that
-     imports `expo-local-authentication` today.
+   - `package.json`, for `@byarcadia-app/biometrics`, `@byarcadia-app/storage`,
+     `@byarcadia-app/error-reporting` and `expo-local-authentication`;
+   - `app.config.ts` or `app.json`, its storage registry, its error reporter, its root layout, and
+     every place that imports `expo-local-authentication` today.
 2. Install with pnpm, as the Setup section below shows, and add the config plugin with the app's
    Face ID text. The SDK is a native module, so the development build needs a rebuild before it
    runs.
-3. Add the lock switch to the app's storage: a boolean, `false` by default.
-4. Write the app's cover from `useBiometricLock`, in the app's own brand, and render it in the root
+3. Create the app's calls once, in `src/utils/biometrics.ts`, with `import * as
+   LocalAuthentication from "expo-local-authentication"` and an `onError` that reports through the
+   app's error reporter. With `@byarcadia-app/error-reporting`, add the operation it reports under
+   to the app's list of operations.
+4. Add the lock switch to the app's storage: a boolean, `false` by default.
+5. Write the app's cover from `useBiometricLock`, in the app's own brand, and render it in the root
    layout after the navigator, so it sits above every screen. Hide its button while `isPrompting`.
-5. Add the settings switch where `useBiometricAvailability()` is `true`: it prompts with
+6. Add the settings switch where `useBiometricAvailability()` is `true`: it prompts with
    `authenticate` before it turns the lock on, and turns it off without one.
-6. Replace each direct `LocalAuthentication.authenticateAsync`, `hasHardwareAsync` and
-   `isEnrolledAsync` call with the Package's, so every prompt keeps the passcode fallback.
-7. Run the app's type check, then the app on a device: the simulator's Face ID is under Features.
+7. Replace each direct `LocalAuthentication.authenticateAsync`, `hasHardwareAsync` and
+   `isEnrolledAsync` call with the app's own from `src/utils/biometrics.ts`, so every prompt keeps
+   the passcode fallback and every throw reaches `onError`.
+8. Run the app's type check, then the app on a device: the simulator's Face ID is under Features.
 
 <!-- README.md#setup -->
 
 ## Setup
 
-The app installs expo-local-authentication and adds its config plugin, with the text iOS shows when
-it asks for Face ID. The SDK is a native module, so the development build needs a rebuild. The
-Package calls the SDK, which has no init:
+The app installs expo-local-authentication, adds its config plugin with the text iOS shows when it
+asks for Face ID, and passes the module in. The Package never imports expo-local-authentication:
+the SDK's peer is all of `expo`, so its version follows the app's Expo SDK. The SDK is a native
+module, so the development build needs a rebuild.
 
 ```bash
 pnpm add @byarcadia-app/biometrics
@@ -60,6 +66,22 @@ pnpm expo install expo-local-authentication
 plugins: [
   ["expo-local-authentication", { faceIDPermission: "Face ID keeps your journal yours alone." }],
 ],
+```
+
+```ts
+// src/utils/biometrics.ts
+import { createBiometrics } from "@byarcadia-app/biometrics";
+import * as LocalAuthentication from "expo-local-authentication";
+
+import { captureException } from "./error-reporter";
+
+export const { canAuthenticate, authenticate, useBiometricAvailability, useBiometricLock } =
+  createBiometrics({
+    localAuthentication: LocalAuthentication,
+    onError: ({ cause }) => {
+      captureException(cause, { operation: "biometrics" });
+    },
+  });
 ```
 
 The lock switch is an entry of the app's own storage, off by default: content nobody asked to lock
@@ -81,8 +103,7 @@ while the prompt is open:
 
 ```tsx
 // src/components/biometric-cover.tsx
-import { useBiometricLock } from "@byarcadia-app/biometrics";
-
+import { useBiometricLock } from "@/utils/biometrics";
 import { getStored } from "@/utils/storage";
 
 export function BiometricCover() {
@@ -135,11 +156,10 @@ export function BiometricLockSwitch() {
 }
 ```
 
-| peer dependency             | version    |
-| --------------------------- | ---------- |
-| `expo-local-authentication` | `>=57.0.0` |
-| `react`                     | `^19.0.0`  |
-| `react-native`              | `>=0.86`   |
+| peer dependency | version   |
+| --------------- | --------- |
+| `react`         | `^19.0.0` |
+| `react-native`  | `>=0.86`  |
 
 The Package ships ESM with type declarations. An app with a release-age gate lists
 `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
@@ -148,18 +168,35 @@ day.
 
 <!-- /README.md#setup -->
 
+<!-- README.md#createbiometrics -->
+
+## createBiometrics
+
+`createBiometrics(config)` returns a `Biometrics`, the four calls below:
+
+| field                 | type                                         |                                                                                      |
+| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `localAuthentication` | `LocalAuthenticationModule`                  | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
+| `onError`             | `(error: BiometricsError) => void`, optional | called with each SDK call that throws                                                |
+
+- `LocalAuthenticationModule` holds only the three calls the Package makes: `hasHardwareAsync`,
+  `isEnrolledAsync` and `authenticateAsync`. expo-local-authentication's module passes as it is.
+- Create it once, at module scope, and export its calls: the hooks it returns are the app's hooks.
+
+<!-- /README.md#createbiometrics -->
+
 <!-- README.md#checking-the-device -->
 
 ## Checking the device
 
-| export                       | returns                                                        |
+| call                         | returns                                                        |
 | ---------------------------- | -------------------------------------------------------------- |
 | `canAuthenticate()`          | `Promise<boolean>`: the hardware **and** an enrolled biometric |
 | `useBiometricAvailability()` | `boolean \| null`: `null` while the device answers             |
 
 - A sensor with nothing enrolled can never pass the prompt, so it reads `false`.
 - A throw from the SDK reads `false`, so the app hides its switch and leaves the content open, the
-  safe way to be wrong.
+  safe way to be wrong. The throw reaches `onError` (see [Errors](#errors)).
 - `useBiometricAvailability` asks once, when it mounts. The answer arrives within milliseconds; a
   caller that treats `null` as "not yet" decides nothing on it.
 
@@ -172,7 +209,8 @@ day.
 `authenticate(promptMessage)` shows the system prompt with the app's text and resolves
 `Promise<boolean>`:
 
-- `true` only on a success. A cancel, a failed match, a lockout and a throw all resolve `false`.
+- `true` only on a success. A cancel, a failed match, a lockout and a throw all resolve `false`;
+  only the throw reaches `onError`.
 - The device passcode stays a fallback (`disableDeviceFallback: false`), so a person whose face is
   not recognised is never locked out.
 - `promptMessage` must not be empty: expo-local-authentication throws on an empty one, which
@@ -216,13 +254,23 @@ day.
 
 ## Errors
 
-The Package reports nothing and shows nothing. Every SDK call that throws, such as one on a build
-without the native module, which rejects with `UnavailabilityError`, reads as `false`:
-`canAuthenticate` says the device cannot unlock, and `authenticate` says the person did not. Its
-answers carry no reason, so the app has nothing to show beyond its own cover.
+The Package shows nothing: its answers carry no reason, so the app has nothing to show beyond its
+own cover. Every SDK call that throws reads as `false`: `canAuthenticate` says the device cannot
+unlock, and `authenticate` says the person did not. The Package hands each throw to `onError` as a
+`BiometricsError`, and the app reports it:
 
-A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
-listener after it.
+| field   | type                                  |                                        |
+| ------- | ------------------------------------- | -------------------------------------- |
+| `call`  | `"canAuthenticate" \| "authenticate"` | the Package's call, which read `false` |
+| `cause` | `unknown`                             | what expo-local-authentication threw   |
+
+- expo-local-authentication rejects with `UnavailabilityError` on a build without its native
+  module, and then every call does. Each one reaches `onError`; `useBiometricLock` and
+  `useBiometricAvailability` report through the call they make.
+- A cancel, a failed match or a lockout is an answer, not a throw, and reaches no `onError`.
+- Without `onError`, the Package drops the throw.
+- A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
+  listener after it. A throw from `onError` rejects the call's promise.
 
 <!-- /README.md#errors -->
 
@@ -230,50 +278,23 @@ listener after it.
 
 ## Testing
 
-`@byarcadia-app/biometrics/testing` stands in for `expo-local-authentication` in a Consumer App's
-tests. A screen that checks the device or prompts renders on Node over it, without the native
-module and without `vi.mock`. It imports no test runner. In the app's Vitest config, point the SDK
-at it and inline the Package: Vitest hands a dependency to Node, which ignores the alias.
+The Package ships no `./testing` entry: it reaches the SDK only through the module the app passes
+in. In the app's tests, pass a fake in its place that holds what this table lists:
+
+| member              | the Package calls it with                         | and reads                           |
+| ------------------- | ------------------------------------------------- | ----------------------------------- |
+| `hasHardwareAsync`  | nothing                                           | a `boolean`                         |
+| `isEnrolledAsync`   | nothing                                           | a `boolean`                         |
+| `authenticateAsync` | `{ promptMessage, disableDeviceFallback: false }` | `success`, a `boolean`, and no more |
 
 ```ts
-export default defineConfig({
-  resolve: {
-    alias: [
-      {
-        find: /^expo-local-authentication$/,
-        replacement: "@byarcadia-app/biometrics/testing",
-      },
-    ],
-  },
-  test: {
-    server: { deps: { inline: ["@byarcadia-app/biometrics"] } },
-  },
-});
+const localAuthentication: LocalAuthenticationModule = {
+  hasHardwareAsync: () => Promise.resolve(true),
+  isEnrolledAsync: () => Promise.resolve(true),
+  authenticateAsync: () => Promise.resolve({ success: false }),
+};
+const biometrics = createBiometrics({ localAuthentication });
 ```
-
-The app swaps `react-native` itself, as any React Native test on Node does. A test then gives the
-fake its answers:
-
-```ts
-import {
-  fakeLocalAuthentication,
-  resetFakeLocalAuthentication,
-} from "@byarcadia-app/biometrics/testing";
-
-beforeEach(() => resetFakeLocalAuthentication());
-
-it("keeps the switch off when the person cancels the prompt", async () => {
-  fakeLocalAuthentication.authenticateAsync = () =>
-    Promise.resolve({ success: false, error: "user_cancel" });
-  // …
-});
-```
-
-After `resetFakeLocalAuthentication()` it is a device with the hardware and an enrolled biometric,
-whose prompt succeeds. A test assigns any of the three calls on `fakeLocalAuthentication`, or spies
-on one with the runner, as in `vi.spyOn(fakeLocalAuthentication, "authenticateAsync")`. The entry
-exports `hasHardwareAsync`, `isEnrolledAsync` and `authenticateAsync`, the calls the Package makes,
-which answer from `fakeLocalAuthentication`; any other export of the SDK is missing from it.
 
 <!-- /README.md#testing -->
 
