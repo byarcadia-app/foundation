@@ -28,8 +28,6 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "expo-local-authentication"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-router"
         update-types: ["version-update:semver-major"]
       - dependency-name: "expo-sqlite"

@@ -1,27 +1,41 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { authenticate, canAuthenticate } from "#src/index.ts";
-import { fakeLocalAuthentication } from "#src/testing/index.ts";
+import { appBiometrics } from "#test/app-biometrics.ts";
 
 describe("canAuthenticate", () => {
   it("is true with the hardware and an enrolled biometric", async () => {
+    const { canAuthenticate } = appBiometrics();
+
     await expect(canAuthenticate()).resolves.toBe(true);
   });
 
   it("is false with the hardware but nothing enrolled", async () => {
-    fakeLocalAuthentication.isEnrolledAsync = () => Promise.resolve(false);
+    const { canAuthenticate, device } = appBiometrics();
+    device.isEnrolledAsync = () => Promise.resolve(false);
 
     await expect(canAuthenticate()).resolves.toBe(false);
   });
 
   it("is false without the hardware", async () => {
-    fakeLocalAuthentication.hasHardwareAsync = () => Promise.resolve(false);
+    const { canAuthenticate, device } = appBiometrics();
+    device.hasHardwareAsync = () => Promise.resolve(false);
 
     await expect(canAuthenticate()).resolves.toBe(false);
   });
 
-  it("is false when the SDK throws, as on a build without its native module", async () => {
-    fakeLocalAuthentication.hasHardwareAsync = () => Promise.reject(new Error("unavailable"));
+  it("is false when the SDK throws, and hands the throw to onError", async () => {
+    const onError = vi.fn();
+    const { canAuthenticate, device } = appBiometrics({ onError });
+    const cause = new Error("UnavailabilityError");
+    device.hasHardwareAsync = () => Promise.reject(cause);
+
+    await expect(canAuthenticate()).resolves.toBe(false);
+    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "canAuthenticate", cause });
+  });
+
+  it("is false on a throw without onError", async () => {
+    const { canAuthenticate, device } = appBiometrics();
+    device.isEnrolledAsync = () => Promise.reject(new Error("UnavailabilityError"));
 
     await expect(canAuthenticate()).resolves.toBe(false);
   });
@@ -29,7 +43,8 @@ describe("canAuthenticate", () => {
 
 describe("authenticate", () => {
   it("is true on a success, prompting with the app's text and the passcode as a fallback", async () => {
-    const prompt = vi.spyOn(fakeLocalAuthentication, "authenticateAsync");
+    const { authenticate, device } = appBiometrics();
+    const prompt = vi.spyOn(device, "authenticateAsync");
 
     await expect(authenticate("Unlock your journal")).resolves.toBe(true);
     expect(prompt).toHaveBeenCalledWith({
@@ -38,16 +53,22 @@ describe("authenticate", () => {
     });
   });
 
-  it("is false when the person cancels", async () => {
-    fakeLocalAuthentication.authenticateAsync = () =>
-      Promise.resolve({ success: false, error: "user_cancel" });
+  it("is false when the person cancels, and reports nothing", async () => {
+    const onError = vi.fn();
+    const { authenticate, device } = appBiometrics({ onError });
+    device.authenticateAsync = () => Promise.resolve({ success: false });
 
     await expect(authenticate("Unlock your journal")).resolves.toBe(false);
+    expect(onError).not.toHaveBeenCalled();
   });
 
-  it("is false when the SDK throws", async () => {
-    fakeLocalAuthentication.authenticateAsync = () => Promise.reject(new Error("unavailable"));
+  it("is false when the SDK throws, and hands the throw to onError", async () => {
+    const onError = vi.fn();
+    const { authenticate, device } = appBiometrics({ onError });
+    const cause = new Error("UnavailabilityError");
+    device.authenticateAsync = () => Promise.reject(cause);
 
     await expect(authenticate("Unlock your journal")).resolves.toBe(false);
+    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "authenticate", cause });
   });
 });

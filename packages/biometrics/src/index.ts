@@ -1,4 +1,4 @@
-export { authenticate, canAuthenticate } from "./authenticate.ts";
-export { useBiometricAvailability } from "./use-biometric-availability.ts";
-export { useBiometricLock } from "./use-biometric-lock.ts";
+export { createBiometrics } from "./create-biometrics.ts";
+export type { Biometrics, BiometricsConfig, BiometricsError } from "./create-biometrics.ts";
+export type { LocalAuthenticationModule } from "./local-authentication-module.ts";
 export type { BiometricLock, BiometricLockOptions } from "./use-biometric-lock.ts";

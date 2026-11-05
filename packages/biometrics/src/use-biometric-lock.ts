@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import { authenticate } from "./authenticate.ts";
-
 export type BiometricLockOptions = {
   /** What the system prompt says, in the app's language. */
   promptMessage: string;
@@ -25,66 +23,69 @@ export type BiometricLock = {
  */
 const UNLOCK_SETTLE_MS = 300;
 
-export function useBiometricLock({
-  promptMessage,
-  isEnabled,
-}: BiometricLockOptions): BiometricLock {
-  const [isLocked, setIsLocked] = useState(isEnabled);
-  const [isPrompting, setIsPrompting] = useState(false);
-  const isLockedRef = useRef(isLocked);
-  // From the prompt opening until it has settled: the lock ignores the app's moves and `unlock()`.
-  const isPromptBusyRef = useRef(false);
-  const unlockRef = useRef<() => void>(null);
-  const isEnabledRef = useRef(isEnabled);
+/** The hook over the app's `authenticate`. */
+export function createUseBiometricLock(
+  authenticate: (promptMessage: string) => Promise<boolean>,
+): (options: BiometricLockOptions) => BiometricLock {
+  return function useBiometricLock({ promptMessage, isEnabled }) {
+    const [isLocked, setIsLocked] = useState(isEnabled);
+    const [isPrompting, setIsPrompting] = useState(false);
+    const isLockedRef = useRef(isLocked);
+    // From the prompt opening until it has settled: the lock ignores the app's moves and `unlock()`.
+    const isPromptBusyRef = useRef(false);
+    const unlockRef = useRef<() => void>(null);
+    const isEnabledRef = useRef(isEnabled);
 
-  useEffect(() => {
-    isEnabledRef.current = isEnabled;
-  });
-
-  useEffect(() => {
-    const setLocked = (value: boolean) => {
-      isLockedRef.current = value;
-      setIsLocked(value);
-    };
-
-    const unlock = async () => {
-      if (isPromptBusyRef.current) {
-        return;
-      }
-      isPromptBusyRef.current = true;
-      setIsPrompting(true);
-
-      const isUnlocked = await authenticate(promptMessage);
-
-      setIsPrompting(false);
-      if (isUnlocked) {
-        setLocked(false);
-      }
-      setTimeout(() => {
-        isPromptBusyRef.current = false;
-      }, UNLOCK_SETTLE_MS);
-    };
-
-    unlockRef.current = () => void unlock();
-
-    if (isLockedRef.current) {
-      void unlock();
-    }
-
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "inactive" || state === "background") {
-        if (!isPromptBusyRef.current && isEnabledRef.current()) {
-          setLocked(true);
-        }
-        return;
-      }
-      if (state === "active" && isLockedRef.current) {
-        void unlock();
-      }
+    useEffect(() => {
+      isEnabledRef.current = isEnabled;
     });
 
-    return () => subscription.remove();
-  }, [promptMessage]);
+    useEffect(() => {
+      const setLocked = (value: boolean) => {
+        isLockedRef.current = value;
+        setIsLocked(value);
+      };
 
-  return { isLocked, isPrompting, unlock: () => unlockRef.current?.() };
+      const unlock = async () => {
+        if (isPromptBusyRef.current) {
+          return;
+        }
+        isPromptBusyRef.current = true;
+        setIsPrompting(true);
+
+        // Only a throw from the app's `onError` rejects; the lock must still open the next time.
+        const isUnlocked = await authenticate(promptMessage).catch(() => false);
+
+        setIsPrompting(false);
+        if (isUnlocked) {
+          setLocked(false);
+        }
+        setTimeout(() => {
+          isPromptBusyRef.current = false;
+        }, UNLOCK_SETTLE_MS);
+      };
+
+      unlockRef.current = () => void unlock();
+
+      if (isLockedRef.current) {
+        void unlock();
+      }
+
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state === "inactive" || state === "background") {
+          if (!isPromptBusyRef.current && isEnabledRef.current()) {
+            setLocked(true);
+          }
+          return;
+        }
+        if (state === "active" && isLockedRef.current) {
+          void unlock();
+        }
+      });
+
+      return () => subscription.remove();
+    }, [promptMessage]);
+
+    return { isLocked, isPrompting, unlock: () => unlockRef.current?.() };
+  };
 }
