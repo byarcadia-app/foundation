@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/payments",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "RevenueCat wrapper for React Native in-app purchases.",
   "keywords": [
     "in-app-purchases",
