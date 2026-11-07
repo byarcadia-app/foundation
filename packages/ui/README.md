@@ -392,6 +392,19 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 | `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return |
 | `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                             |
 
+keyboard-controller's mock renders `KeyboardAwareScrollView` as React Native's jest `ScrollView`.
+That `ScrollView`'s `getNativeScrollRef()` returns `undefined`, and the mock's
+`KeyboardEvents.addListener()` never calls its listener. A test that renders a `keyboardBlock` runs
+without throwing, but the scaffold neither scrolls the block nor squeezes it. A test of
+`keyboardBlock` stubs three calls:
+
+- `getNativeScrollRef()` returns an object whose `measureInWindow()` calls back with the scroll
+  view's frame.
+- `measureInWindow()` on the block's `View` calls back with the block's frame. That frame holds the
+  `absoluteY` the mock's `useReanimatedFocusedInput` gives the focused input.
+- `KeyboardEvents.addListener()` keeps the listener, so the test sends it `keyboardWillShow` with
+  the keyboard's `height` and `duration`.
+
 ## Errors
 
 The Package reports nothing and shows nothing. `ScreenLayout` and `useKeyboardSqueeze` read
