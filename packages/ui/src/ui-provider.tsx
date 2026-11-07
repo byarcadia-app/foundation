@@ -24,24 +24,26 @@ export type UiProviderProps = {
   children?: ReactNode;
 };
 
-type Glass = {
+/** The app's `GlassView` with a `className` that Uniwind maps onto `style` alone. */
+export type StyledGlassView = (props: GlassViewProps & { className?: string }) => ReactNode;
+
+type ResolvedGlass = {
   /** Both of expo-glass-effect's gates, read once: neither changes while the app runs. */
   isReady: boolean;
-  /** `GlassView` with a `className` that Uniwind maps onto `style` alone. */
-  View: (props: GlassViewProps & { className?: string }) => ReactNode;
+  View: StyledGlassView;
 };
 
 type UiContextValue = {
   haptics: Haptics;
   router: UiRouter;
   labels: UiLabels;
-  glass: Glass;
+  glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
 };
 
 const UiContext = createContext<UiContextValue | null>(null);
 
-function resolveGlass(glassEffect: GlassEffectModule): Glass {
+function resolveGlass(glassEffect: GlassEffectModule): ResolvedGlass {
   return {
     // The API gate guards iOS 26 betas that ship without it and crash on render (expo/expo#40911).
     isReady: glassEffect.isGlassEffectAPIAvailable() && glassEffect.isLiquidGlassAvailable(),

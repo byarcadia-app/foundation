@@ -173,7 +173,7 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
   `Style`, turns `glassEffectStyle` into an array, and the effect never renders. The Package maps
   `className` onto `style` alone.
 - `opacity: 0` on the glass or any ancestor kills the effect: animate a transform, never opacity.
-  HeroUI's own `GlassView` is an `expo-blur` layer, not Liquid Glass.
+- HeroUI's own `GlassView` is an `expo-blur` layer, not Liquid Glass.
 - `plain` is legible only on the background, never over an image or scrolling content.
 - `ghost` is the fallback's one transparent variant: HeroUI's `button.css` is unlayered, so a
   `bg-transparent` class would lose to `tertiary` in silence.
