@@ -96,6 +96,8 @@ type MigrationState = {
   success: boolean;
   /** A migration that failed and rolled back: the gate draws the app's error screen. */
   error?: Error | undefined;
+  /** What the foreign key check found after the migrations: reported, and the app opens. */
+  brokenKeys?: Error | undefined;
 };
 
 /**
@@ -110,62 +112,41 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   seed,
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
-  const [{ success, error }, setMigration] = useState<MigrationState>({ success: false });
+  const [{ success, error, brokenKeys }, setMigration] = useState<MigrationState>({
+    success: false,
+  });
+  const migrateReport = error ?? brokenKeys;
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
-  // The app's `onError` may be a new function at each render: the migration reports to the latest.
-  const latestOnError = useRef(onError);
+  // The app's `onError` may be a new function at each render; the error is reported once.
+  const reported = useRef<Error>(undefined);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
-  const mounted = useRef(false);
-
-  useLayoutEffect(() => {
-    latestOnError.current = onError;
-  }, [onError]);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (migrated.current) {
       return;
     }
     migrated.current = true;
-    // Reports before the state that renders the children or the error screen: a report that waited
-    // for an effect would reach the app after its screens had mounted.
-    const reportThenRender = (state: MigrationState, report: Error | undefined) => {
-      // A gate the app unmounted renders nothing more, and reports nothing either.
-      if (!mounted.current) {
-        return;
-      }
-      try {
-        if (report !== undefined) {
-          latestOnError.current(report, { operation: "migrate" });
-        }
-      } catch (cause) {
-        // Throws in the next render, where the app's error boundary catches it.
-        setMigration(() => {
-          throw cause;
-        });
-        return;
-      }
-      setMigration(state);
-    };
     migrateWithForeignKeysOff(db, migrations).then(
-      // What the foreign key check found: reported, and the app opens.
-      (brokenKeys) => {
-        reportThenRender({ success: true }, brokenKeys);
+      (broken) => {
+        setMigration({ success: true, brokenKeys: broken });
       },
       (cause: unknown) => {
-        const failure = toError(cause);
-        reportThenRender({ success: false, error: failure }, failure);
+        setMigration({ success: false, error: toError(cause) });
       },
     );
   }, [db, migrations]);
+
+  // A layout effect runs in the commit that mounts the error screen or the children, before any
+  // effect of theirs: the report goes out before the app's screens act on their mount.
+  useLayoutEffect(() => {
+    if (migrateReport === undefined || reported.current === migrateReport) {
+      return;
+    }
+    reported.current = migrateReport;
+    onError(migrateReport, { operation: "migrate" });
+  }, [migrateReport, onError]);
 
   useEffect(() => {
     if (!success || isSeeded || seed === undefined) {

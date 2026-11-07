@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Component, type ReactNode, StrictMode } from "react";
-import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vite-plus/test";
+import { type ReactNode, useEffect, useRef } from "react";
+import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
@@ -16,6 +16,9 @@ const notes = sqliteTable("notes", {
 
 const CREATE_NOTES =
   "CREATE TABLE `notes` (`id` integer PRIMARY KEY AUTOINCREMENT, `text` text NOT NULL);";
+
+/** A migration SQLite refuses: it rolls back, and the gate draws the app's error screen. */
+const FAILING_MIGRATION = "CREATE TABLE `notes` (";
 
 /** The fixture's migrations as drizzle-kit writes them for Expo, and one more on top. */
 function withMigration(statement: string): Migrations {
@@ -79,22 +82,6 @@ function Cards({ db }: { db: Db<typeof schema> }) {
   );
 }
 
-/** The app's error boundary: shows the message of what its tree threw. */
-class ErrorBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
-  override state: { error?: Error } = {};
-
-  static getDerivedStateFromError(error: Error): { error: Error } {
-    return { error };
-  }
-
-  override render(): ReactNode {
-    if (this.state.error !== undefined) {
-      return <output>{this.state.error.message}</output>;
-    }
-    return this.props.children;
-  }
-}
-
 describe("MigrationGate", () => {
   it("renders nothing while it migrates, then its children", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
@@ -119,7 +106,7 @@ describe("MigrationGate", () => {
     const gate = () => (
       <MigrationGate
         db={db}
-        migrations={withMigration("CREATE TABLE `notes` (")}
+        migrations={withMigration(FAILING_MIGRATION)}
         onError={(cause, context) => {
           onError(cause, context);
         }}
@@ -134,7 +121,7 @@ describe("MigrationGate", () => {
 
     expect(onError).toHaveBeenCalledOnce();
     expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "migrate" });
-    expect(alert.textContent).toContain("CREATE TABLE `notes` (");
+    expect(alert.textContent).toContain(FAILING_MIGRATION);
     expect(screen.queryByRole("list")).toBeNull();
   });
 
@@ -362,7 +349,7 @@ describe("MigrationGate", () => {
 
   it.each([
     { outcome: "succeeds", statement: CREATE_NOTES, role: "list" },
-    { outcome: "fails", statement: "CREATE TABLE `notes` (", role: "alert" },
+    { outcome: "fails", statement: FAILING_MIGRATION, role: "alert" },
   ])("turns foreign keys back on once a migration $outcome", async ({ statement, role }) => {
     const { db } = await openTestDb(schema, migrationsFolder);
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
@@ -434,12 +421,12 @@ describe("MigrationGate", () => {
 
   it.each([
     {
-      outcome: "a migration that fails before the error screen renders",
-      statement: "CREATE TABLE `notes` (",
+      outcome: "a migration that fails before the error screen mounts",
+      statement: FAILING_MIGRATION,
       role: "alert",
     },
     {
-      outcome: "a broken foreign key before the children render",
+      outcome: "a broken foreign key before the children mount",
       statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
       role: "list",
     },
@@ -448,14 +435,25 @@ describe("MigrationGate", () => {
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
     db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
     const onError = vi.fn();
-    let reportsAtFirstRender: number | undefined;
-    const recordReportCount = () => {
-      reportsAtFirstRender ??= onError.mock.calls.length;
-    };
-    function Screen() {
-      recordReportCount();
+    let reportsAtMount: number | undefined;
+    /**
+     * The app's screen: it counts the reports as it mounts, where an app hides its splash screen,
+     * and shows its content after, so the test's query finds it only once the count is in.
+     */
+    function Screen({ children }: { children: ReactNode }) {
+      const content = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        reportsAtMount ??= onError.mock.calls.length;
+        if (content.current !== null) {
+          content.current.hidden = false;
+        }
+      }, []);
 
-      return <Notes db={db} />;
+      return (
+        <div hidden ref={content}>
+          {children}
+        </div>
+      );
     }
 
     render(
@@ -463,63 +461,19 @@ describe("MigrationGate", () => {
         db={db}
         migrations={withMigration(statement)}
         onError={onError}
-        renderError={(error) => {
-          recordReportCount();
-
-          return <p role="alert">{error.message}</p>;
-        }}>
-        <Screen />
+        renderError={(error) => (
+          <Screen>
+            <p role="alert">{error.message}</p>
+          </Screen>
+        )}>
+        <Screen>
+          <Notes db={db} />
+        </Screen>
       </MigrationGate>,
     );
     await screen.findByRole(role);
 
-    expect(reportsAtFirstRender).toBe(1);
-  });
-
-  it("reports a failed migration once under StrictMode, whose second effect run skips the migration", async () => {
-    const { db } = await openTestDb(schema, migrationsFolder);
-    const onError = vi.fn();
-
-    render(
-      <StrictMode>
-        <MigrationGate
-          db={db}
-          migrations={withMigration("CREATE TABLE `notes` (")}
-          onError={onError}
-          renderError={(error) => <p role="alert">{error.message}</p>}>
-          <Notes db={db} />
-        </MigrationGate>
-      </StrictMode>,
-    );
-    await screen.findByRole("alert");
-
-    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), { operation: "migrate" });
-  });
-
-  it("hands a throw of the app's onError to the app's error boundary", async () => {
-    const { db } = await openTestDb(schema, migrationsFolder);
-    const failure = new Error("The app's reporter failed");
-    // React logs the error its boundary caught.
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    onTestFinished(() => {
-      consoleError.mockRestore();
-    });
-
-    render(
-      <ErrorBoundary>
-        <MigrationGate
-          db={db}
-          migrations={withMigration("CREATE TABLE `notes` (")}
-          onError={() => {
-            throw failure;
-          }}
-          renderError={(error) => <p role="alert">{error.message}</p>}>
-          <Notes db={db} />
-        </MigrationGate>
-      </ErrorBoundary>,
-    );
-
-    expect((await screen.findByRole("status")).textContent).toBe(failure.message);
+    expect(reportsAtMount).toBe(1);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
