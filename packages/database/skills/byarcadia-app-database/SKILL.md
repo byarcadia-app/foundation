@@ -241,9 +241,9 @@ export default function RootLayout() {
   `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
   neither `error-reporting` nor `expo-splash-screen`.
 - The gate reports a failed migration or a broken foreign key to `onError` before the error screen
-  or the app's screens run their `useEffect` mount effects. A screen that mounts in the same render
-  as the report runs its `useLayoutEffect` first. On a first launch with a seed, the app's screens
-  mount after the seed has run, so after the report.
+  or the app's screens run their `useEffect` mount effects. A screen that mounts in the same React
+  commit as the report runs its `useLayoutEffect` first. When a broken foreign key is reported on a
+  first launch with a seed, the app's screens mount after the seed has run, so after the report.
 - The app hides its splash screen in `onError` when a migration fails. The gate renders the error
   screen in place of the children, so the screen that hides the splash on a good start never
   mounts, and the native splash would stay up over the error screen.
