@@ -96,8 +96,6 @@ type MigrationState = {
   success: boolean;
   /** A migration that failed and rolled back: the gate draws the app's error screen. */
   error?: Error | undefined;
-  /** What the foreign key check found after the migrations: reported, and the app opens. */
-  brokenKeys?: Error | undefined;
 };
 
 /**
@@ -131,8 +129,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     migrated.current = true;
     // Reports before the state that renders the children or the error screen: a report that waited
     // for an effect would reach the app after its screens had mounted.
-    const reportThenRender = (state: MigrationState) => {
-      const report = state.error ?? state.brokenKeys;
+    const reportThenRender = (state: MigrationState, report: Error | undefined) => {
       try {
         if (report !== undefined) {
           latestOnError.current(report, { operation: "migrate" });
@@ -147,11 +144,13 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
       setMigration(state);
     };
     migrateWithForeignKeysOff(db, migrations).then(
-      (broken) => {
-        reportThenRender({ success: true, brokenKeys: broken });
+      // What the foreign key check found: reported, and the app opens.
+      (brokenKeys) => {
+        reportThenRender({ success: true }, brokenKeys);
       },
       (cause: unknown) => {
-        reportThenRender({ success: false, error: toError(cause) });
+        const failure = toError(cause);
+        reportThenRender({ success: false, error: failure }, failure);
       },
     );
   }, [db, migrations]);

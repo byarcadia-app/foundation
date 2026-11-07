@@ -476,6 +476,26 @@ describe("MigrationGate", () => {
     expect(reportsAtFirstRender).toBe(1);
   });
 
+  it("reports a migration that fails after the gate unmounted", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const onError = vi.fn();
+
+    const { unmount } = render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration("CREATE TABLE `notes` (")}
+        onError={onError}
+        renderError={() => null}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    unmount();
+
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), { operation: "migrate" });
+    });
+  });
+
   it("hands a throw of the app's onError to the app's error boundary", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     const failure = new Error("The app's reporter failed");
