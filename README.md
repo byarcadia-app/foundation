@@ -116,6 +116,13 @@ The tests run on that React. Where a Package's tests swap React Native or Reanim
 stand-in under `test/`, the pinned version reaches the type check only, through the declarations
 it ships.
 
+`@sentry/react-native` is the one exception. SDK 57's `bundledNativeModules.json` names `~7.11.0`,
+but `error-reporting` needs Sentry 8 and peers on `^8.0.0`. The catalog holds a Sentry 8, so the
+tests run on the major the peer names, ahead of SDK 57's pin. A Consumer App lists
+`@sentry/react-native` under `expo.install.exclude`, so Expo's version check leaves it alone
+([`error-reporting`'s Setup](packages/error-reporting/README.md#setup)). Dependabot moves it within
+its major only. A new major moves by hand, with the peer.
+
 Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-reanimated`
 (`.github/dependabot.yml`). It moves the two type packages by a patch only. Of the six peers, it
 moves only the three with a `~` range, and by a patch only. It never moves the four Expo modules.
