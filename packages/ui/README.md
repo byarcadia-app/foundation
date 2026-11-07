@@ -2,9 +2,10 @@
 
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): an
 icon-only button on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the theme,
-HeroUI's button with a haptic on each press, and a back header. `UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, its
-expo-router `router` and the labels a component shows, and each component reads them from it. The
-Package colours only through the theme's tokens, runs on iOS alone, and re-exports
+HeroUI's button with a haptic on each press, and a back header. `UiProvider` takes the app's
+haptics, its `expo-glass-effect` and `expo-symbols` modules, its expo-router `router` and the labels
+a component shows, and each component reads them from it. The Package colours only through the
+theme's tokens, runs on iOS alone, and re-exports
 [`accessibility`](https://github.com/byarcadia-app/foundation/tree/main/packages/accessibility#readme),
 [`haptics`](https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#readme) and
 [`color-scheme`](https://github.com/byarcadia-app/foundation/tree/main/packages/color-scheme#readme),
