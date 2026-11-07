@@ -47,9 +47,9 @@ updates:
       # Issue #178 moves it to 11 and drops this rule.
       - dependency-name: "react-native-purchases"
         update-types: ["version-update:semver-major"]
-      # The one exception to the oldest SDK's versions (`README.md`, "The versions a Package is
-      # tested on"): its tests run on the major `error-reporting` peers on, never one outside the
-      # peer. A new major moves by hand, with the peer.
+      # `error-reporting`'s tests run on the Sentry major its peer names, ahead of the oldest SDK's
+      # pin (`README.md`, "The versions a Package is tested on"). A new major moves by hand, with
+      # the peer.
       - dependency-name: "@sentry/react-native"
         update-types: ["version-update:semver-major"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
