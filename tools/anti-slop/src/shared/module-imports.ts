@@ -66,7 +66,16 @@ export class ModuleImports {
     return this.#namespaces.has(local);
   }
 
-  // The export a namespace member names:`interpolateColor` for `Reanimated.interpolateColor`.
+  // The export a namespace member names as a tag: `GlassView` for `<GlassEffect.GlassView>`.
+  jsxNamespaceMember(node: ESTree.JSXMemberExpression): string | null {
+    const { object } = node;
+
+    return object.type === "JSXIdentifier" && this.#namespaces.has(object.name)
+      ? node.property.name
+      : null;
+  }
+
+  // The export a namespace member names: `interpolateColor` for `Reanimated.interpolateColor`.
   namespaceMember(node: ESTree.MemberExpression): string | null {
     const { object } = node;
     if (object.type !== "Identifier" || !this.#namespaces.has(object.name)) {

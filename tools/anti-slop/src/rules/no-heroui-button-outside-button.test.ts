@@ -40,6 +40,16 @@ new RuleTester().run("no-heroui-button-outside-button", noHerouiButtonOutsideBut
       errors,
     },
     {
+      name: "a namespace member passed on",
+      code: 'import * as Hero from "heroui-native";\nconst Pressable = Hero.Button;',
+      errors,
+    },
+    {
+      name: "a member of a namespace destructured",
+      code: 'import * as Hero from "heroui-native";\nconst { Button } = Hero;',
+      errors,
+    },
+    {
       name: "a require destructured",
       code: 'const { Button } = require("heroui-native");',
       errors,
@@ -47,6 +57,11 @@ new RuleTester().run("no-heroui-button-outside-button", noHerouiButtonOutsideBut
     {
       name: "a re-export",
       code: 'export { Button } from "heroui-native";',
+      errors,
+    },
+    {
+      name: "a re-export of everything",
+      code: 'export * from "heroui-native";',
       errors,
     },
   ],

@@ -80,6 +80,11 @@ new RuleTester().run("no-glass-view-outside-icon-button", noGlassViewOutsideIcon
       errors,
     },
     {
+      name: "a require gathered into a rest element",
+      code: 'const { isLiquidGlassAvailable, ...glass } = require("expo-glass-effect");',
+      errors,
+    },
+    {
       name: "a dynamic import destructured",
       code: 'const { GlassView } = await import("expo-glass-effect");',
       errors,

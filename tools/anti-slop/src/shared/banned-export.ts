@@ -37,8 +37,9 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
           return;
         }
 
+        // A rest element gathers every export the pattern leaves unnamed, this one among them.
         for (const property of pattern.properties) {
-          if (staticPropertyKey(property) === name) {
+          if (property.type === "RestElement" || staticPropertyKey(property) === name) {
             report(property);
           }
         }
@@ -47,7 +48,7 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
       // `require(…)` and `await import(…)` hand over the module object, which a file reads the
       // export off, destructures, or binds whole to a name.
       function checkLoad(node: ESTree.Node) {
-        if (loadedModule(node) !== source || node.type === "ImportDeclaration") {
+        if (loadedModule(node) !== source) {
           return;
         }
 
@@ -118,9 +119,7 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
         JSXMemberExpression(node) {
           if (
             node.parent.type !== "JSXClosingElement" &&
-            node.object.type === "JSXIdentifier" &&
-            node.property.name === name &&
-            imports.isNamespace(node.object.name)
+            imports.jsxNamespaceMember(node) === name
           ) {
             report(node);
           }
