@@ -113,8 +113,10 @@ stand-in under `test/`, the pinned version reaches the type check only, through 
 it ships.
 
 Dependabot never moves the four (`.github/dependabot.yml`). It moves the two type packages by a
-patch only. It moves the three Expo modules within the SDK only. `catalog.test.ts` fails when a
-rule for one of the nine differs from these.
+patch only. It never moves the three Expo modules either: `trustPolicy: no-downgrade` refuses each
+SDK 57 patch published after SDK 58, whose releases carry trust evidence that those patches lack. A
+patch of one moves by hand, with the owner's yes on an exact `trustPolicyExclude` entry.
+`catalog.test.ts` fails when a rule for one of the nine differs from these.
 
 When the oldest supported SDK changes, one change moves the nine in the catalog to the new SDK's
 versions. The same change raises each `react-native` peer to that SDK's React Native. A peer range

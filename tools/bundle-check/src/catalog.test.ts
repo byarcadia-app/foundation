@@ -32,9 +32,9 @@ const oldestSdkIgnores: Record<string, string[]> = {
   "react-native-reanimated": [],
   "@types/react": [major, minor],
   "@types/react-dom": [major, minor],
-  expo: [major],
-  "expo-router": [major],
-  "expo-sqlite": [major],
+  expo: [],
+  "expo-router": [],
+  "expo-sqlite": [],
 };
 
 /** A blank line or one that holds only a comment, in a YAML file. */
