@@ -159,7 +159,9 @@ Where the rules stop:
 1. Write the test first, in `src/rules/<rule-name>.test.ts`, with `RuleTester` from
    `oxlint/plugins-dev`. `vitest.setup.ts` wires it to vitest and parses every case as TSX.
 2. Write the rule in `src/rules/<rule-name>.ts` with `defineRule` from `@oxlint/plugins`, its export
-   typed `Rule`. Helpers shared between rules live in `src/shared/`.
+   typed `Rule`. Helpers shared between rules live in `src/shared/`. A rule that bans one export of
+   one module wherever a file reaches it comes from `defineBannedExportRule` in
+   `src/shared/banned-export.ts`.
    A rule with an option declares its `schema` and `defaultOptions`, and its row in the table above
    shows how an app sets it.
 3. Register it under `<rule-name>` in `src/index.ts`.

@@ -40,6 +40,21 @@ new RuleTester().run("no-heroui-button-outside-button", noHerouiButtonOutsideBut
       errors,
     },
     {
+      name: "a member of the namespace member, once for its pair of tags",
+      code: 'import * as Hero from "heroui-native";\n<Hero.Button.Label>{label}</Hero.Button.Label>;',
+      errors,
+    },
+    {
+      name: "a member read off a require",
+      code: 'const HeroButton = require("heroui-native").Button;',
+      errors,
+    },
+    {
+      name: "a require gathered into a rest element",
+      code: 'const { Card, ...hero } = require("heroui-native");',
+      errors,
+    },
+    {
       name: "a namespace member passed on",
       code: 'import * as Hero from "heroui-native";\nconst Pressable = Hero.Button;',
       errors,

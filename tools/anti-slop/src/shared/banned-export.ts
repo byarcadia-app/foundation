@@ -5,13 +5,23 @@ import { ModuleImports, reexportedName } from "./module-imports.ts";
 import { loadedModule } from "./module-source.ts";
 import { staticMemberName, staticPropertyKey } from "./syntax.ts";
 
+// The module, the one export of it an app may not reach, and the rule's text.
 export interface BannedExport {
-  // The module and the one export of it an app may not reach.
   source: string;
   name: string;
   description: string;
   messageId: string;
   message: string;
+}
+
+// `Hero.Button` in `</Hero.Button.Label>` sits inside the whole tag name, not right under the tag.
+function isInClosingTag(node: ESTree.JSXMemberExpression): boolean {
+  let current: ESTree.Node = node;
+  while (current.parent.type === "JSXMemberExpression") {
+    current = current.parent;
+  }
+
+  return current.parent.type === "JSXClosingElement";
 }
 
 // A rule that reports every way a file reaches one export of one module. A namespace of the
@@ -52,17 +62,17 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
           return;
         }
 
-        const value = node.parent?.type === "AwaitExpression" ? node.parent : node;
-        const holder = value.parent;
-        if (holder?.type === "MemberExpression" && holder.object === value) {
-          if (staticMemberName(holder) === name) {
-            report(holder);
+        const moduleObject = node.parent?.type === "AwaitExpression" ? node.parent : node;
+        const use = moduleObject.parent;
+        if (use?.type === "MemberExpression" && use.object === moduleObject) {
+          if (staticMemberName(use) === name) {
+            report(use);
           }
-        } else if (holder?.type === "VariableDeclarator" && holder.init === value) {
-          if (holder.id.type === "Identifier") {
-            imports.addNamespace(holder.id.name);
+        } else if (use?.type === "VariableDeclarator" && use.init === moduleObject) {
+          if (use.id.type === "Identifier") {
+            imports.addNamespace(use.id.name);
           } else {
-            checkPattern(holder.id);
+            checkPattern(use.id);
           }
         }
       }
@@ -117,10 +127,7 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
         },
         // A closing tag repeats its opening tag's name, so only the opening one is reported.
         JSXMemberExpression(node) {
-          if (
-            node.parent.type !== "JSXClosingElement" &&
-            imports.jsxNamespaceMember(node) === name
-          ) {
+          if (!isInClosingTag(node) && imports.jsxNamespaceMember(node) === name) {
             report(node);
           }
         },
