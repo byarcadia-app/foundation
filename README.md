@@ -101,11 +101,11 @@ Its React Native, 0.86, is the floor of every `react-native` peer. The `catalog`
 `pnpm-workspace.yaml` pins `react`, `react-dom`, `react-native` and `react-native-reanimated` at the
 exact versions that `bundledNativeModules.json` in SDK 57's `expo` package names. It holds
 `@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. It holds `expo`, `expo-blur`,
-`expo-router` and `expo-sqlite` on SDK 57. It holds six peers of `ui` and `heroui-native` on SDK 57
-too. `bundledNativeModules.json` pins `react-native-keyboard-controller`, `react-native-svg` and
-`react-native-worklets` exactly, and the catalog takes those versions. It names a `~` range for
-`react-native-gesture-handler`, `react-native-safe-area-context` and `react-native-screens`, and
-the catalog takes a version within it.
+`expo-router` and `expo-sqlite` on SDK 57. It holds six peers of `ui` or of `heroui-native` on SDK
+57 too. `bundledNativeModules.json` pins `react-native-keyboard-controller`, `react-native-svg` and
+`react-native-worklets` exactly, and the catalog takes those versions. `bundledNativeModules.json`
+names a `~` range for `react-native-gesture-handler`, `react-native-safe-area-context` and
+`react-native-screens`, and the catalog takes a version within it.
 
 A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
 it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
