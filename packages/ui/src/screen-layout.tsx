@@ -116,11 +116,12 @@ export function ScreenLayout({
   const hasHeader = Boolean(header);
   const hasFooter = Boolean(footer);
   const isHeaderFloating = hasHeader && headerMode === "floating";
+  const hasFlowHeader = hasHeader && !isHeaderFloating;
 
   const contentClasses = cn(
     "gap-6",
     screenContentClasses(padding, {
-      flowHeader: hasHeader && !isHeaderFloating,
+      flowHeader: hasFlowHeader,
       footer: hasFooter,
     }),
     contentContainerClassName,
@@ -172,7 +173,7 @@ export function ScreenLayout({
       {/* First, so it lies under every other slot. */}
       {background}
 
-      {hasHeader && !isHeaderFloating ? <View className={HEADER_INSET}>{header}</View> : null}
+      {hasFlowHeader ? <View className={HEADER_INSET}>{header}</View> : null}
 
       {scrolls === true ? (
         <StyledKeyboardAwareScrollView
