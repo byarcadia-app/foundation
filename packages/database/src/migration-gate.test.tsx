@@ -50,12 +50,12 @@ const RECREATE_LISTS = [
 ].join("--> statement-breakpoint\n");
 
 /** A migration that deletes the list a fixture item names: the check finds its foreign key broken. */
-const BREAK_ITEMS_LIST = `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`;
+const ORPHAN_ITEMS = `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`;
 
-/** The two reports that go out as the gate mounts the app's screens, and the role each one shows. */
+/** The two reports that go out as the gate mounts a screen, and the role that screen shows. */
 const REPORT_CASES = [
   { outcome: "a failed migration", statement: FAILING_MIGRATION, role: "alert" },
-  { outcome: "a broken foreign key", statement: BREAK_ITEMS_LIST, role: "list" },
+  { outcome: "a broken foreign key", statement: ORPHAN_ITEMS, role: "list" },
 ];
 
 /** A child of `lists` each test creates with its own `onDelete`. */
@@ -388,7 +388,7 @@ describe("MigrationGate", () => {
     render(
       <MigrationGate
         db={db}
-        migrations={withMigration(BREAK_ITEMS_LIST)}
+        migrations={withMigration(ORPHAN_ITEMS)}
         onError={onError}
         renderError={() => null}>
         <Notes db={db} />
@@ -476,7 +476,7 @@ describe("MigrationGate", () => {
   );
 
   it.each(REPORT_CASES)(
-    "runs a screen's layout effect before it reports $outcome, and the screen's effect after",
+    "reports $outcome after a screen's layout effect and before its effect",
     async ({ statement, role }) => {
       const { db } = await openTestDb(schema, migrationsFolder);
       db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
@@ -542,7 +542,7 @@ describe("MigrationGate", () => {
     render(
       <MigrationGate
         db={db}
-        migrations={withMigration(BREAK_ITEMS_LIST)}
+        migrations={withMigration(ORPHAN_ITEMS)}
         onError={(_cause, { operation }) => {
           order.push(`report ${operation}`);
         }}
