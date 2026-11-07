@@ -16,12 +16,22 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # These follow the oldest Expo SDK the Packages support ("The versions a Package is tested on"
-      # in `README.md`), pinned in `pnpm-workspace.yaml`'s `catalog`. The type packages also take a
-      # patch.
+      # in `README.md`), pinned in `pnpm-workspace.yaml`'s `catalog`: the core, and the peers of
+      # heroui-native and `ui` that SDK pins. Each takes what that SDK's `bundledNativeModules.json`
+      # allows: none for an exact pin, a patch for a `~` range. The type packages also take a patch.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"
       - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-safe-area-context"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-screens"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@types/react"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@types/react-dom"
@@ -30,6 +40,7 @@ updates:
       # `trustPolicy: no-downgrade` refuses each SDK 57 patch published without it after that date.
       # Once the oldest supported SDK publishes with trust evidence, these ignore majors only.
       - dependency-name: "expo"
+      - dependency-name: "expo-blur"
       - dependency-name: "expo-router"
       - dependency-name: "expo-sqlite"
       # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported
