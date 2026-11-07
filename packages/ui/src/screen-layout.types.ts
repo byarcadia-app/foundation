@@ -17,7 +17,7 @@ export type ScreenLayoutProps = {
   padding: ScreenPadding;
   /**
    * `false` for a screen that must not move, such as a pager or a centred empty state. `"child"`
-   * where the content is itself a scroll view and carries `screenContentClasses(padding)`.
+   * where the content is itself a scroll view and carries `screenContentClasses`.
    */
   scrolls?: boolean | "child";
   /** Pinned above the content and outside the scroll area: a progress bar, a back header. */

@@ -19,6 +19,8 @@ const SHAPES = [
     padding: "tabbed",
     content: ["px-4", "pt-safe-offset-4", "pb-safe-offset-24"],
     footed: ["px-4", "pt-safe-offset-4", "pb-4"],
+    headed: ["px-4", "pb-safe-offset-24"],
+    headedFooted: ["px-4", "pb-4"],
     footer: ["px-4", "pt-4", "pb-safe-offset-24"],
     fab: "bottom-safe-offset-24",
   },
@@ -26,6 +28,8 @@ const SHAPES = [
     padding: "standalone",
     content: ["px-4", "pt-safe-offset-4", "pb-safe-offset-8"],
     footed: ["px-4", "pt-safe-offset-4", "pb-4"],
+    headed: ["px-4", "pb-safe-offset-8"],
+    headedFooted: ["px-4", "pb-4"],
     footer: ["px-4", "pt-4", "pb-safe-or-4"],
     fab: "bottom-safe-offset-8",
   },
@@ -33,6 +37,8 @@ const SHAPES = [
     padding: "pager",
     content: ["pt-safe-offset-4"],
     footed: ["pt-safe-offset-4"],
+    headed: [],
+    headedFooted: [],
     footer: ["px-6", "pt-4", "pb-safe-or-6"],
     fab: "bottom-safe-offset-8",
   },
@@ -40,6 +46,8 @@ const SHAPES = [
     padding: "step",
     content: ["px-6", "pb-safe-offset-8"],
     footed: ["px-6", "pb-4"],
+    headed: ["px-6", "pb-safe-offset-8"],
+    headedFooted: ["px-6", "pb-4"],
     footer: ["px-6", "pt-4", "pb-safe-or-6"],
     fab: "bottom-safe-offset-8",
   },
@@ -210,14 +218,68 @@ describe("ScreenLayout", () => {
   });
 
   test.each(SHAPES)(
-    "screenContentClasses($padding) returns the literals the scaffold puts on its content",
+    "screenContentClasses($padding) returns the shape's literals, under a footer too",
     async ({ padding, content, footed }) => {
       const { ui } = await launchApp();
 
       expect(paddingOf(ui.screenContentClasses(padding))).toEqual(content);
-      expect(paddingOf(ui.screenContentClasses(padding, true))).toEqual(footed);
+      expect(paddingOf(ui.screenContentClasses(padding, { footer: true }))).toEqual(footed);
     },
   );
+
+  test.each(SHAPES)(
+    "screenContentClasses($padding) drops the top inset under a flow header, which takes it",
+    async ({ padding, headed, headedFooted }) => {
+      const { ui } = await launchApp();
+
+      expect(paddingOf(ui.screenContentClasses(padding, { flowHeader: true }))).toEqual(headed);
+      expect(
+        paddingOf(ui.screenContentClasses(padding, { flowHeader: true, footer: true })),
+      ).toEqual(headedFooted);
+    },
+  );
+
+  test.each(
+    SHAPES.flatMap(({ padding }) =>
+      [false, true].flatMap((flowHeader) =>
+        [false, true].map((footer) => ({ padding, flowHeader, footer })),
+      ),
+    ),
+  )(
+    "$padding with flowHeader=$flowHeader and footer=$footer: the scaffold's content and screenContentClasses agree",
+    async ({ padding, flowHeader, footer }) => {
+      const { ui } = await launchApp();
+
+      render(
+        <ui.ScreenLayout
+          padding={padding}
+          header={flowHeader ? <span /> : undefined}
+          footer={footer ? <span /> : undefined}>
+          <span data-testid="content" />
+        </ui.ScreenLayout>,
+      );
+
+      expect(paddingAround("content")).toEqual(
+        paddingOf(ui.screenContentClasses(padding, { flowHeader, footer })),
+      );
+    },
+  );
+
+  test('under scrolls="child" a flow header and the child clear the status bar once', async () => {
+    const { ui } = await launchApp();
+
+    render(
+      <ui.ScreenLayout padding="tabbed" scrolls="child" header={<span data-testid="header" />}>
+        <span
+          data-testid="list"
+          className={ui.screenContentClasses("tabbed", { flowHeader: true })}
+        />
+      </ui.ScreenLayout>,
+    );
+
+    expect(paddingAround("header")).toEqual(["pt-safe"]);
+    expect(paddingOf(screen.getByTestId("list").className)).toEqual(["px-4", "pb-safe-offset-24"]);
+  });
 
   test("the background renders behind the content and every other slot", async () => {
     const { ui } = await launchApp();

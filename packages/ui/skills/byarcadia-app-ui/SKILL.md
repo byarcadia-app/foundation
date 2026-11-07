@@ -364,15 +364,16 @@ becomes a 16 pt gap, and the footer takes the inset:
   The content's insets land on a plain view.
 - `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
   renders no scroll view and applies no inset: a frame with the gutter would clip what scrolls
-  inside it. The child carries `screenContentClasses(padding)` on its own content container, with
-  `true` as the second argument under a footer.
+  inside it. The child carries `screenContentClasses(padding, { flowHeader, footer })` on its own
+  content container: the classes the scaffold puts on its own content. `flowHeader` drops the top
+  inset, which the header row took; `footer` swaps the bottom inset for the gap.
 
 ```tsx
-<ScreenLayout padding="tabbed" scrolls="child">
+<ScreenLayout padding="tabbed" scrolls="child" header={<BackHeader />}>
   <FlatList
     data={entries}
     renderItem={renderEntry}
-    contentContainerClassName={screenContentClasses("tabbed")}
+    contentContainerClassName={screenContentClasses("tabbed", { flowHeader: true })}
   />
 </ScreenLayout>
 ```
