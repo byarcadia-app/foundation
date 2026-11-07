@@ -17,7 +17,7 @@ updates:
         update-types: ["version-update:semver-major"]
       # These follow the oldest Expo SDK the Packages support ("The versions a Package is tested on"
       # in `README.md`), pinned in `pnpm-workspace.yaml`'s `catalog`. The type packages also take a
-      # patch. The Expo modules take any update within the SDK, whose number is their major.
+      # patch.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"
@@ -26,11 +26,16 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The Expo modules take no update. SDK 58 publishes with trust evidence from 2026-09-29.
+      # `trustPolicy: no-downgrade` refuses each SDK 57 patch published without it after that date.
+      # Once the oldest supported SDK publishes with trust evidence, these ignore majors only.
       - dependency-name: "expo"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-router"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-sqlite"
+      # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported
+      # SDK cannot build 11 on iOS until CocoaPods serves the `PurchasesHybridCommon` 20.x pod.
+      # Issue #178 moves it to 11 and drops this rule.
+      - dependency-name: "react-native-purchases"
         update-types: ["version-update:semver-major"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
     # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: anti-slop's
