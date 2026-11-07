@@ -10,17 +10,27 @@
     "#test/*": "./test/*"
   },
   "devDependencies": {
+    "@gorhom/bottom-sheet": "catalog:",
     "@sentry/react-native": "catalog:",
     "@tanstack/react-query": "catalog:",
     "drizzle-orm": "catalog:",
     "expo": "catalog:",
+    "expo-blur": "catalog:",
+    "heroui-native": "catalog:",
     "i18next": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
     "react-native-mmkv": "catalog:",
     "react-native-purchases": "catalog:",
     "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwind-variants": "catalog:",
     "uniwind": "catalog:",
     "zod": "catalog:"
   }

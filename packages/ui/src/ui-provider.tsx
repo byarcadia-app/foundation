@@ -1,0 +1,81 @@
+import type { Haptics } from "@byarcadia-app/haptics";
+import { createContext, useContext, useMemo, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { withUniwind } from "uniwind";
+
+import type {
+  GlassEffectModule,
+  GlassViewProps,
+  SymbolsModule,
+  UiLabels,
+  UiRouter,
+} from "./ui-modules.ts";
+
+export type UiProviderProps = {
+  /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
+  haptics: Haptics;
+  /** The app's module: `import * as GlassEffect from "expo-glass-effect"`. */
+  glassEffect: GlassEffectModule;
+  /** The app's module: `import * as Symbols from "expo-symbols"`. */
+  symbols: SymbolsModule;
+  /** The app's expo-router `router`. */
+  router: UiRouter;
+  labels: UiLabels;
+  children?: ReactNode;
+};
+
+type Glass = {
+  /** Both of expo-glass-effect's gates, read once: neither changes while the app runs. */
+  isReady: boolean;
+  /** `GlassView` with a `className` that Uniwind maps onto `style` alone. */
+  View: (props: GlassViewProps & { className?: string }) => ReactNode;
+};
+
+type UiContextValue = {
+  haptics: Haptics;
+  router: UiRouter;
+  labels: UiLabels;
+  glass: Glass;
+  SymbolView: SymbolsModule["SymbolView"];
+};
+
+const UiContext = createContext<UiContextValue | null>(null);
+
+function resolveGlass(glassEffect: GlassEffectModule): Glass {
+  return {
+    // The API gate guards iOS 26 betas that ship without it and crash on render (expo/expo#40911).
+    isReady: glassEffect.isGlassEffectAPIAvailable() && glassEffect.isLiquidGlassAvailable(),
+    // Auto mode turns `glassEffectStyle` into a style array, and no glass is ever built.
+    View: withUniwind(glassEffect.GlassView, { style: { fromClassName: "className" } }),
+  };
+}
+
+/** Hands the app's modules, router and labels to every component of the Package. */
+export function UiProvider({
+  haptics,
+  glassEffect,
+  symbols,
+  router,
+  labels,
+  children,
+}: UiProviderProps): ReactElement {
+  const [glass] = useState(() => resolveGlass(glassEffect));
+
+  const value = useMemo(
+    () => ({ haptics, router, labels, glass, SymbolView: symbols.SymbolView }),
+    [haptics, router, labels, glass, symbols.SymbolView],
+  );
+
+  return <UiContext value={value}>{children}</UiContext>;
+}
+
+/** What `UiProvider` holds, for the component or hook named; it throws outside the provider. */
+export function useUi(component: string): UiContextValue {
+  const value = useContext(UiContext);
+  if (value === null) {
+    throw new Error(
+      `${component} is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the root layout.`,
+    );
+  }
+  return value;
+}

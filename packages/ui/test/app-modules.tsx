@@ -1,0 +1,105 @@
+import type { Haptics } from "@byarcadia-app/haptics";
+import type { ReactElement } from "react";
+
+import type {
+  GlassEffectModule,
+  GlassViewProps,
+  SymbolsModule,
+  SymbolViewProps,
+  UiHref,
+  UiRouter,
+} from "#src/index.ts";
+
+export type GlassGates = {
+  /** `isGlassEffectAPIAvailable()`: false on an iOS 26 beta without the API. */
+  isApiAvailable?: boolean;
+  /** `isLiquidGlassAvailable()`: false below iOS 26. */
+  isComponentAvailable?: boolean;
+};
+
+export type FakeGlassEffect = GlassEffectModule & {
+  /** The props of every `GlassView` rendered, in order. */
+  rendered: GlassViewProps[];
+};
+
+/** The app's expo-glass-effect on a device whose gates answer as given. */
+export function createFakeGlassEffect({
+  isApiAvailable = true,
+  isComponentAvailable = true,
+}: GlassGates = {}): FakeGlassEffect {
+  const rendered: GlassViewProps[] = [];
+  return {
+    rendered,
+    isGlassEffectAPIAvailable: () => isApiAvailable,
+    isLiquidGlassAvailable: () => isComponentAvailable,
+    GlassView: (props): ReactElement => {
+      rendered.push(props);
+      return <div data-testid="glass-view">{props.children}</div>;
+    },
+  };
+}
+
+export type FakeSymbols = SymbolsModule & {
+  /** The props of every `SymbolView` rendered, in order. */
+  rendered: SymbolViewProps[];
+};
+
+/** The app's expo-symbols. */
+export function createFakeSymbols(): FakeSymbols {
+  const rendered: SymbolViewProps[] = [];
+  return {
+    rendered,
+    SymbolView: (props): ReactElement => {
+      rendered.push(props);
+      return <span data-symbol={props.name} />;
+    },
+  };
+}
+
+export type FakeHaptics = Haptics & {
+  /** Each haptic played, in order. */
+  played: (keyof Haptics)[];
+};
+
+/** The app's `Haptics` from `createHaptics`, with its switch on. */
+export function createFakeHaptics(): FakeHaptics {
+  const played: (keyof Haptics)[] = [];
+  const play = (feedback: keyof Haptics) => () => {
+    played.push(feedback);
+  };
+  return {
+    played,
+    light: play("light"),
+    medium: play("medium"),
+    heavy: play("heavy"),
+    success: play("success"),
+    warning: play("warning"),
+    error: play("error"),
+    selection: play("selection"),
+  };
+}
+
+export type Navigation = { to: "back" } | { to: "replace"; href: UiHref };
+
+export type FakeRouter = UiRouter & {
+  /** Each navigation, in order. */
+  navigations: Navigation[];
+  /** What `canGoBack()` answers. */
+  hasHistory: boolean;
+};
+
+/** The app's expo-router `router`. */
+export function createFakeRouter(): FakeRouter {
+  const router: FakeRouter = {
+    navigations: [],
+    hasHistory: true,
+    canGoBack: () => router.hasHistory,
+    back: () => {
+      router.navigations.push({ to: "back" });
+    },
+    replace: (href) => {
+      router.navigations.push({ to: "replace", href });
+    },
+  };
+  return router;
+}
