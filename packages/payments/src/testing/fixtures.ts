@@ -33,7 +33,17 @@ export const LOG_LEVEL = {
 export const PURCHASES_ERROR_CODE = {
   PURCHASE_CANCELLED_ERROR: "1",
   STORE_PROBLEM_ERROR: "2",
-} as Pick<typeof SdkPurchasesErrorCode, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR">;
+  PURCHASE_NOT_ALLOWED_ERROR: "3",
+  PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR: "5",
+  NETWORK_ERROR: "10",
+} as Pick<
+  typeof SdkPurchasesErrorCode,
+  | "PURCHASE_CANCELLED_ERROR"
+  | "STORE_PROBLEM_ERROR"
+  | "PURCHASE_NOT_ALLOWED_ERROR"
+  | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR"
+  | "NETWORK_ERROR"
+>;
 
 export const INTRO_ELIGIBILITY_STATUS: typeof SdkIntroEligibilityStatus = {
   INTRO_ELIGIBILITY_STATUS_UNKNOWN: 0,
@@ -304,17 +314,51 @@ export function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage): MakeP
   };
 }
 
-/** What the SDK throws: a cancel for `PURCHASE_CANCELLED_ERROR`, a store problem otherwise. */
+interface ErrorText {
+  message: string;
+  readableErrorCode: string;
+}
+
+const STORE_PROBLEM: ErrorText = {
+  message: "There was a problem with the App Store.",
+  readableErrorCode: "STORE_PROBLEM",
+};
+
+// The message and readable code the iOS SDK gives each code `PURCHASES_ERROR_CODE` holds.
+const ERROR_TEXT: Partial<Record<SdkPurchasesErrorCode, ErrorText>> = {
+  [PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR]: {
+    message: "Purchase was cancelled.",
+    readableErrorCode: "PURCHASE_CANCELLED",
+  },
+  [PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR]: STORE_PROBLEM,
+  [PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR]: {
+    message: "The device or user is not allowed to make the purchase.",
+    readableErrorCode: "PURCHASE_NOT_ALLOWED",
+  },
+  [PURCHASES_ERROR_CODE.PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR]: {
+    message: "The product is not available for purchase.",
+    readableErrorCode: "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE",
+  },
+  [PURCHASES_ERROR_CODE.NETWORK_ERROR]: {
+    message: "A network error has occurred.",
+    readableErrorCode: "NETWORK_ERROR",
+  },
+} satisfies Record<(typeof PURCHASES_ERROR_CODE)[keyof typeof PURCHASES_ERROR_CODE], ErrorText>;
+
+/**
+ * What the SDK throws for `code`, with the message and readable code the iOS SDK gives it; a code
+ * `PURCHASES_ERROR_CODE` lacks reads as a store problem. Only `PURCHASE_CANCELLED_ERROR` is a cancel.
+ */
 export function purchasesError(code: SdkPurchasesErrorCode): PurchasesError {
-  const cancelled = code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
+  const { message, readableErrorCode } = ERROR_TEXT[code] ?? STORE_PROBLEM;
 
   return {
     code,
-    message: cancelled ? "Purchase was cancelled." : "There was a problem with the App Store.",
-    readableErrorCode: cancelled ? "PURCHASE_CANCELLED" : "STORE_PROBLEM",
-    userInfo: { readableErrorCode: cancelled ? "PURCHASE_CANCELLED" : "STORE_PROBLEM" },
+    message,
+    readableErrorCode,
+    userInfo: { readableErrorCode },
     underlyingErrorMessage: "",
-    userCancelled: cancelled,
+    userCancelled: code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR,
   };
 }
 

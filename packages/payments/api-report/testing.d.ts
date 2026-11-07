@@ -13,7 +13,7 @@ export declare function emitCustomerInfo(info: CustomerInfo): void;
 /** How many customer info listeners are registered: none once every provider has unmounted. */
 export declare function listenerCount(): number;
 export declare const LOG_LEVEL: typeof LOG_LEVEL$1;
-export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR">;
+export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR" | "PURCHASE_NOT_ALLOWED_ERROR" | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR" | "NETWORK_ERROR">;
 export declare const INTRO_ELIGIBILITY_STATUS: typeof INTRO_ELIGIBILITY_STATUS$1;
 export declare const PACKAGE_TYPE: Pick<typeof PACKAGE_TYPE$1, "ANNUAL" | "MONTHLY">;
 /** The entitlement `entitlement()` grants unless given another `identifier`. */
@@ -40,7 +40,10 @@ export declare function offerings(...list: PurchasesOffering[]): PurchasesOfferi
 export declare function standardOfferings(): PurchasesOfferings;
 /** The SDK's answer to a purchase of `pkg` that leaves the person with `info`. */
 export declare function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage): MakePurchaseResult;
-/** What the SDK throws: a cancel for `PURCHASE_CANCELLED_ERROR`, a store problem otherwise. */
+/**
+ * What the SDK throws for `code`, with the message and readable code the iOS SDK gives it; a code
+ * `PURCHASES_ERROR_CODE` lacks reads as a store problem. Only `PURCHASE_CANCELLED_ERROR` is a cancel.
+ */
 export declare function purchasesError(code: PURCHASES_ERROR_CODE$1): PurchasesError;
 /** The store's answer for one product, keyed the way the SDK returns it. */
 export declare function eligibility(productIdentifier: string, status: INTRO_ELIGIBILITY_STATUS$1): Record<string, IntroEligibility>;

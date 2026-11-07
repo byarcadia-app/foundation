@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-payments
-description: Set up, use and upgrade @byarcadia-app/payments, RevenueCat in-app purchases for a byArcadia Expo Router app. The app configures RevenueCat in its root layout, PaymentsProvider tracks one entitlement, and hooks load offerings, drive the paywall and restore purchases. Use when the app adds subscriptions, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus.
+description: Set up, use and upgrade @byarcadia-app/payments, RevenueCat in-app purchases for a byArcadia Expo Router app. The app configures RevenueCat in its root layout, PaymentsProvider tracks one entitlement, and hooks load offerings, drive the paywall and restore purchases. Use when the app adds subscriptions, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it tests a paywall or a restore; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus.
 ---
 
 # @byarcadia-app/payments
@@ -377,3 +377,80 @@ export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): 
 An inline handler names it on the provider: `<PaymentsProvider<RestoreSource> …>`.
 
 <!-- /README.md#events -->
+
+<!-- README.md#testing -->
+
+## Testing
+
+`@byarcadia-app/payments/testing` stands in for `react-native-purchases` in a Consumer App's tests.
+A paywall screen renders on Node over it, without the native module and without `vi.mock`. It
+imports no test runner. In the app's Vitest config, point the SDK at it and inline the Package:
+Vitest hands a dependency to Node, which ignores the alias.
+
+```ts
+export default defineConfig({
+  resolve: {
+    alias: [{ find: /^react-native-purchases$/, replacement: "@byarcadia-app/payments/testing" }],
+  },
+  test: {
+    server: { deps: { inline: ["@byarcadia-app/payments"] } },
+  },
+});
+```
+
+The app swaps `react-native` itself, as any React Native test on Node does. A test then gives the
+fake its answers:
+
+```tsx
+import Purchases, {
+  customerInfo,
+  entitlement,
+  purchaseResult,
+  resetFakePurchases,
+  standardOfferings,
+} from "@byarcadia-app/payments/testing";
+
+beforeEach(() => resetFakePurchases());
+
+it("unlocks Pro after the annual purchase", async () => {
+  Purchases.getOfferings = () => Promise.resolve(standardOfferings());
+  Purchases.purchasePackage = (pkg) =>
+    Promise.resolve(purchaseResult(customerInfo([entitlement()]), pkg));
+
+  render(
+    <PaymentsProvider entitlementName="Pro">
+      <Paywall />
+    </PaymentsProvider>,
+  );
+  // …
+});
+```
+
+The default export is the SDK, so the app's own `import Purchases from "react-native-purchases"`
+gets the same object. After `resetFakePurchases()` it is a fresh install on a configured SDK:
+`isConfigured` resolves `true`, `getCustomerInfo` a person who owns nothing, and the eligibility
+check `{}`. `getOfferings`, `purchasePackage` and `restorePurchases` reject, naming themselves, until
+the test answers them: assign the method, or spy with the runner, as in
+`vi.spyOn(Purchases, "getOfferings").mockResolvedValue(standardOfferings())`.
+`emitCustomerInfo(info)` does what the native SDK does when RevenueCat reports new customer info,
+such as a renewal.
+
+The fake implements the calls the Package makes, plus `configure` and `setLogLevel`; any other SDK
+method is `undefined` on it. Of the SDK's enums it exports `LOG_LEVEL` and
+`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
+`STORE_PROBLEM_ERROR`, `NETWORK_ERROR`, `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR` and
+`PURCHASE_NOT_ALLOWED_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
+
+| fixture                                                  | builds                                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan                   |
+| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install                    |
+| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł            |
+| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                           |
+| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                                         |
+| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                                         |
+| `purchasesError(code)`                                   | what the SDK throws, with the iOS SDK's message; `PURCHASE_CANCELLED_ERROR` is a cancel |
+| `eligibility(productId, status)`                         | the eligibility answer for one product                                                  |
+| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                                      |
+
+<!-- /README.md#testing -->
