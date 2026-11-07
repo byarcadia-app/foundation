@@ -15,9 +15,9 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # The oldest supported Expo SDK's versions ("The versions a Package is tested on" in `README.md`)
-      # take what its `bundledNativeModules.json` allows: no update for an exact pin, a patch for a
-      # `~` range. The type packages take a patch within that SDK's React minor.
+      # React and React Native libraries of the oldest supported Expo SDK (`README.md`, "The
+      # versions a Package is tested on") take what its `bundledNativeModules.json` allows: no
+      # update for an exact pin, a patch for a `~` range. The type packages take a patch.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"
