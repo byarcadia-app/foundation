@@ -104,7 +104,9 @@ from `./rules/`.
 | `no-database-open-outside-client`             | first-party | opening the app's database outside the file `{ "owner": "src/db/client.ts" }` names                 | error: no Package opens the app's connection (ADR 0010)                            |
 | `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                   | error                                                                              |
 | `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                          | error                                                                              |
+| `no-glass-view-outside-icon-button`           | first-party | expo-glass-effect's `GlassView`, unless the module is handed on whole                               | error: `ui` renders the module the app hands it                                    |
 | `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX children                                                            | error                                                                              |
+| `no-heroui-button-outside-button`             | first-party | heroui-native's `Button`                                                                            | error, with a disable comment in the two `ui` files that wrap it                   |
 | `no-inline-focus-effect-callback`             | first-party | an inline callback passed to `useFocusEffect`                                                       | error                                                                              |
 | `no-live-query`                               | first-party | drizzle's `useLiveQuery`                                                                            | error                                                                              |
 | `no-manual-memoization`                       | first-party | `useMemo` and `useCallback`, for an app on the React Compiler                                       | off: `payments` memoizes on purpose, for its effects and its context value         |
@@ -118,8 +120,26 @@ from `./rules/`.
 
 Where the rules stop:
 
-- The HeroUI rules report only a component imported by name from `heroui-native`, so an app's own
-  `Card` is never mistaken for it. One reached through a namespace, as `HeroUI.Card`, goes unseen.
+- The HeroUI rules on `Card`, `ListGroup` and `Chip` report only a component imported by name from
+  `heroui-native`, so an app's own `Card` is never mistaken for it. One reached through a namespace,
+  as `HeroUI.Card`, goes unseen.
+- `no-glass-view-outside-icon-button` holds Liquid Glass to `ui`. `GlassView` crashes on render on
+  iOS 26 betas that ship without the glass API
+  ([expo/expo#40911](https://github.com/expo/expo/issues/40911)), and below iOS 26 it draws a
+  transparent view. `ui`'s `IconButton` and `GlassChromeDisc` check both gates and draw a fallback,
+  so an app renders them and hands `import * as GlassEffect from "expo-glass-effect"` to
+  `UiProvider` whole. The rule reports `GlassView` imported by name, read off a namespace or a
+  `require`, destructured, rendered as `<GlassEffect.GlassView>`, and re-exported, `export *`
+  included. The module bound whole to a name passes until the file reads `GlassView` off it, and
+  so does `export * as`. `isLiquidGlassAvailable` passes: `ui`'s `useLiquidGlass` answers the same
+  question with Reduce Transparency included.
+- `no-heroui-button-outside-button` holds a filled button to `ui`'s `Button`: HeroUI's own, its props
+  untouched, with the light haptic every filled button plays on a press. HeroUI's stays silent
+  while every other button taps. It reports `Button` in the same forms as the glass rule. `ui`'s
+  `button.tsx` and `icon-button.tsx` wrap HeroUI's `Button`, so each turns the rule off on its
+  import with the reason beside it.
+- Both see a module through `import`, `require` and `await import()` alone. A namespace copied to
+  another name, or a module read inside `import().then()`, goes unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
 - `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and

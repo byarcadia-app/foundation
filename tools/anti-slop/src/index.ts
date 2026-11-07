@@ -27,7 +27,9 @@ import { noCrossPlatformBranchRule } from "./rules/no-cross-platform-branch.ts";
 import { noDatabaseOpenOutsideClientRule } from "./rules/no-database-open-outside-client.ts";
 import { noDynamicClassNameRule } from "./rules/no-dynamic-class-name.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
+import { noGlassViewOutsideIconButtonRule } from "./rules/no-glass-view-outside-icon-button.ts";
 import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
+import { noHerouiButtonOutsideButtonRule } from "./rules/no-heroui-button-outside-button.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noLiveQueryRule } from "./rules/no-live-query.ts";
 import { noManualMemoizationRule } from "./rules/no-manual-memoization.ts";
@@ -72,7 +74,9 @@ const plugin: Plugin = definePlugin({
     "no-database-open-outside-client": noDatabaseOpenOutsideClientRule,
     "no-dynamic-class-name": noDynamicClassNameRule,
     "no-dynamic-process-env": noDynamicProcessEnvRule,
+    "no-glass-view-outside-icon-button": noGlassViewOutsideIconButtonRule,
     "no-hardcoded-jsx-text": noHardcodedJsxTextRule,
+    "no-heroui-button-outside-button": noHerouiButtonOutsideButtonRule,
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-live-query": noLiveQueryRule,
     "no-manual-memoization": noManualMemoizationRule,

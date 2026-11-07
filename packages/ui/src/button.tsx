@@ -1,3 +1,5 @@
+// The `Button` the rule sends an app to: HeroUI's, wrapped with the haptic.
+// oxlint-disable-next-line anti-slop/no-heroui-button-outside-button
 import { Button as HeroButton } from "heroui-native";
 import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";

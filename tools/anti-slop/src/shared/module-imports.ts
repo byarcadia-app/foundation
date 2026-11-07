@@ -57,7 +57,16 @@ export class ModuleImports {
     return named;
   }
 
-  // The export a namespace member names: `interpolateColor` for `Reanimated.interpolateColor`.
+  // A name bound to the whole module some other way, such as `const NS = require(…)`.
+  addNamespace(local: string): void {
+    this.#namespaces.add(local);
+  }
+
+  isNamespace(local: string): boolean {
+    return this.#namespaces.has(local);
+  }
+
+  // The export a namespace member names:`interpolateColor` for `Reanimated.interpolateColor`.
   namespaceMember(node: ESTree.MemberExpression): string | null {
     const { object } = node;
     if (object.type !== "Identifier" || !this.#namespaces.has(object.name)) {
