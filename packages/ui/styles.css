@@ -1,0 +1,5 @@
+/*
+ * The app imports this beside `heroui-native/styles`. Uniwind scans no `node_modules`, so the line
+ * below points it at the Package's build, relative to this file.
+ */
+@source "./dist";

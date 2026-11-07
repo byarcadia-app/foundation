@@ -27,7 +27,8 @@
     { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
     { "id": "database", "name": "@byarcadia-app/database" },
     { "id": "new-package", "name": "@byarcadia-app/new-package" },
-    { "id": "biometrics", "name": "@byarcadia-app/biometrics" }
+    { "id": "biometrics", "name": "@byarcadia-app/biometrics" },
+    { "id": "ui", "name": "@byarcadia-app/ui" }
   ],
   "primitives": [
     {
@@ -736,6 +737,61 @@
       "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
       "code": ["packages/biometrics/src/use-biometric-lock.ts"],
       "docs": ["packages/biometrics/README.md#usebiometriclock"]
+    },
+    {
+      "id": "ui-package",
+      "name": "ui Package",
+      "group": "ui",
+      "summary": "The layer an iOS app builds on HeroUI Native, with three Packages re-exported: entry, manifest, build and test config",
+      "code": ["packages/ui"],
+      "docs": [
+        "packages/ui/README.md#setup",
+        "packages/ui/README.md#the-re-exported-packages",
+        "packages/ui/README.md#testing"
+      ]
+    },
+    {
+      "id": "ui-skill",
+      "name": "The ui agent skill",
+      "group": "ui",
+      "summary": "The skill the tarball ships for a Consumer App's agent: each component's use, setup, migration; README parts copied",
+      "code": ["packages/ui/skills"],
+      "docs": ["packages/ui/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+    },
+    {
+      "id": "ui-provider",
+      "name": "UiProvider",
+      "group": "ui",
+      "summary": "Takes the app's haptics, modules, router and labels, reads both glass gates once; a component outside it throws",
+      "code": ["packages/ui/src/ui-provider.tsx", "packages/ui/src/ui-modules.ts"],
+      "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#errors"]
+    },
+    {
+      "id": "ui-icon-button",
+      "name": "IconButton, GlassChromeDisc and useLiquidGlass",
+      "group": "ui",
+      "summary": "An icon-only button on Liquid Glass, or HeroUI's Button where glass cannot render; the bare disc; whether glass renders",
+      "code": ["packages/ui/src/icon-button.tsx", "packages/ui/src/use-liquid-glass.ts"],
+      "docs": [
+        "packages/ui/README.md#iconbutton",
+        "packages/ui/README.md#glasschromedisc-and-useliquidglass"
+      ]
+    },
+    {
+      "id": "ui-icon-symbol",
+      "name": "IconSymbol",
+      "group": "ui",
+      "summary": "An SF Symbol from the app's SymbolView, tinted with the value of a HeroUI theme colour",
+      "code": ["packages/ui/src/icon-symbol.tsx"],
+      "docs": ["packages/ui/README.md#iconsymbol"]
+    },
+    {
+      "id": "ui-stylesheet",
+      "name": "The ui stylesheet",
+      "group": "ui",
+      "summary": "The CSS an app imports beside heroui-native/styles, whose @source points Uniwind at the Package's build",
+      "code": ["packages/ui/styles.css"],
+      "docs": ["packages/ui/README.md#setup"]
     }
   ]
 }

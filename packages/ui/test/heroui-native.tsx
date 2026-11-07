@@ -1,0 +1,51 @@
+import type { ThemeColor } from "heroui-native";
+import type { ReactElement, ReactNode } from "react";
+
+export type RenderedButton = {
+  variant?: string;
+  isIconOnly?: boolean;
+  isDisabled?: boolean;
+  className?: string;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
+type ButtonProps = RenderedButton & { children?: ReactNode; onPress?: () => void };
+
+/** The props of every HeroUI `Button` rendered, in order. */
+export const renderedButtons: RenderedButton[] = [];
+
+/** HeroUI's `Button` as the app sees it: a disabled one takes no press, and its label names it. */
+export function Button({ children, onPress, ...props }: ButtonProps): ReactElement {
+  renderedButtons.push(props);
+  return (
+    <button
+      type="button"
+      className={props.className}
+      aria-label={props.accessibilityLabel}
+      aria-disabled={props.isDisabled}
+      data-testid={props.testID}
+      data-heroui-variant={props.variant}
+      onClick={() => {
+        if (props.isDisabled !== true) {
+          onPress?.();
+        }
+      }}>
+      {children}
+    </button>
+  );
+}
+
+/** The value `useThemeColor` answers for a token; real HeroUI reads it from Uniwind's variables. */
+export function themeValue(color: ThemeColor): string {
+  return `theme(${color})`;
+}
+
+export function useThemeColor(color: ThemeColor): string {
+  return themeValue(color);
+}
+
+/** HeroUI's `cn`, without the tailwind-merge pass: the classes, in order, without the falsy ones. */
+export function cn(...classes: (string | false | null | undefined)[]): string {
+  return classes.filter(Boolean).join(" ");
+}

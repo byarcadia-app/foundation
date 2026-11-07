@@ -36,11 +36,12 @@ also holds what each one is, its repository, its ref and the paths its clone ski
 `/sdlc-references-add <repository>` adds one: it reads the licence, picks the ref and the paths to
 skip, writes the entry, rewrites the table and syncs the clone.
 
-<!-- references:start — written from .ai/agentic.config.json by the setup; edit the key -->
+<!-- references:start — written from .ai/references.json by the setup; edit the file -->
 
 | dir                  | reach for it when                                                                                                            |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `vite-plus`          | a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly                                 |
 | `grateful-me-app-v2` | a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error |
+| `heroui-native`      | a component of `ui` renders a HeroUI component, reads a theme colour, or a class loses to HeroUI's own CSS                   |
 
 <!-- references:end -->
