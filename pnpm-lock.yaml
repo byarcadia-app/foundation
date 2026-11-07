@@ -286,6 +286,9 @@ importers:
       dw-sdlc:
         specifier: 0.9.0
         version: 0.9.0
+      heroui-native:
+        specifier: 'catalog:'
+        version: 1.0.11(cade02973d6f090d9f8f9be9b8c60203)
       publint:
         specifier: 0.3.25
         version: 0.3.25

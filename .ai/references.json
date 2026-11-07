@@ -17,6 +17,13 @@
       "skip": [".claude", ".agents", ".ai", "references"],
       "what": "the Source App: byArcadia's Expo app whose code Packages are extracted from, on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
       "when": "a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error"
+    },
+    {
+      "dir": "heroui-native",
+      "repository": "https://github.com/heroui-inc/heroui-native",
+      "ref": "v{heroui-native}",
+      "what": "the source of HeroUI Native, the React Native UI kit on Uniwind that `ui` renders, at the installed version: `src/components/` each component with its styles and types, `src/styles/` the CSS an app imports as `heroui-native/styles`, `docs/` theming, styling and the provider, `example/` an app that uses every component",
+      "when": "a component of `ui` renders a HeroUI component, reads a theme colour, or a class loses to HeroUI's own CSS"
     }
   ]
 }
