@@ -415,6 +415,52 @@ describe("MigrationGate", () => {
     );
   });
 
+  it.each([
+    {
+      outcome: "a migration that fails, before the error screen",
+      statement: "CREATE TABLE `notes` (",
+      role: "alert",
+    },
+    {
+      outcome: "a broken foreign key, before the children",
+      statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
+      role: "list",
+    },
+  ])("reports $outcome render", async ({ statement, role }) => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const onError = vi.fn();
+    const reportsAtFirstRender: number[] = [];
+    const seeReports = () => {
+      if (reportsAtFirstRender.length === 0) {
+        reportsAtFirstRender.push(onError.mock.calls.length);
+      }
+    };
+    function Screen() {
+      seeReports();
+
+      return <Notes db={db} />;
+    }
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(statement)}
+        onError={onError}
+        renderError={(error) => {
+          seeReports();
+
+          return <p role="alert">{error.message}</p>;
+        }}>
+        <Screen />
+      </MigrationGate>,
+    );
+    await screen.findByRole(role);
+
+    expect(reportsAtFirstRender).toEqual([1]);
+  });
+
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
     expectTypeOf<(tx: Db<typeof schema>) => Promise<void>>().not.toExtend<
       Seed<typeof schema>["run"]

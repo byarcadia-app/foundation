@@ -112,39 +112,44 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   seed,
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
-  const [{ success, error, brokenKeys }, setMigration] = useState<MigrationState>({
-    success: false,
-  });
-  const migrateReport = error ?? brokenKeys;
+  const [{ success, error }, setMigration] = useState<MigrationState>({ success: false });
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
-  // The app's `onError` may be a new function at each render; the error is reported once.
-  const reported = useRef<Error>(undefined);
+  // The app's `onError` may be a new function at each render: the migration reports to the latest.
+  const latestOnError = useRef(onError);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
+
+  useEffect(() => {
+    latestOnError.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     if (migrated.current) {
       return;
     }
     migrated.current = true;
+    // Reports before the state that renders the children or the error screen: a report that waited
+    // for an effect would reach the app after its screens had mounted.
+    const settle = (state: MigrationState) => {
+      const report = state.error ?? state.brokenKeys;
+      try {
+        if (report !== undefined) {
+          latestOnError.current(report, { operation: "migrate" });
+        }
+      } finally {
+        setMigration(state);
+      }
+    };
     migrateWithForeignKeysOff(db, migrations).then(
       (broken) => {
-        setMigration({ success: true, brokenKeys: broken });
+        settle({ success: true, brokenKeys: broken });
       },
       (cause: unknown) => {
-        setMigration({ success: false, error: toError(cause) });
+        settle({ success: false, error: toError(cause) });
       },
     );
   }, [db, migrations]);
-
-  useEffect(() => {
-    if (migrateReport === undefined || reported.current === migrateReport) {
-      return;
-    }
-    reported.current = migrateReport;
-    onError(migrateReport, { operation: "migrate" });
-  }, [migrateReport, onError]);
 
   useEffect(() => {
     if (!success || isSeeded || seed === undefined) {
