@@ -392,6 +392,25 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 | `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return |
 | `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                             |
 
+keyboard-controller's mock renders `KeyboardAwareScrollView` as the Jest `ScrollView` of
+`@react-native/jest-preset`. That `ScrollView`'s `getNativeScrollRef()` returns `undefined`. The
+mock's `KeyboardEvents.addListener()` never calls its listener. A test that renders a screen with a
+`keyboardBlock` runs without throwing, but the scaffold neither scrolls the block nor squeezes it. A
+test of `keyboardBlock` stubs three calls:
+
+- `getNativeScrollRef()` returns an object whose `measureInWindow()` calls back with the scroll
+  host's frame.
+- `measureInWindow()` on the block's `View` calls back with the block's frame. The mock's
+  `useReanimatedFocusedInput` places the focused input at an `absoluteY` of 100, and the block's
+  frame must contain it. The preset shares one `measureInWindow()` mock across every `View`,
+  `Text`, `TextInput` and `ScrollView`, so the stub answers for all of them, not only the block.
+- `KeyboardEvents.addListener()` keeps each listener by its event name and returns `{ remove }`.
+  The test calls the `keyboardWillShow` listener with an event that holds the keyboard's `height`
+  and `duration`.
+
+`scrollTo()` is already a mock on the Jest `ScrollView`, so it needs no stub and the test asserts on
+it. That `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from an offset of 0.
+
 ## Errors
 
 The Package reports nothing and shows nothing. `ScreenLayout` and `useKeyboardSqueeze` read
