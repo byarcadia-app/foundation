@@ -129,6 +129,13 @@ versions. The same change raises each `react-native` peer to that SDK's React Na
 that drops a version is breaking, so each Package it moves takes a changeset
 ([Writing a changeset](#writing-a-changeset)).
 
+`@sentry/react-native` is the one exception to the oldest SDK's versions. SDK 57's
+`bundledNativeModules.json` names `~7.11.0`, but `error-reporting` needs Sentry 8 and peers on
+`^8.0.0`. The catalog holds a Sentry 8, so the tests run on the major the peer names, ahead of SDK
+57's pin. A Consumer App lists `@sentry/react-native` under `expo.install.exclude`, so Expo's
+version check leaves it alone ([`error-reporting`'s Setup](packages/error-reporting/README.md#setup)).
+Dependabot moves it within its major only. A new major moves by hand, with the peer.
+
 ### A Package's agent skill
 
 A Package ships an agent skill for the coding agent of a Consumer App that installs it, inside its
