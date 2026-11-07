@@ -35,6 +35,7 @@ export async function launchApp({
   const heroui = await import("#test/heroui-native.tsx");
   const keyboard = await import("#test/keyboard-controller.tsx");
   const safeArea = await import("#test/safe-area-context.ts");
+  const reanimated = await import("#test/reanimated.ts");
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   uniwind.paintTheme(theme);
   safeArea.setDeviceInsets(insets);
@@ -74,5 +75,26 @@ export async function launchApp({
     themeValue: heroui.themeValue,
     setSystemSetting: reactNative.setSystemSetting,
     paintTheme: uniwind.paintTheme,
+    /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
+    View: reactNative.View,
+    windowSize: reactNative.WINDOW,
+    makeMutable: reanimated.makeMutable,
+    placeInWindow: reactNative.placeInWindow,
+    styleOf: reactNative.styleOf,
+    scrolledTo: keyboard.scrolledTo,
+    fireLayout: inAct(reactNative.fireLayout),
+    scrollContent: inAct(keyboard.scrollContent),
+    resizeContent: inAct(keyboard.resizeContent),
+    focusInput: inAct(keyboard.focusInput),
+    showKeyboard: inAct(keyboard.showKeyboard),
+    settleKeyboard: inAct(keyboard.settleKeyboard),
+    hideKeyboard: inAct(keyboard.hideKeyboard),
+  };
+}
+
+/** A platform event in `act`, as Testing Library's `fireEvent` runs a DOM event. */
+function inAct<A extends unknown[]>(fire: (...args: A) => void): (...args: A) => void {
+  return (...args) => {
+    act(() => fire(...args));
   };
 }

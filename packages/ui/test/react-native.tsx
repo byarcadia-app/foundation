@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
-import type { LayoutChangeEvent } from "react-native";
+import { useImperativeHandle, useRef } from "react";
+import type { ReactElement, ReactNode, Ref } from "react";
+import type { ViewStyle } from "react-native";
 
 type SettingEvent = "reduceMotionChanged" | "reduceTransparencyChanged";
 
@@ -38,31 +39,144 @@ export function setSystemSetting(event: SettingEvent, next: boolean): void {
   }
 }
 
+/** A view's frame, in points, as `onLayout` and `measureInWindow` answer it. */
+export type Rect = { x: number; y: number; width: number; height: number };
+
+/** The event `onLayout` gets, without the synthetic event's fields no caller reads. */
+export type LayoutEvent = { nativeEvent: { layout: Rect } };
+
+type StyleInput = ViewStyle | StyleInput[] | false | null | undefined;
+
+/** A host view as the platform keeps it: the `onLayout` it fires and the style it draws. */
+type Host = { onLayout?: (event: LayoutEvent) => void; style: ViewStyle };
+
+const hosts = new WeakMap<Element, Host>();
+const windowRects = new WeakMap<Element, Rect>();
+
+/** An iPhone 16's window. */
+export const WINDOW = { width: 393, height: 852 } as const;
+
+/** React Native's `StyleSheet.flatten`: later entries win, falsy ones drop out. */
+function flatten(style: StyleInput): ViewStyle {
+  if (Array.isArray(style)) {
+    const flat: ViewStyle = {};
+    for (const entry of style) {
+      Object.assign(flat, flatten(entry));
+    }
+    return flat;
+  }
+  return style ? { ...style } : {};
+}
+
+/** Ties the `div` that draws a host view to the `onLayout` it fires and the style it draws. */
+export function hostRef(
+  onLayout: Host["onLayout"],
+  style: StyleInput,
+): (element: Element | null) => void {
+  return (element) => {
+    if (element !== null) {
+      hosts.set(element, { onLayout, style: flatten(style) });
+    }
+  };
+}
+
+type WindowCallback = (x: number, y: number, width: number, height: number) => void;
+
+type HostElement = {
+  /** The `ref` of the `div` that draws the host view. */
+  attach: (element: Element | null) => void;
+  /** Answers at once with the frame the test placed the view at; a view never placed throws. */
+  measureInWindow: (callback: WindowCallback) => void;
+};
+
+/** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
+export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
+  const element = useRef<Element | null>(null);
+  const host = hostRef(onLayout, style);
+  return {
+    attach: (node) => {
+      element.current = node;
+      host(node);
+    },
+    measureInWindow: (callback) => {
+      const rect = element.current === null ? undefined : windowRects.get(element.current);
+      if (rect === undefined) {
+        throw new Error("measureInWindow on a view the test never placed in the window");
+      }
+      callback(rect.x, rect.y, rect.width, rect.height);
+    },
+  };
+}
+
+/** A frame at the window's top left, as wide as the window and flat, but for what `rect` gives. */
+const frameOf = (rect: Partial<Rect>): Rect => ({
+  x: 0,
+  y: 0,
+  width: WINDOW.width,
+  height: 0,
+  ...rect,
+});
+
+/** Where the view drawn as `element` sits in the window from now on. */
+export function placeInWindow(element: Element, rect: Partial<Rect>): void {
+  windowRects.set(element, frameOf(rect));
+}
+
+/** What iOS does once it lays a view out: the view's `onLayout` hears its frame. */
+export function fireLayout(element: Element, layout: Partial<Rect>): void {
+  const onLayout = hosts.get(element)?.onLayout;
+  if (onLayout === undefined) {
+    throw new Error("fireLayout on a view that takes no onLayout");
+  }
+  onLayout({ nativeEvent: { layout: frameOf(layout) } });
+}
+
+/** The style the host view drawn as `element` received, flattened. */
+export function styleOf(element: Element): ViewStyle {
+  return hosts.get(element)?.style ?? {};
+}
+
 type ViewProps = {
   children?: ReactNode;
   className?: string;
   pointerEvents?: string;
   testID?: string;
-  /** Taken and never drawn, as `onLayout` never fires: no test measures a view. */
-  style?: unknown;
-  onLayout?: (event: LayoutChangeEvent) => void;
+  style?: StyleInput;
+  onLayout?: (event: LayoutEvent) => void;
+  /** Takes any ref: a screen's `RefObject<View>` gets `measureInWindow`, the one call the Package makes. */
+  ref?: Ref<unknown>;
 };
 
-/** An iPhone 16's window. */
 export function useWindowDimensions(): { width: number; height: number } {
-  return { width: 393, height: 852 };
+  return WINDOW;
 }
 
 /** A host view, drawn as a `div` that keeps its class and `testID`. */
-export function View({ children, className, pointerEvents, testID }: ViewProps): ReactElement {
+export function View({
+  children,
+  className,
+  pointerEvents,
+  testID,
+  style,
+  onLayout,
+  ref,
+}: ViewProps): ReactElement {
+  const host = useHostElement(onLayout, style);
+  useImperativeHandle(ref, () => ({ measureInWindow: host.measureInWindow }));
   return (
-    <div className={className} data-pointer-events={pointerEvents} data-testid={testID}>
+    <div
+      ref={(node) => {
+        host.attach(node);
+      }}
+      className={className}
+      data-pointer-events={pointerEvents}
+      data-testid={testID}>
       {children}
     </div>
   );
 }
 
-type PressableProps = ViewProps & {
+type PressableProps = Omit<ViewProps, "ref"> & {
   disabled?: boolean;
   onPress?: () => void;
   accessibilityRole?: "button";
