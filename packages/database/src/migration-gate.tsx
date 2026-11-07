@@ -131,7 +131,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     migrated.current = true;
     // Reports before the state that renders the children or the error screen: a report that waited
     // for an effect would reach the app after its screens had mounted.
-    const settle = (state: MigrationState) => {
+    const reportThenRender = (state: MigrationState) => {
       const report = state.error ?? state.brokenKeys;
       try {
         if (report !== undefined) {
@@ -148,10 +148,10 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     };
     migrateWithForeignKeysOff(db, migrations).then(
       (broken) => {
-        settle({ success: true, brokenKeys: broken });
+        reportThenRender({ success: true, brokenKeys: broken });
       },
       (cause: unknown) => {
-        settle({ success: false, error: toError(cause) });
+        reportThenRender({ success: false, error: toError(cause) });
       },
     );
   }, [db, migrations]);

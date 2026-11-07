@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { Component, type ReactNode } from "react";
-import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
@@ -479,7 +479,11 @@ describe("MigrationGate", () => {
   it("hands a throw of the app's onError to the app's error boundary", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     const failure = new Error("The app's reporter failed");
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    // React logs the error its boundary caught.
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    onTestFinished(() => {
+      consoleError.mockRestore();
+    });
 
     render(
       <ErrorBoundary>
