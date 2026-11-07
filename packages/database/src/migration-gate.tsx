@@ -139,7 +139,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   }, [db, migrations]);
 
   // A layout effect runs in the commit that mounts the error screen or the children, before any
-  // effect of theirs: the report goes out before the app's screens act on their mount.
+  // `useEffect` of theirs: the report goes out before the app's screens act on their mount.
   useLayoutEffect(() => {
     if (migrateReport === undefined || reported.current === migrateReport) {
       return;

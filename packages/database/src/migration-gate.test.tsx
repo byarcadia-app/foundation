@@ -421,16 +421,16 @@ describe("MigrationGate", () => {
 
   it.each([
     {
-      outcome: "a migration that fails before the error screen mounts",
+      outcome: "a failed migration",
       statement: FAILING_MIGRATION,
       role: "alert",
     },
     {
-      outcome: "a broken foreign key before the children mount",
+      outcome: "a broken foreign key",
       statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
       role: "list",
     },
-  ])("reports $outcome", async ({ statement, role }) => {
+  ])("reports $outcome before the app's screen mounts", async ({ statement, role }) => {
     const { db } = await openTestDb(schema, migrationsFolder);
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
     db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
