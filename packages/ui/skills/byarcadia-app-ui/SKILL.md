@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router and labels to every component; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme. It re-exports @byarcadia-app/accessibility, haptics and color-scheme. Use when the app adds a close, back or floating action button, renders an SF Symbol, reaches for GlassView or SymbolView, imports HeroUI's Button for an icon-only button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router and labels to every component; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row. It re-exports @byarcadia-app/accessibility, haptics and color-scheme. Use when the app adds a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
 ---
 
 # @byarcadia-app/ui
@@ -16,6 +16,10 @@ This skill ships inside the Package, so it describes the version installed in
   inside it, or a branch on `useLiquidGlass()`.
 - An SF Symbol anywhere: `IconSymbol`, with a HeroUI theme colour. Never `SymbolView` with a raw
   colour.
+- A button with a label: `Button` and `Button.Label` from `@byarcadia-app/ui`, never from
+  `heroui-native`, and never a haptic wired at the call site.
+- The row above a standalone screen: `BackHeader`. Never a back button that calls `router.back()`
+  alone: on a screen a deep link opened, nothing is under it.
 - Reduce Transparency, haptics or the colour scheme: import `useReduceTransparency`,
   `createHaptics` or `createColorScheme` from `@byarcadia-app/ui`, never from the three Packages it
   re-exports.
@@ -38,7 +42,8 @@ Take these steps in order; the Setup section below holds the code they put in th
 3. Import `@byarcadia-app/ui/styles` in the CSS entry, after `heroui-native/styles`.
 4. Render `UiProvider` once, inside `HeroUINativeProvider`, with the app's `haptics`, its two modules
    imported whole, expo-router's `router` and the translated labels.
-5. Replace each glass button with `IconButton` and each `SymbolView` with `IconSymbol`.
+5. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
+   `Button` with the Package's, and each hand-built back row with `BackHeader`.
 6. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.
@@ -221,6 +226,64 @@ scheme.
 | `color`  | `"foreground"` | a HeroUI `ThemeColor`, never a raw colour |
 
 <!-- /README.md#iconsymbol -->
+
+<!-- README.md#button -->
+
+## Button
+
+`Button` is HeroUI's `Button`, its props untouched, with the provider's `haptics.light()` on each
+press, before the app's `onPress`. `Button.Label` is HeroUI's, beside it. A filled call to action
+is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, never from
+`heroui-native`.
+
+```tsx
+<Button onPress={() => router.push("/post/new")}>
+  <Button.Label>{t("home.cta")}</Button.Label>
+</Button>
+```
+
+- A disabled button takes no press, so it plays no haptic.
+- The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
+- `IconButton` plays its own haptic, by size; it never wraps `Button`.
+- `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
+  nothing calls.
+
+<!-- /README.md#button -->
+
+<!-- README.md#backheader -->
+
+## BackHeader
+
+`<BackHeader />` is the row above a standalone screen: the back chevron, and whatever the screen
+puts opposite it. The chevron is an `IconButton`, `chevron.left` and `plain` by default: a bare
+glyph on the background, never over content.
+
+```tsx
+<BackHeader>
+  <Text>{t("onboarding.step", { step, total })}</Text>
+</BackHeader>
+<BackHeader side="end" icon="xmark" variant="default" accessibilityLabel={t("close")} />
+```
+
+| prop                 | default            | what it does                                            |
+| -------------------- | ------------------ | ------------------------------------------------------- |
+| `icon`               | `"chevron.left"`   | the SF Symbol name                                      |
+| `variant`            | `"plain"`          | the `IconButton` variant; `default` draws a glass disc  |
+| `side`               | `"start"`          | `start`, with the slot opposite; `end`, with no slot    |
+| `children`           |                    | the slot opposite the button, on the `start` side alone |
+| `accessibilityLabel` | `labels.goBack`    | what VoiceOver reads, from the provider unless given    |
+| `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
+| `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
+
+- A press calls `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)`
+  otherwise. A deep link opens a screen alone in the stack, where `back()` does nothing and the
+  chevron would be dead.
+- `side="end"` closes a surface from the right corner, such as a paywall; its type takes no
+  `children`.
+- The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
+  inside its 44 pt box.
+
+<!-- /README.md#backheader -->
 
 <!-- README.md#the-re-exported-packages -->
 
