@@ -110,7 +110,8 @@ names a `~` range for `react-native-gesture-handler`, `react-native-safe-area-co
 A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
 it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
 `package.json`. `tools/bundle-check`'s `catalog.test.ts` fails when a `package.json` pins a
-dependency the catalog holds instead of taking it as `catalog:`.
+dependency the catalog holds instead of taking it as `catalog:`, and when a catalog version lies
+outside a `peerDependencies` range of a Package or Tool that names it.
 
 The tests run on that React. Where a Package's tests swap React Native or Reanimated for a
 stand-in under `test/`, the pinned version reaches the type check only, through the declarations
