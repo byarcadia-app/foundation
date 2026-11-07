@@ -523,14 +523,14 @@ export function deleteAllData(): void {
 The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
 both:
 
-| failure                                       | where it lands                                        | the app                                                     |
-| --------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
-| a migration                                   | `onError` with `"migrate"`, then `renderError`        | reports it, hides its splash screen, renders its own screen |
-| a broken foreign key after the migrations     | `onError` with `"migrate"`; the children render       | reports it and fixes the rows with its next migration       |
-| the seed's run, or a flag that fails to write | `onError` with `"seed"`                               | reports it; the person sees the app without its defaults    |
-| a read                                        | the query's `isError`, at once, as `retry` is `false` | renders something in place of the rows                      |
-| a write the person started                    | the mutation's `onError`                              | reports it and shows a notice in its own words              |
-| the wipe                                      | a throw at its caller, after the rollback             | reports it and tells the person nothing was deleted         |
+| failure                                       | where it lands                                                                                                                                 | the app                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`; the children render                                                                                                | reports it and fixes the rows with its next migration       |
+| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults    |
+| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
+| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
+| the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
 
 A report carries one of the app's operations, such as `db.migrate`, and the error.
 
