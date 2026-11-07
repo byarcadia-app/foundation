@@ -116,7 +116,7 @@ catalog:
   # Gate's Metro bundle install: the newest the peer range takes.
   "@gorhom/bottom-sheet": 5.2.14
   tailwind-merge: 3.7.0
-  tailwind-variants: 3.3.1
+  tailwind-variants: 4.0.1
 
 # The core's version is not one vitest's `vite` peer range names.
 peerDependencyRules:
