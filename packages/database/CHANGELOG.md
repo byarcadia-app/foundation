@@ -1,5 +1,13 @@
 # @byarcadia-app/database
 
+## 0.1.1
+
+### Patch Changes
+
+- 5637a25: `MigrationGate` reports a failed migration or a broken foreign key to `onError` before the error
+  screen or the app's screens run their `useEffect` mount effects. Their `useLayoutEffect`s still run
+  first.
+
 ## 0.1.0
 
 ### Minor Changes
