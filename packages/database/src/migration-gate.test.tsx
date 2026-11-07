@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { type ReactNode, useEffect, useRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
@@ -15,6 +16,9 @@ const notes = sqliteTable("notes", {
 
 const CREATE_NOTES =
   "CREATE TABLE `notes` (`id` integer PRIMARY KEY AUTOINCREMENT, `text` text NOT NULL);";
+
+/** A migration SQLite refuses: it rolls back, and the gate draws the app's error screen. */
+const FAILING_MIGRATION = "CREATE TABLE `notes` (";
 
 /** The fixture's migrations as drizzle-kit writes them for Expo, and one more on top. */
 function withMigration(statement: string): Migrations {
@@ -102,7 +106,7 @@ describe("MigrationGate", () => {
     const gate = () => (
       <MigrationGate
         db={db}
-        migrations={withMigration("CREATE TABLE `notes` (")}
+        migrations={withMigration(FAILING_MIGRATION)}
         onError={(cause, context) => {
           onError(cause, context);
         }}
@@ -117,7 +121,7 @@ describe("MigrationGate", () => {
 
     expect(onError).toHaveBeenCalledOnce();
     expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "migrate" });
-    expect(alert.textContent).toContain("CREATE TABLE `notes` (");
+    expect(alert.textContent).toContain(FAILING_MIGRATION);
     expect(screen.queryByRole("list")).toBeNull();
   });
 
@@ -345,7 +349,7 @@ describe("MigrationGate", () => {
 
   it.each([
     { outcome: "succeeds", statement: CREATE_NOTES, role: "list" },
-    { outcome: "fails", statement: "CREATE TABLE `notes` (", role: "alert" },
+    { outcome: "fails", statement: FAILING_MIGRATION, role: "alert" },
   ])("turns foreign keys back on once a migration $outcome", async ({ statement, role }) => {
     const { db } = await openTestDb(schema, migrationsFolder);
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
@@ -413,6 +417,63 @@ describe("MigrationGate", () => {
       expect.objectContaining({ message: expect.stringContaining("foreign key mismatch") }),
       { operation: "migrate" },
     );
+  });
+
+  it.each([
+    {
+      outcome: "a failed migration",
+      statement: FAILING_MIGRATION,
+      role: "alert",
+    },
+    {
+      outcome: "a broken foreign key",
+      statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
+      role: "list",
+    },
+  ])("reports $outcome before the app's screen mounts", async ({ statement, role }) => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const onError = vi.fn();
+    let reportsAtMount: number | undefined;
+    /**
+     * The app's screen: it counts the reports as it mounts, where an app hides its splash screen,
+     * and shows its content after, so the test's query finds it only once the count is in.
+     */
+    function Screen({ children }: { children: ReactNode }) {
+      const content = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        reportsAtMount ??= onError.mock.calls.length;
+        if (content.current !== null) {
+          content.current.hidden = false;
+        }
+      }, []);
+
+      return (
+        <div hidden ref={content}>
+          {children}
+        </div>
+      );
+    }
+
+    render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(statement)}
+        onError={onError}
+        renderError={(error) => (
+          <Screen>
+            <p role="alert">{error.message}</p>
+          </Screen>
+        )}>
+        <Screen>
+          <Notes db={db} />
+        </Screen>
+      </MigrationGate>,
+    );
+    await screen.findByRole(role);
+
+    expect(reportsAtMount).toBe(1);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {

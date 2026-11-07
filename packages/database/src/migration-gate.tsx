@@ -1,6 +1,6 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { Db } from "#src/db.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
@@ -138,7 +138,9 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     );
   }, [db, migrations]);
 
-  useEffect(() => {
+  // A layout effect runs in the commit that mounts the error screen or the children, before any
+  // `useEffect` of theirs: the report goes out before the app's screens act on their mount.
+  useLayoutEffect(() => {
     if (migrateReport === undefined || reported.current === migrateReport) {
       return;
     }
