@@ -15,10 +15,9 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # These follow the oldest Expo SDK the Packages support ("The versions a Package is tested on"
-      # in `README.md`), pinned in `pnpm-workspace.yaml`'s `catalog`: the core, and the peers of
-      # heroui-native and `ui` that SDK pins. Each takes what that SDK's `bundledNativeModules.json`
-      # allows: none for an exact pin, a patch for a `~` range. The type packages also take a patch.
+      # The oldest supported Expo SDK's versions ("The versions a Package is tested on" in `README.md`)
+      # take what its `bundledNativeModules.json` allows: no update for an exact pin, a patch for a
+      # `~` range. The type packages take a patch within that SDK's React minor.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"
