@@ -73,13 +73,19 @@ const FAB_INSET = {
 const KEYBOARD_GAP = 8;
 
 /**
- * The content padding of a shape, for a child that is itself the scroll view (`scrolls="child"`)
- * and carries it on its own content container.
+ * The content padding of a shape. The scaffold puts it on its own content; a child that is itself
+ * the scroll view (`scrolls="child"`) carries it on its content container.
  */
-export function screenContentClasses(padding: ScreenPadding, hasFooter = false): string {
+export function screenContentClasses(
+  padding: ScreenPadding,
+  { flowHeader = false, footer = false }: { flowHeader?: boolean; footer?: boolean } = {},
+): string {
   return (
-    cn(GUTTER[padding], TOP_INSET[padding], BOTTOM_INSET[padding][hasFooter ? "footed" : "bare"]) ??
-    ""
+    cn(
+      GUTTER[padding],
+      flowHeader ? "" : TOP_INSET[padding],
+      BOTTOM_INSET[padding][footer ? "footed" : "bare"],
+    ) ?? ""
   );
 }
 
@@ -110,12 +116,14 @@ export function ScreenLayout({
   const hasHeader = Boolean(header);
   const hasFooter = Boolean(footer);
   const isHeaderFloating = hasHeader && headerMode === "floating";
+  const hasFlowHeader = hasHeader && !isHeaderFloating;
 
   const contentClasses = cn(
     "gap-6",
-    GUTTER[padding],
-    hasHeader && !isHeaderFloating ? "" : TOP_INSET[padding],
-    BOTTOM_INSET[padding][hasFooter ? "footed" : "bare"],
+    screenContentClasses(padding, {
+      flowHeader: hasFlowHeader,
+      footer: hasFooter,
+    }),
     contentContainerClassName,
   );
 
@@ -165,7 +173,7 @@ export function ScreenLayout({
       {/* First, so it lies under every other slot. */}
       {background}
 
-      {hasHeader && !isHeaderFloating ? <View className={HEADER_INSET}>{header}</View> : null}
+      {hasFlowHeader ? <View className={HEADER_INSET}>{header}</View> : null}
 
       {scrolls === true ? (
         <StyledKeyboardAwareScrollView
@@ -173,7 +181,6 @@ export function ScreenLayout({
           bottomOffset={keyboardCover}
           className="flex-1"
           contentContainerClassName={cn("grow", contentClasses)}
-          // oxlint-disable-next-line anti-slop/no-padding-in-class-and-style -- the reserve replaces the top inset on purpose
           contentContainerStyle={headerReserve}
           onScroll={
             scrollOffset !== undefined || keyboardBlock !== undefined || hasScrollFade
@@ -204,7 +211,6 @@ export function ScreenLayout({
       ) : (
         <View
           className={cn("flex-1", scrolls === "child" ? contentContainerClassName : contentClasses)}
-          // oxlint-disable-next-line anti-slop/no-padding-in-class-and-style -- the reserve replaces the top inset on purpose
           style={headerReserve}>
           {children}
         </View>

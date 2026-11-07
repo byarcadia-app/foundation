@@ -173,7 +173,7 @@ type ScreenLayoutProps = {
   padding: ScreenPadding;
   /**
    * `false` for a screen that must not move, such as a pager or a centred empty state. `"child"`
-   * where the content is itself a scroll view and carries `screenContentClasses(padding)`.
+   * where the content is itself a scroll view and carries `screenContentClasses`.
    */
   scrolls?: boolean | "child";
   /** Pinned above the content and outside the scroll area: a progress bar, a back header. */
@@ -197,10 +197,13 @@ type ScreenLayoutProps = {
   testID?: string;
 };
 /**
- * The content padding of a shape, for a child that is itself the scroll view (`scrolls="child"`)
- * and carries it on its own content container.
+ * The content padding of a shape. The scaffold puts it on its own content; a child that is itself
+ * the scroll view (`scrolls="child"`) carries it on its content container.
  */
-export declare function screenContentClasses(padding: ScreenPadding, hasFooter?: boolean): string;
+export declare function screenContentClasses(padding: ScreenPadding, { flowHeader, footer }?: {
+  flowHeader?: boolean;
+  footer?: boolean;
+}): string;
 /**
  * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
  * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
