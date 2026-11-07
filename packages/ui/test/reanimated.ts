@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import type { SharedValue } from "react-native-reanimated";
 
 import { View } from "./react-native.tsx";
 
@@ -13,21 +14,61 @@ export function ReducedMotionConfig(): null {
   return null;
 }
 
-/** A shared value on the JS thread alone: a read answers the last write at once. */
-export type Mutable<T> = { value: T; get: () => T; set: (next: T) => void };
+/** Bumped by every write to a shared value: the UI thread's next frame. */
+let frame = 0;
+const frameListeners = new Set<() => void>();
 
-export function makeMutable<T>(initial: T): Mutable<T> {
-  const mutable: Mutable<T> = {
-    value: initial,
-    get: () => mutable.value,
+const subscribeToFrames = (listener: () => void) => {
+  frameListeners.add(listener);
+  return () => {
+    frameListeners.delete(listener);
+  };
+};
+
+const nextFrame = () => {
+  frame += 1;
+  for (const listener of frameListeners) {
+    listener();
+  }
+};
+
+/** A shared value on the JS thread alone: a read answers the last write at once. */
+export function makeMutable<T>(initial: T): SharedValue<T> {
+  const isUpdater = (next: T | ((value: T) => T)): next is (value: T) => T =>
+    typeof next === "function";
+  let current = initial;
+  const listeners = new Map<number, (value: T) => void>();
+  const write = (next: T) => {
+    current = next;
+    for (const listener of listeners.values()) {
+      listener(next);
+    }
+    nextFrame();
+  };
+  return {
+    get value() {
+      return current;
+    },
+    set value(next) {
+      write(next);
+    },
+    get: () => current,
     set: (next) => {
-      mutable.value = next;
+      write(isUpdater(next) ? next(current) : next);
+    },
+    addListener: (id, listener) => {
+      listeners.set(id, listener);
+    },
+    removeListener: (id) => {
+      listeners.delete(id);
+    },
+    modify: (modifier) => {
+      write(modifier === undefined ? current : modifier(current));
     },
   };
-  return mutable;
 }
 
-export function useSharedValue<T>(initial: T): Mutable<T> {
+export function useSharedValue<T>(initial: T): SharedValue<T> {
   return useState(() => makeMutable(initial))[0];
 }
 
@@ -35,12 +76,14 @@ export function useDerivedValue<T>(derive: () => T): { get: () => T } {
   return { get: derive };
 }
 
-/** The handler itself: the scaffold's tests never scroll. */
+/** The handler itself, called with the native event as a worklet gets it: no `nativeEvent` wrap. */
 export function useAnimatedScrollHandler<E>(handler: (event: E) => void): (event: E) => void {
   return handler;
 }
 
+/** Re-run on every frame a shared value changes, as the UI thread re-runs the worklet. */
 export function useAnimatedStyle<S>(style: () => S): S {
+  useSyncExternalStore(subscribeToFrames, () => frame);
   return style();
 }
 

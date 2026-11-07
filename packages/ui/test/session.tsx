@@ -35,6 +35,7 @@ export async function launchApp({
   const heroui = await import("#test/heroui-native.tsx");
   const keyboard = await import("#test/keyboard-controller.tsx");
   const safeArea = await import("#test/safe-area-context.ts");
+  const reanimated = await import("#test/reanimated.ts");
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   uniwind.paintTheme(theme);
   safeArea.setDeviceInsets(insets);
@@ -74,5 +75,30 @@ export async function launchApp({
     themeValue: heroui.themeValue,
     setSystemSetting: reactNative.setSystemSetting,
     paintTheme: uniwind.paintTheme,
+    /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
+    View: reactNative.View,
+    makeMutable: reanimated.makeMutable,
+    placeInWindow: reactNative.placeInWindow,
+    styleOf: reactNative.styleOf,
+    scrolledTo: keyboard.scrolledTo,
+    // The platform's events, each in `act`, as Testing Library's `fireEvent` runs a DOM event.
+    fireLayout: (...args: Parameters<typeof reactNative.fireLayout>) => {
+      act(() => reactNative.fireLayout(...args));
+    },
+    scrollContent: (...args: Parameters<typeof keyboard.scrollContent>) => {
+      act(() => keyboard.scrollContent(...args));
+    },
+    resizeContent: (...args: Parameters<typeof keyboard.resizeContent>) => {
+      act(() => keyboard.resizeContent(...args));
+    },
+    focusInput: (...args: Parameters<typeof keyboard.focusInput>) => {
+      act(() => keyboard.focusInput(...args));
+    },
+    showKeyboard: (height: number) => {
+      act(() => keyboard.showKeyboard(height));
+    },
+    hideKeyboard: () => {
+      act(() => keyboard.hideKeyboard());
+    },
   };
 }
