@@ -74,21 +74,44 @@ function manifestsIn(group: "packages" | "tools"): Manifest[] {
     .map((dir) => readManifest(dir));
 }
 
-/** The names the default catalog of `pnpm-workspace.yaml` holds. */
-function catalog(): Set<string> {
+/** How the comment that opens the catalog's block of the oldest supported Expo SDK begins. */
+const oldestSdkComment = "The versions of the oldest Expo SDK the Packages support";
+
+/** A run of names in the default catalog, and the comment lines above it joined by spaces. */
+type CatalogBlock = { comment: string; names: string[] };
+
+/** The blocks of the default catalog of `pnpm-workspace.yaml`, in order. */
+function catalogBlocks(): CatalogBlock[] {
   const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
   // Its indented lines, blank and comment lines among them, up to the next top-level line.
-  const block = /^catalog:\n((?:(?: .*)?\n)+)/m.exec(workspace)?.[1] ?? "";
-  const entries = block.split("\n").filter((line) => !blankOrComment.test(line));
-  return new Set(
-    entries.map((line) => {
+  const lines = /^catalog:\n((?:(?: .*)?\n)+)/m.exec(workspace)?.[1]?.split("\n") ?? [];
+  const blocks: CatalogBlock[] = [];
+  let current: CatalogBlock = { comment: "", names: [] };
+  for (const line of lines) {
+    const comment = /^ *# ?(.*)$/.exec(line)?.[1];
+    if (comment !== undefined) {
+      if (current.names.length > 0) {
+        blocks.push(current);
+        current = { comment: "", names: [] };
+      }
+      current.comment = current.comment === "" ? comment : `${current.comment} ${comment}`;
+    } else if (!blankOrComment.test(line)) {
       const name = /^ +"?([^\s"#:]+)"?: \S+$/.exec(line)?.[1];
       if (name === undefined) {
         throw new Error(`The catalog holds a line that is not \`name: version\`: ${line}`);
       }
-      return name;
-    }),
-  );
+      current.names.push(name);
+    }
+  }
+  if (current.names.length > 0) {
+    blocks.push(current);
+  }
+  return blocks;
+}
+
+/** The names the default catalog of `pnpm-workspace.yaml` holds. */
+function catalog(): Set<string> {
+  return new Set(catalogBlocks().flatMap(({ names }) => names));
 }
 
 /**
@@ -120,8 +143,12 @@ function dependabotIgnores(): Map<string, string[]> {
   return ignores;
 }
 
-test("the catalog holds the versions of the oldest supported Expo SDK", () => {
-  expect([...catalog()]).toEqual(expect.arrayContaining(Object.keys(oldestSdkIgnores)));
+test("the catalog's oldest-SDK block holds the versions of the oldest supported Expo SDK and no other", () => {
+  const blocks = catalogBlocks().filter(({ comment }) => comment.startsWith(oldestSdkComment));
+
+  expect(blocks.map(({ names }) => [...names].sort())).toEqual([
+    Object.keys(oldestSdkIgnores).sort(),
+  ]);
 });
 
 test("every manifest that lists a dependency the catalog holds takes it as `catalog:`", () => {
