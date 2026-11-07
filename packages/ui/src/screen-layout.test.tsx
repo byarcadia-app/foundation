@@ -299,6 +299,32 @@ describe("ScreenLayout", () => {
     expect(screen.getByTestId("screen").firstElementChild).toBe(screen.getByTestId("background"));
   });
 
+  test('refuses a floating header where scrolls is "child", and takes every other pair', async () => {
+    const { ui } = await launchApp();
+    type Base = Pick<ScreenLayoutProps, "children" | "padding">;
+
+    // Built, never rendered: the type check is the proof, at the call site a screen writes.
+    const refused = (
+      // @ts-expect-error -- the child's scroll view has no room the scaffold can reserve.
+      <ui.ScreenLayout padding="standalone" scrolls="child" headerMode="floating" header={<span />}>
+        <span />
+      </ui.ScreenLayout>
+    );
+
+    expect(refused).toBeTruthy();
+    expectTypeOf<
+      Base & { scrolls: "child"; headerMode: "floating" }
+    >().not.toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: "child"; headerMode: "flow" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: "child" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: true; headerMode: "floating" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: true; headerMode: "flow" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: false; headerMode: "floating" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { scrolls: false; headerMode: "flow" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { headerMode: "floating" }>().toExtend<ScreenLayoutProps>();
+    expectTypeOf<Base & { headerMode: "flow" }>().toExtend<ScreenLayoutProps>();
+  });
+
   test("no prop takes a glow or a design board", () => {
     expectTypeOf<ScreenLayoutProps>().not.toHaveProperty("glow");
     expectTypeOf<ScreenLayoutProps>().not.toHaveProperty("devBoard");

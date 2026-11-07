@@ -325,6 +325,12 @@ height and passes under it as it scrolls. It suits content meant to run under th
 glass chevron there, never a `plain` one. `scrollOffset` takes the content's offset, for a header
 that reacts to it.
 
+The props type refuses `headerMode="floating"` with `scrolls="child"`. The scaffold reserves the
+header's height on the content it renders, and under `"child"` the scroll view is the child's:
+the reserve would land outside it, so the content would never pass under the header, and the
+child's own top inset would clear the status bar a second time. A screen whose content is itself
+the scroll view takes a `flow` header.
+
 ### The keyboard
 
 - The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
