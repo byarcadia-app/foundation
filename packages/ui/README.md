@@ -404,13 +404,12 @@ test of `keyboardBlock` stubs three calls:
   `useReanimatedFocusedInput` places the focused input at an `absoluteY` of 100, and the block's
   frame must contain it. The preset shares one `measureInWindow()` mock across every `View`,
   `Text`, `TextInput` and `ScrollView`, so the stub answers for all of them, not only the block.
-- `KeyboardEvents.addListener()` keeps each listener by its event name and still returns
-  `{ remove }`. The test sends `keyboardWillShow` the keyboard's `height` and `duration`.
+- `KeyboardEvents.addListener()` keeps each listener by its event name and returns `{ remove }`.
+  The test calls the `keyboardWillShow` listener with an event that holds the keyboard's `height`
+  and `duration`.
 
 `scrollTo()` is already a mock on the Jest `ScrollView`, so it needs no stub and the test asserts on
-it. The block scrolls only when it reaches below the band between the chrome and the lifted footer. The preset's window is
-1334 points tall. The Jest `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from an
-offset of 0.
+it. That `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from an offset of 0.
 
 ## Errors
 
