@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react";
 import type { ReactElement } from "react";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
 
 import {
@@ -14,6 +15,8 @@ type Launch = GlassGates & {
   isReduceTransparencyEnabled?: boolean;
   /** The theme Uniwind paints. */
   theme?: "light" | "dark";
+  /** The device's safe-area insets; none by default. */
+  insets?: Partial<EdgeInsets>;
 };
 
 /**
@@ -23,14 +26,18 @@ type Launch = GlassGates & {
 export async function launchApp({
   isReduceTransparencyEnabled = false,
   theme = "light",
+  insets = {},
   ...gates
 }: Launch = {}) {
   vi.resetModules();
   const reactNative = await import("#test/react-native.tsx");
   const uniwind = await import("#test/uniwind.ts");
   const heroui = await import("#test/heroui-native.tsx");
+  const keyboard = await import("#test/keyboard-controller.tsx");
+  const safeArea = await import("#test/safe-area-context.ts");
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   uniwind.paintTheme(theme);
+  safeArea.setDeviceInsets(insets);
 
   const ui = await import("#src/index.ts");
   const glassEffect = createFakeGlassEffect(gates);
@@ -62,6 +69,8 @@ export async function launchApp({
     router,
     renderInApp,
     renderedButtons: heroui.renderedButtons,
+    renderedScrollViews: keyboard.renderedScrollViews,
+    renderedStickyViews: keyboard.renderedStickyViews,
     themeValue: heroui.themeValue,
     setSystemSetting: reactNative.setSystemSetting,
     paintTheme: uniwind.paintTheme,

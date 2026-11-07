@@ -100,6 +100,7 @@ catalog:
   heroui-native: 1.0.11
   i18next: 26.5.12
   posthog-react-native: 4.85.1
+  react-native-keyboard-controller: 1.21.9
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.0
   uniwind: 1.13.1
