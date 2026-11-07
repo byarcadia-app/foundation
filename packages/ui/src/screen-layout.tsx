@@ -73,8 +73,8 @@ const FAB_INSET = {
 const KEYBOARD_GAP = 8;
 
 /**
- * The content padding of a shape, which the scaffold puts on its own content and a child that is
- * itself the scroll view (`scrolls="child"`) carries on its content container.
+ * The content padding of a shape. The scaffold puts it on its own content; a child that is itself
+ * the scroll view (`scrolls="child"`) carries it on its content container.
  */
 export function screenContentClasses(
   padding: ScreenPadding,
