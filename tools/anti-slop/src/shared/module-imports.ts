@@ -21,7 +21,7 @@ export function reexportedName(specifier: ESTree.ExportSpecifier): string {
   return local.type === "Literal" ? local.value : local.name;
 }
 
-// What one file imports from one module. `createOnce` builds a rule's visitor once for the whole
+// What one file imports, or binds whole, from one module. `createOnce` builds a rule's visitor once for the whole
 // run, so the rule calls `reset` from its `before` hook.
 export class ModuleImports {
   readonly #source: string;
@@ -55,6 +55,25 @@ export class ModuleImports {
     }
 
     return named;
+  }
+
+  // A name bound to the whole module some other way, such as `const NS = require(…)`.
+  addNamespace(local: string): void {
+    this.#namespaces.add(local);
+  }
+
+  isNamespace(local: string): boolean {
+    return this.#namespaces.has(local);
+  }
+
+  // The export a namespace member names as a tag: `GlassView` for `<GlassEffect.GlassView>`.
+  jsxNamespaceMember(node: ESTree.JSXMemberExpression): string | null {
+    const { object } = node;
+    if (object.type !== "JSXIdentifier" || !this.#namespaces.has(object.name)) {
+      return null;
+    }
+
+    return node.property.name;
   }
 
   // The export a namespace member names: `interpolateColor` for `Reanimated.interpolateColor`.
