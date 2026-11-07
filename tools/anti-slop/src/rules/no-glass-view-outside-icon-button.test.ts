@@ -85,6 +85,11 @@ new RuleTester().run("no-glass-view-outside-icon-button", noGlassViewOutsideIcon
       errors,
     },
     {
+      name: "a namespace destructured by name beside a rest element, once",
+      code: 'import * as GlassEffect from "expo-glass-effect";\nconst { GlassView, ...glass } = GlassEffect;',
+      errors,
+    },
+    {
       name: "a dynamic import destructured",
       code: 'const { GlassView } = await import("expo-glass-effect");',
       errors,

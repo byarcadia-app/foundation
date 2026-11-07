@@ -47,11 +47,12 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
           return;
         }
 
-        // A rest element gathers every export the pattern leaves unnamed, this one among them.
-        for (const property of pattern.properties) {
-          if (property.type === "RestElement" || staticPropertyKey(property) === name) {
-            report(property);
-          }
+        const named = pattern.properties.find((property) => staticPropertyKey(property) === name);
+        // A rest element gathers every export the pattern leaves unnamed: this one, unless named.
+        const rest = pattern.properties.find((property) => property.type === "RestElement");
+        const reached = named ?? rest;
+        if (reached !== undefined) {
+          report(reached);
         }
       }
 
@@ -63,16 +64,16 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
         }
 
         const moduleObject = node.parent?.type === "AwaitExpression" ? node.parent : node;
-        const use = moduleObject.parent;
-        if (use?.type === "MemberExpression" && use.object === moduleObject) {
-          if (staticMemberName(use) === name) {
-            report(use);
+        const holder = moduleObject.parent;
+        if (holder?.type === "MemberExpression" && holder.object === moduleObject) {
+          if (staticMemberName(holder) === name) {
+            report(holder);
           }
-        } else if (use?.type === "VariableDeclarator" && use.init === moduleObject) {
-          if (use.id.type === "Identifier") {
-            imports.addNamespace(use.id.name);
+        } else if (holder?.type === "VariableDeclarator" && holder.init === moduleObject) {
+          if (holder.id.type === "Identifier") {
+            imports.addNamespace(holder.id.name);
           } else {
-            checkPattern(use.id);
+            checkPattern(holder.id);
           }
         }
       }

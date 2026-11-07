@@ -55,6 +55,11 @@ new RuleTester().run("no-heroui-button-outside-button", noHerouiButtonOutsideBut
       errors,
     },
     {
+      name: "a require that names the export beside a rest element, once",
+      code: 'const { Button, ...hero } = require("heroui-native");',
+      errors,
+    },
+    {
       name: "a namespace member passed on",
       code: 'import * as Hero from "heroui-native";\nconst Pressable = Hero.Button;',
       errors,
