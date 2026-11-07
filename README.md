@@ -101,10 +101,10 @@ Its React Native, 0.86, is the floor of every `react-native` peer. The `catalog`
 `pnpm-workspace.yaml` pins `react`, `react-dom`, `react-native` and `react-native-reanimated` at the
 exact versions that `bundledNativeModules.json` in SDK 57's `expo` package names. It holds
 `@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. It holds `expo`, `expo-blur`,
-`expo-router` and `expo-sqlite` on SDK 57. It pins the six peers of `ui` that SDK 57 pins at a
-version the same file allows: `react-native-gesture-handler`, `react-native-keyboard-controller`,
-`react-native-safe-area-context`, `react-native-screens`, `react-native-svg` and
-`react-native-worklets`.
+`expo-router` and `expo-sqlite` on SDK 57. It holds six peers of `ui` and heroui-native to that
+file too: `react-native-keyboard-controller`, `react-native-svg` and `react-native-worklets` at the
+exact version it pins, and `react-native-gesture-handler`, `react-native-safe-area-context` and
+`react-native-screens` within the `~` range it names.
 
 A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
 it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
@@ -115,13 +115,13 @@ The tests run on that React. Where a Package's tests swap React Native or Reanim
 stand-in under `test/`, the pinned version reaches the type check only, through the declarations
 it ships.
 
-Dependabot never moves the four (`.github/dependabot.yml`). It moves the two type packages by a
-patch only. It never moves the four Expo modules either. SDK 58 publishes with trust evidence
-from 2026-09-29, and `trustPolicy: no-downgrade` refuses each SDK 57 patch published without it
-after that date. A patch of one moves by hand, with the owner's yes on an exact
-`trustPolicyExclude` entry. It moves the six peers of `ui` only as far as `bundledNativeModules.json`
-allows: never where it pins an exact version, by a patch where it names a `~` range.
-`catalog.test.ts` fails when a rule for one of the sixteen differs from these.
+Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-reanimated`
+(`.github/dependabot.yml`). It moves the two type packages by a patch only. Of the six peers, it
+moves only the three with a `~` range, and by a patch only. It never moves the four Expo modules.
+SDK 58 publishes with trust evidence from 2026-09-29, and `trustPolicy: no-downgrade` refuses each
+SDK 57 patch published without it after that date. A patch of one moves by hand, with the owner's
+yes on an exact `trustPolicyExclude` entry. `catalog.test.ts` fails when a rule for one of the
+sixteen differs from these.
 
 When the oldest supported SDK changes, one change moves the sixteen in the catalog to the new SDK's
 versions. The same change raises each `react-native` peer to that SDK's React Native. A peer range
