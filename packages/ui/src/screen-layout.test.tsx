@@ -360,6 +360,9 @@ const viewAround = (testID: string): Element => {
 
 const scrollView = (): Element => screen.getByTestId("scroll-view");
 
+/** The keyboard block a test renders inside the scaffold. */
+const blockView = (): Element => screen.getByTestId("block");
+
 const contentContainer = (): Element => {
   const container = scrollView().firstElementChild;
   if (container === null) {
@@ -451,7 +454,7 @@ const opacityOfFade = (app: App): ViewStyle["opacity"] => {
 };
 
 /** A footed screen whose viewport is 700 pt tall over content `contentHeight` tall. */
-const renderContent = async (contentHeight: number): Promise<App> => {
+const renderFootedScreen = async (contentHeight: number): Promise<App> => {
   const app = await launchApp();
   render(
     <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
@@ -466,7 +469,7 @@ const renderContent = async (contentHeight: number): Promise<App> => {
 describe("ScreenLayout's scroll fade", () => {
   test("shows while content remains below the footer and hides at the end", async () => {
     // 500 pt scroll below the viewport; the fade runs over the last 40.
-    const app = await renderContent(1200);
+    const app = await renderFootedScreen(1200);
 
     expect(opacityOfFade(app)).toBe(1);
 
@@ -480,13 +483,13 @@ describe("ScreenLayout's scroll fade", () => {
   });
 
   test("stays hidden over content that fits the viewport", async () => {
-    const app = await renderContent(600);
+    const app = await renderFootedScreen(600);
 
     expect(opacityOfFade(app)).toBe(0);
   });
 
   test("yields to the footer's layer while the keyboard is up", async () => {
-    const app = await renderContent(1200);
+    const app = await renderFootedScreen(1200);
 
     app.showKeyboard(336);
 
@@ -558,7 +561,7 @@ describe("ScreenLayout's keyboardBlock", () => {
       </app.ui.ScreenLayout>,
     );
 
-    app.placeInWindow(scrollView(), { y: 0, height: app.window.height });
+    app.placeInWindow(scrollView(), { y: 0, height: app.windowSize.height });
     if (hasFooter) {
       app.fireLayout(viewAround("footer"), { height: 104 });
     }
@@ -568,7 +571,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     if (scrolledBy !== undefined) {
       app.scrollContent(scrollView(), scrolledBy);
     }
-    app.placeInWindow(screen.getByTestId("block"), blockFrame);
+    app.placeInWindow(blockView(), blockFrame);
     app.focusInput(inputTop);
     app.showKeyboard(KEYBOARD);
 
@@ -631,7 +634,7 @@ describe("ScreenLayout's keyboardBlock", () => {
   test("scrolls no further once the keyboard is up and the block sits where the scroll took it", async () => {
     const app = await raiseKeyboardOver({ blockFrame: { y: 400, height: 120 }, inputTop: 420 });
 
-    app.placeInWindow(screen.getByTestId("block"), { y: 302, height: 120 });
+    app.placeInWindow(blockView(), { y: 302, height: 120 });
     app.settleKeyboard(KEYBOARD);
 
     expect(app.scrolledTo).toEqual([{ y: 98, animated: true }]);
@@ -642,7 +645,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     const app = await raiseKeyboardOver({ blockFrame: { y: 400, height: 120 }, inputTop: 420 });
 
     app.scrollContent(scrollView(), 90);
-    app.placeInWindow(screen.getByTestId("block"), { y: 310, height: 120 });
+    app.placeInWindow(blockView(), { y: 310, height: 120 });
     app.settleKeyboard(KEYBOARD);
 
     expect(app.scrolledTo).toEqual([
@@ -655,7 +658,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     // The block now runs 0 to 422, 78 short of its whole 500.
     const app = await raiseKeyboardOver({ blockFrame: { y: 100, height: 500 }, inputTop: 150 });
 
-    app.placeInWindow(screen.getByTestId("block"), { y: 0, height: 422 });
+    app.placeInWindow(blockView(), { y: 0, height: 422 });
     app.settleKeyboard(KEYBOARD);
 
     expect(app.squeeze()).toBe(78);

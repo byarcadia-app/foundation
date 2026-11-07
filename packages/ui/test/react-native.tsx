@@ -59,7 +59,11 @@ export const WINDOW = { width: 393, height: 852 } as const;
 /** React Native's `StyleSheet.flatten`: later entries win, falsy ones drop out. */
 function flatten(style: StyleInput): ViewStyle {
   if (Array.isArray(style)) {
-    return Object.assign({}, ...style.map(flatten));
+    const flat: ViewStyle = {};
+    for (const entry of style) {
+      Object.assign(flat, flatten(entry));
+    }
+    return flat;
   }
   return style ? { ...style } : {};
 }
