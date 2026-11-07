@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef } from "react";
+import { useImperativeHandle } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
 import type {
   FocusedInputLayoutChangedEvent,
@@ -6,7 +6,7 @@ import type {
   KeyboardEventData,
 } from "react-native-keyboard-controller";
 
-import { hostRef, measureElementInWindow } from "./react-native.tsx";
+import { WINDOW, hostRef, useHostElement } from "./react-native.tsx";
 import type { LayoutEvent } from "./react-native.tsx";
 import { makeMutable } from "./reanimated.ts";
 
@@ -55,7 +55,7 @@ export function scrollContent(element: Element, y: number): void {
 
 /** What iOS does once the content of the scroll view drawn as `element` lays out `height` tall. */
 export function resizeContent(element: Element, height: number): void {
-  scrollerOf(element).onContentSizeChange?.(393, height);
+  scrollerOf(element).onContentSizeChange?.(WINDOW.width, height);
 }
 
 /**
@@ -79,24 +79,18 @@ export function KeyboardAwareScrollView({
     contentContainerStyle,
     bottomOffset,
   });
-  const element = useRef<Element | null>(null);
+  const host = useHostElement(onLayout, undefined);
   useImperativeHandle(ref, () => ({
-    getNativeScrollRef: () => ({
-      measureInWindow: (callback: Parameters<typeof measureElementInWindow>[1]) => {
-        measureElementInWindow(element.current, callback);
-      },
-    }),
+    getNativeScrollRef: () => ({ measureInWindow: host.measureInWindow }),
     scrollTo: (target: ScrollTarget) => {
       scrolledTo.push(target);
       onScroll?.({ contentOffset: { x: 0, y: target.y } });
     },
   }));
-  const host = hostRef(onLayout, undefined);
   return (
     <div
       ref={(node) => {
-        element.current = node;
-        host(node);
+        host.attach(node);
         if (node !== null) {
           scrollers.set(node, { onScroll, onContentSizeChange });
         }
@@ -149,18 +143,21 @@ export function useReanimatedFocusedInput(): {
   return { input: focusedInput, update: () => Promise.resolve() };
 }
 
+const GUTTER = 16;
+
 /** What the library reports once the person taps a field whose top sits at `absoluteY` in the window. */
-export function focusInput({
-  absoluteY,
-  height = 44,
-}: {
-  absoluteY: number;
-  height?: number;
-}): void {
+export function focusInput(absoluteY: number): void {
   focusedInput.set({
     target: 1,
     parentScrollViewTarget: 2,
-    layout: { x: 0, y: absoluteY, width: 361, height, absoluteX: 16, absoluteY },
+    layout: {
+      x: 0,
+      y: absoluteY,
+      width: WINDOW.width - 2 * GUTTER,
+      height: 44,
+      absoluteX: GUTTER,
+      absoluteY,
+    },
   });
 }
 
@@ -200,6 +197,14 @@ export function showKeyboard(height: number): void {
   keyboardAnimation.progress.set(1);
   keyboardAnimation.height.set(-height);
   emit("keyboardWillShow", height);
+}
+
+/**
+ * What iOS sends once the keyboard is up. Apart from `showKeyboard`, so a test first moves its
+ * views where the scroll took them: placed frames stay where the test put them.
+ */
+export function settleKeyboard(height: number): void {
+  emit("keyboardDidShow", height);
 }
 
 /** What iOS does as the keyboard starts to fall: it ends down at once. */

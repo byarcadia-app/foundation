@@ -54,7 +54,7 @@ const hosts = new WeakMap<Element, Host>();
 const windowRects = new WeakMap<Element, Rect>();
 
 /** An iPhone 16's window. */
-const WINDOW = { width: 393, height: 852 };
+export const WINDOW = { width: 393, height: 852 } as const;
 
 /** React Native's `StyleSheet.flatten`: later entries win, falsy ones drop out. */
 function flatten(style: StyleInput): ViewStyle {
@@ -78,13 +78,30 @@ export function hostRef(
 
 type WindowCallback = (x: number, y: number, width: number, height: number) => void;
 
-/** Answers at once with the frame the test placed `element` at; a view never placed throws. */
-export function measureElementInWindow(element: Element | null, callback: WindowCallback): void {
-  const rect = element === null ? undefined : windowRects.get(element);
-  if (rect === undefined) {
-    throw new Error("measureInWindow on a view the test never placed in the window");
-  }
-  callback(rect.x, rect.y, rect.width, rect.height);
+type HostElement = {
+  /** The `ref` of the `div` that draws the host view. */
+  attach: (element: Element | null) => void;
+  /** Answers at once with the frame the test placed the view at; a view never placed throws. */
+  measureInWindow: (callback: WindowCallback) => void;
+};
+
+/** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
+export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
+  const element = useRef<Element | null>(null);
+  const host = hostRef(onLayout, style);
+  return {
+    attach: (node) => {
+      element.current = node;
+      host(node);
+    },
+    measureInWindow: (callback) => {
+      const rect = element.current === null ? undefined : windowRects.get(element.current);
+      if (rect === undefined) {
+        throw new Error("measureInWindow on a view the test never placed in the window");
+      }
+      callback(rect.x, rect.y, rect.width, rect.height);
+    },
+  };
 }
 
 /** Where the view drawn as `element` sits in the window from now on. */
@@ -131,18 +148,12 @@ export function View({
   onLayout,
   ref,
 }: ViewProps): ReactElement {
-  const element = useRef<Element | null>(null);
-  useImperativeHandle(ref, () => ({
-    measureInWindow: (callback: WindowCallback) => {
-      measureElementInWindow(element.current, callback);
-    },
-  }));
-  const host = hostRef(onLayout, style);
+  const host = useHostElement(onLayout, style);
+  useImperativeHandle(ref, () => ({ measureInWindow: host.measureInWindow }));
   return (
     <div
       ref={(node) => {
-        element.current = node;
-        host(node);
+        host.attach(node);
       }}
       className={className}
       data-pointer-events={pointerEvents}

@@ -81,24 +81,19 @@ export async function launchApp({
     placeInWindow: reactNative.placeInWindow,
     styleOf: reactNative.styleOf,
     scrolledTo: keyboard.scrolledTo,
-    // The platform's events, each in `act`, as Testing Library's `fireEvent` runs a DOM event.
-    fireLayout: (...args: Parameters<typeof reactNative.fireLayout>) => {
-      act(() => reactNative.fireLayout(...args));
-    },
-    scrollContent: (...args: Parameters<typeof keyboard.scrollContent>) => {
-      act(() => keyboard.scrollContent(...args));
-    },
-    resizeContent: (...args: Parameters<typeof keyboard.resizeContent>) => {
-      act(() => keyboard.resizeContent(...args));
-    },
-    focusInput: (...args: Parameters<typeof keyboard.focusInput>) => {
-      act(() => keyboard.focusInput(...args));
-    },
-    showKeyboard: (height: number) => {
-      act(() => keyboard.showKeyboard(height));
-    },
-    hideKeyboard: () => {
-      act(() => keyboard.hideKeyboard());
-    },
+    fireLayout: inAct(reactNative.fireLayout),
+    scrollContent: inAct(keyboard.scrollContent),
+    resizeContent: inAct(keyboard.resizeContent),
+    focusInput: inAct(keyboard.focusInput),
+    showKeyboard: inAct(keyboard.showKeyboard),
+    settleKeyboard: inAct(keyboard.settleKeyboard),
+    hideKeyboard: inAct(keyboard.hideKeyboard),
+  };
+}
+
+/** A platform event in `act`, as Testing Library's `fireEvent` runs a DOM event. */
+function inAct<A extends unknown[]>(fire: (...args: A) => void): (...args: A) => void {
+  return (...args) => {
+    act(() => fire(...args));
   };
 }
