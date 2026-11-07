@@ -417,28 +417,26 @@ describe("MigrationGate", () => {
 
   it.each([
     {
-      outcome: "a migration that fails, before the error screen",
+      outcome: "a migration that fails before the error screen renders",
       statement: "CREATE TABLE `notes` (",
       role: "alert",
     },
     {
-      outcome: "a broken foreign key, before the children",
+      outcome: "a broken foreign key before the children render",
       statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
       role: "list",
     },
-  ])("reports $outcome render", async ({ statement, role }) => {
+  ])("reports $outcome", async ({ statement, role }) => {
     const { db } = await openTestDb(schema, migrationsFolder);
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
     db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
     const onError = vi.fn();
-    const reportsAtFirstRender: number[] = [];
-    const seeReports = () => {
-      if (reportsAtFirstRender.length === 0) {
-        reportsAtFirstRender.push(onError.mock.calls.length);
-      }
+    let reportsAtFirstRender: number | undefined;
+    const recordReportCount = () => {
+      reportsAtFirstRender ??= onError.mock.calls.length;
     };
     function Screen() {
-      seeReports();
+      recordReportCount();
 
       return <Notes db={db} />;
     }
@@ -449,7 +447,7 @@ describe("MigrationGate", () => {
         migrations={withMigration(statement)}
         onError={onError}
         renderError={(error) => {
-          seeReports();
+          recordReportCount();
 
           return <p role="alert">{error.message}</p>;
         }}>
@@ -458,7 +456,7 @@ describe("MigrationGate", () => {
     );
     await screen.findByRole(role);
 
-    expect(reportsAtFirstRender).toEqual([1]);
+    expect(reportsAtFirstRender).toBe(1);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {

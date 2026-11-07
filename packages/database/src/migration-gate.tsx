@@ -1,6 +1,6 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { Db } from "#src/db.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
@@ -120,7 +120,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     latestOnError.current = onError;
   }, [onError]);
 
