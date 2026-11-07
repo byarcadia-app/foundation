@@ -1,7 +1,9 @@
 import { Haptics } from "@byarcadia-app/haptics";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
-import { ColorValue, GestureResponderEvent, ViewProps } from "react-native";
-import { ReactElement, ReactNode } from "react";
+import { ColorValue, GestureResponderEvent, View, ViewProps } from "react-native";
+import { ReactElement, ReactNode, RefObject } from "react";
+import "react-native-keyboard-controller";
+import { SharedValue } from "react-native-reanimated";
 export * from "@byarcadia-app/accessibility";
 export * from "@byarcadia-app/color-scheme";
 export * from "@byarcadia-app/haptics";
@@ -158,6 +160,52 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
+/** The shape of a screen, which picks its insets: the README's ScreenLayout section has the table. */
+type ScreenPadding = "tabbed" | "standalone" | "pager" | "step";
+/**
+ * `flow` is a row above the content, which starts below it. `floating` lies over the content, which
+ * reserves the header's measured height instead and runs under the chrome as it scrolls.
+ */
+type ScreenHeaderMode = "flow" | "floating";
+type ScreenLayoutProps = {
+  children: ReactNode;
+  /** Required: a default sized for one shape is wrong on every other, in silence. */
+  padding: ScreenPadding;
+  /**
+   * `false` for a screen that must not move, such as a pager or a centred empty state. `"child"`
+   * where the content is itself a scroll view and carries `screenContentClasses(padding)`.
+   */
+  scrolls?: boolean | "child";
+  /** Pinned above the content and outside the scroll area: a progress bar, a back header. */
+  header?: ReactNode;
+  /** `flow` by default; `floating` only where the content passes under the chrome. */
+  headerMode?: ScreenHeaderMode;
+  /** Takes the content's vertical scroll offset, for a header that reacts to it. */
+  scrollOffset?: SharedValue<number>;
+  /** The block holding a field and what belongs to it, kept whole above the lifted footer. */
+  keyboardBlock?: RefObject<View | null>;
+  /** Pinned below the content, outside the scroll area, riding the keyboard: a CTA. */
+  footer?: ReactNode;
+  /** Floating chrome at the bottom right, above every other slot. */
+  fab?: ReactNode;
+  /** A layer behind the content, which scrolls over it: the app's glow or scene. */
+  background?: ReactNode;
+  className?: string;
+  contentContainerClassName?: string;
+  /** Merged over the footer's gutter, never its inset: `*-safe-*` classes do not merge. */
+  footerClassName?: string;
+  testID?: string;
+};
+/**
+ * The content padding of a shape, for a child that is itself the scroll view (`scrolls="child"`)
+ * and carries it on its own content container.
+ */
+export declare function screenContentClasses(padding: ScreenPadding, hasFooter?: boolean): string;
+/**
+ * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
+ * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
+ */
+export declare function ScreenLayout({ children, padding, scrolls, header, headerMode, scrollOffset, keyboardBlock, footer, fab, background, className, contentContainerClassName, footerClassName, testID }: ScreenLayoutProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -172,6 +220,8 @@ type UiProviderProps = {
 };
 /** Hands the app's modules, router and labels to every component of the Package. */
 export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, children }: UiProviderProps): ReactElement;
+/** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */
+export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { BackHeaderProps, ButtonProps, GlassChromeDiscProps, GlassEffectModule, GlassEffectStyle, GlassViewProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiLabels, UiProviderProps, UiRouter };
+export type { BackHeaderProps, ButtonProps, GlassChromeDiscProps, GlassEffectModule, GlassEffectStyle, GlassViewProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiLabels, UiProviderProps, UiRouter };

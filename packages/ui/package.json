@@ -1,11 +1,13 @@
 {
   "name": "@byarcadia-app/ui",
   "version": "0.1.0",
-  "description": "The layer byArcadia's iOS apps build on HeroUI Native: a Liquid Glass icon button, theme-tinted SF Symbols, and the accessibility, haptics and color-scheme Packages.",
+  "description": "The layer byArcadia's iOS apps build on HeroUI Native: a screen scaffold that owns the insets and the keyboard, a Liquid Glass icon button, theme-tinted SF Symbols, a button with a haptic, a back header, and the accessibility, haptics and color-scheme Packages.",
   "keywords": [
     "heroui-native",
+    "keyboard",
     "liquid-glass",
     "react-native",
+    "safe-area",
     "sf-symbols",
     "uniwind"
   ],
@@ -57,6 +59,7 @@
     "react-dom": "catalog:",
     "react-native": "catalog:",
     "react-native-gesture-handler": "catalog:",
+    "react-native-keyboard-controller": "catalog:",
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "react-native-screens": "catalog:",
@@ -70,7 +73,9 @@
     "heroui-native": "^1.0.0",
     "react": "^19.0.0",
     "react-native": ">=0.86",
+    "react-native-keyboard-controller": "^1.21.0",
     "react-native-reanimated": "^4.0.0",
+    "react-native-safe-area-context": "^5.0.0",
     "uniwind": "^1.0.0"
   }
 }

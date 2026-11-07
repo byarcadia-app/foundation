@@ -42,19 +42,27 @@ const CLASS_STYLES: Record<string, ViewStyle> = {
 type StyledGlassViewProps = GlassViewProps & { className?: string };
 
 /**
- * `withUniwind` over a glass view, as Uniwind 1.13 runs it. Auto mode claims `glassEffectStyle` as a
- * style slot, so the native view gets an array and builds no glass: here it gets none.
+ * `withUniwind` as Uniwind 1.13 runs it. Auto mode claims `glassEffectStyle` as a style slot, so a
+ * glass view gets an array and builds no glass: here it gets none. Auto mode hands every other
+ * `*ClassName` on as it is, for the stand-in beneath to draw.
  */
+export function withUniwind<P extends object>(
+  Component: ComponentType<P>,
+): (props: P & Record<`${string}ClassName`, string | undefined>) => ReactElement;
 export function withUniwind(
   Component: ComponentType<GlassViewProps>,
+  options: { style: { fromClassName: "className" } },
+): (props: StyledGlassViewProps) => ReactElement;
+export function withUniwind(
+  Component: ComponentType<StyledGlassViewProps>,
   options?: { style: { fromClassName: "className" } },
 ): (props: StyledGlassViewProps) => ReactElement {
+  if (options === undefined) {
+    return (props) => createElement(Component, { ...props, glassEffectStyle: undefined });
+  }
   return ({ className, ...props }) => {
     const style =
       className === undefined ? props.style : [CLASS_STYLES[className] ?? {}, props.style];
-    if (options === undefined) {
-      return createElement(Component, { ...props, style, glassEffectStyle: undefined });
-    }
     return createElement(Component, { ...props, style });
   };
 }

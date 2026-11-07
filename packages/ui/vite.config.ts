@@ -27,11 +27,19 @@ export default defineProject({
         replacement: fromHere("../color-scheme/src/index.ts"),
       },
       { find: /^@byarcadia-app\/haptics$/, replacement: fromHere("../haptics/src/index.ts") },
-      // HeroUI, React Native, Reanimated and Uniwind load native code or Flow source Node cannot run:
-      // the tests swap each for a stand-in under `test/`.
+      // HeroUI, React Native, its keyboard and safe-area libraries, Reanimated and Uniwind load
+      // native code or Flow source Node cannot run: the tests swap each for a stand-in under `test/`.
       { find: /^heroui-native$/, replacement: fromHere("./test/heroui-native.tsx") },
       { find: /^react-native$/, replacement: fromHere("./test/react-native.tsx") },
+      {
+        find: /^react-native-keyboard-controller$/,
+        replacement: fromHere("./test/keyboard-controller.tsx"),
+      },
       { find: /^react-native-reanimated$/, replacement: fromHere("./test/reanimated.ts") },
+      {
+        find: /^react-native-safe-area-context$/,
+        replacement: fromHere("./test/safe-area-context.ts"),
+      },
       { find: /^uniwind$/, replacement: fromHere("./test/uniwind.ts") },
     ],
   },

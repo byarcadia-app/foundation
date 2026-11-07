@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
+import type { LayoutChangeEvent } from "react-native";
 
 type SettingEvent = "reduceMotionChanged" | "reduceTransparencyChanged";
 
@@ -42,7 +43,15 @@ type ViewProps = {
   className?: string;
   pointerEvents?: string;
   testID?: string;
+  /** Taken and never drawn, as `onLayout` never fires: no test measures a view. */
+  style?: unknown;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
+
+/** An iPhone 16's window. */
+export function useWindowDimensions(): { width: number; height: number } {
+  return { width: 393, height: 852 };
+}
 
 /** A host view, drawn as a `div` that keeps its class and `testID`. */
 export function View({ children, className, pointerEvents, testID }: ViewProps): ReactElement {

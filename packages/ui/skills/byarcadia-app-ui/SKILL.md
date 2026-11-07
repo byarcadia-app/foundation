@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router and labels to every component; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row. It re-exports @byarcadia-app/accessibility, haptics and color-scheme. Use when the app adds a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router and labels to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row. It re-exports @byarcadia-app/accessibility, haptics and color-scheme. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
 ---
 
 # @byarcadia-app/ui
@@ -10,6 +10,9 @@ This skill ships inside the Package, so it describes the version installed in
 
 ## When to reach for it
 
+- A screen: `ScreenLayout` with the `padding` of its shape. Never a `SafeAreaView`,
+  `useSafeAreaInsets` or a `*-safe-*` class in a screen, and never a CTA as the last child of the
+  content: it goes in `footer`.
 - A close, back or floating action button: `IconButton`. Never `GlassView` from
   `expo-glass-effect` in a screen, and never an icon-only HeroUI `Button` built by hand.
 - Chrome of the app's own that must own its outer node, such as a menu trigger: `GlassChromeDisc`
@@ -33,17 +36,22 @@ Take these steps in order; the Setup section below holds the code they put in th
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and the providers it renders;
    - the CSS entry Uniwind compiles, `cssEntryFile` in `metro.config.js`;
-   - `package.json`, for `heroui-native`, `uniwind`, `expo-glass-effect`, `expo-symbols` and any of
+   - `package.json`, for `heroui-native`, `uniwind`, `expo-glass-effect`, `expo-symbols`,
+     `react-native-keyboard-controller` and any of
      `@byarcadia-app/accessibility`, `@byarcadia-app/haptics` and `@byarcadia-app/color-scheme`;
-   - each use of `GlassView`, `SymbolView` and an icon-only HeroUI `Button`.
-2. Install with pnpm, and the two Expo SDK modules with `pnpm expo install`, as Setup shows. Remove
+   - each use of `GlassView`, `SymbolView` and an icon-only HeroUI `Button`;
+   - each screen's root, its safe-area insets and its keyboard handling.
+2. Install with pnpm, and the two Expo SDK modules and keyboard-controller with
+   `pnpm expo install`, as Setup shows, then prebuild and rebuild the development build. Remove
    any of the three re-exported Packages from `package.json` and import their exports from
    `@byarcadia-app/ui`.
 3. Import `@byarcadia-app/ui/styles` in the CSS entry, after `heroui-native/styles`.
 4. Render `UiProvider` once, inside `HeroUINativeProvider`, with the app's `haptics`, its two modules
-   imported whole, expo-router's `router` and the translated labels.
+   imported whole, expo-router's `router` and the translated labels. `HeroUINativeProvider` renders
+   inside keyboard-controller's `KeyboardProvider`.
 5. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
-   `Button` with the Package's, and each hand-built back row with `BackHeader`.
+   `Button` with the Package's, and each hand-built back row with `BackHeader`. Give each screen a
+   `ScreenLayout` with the `padding` of its shape, and move its CTA into `footer`.
 6. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.
@@ -53,15 +61,19 @@ Take these steps in order; the Setup section below holds the code they put in th
 ## Setup
 
 The app installs HeroUI Native and Uniwind as
-[HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, then the Package
-and the two Expo SDK modules it hands over. The Package never imports `expo-glass-effect` or
-`expo-symbols`: each SDK's peer is all of `expo`, so their versions follow the app's Expo SDK
+[HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, then the Package,
+`react-native-keyboard-controller` and the two Expo SDK modules it hands over. The Package never
+imports `expo-glass-effect` or `expo-symbols`: each SDK's peer is all of `expo`, so their versions
+follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 
 ```bash
 pnpm add @byarcadia-app/ui
-pnpm expo install expo-glass-effect expo-symbols
+pnpm expo install expo-glass-effect expo-symbols react-native-keyboard-controller
 ```
+
+`react-native-keyboard-controller` is a native module: the app runs a prebuild and a new
+development build before it starts, or the module fails as the app launches.
 
 The app's CSS entry imports the Package's stylesheet beside HeroUI's. Uniwind scans no
 `node_modules`, and the stylesheet's `@source` points it at the Package's build, so the classes the
@@ -78,7 +90,8 @@ Package's components use are compiled:
 
 The app builds its `Haptics` with `createHaptics`, which the Package re-exports
 ([its Setup](https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#setup)), and
-renders `UiProvider` once, inside `HeroUINativeProvider`:
+renders `UiProvider` once, inside `HeroUINativeProvider`, which renders inside
+keyboard-controller's `KeyboardProvider`:
 
 ```tsx
 // src/app/_layout.tsx
@@ -87,39 +100,44 @@ import * as GlassEffect from "expo-glass-effect";
 import { router, Stack } from "expo-router";
 import * as Symbols from "expo-symbols";
 import { HeroUINativeProvider } from "heroui-native";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { haptics } from "@/utils/haptics";
 
 export default function RootLayout() {
   return (
-    <HeroUINativeProvider>
-      <UiProvider
-        haptics={haptics}
-        glassEffect={GlassEffect}
-        symbols={Symbols}
-        router={router}
-        labels={{ goBack: "Go back" }}>
-        <Stack />
-      </UiProvider>
-    </HeroUINativeProvider>
+    <KeyboardProvider>
+      <HeroUINativeProvider>
+        <UiProvider
+          haptics={haptics}
+          glassEffect={GlassEffect}
+          symbols={Symbols}
+          router={router}
+          labels={{ goBack: "Go back" }}>
+          <Stack />
+        </UiProvider>
+      </HeroUINativeProvider>
+    </KeyboardProvider>
   );
 }
 ```
 
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
-wiring of its own.
+wiring of its own, and never mounts a `SafeAreaProvider`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs. Each `labels` entry is copy the app translates; `goBack` labels a back button.
 
-| peer dependency           | version |
-| ------------------------- | ------- |
-| `heroui-native`           | ^1.0.0  |
-| `react`                   | ^19.0.0 |
-| `react-native`            | >= 0.86 |
-| `react-native-reanimated` | ^4.0.0  |
-| `uniwind`                 | ^1.0.0  |
+| peer dependency                    | version |
+| ---------------------------------- | ------- |
+| `heroui-native`                    | ^1.0.0  |
+| `react`                            | ^19.0.0 |
+| `react-native`                     | >= 0.86 |
+| `react-native-keyboard-controller` | ^1.21.0 |
+| `react-native-reanimated`          | ^4.0.0  |
+| `react-native-safe-area-context`   | ^5.0.0  |
+| `uniwind`                          | ^1.0.0  |
 
 The Package ships ESM with type declarations. An app with a release-age gate lists
 `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
@@ -285,6 +303,123 @@ glyph on the background, never over content.
 
 <!-- /README.md#backheader -->
 
+<!-- README.md#screenlayout -->
+
+## ScreenLayout
+
+`<ScreenLayout padding />` is a screen's frame: the safe-area insets of its shape, the keyboard, and
+the slots around the content. A screen computes no inset of its own.
+
+```tsx
+<ScreenLayout
+  padding="standalone"
+  header={<BackHeader />}
+  footer={<SaveButton onPress={save} />}
+  background={<Glow />}>
+  <EntryForm />
+</ScreenLayout>
+```
+
+| prop                        | default  | what it does                                                          |
+| --------------------------- | -------- | --------------------------------------------------------------------- |
+| `padding`                   | required | the screen's shape, below; a default would be wrong on every other    |
+| `scrolls`                   | `true`   | `true`, `false` or `"child"`, below                                   |
+| `header`                    |          | pinned above the content, outside the scroll area                     |
+| `headerMode`                | `"flow"` | `flow`: a row above the content; `floating`: over it                  |
+| `scrollOffset`              |          | a shared value that takes the content's vertical scroll offset        |
+| `footer`                    |          | pinned below the content, outside the scroll area; rides the keyboard |
+| `keyboardBlock`             |          | a ref on the block kept whole above the lifted footer, below          |
+| `fab`                       |          | floating chrome at the bottom right, above every other slot           |
+| `background`                |          | a layer behind the content and every other slot                       |
+| `className`                 |          | on the screen's root, which paints `bg-background`                    |
+| `contentContainerClassName` |          | merged over the content's classes                                     |
+| `footerClassName`           |          | merged over the footer's gutter, never its inset                      |
+| `testID`                    |          | on the screen's root                                                  |
+
+`header`, `footer`, `fab` and `background` are props, never children: a child scrolls away with
+the content. The content stacks its children 24 pt apart (`gap-6`).
+
+### The screen shapes
+
+`padding` picks one whole class literal per axis. Under a `footer` the content's bottom inset
+becomes a 16 pt gap, and the footer takes the inset:
+
+| `padding`    | the screen                         | content                                   | under a footer | footer                        | FAB                     |
+| ------------ | ---------------------------------- | ----------------------------------------- | -------------- | ----------------------------- | ----------------------- |
+| `tabbed`     | a tab, above the tab bar           | `px-4 pt-safe-offset-4 pb-safe-offset-24` | `pb-4`         | `px-4 pt-4 pb-safe-offset-24` | `bottom-safe-offset-24` |
+| `standalone` | a pushed or modal screen           | `px-4 pt-safe-offset-4 pb-safe-offset-8`  | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
+| `pager`      | the route that holds a pager       | `pt-safe-offset-4`                        | no bottom      | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
+| `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
+
+- `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
+  the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
+- `step` has no top inset: the header above its pager took it.
+- A `flow` header sits at the bare top inset, `pt-safe`, and the content below it drops its own.
+
+### Scrolling
+
+- `scrolls` defaults to `true`: the content scrolls in keyboard-controller's
+  `KeyboardAwareScrollView`, which keeps a focused input above the keyboard.
+- `scrolls={false}` suits a screen that must not move, such as a pager or a centred empty state.
+  The content's insets land on a plain view.
+- `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
+  renders no scroll view and applies no inset: a frame with the gutter would clip what scrolls
+  inside it. The child carries `screenContentClasses(padding)` on its own content container, with
+  `true` as the second argument under a footer.
+
+```tsx
+<ScreenLayout padding="tabbed" scrolls="child">
+  <FlatList
+    data={entries}
+    renderItem={renderEntry}
+    contentContainerClassName={screenContentClasses("tabbed")}
+  />
+</ScreenLayout>
+```
+
+`headerMode="floating"` lays the header over the content, which reserves the header's measured
+height and passes under it as it scrolls. It suits content meant to run under the chrome, with a
+glass chevron there, never a `plain` one. `scrollOffset` takes the content's offset, for a header
+that reacts to it.
+
+### The keyboard
+
+- The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
+  right on the keyboard.
+- The caret of a focused input stays 8 pt above the keyboard, or above the lifted footer and its
+  24 pt fade.
+- On a scrolling screen with a footer, the content fades into the footer over its last 40 pt while
+  more scrolls below. While the keyboard is up, the footer stands on the background colour instead,
+  which fades in above it.
+- keyboard-controller tracks only the caret. `keyboardBlock` takes a ref on the block that holds a
+  field and what belongs to it, such as a link below it. As the keyboard opens, the scaffold
+  scrolls that block whole into the band between the chrome and the lifted footer. Where the band
+  is shorter, `useKeyboardSqueeze()` gives the points the field gives up, as a shared value:
+
+```tsx
+function EntryField() {
+  const squeeze = useKeyboardSqueeze();
+  const style = useAnimatedStyle(() => ({ height: FIELD_HEIGHT - squeeze.get() }));
+  return <Animated.View style={style}>{/* the field */}</Animated.View>;
+}
+```
+
+Outside a `keyboardBlock`, `useKeyboardSqueeze()` reads 0.
+
+### Traps
+
+- `cn` cannot merge `*-safe-*` classes. The scaffold joins one whole literal per axis, so no axis
+  gets two. A padding class passed on the same axis through `contentContainerClassName` or
+  `footerClassName` sits beside the inset rather than replacing it: pass a gutter, never an inset.
+- A CTA's footer takes `pb-safe-or-*`, never `pb-safe-offset-*`. `or` keeps the larger of the
+  inset and the value: 34 pt below the button with a home indicator, and the shape's own gutter
+  as a floor without one, 16 pt for `standalone` and 24 pt for `pager` and `step`.
+  `offset` adds the value to the inset, to clear something else, such as the tab bar.
+- The app mounts no `SafeAreaProvider`: expo-router mounts it, and `HeroUINativeProvider` feeds its
+  insets to Uniwind.
+
+<!-- /README.md#screenlayout -->
+
 <!-- README.md#the-re-exported-packages -->
 
 ## The re-exported Packages
@@ -300,8 +435,9 @@ as `useReduceTransparency`, `createHaptics` and `createColorScheme`. The app imp
 
 ## Errors
 
-The Package reports nothing and shows nothing. A component or hook used outside `UiProvider`
-throws on its first render: `IconButton is used outside UiProvider. Render UiProvider once, inside
+The Package reports nothing and shows nothing. `ScreenLayout` and `useKeyboardSqueeze` read
+nothing from `UiProvider`. Any other component or hook used outside it throws on its first
+render: `IconButton is used outside UiProvider. Render UiProvider once, inside
 HeroUINativeProvider in the root layout.` It is a setup error for the developer, never shown to the
 person.
 
