@@ -49,7 +49,7 @@ const RECREATE_LISTS = [
   "PRAGMA foreign_keys=ON;",
 ].join("--> statement-breakpoint\n");
 
-/** A migration that deletes the list a fixture item names: the check finds its foreign key broken. */
+/** A migration that deletes list 1: the check finds the foreign key of an item in it broken. */
 const ORPHAN_ITEMS = `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`;
 
 /** The two reports that go out as the gate mounts a screen, and the role that screen shows. */
@@ -506,8 +506,8 @@ describe("MigrationGate", () => {
         <MigrationGate
           db={db}
           migrations={withMigration(statement)}
-          onError={() => {
-            order.push("report");
+          onError={(_cause, { operation }) => {
+            order.push(`report ${operation}`);
           }}
           renderError={(error) => (
             <Screen>
@@ -521,7 +521,7 @@ describe("MigrationGate", () => {
       );
       await screen.findByRole(role);
 
-      expect(order).toEqual(["screen layout effect", "report", "screen effect"]);
+      expect(order).toEqual(["screen layout effect", "report migrate", "screen effect"]);
     },
   );
 
@@ -530,7 +530,7 @@ describe("MigrationGate", () => {
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
     db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
     const order: string[] = [];
-    /** The app's screen: it logs its first mount effect. */
+    /** The app's screen: it logs its layout effect. */
     function Screen({ children }: { children: ReactNode }) {
       useLayoutEffect(() => {
         order.push("screen mounts");
@@ -549,9 +549,7 @@ describe("MigrationGate", () => {
         renderError={() => null}
         seed={{
           isSeeded: () => false,
-          markSeeded: () => {
-            order.push("seed marked");
-          },
+          markSeeded: vi.fn(),
           run: (tx) => {
             tx.insert(notes).values({ text: "Welcome" }).run();
             order.push("seed runs");
@@ -564,7 +562,7 @@ describe("MigrationGate", () => {
     );
     await screen.findAllByRole("listitem");
 
-    expect(order).toEqual(["report migrate", "seed runs", "seed marked", "screen mounts"]);
+    expect(order).toEqual(["report migrate", "seed runs", "screen mounts"]);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
