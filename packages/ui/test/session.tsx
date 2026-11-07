@@ -77,6 +77,7 @@ export async function launchApp({
     paintTheme: uniwind.paintTheme,
     /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
     View: reactNative.View,
+    window: reactNative.WINDOW,
     makeMutable: reanimated.makeMutable,
     placeInWindow: reactNative.placeInWindow,
     styleOf: reactNative.styleOf,

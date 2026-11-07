@@ -60,7 +60,8 @@ export function resizeContent(element: Element, height: number): void {
 
 /**
  * A scroll view drawn as two `div`s: the view, and its content container with that one's classes
- * and style. `scrollTo` lands at once and fires `onScroll`, as an animation that ends at once would.
+ * and style. `scrollTo` lands at once and fires `onScroll`. The library's own scroll toward the
+ * caret never runs: a test moves the content itself with `scrollContent`.
  */
 export function KeyboardAwareScrollView({
   children,
@@ -143,7 +144,9 @@ export function useReanimatedFocusedInput(): {
   return { input: focusedInput, update: () => Promise.resolve() };
 }
 
-const GUTTER = 16;
+/** A text field inset 16 pt from each window edge, one line tall. */
+const FIELD_INSET = 16;
+const FIELD_HEIGHT = 44;
 
 /** What the library reports once the person taps a field whose top sits at `absoluteY` in the window. */
 export function focusInput(absoluteY: number): void {
@@ -153,9 +156,9 @@ export function focusInput(absoluteY: number): void {
     layout: {
       x: 0,
       y: absoluteY,
-      width: WINDOW.width - 2 * GUTTER,
-      height: 44,
-      absoluteX: GUTTER,
+      width: WINDOW.width - 2 * FIELD_INSET,
+      height: FIELD_HEIGHT,
+      absoluteX: FIELD_INSET,
       absoluteY,
     },
   });

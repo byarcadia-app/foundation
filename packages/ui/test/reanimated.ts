@@ -81,7 +81,10 @@ export function useAnimatedScrollHandler<E>(handler: (event: E) => void): (event
   return handler;
 }
 
-/** Re-run on every frame a shared value changes, as the UI thread re-runs the worklet. */
+/**
+ * Re-renders on any shared-value write, so a test reads the style the worklet draws by then. Real
+ * Reanimated never re-renders: a value read in a render body updates here and stays stale there.
+ */
 export function useAnimatedStyle<S>(style: () => S): S {
   useSyncExternalStore(subscribeToFrames, () => frame);
   return style();

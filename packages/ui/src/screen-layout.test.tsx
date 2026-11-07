@@ -558,7 +558,7 @@ describe("ScreenLayout's keyboardBlock", () => {
       </app.ui.ScreenLayout>,
     );
 
-    app.placeInWindow(scrollView(), { y: 0, height: 852 });
+    app.placeInWindow(scrollView(), { y: 0, height: app.window.height });
     if (hasFooter) {
       app.fireLayout(viewAround("footer"), { height: 104 });
     }
@@ -635,6 +635,20 @@ describe("ScreenLayout's keyboardBlock", () => {
     app.settleKeyboard(KEYBOARD);
 
     expect(app.scrolledTo).toEqual([{ y: 98, animated: true }]);
+  });
+
+  test("finishes a scroll that fell short once the keyboard is up", async () => {
+    // The content stopped at 90, so the block sits at 310 and still overlaps the band by 8.
+    const app = await raiseKeyboardOver({ blockFrame: { y: 400, height: 120 }, inputTop: 420 });
+
+    app.scrollContent(scrollView(), 90);
+    app.placeInWindow(screen.getByTestId("block"), { y: 310, height: 120 });
+    app.settleKeyboard(KEYBOARD);
+
+    expect(app.scrolledTo).toEqual([
+      { y: 98, animated: true },
+      { y: 98, animated: true },
+    ]);
   });
 
   test("keeps the squeeze once the keyboard is up and the squeezed block fills the band", async () => {

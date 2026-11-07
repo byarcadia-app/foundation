@@ -104,9 +104,18 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
   };
 }
 
+/** A frame at the window's top left, as wide as the window and flat, but for what `rect` gives. */
+const frameOf = (rect: Partial<Rect>): Rect => ({
+  x: 0,
+  y: 0,
+  width: WINDOW.width,
+  height: 0,
+  ...rect,
+});
+
 /** Where the view drawn as `element` sits in the window from now on. */
 export function placeInWindow(element: Element, rect: Partial<Rect>): void {
-  windowRects.set(element, { x: 0, y: 0, width: WINDOW.width, height: 0, ...rect });
+  windowRects.set(element, frameOf(rect));
 }
 
 /** What iOS does once it lays a view out: the view's `onLayout` hears its frame. */
@@ -115,7 +124,7 @@ export function fireLayout(element: Element, layout: Partial<Rect>): void {
   if (onLayout === undefined) {
     throw new Error("fireLayout on a view that takes no onLayout");
   }
-  onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: WINDOW.width, height: 0, ...layout } } });
+  onLayout({ nativeEvent: { layout: frameOf(layout) } });
 }
 
 /** The style the host view drawn as `element` received, flattened. */
