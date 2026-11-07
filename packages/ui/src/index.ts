@@ -2,6 +2,10 @@ export * from "@byarcadia-app/accessibility";
 export * from "@byarcadia-app/color-scheme";
 export * from "@byarcadia-app/haptics";
 
+export { BackHeader } from "./back-header.tsx";
+export type { BackHeaderProps } from "./back-header.tsx";
+export { Button } from "./button.tsx";
+export type { ButtonProps } from "./button.tsx";
 export { GlassChromeDisc, IconButton } from "./icon-button.tsx";
 export type {
   GlassChromeDiscProps,

@@ -1,6 +1,6 @@
 import { Haptics } from "@byarcadia-app/haptics";
-import { ThemeColor } from "heroui-native";
-import { ColorValue, ViewProps } from "react-native";
+import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
+import { ColorValue, GestureResponderEvent, ViewProps } from "react-native";
 import { ReactElement, ReactNode } from "react";
 export * from "@byarcadia-app/accessibility";
 export * from "@byarcadia-app/color-scheme";
@@ -111,6 +111,39 @@ type IconButtonProps = {
  * so where glass cannot render the button is HeroUI's `Button`.
  */
 export declare function IconButton({ icon, iconWeight, size, variant, glassEffectStyle, useGlass, withHaptics, isDisabled, accessibilityLabel, onPress, className, testID }: IconButtonProps): ReactNode;
+type BackHeaderProps = {
+  /** An SF Symbol name; `xmark` with the `default` variant closes a surface instead. */
+  icon?: string;
+  /** `plain` is a bare glyph on the background, never over content. */
+  variant?: IconButtonVariant;
+  /** Where the press goes when nothing is under the screen. */
+  fallbackHref?: UiHref;
+  /** Overrides the provider's `labels.goBack`. */
+  accessibilityLabel?: string;
+  /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
+  onPress?: () => void;
+} & ({
+  side?: "start";
+  /** The slot opposite the button, such as a step counter or an action. */
+  children?: ReactNode;
+} | {
+  /** The end corner, to close a surface from the right; it takes no slot. */
+  side: "end";
+  children?: never;
+});
+/** The row above a standalone screen: the back chevron, and whatever the screen puts opposite it. */
+export declare function BackHeader({ icon, variant, fallbackHref, accessibilityLabel, onPress, side, children }: BackHeaderProps): ReactNode;
+type ButtonProps = ButtonRootProps & {
+  /** A function only: HeroUI's prop also admits a Reanimated `SharedValue`, which nothing can call. */
+  onPress?: (event: GestureResponderEvent) => void;
+};
+/**
+ * HeroUI's `Button`, its props untouched, with the provider's light haptic on each press. A disabled
+ * button takes no press, so it plays none. `IconButton` plays its own.
+ */
+export declare const Button: ((props: ButtonProps) => ReactNode) & {
+  Label: typeof Button$1.Label;
+};
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;
@@ -141,4 +174,4 @@ type UiProviderProps = {
 export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, children }: UiProviderProps): ReactElement;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { GlassChromeDiscProps, GlassEffectModule, GlassEffectStyle, GlassViewProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiLabels, UiProviderProps, UiRouter };
+export type { BackHeaderProps, ButtonProps, GlassChromeDiscProps, GlassEffectModule, GlassEffectStyle, GlassViewProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiLabels, UiProviderProps, UiRouter };

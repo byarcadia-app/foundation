@@ -1,0 +1,72 @@
+import { cn } from "heroui-native";
+import type { ReactNode } from "react";
+import { View } from "react-native";
+
+import { IconButton } from "./icon-button.tsx";
+import type { IconButtonVariant } from "./icon-button.tsx";
+import type { UiHref } from "./ui-modules.ts";
+import { useUi } from "./ui-provider.tsx";
+
+export type BackHeaderProps = {
+  /** An SF Symbol name; `xmark` with the `default` variant closes a surface instead. */
+  icon?: string;
+  /** `plain` is a bare glyph on the background, never over content. */
+  variant?: IconButtonVariant;
+  /** Where the press goes when nothing is under the screen. */
+  fallbackHref?: UiHref;
+  /** Overrides the provider's `labels.goBack`. */
+  accessibilityLabel?: string;
+  /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
+  onPress?: () => void;
+} & (
+  | {
+      side?: "start";
+      /** The slot opposite the button, such as a step counter or an action. */
+      children?: ReactNode;
+    }
+  | {
+      /** The end corner, to close a surface from the right; it takes no slot. */
+      side: "end";
+      children?: never;
+    }
+);
+
+/** The row above a standalone screen: the back chevron, and whatever the screen puts opposite it. */
+export function BackHeader({
+  icon = "chevron.left",
+  variant = "plain",
+  fallbackHref = "/",
+  accessibilityLabel,
+  onPress,
+  side = "start",
+  children,
+}: BackHeaderProps): ReactNode {
+  const { router, labels } = useUi("BackHeader");
+
+  // A deep link opens a screen alone in the stack, where `back()` does nothing.
+  const goBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace(fallbackHref);
+  };
+
+  return (
+    <View
+      className={cn(
+        "flex-row items-center pb-2",
+        // A disc stands 16 pt from the edge; a bare glyph's 44 pt box insets it, so it takes 8.
+        variant === "plain" ? "px-2" : "px-4",
+        side === "end" ? "justify-end" : "justify-between",
+      )}>
+      <IconButton
+        icon={icon}
+        variant={variant}
+        accessibilityLabel={accessibilityLabel ?? labels.goBack}
+        onPress={onPress ?? goBack}
+      />
+      {side === "end" ? null : children}
+    </View>
+  );
+}

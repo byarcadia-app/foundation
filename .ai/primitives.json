@@ -786,6 +786,22 @@
       "docs": ["packages/ui/README.md#iconsymbol"]
     },
     {
+      "id": "ui-button",
+      "name": "Button",
+      "group": "ui",
+      "summary": "HeroUI's Button with the provider's light haptic on each press, and Button.Label beside it",
+      "code": ["packages/ui/src/button.tsx"],
+      "docs": ["packages/ui/README.md#button"]
+    },
+    {
+      "id": "ui-back-header",
+      "name": "BackHeader",
+      "group": "ui",
+      "summary": "A screen's back chevron and the slot opposite it: back when the router can, else a replace to a fallback",
+      "code": ["packages/ui/src/back-header.tsx"],
+      "docs": ["packages/ui/README.md#backheader"]
+    },
+    {
       "id": "ui-stylesheet",
       "name": "The ui stylesheet",
       "group": "ui",

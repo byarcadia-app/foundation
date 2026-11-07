@@ -16,7 +16,7 @@ type ButtonProps = RenderedButton & { children?: ReactNode; onPress?: () => void
 export const renderedButtons: RenderedButton[] = [];
 
 /** HeroUI's `Button` as the app sees it: a disabled one takes no press, and its label names it. */
-export function Button({ children, onPress, ...props }: ButtonProps): ReactElement {
+function ButtonRoot({ children, onPress, ...props }: ButtonProps): ReactElement {
   renderedButtons.push(props);
   return (
     <button
@@ -40,6 +40,15 @@ export function Button({ children, onPress, ...props }: ButtonProps): ReactEleme
 export function themeValue(color: ThemeColor): string {
   return `theme(${color})`;
 }
+
+/** HeroUI's `Button.Label`: the text that names the button. */
+function ButtonLabel({ children }: { children?: ReactNode }): ReactElement {
+  return <span>{children}</span>;
+}
+
+export const Button: typeof ButtonRoot & { Label: typeof ButtonLabel } = Object.assign(ButtonRoot, {
+  Label: ButtonLabel,
+});
 
 export function useThemeColor(color: ThemeColor): string {
   return themeValue(color);

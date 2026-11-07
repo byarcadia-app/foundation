@@ -1,10 +1,11 @@
 # @byarcadia-app/ui
 
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): an
-icon-only button on iOS 26 Liquid Glass with a HeroUI fallback, and an SF Symbol tinted from the
-theme. `UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, its
-expo-router `router` and the labels a component shows, and each component reads them from it. The
-Package colours only through the theme's tokens, runs on iOS alone, and re-exports
+icon-only button on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the theme,
+HeroUI's button with a haptic on each press, and a back header. `UiProvider` takes the app's
+haptics, its `expo-glass-effect` and `expo-symbols` modules, its expo-router `router` and the labels
+a component shows, and each component reads them from it. The Package colours only through the
+theme's tokens, runs on iOS alone, and re-exports
 [`accessibility`](https://github.com/byarcadia-app/foundation/tree/main/packages/accessibility#readme),
 [`haptics`](https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#readme) and
 [`color-scheme`](https://github.com/byarcadia-app/foundation/tree/main/packages/color-scheme#readme),
@@ -12,8 +13,9 @@ so an app installs and imports one Package for its UI.
 
 The code comes from Grateful Me at
 [`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
-`src/shared-components/ui/icon-button.tsx` and `src/shared-components/ui/icon-symbol.tsx`, with the
-rules in its `docs/agents/liquid-glass.md` and `docs/agents/ui.md`. Grateful Me keeps its own copy.
+`icon-button.tsx`, `icon-symbol.tsx`, `button.tsx` and `back-header.tsx` under
+`src/shared-components/ui/`, and `src/utils/navigation.ts`, with the rules in its
+`docs/agents/liquid-glass.md` and `docs/agents/ui.md`. Grateful Me keeps its own copy.
 
 ## Setup
 
@@ -182,6 +184,56 @@ scheme.
 | `weight` | `"regular"`    | the symbol's weight                       |
 | `color`  | `"foreground"` | a HeroUI `ThemeColor`, never a raw colour |
 
+## Button
+
+`Button` is HeroUI's `Button`, its props untouched, with the provider's `haptics.light()` on each
+press, before the app's `onPress`. `Button.Label` is HeroUI's, beside it. A filled call to action
+is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, never from
+`heroui-native`.
+
+```tsx
+<Button onPress={() => router.push("/post/new")}>
+  <Button.Label>{t("home.cta")}</Button.Label>
+</Button>
+```
+
+- A disabled button takes no press, so it plays no haptic.
+- The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
+- `IconButton` plays its own haptic, by size; it never wraps `Button`.
+- `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
+  nothing calls.
+
+## BackHeader
+
+`<BackHeader />` is the row above a standalone screen: the back chevron, and whatever the screen
+puts opposite it. The chevron is an `IconButton`, `chevron.left` and `plain` by default: a bare
+glyph on the background, never over content.
+
+```tsx
+<BackHeader>
+  <Text>{t("onboarding.step", { step, total })}</Text>
+</BackHeader>
+<BackHeader side="end" icon="xmark" variant="default" accessibilityLabel={t("close")} />
+```
+
+| prop                 | default            | what it does                                            |
+| -------------------- | ------------------ | ------------------------------------------------------- |
+| `icon`               | `"chevron.left"`   | the SF Symbol name                                      |
+| `variant`            | `"plain"`          | the `IconButton` variant; `default` draws a glass disc  |
+| `side`               | `"start"`          | `start`, with the slot opposite; `end`, with no slot    |
+| `children`           |                    | the slot opposite the button, on the `start` side alone |
+| `accessibilityLabel` | `labels.goBack`    | what VoiceOver reads, from the provider unless given    |
+| `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
+| `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
+
+- A press calls `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)`
+  otherwise. A deep link opens a screen alone in the stack, where `back()` does nothing and the
+  chevron would be dead.
+- `side="end"` closes a surface from the right corner, such as a paywall; its type takes no
+  `children`.
+- The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
+  inside its 44 pt box.
+
 ## The re-exported Packages
 
 The Package re-exports every export of `accessibility`, `haptics` and `color-scheme` as it is, such
@@ -199,7 +251,7 @@ what the Package calls:
 
 | peer                      | the Package calls                                                                     |
 | ------------------------- | ------------------------------------------------------------------------------------- |
-| `heroui-native`           | `Button`, `cn` and `useThemeColor`                                                    |
+| `heroui-native`           | `Button`, `Button.Label`, `cn` and `useThemeColor`                                    |
 | `react-native`            | `View`, `Pressable`, and `AccessibilityInfo` through `accessibility`                  |
 | `uniwind`                 | `withUniwind`, with a manual `style` mapping, and `useUniwind`                        |
 | `react-native-reanimated` | `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, through `accessibility` |
