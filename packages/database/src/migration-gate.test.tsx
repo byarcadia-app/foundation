@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { Component, type ReactNode } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
@@ -76,6 +77,22 @@ function Cards({ db }: { db: Db<typeof schema> }) {
       ))}
     </ul>
   );
+}
+
+/** The app's error boundary: shows the message of what its tree threw. */
+class ErrorBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
+  override state: { error?: Error } = {};
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  override render(): ReactNode {
+    if (this.state.error !== undefined) {
+      return <output>{this.state.error.message}</output>;
+    }
+    return this.props.children;
+  }
 }
 
 describe("MigrationGate", () => {
@@ -457,6 +474,28 @@ describe("MigrationGate", () => {
     await screen.findByRole(role);
 
     expect(reportsAtFirstRender).toBe(1);
+  });
+
+  it("hands a throw of the app's onError to the app's error boundary", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const failure = new Error("The app's reporter failed");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <ErrorBoundary>
+        <MigrationGate
+          db={db}
+          migrations={withMigration("CREATE TABLE `notes` (")}
+          onError={() => {
+            throw failure;
+          }}
+          renderError={(error) => <p role="alert">{error.message}</p>}>
+          <Notes db={db} />
+        </MigrationGate>
+      </ErrorBoundary>,
+    );
+
+    expect((await screen.findByRole("status")).textContent).toBe(failure.message);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {

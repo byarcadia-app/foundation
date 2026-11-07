@@ -137,9 +137,14 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
         if (report !== undefined) {
           latestOnError.current(report, { operation: "migrate" });
         }
-      } finally {
-        setMigration(state);
+      } catch (cause) {
+        // Throws in the next render, where the app's error boundary catches it.
+        setMigration(() => {
+          throw cause;
+        });
+        return;
       }
+      setMigration(state);
     };
     migrateWithForeignKeysOff(db, migrations).then(
       (broken) => {
