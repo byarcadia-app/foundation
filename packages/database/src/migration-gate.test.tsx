@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
@@ -48,6 +48,15 @@ const RECREATE_LISTS = [
   "ALTER TABLE `__new_lists` RENAME TO `lists`;",
   "PRAGMA foreign_keys=ON;",
 ].join("--> statement-breakpoint\n");
+
+/** A migration that deletes the list a fixture item names: the check finds its foreign key broken. */
+const BREAK_ITEMS_LIST = `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`;
+
+/** The two reports that go out as the gate mounts the app's screens, and the role each one shows. */
+const REPORT_CASES = [
+  { outcome: "a failed migration", statement: FAILING_MIGRATION, role: "alert" },
+  { outcome: "a broken foreign key", statement: BREAK_ITEMS_LIST, role: "list" },
+];
 
 /** A child of `lists` each test creates with its own `onDelete`. */
 const cards = sqliteTable("cards", {
@@ -379,9 +388,7 @@ describe("MigrationGate", () => {
     render(
       <MigrationGate
         db={db}
-        migrations={withMigration(
-          `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
-        )}
+        migrations={withMigration(BREAK_ITEMS_LIST)}
         onError={onError}
         renderError={() => null}>
         <Notes db={db} />
@@ -419,61 +426,145 @@ describe("MigrationGate", () => {
     );
   });
 
-  it.each([
-    {
-      outcome: "a failed migration",
-      statement: FAILING_MIGRATION,
-      role: "alert",
+  it.each(REPORT_CASES)(
+    "reports $outcome before the app's screen mounts",
+    async ({ statement, role }) => {
+      const { db } = await openTestDb(schema, migrationsFolder);
+      db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+      db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+      const onError = vi.fn();
+      let reportsAtMount: number | undefined;
+      /**
+       * The app's screen: it counts the reports as it mounts, where an app hides its splash screen,
+       * and shows its content after, so the test's query finds it only once the count is in.
+       */
+      function Screen({ children }: { children: ReactNode }) {
+        const content = useRef<HTMLDivElement>(null);
+        useEffect(() => {
+          reportsAtMount ??= onError.mock.calls.length;
+          if (content.current !== null) {
+            content.current.hidden = false;
+          }
+        }, []);
+
+        return (
+          <div hidden ref={content}>
+            {children}
+          </div>
+        );
+      }
+
+      render(
+        <MigrationGate
+          db={db}
+          migrations={withMigration(statement)}
+          onError={onError}
+          renderError={(error) => (
+            <Screen>
+              <p role="alert">{error.message}</p>
+            </Screen>
+          )}>
+          <Screen>
+            <Notes db={db} />
+          </Screen>
+        </MigrationGate>,
+      );
+      await screen.findByRole(role);
+
+      expect(reportsAtMount).toBe(1);
     },
-    {
-      outcome: "a broken foreign key",
-      statement: `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`,
-      role: "list",
+  );
+
+  it.each(REPORT_CASES)(
+    "runs a screen's layout effect before it reports $outcome, and the screen's effect after",
+    async ({ statement, role }) => {
+      const { db } = await openTestDb(schema, migrationsFolder);
+      db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+      db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+      const order: string[] = [];
+      /** The app's screen: it logs its mount effects, and shows its content after the last one. */
+      function Screen({ children }: { children: ReactNode }) {
+        const content = useRef<HTMLDivElement>(null);
+        useLayoutEffect(() => {
+          order.push("screen layout effect");
+        }, []);
+        useEffect(() => {
+          order.push("screen effect");
+          if (content.current !== null) {
+            content.current.hidden = false;
+          }
+        }, []);
+
+        return (
+          <div hidden ref={content}>
+            {children}
+          </div>
+        );
+      }
+
+      render(
+        <MigrationGate
+          db={db}
+          migrations={withMigration(statement)}
+          onError={() => {
+            order.push("report");
+          }}
+          renderError={(error) => (
+            <Screen>
+              <p role="alert">{error.message}</p>
+            </Screen>
+          )}>
+          <Screen>
+            <Notes db={db} />
+          </Screen>
+        </MigrationGate>,
+      );
+      await screen.findByRole(role);
+
+      expect(order).toEqual(["screen layout effect", "report", "screen effect"]);
     },
-  ])("reports $outcome before the app's screen mounts", async ({ statement, role }) => {
+  );
+
+  it("reports a broken foreign key before the seed runs, and mounts the app's screens after it", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
     db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
-    const onError = vi.fn();
-    let reportsAtMount: number | undefined;
-    /**
-     * The app's screen: it counts the reports as it mounts, where an app hides its splash screen,
-     * and shows its content after, so the test's query finds it only once the count is in.
-     */
+    const order: string[] = [];
+    /** The app's screen: it logs its first mount effect. */
     function Screen({ children }: { children: ReactNode }) {
-      const content = useRef<HTMLDivElement>(null);
-      useEffect(() => {
-        reportsAtMount ??= onError.mock.calls.length;
-        if (content.current !== null) {
-          content.current.hidden = false;
-        }
+      useLayoutEffect(() => {
+        order.push("screen mounts");
       }, []);
 
-      return (
-        <div hidden ref={content}>
-          {children}
-        </div>
-      );
+      return children;
     }
 
     render(
       <MigrationGate
         db={db}
-        migrations={withMigration(statement)}
-        onError={onError}
-        renderError={(error) => (
-          <Screen>
-            <p role="alert">{error.message}</p>
-          </Screen>
-        )}>
+        migrations={withMigration(BREAK_ITEMS_LIST)}
+        onError={(_cause, { operation }) => {
+          order.push(`report ${operation}`);
+        }}
+        renderError={() => null}
+        seed={{
+          isSeeded: () => false,
+          markSeeded: () => {
+            order.push("seed marked");
+          },
+          run: (tx) => {
+            tx.insert(notes).values({ text: "Welcome" }).run();
+            order.push("seed runs");
+          },
+        }}>
         <Screen>
           <Notes db={db} />
         </Screen>
       </MigrationGate>,
     );
-    await screen.findByRole(role);
+    await screen.findAllByRole("listitem");
 
-    expect(reportsAtMount).toBe(1);
+    expect(order).toEqual(["report migrate", "seed runs", "seed marked", "screen mounts"]);
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
