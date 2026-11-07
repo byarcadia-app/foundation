@@ -117,10 +117,18 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   const latestOnError = useRef(onError);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
+  const mounted = useRef(false);
 
   useLayoutEffect(() => {
     latestOnError.current = onError;
   }, [onError]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (migrated.current) {
@@ -130,6 +138,10 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     // Reports before the state that renders the children or the error screen: a report that waited
     // for an effect would reach the app after its screens had mounted.
     const reportThenRender = (state: MigrationState, report: Error | undefined) => {
+      // A gate the app unmounted renders nothing more, and reports nothing either.
+      if (!mounted.current) {
+        return;
+      }
       try {
         if (report !== undefined) {
           latestOnError.current(report, { operation: "migrate" });

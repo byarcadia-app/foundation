@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Component, type ReactNode } from "react";
+import { Component, type ReactNode, StrictMode } from "react";
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
@@ -476,24 +476,24 @@ describe("MigrationGate", () => {
     expect(reportsAtFirstRender).toBe(1);
   });
 
-  it("reports a migration that fails after the gate unmounted", async () => {
+  it("reports a failed migration once under StrictMode, whose second effect run skips the migration", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     const onError = vi.fn();
 
-    const { unmount } = render(
-      <MigrationGate
-        db={db}
-        migrations={withMigration("CREATE TABLE `notes` (")}
-        onError={onError}
-        renderError={() => null}>
-        <Notes db={db} />
-      </MigrationGate>,
+    render(
+      <StrictMode>
+        <MigrationGate
+          db={db}
+          migrations={withMigration("CREATE TABLE `notes` (")}
+          onError={onError}
+          renderError={(error) => <p role="alert">{error.message}</p>}>
+          <Notes db={db} />
+        </MigrationGate>
+      </StrictMode>,
     );
-    unmount();
+    await screen.findByRole("alert");
 
-    await vi.waitFor(() => {
-      expect(onError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), { operation: "migrate" });
-    });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), { operation: "migrate" });
   });
 
   it("hands a throw of the app's onError to the app's error boundary", async () => {
