@@ -306,27 +306,28 @@ such as a renewal.
 
 The fake implements the calls the Package makes, plus `configure` and `setLogLevel`; any other SDK
 method is `undefined` on it. Of the SDK's enums it exports `LOG_LEVEL` and
-`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR` and
-`STORE_PROBLEM_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
+`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
+`STORE_PROBLEM_ERROR`, `NETWORK_ERROR`, `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR` and
+`PURCHASE_NOT_ALLOWED_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
 
-| fixture                                                  | builds                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan        |
-| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install         |
-| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł |
-| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                |
-| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                              |
-| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                              |
-| `purchasesError(code)`                                   | what the SDK throws; `PURCHASE_CANCELLED_ERROR` is a cancel                  |
-| `eligibility(productId, status)`                         | the eligibility answer for one product                                       |
-| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                           |
+| fixture                                                  | builds                                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan                   |
+| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install                    |
+| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł            |
+| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                           |
+| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                                         |
+| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                                         |
+| `purchasesError(code)`                                   | what the SDK throws, with the iOS SDK's message; `PURCHASE_CANCELLED_ERROR` is a cancel |
+| `eligibility(productId, status)`                         | the eligibility answer for one product                                                  |
+| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                                      |
 
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
 `skills/byarcadia-app-payments/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
-which errors to report and which to show, and the migration between versions, for the version
-installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+which errors to report and which to show, tests over the `./testing` fake, and the migration between
+versions, for the version installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash
 pnpm dlx skills@1.7.4 experimental_sync

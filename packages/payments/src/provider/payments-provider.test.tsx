@@ -25,6 +25,16 @@ async function renderReady(props: ProviderProps = {}) {
   return rendered;
 }
 
+// Failures the SDK reports. On 11, an offerings failure during an iOS purchase reads as
+// `NETWORK_ERROR`, not `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and a blocked Play Store as
+// `PURCHASE_NOT_ALLOWED_ERROR`, not `STORE_PROBLEM_ERROR`.
+const FAILURE_CODE_NAMES = [
+  "STORE_PROBLEM_ERROR",
+  "NETWORK_ERROR",
+  "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR",
+  "PURCHASE_NOT_ALLOWED_ERROR",
+] as const;
+
 /** A trial the person has cancelled: Pro until it ends, then nothing. */
 const cancelledTrial = () => customerInfo([entitlement({ periodType: "TRIAL", willRenew: false })]);
 
@@ -94,13 +104,22 @@ describe("PaymentsProvider", () => {
     });
   });
 
-  it("reads a trial from the entitlement's period type", async () => {
-    const { result } = await renderReady();
+  // The period types the SDK reports: only a trial reads as one.
+  it.each([
+    ["NORMAL", false],
+    ["INTRO", false],
+    ["PREPAID", false],
+    ["TRIAL", true],
+  ] as const)(
+    "makes a person Pro on period type %s, in a trial: %s",
+    async (periodType, isInTrial) => {
+      const { result } = await renderReady();
 
-    act(() => emitCustomerInfo(customerInfo([entitlement({ periodType: "TRIAL" })])));
+      act(() => emitCustomerInfo(customerInfo([entitlement({ periodType })])));
 
-    expect(result.current).toMatchObject({ isPro: true, isInTrial: true });
-  });
+      expect(result.current).toMatchObject({ isPro: true, isInTrial });
+    },
+  );
 
   it("ignores an active entitlement under another name", async () => {
     const { result } = await renderReady();
@@ -366,24 +385,26 @@ describe("PaymentsProvider", () => {
       expect(onError).not.toHaveBeenCalled();
     });
 
-    it("resolves false and reports PURCHASE_FAILED when the store fails", async () => {
-      const onError = vi.fn();
-      const { result } = await renderReady({ callbacks: { onError } });
-      const pkg = annualPackage();
-      vi.mocked(Purchases.purchasePackage).mockRejectedValue(
-        purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
-      );
+    it.each(FAILURE_CODE_NAMES)(
+      "resolves false and reports PURCHASE_FAILED on %s, never a cancel",
+      async (name) => {
+        const onError = vi.fn();
+        const { result } = await renderReady({ callbacks: { onError } });
+        const pkg = annualPackage();
+        const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
+        vi.mocked(Purchases.purchasePackage).mockRejectedValue(failure);
 
-      let outcome: boolean | undefined;
-      await act(async () => {
-        outcome = await result.current.purchasePackage(pkg);
-      });
+        let outcome: boolean | undefined;
+        await act(async () => {
+          outcome = await result.current.purchasePackage(pkg);
+        });
 
-      expect(outcome).toBe(false);
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "PURCHASE_FAILED", package: pkg }),
-      );
-    });
+        expect(outcome).toBe(false);
+        expect(onError).toHaveBeenCalledWith(
+          expect.objectContaining({ code: "PURCHASE_FAILED", package: pkg, cause: failure }),
+        );
+      },
+    );
   });
 
   describe("restorePurchases", () => {
@@ -412,12 +433,11 @@ describe("PaymentsProvider", () => {
       expect(outcome).toBe(false);
     });
 
-    it("resolves false and reports RESTORE_FAILED when the store fails", async () => {
+    it.each(FAILURE_CODE_NAMES)("resolves false and reports RESTORE_FAILED on %s", async (name) => {
       const onError = vi.fn();
       const { result } = await renderReady({ callbacks: { onError } });
-      vi.mocked(Purchases.restorePurchases).mockRejectedValue(
-        purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
-      );
+      const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
+      vi.mocked(Purchases.restorePurchases).mockRejectedValue(failure);
 
       let outcome = true;
       await act(async () => {
@@ -425,7 +445,9 @@ describe("PaymentsProvider", () => {
       });
 
       expect(outcome).toBe(false);
-      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "RESTORE_FAILED" }));
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ code: "RESTORE_FAILED", cause: failure }),
+      );
     });
   });
 });

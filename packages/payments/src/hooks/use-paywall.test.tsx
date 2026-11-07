@@ -67,21 +67,25 @@ describe("usePaywall", () => {
     expect(result.current.isPurchasing).toBe(false);
   });
 
-  it("calls onPurchaseFailed when the store fails", async () => {
-    const onPurchaseFailed = vi.fn();
-    const { result, onTrackEvent } = renderPaywall({ onPurchaseFailed });
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
-      purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
-    );
+  // `PURCHASE_NOT_ALLOWED_ERROR` is what react-native-purchases 11 reports for a blocked Play Store.
+  it.each(["STORE_PROBLEM_ERROR", "PURCHASE_NOT_ALLOWED_ERROR"] as const)(
+    "calls onPurchaseFailed on %s",
+    async (name) => {
+      const onPurchaseFailed = vi.fn();
+      const { result, onTrackEvent } = renderPaywall({ onPurchaseFailed });
+      vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+        purchasesError(PURCHASES_ERROR_CODE[name]),
+      );
 
-    await act(() => result.current.handlePurchasePackage());
+      await act(() => result.current.handlePurchasePackage());
 
-    expect(onPurchaseFailed).toHaveBeenCalledOnce();
-    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", {
-      type: "annual",
-      is_rescue_offer: false,
-    });
-  });
+      expect(onPurchaseFailed).toHaveBeenCalledOnce();
+      expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_failed", {
+        type: "annual",
+        is_rescue_offer: false,
+      });
+    },
+  );
 
   it("tracks a cancelled purchase as a cancel, not a failure", async () => {
     const onPurchaseFailed = vi.fn();
