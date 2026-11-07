@@ -373,7 +373,8 @@ The Package ships no `./testing` entry: the app's modules reach it only through 
 test passes fakes of them there. A fake `expo-glass-effect` answers both gates and renders
 `GlassView` as a plain view; a fake `expo-symbols` renders `SymbolView` as one. The Package's
 peers ship native code or plain JavaScript the app's tests swap whole; a stand-in holds at least
-what the Package calls:
+what the Package calls. `react-native-keyboard-controller` and `react-native-safe-area-context`
+each ship their own mock, under `jest/`, which the app's tests can take as their stand-in:
 
 | peer                               | the Package calls                                                                                                                                                                                                                                          |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

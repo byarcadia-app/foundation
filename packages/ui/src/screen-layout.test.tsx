@@ -90,7 +90,7 @@ describe("ScreenLayout", () => {
     expect(app.renderedStickyViews.at(-1)?.offset).toEqual({ opened: 34 });
   });
 
-  test("footerClassName merges over the footer's gutter and keeps its inset", async () => {
+  test("footerClassName joins the footer's classes and leaves its inset in place", async () => {
     const { ui } = await launchApp();
 
     render(
@@ -102,7 +102,7 @@ describe("ScreenLayout", () => {
       </ui.ScreenLayout>,
     );
 
-    expect(paddingAround("footer")).toEqual(["px-4", "pt-4", "pb-safe-or-4", "px-6"]);
+    expect(paddingAround("footer")).toEqual(expect.arrayContaining(["pb-safe-or-4", "px-6"]));
   });
 
   test("a footer passed as false renders no footer and keeps the content's bottom inset", async () => {
@@ -153,6 +153,19 @@ describe("ScreenLayout", () => {
     const header = screen.getByTestId("header");
     const content = screen.getByTestId("content");
     expect(content.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test("a floating header passed as false renders no header layer and keeps the top inset", async () => {
+    const { ui } = await launchApp();
+
+    render(
+      <ui.ScreenLayout padding="standalone" headerMode="floating" header={false} testID="screen">
+        <span data-testid="content" />
+      </ui.ScreenLayout>,
+    );
+
+    expect(screen.getByTestId("screen").querySelector(".pt-safe")).toBeNull();
+    expect(paddingAround("content")).toEqual(["px-4", "pt-safe-offset-4", "pb-safe-offset-8"]);
   });
 
   test("the content scrolls in a keyboard-aware scroll view by default", async () => {

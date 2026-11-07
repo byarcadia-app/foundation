@@ -109,9 +109,9 @@ export function ScreenLayout({
 
   const hasHeader = Boolean(header);
   const hasFooter = Boolean(footer);
-  const isHeaderFloating = header !== undefined && headerMode === "floating";
+  const isHeaderFloating = hasHeader && headerMode === "floating";
 
-  const content = cn(
+  const contentClasses = cn(
     "gap-6",
     GUTTER[padding],
     hasHeader && !isHeaderFloating ? "" : TOP_INSET[padding],
@@ -172,7 +172,7 @@ export function ScreenLayout({
           ref={scrollRef}
           bottomOffset={keyboardCover}
           className="flex-1"
-          contentContainerClassName={cn("grow", content)}
+          contentContainerClassName={cn("grow", contentClasses)}
           // oxlint-disable-next-line anti-slop/no-padding-in-class-and-style -- the reserve replaces the top inset on purpose
           contentContainerStyle={headerReserve}
           onScroll={
@@ -203,7 +203,7 @@ export function ScreenLayout({
         </StyledKeyboardAwareScrollView>
       ) : (
         <View
-          className={cn("flex-1", scrolls === "child" ? contentContainerClassName : content)}
+          className={cn("flex-1", scrolls === "child" ? contentContainerClassName : contentClasses)}
           // oxlint-disable-next-line anti-slop/no-padding-in-class-and-style -- the reserve replaces the top inset on purpose
           style={headerReserve}>
           {children}

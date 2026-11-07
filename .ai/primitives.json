@@ -762,7 +762,7 @@
       "id": "ui-provider",
       "name": "UiProvider",
       "group": "ui",
-      "summary": "Takes the app's haptics, modules, router and labels, reads both glass gates once; a component outside it throws",
+      "summary": "Takes the app's haptics, modules, router and labels, reads both glass gates once; what reads it throws outside it",
       "code": ["packages/ui/src/ui-provider.tsx", "packages/ui/src/ui-modules.ts"],
       "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#errors"]
     },
