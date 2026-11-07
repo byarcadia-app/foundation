@@ -21,7 +21,7 @@ export function reexportedName(specifier: ESTree.ExportSpecifier): string {
   return local.type === "Literal" ? local.value : local.name;
 }
 
-// What one file imports from one module. `createOnce` builds a rule's visitor once for the whole
+// What one file imports, or binds whole, from one module. `createOnce` builds a rule's visitor once for the whole
 // run, so the rule calls `reset` from its `before` hook.
 export class ModuleImports {
   readonly #source: string;

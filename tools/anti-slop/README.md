@@ -139,8 +139,9 @@ Where the rules stop:
   `button.tsx` and `icon-button.tsx` wrap HeroUI's `Button`, so each turns the rule off on its
   import with the reason beside it.
 - Both see a module through `import`, `require` and `await import()` alone, and a rest element
-  destructured from it counts as the export. A namespace copied to another name, or a module read
-  inside `import().then()`, goes unseen. A local name that shadows a namespace is taken for it.
+  destructured from it counts as the export. A namespace copied to another name, a destructuring
+  assignment such as `({ GlassView } = GlassEffect)`, a `require` wrapped in `as`, or a module read
+  inside `import().then()` goes unseen. A local name that shadows a namespace is taken for it.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
 - `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and

@@ -104,7 +104,8 @@ export function defineBannedExportRule(banned: BannedExport): Rule {
             }
           }
         },
-        // `export * as NS` passes the module on whole, as a namespace import does.
+        // `export *` hands on every export, this one included; `export * as NS` passes the module
+        // on whole, as a namespace import does.
         ExportAllDeclaration(node) {
           if (
             node.source.value === source &&
