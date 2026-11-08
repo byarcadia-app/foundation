@@ -116,9 +116,9 @@ day.
 The Package reports nothing and shows nothing. An ask that cannot go out spends nothing, and the
 next call asks again, so the app has no error of the Package's to handle.
 
-A throw from one of the app's own functions reaches the app. One from `isEligible` or
-`getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One from `setLastAskedAt` or
-`onAsked` comes a second later, as an unhandled promise rejection.
+A throw from `isEligible` or `getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One
+from `setLastAskedAt` or `onAsked` comes a second later, inside the ask, and the Package drops it
+like a `requestReview` that throws: the next call asks again.
 
 ## Agent skill
 
