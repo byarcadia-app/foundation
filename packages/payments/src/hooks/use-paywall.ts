@@ -3,14 +3,15 @@ import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
 import { useOneAtATime } from "#src/hooks/use-one-at-a-time.ts";
-import { useRestore } from "#src/hooks/use-restore.ts";
+import { useRestoreAction } from "#src/hooks/use-restore.ts";
+import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
+import type { PaymentsEventMap } from "#src/types.ts";
 
-interface UsePaywallOptions {
-  monthlyOffer?: PurchasesPackage;
-  annualOffer?: PurchasesPackage;
+type SubscriptionType = "monthly" | "annual";
+
+interface SharedPaywallOptions {
   onClose?: () => void;
-  onPurchaseSuccess?: (subscriptionType: "monthly" | "annual") => void;
   onPurchaseFailed?: () => void;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
@@ -18,10 +19,23 @@ interface UsePaywallOptions {
   privacyUrl?: string;
 }
 
-interface UsePaywallResult {
-  subscriptionType: "monthly" | "annual";
+/** The main paywall: a monthly and an annual plan to pick from. */
+export interface MainPaywallOptions extends SharedPaywallOptions {
+  variant: "main";
+  monthlyOffer?: PurchasesPackage;
+  annualOffer?: PurchasesPackage;
+  onPurchaseSuccess?: (subscriptionType: SubscriptionType) => void;
+}
+
+/** The rescue paywall: one discounted package. */
+export interface RescuePaywallOptions extends SharedPaywallOptions {
+  variant: "rescue";
+  rescueOffer?: PurchasesPackage;
+  onPurchaseSuccess?: () => void;
+}
+
+interface PaywallActions {
   isPurchasing: boolean;
-  handleSubscriptionTypeChange: (type: "monthly" | "annual") => void;
   handleTermsPress: () => void;
   handlePrivacyPress: () => void;
   handleClosePress: () => void;
@@ -29,33 +43,38 @@ interface UsePaywallResult {
   handlePurchasePackage: () => Promise<void>;
 }
 
+interface MainPaywallResult extends PaywallActions {
+  subscriptionType: SubscriptionType;
+  handleSubscriptionTypeChange: (type: SubscriptionType) => void;
+}
+
 /**
- * Drives the main paywall: the chosen plan, purchase, restore, close and legal links. A cancelled
- * purchase is tracked as `paywall_purchase_cancelled` and calls no failure callback.
+ * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen
+ * plan, `"rescue"` sells its single package. A cancelled purchase is tracked as
+ * `paywall_purchase_cancelled` and calls no failure callback.
  */
-export const usePaywall = ({
-  monthlyOffer,
-  annualOffer,
-  onClose,
-  onPurchaseSuccess,
-  onPurchaseFailed,
-  onRestoreSuccess,
-  onRestoreFailed,
-  termsUrl,
-  privacyUrl,
-}: UsePaywallOptions): UsePaywallResult => {
-  const { purchasePackage, onTrackEvent } = usePayments();
-  const { restore } = useRestore<"paywall">({
-    source: "paywall",
-    onRestoreSuccess,
-    onRestoreFailed,
+export function usePaywall(options: MainPaywallOptions): MainPaywallResult;
+export function usePaywall(options: RescuePaywallOptions): PaywallActions;
+export function usePaywall(
+  options: MainPaywallOptions | RescuePaywallOptions,
+): MainPaywallResult | PaywallActions {
+  const { onClose, onPurchaseFailed, termsUrl, privacyUrl } = options;
+  const isRescue = options.variant === "rescue";
+  const { purchasePackage } = usePayments();
+  const { onTrackEvent } = usePaymentsInternals();
+  const restore = useRestoreAction<"paywall" | "rescue_paywall">({
+    source: isRescue ? "rescue_paywall" : "paywall",
+    onRestoreSuccess: options.onRestoreSuccess,
+    onRestoreFailed: options.onRestoreFailed,
   });
   const { isBusy: isPurchasing, run } = useOneAtATime();
 
-  const [subscriptionType, setSubscriptionType] = useState<"monthly" | "annual">("annual");
+  const [subscriptionType, setSubscriptionType] = useState<SubscriptionType>("annual");
 
-  const handleSubscriptionTypeChange = (type: "monthly" | "annual") => {
-    onTrackEvent?.("paywall_subscription_type_changed", { type });
+  const screen: PaymentsEventMap["paywall_close_button_pressed"] = { is_rescue_offer: isRescue };
+
+  const handleSubscriptionTypeChange = (type: SubscriptionType) => {
+    onTrackEvent("paywall_subscription_type_changed", { type });
     setSubscriptionType(type);
   };
 
@@ -65,67 +84,70 @@ export const usePaywall = ({
     });
 
   const handlePurchasePackage = async () => {
-    if (!monthlyOffer || !annualOffer) return;
+    const purchase: PaymentsEventMap["paywall_purchase_package"] = isRescue
+      ? { type: "rescue", is_rescue_offer: true }
+      : { type: subscriptionType, is_rescue_offer: false };
+    let offer: PurchasesPackage | undefined;
+    let onSuccess: (() => void) | undefined;
+
+    if (options.variant === "rescue") {
+      offer = options.rescueOffer;
+      onSuccess = options.onPurchaseSuccess;
+    } else if (options.monthlyOffer && options.annualOffer) {
+      offer = subscriptionType === "monthly" ? options.monthlyOffer : options.annualOffer;
+      onSuccess = () => options.onPurchaseSuccess?.(subscriptionType);
+    }
+
+    if (!offer) {
+      return;
+    }
+
+    const selectedOffer = offer;
 
     await run(async () => {
-      onTrackEvent?.("paywall_purchase_package", {
-        type: subscriptionType,
-        is_rescue_offer: false,
-      });
+      onTrackEvent("paywall_purchase_package", purchase);
 
-      const selectedOffer = subscriptionType === "monthly" ? monthlyOffer : annualOffer;
       const purchased = await purchasePackage(selectedOffer);
 
       if (purchased) {
-        onTrackEvent?.("paywall_purchase_success", {
-          type: subscriptionType,
-          is_rescue_offer: false,
-        });
-        onPurchaseSuccess?.(subscriptionType);
+        onTrackEvent("paywall_purchase_success", purchase);
+        onSuccess?.();
       } else if (purchased === undefined) {
-        onTrackEvent?.("paywall_purchase_cancelled", {
-          type: subscriptionType,
-          is_rescue_offer: false,
-        });
+        onTrackEvent("paywall_purchase_cancelled", purchase);
       } else {
-        onTrackEvent?.("paywall_purchase_failed", {
-          type: subscriptionType,
-          is_rescue_offer: false,
-        });
+        onTrackEvent("paywall_purchase_failed", purchase);
         onPurchaseFailed?.();
       }
     });
   };
 
   const handleClosePress = () => {
-    onTrackEvent?.("paywall_close_button_pressed", {
-      is_rescue_offer: false,
-    });
+    onTrackEvent("paywall_close_button_pressed", screen);
     onClose?.();
   };
 
   const handleTermsPress = () => {
-    onTrackEvent?.("paywall_terms_pressed", { is_rescue_offer: false });
+    onTrackEvent("paywall_terms_pressed", screen);
     if (termsUrl) {
       void Linking.openURL(termsUrl);
     }
   };
 
   const handlePrivacyPress = () => {
-    onTrackEvent?.("paywall_privacy_pressed", { is_rescue_offer: false });
+    onTrackEvent("paywall_privacy_pressed", screen);
     if (privacyUrl) {
       void Linking.openURL(privacyUrl);
     }
   };
 
-  return {
-    subscriptionType,
+  const actions: PaywallActions = {
     isPurchasing,
-    handleSubscriptionTypeChange,
     handleTermsPress,
     handlePrivacyPress,
     handleClosePress,
     handleRestorePurchases,
     handlePurchasePackage,
   };
-};
+
+  return isRescue ? actions : { ...actions, subscriptionType, handleSubscriptionTypeChange };
+}

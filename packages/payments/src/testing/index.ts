@@ -17,7 +17,6 @@ export {
   entitlement,
   freeWeek,
   INTRO_ELIGIBILITY_STATUS,
-  LOG_LEVEL,
   monthlyPackage,
   offering,
   offerings,

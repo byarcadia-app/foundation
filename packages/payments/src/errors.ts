@@ -17,9 +17,6 @@ export interface PaymentsError {
 
 /**
  * Builds the structured errors this Package hands to `callbacks.onError`.
- *
- * @example
- * onError(errors.PURCHASE_FAILED(cause, pack));
  */
 export const errors = {
   INIT_FAILED: (cause: unknown): PaymentsError => ({

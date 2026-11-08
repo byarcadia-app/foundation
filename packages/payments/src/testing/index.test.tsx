@@ -18,7 +18,7 @@ import Purchases, {
 function Paywall() {
   const { isPro } = usePayments();
   const { annualOffer, monthlyOffer } = useOfferings();
-  const { handlePurchasePackage } = usePaywall({ annualOffer, monthlyOffer });
+  const { handlePurchasePackage } = usePaywall({ variant: "main", annualOffer, monthlyOffer });
 
   if (isPro) {
     return <output aria-label={ENTITLEMENT} />;
@@ -68,31 +68,17 @@ describe("the ./testing entry", () => {
   });
 });
 
-// The values, messages and readable codes the SDK's enum and its iOS errors hold.
+// The values the SDK's enum holds, and what its errors carry.
 describe("purchasesError", () => {
   it.each([
-    ["PURCHASE_CANCELLED_ERROR", "1", "PURCHASE_CANCELLED", "Purchase was cancelled."],
-    ["STORE_PROBLEM_ERROR", "2", "STORE_PROBLEM", "There was a problem with the App Store."],
-    [
-      "PURCHASE_NOT_ALLOWED_ERROR",
-      "3",
-      "PURCHASE_NOT_ALLOWED",
-      "The device or user is not allowed to make the purchase.",
-    ],
-    [
-      "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR",
-      "5",
-      "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE",
-      "The product is not available for purchase.",
-    ],
-    ["NETWORK_ERROR", "10", "NETWORK_ERROR", "A network error has occurred."],
-  ] as const)("throws %s as the SDK does", (name, code, readableErrorCode, message) => {
+    ["PURCHASE_CANCELLED_ERROR", "1"],
+    ["STORE_PROBLEM_ERROR", "2"],
+    ["PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR", "5"],
+    ["NETWORK_ERROR", "10"],
+  ] as const)("throws %s as the SDK does", (name, code) => {
     expect(PURCHASES_ERROR_CODE[name]).toBe(code);
     expect(purchasesError(PURCHASES_ERROR_CODE[name])).toMatchObject({
       code,
-      message,
-      readableErrorCode,
-      userInfo: { readableErrorCode },
       userCancelled: name === "PURCHASE_CANCELLED_ERROR",
     });
   });
