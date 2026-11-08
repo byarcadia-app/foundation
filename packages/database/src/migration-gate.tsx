@@ -1,6 +1,6 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { Db } from "#src/db.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
@@ -131,13 +131,11 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
   const [migration, setMigration] = useState<MigrationState>({ status: "running" });
-  // One Error per state, so the layout effect below reports it once.
-  const migrateReport = useMemo(() => reportOf(migration), [migration]);
   const isMigrated = migration.status === "migrated";
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
-  // The app's `onError` may be a new function at each render; the error is reported once.
-  const reported = useRef<Error>(undefined);
+  // The app's `onError` may be a new function at each render; a state is reported once.
+  const reported = useRef<MigrationState>(undefined);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
 
@@ -159,12 +157,13 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   // A layout effect runs in the commit that mounts the error screen or the children, before any
   // `useEffect` of theirs: the report goes out before the app's screens act on their mount.
   useLayoutEffect(() => {
-    if (migrateReport === undefined || reported.current === migrateReport) {
+    const report = reportOf(migration);
+    if (report === undefined || reported.current === migration) {
       return;
     }
-    reported.current = migrateReport;
-    onError(migrateReport, { operation: "migrate" });
-  }, [migrateReport, onError]);
+    reported.current = migration;
+    onError(report, { operation: "migrate" });
+  }, [migration, onError]);
 
   useEffect(() => {
     if (!isMigrated || isSeeded || seed === undefined) {
