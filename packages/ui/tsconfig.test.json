@@ -4,13 +4,7 @@
     "lib": ["ES2022", "DOM"],
     "types": ["node", "uniwind/types"],
     // Tests and their helpers never ship as declarations.
-    "isolatedDeclarations": false,
-    // The Gate type-checks before it builds, so the re-exported Packages' types come from their source.
-    "paths": {
-      "@byarcadia-app/accessibility": ["../accessibility/src/index.ts"],
-      "@byarcadia-app/color-scheme": ["../color-scheme/src/index.ts"],
-      "@byarcadia-app/haptics": ["../haptics/src/index.ts"]
-    }
+    "isolatedDeclarations": false
   },
   "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "test", "vite.config.ts"]
 }

@@ -67,9 +67,12 @@ function appWithPackage(): string {
   mkdirSync(join(installed, "dist"), { recursive: true });
   cpSync(join(packageDir, "package.json"), join(installed, "package.json"));
   cpSync(join(packageDir, "styles.css"), join(installed, "styles.css"));
-  const sources = readdirSync(join(packageDir, "src")).filter((file) => !file.includes(".test."));
-  for (const file of sources) {
-    cpSync(join(packageDir, "src", file), join(installed, "dist", file.replace(/\.tsx?$/, ".js")));
+  // The modules in subfolders hold no class literal.
+  const sources = readdirSync(join(packageDir, "src"), { withFileTypes: true }).filter(
+    (entry) => entry.isFile() && !entry.name.includes(".test."),
+  );
+  for (const { name } of sources) {
+    cpSync(join(packageDir, "src", name), join(installed, "dist", name.replace(/\.tsx?$/, ".js")));
   }
 
   const tailwind = dirname(fromUniwind.resolve("tailwindcss/package.json"));

@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
-import { launchApp } from "#test/session.ts";
+import { launchAccessibility } from "#test/accessibility-session.ts";
 
 describe("useReduceTransparency", () => {
   test("the session's first mount starts at false, before the system answers", async () => {
-    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    const app = await launchAccessibility({ isReduceTransparencyEnabled: true });
 
     const { result } = renderHook(() => app.useReduceTransparency());
 
@@ -14,7 +14,7 @@ describe("useReduceTransparency", () => {
   });
 
   test("the system's answer replaces false", async () => {
-    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    const app = await launchAccessibility({ isReduceTransparencyEnabled: true });
 
     const { result } = renderHook(() => app.useReduceTransparency());
     await act(async () => {});
@@ -23,7 +23,7 @@ describe("useReduceTransparency", () => {
   });
 
   test("follows a change while mounted", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const { result } = renderHook(() => app.useReduceTransparency());
     await act(async () => {});
 
@@ -35,7 +35,7 @@ describe("useReduceTransparency", () => {
   });
 
   test("stops listening once unmounted", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const { unmount } = renderHook(() => app.useReduceTransparency());
     await act(async () => {});
 
@@ -45,7 +45,7 @@ describe("useReduceTransparency", () => {
   });
 
   test("a later mount starts from the last value the session read, so it shows no glass first", async () => {
-    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    const app = await launchAccessibility({ isReduceTransparencyEnabled: true });
     const first = renderHook(() => app.useReduceTransparency());
     await act(async () => {});
     first.unmount();

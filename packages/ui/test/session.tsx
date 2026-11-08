@@ -49,12 +49,7 @@ export async function launchApp({
   /** Renders `element` inside `UiProvider`, once iOS has answered the settings' first reads. */
   const renderInApp = async (element: ReactElement) => {
     const result = render(
-      <ui.UiProvider
-        haptics={haptics}
-        glassEffect={glassEffect}
-        symbols={symbols}
-        router={router}
-        labels={{ goBack: "Go back" }}>
+      <ui.UiProvider haptics={haptics} glassEffect={glassEffect} symbols={symbols} router={router}>
         {element}
       </ui.UiProvider>,
     );

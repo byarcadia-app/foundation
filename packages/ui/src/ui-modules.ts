@@ -7,12 +7,10 @@ import type { ColorValue, ViewProps } from "react-native";
  */
 type BivariantComponent<Props> = { bivarianceHack(props: Props): ReactNode }["bivarianceHack"];
 
-/** The Liquid Glass styles the Package renders, from expo-glass-effect's `GlassStyle`. */
-export type GlassEffectStyle = "regular" | "clear";
-
 /** The props the Package passes to expo-glass-effect's `GlassView`. */
 export type GlassViewProps = ViewProps & {
-  glassEffectStyle?: GlassEffectStyle;
+  /** The one Liquid Glass style the Package renders, from expo-glass-effect's `GlassStyle`. */
+  glassEffectStyle?: "regular";
   tintColor?: ColorValue;
   isInteractive?: boolean;
   colorScheme?: "light" | "dark";
@@ -67,10 +65,4 @@ export type UiRouter = {
   back: () => void;
   /** A method, checked both ways, so a router typed by the app's own routes fits. */
   replace(href: UiHref): void;
-};
-
-/** The copy a component shows, in the app's language. */
-export type UiLabels = {
-  /** The accessibility label of a back button. */
-  goBack: string;
 };

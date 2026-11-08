@@ -2,13 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     // Uniwind's `className` on React Native's views, as the app's generated Uniwind types give it.
-    "types": ["uniwind/types"],
-    // The Gate type-checks before it builds, so the re-exported Packages' types come from their source.
-    "paths": {
-      "@byarcadia-app/accessibility": ["../accessibility/src/index.ts"],
-      "@byarcadia-app/color-scheme": ["../color-scheme/src/index.ts"],
-      "@byarcadia-app/haptics": ["../haptics/src/index.ts"]
-    }
+    "types": ["uniwind/types"]
   },
   "include": ["src"],
   // Tests run under happy-dom; tsconfig.test.json checks them with the DOM types they need.

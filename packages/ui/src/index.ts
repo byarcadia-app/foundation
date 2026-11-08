@@ -1,11 +1,23 @@
-export * from "@byarcadia-app/accessibility";
-export * from "@byarcadia-app/color-scheme";
-export * from "@byarcadia-app/haptics";
-
+export { ReduceMotionBridge } from "./accessibility/reduce-motion-bridge.tsx";
+export { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
+export { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
 export { BackHeader } from "./back-header.tsx";
 export type { BackHeaderProps } from "./back-header.tsx";
 export { Button } from "./button.tsx";
 export type { ButtonProps } from "./button.tsx";
+export { COLOR_SCHEMES, createColorScheme } from "./color-scheme/create-color-scheme.ts";
+export type {
+  ColorScheme,
+  ColorSchemeControls,
+  ColorSchemeStorage,
+} from "./color-scheme/create-color-scheme.ts";
+export { createHaptics } from "./haptics/create-haptics.ts";
+export type {
+  Haptics,
+  HapticsConfig,
+  HapticsError,
+  HapticsModule,
+} from "./haptics/create-haptics.ts";
 export { GlassChromeDisc, IconButton } from "./icon-button.tsx";
 export type {
   GlassChromeDiscProps,
@@ -17,13 +29,11 @@ export { IconSymbol } from "./icon-symbol.tsx";
 export type { IconSymbolProps } from "./icon-symbol.tsx";
 export type {
   GlassEffectModule,
-  GlassEffectStyle,
   GlassViewProps,
   SymbolsModule,
   SymbolViewProps,
   SymbolWeight,
   UiHref,
-  UiLabels,
   UiRouter,
 } from "./ui-modules.ts";
 export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";

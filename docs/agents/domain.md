@@ -44,7 +44,7 @@ Each ADR opens with frontmatter that holds its `status`: `proposed`, `accepted`,
 
 ## ADR consequences
 
-Each bullet of an ADR's `## Consequences` is about one Package, or shared by all of them. A bullet about one Package opens with its name in backticks, such as `` `haptics` ``, and holds all that the decision means for it, so it reads alone. A shared bullet opens with anything else. A Package that opens a sentence, or a clause after a semicolon, is its subject, and so is each Package a comma, `and` or `or` joins to it there; one named anywhere else is a mention. The Gate's [`adr-consequences`](../../tools/adr-consequences/README.md#usage) step fails a bullet in which a sentence opens with a Package other than the one the bullet opens with, and a shared bullet in which a sentence opens with any Package.
+Each bullet of an ADR's `## Consequences` is about one Package, or shared by all of them. A bullet about one Package opens with its name in backticks, such as `` `reminders` ``, and holds all that the decision means for it, so it reads alone. A shared bullet opens with anything else. A Package that opens a sentence, or a clause after a semicolon, is its subject, and so is each Package a comma, `and` or `or` joins to it there; one named anywhere else is a mention. The Gate's [`adr-consequences`](../../tools/adr-consequences/README.md#usage) step fails a bullet in which a sentence opens with a Package other than the one the bullet opens with, and a shared bullet in which a sentence opens with any Package.
 
 ## Use the glossary's vocabulary
 
