@@ -2,7 +2,7 @@
 "@byarcadia-app/ui": minor
 ---
 
-**Breaking:** `ui` holds haptics, the colour scheme and the accessibility settings as modules of its own, and the Packages `@byarcadia-app/haptics`, `@byarcadia-app/color-scheme` and `@byarcadia-app/accessibility` leave the repo. `ui` exports `createHaptics`, `createColorScheme`, `COLOR_SCHEMES`, `useReduceMotion`, `useReduceTransparency` and `ReduceMotionBridge` as before, and the app installs one Package for them. Each module carries only what an app uses:
+**Breaking:** `ui` holds haptics, the colour scheme and the accessibility settings as modules of its own, and the Packages `@byarcadia-app/haptics`, `@byarcadia-app/color-scheme` and `@byarcadia-app/accessibility` leave the repo. `ui` exports `createHaptics`, `createColorScheme`, `COLOR_SCHEMES`, `useReduceMotion`, `useReduceTransparency` and `ReduceMotionBridge`, and the app installs one Package for them. Each module carries only what an app uses:
 
 - `createHaptics` takes `HapticsModule` with no type parameter, and `ImpactStyles` and `NotificationTypes` are gone.
 - `createColorScheme` takes the `{ read, write }` pair itself, not `{ storage }`. `setColorScheme` comes from `useColorScheme()` alone, and `ColorSchemeConfig` and `ColorSchemeState` are gone.
