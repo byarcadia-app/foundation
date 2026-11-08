@@ -53,15 +53,19 @@ export function createUseBiometricLock(
         isPromptBusyRef.current = true;
         setIsPrompting(true);
 
-        const isUnlocked = await authenticate(promptMessage);
-
-        setIsPrompting(false);
+        let isUnlocked = false;
+        try {
+          isUnlocked = await authenticate(promptMessage);
+        } finally {
+          // Also after a throw from the app's `onError`: the next prompt must still open.
+          setIsPrompting(false);
+          setTimeout(() => {
+            isPromptBusyRef.current = false;
+          }, UNLOCK_SETTLE_MS);
+        }
         if (isUnlocked) {
           setLocked(false);
         }
-        setTimeout(() => {
-          isPromptBusyRef.current = false;
-        }, UNLOCK_SETTLE_MS);
       };
 
       unlockRef.current = () => void unlock();

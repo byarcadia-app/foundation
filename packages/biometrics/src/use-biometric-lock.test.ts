@@ -222,6 +222,37 @@ describe("useBiometricLock", () => {
     expect(prompts.count()).toBe(1);
   });
 
+  it("can prompt again after an onError that throws, which stays an unhandled rejection", async () => {
+    let unhandledCount = 0;
+    const record = () => {
+      unhandledCount += 1;
+    };
+    process.on("unhandledRejection", record);
+    const { device, useBiometricLock } = appBiometrics({
+      onError: () => {
+        throw new Error("the reporter failed");
+      },
+    });
+    device.authenticateAsync = () => Promise.reject(new Error("UnavailabilityError"));
+    const { isEnabled } = lockSwitch(true);
+    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+    // Real timers: Node reports a rejection nothing handled after a macrotask, and the prompt
+    // settles 300 ms after it closed.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+    process.off("unhandledRejection", record);
+    expect(unhandledCount).toBe(1);
+    expect(result.current.isPrompting).toBe(false);
+
+    const prompts = holdPrompts(device);
+    act(() => {
+      result.current.unlock();
+    });
+
+    expect(prompts.count()).toBe(1);
+  });
+
   it("hands a prompt the SDK throws on to onError, and stays locked", async () => {
     const onError = vi.fn();
     const { device, useBiometricLock } = appBiometrics({ onError });
