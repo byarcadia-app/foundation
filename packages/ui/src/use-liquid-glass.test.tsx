@@ -13,8 +13,7 @@ async function renderGlassHook(launch: Launch) {
       haptics={app.haptics}
       glassEffect={app.glassEffect}
       symbols={app.symbols}
-      router={app.router}
-      labels={{ goBack: "Go back" }}>
+      router={app.router}>
       {children}
     </app.ui.UiProvider>
   );
@@ -73,8 +72,7 @@ describe("useLiquidGlass", () => {
         haptics={app.haptics}
         glassEffect={glassEffect}
         symbols={app.symbols}
-        router={app.router}
-        labels={{ goBack: "Go back" }}>
+        router={app.router}>
         {children}
       </app.ui.UiProvider>
     );

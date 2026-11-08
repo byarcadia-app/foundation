@@ -13,7 +13,7 @@ describe("BackHeader", () => {
   test("goes back when the router can", async () => {
     const app = await launchApp();
 
-    await app.renderInApp(<app.ui.BackHeader />);
+    await app.renderInApp(<app.ui.BackHeader accessibilityLabel="Go back" />);
     press("Go back");
 
     expect(app.router.navigations).toEqual([{ to: "back" }]);
@@ -23,7 +23,7 @@ describe("BackHeader", () => {
     const app = await launchApp();
     app.router.hasHistory = false;
 
-    await app.renderInApp(<app.ui.BackHeader />);
+    await app.renderInApp(<app.ui.BackHeader accessibilityLabel="Go back" />);
     press("Go back");
 
     expect(app.router.navigations).toEqual([{ to: "replace", href: "/" }]);
@@ -33,26 +33,27 @@ describe("BackHeader", () => {
     const app = await launchApp();
     app.router.hasHistory = false;
 
-    await app.renderInApp(<app.ui.BackHeader fallbackHref="/(tabs)/home" />);
+    await app.renderInApp(
+      <app.ui.BackHeader accessibilityLabel="Go back" fallbackHref="/(tabs)/home" />,
+    );
     press("Go back");
 
     expect(app.router.navigations).toEqual([{ to: "replace", href: "/(tabs)/home" }]);
   });
 
-  test("takes the label the screen gives in place of the provider's", async () => {
+  test("labels the button with the label the screen gives", async () => {
     const app = await launchApp();
 
     await app.renderInApp(<app.ui.BackHeader accessibilityLabel="Close" />);
 
     expect(screen.getByRole("button", { name: "Close" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
   });
 
   test("calls its own onPress in place of the router's", async () => {
     const app = await launchApp();
     const onPress = vi.fn();
 
-    await app.renderInApp(<app.ui.BackHeader onPress={onPress} />);
+    await app.renderInApp(<app.ui.BackHeader accessibilityLabel="Go back" onPress={onPress} />);
     press("Go back");
 
     expect(onPress).toHaveBeenCalledOnce();
@@ -63,7 +64,7 @@ describe("BackHeader", () => {
     const app = await launchApp();
 
     await app.renderInApp(
-      <app.ui.BackHeader>
+      <app.ui.BackHeader accessibilityLabel="Go back">
         <span>{step}</span>
       </app.ui.BackHeader>,
     );
@@ -78,7 +79,9 @@ describe("BackHeader", () => {
   test("takes another icon and variant, such as a glass xmark that closes", async () => {
     const app = await launchApp();
 
-    await app.renderInApp(<app.ui.BackHeader icon="xmark" variant="default" />);
+    await app.renderInApp(
+      <app.ui.BackHeader accessibilityLabel="Go back" icon="xmark" variant="default" />,
+    );
 
     expect(app.symbols.rendered.at(-1)?.name).toBe("xmark");
     expect(app.glassEffect.rendered).toHaveLength(1);
@@ -87,7 +90,9 @@ describe("BackHeader", () => {
   test('side="end" puts the button in the end corner with no slot', async () => {
     const app = await launchApp();
 
-    await app.renderInApp(<app.ui.BackHeader side="end" icon="xmark" />);
+    await app.renderInApp(
+      <app.ui.BackHeader accessibilityLabel="Go back" side="end" icon="xmark" />,
+    );
 
     const row = screen.getByRole("button", { name: "Go back" }).parentElement;
     expect(row?.className).toContain("justify-end");
@@ -97,13 +102,19 @@ describe("BackHeader", () => {
   test('side="end" takes no slot in its type', async () => {
     const { ui } = await launchApp();
 
-    // @ts-expect-error The end corner has no slot opposite it.
-    expectTypeOf(<ui.BackHeader side="end">{step}</ui.BackHeader>).toBeObject();
+    expectTypeOf(
+      // @ts-expect-error The end corner has no slot opposite it.
+      <ui.BackHeader accessibilityLabel="Close" side="end">
+        {step}
+      </ui.BackHeader>,
+    ).toBeObject();
   });
 
   test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
     const { ui } = await launchApp();
 
-    expect(() => render(<ui.BackHeader />)).toThrow(/BackHeader is used outside UiProvider/);
+    expect(() => render(<ui.BackHeader accessibilityLabel="Go back" />)).toThrow(
+      /BackHeader is used outside UiProvider/,
+    );
   });
 });

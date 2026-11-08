@@ -14,12 +14,9 @@
     { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
     { "id": "adr-consequences", "name": "@byarcadia-app/adr-consequences" },
     { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
-    { "id": "accessibility", "name": "@byarcadia-app/accessibility" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
-    { "id": "color-scheme", "name": "@byarcadia-app/color-scheme" },
-    { "id": "haptics", "name": "@byarcadia-app/haptics" },
     { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
     { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
     { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
@@ -452,100 +449,6 @@
       "docs": ["tools/bundle-check/README.md#usage", "tools/bundle-check/README.md#the-fixture"]
     },
     {
-      "id": "accessibility-package",
-      "name": "accessibility Package",
-      "group": "accessibility",
-      "summary": "Live Reduce Motion and Reduce Transparency for Expo apps: entry point, manifest, build and test config, stand-ins",
-      "code": ["packages/accessibility"],
-      "docs": ["packages/accessibility/README.md#setup", "packages/accessibility/README.md#testing"]
-    },
-    {
-      "id": "accessibility-skill",
-      "name": "The accessibility agent skill",
-      "group": "accessibility",
-      "summary": "The skill the tarball ships for a Consumer App's agent: setup with the bridge and HeroUI, migration; README parts copied",
-      "code": ["packages/accessibility/skills"],
-      "docs": ["packages/accessibility/README.md#agent-skill", "README.md#a-packages-agent-skill"]
-    },
-    {
-      "id": "accessibility-hooks",
-      "name": "useReduceMotion and useReduceTransparency",
-      "group": "accessibility",
-      "summary": "Each setting, live: a mount starts from the last value read, or before the first answer from the launch value or false",
-      "code": [
-        "packages/accessibility/src/system-setting.ts",
-        "packages/accessibility/src/use-reduce-motion.ts",
-        "packages/accessibility/src/use-reduce-transparency.ts"
-      ],
-      "docs": [
-        "packages/accessibility/README.md#usereducemotion",
-        "packages/accessibility/README.md#usereducetransparency"
-      ]
-    },
-    {
-      "id": "accessibility-bridge",
-      "name": "ReduceMotionBridge",
-      "group": "accessibility",
-      "summary": "Mounts Reanimated's ReducedMotionConfig only while Reduce Motion differs from its launch value",
-      "code": ["packages/accessibility/src/reduce-motion-bridge.tsx"],
-      "docs": ["packages/accessibility/README.md#reducemotionbridge"]
-    },
-    {
-      "id": "color-scheme-package",
-      "name": "color-scheme Package",
-      "group": "color-scheme",
-      "summary": "Light, dark or system colour scheme on Uniwind: entry point, manifest, build and test config, stand-ins",
-      "code": ["packages/color-scheme"],
-      "docs": ["packages/color-scheme/README.md#setup", "packages/color-scheme/README.md#testing"]
-    },
-    {
-      "id": "color-scheme-skill",
-      "name": "The color-scheme agent skill",
-      "group": "color-scheme",
-      "summary": "The skill the tarball ships for a Consumer App's agent: setup, storage entry, migration; README parts copied",
-      "code": ["packages/color-scheme/skills"],
-      "docs": ["packages/color-scheme/README.md#agent-skill", "README.md#a-packages-agent-skill"]
-    },
-    {
-      "id": "color-scheme-controls",
-      "name": "createColorScheme and useColorScheme",
-      "group": "color-scheme",
-      "summary": "Paints the stored choice at launch, writes and paints a new one, and reads the scheme painted and the choice live",
-      "code": ["packages/color-scheme/src/create-color-scheme.ts"],
-      "docs": [
-        "packages/color-scheme/README.md#createcolorscheme",
-        "packages/color-scheme/README.md#usecolorscheme"
-      ]
-    },
-    {
-      "id": "haptics-package",
-      "name": "haptics Package",
-      "group": "haptics",
-      "summary": "Haptics for Expo apps behind the app's switch: the entry point, manifest, build and test config, the fake expo-haptics",
-      "code": ["packages/haptics"],
-      "docs": ["packages/haptics/README.md#setup", "packages/haptics/README.md#testing"]
-    },
-    {
-      "id": "haptics-skill",
-      "name": "The haptics agent skill",
-      "group": "haptics",
-      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the settings switch, migration; README parts copied",
-      "code": ["packages/haptics/skills"],
-      "docs": ["packages/haptics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
-    },
-    {
-      "id": "haptics-create",
-      "name": "createHaptics and the seven calls",
-      "group": "haptics",
-      "summary": "Plays three impacts, three notifications and the selection tick on the app's expo-haptics, while its switch is on",
-      "code": ["packages/haptics/src/create-haptics.ts", "packages/haptics/src/haptics-module.ts"],
-      "docs": [
-        "packages/haptics/README.md#createhaptics",
-        "packages/haptics/README.md#playing",
-        "packages/haptics/README.md#errors"
-      ]
-    },
-    {
       "id": "oxfmt-config-tool",
       "name": "oxfmt-config Tool",
       "group": "oxfmt-config",
@@ -736,13 +639,9 @@
       "id": "ui-package",
       "name": "ui Package",
       "group": "ui",
-      "summary": "The layer an iOS app builds on HeroUI Native, with three Packages re-exported: entry, manifest, build and test config",
+      "summary": "The layer an iOS app builds on HeroUI Native, with haptics, colour scheme and accessibility: entry, manifest, test setup",
       "code": ["packages/ui"],
-      "docs": [
-        "packages/ui/README.md#setup",
-        "packages/ui/README.md#the-re-exported-packages",
-        "packages/ui/README.md#testing"
-      ]
+      "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#testing"]
     },
     {
       "id": "ui-skill",
@@ -756,7 +655,7 @@
       "id": "ui-provider",
       "name": "UiProvider",
       "group": "ui",
-      "summary": "Takes the app's haptics, modules, router and labels, reads both glass gates once; what reads it throws outside it",
+      "summary": "Takes the app's haptics, modules and router, reads both glass gates once; what reads it throws outside it",
       "code": ["packages/ui/src/ui-provider.tsx", "packages/ui/src/ui-modules.ts"],
       "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#errors"]
     },
@@ -794,6 +693,35 @@
       "summary": "A screen's back chevron and the slot opposite it: back when the router can, else a replace to a fallback",
       "code": ["packages/ui/src/back-header.tsx"],
       "docs": ["packages/ui/README.md#backheader"]
+    },
+    {
+      "id": "ui-haptics",
+      "name": "createHaptics and the seven calls",
+      "group": "ui",
+      "summary": "Plays three impacts, three notifications and the selection tick on the app's expo-haptics, while its switch is on",
+      "code": ["packages/ui/src/haptics/create-haptics.ts"],
+      "docs": ["packages/ui/README.md#haptics"]
+    },
+    {
+      "id": "ui-color-scheme",
+      "name": "createColorScheme and useColorScheme",
+      "group": "ui",
+      "summary": "Paints the stored choice at launch, writes and paints a new one, and reads the scheme painted and the choice live",
+      "code": ["packages/ui/src/color-scheme/create-color-scheme.ts"],
+      "docs": ["packages/ui/README.md#color-scheme"]
+    },
+    {
+      "id": "ui-accessibility",
+      "name": "useReduceMotion, useReduceTransparency and ReduceMotionBridge",
+      "group": "ui",
+      "summary": "Each setting, live, from the last value read; a bridge carries Reduce Motion after launch to Reanimated",
+      "code": [
+        "packages/ui/src/accessibility/system-setting.ts",
+        "packages/ui/src/accessibility/use-reduce-motion.ts",
+        "packages/ui/src/accessibility/use-reduce-transparency.ts",
+        "packages/ui/src/accessibility/reduce-motion-bridge.tsx"
+      ],
+      "docs": ["packages/ui/README.md#accessibility"]
     },
     {
       "id": "ui-screen-layout",

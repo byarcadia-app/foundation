@@ -1,9 +1,9 @@
-import type { Haptics } from "@byarcadia-app/haptics";
 import type { ReactElement } from "react";
 
 import type {
   GlassEffectModule,
   GlassViewProps,
+  Haptics,
   SymbolsModule,
   SymbolViewProps,
   UiHref,

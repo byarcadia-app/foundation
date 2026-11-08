@@ -73,9 +73,9 @@ one the Gate accepts. From the copy:
    runner either, and the build refuses one as it refuses any undeclared dependency. `payments`
    shows the setup in its README's Testing section. A peer that ships its own test mock, such as
    `react-native-reanimated`, gets no fake: the app's tests swap it for that mock, and the Package's
-   README lists what it calls, as `accessibility` does. A peer of plain JavaScript, such as
+   README lists what it calls, as `ui` does. A peer of plain JavaScript, such as
    `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
-   stand in for it, and the Package's README lists what it calls, as `color-scheme` does.
+   stand in for it, and the Package's README lists what it calls, as `ui` does.
    A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
    `openTestDb` does: a `tsconfig.testing.json` checks it with Node's types, and its `pack` keeps
    `node:` imports external.

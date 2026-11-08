@@ -14,8 +14,8 @@ export type BackHeaderProps = {
   variant?: IconButtonVariant;
   /** Where the press goes when nothing is under the screen. */
   fallbackHref?: UiHref;
-  /** Overrides the provider's `labels.goBack`. */
-  accessibilityLabel?: string;
+  /** Required: nothing else describes an icon-only button. */
+  accessibilityLabel: string;
   /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
   onPress?: () => void;
 } & (
@@ -41,7 +41,7 @@ export function BackHeader({
   side = "start",
   children,
 }: BackHeaderProps): ReactNode {
-  const { router, labels } = useUi("BackHeader");
+  const { router } = useUi("BackHeader");
 
   // A deep link opens a screen alone in the stack, where `back()` does nothing.
   const goBack = () => {
@@ -63,7 +63,7 @@ export function BackHeader({
       <IconButton
         icon={icon}
         variant={variant}
-        accessibilityLabel={accessibilityLabel ?? labels.goBack}
+        accessibilityLabel={accessibilityLabel}
         onPress={onPress ?? goBack}
       />
       {side === "end" ? null : children}

@@ -1,6 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "include": ["src"],
-  // Tests run under happy-dom; tsconfig.test.json checks them with the DOM types they need.
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
-}
