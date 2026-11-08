@@ -48,13 +48,13 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
         return;
       }
       await config.requestReview();
+      config.setLastAskedAt(calledAt);
+      config.onAsked?.();
     } catch {
-      // iOS throws without a foreground scene, Android when Play's review flow fails.
+      // iOS throws without a foreground scene, Android when Play's review flow fails. `ask` runs
+      // inside a timer, so a throw from the app's own setter or `onAsked` would reject unhandled.
       return;
     }
-
-    config.setLastAskedAt(calledAt);
-    config.onAsked?.();
   };
 
   // The time is written only once the prompt returns, so a second call within the delay finds the

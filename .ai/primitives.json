@@ -563,7 +563,7 @@
     },
     {
       "id": "database-query-client",
-      "name": "createQueryClientOptions and useAppStateFocus",
+      "name": "queryClientOptions and useAppStateFocus",
       "group": "database",
       "summary": "QueryClient options for a local database: no retry, stale at once, any network; AppState drives focusManager",
       "code": [
@@ -617,8 +617,7 @@
       "summary": "Takes the app's expo-local-authentication; a throw reads as false and reaches onError; the passcode stays a fallback",
       "code": [
         "packages/biometrics/src/create-biometrics.ts",
-        "packages/biometrics/src/local-authentication-module.ts",
-        "packages/biometrics/src/use-biometric-availability.ts"
+        "packages/biometrics/src/local-authentication-module.ts"
       ],
       "docs": [
         "packages/biometrics/README.md#createbiometrics",
@@ -632,7 +631,7 @@
       "name": "useBiometricLock",
       "group": "biometrics",
       "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
-      "code": ["packages/biometrics/src/use-biometric-lock.ts"],
+      "code": ["packages/biometrics/src/create-biometrics.ts"],
       "docs": ["packages/biometrics/README.md#usebiometriclock"]
     },
     {

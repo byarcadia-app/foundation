@@ -5,7 +5,7 @@ The on-device database of an Expo app: one SQLite file, opened with
 [Drizzle ORM](https://orm.drizzle.team/) (ADR 0010). `createDatabase` turns on the pragmas of the
 connection the app opens and returns its Drizzle database. `Db` types the app's query functions.
 `MigrationGate` holds the app's tree back until its migrations, and a first-launch seed, have run.
-`createQueryClientOptions` builds the options of the app's `QueryClient` for a local database, and
+`queryClientOptions` holds the options of the app's `QueryClient` for a local database, and
 `useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
 the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
 
@@ -155,7 +155,7 @@ from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
-import { createQueryClientOptions, MigrationGate } from "@byarcadia-app/database";
+import { MigrationGate, queryClientOptions } from "@byarcadia-app/database";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -168,7 +168,7 @@ import { captureException } from "@/utils/error-reporter";
 
 void SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient(createQueryClientOptions());
+const queryClient = new QueryClient(queryClientOptions);
 
 export default function RootLayout() {
   return (
@@ -392,17 +392,17 @@ export function replaceItemTags(db: AppDb, itemId: number, tagIds: readonly numb
 ## Reads
 
 The app reads its rows into React through TanStack Query (ADR 0010). It creates its `QueryClient`
-once, at module scope, from `createQueryClientOptions()`, and renders `QueryClientProvider` itself,
+once, at module scope, from `queryClientOptions`, and renders `QueryClientProvider` itself,
 with `useAppStateFocus()` in the same component. The Package has no provider component:
 
 ```tsx
 // src/providers/query-provider.tsx
-import { createQueryClientOptions, useAppStateFocus } from "@byarcadia-app/database";
+import { queryClientOptions, useAppStateFocus } from "@byarcadia-app/database";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 /** Module scope: a client made inside the component drops the whole cache on every remount. */
-export const queryClient = new QueryClient(createQueryClientOptions());
+export const queryClient = new QueryClient(queryClientOptions);
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   useAppStateFocus();
@@ -414,7 +414,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
 Code outside React, such as a full wipe, imports `queryClient`; a hook inside the tree calls
 `useQueryClient()`.
 
-`createQueryClientOptions()` sets:
+`queryClientOptions` sets:
 
 - `retry: false` on queries. A local read that fails, on a missing table or a broken query, fails
   again the same way. TanStack Query's default retries it three times, 1, 2 and 4 seconds apart, so
