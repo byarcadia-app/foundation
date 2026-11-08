@@ -2,21 +2,12 @@
 
 [RevenueCat](https://www.revenuecat.com/) in-app purchases for Expo apps. The app configures
 RevenueCat; one provider tracks the person's entitlement, and hooks load offerings, drive the
-paywall and restore purchases. Analytics, alerts and navigation stay in the app: the Package reports
-through callbacks.
+paywall and restore purchases. Analytics, alerts, copy and navigation stay in the app: the Package
+reports through callbacks.
 
 It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutus*` export
 `Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
 `isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
-
-## Guides
-
-- [Store setup](docs/store-setup.md): RevenueCat and App Store Connect, from a new project to the
-  offerings the hooks read.
-- [PaymentsProvider](docs/provider.md): each prop and callback, and how the provider starts.
-- [Hooks](docs/hooks.md): each option and return value of every hook.
-- [Errors](docs/errors.md): each code, where it reaches the app, and how the app handles it.
-- [Translations](docs/translations.md): the default strings and how to replace them.
 
 ## Setup
 
@@ -78,6 +69,76 @@ Packages that depend on it the same day.
 RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
 
+## Store setup
+
+This walkthrough sets up iOS subscriptions in RevenueCat and App Store Connect. It ends with what
+the hooks read: a monthly and an annual plan in one offering, a free trial on the annual plan, and
+a rescue offer, one discounted annual plan in a second offering. RevenueCat's
+[quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers Google Play.
+
+| RevenueCat object | identifier                         | holds                                     | read as                                       |
+| ----------------- | ---------------------------------- | ----------------------------------------- | --------------------------------------------- |
+| entitlement       | the app's `entitlementName`: `Pro` | all three products                        | `usePayments().isPro`                         |
+| offering          | `default`                          | the monthly and the annual product        | `useOfferings().monthlyOffer`, `.annualOffer` |
+| offering          | `rescue`                           | the rescue product, in its Annual package | `useOfferings().rescueOffer`                  |
+
+1. **Before you start.** An Apple Developer Program membership with the Paid Apps Agreement
+   accepted in App Store Connect (without it, creating a subscription fails with no error), a
+   RevenueCat account, and `ios.bundleIdentifier` in the Expo config.
+2. **Create the RevenueCat project** with React Native as its platform. The wizard proposes a `Pro`
+   entitlement with monthly and yearly packages: accept them. It ends with a Test Store key,
+   `test_…`, for development builds: RevenueCat aborts a Release build configured with it
+   ([A Test Store key in a Release build](#a-test-store-key-in-a-release-build)).
+3. **Register the app in App Store Connect** under the same bundle identifier. With EAS, meet the
+   [EAS Submit prerequisites](https://docs.expo.dev/submit/ios/), then build and submit once.
+4. **Connect RevenueCat to App Store Connect.** Under Apps & providers, add an App Store app with
+   the exact bundle identifier, then fill in its **In-app purchase key** and its **App Store
+   Connect API key**, both from App Store Connect.
+5. **Turn on Apple's server notifications.** In the app's settings in RevenueCat, press **Apply in
+   App Store Connect** under Apple App Store Server Notifications.
+6. **Configure RevenueCat in the app** with the public API key the app's settings show, as
+   [Setup](#setup) does. Keep it in `.env.local` as `EXPO_PUBLIC_REVENUECAT_KEY`; an EAS build
+   reads it from the [EAS environment](https://docs.expo.dev/eas/environment-variables/) its build
+   profile names. RevenueCat gives each store its own key, so an app on both picks one by
+   `Platform.OS`. `entitlementName` matches the entitlement's identifier exactly, case included.
+7. **Create the subscriptions in App Store Connect.** Make a subscription group, such as `Pro`
+   (a person holds one subscription of a group at a time), and add three subscriptions to it:
+
+   | plan    | product ID              | duration |
+   | ------- | ----------------------- | -------- |
+   | monthly | `myapp_699_pro`         | 1 month  |
+   | annual  | `myapp_3499_pro`        | 1 year   |
+   | rescue  | `myapp_2499_pro_rescue` | 1 year   |
+
+   The rescue plan costs less than the annual one; `rescueOffsetDiscountPercentage` is `undefined`
+   when it costs as much or more. Fill each product's localization, or it stays Missing Metadata,
+   and set its price in USD and its countries: App Store Connect converts the price to each other
+   currency, so review the regional prices before launch. The first subscription goes to review
+   with a new app version. For the free trial, open the annual subscription, press **+** under
+   Subscription Prices, pick **Create Introductory Offer**, and set its type to **Free** and its
+   duration to **1 Week**. A free introductory offer on the monthly plan shows as `monthlyHasTrial`
+   the same way; one on the rescue plan is not read.
+
+8. **Build the product catalog in RevenueCat.** Import the three products under Product catalog,
+   attach all three to the entitlement (so the rescue plan grants it too), and fill two offerings:
+
+   | offering  | package                | product                 |
+   | --------- | ---------------------- | ----------------------- |
+   | `default` | Monthly, `$rc_monthly` | `myapp_699_pro`         |
+   | `default` | Annual, `$rc_annual`   | `myapp_3499_pro`        |
+   | `rescue`  | Annual, `$rc_annual`   | `myapp_2499_pro_rescue` |
+
+   `useOfferings` finds a plan by its package's type, never by its product ID, and reads each
+   offering by its identifier, so the offering RevenueCat marks current makes no difference. A
+   product in a custom package is never read. Offerings with other identifiers go to the
+   provider's `offerings` prop.
+
+9. **Test.** A development build with the Test Store key runs purchases with no App Store account.
+   On a device, StoreKit's
+   [sandbox](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
+   runs them against App Store Connect with a sandbox Apple ID. The app's unit tests use
+   [`./testing`](#testing).
+
 ## PaymentsProvider
 
 | prop              | type                                    | default                                    |
@@ -86,29 +147,64 @@ dashboard and store setup.
 | `offerings`       | `{ default?: string; rescue?: string }` | `{ default: "default", rescue: "rescue" }` |
 | `devOverride`     | `boolean`                               | none: the store decides                    |
 | `callbacks`       | see below                               | none                                       |
-| `translations`    | `Partial<PaymentsTranslations>`         | English strings                            |
 
-| callback                | called with                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `onError`               | a `PaymentsError`                                                             |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`         |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](#events)) |
+| callback                | called with                                                                   | when                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `onError`               | a `PaymentsError`                                                             | each failure of the provider or a hook ([Errors](#errors))                                    |
+| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`         | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
+| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](#events)) | each event a hook tracks                                                                      |
 
-The provider never configures RevenueCat. Once it mounts, it awaits `Purchases.isConfigured()` and
-only then listens for customer info and reads it. Rendered before the app's `Purchases.configure`
-call, it reports `INIT_FAILED` and stays not ready, and `useOfferings` loads nothing. So configure at
-module scope, as above: a parent's `useEffect` runs after the provider's own.
+`onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
 
 Callbacks may be passed inline: the latest ones receive every event, and a new callbacks object
-never starts the provider again.
+never starts the provider again. A new `entitlementName` takes effect with the next customer info.
 
-`devOverride` stands in for the store in a development build. `isPro` takes its value,
-`isCustomerInfoLoaded` is `true`, and the trial, expiry and renewal read as none. A Release build
-ignores it, so an override the app stored never grants Pro there.
+### Start-up
+
+The provider never configures RevenueCat. Once it mounts, it:
+
+1. awaits `Purchases.isConfigured()`. When it resolves `false`, the provider reports `INIT_FAILED`,
+   whose `cause` says to call `Purchases.configure` before rendering `PaymentsProvider`. When the
+   check throws, `INIT_FAILED` carries what it threw. Either way `initError` holds the error,
+   `isReady` stays `false`, and the provider goes no further.
+2. listens for the SDK's customer info updates and sets `isReady`. `useOfferings` starts loading.
+3. reads customer info with `Purchases.getCustomerInfo()`. When the listener delivers customer info
+   first, the read's answer is dropped. A read that fails reports `CUSTOMER_INFO_FAILED`, and unless
+   customer info arrived meanwhile, `customerInfoError` holds it until some does.
+
+The provider checks once per mount. Rendered before the app's `Purchases.configure` call, it stays
+failed until it mounts again, and `useOfferings` loads nothing. So configure at module scope, as
+above: a parent's `useEffect` runs after the provider's own. On unmount the provider removes its
+listener.
+
+### Customer info
+
+Each customer info that arrives sets these fields of `usePayments()`, then calls
+`onCustomerInfoUpdated`:
+
+| field                  | from the customer info                                              |
+| ---------------------- | ------------------------------------------------------------------- |
+| `isPro`                | the entitlement named `entitlementName` is in `entitlements.active` |
+| `isInTrial`            | that entitlement's `periodType` is `TRIAL`                          |
+| `expirationDate`       | that entitlement's `expirationDate`, or `null` without one          |
+| `willRenew`            | that entitlement's `willRenew`, or `null` without the entitlement   |
+| `managementURL`        | its `managementURL`                                                 |
+| `isCustomerInfoLoaded` | `true`                                                              |
+| `customerInfoError`    | `null`                                                              |
+
+### devOverride
+
+In a development build, where `__DEV__` is `true`, `devOverride` stands in for the store. `isPro`
+takes its value, `isCustomerInfoLoaded` is `true`, `isInTrial` is `false`, and `expirationDate` and
+`willRenew` are `null`. `undefined` leaves the store to decide. The provider still reads customer
+info. A Release build ignores the prop, so an override the app stored never grants Pro there.
+
+### A Test Store key in a Release build
 
 `isTestStoreKeyInRelease(apiKey)` is `true` for a RevenueCat Test Store key (`test_…`) in a Release
 build, where RevenueCat aborts the app it configures with one. Skip `Purchases.configure` then: the
-provider reports `INIT_FAILED` and the paywall gets no offers, but the app launches.
+provider reports `INIT_FAILED`, `useOfferings` stops loading with that error and the paywall gets no
+offers, but the app launches.
 
 ## Hooks
 
@@ -128,7 +224,15 @@ Every hook must be used inside `PaymentsProvider`.
 | `managementURL`        | the store's subscription management page                                                                          |
 | `purchasePackage`      | resolves `true` with the entitlement active after it, `false` on a failure or without it, `undefined` on a cancel |
 | `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement                                                 |
-| `translations`         | the English strings merged with the provider's `translations`                                                     |
+
+`purchasePackage` also resolves `false` when the store completes the purchase but the entitlement
+stays inactive, with no `onError`; a failure reports `PURCHASE_FAILED` with the package first. A
+failed `restorePurchases` reports `RESTORE_FAILED`. Neither tracks an event: the paywall and
+`useRestore` do.
+
+Customer info may never arrive: offline on a fresh install, the start-up read fails with
+`CUSTOMER_INFO_FAILED`. So wait for `isCustomerInfoLoaded` where the entitlement decides what to
+show, such as a screen for Pro, and never before the whole app renders.
 
 ### useOfferings
 
@@ -136,33 +240,71 @@ Every hook must be used inside `PaymentsProvider`.
 const { isLoading, error, refetch, monthlyOffer, annualOffer, annualHasTrial } = useOfferings();
 ```
 
-It returns the monthly and annual packages of the default offering and the annual package of the
-rescue offering. `isLoading` is `true` from the first render until the offerings arrive, and
-`false` at once when the SDK failed to start. `error` holds `OFFERINGS_FAILED` or the provider's
-`initError`; `refetch()` loads again, and so does a new `refetchKey` option.
+It loads once the provider is ready, from the offerings the provider's `offerings` prop names. The
+one option, `refetchKey` (`string | number`), loads again when it changes.
 
-`monthlyHasTrial` and `annualHasTrial` are `true` only when this person can still get the free
-trial. On iOS that takes a free intro price and an ELIGIBLE answer from the store; elsewhere the
-free intro price alone decides. `annualDiscountPercentage` and `rescueOffsetDiscountPercentage`
-give the floored saving of annual over monthly, and of rescue over annual.
+| field                            | meaning                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `isLoading`                      | `true` from the first render until the first load settles, and during each later load; `false` at once when the provider failed to start |
+| `error`                          | the provider's `initError`, or else the last load's `OFFERINGS_FAILED`, which a load that succeeds clears                                |
+| `refetch`                        | loads again, such as from a retry button                                                                                                 |
+| `monthlyOffer`, `annualOffer`    | the `MONTHLY` and `ANNUAL` packages of the default offering                                                                              |
+| `rescueOffer`                    | the `ANNUAL` package of the rescue offering                                                                                              |
+| `monthlyHasTrial`                | this person can still get the monthly plan's free trial                                                                                  |
+| `annualHasTrial`                 | this person can still get the annual plan's free trial                                                                                   |
+| `annualDiscountPercentage`       | how much the annual plan saves over a year of the monthly plan, floored; `undefined` when it saves nothing or a price is missing         |
+| `rescueOffsetDiscountPercentage` | how much the rescue offer saves over the annual plan, floored; `undefined` when it saves nothing or a price is missing                   |
 
-### usePaywall and useRescuePaywall
+A load that fails sends `OFFERINGS_FAILED` to `onError` and keeps the offers of the last load that
+succeeded. A plan has a free trial when its product's introductory price is 0. On iOS the hook
+then asks the store with `Purchases.checkTrialOrIntroductoryPriceEligibility`, and only an
+`ELIGIBLE` answer counts: `INELIGIBLE`, `UNKNOWN`, no answer or a failed check mean no trial. A
+failed check sends `TRIAL_ELIGIBILITY_FAILED` to `onError`, and the offers still load. Elsewhere the
+SDK cannot tell, so the free introductory price alone decides. The rescue offer has no trial flag.
+
+### usePaywall
+
+One hook drives both paywalls. `variant` picks the main paywall or the rescue paywall, which offers
+one discounted package.
 
 ```tsx
+const { monthlyOffer, annualOffer, rescueOffer } = useOfferings();
+
 const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurchasePackage } =
   usePaywall({
+    variant: "main",
     monthlyOffer,
     annualOffer,
     onPurchaseSuccess: () => router.back(),
     termsUrl: "https://example.com/terms",
     privacyUrl: "https://example.com/privacy",
   });
+
+const rescue = usePaywall({ variant: "rescue", rescueOffer, onPurchaseSuccess: router.back });
 ```
 
-`usePaywall` drives the main paywall: the chosen plan (annual by default), purchase, restore, close
-and the legal links. `useRescuePaywall` does the same for the single `rescueOffer`. Both take
-`onClose`, `onPurchaseSuccess`, `onPurchaseFailed`, `onRestoreSuccess` and `onRestoreFailed`, and
-report each step to `onTrackEvent`. A cancelled purchase is tracked as `paywall_purchase_cancelled`
+| option                                | meaning                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `variant`                             | `"main"` or `"rescue"`                                                               |
+| `monthlyOffer`, `annualOffer`         | `"main"`: the plans from `useOfferings`; a purchase does nothing until both are set  |
+| `rescueOffer`                         | `"rescue"`: the package to sell; a purchase does nothing until it is set             |
+| `onClose`                             | the close button was pressed                                                         |
+| `onPurchaseSuccess`                   | a purchase left the entitlement active; `"main"` passes the plan, `"rescue"` nothing |
+| `onPurchaseFailed`                    | a purchase failed, or left the entitlement inactive; a cancel calls nothing          |
+| `onRestoreSuccess`, `onRestoreFailed` | a restore brought the entitlement back; it found nothing, or failed                  |
+| `termsUrl`, `privacyUrl`              | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`         |
+
+| field                                              | meaning                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `isPurchasing`                                     | a purchase or a restore runs                                                 |
+| `handlePurchasePackage`                            | buys the chosen plan, or the rescue package                                  |
+| `handleRestorePurchases`                           | restores, with the source `"paywall"` or `"rescue_paywall"`                  |
+| `handleClosePress`                                 | calls `onClose`                                                              |
+| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl` when set                                    |
+| `subscriptionType`, `handleSubscriptionTypeChange` | `"main"` only: the chosen plan, `"annual"` at first, and the call that picks |
+
+Each handler tracks its event before it acts, a legal link's event even without its URL, and every
+event carries `is_rescue_offer`. A cancelled purchase is tracked as `paywall_purchase_cancelled`
 and calls no failure callback.
 
 A paywall runs one store action at a time. A purchase or restore pressed while one runs does
@@ -179,8 +321,9 @@ const { restore, isRestoring } = useRestore<RestoreSource>({
 
 `restore()` resolves `true` when the restored purchases carry the entitlement, and calls
 `onRestoreSuccess`. A store that finds nothing and a store that fails both resolve `false` and call
-`onRestoreFailed`. A call while one runs gets that one's answer. Both paywalls restore through it,
-with `source` `"paywall"` and `"rescue_paywall"`.
+`onRestoreFailed`. A call while one runs tracks nothing and gets that one's answer, and a store that fails also
+reaches `onError` as `RESTORE_FAILED`. The paywall restores the same way, with `source` `"paywall"`
+or `"rescue_paywall"`.
 
 Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
 `onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
@@ -227,27 +370,44 @@ An inline handler names it on the provider: `<PaymentsProvider<RestoreSource> �
 
 ## Errors
 
-Errors reach `callbacks.onError` as plain `PaymentsError` objects: `code`, `message`, the SDK's
-`cause`, and the `package` on a failed purchase. `errors` builds them, e.g.
-`errors.PURCHASE_FAILED(cause, pack)`.
+A store call that fails never throws into the app. It reaches `callbacks.onError` as a plain
+`PaymentsError`, from every hook instance that makes the call, and some codes are also held in a
+hook's state:
 
-| code                       | when                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws |
-| `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 |
-| `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   |
-| `OFFERINGS_FAILED`         | loading offerings fails                                                       |
-| `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  |
-| `RESTORE_FAILED`           | restoring purchases fails                                                     |
+```ts
+interface PaymentsError {
+  readonly code: PaymentsErrorCode;
+  readonly message: string; // a fixed English sentence for logs
+  readonly cause?: unknown; // what the SDK threw
+  readonly package?: PurchasesPackage; // the package a failed purchase tried to buy
+}
+```
+
+| code                       | when                                                                          | also held in                                      |
+| -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
+| `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
+| `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
+| `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
+| `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
+| `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
 
 A minor release may add a code while the Package is 0.x, so keep a `default` branch in a `switch`
-over `error.code`.
+over `error.code`. Decide per code whether the app reports it, shows it or lets it pass:
 
-## Translations
+- Report `PURCHASE_FAILED` and `RESTORE_FAILED` with `error.cause`, the SDK's own error.
+- Show `OFFERINGS_FAILED` and `CUSTOMER_INFO_FAILED`, the reads that fail offline, rather than
+  report them. `useOfferings().error` drives a retry that calls `refetch()`;
+  `usePayments().customerInfoError` says the entitlement is unknown.
+- Let `TRIAL_ELIGIBILITY_FAILED` pass: the offers load, each without a trial.
+- `INIT_FAILED` means the app rendered the provider before it configured RevenueCat, or skipped
+  `Purchases.configure` for a missing key or a Test Store key in a Release build. `refetch()`
+  loads nothing then. Fix the setup in development; in a Release build, report it.
 
-`PaymentsTranslations` holds the `title` and `message` of `purchaseError` and `restoreError`, with
-English defaults. Pass replacements to the provider's `translations`, and read the merged strings
-from `usePayments().translations`, e.g. for an alert after `onPurchaseFailed`.
+The person sees a message from the paywall's callbacks, not from `onError`, in the app's own
+copy: `onPurchaseFailed` and `onRestoreFailed` are where it shows an alert. `onPurchaseFailed` also
+runs when the store completes a purchase that leaves the entitlement inactive, which reaches no
+`onError`, and a purchase the person cancels calls neither.
 
 ## Testing
 
@@ -305,22 +465,21 @@ the test answers them: assign the method, or spy with the runner, as in
 such as a renewal.
 
 The fake implements the calls the Package makes, plus `configure` and `setLogLevel`; any other SDK
-method is `undefined` on it. Of the SDK's enums it exports `LOG_LEVEL` and
-`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
-`STORE_PROBLEM_ERROR`, `NETWORK_ERROR`, `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR` and
-`PURCHASE_NOT_ALLOWED_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
+method is `undefined` on it. Of the SDK's enums it exports `INTRO_ELIGIBILITY_STATUS` whole,
+`PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`, `STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and
+`PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
 
-| fixture                                                  | builds                                                                                  |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan                   |
-| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install                    |
-| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł            |
-| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                           |
-| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                                         |
-| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                                         |
-| `purchasesError(code)`                                   | what the SDK throws, with the iOS SDK's message; `PURCHASE_CANCELLED_ERROR` is a cancel |
-| `eligibility(productId, status)`                         | the eligibility answer for one product                                                  |
-| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                                      |
+| fixture                                                  | builds                                                                       |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan        |
+| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install         |
+| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł |
+| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                |
+| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                              |
+| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                              |
+| `purchasesError(code)`                                   | what the SDK throws for `code`; `PURCHASE_CANCELLED_ERROR` is a cancel       |
+| `eligibility(productId, status)`                         | the eligibility answer for one product                                       |
+| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                           |
 
 ## Agent skill
 

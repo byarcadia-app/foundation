@@ -36,7 +36,7 @@
       "code": ["packages/payments"],
       "docs": [
         "packages/payments/README.md#setup",
-        "packages/payments/docs/store-setup.md",
+        "packages/payments/README.md#store-setup",
         "packages/payments/CHANGELOG.md"
       ]
     },
@@ -61,30 +61,24 @@
       "docs": [
         "packages/payments/README.md#paymentsprovider",
         "packages/payments/README.md#usepayments",
-        "packages/payments/README.md#events",
-        "packages/payments/docs/provider.md"
+        "packages/payments/README.md#events"
       ]
     },
     {
       "id": "payments-hooks",
       "name": "Offering and paywall hooks",
       "group": "payments",
-      "summary": "useOfferings loads offerings; usePaywall and useRescuePaywall drive the paywalls; useRestore restores anywhere",
+      "summary": "useOfferings loads offerings; usePaywall drives the main and the rescue paywall; useRestore restores anywhere",
       "code": ["packages/payments/src/hooks"],
-      "docs": ["packages/payments/README.md#hooks", "packages/payments/docs/hooks.md"]
+      "docs": ["packages/payments/README.md#hooks"]
     },
     {
       "id": "payments-errors",
-      "name": "Errors and translations",
+      "name": "Errors",
       "group": "payments",
-      "summary": "The PaymentsError codes and the default alert copy an app may translate",
-      "code": ["packages/payments/src/errors.ts", "packages/payments/src/translations.ts"],
-      "docs": [
-        "packages/payments/README.md#errors",
-        "packages/payments/README.md#translations",
-        "packages/payments/docs/errors.md",
-        "packages/payments/docs/translations.md"
-      ]
+      "summary": "The PaymentsError codes the provider and the hooks report through onError",
+      "code": ["packages/payments/src/errors.ts"],
+      "docs": ["packages/payments/README.md#errors"]
     },
     {
       "id": "payments-testing",
