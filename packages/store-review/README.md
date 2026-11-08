@@ -118,7 +118,8 @@ next call asks again, so the app has no error of the Package's to handle.
 
 A throw from `isEligible` or `getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One
 from `setLastAskedAt` or `onAsked` comes a second later, inside the ask, and the Package drops it
-like a `requestReview` that throws: the next call asks again.
+like a `requestReview` that throws. After a throw from `setLastAskedAt` nothing is stored, so the
+next call asks again; `onAsked` runs after the time is stored, so that ask stays spent.
 
 ## Agent skill
 

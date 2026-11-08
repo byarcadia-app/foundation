@@ -217,7 +217,8 @@ unlock, and `authenticate` says the person did not. The Package hands each throw
 - Without `onError`, the Package drops the throw.
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
   listener after it. A throw from `onError` rejects the promise of `canAuthenticate()` or
-  `authenticate()`, and the two hooks leave that rejection unhandled.
+  `authenticate()`, and the two hooks leave that rejection unhandled. A throw there during a prompt
+  leaves `useBiometricLock` busy until the app restarts: the content stays covered.
 
 ## Testing
 
