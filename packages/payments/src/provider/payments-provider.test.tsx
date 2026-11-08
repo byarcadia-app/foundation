@@ -63,6 +63,24 @@ describe("PaymentsProvider", () => {
     ]);
   });
 
+  it("renders its consumers again only when customer info changes something", async () => {
+    let renders = 0;
+    const { result } = renderInPayments(() => {
+      renders += 1;
+
+      return usePayments();
+    });
+    await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
+
+    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    expect(result.current.isPro).toBe(true);
+    const rendersAfterChange = renders;
+
+    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+
+    expect(renders).toBe(rendersAfterChange);
+  });
+
   it("reads customer info only once the app has configured RevenueCat", async () => {
     const check = deferred<boolean>();
     vi.mocked(Purchases.isConfigured).mockReturnValue(check.promise);
