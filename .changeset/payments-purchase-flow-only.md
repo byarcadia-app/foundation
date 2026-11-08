@@ -15,7 +15,7 @@ drives both paywalls through `variant`, the strings and the `errors` factory are
 
 - `useRescuePaywall` is removed; use `usePaywall` with `variant: "rescue"`. The rescue variant returns
   no `subscriptionType` and no `handleSubscriptionTypeChange`, and its `onPurchaseSuccess` takes no
-  argument, as before.
+  argument.
 - The provider's `translations` prop, `usePayments().translations` and the `PaymentsTranslations`
   type are removed. Show the app's own copy in `onPurchaseFailed` and `onRestoreFailed`.
 - The `errors` factory is no longer exported. `PaymentsError` and `PaymentsErrorCode` stay.

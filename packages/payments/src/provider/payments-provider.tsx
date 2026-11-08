@@ -93,7 +93,14 @@ export const PaymentsProvider = <Source extends string = never>({
 }: PaymentsProviderProps<Source>): JSX.Element => {
   const [state, setState] = useState<ProviderState>(INITIAL_STATE);
   const update = useCallback((patch: Partial<ProviderState>) => {
-    setState((current) => ({ ...current, ...patch }));
+    setState((current) => {
+      // An update that changes nothing keeps the state, so consumers do not render again.
+      const next = { ...current, ...patch };
+      const before = Object.values(current);
+      const isSame = Object.values(next).every((value, index) => Object.is(value, before[index]));
+
+      return isSame ? current : next;
+    });
   }, []);
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
