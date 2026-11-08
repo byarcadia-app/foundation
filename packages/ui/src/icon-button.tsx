@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 import { useUniwind } from "uniwind";
 
 import { IconSymbol } from "./icon-symbol.tsx";
-import type { GlassEffectStyle, SymbolWeight } from "./ui-modules.ts";
+import type { SymbolWeight } from "./ui-modules.ts";
 import { useUi } from "./ui-provider.tsx";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
 
@@ -86,12 +86,6 @@ export type IconButtonProps = {
   iconWeight?: SymbolWeight;
   size?: IconButtonSize;
   variant?: IconButtonVariant;
-  /** Overrides the default, `regular`; `clear` suits a FAB over rich content. */
-  glassEffectStyle?: GlassEffectStyle;
-  /** `false` forces the fallback where glass renders, to compare the two paths. */
-  useGlass?: boolean;
-  /** `false` plays no haptic on a press. */
-  withHaptics?: boolean;
   isDisabled?: boolean;
   /** Required: nothing else describes an icon-only button. */
   accessibilityLabel: string;
@@ -109,9 +103,6 @@ export function IconButton({
   iconWeight = "regular",
   size = "icon",
   variant = "default",
-  glassEffectStyle = "regular",
-  useGlass = true,
-  withHaptics = true,
   isDisabled = false,
   accessibilityLabel,
   onPress,
@@ -129,12 +120,7 @@ export function IconButton({
   const hasHairline = variant === "default";
 
   const handlePress = () => {
-    if (isDisabled) {
-      return;
-    }
-    if (withHaptics) {
-      haptics[haptic]();
-    }
+    haptics[haptic]();
     onPress?.();
   };
 
@@ -147,7 +133,7 @@ export function IconButton({
     />
   );
 
-  if (glass.renders && useGlass && variant !== "plain") {
+  if (glass.renders && variant !== "plain") {
     return (
       <glass.View
         className={className}
@@ -158,7 +144,7 @@ export function IconButton({
           borderWidth: hasHairline ? 1 : 0,
           borderColor,
         }}
-        glassEffectStyle={glassEffectStyle}
+        glassEffectStyle="regular"
         colorScheme={colorScheme}
         // The glass gives the native press feedback, so this path skips HeroUI's scale animation.
         isInteractive={!isDisabled}

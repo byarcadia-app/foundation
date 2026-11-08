@@ -2,12 +2,12 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { COLOR_SCHEMES } from "#src/index.ts";
-import { launchApp } from "#test/app.ts";
+import { launchColorScheme } from "#test/app-color-scheme.ts";
 import { reportSystemScheme, setSystemScheme } from "#test/uniwind.ts";
 
 describe("applyStoredColorScheme", () => {
   it("paints the stored choice over the system appearance", () => {
-    const { applyStoredColorScheme, useColorScheme } = launchApp({
+    const { applyStoredColorScheme, useColorScheme } = launchColorScheme({
       stored: "dark",
       systemScheme: "light",
     });
@@ -25,7 +25,7 @@ describe("applyStoredColorScheme", () => {
 
 describe("useColorScheme", () => {
   it("follows the system appearance while the choice is system", () => {
-    const { applyStoredColorScheme, useColorScheme } = launchApp({
+    const { applyStoredColorScheme, useColorScheme } = launchColorScheme({
       stored: "system",
       systemScheme: "dark",
     });
@@ -50,7 +50,7 @@ describe("useColorScheme", () => {
   });
 
   it("holds a chosen scheme when the system appearance changes", () => {
-    const { applyStoredColorScheme, useColorScheme } = launchApp({
+    const { applyStoredColorScheme, useColorScheme } = launchColorScheme({
       stored: "light",
       systemScheme: "light",
     });
@@ -69,7 +69,7 @@ describe("useColorScheme", () => {
   });
 
   it("lets a picker tick the choice, not the scheme painted", () => {
-    const { applyStoredColorScheme, useColorScheme } = launchApp({
+    const { applyStoredColorScheme, useColorScheme } = launchColorScheme({
       stored: "system",
       systemScheme: "dark",
     });
@@ -85,43 +85,43 @@ describe("useColorScheme", () => {
 
 describe("setColorScheme", () => {
   it("stores the choice and paints it on every mounted screen", () => {
-    const { applyStoredColorScheme, setColorScheme, useColorScheme, readStored } = launchApp({
+    const { applyStoredColorScheme, useColorScheme, readStored } = launchColorScheme({
       stored: "system",
       systemScheme: "light",
     });
     applyStoredColorScheme();
-    const { result } = renderHook(() => useColorScheme());
+    const screen = renderHook(() => useColorScheme());
+    const other = renderHook(() => useColorScheme());
 
     act(() => {
-      setColorScheme("dark");
+      screen.result.current.setColorScheme("dark");
     });
 
     expect(readStored()).toBe("dark");
-    expect(result.current).toMatchObject({
+    expect(screen.result.current).toMatchObject({
       colorScheme: "dark",
       selectedScheme: "dark",
       isDark: true,
     });
+    expect(other.result.current).toMatchObject({ colorScheme: "dark", selectedScheme: "dark" });
   });
 
-  it("reaches a picker through the hook, the same function on every render", () => {
-    const { applyStoredColorScheme, setColorScheme, useColorScheme, readStored } = launchApp();
+  it("is the same function on every render", () => {
+    const { applyStoredColorScheme, useColorScheme } = launchColorScheme();
     applyStoredColorScheme();
-    const { result } = renderHook(() => useColorScheme());
+    const { result, rerender } = renderHook(() => useColorScheme());
     const onFirstRender = result.current.setColorScheme;
 
     act(() => {
       result.current.setColorScheme("light");
     });
+    rerender();
 
-    expect(readStored()).toBe("light");
-    expect(result.current.selectedScheme).toBe("light");
     expect(result.current.setColorScheme).toBe(onFirstRender);
-    expect(result.current.setColorScheme).toBe(setColorScheme);
   });
 
   it("hands the scheme back to the system when the choice is system again", () => {
-    const { applyStoredColorScheme, setColorScheme, useColorScheme, readStored } = launchApp({
+    const { applyStoredColorScheme, useColorScheme, readStored } = launchColorScheme({
       stored: "dark",
       systemScheme: "light",
     });
@@ -129,7 +129,7 @@ describe("setColorScheme", () => {
     const { result } = renderHook(() => useColorScheme());
 
     act(() => {
-      setColorScheme("system");
+      result.current.setColorScheme("system");
     });
 
     expect(readStored()).toBe("system");

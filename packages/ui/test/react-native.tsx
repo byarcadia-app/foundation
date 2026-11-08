@@ -16,7 +16,7 @@ const listeners: Record<SettingEvent, Set<Listener>> = {
   reduceTransparencyChanged: new Set(),
 };
 
-/** The slice of react-native's `AccessibilityInfo` that `accessibility` calls, as iOS answers it. */
+/** The slice of react-native's `AccessibilityInfo` that the accessibility hooks call, as iOS answers it. */
 export const AccessibilityInfo = {
   isReduceMotionEnabled: (): Promise<boolean> => Promise.resolve(isEnabled.reduceMotionChanged),
   isReduceTransparencyEnabled: (): Promise<boolean> =>
@@ -37,6 +37,11 @@ export function setSystemSetting(event: SettingEvent, next: boolean): void {
   for (const listener of listeners[event]) {
     listener(next);
   }
+}
+
+/** How many listeners the setting has: none once every hook that reads it has unmounted. */
+export function listenerCount(event: SettingEvent): number {
+  return listeners[event].size;
 }
 
 /** A view's frame, in points, as `onLayout` and `measureInWindow` answer it. */
