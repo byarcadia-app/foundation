@@ -1,5 +1,4 @@
-import { useReduceTransparency } from "@byarcadia-app/accessibility";
-
+import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
 import { useUi } from "./ui-provider.tsx";
 import type { StyledGlassView } from "./ui-provider.tsx";
 

@@ -1,6 +1,3 @@
-import * as accessibility from "@byarcadia-app/accessibility";
-import * as colorScheme from "@byarcadia-app/color-scheme";
-import * as haptics from "@byarcadia-app/haptics";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
 import * as ui from "#src/index.ts";
@@ -12,15 +9,18 @@ import type {
   TypedExpoRouter,
 } from "#test/expo-modules.ts";
 
-describe("the re-exported Packages", () => {
-  test("an import of ui reaches createHaptics, createColorScheme and useReduceTransparency", () => {
-    expect(ui.createHaptics).toBe(haptics.createHaptics);
-    expect(ui.createColorScheme).toBe(colorScheme.createColorScheme);
-    expect(ui.useReduceTransparency).toBe(accessibility.useReduceTransparency);
-  });
-
-  test("ui exports every export of accessibility, color-scheme and haptics as it is", () => {
-    expect({ ...ui }).toMatchObject({ ...accessibility, ...colorScheme, ...haptics });
+describe("the modules an app imports from ui", () => {
+  test("ui exports the accessibility, color scheme and haptics modules", () => {
+    expect(Object.keys(ui)).toEqual(
+      expect.arrayContaining([
+        "ReduceMotionBridge",
+        "useReduceMotion",
+        "useReduceTransparency",
+        "COLOR_SCHEMES",
+        "createColorScheme",
+        "createHaptics",
+      ]),
+    );
   });
 });
 

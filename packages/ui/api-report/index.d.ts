@@ -1,12 +1,25 @@
-import { Haptics } from "@byarcadia-app/haptics";
-import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
-import { ColorValue, GestureResponderEvent, View, ViewProps } from "react-native";
-import { ReactElement, ReactNode, RefObject } from "react";
-import "react-native-keyboard-controller";
 import { SharedValue } from "react-native-reanimated";
-export * from "@byarcadia-app/accessibility";
-export * from "@byarcadia-app/color-scheme";
-export * from "@byarcadia-app/haptics";
+import { ReactElement, ReactNode, RefObject } from "react";
+import { ColorValue, GestureResponderEvent, View, ViewProps } from "react-native";
+import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
+import { ThemeName } from "uniwind";
+import "react-native-keyboard-controller";
+/**
+ * Carries a change to Reduce Motion after launch to Reanimated, which reads it once. It mounts
+ * `ReducedMotionConfig` only while the setting differs from its launch value: a mounted one warns
+ * on every development launch.
+ */
+export declare function ReduceMotionBridge(): ReactElement | null;
+/**
+ * Whether the system asks to reduce motion, live. Reanimated's `useReducedMotion` is the value at
+ * launch and never changes, so it only seeds a mount before the system's first answer.
+ */
+export declare function useReduceMotion(): boolean;
+/**
+ * Whether iOS asks to reduce transparency, live; `false` on Android. A mount before iOS's first
+ * answer starts at `false`: a one-frame flash costs a person who wants the effect nothing.
+ */
+export declare function useReduceTransparency(): boolean;
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -14,11 +27,10 @@ export * from "@byarcadia-app/haptics";
 type BivariantComponent<Props> = {
   bivarianceHack(props: Props): ReactNode;
 }["bivarianceHack"];
-/** The Liquid Glass styles the Package renders, from expo-glass-effect's `GlassStyle`. */
-type GlassEffectStyle = "regular" | "clear";
 /** The props the Package passes to expo-glass-effect's `GlassView`. */
 type GlassViewProps = ViewProps & {
-  glassEffectStyle?: GlassEffectStyle;
+  /** The one Liquid Glass style the Package renders, from expo-glass-effect's `GlassStyle`. */
+  glassEffectStyle?: "regular";
   tintColor?: ColorValue;
   isInteractive?: boolean;
   colorScheme?: "light" | "dark";
@@ -69,11 +81,6 @@ type UiRouter = {
   /** A method, checked both ways, so a router typed by the app's own routes fits. */
   replace(href: UiHref): void;
 };
-/** The copy a component shows, in the app's language. */
-type UiLabels = {
-  /** The accessibility label of a back button. */
-  goBack: string;
-};
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 type IconButtonSize = "icon" | "fab";
 /**
@@ -95,12 +102,6 @@ type IconButtonProps = {
   iconWeight?: SymbolWeight;
   size?: IconButtonSize;
   variant?: IconButtonVariant;
-  /** Overrides the default, `regular`; `clear` suits a FAB over rich content. */
-  glassEffectStyle?: GlassEffectStyle;
-  /** `false` forces the fallback where glass renders, to compare the two paths. */
-  useGlass?: boolean;
-  /** `false` plays no haptic on a press. */
-  withHaptics?: boolean;
   isDisabled?: boolean;
   /** Required: nothing else describes an icon-only button. */
   accessibilityLabel: string;
@@ -112,7 +113,7 @@ type IconButtonProps = {
  * An icon-only button on iOS 26 Liquid Glass. Below iOS 26 `GlassView` renders a transparent view,
  * so where glass cannot render the button is HeroUI's `Button`.
  */
-export declare function IconButton({ icon, iconWeight, size, variant, glassEffectStyle, useGlass, withHaptics, isDisabled, accessibilityLabel, onPress, className, testID }: IconButtonProps): ReactNode;
+export declare function IconButton({ icon, iconWeight, size, variant, isDisabled, accessibilityLabel, onPress, className, testID }: IconButtonProps): ReactNode;
 type BackHeaderProps = {
   /** An SF Symbol name; `xmark` with the `default` variant closes a surface instead. */
   icon?: string;
@@ -120,8 +121,8 @@ type BackHeaderProps = {
   variant?: IconButtonVariant;
   /** Where the press goes when nothing is under the screen. */
   fallbackHref?: UiHref;
-  /** Overrides the provider's `labels.goBack`. */
-  accessibilityLabel?: string;
+  /** Required: nothing else describes an icon-only button. */
+  accessibilityLabel: string;
   /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
   onPress?: () => void;
 } & ({
@@ -146,6 +147,76 @@ type ButtonProps = ButtonRootProps & {
 export declare const Button: ((props: ButtonProps) => ReactNode) & {
   Label: typeof Button$1.Label;
 };
+/** The choices a picker offers, in its order. `system` is no choice: the scheme follows the system. */
+export declare const COLOR_SCHEMES: readonly ["system", "light", "dark"];
+type ColorScheme = (typeof COLOR_SCHEMES)[number];
+/** Where the app keeps the person's choice. */
+type ColorSchemeStorage = {
+  read: () => ColorScheme;
+  write: (scheme: ColorScheme) => void;
+};
+type ColorSchemeControls = {
+  /** Paints the stored choice; call it once, at module scope in the root layout. */
+  applyStoredColorScheme: () => void;
+  /** The colour scheme, live, from Uniwind. */
+  useColorScheme: () => {
+    /** The theme painted: under `system`, the system's scheme. */
+    colorScheme: ThemeName;
+    /** The person's choice, `system` included: what a picker ticks. */
+    selectedScheme: ThemeName | "system";
+    isDark: boolean;
+    /** Stores the choice, then paints it. */
+    setColorScheme: (scheme: ColorScheme) => void;
+  };
+};
+export declare function createColorScheme(storage: ColorSchemeStorage): ColorSchemeControls;
+/**
+ * The calls the Package makes on the app's expo-haptics module, which the app passes in whole.
+ * Methods are checked both ways, so the SDK's calls fit though they take optional enums, not
+ * strings.
+ */
+type HapticsModule = {
+  ImpactFeedbackStyle: {
+    readonly Light: string;
+    readonly Medium: string;
+    readonly Heavy: string;
+  };
+  NotificationFeedbackType: {
+    readonly Success: string;
+    readonly Warning: string;
+    readonly Error: string;
+  };
+  impactAsync(style?: string): Promise<void>;
+  notificationAsync(type?: string): Promise<void>;
+  selectionAsync(): Promise<void>;
+};
+type HapticsConfig = {
+  /** The app's module: `import * as Haptics from "expo-haptics"`. */
+  haptics: HapticsModule;
+  /** Reads the app's haptics switch, at each call. */
+  isEnabled: () => boolean;
+  /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
+  onError?: (error: HapticsError) => void;
+};
+/** Each call plays its haptic while the switch is on, and returns at once. */
+type Haptics = {
+  light: () => void;
+  medium: () => void;
+  heavy: () => void;
+  success: () => void;
+  warning: () => void;
+  error: () => void;
+  selection: () => void;
+};
+/** A haptic expo-haptics rejected, as on a build without its native module. */
+type HapticsError = {
+  /** The call whose haptic failed. */
+  readonly feedback: keyof Haptics;
+  /** What expo-haptics rejected with. */
+  readonly cause: unknown;
+};
+/** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
+export declare function createHaptics(config: HapticsConfig): Haptics;
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;
@@ -225,13 +296,12 @@ type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
-  labels: UiLabels;
   children?: ReactNode;
 };
-/** Hands the app's modules, router and labels to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, children }: UiProviderProps): ReactElement;
+/** Hands the app's haptics, modules and router to every component of the Package. */
+export declare function UiProvider({ haptics, glassEffect, symbols, router, children }: UiProviderProps): ReactElement;
 /** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { BackHeaderProps, ButtonProps, GlassChromeDiscProps, GlassEffectModule, GlassEffectStyle, GlassViewProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiLabels, UiProviderProps, UiRouter };
+export type { BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsError, HapticsModule, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiProviderProps, UiRouter };

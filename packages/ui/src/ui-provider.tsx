@@ -1,15 +1,9 @@
-import type { Haptics } from "@byarcadia-app/haptics";
 import { createContext, useContext, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { withUniwind } from "uniwind";
 
-import type {
-  GlassEffectModule,
-  GlassViewProps,
-  SymbolsModule,
-  UiLabels,
-  UiRouter,
-} from "./ui-modules.ts";
+import type { Haptics } from "./haptics/create-haptics.ts";
+import type { GlassEffectModule, GlassViewProps, SymbolsModule, UiRouter } from "./ui-modules.ts";
 
 export type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
@@ -20,7 +14,6 @@ export type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
-  labels: UiLabels;
   children?: ReactNode;
 };
 
@@ -36,7 +29,6 @@ type ResolvedGlass = {
 type UiContextValue = {
   haptics: Haptics;
   router: UiRouter;
-  labels: UiLabels;
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
 };
@@ -52,20 +44,19 @@ function resolveGlass(glassEffect: GlassEffectModule): ResolvedGlass {
   };
 }
 
-/** Hands the app's modules, router and labels to every component of the Package. */
+/** Hands the app's haptics, modules and router to every component of the Package. */
 export function UiProvider({
   haptics,
   glassEffect,
   symbols,
   router,
-  labels,
   children,
 }: UiProviderProps): ReactElement {
   const [glass] = useState(() => resolveGlass(glassEffect));
 
   const value = useMemo(
-    () => ({ haptics, router, labels, glass, SymbolView: symbols.SymbolView }),
-    [haptics, router, labels, glass, symbols.SymbolView],
+    () => ({ haptics, router, glass, SymbolView: symbols.SymbolView }),
+    [haptics, router, glass, symbols.SymbolView],
   );
 
   return <UiContext value={value}>{children}</UiContext>;

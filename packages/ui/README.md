@@ -4,34 +4,38 @@ The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/
 scaffold that owns the safe-area insets, the keyboard and a footer that rides it, an icon-only
 button on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the theme, HeroUI's
 button with a haptic on each press, and a back header. `UiProvider` takes the app's haptics, its
-`expo-glass-effect` and `expo-symbols` modules, its expo-router `router` and the labels a component
-shows, and each component reads them from it. The Package colours only through the theme's tokens,
-runs on iOS alone, and re-exports
-[`accessibility`](https://github.com/byarcadia-app/foundation/tree/main/packages/accessibility#readme),
-[`haptics`](https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#readme) and
-[`color-scheme`](https://github.com/byarcadia-app/foundation/tree/main/packages/color-scheme#readme),
-so an app installs and imports one Package for its UI.
+`expo-glass-effect` and `expo-symbols` modules and its expo-router `router`, and each component
+reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
+also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
+[accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
 
 The code comes from Grateful Me at
 [`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
 `icon-button.tsx`, `icon-symbol.tsx`, `button.tsx` and `back-header.tsx` under
 `src/shared-components/ui/`, `src/shared-components/screen-layout/` without its glow and its
 design-board badge, and `src/utils/navigation.ts`, with the rules in its
-`docs/agents/liquid-glass.md`, `docs/agents/ui.md` and `docs/agents/screen-layout.md`. Grateful Me
+`docs/agents/liquid-glass.md`, `docs/agents/ui.md` and `docs/agents/screen-layout.md`. The haptics,
+the colour scheme and the accessibility hooks come from
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/haptics.ts`, `src/utils/color-scheme.ts`, `src/shared-hooks/use-color-scheme.ts`,
+`src/shared-hooks/use-reduce-motion.ts`, `src/shared-hooks/use-reduce-transparency.ts` and the
+Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. Grateful Me
 keeps its own copy.
 
 ## Setup
 
 The app installs HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, then the Package,
-`react-native-keyboard-controller` and the two Expo SDK modules it hands over. The Package never
-imports `expo-glass-effect` or `expo-symbols`: each SDK's peer is all of `expo`, so their versions
-follow the app's Expo SDK
+`react-native-keyboard-controller` and the three Expo SDK modules it hands over. The Package never
+imports `expo-glass-effect`, `expo-haptics` or `expo-symbols`: each SDK's peer is all of `expo`, so
+their versions follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+The app installs Reanimated as its
+[guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
 
 ```bash
 pnpm add @byarcadia-app/ui
-pnpm expo install expo-glass-effect expo-symbols react-native-keyboard-controller
+pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
 `react-native-keyboard-controller` is a native module: the app runs a prebuild and a new
@@ -50,10 +54,8 @@ Package's components use are compiled:
 @import "@byarcadia-app/ui/styles";
 ```
 
-The app builds its `Haptics` with `createHaptics`, which the Package re-exports
-([its Setup](https://github.com/byarcadia-app/foundation/tree/main/packages/haptics#setup)), and
-renders `UiProvider` once, inside `HeroUINativeProvider`, which renders inside
-keyboard-controller's `KeyboardProvider`:
+The app builds its `Haptics` with `createHaptics` ([Haptics](#haptics)), and renders `UiProvider`
+once, inside `HeroUINativeProvider`, which renders inside keyboard-controller's `KeyboardProvider`:
 
 ```tsx
 // src/app/_layout.tsx
@@ -70,12 +72,7 @@ export default function RootLayout() {
   return (
     <KeyboardProvider>
       <HeroUINativeProvider>
-        <UiProvider
-          haptics={haptics}
-          glassEffect={GlassEffect}
-          symbols={Symbols}
-          router={router}
-          labels={{ goBack: "Go back" }}>
+        <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router}>
           <Stack />
         </UiProvider>
       </HeroUINativeProvider>
@@ -89,7 +86,7 @@ feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app
 wiring of its own, and never mounts a `SafeAreaProvider`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
-app runs. Each `labels` entry is copy the app translates; `goBack` labels a back button.
+app runs.
 
 | peer dependency                    | version |
 | ---------------------------------- | ------- |
@@ -124,17 +121,13 @@ cards, forms and lists stay plain HeroUI.
 | `size`               | `"icon"`    | `icon`: 44 pt with a `light` haptic; `fab`: 56 pt with a `medium` one |
 | `variant`            | `"default"` | `default`, `accent` or `plain`, below                                 |
 | `iconWeight`         | `"regular"` | the symbol's weight                                                   |
-| `glassEffectStyle`   | `"regular"` | `clear` suits a FAB over rich content                                 |
-| `useGlass`           | `true`      | `false` renders the fallback where glass renders, to compare the two  |
-| `withHaptics`        | `true`      | `false` plays no haptic                                               |
 | `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic                  |
 | `onPress`            |             | called after the haptic                                               |
 | `className`          |             | on the glass view, or on HeroUI's `Button`                            |
 | `testID`             |             | on the pressable                                                      |
 
 The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAvailable()` and
-`isGlassEffectAPIAvailable()`, Reduce Transparency is off, `useGlass` holds and the variant is not
-`plain`. Otherwise the button is HeroUI's `Button`:
+`isGlassEffectAPIAvailable()`, Reduce Transparency is off and the variant is not `plain`. Otherwise the button is HeroUI's `Button`:
 
 | variant   | on glass                  | the fallback |
 | --------- | ------------------------- | ------------ |
@@ -223,7 +216,7 @@ puts opposite it. The chevron is an `IconButton`, `chevron.left` and `plain` by 
 glyph on the background, never over content.
 
 ```tsx
-<BackHeader>
+<BackHeader accessibilityLabel={t("goBack")}>
   <Text>{t("onboarding.step", { step, total })}</Text>
 </BackHeader>
 <BackHeader side="end" icon="xmark" variant="default" accessibilityLabel={t("close")} />
@@ -235,7 +228,7 @@ glyph on the background, never over content.
 | `variant`            | `"plain"`          | the `IconButton` variant; `default` draws a glass disc  |
 | `side`               | `"start"`          | `start`, with the slot opposite; `end`, with no slot    |
 | `children`           |                    | the slot opposite the button, on the `start` side alone |
-| `accessibilityLabel` | `labels.goBack`    | what VoiceOver reads, from the provider unless given    |
+| `accessibilityLabel` | required           | what VoiceOver reads; nothing else describes the button |
 | `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
 | `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
 
@@ -255,7 +248,7 @@ the slots around the content. A screen computes no inset of its own.
 ```tsx
 <ScreenLayout
   padding="standalone"
-  header={<BackHeader />}
+  header={<BackHeader accessibilityLabel={t("goBack")} />}
   footer={<SaveButton onPress={save} />}
   background={<Glow />}>
   <EntryForm />
@@ -311,7 +304,10 @@ becomes a 16 pt gap, and the footer takes the inset:
   inset, which the header row takes; `footer` swaps the bottom inset for the gap.
 
 ```tsx
-<ScreenLayout padding="standalone" scrolls="child" header={<BackHeader />}>
+<ScreenLayout
+  padding="standalone"
+  scrolls="child"
+  header={<BackHeader accessibilityLabel={t("goBack")} />}>
   <FlatList
     data={entries}
     renderItem={renderEntry}
@@ -367,30 +363,278 @@ Outside a `keyboardBlock`, `useKeyboardSqueeze()` reads 0.
 - The app mounts no `SafeAreaProvider`: expo-router mounts it, and `HeroUINativeProvider` feeds its
   insets to Uniwind.
 
-## The re-exported Packages
+## Haptics
 
-The Package re-exports every export of `accessibility`, `haptics` and `color-scheme` as it is, such
-as `useReduceTransparency`, `createHaptics` and `createColorScheme`. The app imports them from
-`@byarcadia-app/ui` and installs none of the three beside it, so its `Haptics` always has the type
-`UiProvider` takes. A major release of any of them is a major release of `ui`.
+`createHaptics(config)` turns the app's [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)
+and its haptics switch into seven calls: three impacts, three notifications and the selection tick.
+Each plays only while the switch is on. The app passes the result to `UiProvider`, and plays the
+same haptics from its own taps.
+
+The app's haptics switch is an entry of its own storage, on by default. With
+`@byarcadia-app/storage`:
+
+```ts
+// src/utils/storage.ts
+export const { getStored, useStored } = createStorage(mmkv, {
+  hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
+});
+```
+
+```ts
+// src/utils/haptics.ts
+import { createHaptics } from "@byarcadia-app/ui";
+import * as Haptics from "expo-haptics";
+
+import { captureException } from "./error-reporter";
+import { getStored } from "./storage";
+
+export const haptics = createHaptics({
+  haptics: Haptics,
+  isEnabled: () => getStored("hapticsEnabled"),
+  onError: ({ cause }) => {
+    captureException(cause, { operation: "haptics" });
+  },
+});
+```
+
+A component plays one from the tap it answers:
+
+```tsx
+const save = () => {
+  haptics.success();
+  savePost();
+};
+```
+
+The settings switch reads and writes the same entry through the app's own hook. It plays the tick
+after the write, so turning haptics on is felt and turning them off is silent:
+
+```tsx
+export function HapticsSwitch() {
+  const [isEnabled, setEnabled] = useStored("hapticsEnabled");
+  const toggle = () => {
+    setEnabled(!isEnabled);
+    haptics.selection();
+  };
+
+  return <Switch value={isEnabled} onValueChange={toggle} />;
+}
+```
+
+| `createHaptics` field | type                                      |                                                             |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| `haptics`             | `HapticsModule`                           | the app's module: `import * as Haptics from "expo-haptics"` |
+| `isEnabled`           | `() => boolean`                           | reads the haptics switch from the app's storage             |
+| `onError`             | `(error: HapticsError) => void`, optional | called with each haptic the SDK rejects                     |
+
+| call          | plays                                                 |
+| ------------- | ----------------------------------------------------- |
+| `light()`     | `impactAsync(ImpactFeedbackStyle.Light)`              |
+| `medium()`    | `impactAsync(ImpactFeedbackStyle.Medium)`             |
+| `heavy()`     | `impactAsync(ImpactFeedbackStyle.Heavy)`              |
+| `success()`   | `notificationAsync(NotificationFeedbackType.Success)` |
+| `warning()`   | `notificationAsync(NotificationFeedbackType.Warning)` |
+| `error()`     | `notificationAsync(NotificationFeedbackType.Error)`   |
+| `selection()` | `selectionAsync()`                                    |
+
+- The Package keeps no key of its own. The switch's default lives in the app's storage, so the
+  settings switch and every haptic read the same value.
+- Each call reads `isEnabled()` first and plays nothing while it is `false`. A switch turned off
+  silences the next call; nothing subscribes to it.
+- A call returns at once, and never waits for the SDK. A rejection reaches `onError`, never the
+  person.
+- `ImpactFeedbackStyle.Soft`, `ImpactFeedbackStyle.Rigid` and `performAndroidHapticsAsync` have no
+  call. The app calls expo-haptics for them, and reads its switch itself.
+- expo-haptics rejects with `UnavailabilityError` on a build without its native module, and then
+  every call does. Each one reaches `onError` as a `HapticsError`: `feedback`, the call whose haptic
+  failed, such as `"light"`, and `cause`, what expo-haptics rejected with. Without `onError`, the
+  Package drops the rejection.
+- A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
+  A throw from `onError` reaches the app as an unhandled promise rejection.
+
+## Color scheme
+
+`createColorScheme(storage)` keeps the person's colour scheme, light, dark or the system's, in the
+app's storage on [Uniwind](https://uniwind.dev). It paints the stored choice before the first
+frame, and gives a hook that reads both the scheme painted and the choice behind it. The app keeps
+the choice wherever it keeps its settings, here in
+[`@byarcadia-app/storage`](https://github.com/byarcadia-app/foundation/tree/main/packages/storage#readme),
+and passes `createColorScheme` a read and a write:
+
+```ts
+import { createStorage } from "@byarcadia-app/storage";
+// src/utils/color-scheme.ts
+import { COLOR_SCHEMES, createColorScheme } from "@byarcadia-app/ui";
+import { z } from "zod";
+
+import { mmkv } from "@/utils/mmkv";
+
+const { getStored, setStored } = createStorage(mmkv, {
+  colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
+});
+
+export const { applyStoredColorScheme, useColorScheme } = createColorScheme({
+  read: () => getStored("colorScheme"),
+  write: (scheme) => setStored("colorScheme", scheme),
+});
+```
+
+The root layout paints the stored choice at module scope, before anything renders:
+
+```tsx
+// src/app/_layout.tsx
+import { Stack } from "expo-router";
+
+import { applyStoredColorScheme } from "@/utils/color-scheme";
+
+applyStoredColorScheme();
+
+export default function RootLayout() {
+  return <Stack />;
+}
+```
+
+`ColorScheme` is one of `COLOR_SCHEMES`: `"system"`, `"light"` and `"dark"`, in the order a picker
+lists them. `system` is no choice of a scheme: the app follows the system appearance. A storage
+entry parses the stored value with `z.enum(COLOR_SCHEMES)` and reads `"system"` by default, which
+is also where Uniwind starts. The Package hands `read()` to Uniwind unchecked, and
+`Uniwind.setTheme` throws on a theme it does not know, before anything renders: parse the value,
+never cast it.
+
+| function                   | what it does                                               |
+| -------------------------- | ---------------------------------------------------------- |
+| `applyStoredColorScheme()` | reads the stored choice and hands it to `Uniwind.setTheme` |
+| `useColorScheme()`         | the scheme painted, the choice and the writer, live        |
+
+- Call `applyStoredColorScheme()` once, at module scope in the root layout. It needs no splash gate:
+  MMKV reads synchronously, so the first frame is already in the stored scheme. A `read` must answer
+  synchronously for the same reason.
+- After the app clears its storage, as a "delete all data" does, call `applyStoredColorScheme()`
+  again: it paints the default, `system`.
+
+### useColorScheme
+
+`useColorScheme()` reads Uniwind's `useUniwind()`, and renders again when the scheme or the choice
+changes:
+
+| field            | type                            |                                                        |
+| ---------------- | ------------------------------- | ------------------------------------------------------ |
+| `colorScheme`    | `ThemeName`                     | the theme painted; under `system`, the system's scheme |
+| `selectedScheme` | `ThemeName \| "system"`         | the choice, `system` included: what a picker ticks     |
+| `isDark`         | `boolean`                       | whether the theme painted is `dark`                    |
+| `setColorScheme` | `(scheme: ColorScheme) => void` | writes the choice, then hands it to `Uniwind.setTheme` |
+
+- `setColorScheme` is the one writer of the choice, the same function on every render. A direct
+  `Uniwind.setTheme` paints a scheme that the next launch forgets.
+- Under `system`, `colorScheme` follows the system appearance as the person switches it, and
+  `selectedScheme` stays `system`. A chosen scheme holds over a system change.
+- Back to `system` from a chosen scheme, `selectedScheme` is `system` at once, while `colorScheme`
+  keeps the chosen one until React Native reports the system's scheme in its next appearance event.
+- A picker ticks `selectedScheme`, never `colorScheme`: under `system` the two differ.
+  React Native's `useColorScheme` gives no choice at all, only a scheme.
+- `ThemeName` is Uniwind's, typed from the themes the app registers. With Uniwind's two,
+  `colorScheme` is `"light" | "dark"` and `selectedScheme` is a `ColorScheme`.
+- Inside Uniwind's `ScopedTheme`, the hook reads the scoped theme as `useUniwind()` does, and
+  `selectedScheme` is that theme too. Render a picker outside one.
+- Read `isDark` where a class cannot reach: a native prop, a blur tint, the status bar. A
+  `dark:` class follows the scheme without it.
+
+## Accessibility
+
+Reduce Motion and Reduce Transparency, live. React Native answers each setting asynchronously, and
+Reanimated reads Reduce Motion once, at launch. The two hooks start from the best value at hand and
+follow every change after it, and `ReduceMotionBridge` carries a change to Reanimated's animations.
+`IconButton` and `useLiquidGlass` follow Reduce Transparency through `useReduceTransparency`.
+
+The app renders `ReduceMotionBridge` once, in its root layout, and hands `useReduceMotion()` to HeroUI
+Native's provider:
+
+```tsx
+// src/app/_layout.tsx
+import { ReduceMotionBridge, useReduceMotion } from "@byarcadia-app/ui";
+import { Stack } from "expo-router";
+import { HeroUINativeProvider } from "heroui-native";
+
+export default function RootLayout() {
+  const isReduceMotion = useReduceMotion();
+
+  return (
+    <>
+      <ReduceMotionBridge />
+      <HeroUINativeProvider config={isReduceMotion ? { animation: "disable-all" } : undefined}>
+        <Stack />
+      </HeroUINativeProvider>
+    </>
+  );
+}
+```
+
+HeroUI turns its animations off when Reanimated's launch value asks to reduce motion, or when its
+`animation` config is `"disable-all"`. The config carries Reduce Motion turned on after launch. Turned
+off after a launch with it on, HeroUI's animations stay off until the next launch.
+
+### useReduceMotion
+
+`useReduceMotion()` returns whether the system asks to reduce motion, and renders again when the
+person changes the setting.
+
+- Each mount reads `AccessibilityInfo.isReduceMotionEnabled()` and listens for
+  `reduceMotionChanged`. A change heard while the read is in flight wins over its answer.
+- The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
+  the first answer, a mount starts from Reanimated's `useReducedMotion()`, the value at launch.
+- Read it for motion the app runs outside Reanimated, and for HeroUI's config, as above. A
+  Reanimated animation on the default `ReduceMotion.System` follows
+  [`ReduceMotionBridge`](#reducemotionbridge) without it.
+
+### useReduceTransparency
+
+`useReduceTransparency()` returns whether iOS asks to reduce transparency, and renders again when
+the person changes the setting. On Android it is always `false`: React Native answers the read with
+`false` and never fires the event.
+
+- Each mount reads `AccessibilityInfo.isReduceTransparencyEnabled()` and listens for
+  `reduceTransparencyChanged`. A change heard while the read is in flight wins over its answer.
+- The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
+  the first answer, a mount starts at `false`: a one-frame flash of the effect costs a person who
+  wants it nothing.
+- Gate a glass or blur effect on it. `isLiquidGlassAvailable()` from `expo-glass-effect` checks only
+  that the components exist, so it may stay `true` while Reduce Transparency is on.
+
+### ReduceMotionBridge
+
+`<ReduceMotionBridge />` renders nothing on screen. Render it once, in the root layout.
+
+Reanimated reads Reduce Motion once, at launch, so its animations on the default
+`ReduceMotion.System` keep the launch value. While the setting differs from that value, the bridge
+mounts Reanimated's `ReducedMotionConfig` with `ReduceMotion.Always` or `ReduceMotion.Never`. When
+the setting returns to the launch value, the bridge unmounts it, and Reanimated's own value is the
+right one again.
+
+It mounts nothing while the setting holds its launch value: a mounted `ReducedMotionConfig` logs a
+warning on every development launch.
 
 ## Testing
 
 The Package ships no `./testing` entry: the app's modules reach it only through `UiProvider`, so a
 test passes fakes of them there. A fake `expo-glass-effect` answers both gates and renders
-`GlassView` as a plain view; a fake `expo-symbols` renders `SymbolView` as one. The Package's
+`GlassView` as a plain view; a fake `expo-symbols` renders `SymbolView` as one. A fake
+`expo-haptics` holds `ImpactFeedbackStyle` with `Light`, `Medium` and `Heavy`, and
+`NotificationFeedbackType` with `Success`, `Warning` and `Error`, spelled as the SDK spells them,
+and the three calls `impactAsync`, `notificationAsync` and `selectionAsync`. The colour scheme
+reaches the Package only through the read and the write the app passes, so a test passes a pair
+over a variable in memory. The Package's
 peers ship native code or plain JavaScript the app's tests swap whole; a stand-in holds at least
 what the Package calls. `react-native-keyboard-controller` and `react-native-safe-area-context`
 each ship their own mock, under `jest/`, which the app's tests can take as their stand-in:
 
-| peer                               | the Package calls                                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `heroui-native`                    | `Button`, `Button.Label`, `cn` and `useThemeColor`                                                                                                                                                                                                                                                              |
-| `react-native`                     | `View`, `Pressable`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo` through `accessibility`                                                                                                                              |
-| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, and `useUniwind`                                                                                                                                                                                                                                 |
-| `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion` through `accessibility`              |
-| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return |
-| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                             |
+| peer                               | the Package calls                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heroui-native`                    | `Button`, `Button.Label`, `cn` and `useThemeColor`                                                                                                                                                                                                                                                                              |
+| `react-native`                     | `View`, `Pressable`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                                       |
+| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                         |
+| `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
+| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                 |
+| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                             |
 
 keyboard-controller's mock renders `KeyboardAwareScrollView` as the Jest `ScrollView` of
 `@react-native/jest-preset`. That `ScrollView`'s `getNativeScrollRef()` returns `undefined`. The

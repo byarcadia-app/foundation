@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
-import { launchApp } from "#test/session.ts";
+import { launchAccessibility } from "#test/accessibility-session.ts";
 
 describe("useReduceMotion", () => {
   test("the session's first mount starts from the value Reanimated read at launch", async () => {
-    const app = await launchApp({ isReduceMotionEnabled: true });
+    const app = await launchAccessibility({ isReduceMotionEnabled: true });
     // Turned off after launch, before anything read it again.
     app.setSystemSetting("reduceMotionChanged", false);
 
@@ -16,7 +16,7 @@ describe("useReduceMotion", () => {
   });
 
   test("the system's answer replaces the launch value", async () => {
-    const app = await launchApp({ isReduceMotionEnabled: true });
+    const app = await launchAccessibility({ isReduceMotionEnabled: true });
     app.setSystemSetting("reduceMotionChanged", false);
 
     const { result } = renderHook(() => app.useReduceMotion());
@@ -26,7 +26,7 @@ describe("useReduceMotion", () => {
   });
 
   test("follows a change while mounted, which Reanimated's own hook never sees", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const { result } = renderHook(() => app.useReduceMotion());
     await act(async () => {});
 
@@ -38,7 +38,7 @@ describe("useReduceMotion", () => {
   });
 
   test("a change heard while the first read is in flight outlives the read's older answer", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const { result } = renderHook(() => app.useReduceMotion());
 
     act(() => {
@@ -50,7 +50,7 @@ describe("useReduceMotion", () => {
   });
 
   test("stops listening once unmounted", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const { unmount } = renderHook(() => app.useReduceMotion());
     await act(async () => {});
 
@@ -60,7 +60,7 @@ describe("useReduceMotion", () => {
   });
 
   test("a later mount starts from the last value the session heard, not the launch value", async () => {
-    const app = await launchApp();
+    const app = await launchAccessibility();
     const first = renderHook(() => app.useReduceMotion());
     await act(async () => {});
     act(() => {

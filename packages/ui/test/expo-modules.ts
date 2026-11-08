@@ -1,7 +1,7 @@
 /*
- * The declarations of expo-glass-effect 57.0.3, expo-symbols 57.0.3 and expo-router 57.0.22's
- * `router`, copied without their doc comments, with `SFSymbol` cut to three names; installing the SDKs
- * would bring all of `expo`.
+ * The declarations of expo-glass-effect 57.0.3, expo-symbols 57.0.3, expo-haptics 57.0.3 and
+ * expo-router 57.0.22's `router`, copied without their doc comments, with `SFSymbol` cut to three
+ * names and `AndroidHaptics` to two; installing the SDKs would bring all of `expo`.
  */
 import type { JSX, ReactNode, Ref } from "react";
 import type { ColorValue, View, ViewProps } from "react-native";
@@ -79,4 +79,39 @@ type TypedHref =
 /** expo-router's `router` in an app with typed routes. */
 export type TypedExpoRouter = Omit<ExpoRouter, "replace"> & {
   replace: (href: TypedHref, options?: NavigationOptions) => void;
+};
+
+declare enum NotificationFeedbackType {
+  Success = "success",
+  Warning = "warning",
+  Error = "error",
+}
+
+declare enum ImpactFeedbackStyle {
+  Light = "light",
+  Medium = "medium",
+  Heavy = "heavy",
+  Soft = "soft",
+  Rigid = "rigid",
+}
+
+declare enum AndroidHaptics {
+  Confirm = "confirm",
+  Reject = "reject",
+}
+
+declare function notificationAsync(type?: NotificationFeedbackType): Promise<void>;
+declare function impactAsync(style?: ImpactFeedbackStyle): Promise<void>;
+declare function selectionAsync(): Promise<void>;
+declare function performAndroidHapticsAsync(type: AndroidHaptics): Promise<void>;
+
+/** `typeof Haptics` for `import * as Haptics from "expo-haptics"`. */
+export type ExpoHaptics = {
+  NotificationFeedbackType: typeof NotificationFeedbackType;
+  ImpactFeedbackStyle: typeof ImpactFeedbackStyle;
+  AndroidHaptics: typeof AndroidHaptics;
+  notificationAsync: typeof notificationAsync;
+  impactAsync: typeof impactAsync;
+  selectionAsync: typeof selectionAsync;
+  performAndroidHapticsAsync: typeof performAndroidHapticsAsync;
 };

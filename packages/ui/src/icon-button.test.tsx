@@ -76,14 +76,13 @@ describe("IconButton", () => {
   });
 
   test.each([
-    ["the API gate is false", { isApiAvailable: false }, {}],
-    ["the component gate is false", { isComponentAvailable: false }, {}],
-    ["Reduce Transparency is on", { isReduceTransparencyEnabled: true }, {}],
-    ["useGlass is false", {}, { useGlass: false }],
-  ] as const)("renders HeroUI's tertiary Button when %s", async (_case, launch, props) => {
+    ["the API gate is false", { isApiAvailable: false }],
+    ["the component gate is false", { isComponentAvailable: false }],
+    ["Reduce Transparency is on", { isReduceTransparencyEnabled: true }],
+  ] as const)("renders HeroUI's tertiary Button when %s", async (_case, launch) => {
     const app = await launchApp(launch);
 
-    await app.renderInApp(<app.ui.IconButton icon="xmark" accessibilityLabel="Close" {...props} />);
+    await app.renderInApp(<app.ui.IconButton icon="xmark" accessibilityLabel="Close" />);
 
     expect(screen.queryByTestId("glass-view")).toBeNull();
     expect(app.renderedButtons.at(-1)).toMatchObject({ variant: "tertiary", isIconOnly: true });
@@ -147,24 +146,6 @@ describe("IconButton", () => {
       press("Add");
 
       expect(app.haptics.played).toEqual([haptic]);
-      expect(presses).toEqual(["pressed"]);
-    });
-
-    test("plays no haptic with withHaptics={false}", async () => {
-      const app = await launchApp(launch);
-      const presses: string[] = [];
-      await app.renderInApp(
-        <app.ui.IconButton
-          icon="plus"
-          withHaptics={false}
-          accessibilityLabel="Add"
-          onPress={() => presses.push("pressed")}
-        />,
-      );
-
-      press("Add");
-
-      expect(app.haptics.played).toEqual([]);
       expect(presses).toEqual(["pressed"]);
     });
 
