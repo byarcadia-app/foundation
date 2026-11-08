@@ -7,6 +7,7 @@ import Purchases, {
 } from "react-native-purchases";
 
 import { errors, type PaymentsError } from "#src/errors.ts";
+import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
 interface UseOfferingsOptions {
@@ -14,7 +15,7 @@ interface UseOfferingsOptions {
 }
 
 const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage =>
-  offer?.product?.introPrice?.price === 0;
+  offer?.product.introPrice?.price === 0;
 
 /**
  * The product identifiers whose free trial this person can still get. On iOS only the store knows
@@ -22,7 +23,7 @@ const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage 
  */
 const findTrials = async (
   offers: (PurchasesPackage | undefined)[],
-  onError?: (error: PaymentsError) => void,
+  onError: (error: PaymentsError) => void,
 ): Promise<Set<string>> => {
   const identifiers = offers.filter(hasFreeIntroPrice).map((offer) => offer.product.identifier);
 
@@ -41,52 +42,22 @@ const findTrials = async (
       ),
     );
   } catch (cause) {
-    onError?.(errors.TRIAL_ELIGIBILITY_FAILED(cause));
+    onError(errors.TRIAL_ELIGIBILITY_FAILED(cause));
 
     return new Set();
   }
 };
 
-const calculateAnnualDiscount = (
-  monthlyOffer?: PurchasesPackage,
-  annualOffer?: PurchasesPackage,
+/** The share of `price` that `cheaper` saves, floored; undefined when either price is missing or `cheaper` is no less. */
+const savingsPercentage = (
+  price: number | null | undefined,
+  cheaper: number | null | undefined,
 ): number | undefined => {
-  if (!monthlyOffer?.product?.pricePerYear || !annualOffer?.product?.pricePerYear) {
+  if (!price || !cheaper || cheaper >= price) {
     return undefined;
   }
 
-  const monthlyPricePerYear = monthlyOffer.product.pricePerYear;
-  const annualPricePerYear = annualOffer.product.pricePerYear;
-
-  if (monthlyPricePerYear <= annualPricePerYear) {
-    return undefined;
-  }
-
-  const savingsAmount = monthlyPricePerYear - annualPricePerYear;
-  const discountPercentage = (savingsAmount / monthlyPricePerYear) * 100;
-
-  return Math.floor(discountPercentage);
-};
-
-const calculateRescueOffsetDiscount = (
-  rescueOffer?: PurchasesPackage,
-  annualOffer?: PurchasesPackage,
-): number | undefined => {
-  if (!rescueOffer?.product?.pricePerYear || !annualOffer?.product?.pricePerYear) {
-    return undefined;
-  }
-
-  const rescuePricePerYear = rescueOffer.product.pricePerYear;
-  const annualPricePerYear = annualOffer.product.pricePerYear;
-
-  if (rescuePricePerYear >= annualPricePerYear) {
-    return undefined;
-  }
-
-  const savingsAmount = annualPricePerYear - rescuePricePerYear;
-  const discountPercentage = (savingsAmount / annualPricePerYear) * 100;
-
-  return Math.floor(discountPercentage);
+  return Math.floor(((price - cheaper) / price) * 100);
 };
 
 interface Offers {
@@ -117,7 +88,8 @@ const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
  * savings between plans. Loading from the first render until everything has arrived.
  */
 export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult => {
-  const { isReady, initError, offeringsConfig, onError } = usePayments();
+  const { isReady, initError } = usePayments();
+  const { offerings: offeringIds, onError } = usePaymentsInternals();
 
   const [{ monthlyOffer, annualOffer, rescueOffer, monthlyHasTrial, annualHasTrial }, setOffers] =
     useState<Offers>(NO_OFFERS);
@@ -144,8 +116,8 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
           return;
         }
 
-        const defaultPackages = offerings?.all?.[offeringsConfig.default]?.availablePackages;
-        const rescuePackages = offerings?.all?.[offeringsConfig.rescue]?.availablePackages;
+        const defaultPackages = offerings.all[offeringIds.default]?.availablePackages;
+        const rescuePackages = offerings.all[offeringIds.rescue]?.availablePackages;
 
         const monthly = defaultPackages?.find((pkg) => pkg.packageType === PACKAGE_TYPE.MONTHLY);
         const annual = defaultPackages?.find((pkg) => pkg.packageType === PACKAGE_TYPE.ANNUAL);
@@ -165,7 +137,7 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
         setError(null);
       } catch (cause) {
         const failure = errors.OFFERINGS_FAILED(cause);
-        onError?.(failure);
+        onError(failure);
 
         if (isCurrent) {
           setError(failure);
@@ -184,17 +156,17 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
     };
     // `refetchKey` and `attempt` are not read inside: a change to either is what triggers a refetch.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [isReady, offeringsConfig, onError, options?.refetchKey, attempt]);
+  }, [isReady, offeringIds, onError, options?.refetchKey, attempt]);
 
   const refetch = useCallback(() => setAttempt((count) => count + 1), []);
 
   const annualDiscountPercentage = useMemo(
-    () => calculateAnnualDiscount(monthlyOffer, annualOffer),
+    () => savingsPercentage(monthlyOffer?.product.pricePerYear, annualOffer?.product.pricePerYear),
     [monthlyOffer, annualOffer],
   );
 
   const rescueOffsetDiscountPercentage = useMemo(
-    () => calculateRescueOffsetDiscount(rescueOffer, annualOffer),
+    () => savingsPercentage(annualOffer?.product.pricePerYear, rescueOffer?.product.pricePerYear),
     [rescueOffer, annualOffer],
   );
 
