@@ -21,4 +21,4 @@ The data stays on the device. The stack has no sync, no backend and no CRDT, and
 - The Package renders no UI. The migration gate hands its error to the app's `onError` and draws the app's `renderError`; the app hides its splash screen in `onError`, since a gate that renders nothing on failure leaves the native splash up.
 - Its `./testing` entry runs the app's migrations on `node:sqlite`, dressed as the storage Drizzle's `durable-sqlite` driver expects. That shape is Drizzle's own, so the peer range admits one minor, `^0.45.0`, and a test in Foundation fails when the shape changes.
 - drizzle-kit, the `.sql` import in Babel and Metro, and Drizzle Studio stay in the app's config, and the README shows them.
-- A backup, and any copy in iCloud, belongs to a Package of its own rather than to `database`.
+- The file a person exports and imports back belongs to `data-export`, and any copy in iCloud to a Package of its own, rather than to `database`.

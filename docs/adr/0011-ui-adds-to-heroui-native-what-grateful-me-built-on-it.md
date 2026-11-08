@@ -2,14 +2,15 @@
 status: accepted
 ---
 
-# `ui` adds to HeroUI Native what Grateful Me built on it, and re-exports the Packages a screen needs
+# `ui` adds to HeroUI Native what Grateful Me built on it, and holds the haptics, colour scheme and accessibility settings a screen needs
 
-A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also re-exports `accessibility`, `haptics` and `color-scheme`, so an app installs and imports one Package for its UI.
+A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also holds the app's haptics, its colour scheme and the system's accessibility settings, so an app installs and imports one Package for its UI.
 
 ## Considered options
 
 - **A Package per component**, such as a screen scaffold and a glass button. The components call each other and read one provider, so an app installs all of them at matching versions in any case.
 - **One Package with an entry per component.** An entry lets an app leave out a peer it does not install, and an app on HeroUI Native installs every peer of `ui` but `react-native-keyboard-controller` already.
+- **`accessibility`, `haptics` and `color-scheme` as Packages that `ui` re-exports.** Each keeps its own version, but `UiProvider` takes their types, so a major release of any of them is a major release of `ui`, and an app that installs one beside `ui` at another version hands `UiProvider` a type it does not take. Separate Packages cost a README, a skill, an API report and a release each, and protect nothing.
 - **No re-exports.** An app that installs `haptics` beside `ui` at another version hands `UiProvider` a `Haptics` of a type `ui` does not take.
 - **Grateful Me's look as parameters**: the glow behind its screens, its tag colours, and the badge that names a screen's design board. They are that app's design, not a building block; an app draws its own background in the scaffold's `background` slot.
 - **A haptic wired at each call site**, through `onPressIn` on HeroUI's button. HeroUI Native plays no haptics, and its provider takes no handler for a press, so the button that plays one is a component of `ui`.
@@ -18,7 +19,7 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 
 - `ui` declares `heroui-native` a peer although HeroUI's own peers reach `expo` through `expo-blur`: it renders HeroUI's components, which an app cannot hand over as a module. Its other peers are `uniwind`, `react-native-reanimated`, `react-native-safe-area-context` and `react-native-keyboard-controller`.
 - `ui` takes the app's `expo-glass-effect` and `expo-symbols` modules whole and its expo-router `router` through `UiProvider`, because those SDKs' own peer is all of `expo` (ADR 0007). The provider also takes the app's `Haptics` and the labels a component shows, such as the back button's, and a component rendered outside it throws.
-- `ui` re-exports `accessibility`, `haptics` and `color-scheme`, so a major release of any of them is a major release of `ui`.
+- Haptics, the colour scheme and the accessibility settings are modules of `ui` and release with it; an app that wants one installs `ui`.
 - `ui` ships a stylesheet the app imports beside `heroui-native/styles`; its `@source` points Uniwind at the Package's build, since Uniwind does not scan `node_modules`.
 - `ui` reads the safe-area insets Uniwind gets from `HeroUINativeProvider`, so the app mounts that provider and adds no inset wiring of its own.
 - `ui` keeps Grateful Me's inset table for its four screen shapes; a second table becomes a parameter when an app needs one.
