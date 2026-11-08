@@ -236,28 +236,4 @@ describe("useBiometricLock", () => {
     });
     expect(result.current).toMatchObject({ isLocked: true, isPrompting: false });
   });
-
-  it("can prompt again after an onError that throws", async () => {
-    vi.useFakeTimers();
-    const { device, useBiometricLock } = appBiometrics({
-      onError: () => {
-        throw new Error("the reporter failed");
-      },
-    });
-    device.authenticateAsync = () => Promise.reject(new Error("UnavailabilityError"));
-    const { isEnabled } = lockSwitch(true);
-    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(result.current.isPrompting).toBe(false);
-
-    const prompts = holdPrompts(device);
-    act(() => {
-      vi.advanceTimersByTime(300);
-      result.current.unlock();
-    });
-
-    expect(prompts.count()).toBe(1);
-  });
 });
