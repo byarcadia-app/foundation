@@ -9,7 +9,7 @@ function renderQuery(queryFn: () => string[]) {
   return renderWithClient(() => useQuery({ queryKey: ["items"], queryFn }));
 }
 
-describe("createQueryClientOptions", () => {
+describe("queryClientOptions", () => {
   it("runs a query while onlineManager reports offline", async () => {
     // An app that wires `onlineManager` to NetInfo for a network API reports offline here.
     onlineManager.setOnline(false);

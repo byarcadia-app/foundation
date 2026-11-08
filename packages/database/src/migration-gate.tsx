@@ -1,6 +1,6 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { Db } from "#src/db.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
@@ -42,32 +42,33 @@ function toError(cause: unknown): Error {
   return cause instanceof Error ? cause : new Error(String(cause));
 }
 
+/** What the foreign key check found: the keys whose rows name no row, or SQLite's throw. */
+type ForeignKeyCheck = { brokenKeys: string[] } | { failure: Error };
+
 /**
  * Checks every foreign key: the keys whose rows name no row, with a count each, or SQLite's throw
  * for a key it cannot follow. Either one is reported, and the app opens.
  */
 function checkForeignKeys<TSchema extends Record<string, unknown>>(
   db: Db<TSchema>,
-): Error | undefined {
+): ForeignKeyCheck {
   let rows: unknown[][];
   try {
     rows = db.values("PRAGMA foreign_key_check");
   } catch (cause) {
-    return toError(cause);
-  }
-  if (rows.length === 0) {
-    return undefined;
+    return { failure: toError(cause) };
   }
   const counts = new Map<string, number>();
   for (const [table, , parent] of rows) {
     const key = `${String(table)} → ${String(parent)}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  const keys = [...counts].map(
-    ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
-  );
 
-  return new Error(`Rows whose foreign key names no row: ${keys.join(", ")}`);
+  return {
+    brokenKeys: [...counts].map(
+      ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
+    ),
+  };
 }
 
 /**
@@ -78,7 +79,7 @@ function checkForeignKeys<TSchema extends Record<string, unknown>>(
 async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>>(
   db: Db<TSchema>,
   migrations: Migrations,
-): Promise<Error | undefined> {
+): Promise<ForeignKeyCheck> {
   db.run(FOREIGN_KEYS_OFF);
   try {
     // SAFETY: `migrate` calls only the dialect and session every synchronous Drizzle SQLite
@@ -92,13 +93,30 @@ async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>
   }
 }
 
-type MigrationState = {
-  success: boolean;
+type MigrationState =
+  | { status: "running" }
   /** A migration that failed and rolled back: the gate draws the app's error screen. */
-  error?: Error | undefined;
-  /** What the foreign key check found after the migrations: reported, and the app opens. */
-  brokenKeys?: Error | undefined;
-};
+  | { status: "failed"; error: Error }
+  /** The migrations ran; what the foreign key check found is reported, and the app opens. */
+  | { status: "migrated"; check: ForeignKeyCheck };
+
+/** What the app's `onError` hears about the migrations, if anything. */
+function reportOf(state: MigrationState): Error | undefined {
+  if (state.status === "failed") {
+    return state.error;
+  }
+  if (state.status === "running") {
+    return undefined;
+  }
+  if ("failure" in state.check) {
+    return state.check.failure;
+  }
+  const { brokenKeys } = state.check;
+
+  return brokenKeys.length === 0
+    ? undefined
+    : new Error(`Rows whose foreign key names no row: ${brokenKeys.join(", ")}`);
+}
 
 /**
  * Holds the app's tree back until its migrations, and its seed, have run: it renders nothing while
@@ -112,10 +130,10 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   seed,
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
-  const [{ success, error, brokenKeys }, setMigration] = useState<MigrationState>({
-    success: false,
-  });
-  const migrateReport = error ?? brokenKeys;
+  const [migration, setMigration] = useState<MigrationState>({ status: "running" });
+  // One Error per state, so the layout effect below reports it once.
+  const migrateReport = useMemo(() => reportOf(migration), [migration]);
+  const isMigrated = migration.status === "migrated";
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
   // The app's `onError` may be a new function at each render; the error is reported once.
@@ -129,11 +147,11 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     }
     migrated.current = true;
     migrateWithForeignKeysOff(db, migrations).then(
-      (broken) => {
-        setMigration({ success: true, brokenKeys: broken });
+      (check) => {
+        setMigration({ status: "migrated", check });
       },
       (cause: unknown) => {
-        setMigration({ success: false, error: toError(cause) });
+        setMigration({ status: "failed", error: toError(cause) });
       },
     );
   }, [db, migrations]);
@@ -149,7 +167,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   }, [migrateReport, onError]);
 
   useEffect(() => {
-    if (!success || isSeeded || seed === undefined) {
+    if (!isMigrated || isSeeded || seed === undefined) {
       return;
     }
     try {
@@ -168,13 +186,13 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
       }
       setIsSeeded(true);
     }
-  }, [db, seed, onError, success, isSeeded]);
+  }, [db, seed, onError, isMigrated, isSeeded]);
 
-  if (error !== undefined) {
-    return renderError(error);
+  if (migration.status === "failed") {
+    return renderError(migration.error);
   }
 
-  if (!success || !isSeeded) {
+  if (!isMigrated || !isSeeded) {
     return null;
   }
 
