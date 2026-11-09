@@ -47,7 +47,7 @@ Take these steps in order; the sections below hold the code they put in the app.
 8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`. Render
    `QueryClientProvider`, and call `useAppStateFocus()` in the same component.
 9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate.
-10. Turn on the three `anti-slop` rules of the Lint section.
+10. Turn on the three lint rules of the Lint section: two from `anti-slop`, one native.
 11. Write a test of a query function on `openTestDb`, as the Testing section shows.
 12. Run the app's type check, lint and tests, then the app.
 
