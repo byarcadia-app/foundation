@@ -28,7 +28,7 @@ Agree on the change in its issue before you write code when it:
 
 ## Set up and check
 
-Node 24.11 or later and pnpm 12. Install with pnpm only, then run the Gate:
+Install with pnpm only ([requirements](docs/contributing/commands.md#requirements)), then run the Gate:
 
 ```sh
 pnpm install

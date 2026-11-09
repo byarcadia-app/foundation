@@ -52,6 +52,11 @@ pnpm add @byarcadia-app/dates
 
 ## Peers
 
+The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+with every option these labels pass, and formats through each platform's own locale data
+([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+read slightly differently on Android, on iOS and on Node, where tests run.
+
 <!-- /README.md#peers -->
 
 <!-- README.md#setup -->
@@ -79,11 +84,6 @@ export function EntryDate({ date }: { date: Date }) {
   );
 }
 ```
-
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
-with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
 
 <!-- /README.md#setup -->
 

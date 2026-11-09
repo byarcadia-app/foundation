@@ -318,7 +318,6 @@ The Package shows nothing and reports nothing.
   `idPrefix` or an id that starts with `reminderIdPrefix`.
 - A call that rejects, such as a native failure, rejects to its caller, and the next call still
   runs. The app reports it.
-- A stored rhythm the schema rejects reads as no reminder, not as an error.
 
 ## Testing
 

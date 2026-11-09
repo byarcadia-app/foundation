@@ -39,9 +39,7 @@ clone, so a clone where another hook manager set it gets no hook until
 ## The Gate
 
 `pnpm check` prints one line per Step and per Check and the last 50 lines of a command that fails;
-`--verbose` streams every command's output. The `gate` key of `.ai/agentic.config.json` declares it,
-and CI runs the same command on every pull request. Its Steps run in order and the first failure
-stops it:
+`--verbose` streams every command's output. Its Steps run in order and the first failure stops it:
 
 1. `vp check`: format, lint, type check.
 2. `references:setup --check`.

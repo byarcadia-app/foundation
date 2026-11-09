@@ -13,6 +13,11 @@ pnpm add @byarcadia-app/dates
 
 ## Peers
 
+The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+with every option these labels pass, and formats through each platform's own locale data
+([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+read slightly differently on Android, on iOS and on Node, where tests run.
+
 ## Setup
 
 The app passes i18next's active language, and its own words for today and yesterday:
@@ -36,11 +41,6 @@ export function EntryDate({ date }: { date: Date }) {
   );
 }
 ```
-
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
-with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
 
 ## Calendar
 
@@ -123,7 +123,9 @@ The Package reports nothing and shows nothing.
 
 ## Testing
 
-The Package has no `./testing` entry: it calls no native module, so a test calls it as any function. Pass a language and a `Date`; a label can read slightly differently on Node than on a device (see [Peers](#peers)).
+The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
+Pass a language and a `Date`; a label can read slightly differently on Node than on a device (see
+[Peers](#peers)).
 
 ## Agent skill
 
