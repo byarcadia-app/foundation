@@ -22,6 +22,11 @@ type ValueOf<Spec extends PropSpec> = Spec extends {
 type PropValues<Props extends PropRegistry> = { readonly [Name in keyof Props]: ValueOf<Props[Name]>; };
 /** The calls the Package makes on the app's PostHog client. */
 type AnalyticsClient = Pick<PostHog, "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersonProperties">;
+/** Where the app keeps the analytics switch. */
+type AnalyticsStorage = {
+  read: () => boolean;
+  write: (isEnabled: boolean) => void;
+};
 type AnalyticsConfig<Events extends EventRegistry, Person extends PropRegistry> = {
   /** Every event the app sends and the props each carries; nothing else leaves the device. */
   events: Events;
@@ -29,10 +34,7 @@ type AnalyticsConfig<Events extends EventRegistry, Person extends PropRegistry> 
   personProperties: Person;
   /** Stamped on every event, the SDK's lifecycle events included. */
   environment: string;
-  /** Reads the analytics switch from the app's storage. */
-  isEnabled: () => boolean;
-  /** Writes the analytics switch to the app's storage. */
-  setEnabled: (isEnabled: boolean) => void;
+  storage: AnalyticsStorage;
   /** Builds the app's client from these options, or returns `null` without a key. */
   createClient: (options: PostHogOptions) => AnalyticsClient | null;
 };
@@ -47,4 +49,4 @@ type Analytics<Events extends EventRegistry, Person extends PropRegistry> = {
   resetAnalytics: () => Promise<void>;
 };
 export declare function createAnalytics<const Events extends EventRegistry, const Person extends PropRegistry>(config: AnalyticsConfig<Events, Person>): Analytics<Events, Person>;
-export type { Analytics, AnalyticsClient, AnalyticsConfig, EventRegistry, PropRegistry, PropSpec, PropValues };
+export type { Analytics, AnalyticsClient, AnalyticsConfig, AnalyticsStorage, EventRegistry, PropRegistry, PropSpec, PropValues };

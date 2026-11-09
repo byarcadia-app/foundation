@@ -29,9 +29,11 @@ export function createAppAnalytics({ isEnabled = true, hasKey = true }: AppAnaly
       mode: { kind: "oneOf", values: ["guided", "free", "none"] },
     },
     environment: "preview",
-    isEnabled: () => stored.isEnabled,
-    setEnabled: (next) => {
-      stored.isEnabled = next;
+    storage: {
+      read: () => stored.isEnabled,
+      write: (next) => {
+        stored.isEnabled = next;
+      },
     },
     createClient: (options) => {
       if (!hasKey) {

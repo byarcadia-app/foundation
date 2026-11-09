@@ -34,9 +34,9 @@ Take these steps in order; the Setup section below holds the code they put in th
    Face ID text. The SDK is a native module, so the development build needs a rebuild before it
    runs.
 3. Create the app's calls once, in `src/utils/biometrics.ts`, with `import * as
-   LocalAuthentication from "expo-local-authentication"` and an `onError` that reports through the
-   app's error reporter. With `@byarcadia-app/error-reporting`, add the operation it reports under
-   to the app's list of operations.
+   LocalAuthentication from "expo-local-authentication"` and `onError: captureException`
+   from the app's error reporter. With `@byarcadia-app/error-reporting`, add the Package's
+   `"canAuthenticate"` and `"authenticate"` to the app's list of operations.
 4. Add the lock switch to the app's storage: a boolean, `false` by default.
 5. Write the app's cover from `useBiometricLock`, in the app's own brand, and render it in the root
    layout after the navigator, so it sits above every screen. Hide its button while `isPrompting`.
@@ -78,9 +78,7 @@ import { captureException } from "./error-reporter";
 export const { canAuthenticate, authenticate, useBiometricAvailability, useBiometricLock } =
   createBiometrics({
     localAuthentication: LocalAuthentication,
-    onError: ({ cause }) => {
-      captureException(cause, { operation: "biometrics" });
-    },
+    onError: captureException,
   });
 ```
 
@@ -174,10 +172,10 @@ day.
 
 `createBiometrics(config)` returns a `Biometrics`:
 
-| field                 | type                                         |                                                                                      |
-| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `localAuthentication` | `LocalAuthenticationModule`                  | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
-| `onError`             | `(error: BiometricsError) => void`, optional | called with each SDK call that throws                                                |
+| field                 | type                                       |                                                                                      |
+| --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `localAuthentication` | `LocalAuthenticationModule`                | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
+| `onError`             | `(cause, { operation }) => void`, optional | called with each SDK call that throws                                                |
 
 - `LocalAuthenticationModule` holds only the three calls the Package makes: `hasHardwareAsync`,
   `isEnrolledAsync` and `authenticateAsync`. expo-local-authentication's module passes as it is.
@@ -256,13 +254,14 @@ day.
 
 The Package shows nothing: its answers carry no reason, so the app has nothing to show beyond its
 own cover. Every SDK call that throws reads as `false`: `canAuthenticate` says the device cannot
-unlock, and `authenticate` says the person did not. The Package hands each throw to `onError` as a
-`BiometricsError`, and the app reports it:
+unlock, and `authenticate` says the person did not. The Package hands each throw to
+`onError(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so the app
+passes one straight to the other:
 
-| field   | type                                  |                                        |
-| ------- | ------------------------------------- | -------------------------------------- |
-| `call`  | `"canAuthenticate" \| "authenticate"` | the Package's call, which read `false` |
-| `cause` | `unknown`                             | what expo-local-authentication threw   |
+| argument    | type                                  |                                        |
+| ----------- | ------------------------------------- | -------------------------------------- |
+| `cause`     | `unknown`                             | what expo-local-authentication threw   |
+| `operation` | `"canAuthenticate" \| "authenticate"` | the Package's call, which read `false` |
 
 - expo-local-authentication rejects with `UnavailabilityError` on a build without its native
   module, and then every call does. Each one reaches `onError`; `useBiometricLock` and

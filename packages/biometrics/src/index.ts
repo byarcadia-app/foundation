@@ -4,6 +4,6 @@ export type {
   BiometricLockOptions,
   Biometrics,
   BiometricsConfig,
-  BiometricsError,
+  BiometricsOperation,
 } from "./create-biometrics.ts";
 export type { LocalAuthenticationModule } from "./local-authentication-module.ts";

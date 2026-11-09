@@ -15,7 +15,7 @@ export { createHaptics } from "./haptics/create-haptics.ts";
 export type {
   Haptics,
   HapticsConfig,
-  HapticsError,
+  HapticsOperation,
   HapticsModule,
 } from "./haptics/create-haptics.ts";
 export { GlassChromeDisc, IconButton } from "./icon-button.tsx";

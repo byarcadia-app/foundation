@@ -8,6 +8,24 @@ export type PaymentsErrorCode =
   | "TRIAL_ELIGIBILITY_FAILED"
   | "RESTORE_FAILED";
 
+/** The call a failure belongs to, as `callbacks.onError` receives it. */
+export type PaymentsOperation =
+  | "init"
+  | "customerInfo"
+  | "purchase"
+  | "offerings"
+  | "trialEligibility"
+  | "restore";
+
+export const operations: Record<PaymentsErrorCode, PaymentsOperation> = {
+  INIT_FAILED: "init",
+  CUSTOMER_INFO_FAILED: "customerInfo",
+  PURCHASE_FAILED: "purchase",
+  OFFERINGS_FAILED: "offerings",
+  TRIAL_ELIGIBILITY_FAILED: "trialEligibility",
+  RESTORE_FAILED: "restore",
+};
+
 export interface PaymentsError {
   readonly code: PaymentsErrorCode;
   readonly message: string;
@@ -16,7 +34,8 @@ export interface PaymentsError {
 }
 
 /**
- * Builds the structured errors this Package hands to `callbacks.onError`.
+ * Builds the structured errors this Package holds in its hooks' state and reports through
+ * `callbacks.onError` as a cause and an operation.
  */
 export const errors = {
   INIT_FAILED: (cause: unknown): PaymentsError => ({

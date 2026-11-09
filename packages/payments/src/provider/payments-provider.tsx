@@ -16,7 +16,7 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, type PaymentsError } from "#src/errors.ts";
+import { errors, operations, type PaymentsError } from "#src/errors.ts";
 import { PaymentsInternalsContext, type PaymentsInternals } from "#src/provider/internals.ts";
 import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
 
@@ -121,7 +121,7 @@ export const PaymentsProvider = <Source extends string = never>({
   }, []);
 
   const onError = useCallback((error: PaymentsError) => {
-    latest.current.callbacks?.onError?.(error);
+    latest.current.callbacks?.onError?.(error.cause, { operation: operations[error.code] });
   }, []);
 
   const defaultOffering = offerings?.default ?? "default";

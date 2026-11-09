@@ -76,7 +76,7 @@
       "id": "payments-errors",
       "name": "Errors",
       "group": "payments",
-      "summary": "The PaymentsError codes the provider and the hooks report through onError",
+      "summary": "The PaymentsError codes the hooks hold, and the operations the provider and the hooks report through onError",
       "code": ["packages/payments/src/errors.ts"],
       "docs": ["packages/payments/README.md#errors"]
     },

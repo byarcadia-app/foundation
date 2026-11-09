@@ -8,12 +8,16 @@ import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
 export type Migrations = Parameters<typeof migrate>[1];
 
+/** Where the app keeps the flag that says the first-launch rows were written. */
+export type SeedStorage = {
+  read: () => boolean;
+  write: (isSeeded: boolean) => void;
+};
+
 /** The app's first-launch rows, and the flag in the app's storage that says they were written. */
 export type Seed<TSchema extends Record<string, unknown>> = {
-  /** Reads the app's flag. */
-  isSeeded: () => boolean;
-  /** Writes the app's flag, after the run. */
-  markSeeded: () => void;
+  /** The app's flag: read before the run, written `true` after it. */
+  storage: SeedStorage;
   /**
    * Writes the default rows inside the gate's transaction. It returns `undefined`, not `void`, so
    * an async run, whose writes would land after the commit, fails the type check.
@@ -133,7 +137,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   const [migration, setMigration] = useState<MigrationState>({ status: "running" });
   const isMigrated = migration.status === "migrated";
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
-  const [isSeeded, setIsSeeded] = useState(() => seed?.isSeeded() ?? true);
+  const [isSeeded, setIsSeeded] = useState(() => seed?.storage.read() ?? true);
   // The app's `onError` may be a new function at each render; a state is reported once.
   const reported = useRef<MigrationState>(undefined);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
@@ -179,7 +183,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
       // Written after a failure too: the app opens without its defaults rather than retrying a bad
       // row at every launch.
       try {
-        seed.markSeeded();
+        seed.storage.write(true);
       } catch (cause) {
         onError(cause, { operation: "seed" });
       }

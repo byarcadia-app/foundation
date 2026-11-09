@@ -199,7 +199,7 @@ export default function RootLayout() {
   neither `error-reporting` nor `expo-splash-screen`.
 - The gate reports a failed migration or a broken foreign key to `onError` before the error screen
   or the app's screens run their `useEffect` mount effects. A screen that mounts in the same React
-  commit as the report runs its `useLayoutEffect` first. When `isSeeded()` reads `false` as the gate
+  commit as the report runs its `useLayoutEffect` first. When `storage.read()` reads `false` as the gate
   mounts, a broken foreign key is reported before the app's screens mount: they mount after the
   seed has run.
 - The app hides its splash screen in `onError` when a migration fails. The gate renders the error
@@ -240,9 +240,11 @@ const defaultLists = [
 const defaultIds = defaultLists.map((list) => list.id);
 
 export const seed: Seed<typeof schema> = {
-  isSeeded: () => getStored("databaseSeeded"),
-  markSeeded: () => {
-    setStored("databaseSeeded", true);
+  storage: {
+    read: () => getStored("databaseSeeded"),
+    write: (isSeeded) => {
+      setStored("databaseSeeded", isSeeded);
+    },
   },
   run: (tx) => {
     tx.delete(lists).where(inArray(lists.id, defaultIds)).run();
@@ -251,23 +253,23 @@ export const seed: Seed<typeof schema> = {
 };
 ```
 
-- The gate runs `run` once, after the migrations, inside one transaction, when `isSeeded()` reads
-  `false`. `run` is synchronous and ends each statement with `.run()`. It returns `undefined`, so
+- The gate runs `run` once, after the migrations, inside one transaction, when `storage.read()`
+  reads `false`. `run` is synchronous and ends each statement with `.run()`. It returns `undefined`, so
   an `async` function, whose writes would land after the commit, fails the type check.
-- It calls `markSeeded()` after the run, whether the run threw or not. A throw rolls the
+- It calls `storage.write(true)` after the run, whether the run threw or not. A throw rolls the
   transaction back, reaches `onError` with `"seed"`, and the children render without the defaults:
   one bad row never blocks the app, nor runs again at each start.
-- A `markSeeded()` that throws reaches `onError` with `"seed"` as well, and the children render: a
+- A `storage.write` that throws reaches `onError` with `"seed"` as well, and the children render: a
   flag that fails to write never leaves the app on its splash screen. When the run threw too,
   `onError` gets both throws, the run's first. If the flag still reads `false` at the next launch,
   the gate runs the seed again.
 - `run` replaces its rows: it deletes them, then inserts them, so a second run leaves one copy. An
-  insert-only `run` adds the default rows a second time when `markSeeded()` throws after the commit
+  insert-only `run` adds the default rows a second time when `storage.write` throws after the commit
   and the flag still reads `false` at the next launch.
 - Fixed ids name the seed's rows, so the delete reaches them and never a row the person made. On a
   second run, a default row the person edited goes back to its default, and the rows that cascade
   from it go.
-- From the second launch on, `isSeeded()` reads `true` as the gate mounts, and the children render
+- From the second launch on, `storage.read()` reads `true` as the gate mounts, and the children render
   as soon as the migrations are done.
 
 ## Drizzle Studio

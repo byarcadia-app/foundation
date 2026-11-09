@@ -1,5 +1,11 @@
 import { AppState } from "react-native";
 
+/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
+export type StoreReviewStorage = {
+  read: () => number | null;
+  write: (at: number) => void;
+};
+
 export type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
   isAvailableAsync: () => Promise<boolean>;
@@ -7,10 +13,7 @@ export type StoreReviewConfig = {
   requestReview: () => Promise<void>;
   /** The app's own rule for whether the moment may ask at all, read at the call. */
   isEligible: () => boolean;
-  /** Reads the time of the last ask from the app's storage, in epoch milliseconds; `null` for none. */
-  getLastAskedAt: () => number | null;
-  /** Writes the time of an ask to the app's storage, in epoch milliseconds. */
-  setLastAskedAt: (at: number) => void;
+  storage: StoreReviewStorage;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
 };
@@ -34,7 +37,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       return false;
     }
 
-    const lastAskedAt = config.getLastAskedAt();
+    const lastAskedAt = config.storage.read();
     return lastAskedAt === null || now - lastAskedAt >= DAYS_BETWEEN_ASKS * DAY_MS;
   };
 
@@ -48,7 +51,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
         return;
       }
       await config.requestReview();
-      config.setLastAskedAt(calledAt);
+      config.storage.write(calledAt);
       config.onAsked?.();
     } catch {
       // iOS throws without a foreground scene, Android when Play's review flow fails. `ask` runs
