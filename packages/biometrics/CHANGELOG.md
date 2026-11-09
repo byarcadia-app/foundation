@@ -1,5 +1,22 @@
 # @byarcadia-app/biometrics
 
+## 0.2.0
+
+### Minor Changes
+
+- 5e402ab: **Breaking:** `onError` takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, in place of `{ call, cause }`. `operation` is `"canAuthenticate"` or `"authenticate"`, exported as `BiometricsOperation`, which replaces `BiometricsError`.
+
+  ```diff
+  - onError: ({ cause }) => captureException(cause, { operation: "biometrics" }),
+  + onError: captureException,
+  ```
+
+### Patch Changes
+
+- 8d6e782: `useBiometricAvailability` and `useBiometricLock` no longer absorb a throw from the app's own
+  `onError`. Only a bug in the app's `onError` throws there, and it now surfaces as an unhandled
+  rejection instead of reading as `false`. `useBiometricLock` can still prompt after it.
+
 ## 0.1.0
 
 ### Minor Changes

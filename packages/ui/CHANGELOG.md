@@ -1,5 +1,85 @@
 # @byarcadia-app/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- b3c5f6b: `ui` exports the guarded write, the native alerts and the first-run gate as Grateful Me runs them:
+
+  - `useGuardedWrite(operation, notice)` allows one write in flight; a failure calls the app's `onError(cause, { operation })` and shows the notice.
+  - `showNotice`, `showDestructiveConfirm` and `useAlerts` open the system's alerts, with button labels from `UiProvider`.
+  - `FirstRunGate` is the index route that replaces on the app's first-run flag, and `createRedirectSystemPath` is the `redirectSystemPath` guard for `+native-intent.tsx`: before the first run a cold link goes to the gate and a warm one is dropped.
+  - `goBackOrHome` and `useGoBackOrHome` go back, or replace with the home href when nothing is under the screen. `BackHeader` calls `goBackOrHome`.
+
+  **Breaking:** `UiProvider` requires `labels`, the app's words for the alert buttons, and takes an optional `onError`.
+
+  ```diff
+  - <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router}>
+  + <UiProvider
+  +   haptics={haptics}
+  +   glassEffect={GlassEffect}
+  +   symbols={Symbols}
+  +   router={router}
+  +   labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
+  +   onError={captureException}>
+  ```
+
+- 5e402ab: **Breaking:** `createHaptics` takes `onError` as `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, in place of `{ feedback, cause }`. `operation` is the call whose haptic failed, such as `"light"`, exported as `HapticsOperation`, which replaces `HapticsError`.
+
+  ```diff
+  - onError: ({ cause }) => captureException(cause, { operation: "haptics" }),
+  + onError: captureException,
+  ```
+
+- ab4e278: **Breaking:** `ui` holds haptics, the colour scheme and the accessibility settings as modules of its own, and the Packages `@byarcadia-app/haptics`, `@byarcadia-app/color-scheme` and `@byarcadia-app/accessibility` leave the repo. `ui` exports `createHaptics`, `createColorScheme`, `COLOR_SCHEMES`, `useReduceMotion`, `useReduceTransparency` and `ReduceMotionBridge`, and the app installs one Package for them. Each module carries only what an app uses:
+
+  - `createHaptics` takes `HapticsModule` with no type parameter, and `ImpactStyles` and `NotificationTypes` are gone.
+  - `createColorScheme` takes the `{ read, write }` pair itself, not `{ storage }`. `setColorScheme` comes from `useColorScheme()` alone, and `ColorSchemeConfig` and `ColorSchemeState` are gone.
+  - `IconButton` takes no `glassEffectStyle`, `useGlass` or `withHaptics`: the glass is `regular`, it renders wherever glass can, and a press plays the size's haptic.
+  - `BackHeader` takes its `accessibilityLabel` as a required prop, and `UiProvider` takes no `labels`. `UiLabels` and `GlassEffectStyle` are gone.
+
+  ```diff
+  - pnpm remove @byarcadia-app/haptics @byarcadia-app/color-scheme @byarcadia-app/accessibility
+
+  - import { createHaptics } from "@byarcadia-app/haptics";
+  + import { createHaptics } from "@byarcadia-app/ui";
+
+  - import { createColorScheme } from "@byarcadia-app/color-scheme";
+  + import { createColorScheme } from "@byarcadia-app/ui";
+
+  - export const { applyStoredColorScheme, setColorScheme, useColorScheme } = createColorScheme({
+  -   storage: { read, write },
+  - });
+  + export const { applyStoredColorScheme, useColorScheme } = createColorScheme({ read, write });
+  + const { setColorScheme } = useColorScheme();
+
+  - import { ReduceMotionBridge } from "@byarcadia-app/accessibility";
+  + import { ReduceMotionBridge } from "@byarcadia-app/ui";
+
+  - <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router} labels={{ goBack: "Go back" }}>
+  + <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router}>
+
+  - <BackHeader />
+  + <BackHeader accessibilityLabel={t("goBack")} />
+
+  - <IconButton icon="plus" accessibilityLabel="Add" useGlass={false} withHaptics={false} />
+  + <IconButton icon="plus" accessibilityLabel="Add" />
+  ```
+
+- 4f4c7e7: **Breaking:** `createRedirectSystemPath` takes `gateHref`, the route that renders `FirstRunGate`, in place of `homeHref`. `FirstRunGate` keeps `homeHref`, the screen after the first run.
+
+  ```diff
+    export const redirectSystemPath = createRedirectSystemPath({
+      isComplete: () => store.getBoolean("onboardingComplete") ?? false,
+  -   homeHref: "/",
+  +   gateHref: "/",
+    });
+  ```
+
+### Patch Changes
+
+- cb69286: `UiHref` types `params` as a `Record` in place of an index signature. The type is the same.
+
 ## 0.2.0
 
 ### Minor Changes

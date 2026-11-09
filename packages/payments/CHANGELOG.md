@@ -1,5 +1,41 @@
 # @byarcadia-app/payments
 
+## 0.6.0
+
+### Minor Changes
+
+- 5e402ab: **Breaking:** `callbacks.onError` takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, in place of a `PaymentsError`. `operation` is `"init"`, `"customerInfo"`, `"purchase"`, `"offerings"`, `"trialEligibility"` or `"restore"`, exported as `PaymentsOperation`. `PaymentsError` and `PaymentsErrorCode` stay for the state `usePayments()` and `useOfferings()` hold. The `package` a failed purchase tried to buy no longer reaches `onError`; `purchasePackage(pack)` has it at the call site.
+
+  ```diff
+  - callbacks={{ onError: (error) => report(error.code, error.cause) }}
+  + callbacks={{ onError: captureException }}
+  ```
+
+- 1fbefca: **Breaking:** the Package covers the purchase flow an app runs, and nothing more. One `usePaywall`
+  drives both paywalls through `variant`, the strings and the `errors` factory are gone, and
+  `usePayments()` returns only the entitlement and the two store actions.
+
+  ```diff
+  - const main = usePaywall({ monthlyOffer, annualOffer });
+  - const rescue = useRescuePaywall({ rescueOffer });
+  + const main = usePaywall({ variant: "main", monthlyOffer, annualOffer });
+  + const rescue = usePaywall({ variant: "rescue", rescueOffer });
+  ```
+
+  - `useRescuePaywall` is removed; use `usePaywall` with `variant: "rescue"`. The rescue variant returns
+    no `subscriptionType` and no `handleSubscriptionTypeChange`, and its `onPurchaseSuccess` takes no
+    argument.
+  - The provider's `translations` prop, `usePayments().translations` and the `PaymentsTranslations`
+    type are removed. Show the app's own copy in `onPurchaseFailed` and `onRestoreFailed`.
+  - The `errors` factory is no longer exported. `PaymentsError` and `PaymentsErrorCode` stay.
+  - `usePayments()` no longer returns `onTrackEvent`, `onError` or `offeringsConfig`.
+  - `./testing` no longer exports `LOG_LEVEL`, and its `PURCHASES_ERROR_CODE` no longer holds
+    `PURCHASE_NOT_ALLOWED_ERROR`. `purchasesError(code)` gives a generic message and readable code.
+  - `packages/payments/docs/` is folded into the README, which now holds the store setup, the
+    provider's start-up and each hook's options and fields.
+
+- cb69286: **Breaking:** the exported types are `type` aliases in place of `interface`s, so declaration merging no longer extends them. `monthlyOffer`, `annualOffer` and `rescueOffer` of `usePaywall` take `undefined` where they are given, such as the value `useOfferings` returns.
+
 ## 0.5.2
 
 ### Patch Changes

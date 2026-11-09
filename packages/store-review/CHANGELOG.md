@@ -1,5 +1,25 @@
 # @byarcadia-app/store-review
 
+## 0.2.0
+
+### Minor Changes
+
+- 5e402ab: **Breaking:** `createStoreReview` takes the time of the last ask as one `storage: { read, write }` pair, in place of `getLastAskedAt` and `setLastAskedAt`. `StoreReviewStorage` types it.
+
+  ```diff
+  - getLastAskedAt: () => getStored("storeReviewAskedAt"),
+  - setLastAskedAt: (at) => setStored("storeReviewAskedAt", at),
+  + storage: {
+  +   read: () => getStored("storeReviewAskedAt"),
+  +   write: (at) => setStored("storeReviewAskedAt", at),
+  + },
+  ```
+
+### Patch Changes
+
+- 8d6e782: A throw from the app's `setLastAskedAt` or `onAsked` is no longer an unhandled promise rejection.
+  The ask drops it as it drops a `requestReview` that throws.
+
 ## 0.1.1
 
 ### Patch Changes

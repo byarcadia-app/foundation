@@ -1,5 +1,37 @@
 # @byarcadia-app/database
 
+## 0.2.0
+
+### Minor Changes
+
+- 8d6e782: **Breaking:** `createQueryClientOptions()` took no argument and returned a literal, so it is now the
+  constant `queryClientOptions`.
+
+  ```diff
+  - import { createQueryClientOptions } from "@byarcadia-app/database";
+  - const queryClient = new QueryClient(createQueryClientOptions());
+  + import { queryClientOptions } from "@byarcadia-app/database";
+  + const queryClient = new QueryClient(queryClientOptions);
+  ```
+
+- 5e402ab: **Breaking:** `Seed` takes its flag as one `storage: { read, write }` pair, in place of `isSeeded` and `markSeeded`. The gate calls `write(true)` after the run. `SeedStorage` types the pair.
+
+  ```diff
+    export const seed: Seed<typeof schema> = {
+  -   isSeeded: () => getStored("databaseSeeded"),
+  -   markSeeded: () => setStored("databaseSeeded", true),
+  +   storage: {
+  +     read: () => getStored("databaseSeeded"),
+  +     write: (isSeeded) => setStored("databaseSeeded", isSeeded),
+  +   },
+      run: (tx) => {},
+    };
+  ```
+
+### Patch Changes
+
+- 791fcae: The README and the skill name `no-restricted-imports` with `importNames` as the ban on drizzle's `useLiveQuery`, and `@byarcadia-app/anti-slop` 0.6.0 or later for the other two rules.
+
 ## 0.1.2
 
 ### Patch Changes

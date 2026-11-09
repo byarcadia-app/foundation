@@ -1,5 +1,24 @@
 # @byarcadia-app/analytics
 
+## 0.2.0
+
+### Minor Changes
+
+- 5e402ab: **Breaking:** `createAnalytics` takes the analytics switch as one `storage: { read, write }` pair, in place of `isEnabled` and `setEnabled`. `AnalyticsStorage` types it.
+
+  ```diff
+  - isEnabled: () => getStored("analyticsEnabled"),
+  - setEnabled: (isEnabled) => setStored("analyticsEnabled", isEnabled),
+  + storage: {
+  +   read: () => getStored("analyticsEnabled"),
+  +   write: (isEnabled) => setStored("analyticsEnabled", isEnabled),
+  + },
+  ```
+
+### Patch Changes
+
+- cb69286: `createBeforeSend` leaves `$set` and `$set_once` out of an event that carries none, in place of setting them to `undefined`.
+
 ## 0.1.2
 
 ### Patch Changes
