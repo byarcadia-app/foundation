@@ -58,6 +58,18 @@ describe("matchRanges", () => {
       [{ start: 0, end: 17 }],
     ],
     [
+      "a needle of the whole folded word with ß and an umlaut marks the whole word",
+      "Übermäßig",
+      "ubermassig",
+      [{ start: 0, end: 9 }],
+    ],
+    [
+      "a needle of the whole folded phrase marks the whole phrase",
+      "Élève à Noël",
+      "eleve a noel",
+      [{ start: 0, end: 12 }],
+    ],
+    [
       "a needle of the whole folded ligatures marks them whole",
       "ÆØŒ",
       "aeooe",
