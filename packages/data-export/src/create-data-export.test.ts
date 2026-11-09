@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { createDataExport, readDataFile } from "#src/index.ts";
 import { appFileSystem } from "#test/app-file-system.ts";
 import { onShareSheet, resetShareSheet } from "#test/react-native.ts";
+
+import { createDataExport, readDataFile } from "./index.ts";
 
 const NOW = new Date("2026-11-09T10:00:00.000Z");
 

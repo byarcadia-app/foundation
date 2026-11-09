@@ -66,7 +66,7 @@ export function restrictedImports(directory?: string): RestrictedImportsRule {
 // The directories of code, relative to their Package or Tool: `src`, `src/hooks`, `test`, … The
 // alias `#src/*` reaches `src/*`, so a directory's own alias path is `#` and the directory.
 const codeDirectories = new Set(
-  globSync("{packages,tools}/*/{src,test}/**/*.{ts,tsx}")
+  globSync("{packages,tools,templates}/*/{src,test}/**/*.{ts,tsx}")
     .filter((path) => !path.includes("/upstream/") && !path.includes("/node_modules/"))
     .map((path) => dirname(path).replace(/^[^/]+\/[^/]+\//, "")),
 );
@@ -78,6 +78,6 @@ const codeDirectories = new Set(
 export const siblingImportOverrides: NonNullable<OxlintConfig["overrides"]> = [
   ...codeDirectories,
 ].map((directory) => ({
-  files: [`{packages,tools}/*/${directory}/*.{ts,tsx}`],
+  files: [`{packages,tools,templates}/*/${directory}/*.{ts,tsx}`],
   rules: { "no-restricted-imports": restrictedImports(directory) },
 }));

@@ -1,6 +1,7 @@
-import type { OxlintConfig } from "vite-plus/lint";
+import { defineConfig } from "oxlint";
+import type { OxlintConfig } from "oxlint";
 
-const oxlintConfig: OxlintConfig = {
+const oxlintConfig: OxlintConfig = defineConfig({
   plugins: ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc"],
   categories: {
     correctness: "error",
@@ -87,6 +88,6 @@ const oxlintConfig: OxlintConfig = {
       },
     },
   ],
-};
+});
 
 export default oxlintConfig;
