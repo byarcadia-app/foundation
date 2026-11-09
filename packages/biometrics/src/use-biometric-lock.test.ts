@@ -263,7 +263,7 @@ describe("useBiometricLock", () => {
     const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
 
     await waitFor(() => {
-      expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "authenticate", cause });
+      expect(onError).toHaveBeenCalledExactlyOnceWith(cause, { operation: "authenticate" });
     });
     expect(result.current).toMatchObject({ isLocked: true, isPrompting: false });
   });

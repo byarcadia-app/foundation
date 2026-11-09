@@ -11,8 +11,7 @@ function analyticsOver(events: EventRegistry, personProperties: PropRegistry) {
     events,
     personProperties,
     environment: "preview",
-    isEnabled: () => false,
-    setEnabled: () => undefined,
+    storage: { read: () => false, write: () => undefined },
     createClient: () => null,
   });
 }

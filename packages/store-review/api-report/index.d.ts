@@ -1,3 +1,8 @@
+/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
+type StoreReviewStorage = {
+  read: () => number | null;
+  write: (at: number) => void;
+};
 type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
   isAvailableAsync: () => Promise<boolean>;
@@ -5,10 +10,7 @@ type StoreReviewConfig = {
   requestReview: () => Promise<void>;
   /** The app's own rule for whether the moment may ask at all, read at the call. */
   isEligible: () => boolean;
-  /** Reads the time of the last ask from the app's storage, in epoch milliseconds; `null` for none. */
-  getLastAskedAt: () => number | null;
-  /** Writes the time of an ask to the app's storage, in epoch milliseconds. */
-  setLastAskedAt: (at: number) => void;
+  storage: StoreReviewStorage;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
 };
@@ -18,4 +20,4 @@ type StoreReview = {
 };
 /** Asks for a store rating at most once in 122 days, keeping the time of the last ask in the app. */
 export declare function createStoreReview(config: StoreReviewConfig): StoreReview;
-export type { StoreReview, StoreReviewConfig };
+export type { StoreReview, StoreReviewConfig, StoreReviewStorage };

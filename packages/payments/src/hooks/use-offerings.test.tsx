@@ -111,9 +111,7 @@ describe("useOfferings", () => {
 
       expect(result.current.annualHasTrial).toBe(false);
       expect(result.current.error).toBeNull();
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "TRIAL_ELIGIBILITY_FAILED" }),
-      );
+      expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "trialEligibility" });
     });
 
     it("keeps loading until the eligibility answer arrives", async () => {
@@ -255,7 +253,7 @@ describe("useOfferings", () => {
     const { result } = renderInPayments(() => useOfferings(), { callbacks: { onError } });
 
     await waitFor(() =>
-      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "OFFERINGS_FAILED" })),
+      expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "offerings" }),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.annualOffer).toBeUndefined();

@@ -129,7 +129,7 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledTimes(2);
   });
 
-  it("leaves no unhandled rejection when the app's setLastAskedAt throws, and asks at the next call", async () => {
+  it("leaves no unhandled rejection when the app's storage.write throws, and asks at the next call", async () => {
     let unhandledCount = 0;
     const record = () => {
       unhandledCount += 1;
@@ -137,7 +137,7 @@ describe("askForStoreReviewIfDue", () => {
     process.on("unhandledRejection", record);
     let isStorageDown = true;
     const app = appStoreReview({
-      setLastAskedAt: () => {
+      write: () => {
         if (isStorageDown) {
           throw new Error("storage is full");
         }

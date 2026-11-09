@@ -1,6 +1,8 @@
 import { JSX, ReactNode } from "react";
 import { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
+/** The call a failure belongs to, as `callbacks.onError` receives it. */
+type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore";
 interface PaymentsError {
   readonly code: PaymentsErrorCode;
   readonly message: string;
@@ -68,7 +70,9 @@ interface PaymentsConfig<Source extends string = never> {
     rescue?: string;
   };
   callbacks?: {
-    onError?: (error: PaymentsError) => void;
+    onError?: (cause: unknown, context: {
+      operation: PaymentsOperation;
+    }) => void;
     onCustomerInfoUpdated?: (customerInfo: CustomerInfo, state: {
       isPro: boolean;
       isInTrial: boolean;
@@ -191,4 +195,4 @@ interface UseRestoreResult {
  * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.
  */
 export declare const useRestore: <Source extends string = never>(options: UseRestoreOptions<Source>) => UseRestoreResult;
-export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams };
+export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation };

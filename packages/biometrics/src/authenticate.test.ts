@@ -30,7 +30,7 @@ describe("canAuthenticate", () => {
     device.hasHardwareAsync = () => Promise.reject(cause);
 
     await expect(canAuthenticate()).resolves.toBe(false);
-    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "canAuthenticate", cause });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(cause, { operation: "canAuthenticate" });
   });
 
   it("is false on a throw without onError", async () => {
@@ -69,6 +69,6 @@ describe("authenticate", () => {
     device.authenticateAsync = () => Promise.reject(cause);
 
     await expect(authenticate("Unlock your journal")).resolves.toBe(false);
-    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "authenticate", cause });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(cause, { operation: "authenticate" });
   });
 });

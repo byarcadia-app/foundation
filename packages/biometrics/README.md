@@ -44,9 +44,7 @@ import { captureException } from "./error-reporter";
 export const { canAuthenticate, authenticate, useBiometricAvailability, useBiometricLock } =
   createBiometrics({
     localAuthentication: LocalAuthentication,
-    onError: ({ cause }) => {
-      captureException(cause, { operation: "biometrics" });
-    },
+    onError: captureException,
   });
 ```
 
@@ -136,10 +134,10 @@ day.
 
 `createBiometrics(config)` returns a `Biometrics`:
 
-| field                 | type                                         |                                                                                      |
-| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `localAuthentication` | `LocalAuthenticationModule`                  | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
-| `onError`             | `(error: BiometricsError) => void`, optional | called with each SDK call that throws                                                |
+| field                 | type                                       |                                                                                      |
+| --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `localAuthentication` | `LocalAuthenticationModule`                | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
+| `onError`             | `(cause, { operation }) => void`, optional | called with each SDK call that throws                                                |
 
 - `LocalAuthenticationModule` holds only the three calls the Package makes: `hasHardwareAsync`,
   `isEnrolledAsync` and `authenticateAsync`. expo-local-authentication's module passes as it is.
@@ -202,18 +200,21 @@ day.
 
 The Package shows nothing: its answers carry no reason, so the app has nothing to show beyond its
 own cover. Every SDK call that throws reads as `false`: `canAuthenticate` says the device cannot
-unlock, and `authenticate` says the person did not. The Package hands each throw to `onError` as a
-`BiometricsError`, and the app reports it:
+unlock, and `authenticate` says the person did not. The Package hands each throw to
+`onError(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so the app
+passes one straight to the other:
 
-| field   | type                                  |                                        |
-| ------- | ------------------------------------- | -------------------------------------- |
-| `call`  | `"canAuthenticate" \| "authenticate"` | the Package's call, which read `false` |
-| `cause` | `unknown`                             | what expo-local-authentication threw   |
+| argument    | type                                  |                                        |
+| ----------- | ------------------------------------- | -------------------------------------- |
+| `cause`     | `unknown`                             | what expo-local-authentication threw   |
+| `operation` | `"canAuthenticate" \| "authenticate"` | the Package's call, which read `false` |
 
 - expo-local-authentication rejects with `UnavailabilityError` on a build without its native
   module, and then every call does. Each one reaches `onError`; `useBiometricLock` and
   `useBiometricAvailability` report through the call they make.
 - A cancel, a failed match or a lockout is an answer, not a throw, and reaches no `onError`.
+- `onError: captureException` type-checks when the app's `Operation` union lists `"canAuthenticate"`
+  and `"authenticate"`.
 - Without `onError`, the Package drops the throw.
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
   listener after it. A throw from `onError` rejects the promise of `canAuthenticate()` or

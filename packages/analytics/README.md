@@ -61,9 +61,11 @@ export const {
     is_premium: { kind: "boolean" },
   },
   environment: process.env.EXPO_PUBLIC_ENVIRONMENT ?? "unknown",
-  isEnabled: () => getStored("analyticsEnabled"),
-  setEnabled: (isEnabled) => {
-    setStored("analyticsEnabled", isEnabled);
+  storage: {
+    read: () => getStored("analyticsEnabled"),
+    write: (isEnabled) => {
+      setStored("analyticsEnabled", isEnabled);
+    },
   },
   createClient: (options) =>
     apiKey ? new PostHog(apiKey, { ...options, host: "https://eu.i.posthog.com" }) : null,
@@ -116,14 +118,13 @@ day.
 
 `createAnalytics(config)` returns an `Analytics`, typed by the registry:
 
-| field              | type                                    |                                                          |
-| ------------------ | --------------------------------------- | -------------------------------------------------------- |
-| `events`           | `Record<event, Record<prop, PropSpec>>` | every event the app sends and the props each carries     |
-| `personProperties` | `Record<prop, PropSpec>`                | stamped on every later event and set on the profile      |
-| `environment`      | `string`                                | stamped on every event                                   |
-| `isEnabled`        | `() => boolean`                         | reads the switch from the app's storage                  |
-| `setEnabled`       | `(isEnabled: boolean) => void`          | writes the switch to the app's storage                   |
-| `createClient`     | `(options) => PostHog \| null`          | builds the app's client from the options, `null` if none |
+| field              | type                                    |                                                                                 |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------- |
+| `events`           | `Record<event, Record<prop, PropSpec>>` | every event the app sends and the props each carries                            |
+| `personProperties` | `Record<prop, PropSpec>`                | stamped on every later event and set on the profile                             |
+| `environment`      | `string`                                | stamped on every event                                                          |
+| `storage`          | `{ read, write }`                       | the switch in the app's storage: `read(): boolean`, `write(isEnabled: boolean)` |
+| `createClient`     | `(options) => PostHog \| null`          | builds the app's client from the options, `null` if none                        |
 
 A `PropSpec` is one of three kinds, and there is no `string` kind, so free text has no type to
 arrive in:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { HapticsError } from "#src/index.ts";
+import type { HapticsOperation } from "#src/index.ts";
 import { appHaptics, settle } from "#test/app-haptics.ts";
 
 describe("a haptic", () => {
@@ -71,10 +71,10 @@ describe("a haptic", () => {
   });
 
   it("hands each rejected call and its cause to the app's onError", async () => {
-    const reported: HapticsError[] = [];
+    const reported: { cause: unknown; operation: HapticsOperation }[] = [];
     const app = appHaptics({
-      onError: (error) => {
-        reported.push(error);
+      onError: (cause, { operation }) => {
+        reported.push({ cause, operation });
       },
     });
     const failure = new Error("The method or property Haptic.impactAsync is not available");
@@ -85,8 +85,8 @@ describe("a haptic", () => {
     await settle();
 
     expect(reported).toEqual([
-      { feedback: "light", cause: failure },
-      { feedback: "selection", cause: failure },
+      { operation: "light", cause: failure },
+      { operation: "selection", cause: failure },
     ]);
   });
 

@@ -73,11 +73,15 @@ import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/paymen
 import { Stack } from "expo-router";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 
+import { captureException } from "./error-reporter";
+
 const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
 
 // RevenueCat aborts a Release build configured with a Test Store key.
 if (isTestStoreKeyInRelease(apiKey)) {
-  report(new Error("A Test Store key in a Release build"));
+  captureException(new Error("A Test Store key in a Release build"), {
+    operation: "payments.configure",
+  });
 } else if (apiKey) {
   void Purchases.setLogLevel(LOG_LEVEL.ERROR);
   Purchases.configure({ apiKey });
@@ -88,7 +92,7 @@ export default function RootLayout() {
     <PaymentsProvider
       entitlementName="Pro"
       callbacks={{
-        onError: (error) => report(error.code, error.cause),
+        onError: captureException,
         onTrackEvent: trackPayments,
       }}>
       <Stack />
@@ -133,7 +137,7 @@ dashboard and store setup.
 
 | callback                | called with                                                                   | when                                                                                          |
 | ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `onError`               | a `PaymentsError`                                                             | each failure of the provider or a hook ([Errors](#errors))                                    |
+| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                           | each failure of the provider or a hook                                                        |
 | `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`         | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
 | `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](#events)) | each event a hook tracks                                                                      |
 
@@ -193,19 +197,18 @@ offers, but the app launches.
 
 ## Turn errors into messages
 
-An SDK call that throws reaches `callbacks.onError` as a `PaymentsError`, from every hook instance
-that makes it. Decide per code whether the app reports it, shows it or lets it pass:
+An SDK call that throws reaches `callbacks.onError(cause, { operation })` from every hook instance
+that makes it. Decide per operation whether the app reports it, shows it or lets it pass:
 
-- Report `PURCHASE_FAILED` and `RESTORE_FAILED` with `error.cause`, the SDK's own error. With
-  `@byarcadia-app/error-reporting`, call
-  `captureException(error.cause, { operation: "payments.purchase" })` with an operation of the
-  app's own `Operation` union.
-- Show the reads that fail offline, `OFFERINGS_FAILED` and `CUSTOMER_INFO_FAILED`, rather than
-  report them. `useOfferings().error` holding `OFFERINGS_FAILED` drives a retry that calls
+- Report `"purchase"` and `"restore"` with `cause`, the SDK's own error. With
+  `@byarcadia-app/error-reporting`, pass `onError: captureException` and add each operation the
+  app reports to the app's own `Operation` union.
+- Show the reads that fail offline, `"offerings"` and `"customerInfo"`, rather than report them.
+  `useOfferings().error` holding `OFFERINGS_FAILED` drives a retry that calls
   `refetch()`; `usePayments().customerInfoError` says the entitlement is unknown.
-- `TRIAL_ELIGIBILITY_FAILED` leaves the offers loaded, each without a trial, so there is nothing
+- `"trialEligibility"` leaves the offers loaded, each without a trial, so there is nothing
   to show.
-- `INIT_FAILED` means the app rendered the provider before configuring RevenueCat, or skipped
+- `"init"` means the app rendered the provider before configuring RevenueCat, or skipped
   `Purchases.configure` for a missing key or a Test Store key in a Release build. `useOfferings`
   then holds it as its `error`, and `refetch()` loads nothing. Fix the setup in development; in a
   Release build, report it.
@@ -224,9 +227,10 @@ The person sees a message from the paywall's callbacks, not from `onError`:
 
 ## Errors
 
-A store call that fails never throws into the app. It reaches `callbacks.onError` as a plain
-`PaymentsError`, from every hook instance that makes the call, and some codes are also held in a
-hook's state:
+A store call that fails never throws into the app. It reaches `callbacks.onError(cause, { operation })`
+from every hook instance that makes the call, in the shape of `error-reporting`'s
+`captureException`, so the app passes one straight to the other. `cause` is what the SDK threw. Some
+failures are also held in a hook's state as a `PaymentsError`:
 
 ```ts
 interface PaymentsError {
@@ -237,24 +241,25 @@ interface PaymentsError {
 }
 ```
 
-| code                       | when                                                                          | also held in                                      |
-| -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
-| `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
-| `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
-| `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
-| `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
-| `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
+| `operation`          | code                       | when                                                                          | also held in                                      |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| `"init"`             | `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
+| `"customerInfo"`     | `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
+| `"purchase"`         | `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
+| `"offerings"`        | `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
+| `"trialEligibility"` | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
+| `"restore"`          | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
 
-A minor release may add a code while the Package is 0.x, so keep a `default` branch in a `switch`
-over `error.code`. Decide per code whether the app reports it, shows it or lets it pass:
+A minor release may add an operation while the Package is 0.x, so keep a `default` branch in a
+`switch` over `operation` (`PaymentsOperation`). The app's own `Operation` union lists each one it
+reports. Decide per operation whether the app reports it, shows it or lets it pass:
 
-- Report `PURCHASE_FAILED` and `RESTORE_FAILED` with `error.cause`, the SDK's own error.
-- Show `OFFERINGS_FAILED` and `CUSTOMER_INFO_FAILED`, the reads that fail offline, rather than
-  report them. `useOfferings().error` drives a retry that calls `refetch()`;
+- Report `"purchase"` and `"restore"` with `cause`, the SDK's own error.
+- Show `"offerings"` and `"customerInfo"`, the reads that fail offline, rather than report them.
+  `useOfferings().error` drives a retry that calls `refetch()`;
   `usePayments().customerInfoError` says the entitlement is unknown.
-- Let `TRIAL_ELIGIBILITY_FAILED` pass: the offers load, each without a trial.
-- `INIT_FAILED` means the app rendered the provider before it configured RevenueCat, or skipped
+- Let `"trialEligibility"` pass: the offers load, each without a trial.
+- `"init"` means the app rendered the provider before it configured RevenueCat, or skipped
   `Purchases.configure` for a missing key or a Test Store key in a Release build. `refetch()`
   loads nothing then. Fix the setup in development; in a Release build, report it.
 
@@ -322,8 +327,8 @@ Every hook must be used inside `PaymentsProvider`.
 | `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement                                                 |
 
 `purchasePackage` also resolves `false` when the store completes the purchase but the entitlement
-stays inactive, with no `onError`; a failure reports `PURCHASE_FAILED` with the package first. A
-failed `restorePurchases` reports `RESTORE_FAILED`. Neither tracks an event: the paywall and
+stays inactive, with no `onError`; a failure reaches `onError` as `"purchase"`. A
+failed `restorePurchases` reaches it as `"restore"`. Neither tracks an event: the paywall and
 `useRestore` do.
 
 Customer info may never arrive: offline on a fresh install, the start-up read fails with
@@ -351,11 +356,11 @@ one option, `refetchKey` (`string | number`), loads again when it changes.
 | `annualDiscountPercentage`       | how much the annual plan saves over a year of the monthly plan, floored; `undefined` when it saves nothing or a price is missing         |
 | `rescueOffsetDiscountPercentage` | how much the rescue offer saves over the annual plan, floored; `undefined` when it saves nothing or a price is missing                   |
 
-A load that fails sends `OFFERINGS_FAILED` to `onError` and keeps the offers of the last load that
+A load that fails reaches `onError` as `"offerings"` and keeps the offers of the last load that
 succeeded. A plan has a free trial when its product's introductory price is 0. On iOS the hook
 then asks the store with `Purchases.checkTrialOrIntroductoryPriceEligibility`, and only an
 `ELIGIBLE` answer counts: `INELIGIBLE`, `UNKNOWN`, no answer or a failed check mean no trial. A
-failed check sends `TRIAL_ELIGIBILITY_FAILED` to `onError`, and the offers still load. Elsewhere the
+failed check reaches `onError` as `"trialEligibility"`, and the offers still load. Elsewhere the
 SDK cannot tell, so the free introductory price alone decides. The rescue offer has no trial flag.
 
 ### usePaywall
@@ -418,7 +423,7 @@ const { restore, isRestoring } = useRestore<RestoreSource>({
 `restore()` resolves `true` when the restored purchases carry the entitlement, and calls
 `onRestoreSuccess`. A store that finds nothing and a store that fails both resolve `false` and call
 `onRestoreFailed`. A call while one runs tracks nothing and gets that one's answer, and a store that fails also
-reaches `onError` as `RESTORE_FAILED`. The paywall restores the same way, with `source` `"paywall"`
+reaches `onError` as `"restore"`. The paywall restores the same way, with `source` `"paywall"`
 or `"rescue_paywall"`.
 
 Each call names `RestoreSource`, the app's union of the sources it restores from, the one its

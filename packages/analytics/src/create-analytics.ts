@@ -13,6 +13,12 @@ export type AnalyticsClient = Pick<
   "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersonProperties"
 >;
 
+/** Where the app keeps the analytics switch. */
+export type AnalyticsStorage = {
+  read: () => boolean;
+  write: (isEnabled: boolean) => void;
+};
+
 export type AnalyticsConfig<Events extends EventRegistry, Person extends PropRegistry> = {
   /** Every event the app sends and the props each carries; nothing else leaves the device. */
   events: Events;
@@ -20,10 +26,7 @@ export type AnalyticsConfig<Events extends EventRegistry, Person extends PropReg
   personProperties: Person;
   /** Stamped on every event, the SDK's lifecycle events included. */
   environment: string;
-  /** Reads the analytics switch from the app's storage. */
-  isEnabled: () => boolean;
-  /** Writes the analytics switch to the app's storage. */
-  setEnabled: (isEnabled: boolean) => void;
+  storage: AnalyticsStorage;
   /** Builds the app's client from these options, or returns `null` without a key. */
   createClient: (options: PostHogOptions) => AnalyticsClient | null;
 };
@@ -66,7 +69,7 @@ export function createAnalytics<
   let client: AnalyticsClient | null = null;
 
   const startAnalytics: Analytics<Events, Person>["startAnalytics"] = () => {
-    if (client || !config.isEnabled()) {
+    if (client || !config.storage.read()) {
       return;
     }
 
@@ -121,7 +124,7 @@ export function createAnalytics<
   };
 
   const turnAnalyticsOff: Analytics<Events, Person>["turnAnalyticsOff"] = async () => {
-    config.setEnabled(false);
+    config.storage.write(false);
     if (!client) {
       return;
     }
@@ -135,7 +138,7 @@ export function createAnalytics<
   };
 
   const turnAnalyticsOn: Analytics<Events, Person>["turnAnalyticsOn"] = async () => {
-    config.setEnabled(true);
+    config.storage.write(true);
     startAnalytics();
     // Clears the opt-out the SDK kept on disk, from this session's off or an earlier one's.
     await client?.optIn();
@@ -161,7 +164,7 @@ export function createAnalytics<
     ]);
 
     // A reset clears the opt-out with the rest.
-    if (!config.isEnabled()) {
+    if (!config.storage.read()) {
       await client.optOut();
     }
   };

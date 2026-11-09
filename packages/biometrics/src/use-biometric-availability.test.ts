@@ -36,6 +36,6 @@ describe("useBiometricAvailability", () => {
     await waitFor(() => {
       expect(result.current).toBe(false);
     });
-    expect(onError).toHaveBeenCalledExactlyOnceWith({ call: "canAuthenticate", cause });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(cause, { operation: "canAuthenticate" });
   });
 });

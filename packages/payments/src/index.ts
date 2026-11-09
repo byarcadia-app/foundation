@@ -11,7 +11,7 @@ export { usePaywall } from "./hooks/use-paywall.ts";
 export { useRestore } from "./hooks/use-restore.ts";
 
 // Errors
-export type { PaymentsError, PaymentsErrorCode } from "./errors.ts";
+export type { PaymentsError, PaymentsErrorCode, PaymentsOperation } from "./errors.ts";
 
 // Types
 export type {

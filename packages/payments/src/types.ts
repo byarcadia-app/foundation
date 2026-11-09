@@ -1,6 +1,6 @@
 import type { CustomerInfo } from "react-native-purchases";
 
-import type { PaymentsError } from "./errors.ts";
+import type { PaymentsOperation } from "./errors.ts";
 
 /** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
 export type PaymentsEventParams = Record<string, string | number | boolean>;
@@ -62,7 +62,7 @@ export interface PaymentsConfig<Source extends string = never> {
     rescue?: string;
   };
   callbacks?: {
-    onError?: (error: PaymentsError) => void;
+    onError?: (cause: unknown, context: { operation: PaymentsOperation }) => void;
     onCustomerInfoUpdated?: (
       customerInfo: CustomerInfo,
       state: { isPro: boolean; isInTrial: boolean; expirationDate: string | null },

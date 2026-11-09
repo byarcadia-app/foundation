@@ -76,9 +76,11 @@ export const { askForStoreReviewIfDue } = createStoreReview({
   isAvailableAsync,
   requestReview,
   isEligible: () => getStored("savedPostCount") >= 3,
-  getLastAskedAt: () => getStored("storeReviewAskedAt"),
-  setLastAskedAt: (at) => {
-    setStored("storeReviewAskedAt", at);
+  storage: {
+    read: () => getStored("storeReviewAskedAt"),
+    write: (at) => {
+      setStored("storeReviewAskedAt", at);
+    },
   },
   onAsked: () => {
     track("store_review_requested");
@@ -113,14 +115,13 @@ day.
 
 `createStoreReview(config)` returns `{ askForStoreReviewIfDue }`:
 
-| field              | type                     |                                                          |
-| ------------------ | ------------------------ | -------------------------------------------------------- |
-| `isAvailableAsync` | `() => Promise<boolean>` | `isAvailableAsync` from expo-store-review                |
-| `requestReview`    | `() => Promise<void>`    | `requestReview` from expo-store-review                   |
-| `isEligible`       | `() => boolean`          | the app's own rule for whether the moment may ask at all |
-| `getLastAskedAt`   | `() => number \| null`   | reads the time of the last ask, `null` for none          |
-| `setLastAskedAt`   | `(at: number) => void`   | writes the time of an ask                                |
-| `onAsked`          | `() => void`, optional   | called once an ask is spent                              |
+| field              | type                     |                                                                                                                 |
+| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `isAvailableAsync` | `() => Promise<boolean>` | `isAvailableAsync` from expo-store-review                                                                       |
+| `requestReview`    | `() => Promise<void>`    | `requestReview` from expo-store-review                                                                          |
+| `isEligible`       | `() => boolean`          | the app's own rule for whether the moment may ask at all                                                        |
+| `storage`          | `{ read, write }`        | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
+| `onAsked`          | `() => void`, optional   | called once an ask is spent                                                                                     |
 
 - `isEligible` holds what only the app knows: a count of saved moments, a later day than another
   one-time sheet, a Premium state. The Package adds the 122 days between asks.
@@ -146,7 +147,7 @@ day.
 - At that second it asks only while `AppState.currentState` is `active` and `isAvailableAsync()`
   resolves `true`: never on TestFlight, nor on Android without the Play Store.
 - An ask is spent once `requestReview` returns: the Package writes the time of the call through
-  `setLastAskedAt`, then calls `onAsked`. iOS never says whether the prompt showed.
+  `storage.write`, then calls `onAsked`. iOS never says whether the prompt showed.
 - An ask skipped at that second, or a `requestReview` that throws, spends nothing, and the next call
   asks again. iOS throws without a foreground scene, Android when Play's review flow fails.
 - One ask waits at a time, so a double tap asks once.
@@ -160,9 +161,10 @@ day.
 The Package reports nothing and shows nothing. An ask that cannot go out spends nothing, and the
 next call asks again, so the app has no error of the Package's to handle.
 
-A throw from `isEligible` or `getLastAskedAt` reaches the caller of `askForStoreReviewIfDue`. One
-from `setLastAskedAt` or `onAsked` is dropped, like a `requestReview` that throws. After a throw from `setLastAskedAt` nothing is stored, so the
-next call asks again; `onAsked` runs after the time is stored, so that ask stays spent.
+A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`. One
+from `storage.write` or `onAsked` is dropped, like a `requestReview` that throws. After a throw from
+`storage.write` nothing is stored, so the next call asks again; `onAsked` runs after the time is
+stored, so that ask stays spent.
 
 <!-- /README.md#errors -->
 

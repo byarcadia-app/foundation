@@ -12,7 +12,7 @@ type Setup = {
   /** `requestReview` from expo-store-review; it resolves by default. */
   requestReview?: () => Promise<void>;
   /** The app's write to its storage; it stores in memory by default. */
-  setLastAskedAt?: (at: number) => void;
+  write?: (at: number) => void;
 };
 
 /** An app's `createStoreReview` over in-memory storage and fakes of expo-store-review. */
@@ -25,12 +25,14 @@ export function appStoreReview(setup: Setup = {}) {
     isAvailableAsync: async () => setup.isAvailable ?? true,
     requestReview,
     isEligible: setup.isEligible ?? (() => true),
-    getLastAskedAt: () => lastAskedAt,
-    setLastAskedAt:
-      setup.setLastAskedAt ??
-      ((at) => {
-        lastAskedAt = at;
-      }),
+    storage: {
+      read: () => lastAskedAt,
+      write:
+        setup.write ??
+        ((at) => {
+          lastAskedAt = at;
+        }),
+    },
     onAsked,
   });
 

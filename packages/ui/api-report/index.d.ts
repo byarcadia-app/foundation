@@ -196,7 +196,9 @@ type HapticsConfig = {
   /** Reads the app's haptics switch, at each call. */
   isEnabled: () => boolean;
   /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
-  onError?: (error: HapticsError) => void;
+  onError?: (cause: unknown, context: {
+    operation: HapticsOperation;
+  }) => void;
 };
 /** Each call plays its haptic while the switch is on, and returns at once. */
 type Haptics = {
@@ -208,13 +210,8 @@ type Haptics = {
   error: () => void;
   selection: () => void;
 };
-/** A haptic expo-haptics rejected, as on a build without its native module. */
-type HapticsError = {
-  /** The call whose haptic failed. */
-  readonly feedback: keyof Haptics;
-  /** What expo-haptics rejected with. */
-  readonly cause: unknown;
-};
+/** The call whose haptic expo-haptics rejected, as on a build without its native module. */
+type HapticsOperation = keyof Haptics;
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export declare function createHaptics(config: HapticsConfig): Haptics;
 type IconSymbolProps = {
@@ -304,4 +301,4 @@ export declare function UiProvider({ haptics, glassEffect, symbols, router, chil
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsError, HapticsModule, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiProviderProps, UiRouter };
+export type { BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiProviderProps, UiRouter };

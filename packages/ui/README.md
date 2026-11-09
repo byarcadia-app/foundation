@@ -391,9 +391,7 @@ import { getStored } from "./storage";
 export const haptics = createHaptics({
   haptics: Haptics,
   isEnabled: () => getStored("hapticsEnabled"),
-  onError: ({ cause }) => {
-    captureException(cause, { operation: "haptics" });
-  },
+  onError: captureException,
 });
 ```
 
@@ -421,11 +419,11 @@ export function HapticsSwitch() {
 }
 ```
 
-| `createHaptics` field | type                                      |                                                             |
-| --------------------- | ----------------------------------------- | ----------------------------------------------------------- |
-| `haptics`             | `HapticsModule`                           | the app's module: `import * as Haptics from "expo-haptics"` |
-| `isEnabled`           | `() => boolean`                           | reads the haptics switch from the app's storage             |
-| `onError`             | `(error: HapticsError) => void`, optional | called with each haptic the SDK rejects                     |
+| `createHaptics` field | type                                       |                                                             |
+| --------------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| `haptics`             | `HapticsModule`                            | the app's module: `import * as Haptics from "expo-haptics"` |
+| `isEnabled`           | `() => boolean`                            | reads the haptics switch from the app's storage             |
+| `onError`             | `(cause, { operation }) => void`, optional | called with each haptic the SDK rejects                     |
 
 | call          | plays                                                 |
 | ------------- | ----------------------------------------------------- |
@@ -446,9 +444,11 @@ export function HapticsSwitch() {
 - `ImpactFeedbackStyle.Soft`, `ImpactFeedbackStyle.Rigid` and `performAndroidHapticsAsync` have no
   call. The app calls expo-haptics for them, and reads its switch itself.
 - expo-haptics rejects with `UnavailabilityError` on a build without its native module, and then
-  every call does. Each one reaches `onError` as a `HapticsError`: `feedback`, the call whose haptic
-  failed, such as `"light"`, and `cause`, what expo-haptics rejected with. Without `onError`, the
-  Package drops the rejection.
+  every call does. Each one reaches `onError(cause, { operation })`, the shape of `error-reporting`'s
+  `captureException`: `cause` is what expo-haptics rejected with, and `operation` the call whose
+  haptic failed, such as `"light"` (`HapticsOperation`). `onError: captureException` type-checks
+  when the app's `Operation` union lists each call. Without `onError`, the Package drops the
+  rejection.
 - A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
   A throw from `onError` reaches the app as an unhandled promise rejection.
 

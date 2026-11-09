@@ -14,12 +14,15 @@ export declare function createDatabase<TSchema extends Record<string, unknown>>(
 };
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
 type Migrations = Parameters<typeof migrate>[1];
+/** Where the app keeps the flag that says the first-launch rows were written. */
+type SeedStorage = {
+  read: () => boolean;
+  write: (isSeeded: boolean) => void;
+};
 /** The app's first-launch rows, and the flag in the app's storage that says they were written. */
 type Seed<TSchema extends Record<string, unknown>> = {
-  /** Reads the app's flag. */
-  isSeeded: () => boolean;
-  /** Writes the app's flag, after the run. */
-  markSeeded: () => void;
+  /** The app's flag: read before the run, written `true` after it. */
+  storage: SeedStorage;
   /**
    * Writes the default rows inside the gate's transaction. It returns `undefined`, not `void`, so
    * an async run, whose writes would land after the commit, fails the type check.
@@ -60,4 +63,4 @@ export declare const queryClientOptions: QueryClientConfig;
  * to it on its own, so a query that went stale in the background refetches. Mount it once.
  */
 export declare function useAppStateFocus(): void;
-export type { Db, MigrationGateProps, Migrations, Seed };
+export type { Db, MigrationGateProps, Migrations, Seed, SeedStorage };

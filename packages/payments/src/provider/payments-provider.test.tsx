@@ -103,7 +103,7 @@ describe("PaymentsProvider", () => {
     const { result } = renderInPayments(() => usePayments(), { callbacks: { onError } });
 
     await waitFor(() =>
-      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "INIT_FAILED" })),
+      expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "init" }),
     );
     expect(result.current.isReady).toBe(false);
     expect(result.current.initError).toMatchObject({ code: "INIT_FAILED" });
@@ -118,11 +118,7 @@ describe("PaymentsProvider", () => {
 
     const { result } = renderInPayments(() => usePayments(), { callbacks: { onError } });
 
-    await waitFor(() =>
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "INIT_FAILED", cause: failure }),
-      ),
-    );
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(failure, { operation: "init" }));
     expect(result.current.isReady).toBe(false);
     expect(result.current.initError).toMatchObject({ code: "INIT_FAILED", cause: failure });
   });
@@ -286,9 +282,7 @@ describe("PaymentsProvider", () => {
     const { result } = await renderReady({ callbacks: { onError } });
 
     await waitFor(() =>
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "CUSTOMER_INFO_FAILED" }),
-      ),
+      expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "customerInfo" }),
     );
     expect(result.current.isCustomerInfoLoaded).toBe(false);
 
@@ -435,9 +429,7 @@ describe("PaymentsProvider", () => {
         });
 
         expect(outcome).toBe(false);
-        expect(onError).toHaveBeenCalledWith(
-          expect.objectContaining({ code: "PURCHASE_FAILED", package: pkg, cause: failure }),
-        );
+        expect(onError).toHaveBeenCalledExactlyOnceWith(failure, { operation: "purchase" });
       },
     );
   });
@@ -480,9 +472,7 @@ describe("PaymentsProvider", () => {
       });
 
       expect(outcome).toBe(false);
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "RESTORE_FAILED", cause: failure }),
-      );
+      expect(onError).toHaveBeenCalledExactlyOnceWith(failure, { operation: "restore" });
     });
   });
 });

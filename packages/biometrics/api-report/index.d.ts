@@ -9,18 +9,15 @@ type LocalAuthenticationModule = {
     success: boolean;
   }>;
 };
-/** A call of the Package whose SDK call threw, as on a build without the native module. */
-type BiometricsError = {
-  /** The Package's call, which resolved `false`. */
-  readonly call: "canAuthenticate" | "authenticate";
-  /** What expo-local-authentication threw. */
-  readonly cause: unknown;
-};
+/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
+type BiometricsOperation = "canAuthenticate" | "authenticate";
 type BiometricsConfig = {
   /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */
   localAuthentication: LocalAuthenticationModule;
   /** Called with each SDK call that throws; without it, the throw is dropped. */
-  onError?: (error: BiometricsError) => void;
+  onError?: (cause: unknown, context: {
+    operation: BiometricsOperation;
+  }) => void;
 };
 type BiometricLockOptions = {
   /** What the system prompt says, in the app's language. */
@@ -48,4 +45,4 @@ type Biometrics = {
 };
 /** Biometric unlock over the app's own expo-local-authentication module. */
 export declare function createBiometrics(config: BiometricsConfig): Biometrics;
-export type { BiometricLock, BiometricLockOptions, Biometrics, BiometricsConfig, BiometricsError, LocalAuthenticationModule };
+export type { BiometricLock, BiometricLockOptions, Biometrics, BiometricsConfig, BiometricsOperation, LocalAuthenticationModule };

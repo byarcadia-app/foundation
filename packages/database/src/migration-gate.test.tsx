@@ -150,9 +150,11 @@ describe("MigrationGate", () => {
         onError={vi.fn()}
         renderError={() => null}
         seed={{
-          isSeeded: () => seeded,
-          markSeeded: () => {
-            seeded = true;
+          storage: {
+            read: () => seeded,
+            write: () => {
+              seeded = true;
+            },
           },
           run,
         }}>
@@ -169,7 +171,7 @@ describe("MigrationGate", () => {
   it("does not seed when the flag reads true", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     const run = vi.fn();
-    const markSeeded = vi.fn();
+    const write = vi.fn();
 
     render(
       <MigrationGate
@@ -177,7 +179,7 @@ describe("MigrationGate", () => {
         migrations={withMigration(CREATE_NOTES)}
         onError={vi.fn()}
         renderError={() => null}
-        seed={{ isSeeded: () => true, markSeeded, run }}>
+        seed={{ storage: { read: () => true, write }, run }}>
         <Notes db={db} />
       </MigrationGate>,
     );
@@ -185,7 +187,7 @@ describe("MigrationGate", () => {
 
     expect(screen.queryAllByRole("listitem")).toEqual([]);
     expect(run).not.toHaveBeenCalled();
-    expect(markSeeded).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
   });
 
   it("rolls back a seed that throws, reports it, writes the flag and renders the children", async () => {
@@ -201,9 +203,11 @@ describe("MigrationGate", () => {
         onError={onError}
         renderError={() => null}
         seed={{
-          isSeeded: () => seeded,
-          markSeeded: () => {
-            seeded = true;
+          storage: {
+            read: () => seeded,
+            write: () => {
+              seeded = true;
+            },
           },
           run: (tx) => {
             tx.insert(notes).values({ text: "Welcome" }).run();
@@ -232,9 +236,11 @@ describe("MigrationGate", () => {
         onError={onError}
         renderError={() => null}
         seed={{
-          isSeeded: () => false,
-          markSeeded: () => {
-            throw failure;
+          storage: {
+            read: () => false,
+            write: () => {
+              throw failure;
+            },
           },
           run: (tx) => {
             tx.insert(notes).values({ text: "Welcome" }).run();
@@ -262,9 +268,11 @@ describe("MigrationGate", () => {
         onError={onError}
         renderError={() => null}
         seed={{
-          isSeeded: () => false,
-          markSeeded: () => {
-            throw flagFailure;
+          storage: {
+            read: () => false,
+            write: () => {
+              throw flagFailure;
+            },
           },
           run: () => {
             throw runFailure;
@@ -290,9 +298,11 @@ describe("MigrationGate", () => {
         .run();
     });
     const seed: Seed<typeof schema> = {
-      isSeeded: () => false,
-      markSeeded: () => {
-        throw new Error("The app's storage refused the write");
+      storage: {
+        read: () => false,
+        write: () => {
+          throw new Error("The app's storage refused the write");
+        },
       },
       run,
     };
@@ -548,8 +558,7 @@ describe("MigrationGate", () => {
         }}
         renderError={() => null}
         seed={{
-          isSeeded: () => false,
-          markSeeded: vi.fn(),
+          storage: { read: () => false, write: vi.fn() },
           run: (tx) => {
             tx.insert(notes).values({ text: "Welcome" }).run();
             order.push("seed runs");

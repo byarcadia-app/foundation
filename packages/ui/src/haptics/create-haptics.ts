@@ -21,7 +21,7 @@ export type HapticsConfig = {
   /** Reads the app's haptics switch, at each call. */
   isEnabled: () => boolean;
   /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
-  onError?: (error: HapticsError) => void;
+  onError?: (cause: unknown, context: { operation: HapticsOperation }) => void;
 };
 
 /** Each call plays its haptic while the switch is on, and returns at once. */
@@ -35,32 +35,27 @@ export type Haptics = {
   selection: () => void;
 };
 
-/** A haptic expo-haptics rejected, as on a build without its native module. */
-export type HapticsError = {
-  /** The call whose haptic failed. */
-  readonly feedback: keyof Haptics;
-  /** What expo-haptics rejected with. */
-  readonly cause: unknown;
-};
+/** The call whose haptic expo-haptics rejected, as on a build without its native module. */
+export type HapticsOperation = keyof Haptics;
 
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export function createHaptics(config: HapticsConfig): Haptics {
   const { haptics } = config;
   const { ImpactFeedbackStyle: impact, NotificationFeedbackType: notification } = haptics;
 
-  const play = async (feedback: keyof Haptics, call: () => Promise<void>) => {
+  const play = async (operation: HapticsOperation, call: () => Promise<void>) => {
     try {
       await call();
     } catch (cause) {
-      config.onError?.({ feedback, cause });
+      config.onError?.(cause, { operation });
     }
   };
 
-  const whileEnabled = (feedback: keyof Haptics, call: () => Promise<void>) => () => {
+  const whileEnabled = (operation: HapticsOperation, call: () => Promise<void>) => () => {
     if (!config.isEnabled()) {
       return;
     }
-    void play(feedback, call);
+    void play(operation, call);
   };
 
   return {

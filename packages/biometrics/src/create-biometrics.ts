@@ -3,19 +3,14 @@ import { AppState } from "react-native";
 
 import type { LocalAuthenticationModule } from "./local-authentication-module.ts";
 
-/** A call of the Package whose SDK call threw, as on a build without the native module. */
-export type BiometricsError = {
-  /** The Package's call, which resolved `false`. */
-  readonly call: "canAuthenticate" | "authenticate";
-  /** What expo-local-authentication threw. */
-  readonly cause: unknown;
-};
+/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
+export type BiometricsOperation = "canAuthenticate" | "authenticate";
 
 export type BiometricsConfig = {
   /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */
   localAuthentication: LocalAuthenticationModule;
   /** Called with each SDK call that throws; without it, the throw is dropped. */
-  onError?: (error: BiometricsError) => void;
+  onError?: (cause: unknown, context: { operation: BiometricsOperation }) => void;
 };
 
 export type BiometricLockOptions = {
@@ -147,7 +142,7 @@ export function createBiometrics(config: BiometricsConfig): Biometrics {
       ]);
       return hasHardware && isEnrolled;
     } catch (cause) {
-      config.onError?.({ call: "canAuthenticate", cause });
+      config.onError?.(cause, { operation: "canAuthenticate" });
       return false;
     }
   };
@@ -161,7 +156,7 @@ export function createBiometrics(config: BiometricsConfig): Biometrics {
       });
       return result.success;
     } catch (cause) {
-      config.onError?.({ call: "authenticate", cause });
+      config.onError?.(cause, { operation: "authenticate" });
       return false;
     }
   };
