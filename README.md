@@ -10,6 +10,7 @@ linted or tested. Each one is versioned on its own.
 | ------------------------------------------------------- | -------------------------------------------- |
 | [`analytics`](packages/analytics/README.md)             | typed PostHog events, with an allowlist      |
 | [`biometrics`](packages/biometrics/README.md)           | biometric unlock and an app lock             |
+| [`data-export`](packages/data-export/README.md)         | the file a person exports and imports back   |
 | [`database`](packages/database/README.md)               | Drizzle on expo-sqlite, a migration gate     |
 | [`dates`](packages/dates/README.md)                     | local calendar days and their labels         |
 | [`error-reporting`](packages/error-reporting/README.md) | Sentry with privacy defaults                 |
