@@ -267,6 +267,8 @@ passes one straight to the other:
   module, and then every call does. Each one reaches `onError`; `useBiometricLock` and
   `useBiometricAvailability` report through the call they make.
 - A cancel, a failed match or a lockout is an answer, not a throw, and reaches no `onError`.
+- `onError: captureException` type-checks when the app's `Operation` union lists `"canAuthenticate"`
+  and `"authenticate"`.
 - Without `onError`, the Package drops the throw.
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
   listener after it. A throw from `onError` rejects the promise of `canAuthenticate()` or

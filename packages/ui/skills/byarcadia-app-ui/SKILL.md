@@ -513,7 +513,8 @@ export function HapticsSwitch() {
 - expo-haptics rejects with `UnavailabilityError` on a build without its native module, and then
   every call does. Each one reaches `onError(cause, { operation })`, the shape of `error-reporting`'s
   `captureException`: `cause` is what expo-haptics rejected with, and `operation` the call whose
-  haptic failed, such as `"light"` (`HapticsOperation`). Without `onError`, the Package drops the
+  haptic failed, such as `"light"` (`HapticsOperation`). `onError: captureException` type-checks
+  when the app's `Operation` union lists each call. Without `onError`, the Package drops the
   rejection.
 - A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
   A throw from `onError` reaches the app as an unhandled promise rejection.
