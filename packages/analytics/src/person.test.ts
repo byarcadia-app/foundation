@@ -17,6 +17,15 @@ describe("describePerson", () => {
     ]);
   });
 
+  it("leaves `$set` and `$set_once` off an event that sets no profile", () => {
+    const { client, track } = startedAnalytics();
+
+    track("post_deleted");
+
+    expect(client.sent.at(-1)).not.toHaveProperty("$set");
+    expect(client.sent.at(-1)).not.toHaveProperty("$set_once");
+  });
+
   it("stamps the properties on every later event", () => {
     const { client, describePerson, track } = startedAnalytics();
     describePerson({ is_premium: false });
