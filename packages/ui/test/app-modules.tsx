@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type {
+  AlertLabels,
   GlassEffectModule,
   GlassViewProps,
   Haptics,
@@ -78,6 +79,26 @@ export function createFakeHaptics(): FakeHaptics {
     selection: play("selection"),
   };
 }
+
+export type FakeErrors = {
+  /** Each failure the app was told about, in order. */
+  reported: { cause: unknown; operation: string }[];
+  onError: (cause: unknown, context: { operation: string }) => void;
+};
+
+/** The app's `onError`, such as `error-reporting`'s `captureException`. */
+export function createFakeErrors(): FakeErrors {
+  const reported: FakeErrors["reported"] = [];
+  return {
+    reported,
+    onError: (cause, { operation }) => {
+      reported.push({ cause, operation });
+    },
+  };
+}
+
+/** The app's translations of the three alert buttons. */
+export const alertLabels: AlertLabels = { done: "Done", cancel: "Cancel", confirm: "Confirm" };
 
 export type Navigation = { to: "back" } | { to: "replace"; href: UiHref };
 

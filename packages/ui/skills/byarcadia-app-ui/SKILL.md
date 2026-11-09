@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols and router to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
 ---
 
 # @byarcadia-app/ui
@@ -23,6 +23,15 @@ This skill ships inside the Package, so it describes the version installed in
   `heroui-native`, and never a haptic wired at the call site.
 - The row above a standalone screen: `BackHeader`. Never a back button that calls `router.back()`
   alone: on a screen a deep link opened, nothing is under it.
+- Going back from a screen a deep link may open alone: `goBackOrHome` or `useGoBackOrHome`, never
+  `router.back()` alone.
+- A native notice or a destructive confirm: `useAlerts`, never `Alert.alert` called by hand: the
+  button labels are the app's, held once in `UiProvider`.
+- A write behind a tap that can fail: `useGuardedWrite`, never a `try`/`catch` of its own: it
+  allows one write in flight, reports to the app's `onError` and shows the notice.
+- A first-run flow such as onboarding: `FirstRunGate` as the index route and
+  `createRedirectSystemPath` as `redirectSystemPath` in `+native-intent.tsx`, never a conditional
+  wrapper in the root layout, and never a link left to route past the gate.
 - A haptic on a tap: `createHaptics` once, in the app's `src/utils/haptics.ts`, its calls from each
   tap, never `expo-haptics` called directly: every haptic follows the app's switch.
 - The colour scheme: `createColorScheme` once, `useColorScheme` wherever a screen reads the scheme
@@ -51,7 +60,8 @@ Take these steps in order; the Setup section below holds the code they put in th
 3. Import `@byarcadia-app/ui/styles` in the CSS entry, after `heroui-native/styles`.
 4. Create the app's `haptics` once, with `createHaptics`, as Haptics shows.
 5. Render `UiProvider` once, inside `HeroUINativeProvider`, with the app's `haptics`, its two modules
-   imported whole and expo-router's `router`. `HeroUINativeProvider` renders inside
+   imported whole, expo-router's `router`, the translated `labels` of the alert buttons and, if the
+   app reports errors, its `onError`. `HeroUINativeProvider` renders inside
    keyboard-controller's `KeyboardProvider`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
@@ -59,7 +69,10 @@ Take these steps in order; the Setup section below holds the code they put in th
    shape, and move its CTA into `footer`.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
    root layout, and render `ReduceMotionBridge` there, as Color scheme and Accessibility show.
-8. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
+8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
+   `useGuardedWrite`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
+   index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
+9. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.
 
@@ -109,13 +122,25 @@ import * as Symbols from "expo-symbols";
 import { HeroUINativeProvider } from "heroui-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { captureException } from "@/utils/capture-exception";
 import { haptics } from "@/utils/haptics";
+import { t } from "@/utils/i18n";
 
 export default function RootLayout() {
   return (
     <KeyboardProvider>
       <HeroUINativeProvider>
-        <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router}>
+        <UiProvider
+          haptics={haptics}
+          glassEffect={GlassEffect}
+          symbols={Symbols}
+          router={router}
+          labels={{
+            done: t("common.done"),
+            cancel: t("common.cancel"),
+            confirm: t("common.confirm"),
+          }}
+          onError={captureException}>
           <Stack />
         </UiProvider>
       </HeroUINativeProvider>
@@ -127,6 +152,10 @@ export default function RootLayout() {
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
 wiring of its own, and never mounts a `SafeAreaProvider`.
+
+`labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
+optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
+the app passes one straight to the other; `useGuardedWrite` is what calls it.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
@@ -291,15 +320,140 @@ glyph on the background, never over content.
 | `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
 | `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
 
-- A press calls `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)`
-  otherwise. A deep link opens a screen alone in the stack, where `back()` does nothing and the
-  chevron would be dead.
+- A press is [`goBackOrHome`](#gobackorhome) with `fallbackHref` as the home href: it calls
+  `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)` otherwise.
 - `side="end"` closes a surface from the right corner, such as a paywall; its type takes no
   `children`.
 - The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
   inside its 44 pt box.
 
 <!-- /README.md#backheader -->
+
+<!-- README.md#gobackorhome -->
+
+## goBackOrHome
+
+`goBackOrHome(router, homeHref = "/")` goes back, or replaces with `homeHref` when nothing is under
+the screen. A deep link opens a screen alone in the stack, where `back()` does nothing and a back
+button would be dead. `useGoBackOrHome(homeHref = "/")` returns it bound to the router
+`UiProvider` holds:
+
+```tsx
+const goBackOrHome = useGoBackOrHome("/(app)/(tabs)");
+
+<Button onPress={goBackOrHome}>
+  <Button.Label>{t("cancel")}</Button.Label>
+</Button>;
+```
+
+`BackHeader` calls `goBackOrHome` with its `fallbackHref`.
+
+<!-- /README.md#gobackorhome -->
+
+<!-- README.md#alerts -->
+
+## Alerts
+
+`showNotice` and `showDestructiveConfirm` open the system's own alert, not HeroUI's `Dialog`, which
+VoiceOver already reads. Each takes the content and the app's `AlertLabels`; `useAlerts()` returns
+both with the labels `UiProvider` holds, which is how a component calls them:
+
+```tsx
+const { showNotice, showDestructiveConfirm } = useAlerts();
+
+showNotice({ title: t("saveFailed"), message: t("tryAgain") });
+showDestructiveConfirm({
+  title: t("deleteEntry"),
+  confirmText: t("delete"),
+  onConfirm: () => deleteEntry(id),
+});
+```
+
+| content       | default                           | what it does                          |
+| ------------- | --------------------------------- | ------------------------------------- |
+| `title`       | required                          | the alert's title                     |
+| `message`     |                                   | the text under it                     |
+| `dismissText` | `labels.done`, or `labels.cancel` | the button that backs out             |
+| `onDismiss`   |                                   | runs when that button is pressed      |
+| `confirmText` | `labels.confirm`                  | the destructive button (confirm only) |
+| `onConfirm`   |                                   | runs on it (confirm only)             |
+
+- `confirmText` is always the button that acts, drawn as destructive.
+- `onConfirm` is synchronous: a rejected promise there reports nothing and shows nothing. Do the
+  async work in the caller, inside [`useGuardedWrite`](#useguardedwrite).
+- A notice has one button, `dismissText`; a confirm has two.
+
+<!-- /README.md#alerts -->
+
+<!-- README.md#useguardedwrite -->
+
+## useGuardedWrite
+
+`useGuardedWrite(operation, notice)` returns a function that runs one write at a time and reports
+and shows what a failed one did:
+
+```tsx
+const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t("tryAgain") });
+
+<Button onPress={() => guard(() => saveEntry(draft))}>
+  <Button.Label>{t("save")}</Button.Label>
+</Button>;
+```
+
+- A second call while one is in flight does nothing. The guard is a ref, not state: two taps in one
+  frame both see the render before `isDisabled` lands, and only a ref closes that frame.
+- A write that throws calls the app's `onError(cause, { operation })` from `UiProvider`, then shows
+  `notice` as a [notice](#alerts). Without an `onError` it only shows the notice.
+- After the failure the next call runs: a tap retries.
+
+<!-- /README.md#useguardedwrite -->
+
+<!-- README.md#first-run -->
+
+## First run
+
+`FirstRunGate` and `createRedirectSystemPath` keep a launch from rendering past a first-run flow
+such as onboarding. The app passes its flag as a synchronous read, such as an MMKV `getBoolean`; the
+Package reads no storage.
+
+`FirstRunGate` is the index route, not a wrapper in the root layout, which would hold the splash
+screen. It reads the flag once and replaces with `homeHref` or `firstRunHref` before the first
+paint, on the router `UiProvider` holds, and renders nothing:
+
+```tsx
+// src/app/index.tsx
+export default function Index() {
+  return (
+    <FirstRunGate
+      isComplete={() => store.getBoolean("onboardingComplete") ?? false}
+      firstRunHref="/(app)/(onboarding)/intro"
+      homeHref="/(app)/(tabs)"
+    />
+  );
+}
+```
+
+`createRedirectSystemPath` is the guard for `+native-intent.tsx`. Every URL from outside the app
+passes it before it routes, a plain launch too, so a link cannot render past the gate. It reads the
+flag for each link and never subscribes:
+
+```tsx
+// src/app/+native-intent.tsx
+export const redirectSystemPath = createRedirectSystemPath({
+  isComplete: () => store.getBoolean("onboardingComplete") ?? false,
+  homeHref: "/",
+});
+```
+
+| link                     | before the first run                    | after it |
+| ------------------------ | --------------------------------------- | -------- |
+| cold (`initial` is true) | `homeHref`, the route of `FirstRunGate` | the path |
+| warm (the app is open)   | dropped (`null`)                        | the path |
+
+A warm link is dropped because `homeHref` would stack the first run over the screen on show.
+`+native-intent.tsx` runs outside React, so the guard takes no router.
+
+<!-- /README.md#first-run -->
 
 <!-- README.md#screenlayout -->
 
@@ -694,11 +848,13 @@ warning on every development launch.
 
 ## Errors
 
-The Package reports nothing and shows nothing. `ScreenLayout` and `useKeyboardSqueeze` read
-nothing from `UiProvider`. Any other component or hook used outside it throws on its first
-render: `IconButton is used outside UiProvider. Render UiProvider once, inside
-HeroUINativeProvider in the root layout.` It is a setup error for the developer, never shown to the
-person.
+The Package reports a failure to the app's `onError` and shows the person a notice for one thing
+alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
+of `createHaptics`. `ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
+`showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
+`UiProvider`. Any other component or hook used outside it throws on its first render:
+`IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
+root layout.` It is a setup error for the developer, never shown to the person.
 
 <!-- /README.md#errors -->
 

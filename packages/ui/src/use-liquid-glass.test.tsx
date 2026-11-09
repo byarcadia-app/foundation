@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, test } from "vite-plus/test";
 
+import { alertLabels } from "#test/app-modules.tsx";
 import { launchApp } from "#test/session.tsx";
 
 type Launch = Parameters<typeof launchApp>[0];
@@ -13,7 +14,8 @@ async function renderGlassHook(launch: Launch) {
       haptics={app.haptics}
       glassEffect={app.glassEffect}
       symbols={app.symbols}
-      router={app.router}>
+      router={app.router}
+      labels={alertLabels}>
       {children}
     </app.ui.UiProvider>
   );
@@ -72,7 +74,8 @@ describe("useLiquidGlass", () => {
         haptics={app.haptics}
         glassEffect={glassEffect}
         symbols={app.symbols}
-        router={app.router}>
+        router={app.router}
+        labels={alertLabels}>
         {children}
       </app.ui.UiProvider>
     );

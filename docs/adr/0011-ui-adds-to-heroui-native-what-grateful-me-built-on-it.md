@@ -4,7 +4,7 @@ status: accepted
 
 # `ui` adds to HeroUI Native what Grateful Me built on it, and holds the haptics, colour scheme and accessibility settings a screen needs
 
-A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also holds the app's haptics, its colour scheme and the system's accessibility settings, so an app installs and imports one Package for its UI.
+A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also holds the app's haptics, its colour scheme and the system's accessibility settings, the native notice and destructive-confirm alerts, a guarded write, and the first-run gate with its deep-link guard and `goBackOrHome`, so an app installs and imports one Package for its UI.
 
 ## Considered options
 
@@ -15,6 +15,9 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 - **Grateful Me's look as parameters**: the glow behind its screens, its tag colours, and the badge that names a screen's design board. They are that app's design, not a building block; an app draws its own background in the scaffold's `background` slot.
 - **A haptic wired at each call site**, through `onPressIn` on HeroUI's button. HeroUI Native plays no haptics, and its provider takes no handler for a press, so the button that plays one is a component of `ui`.
 
+- **`Redirect` from expo-router for the first-run gate.** It cannot come through `UiProvider` as a module, and `ui` imports none of expo-router (ADR 0007); the gate replaces through the provider's `router` before the first paint.
+- **Alert labels in a module-level store.** A plain function would read them without a provider, but global state outlives a test and an app's second root; the functions take the labels, and `useAlerts` binds them.
+
 ## Consequences
 
 - `ui` declares `heroui-native` a peer although HeroUI's own peers reach `expo` through `expo-blur`: it renders HeroUI's components, which an app cannot hand over as a module. Its other peers are `uniwind`, `react-native-reanimated`, `react-native-safe-area-context` and `react-native-keyboard-controller`.
@@ -23,4 +26,6 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 - `ui` ships a stylesheet the app imports beside `heroui-native/styles`; its `@source` points Uniwind at the Package's build, since Uniwind does not scan `node_modules`.
 - `ui` reads the safe-area insets Uniwind gets from `HeroUINativeProvider`, so the app mounts that provider and adds no inset wiring of its own.
 - `ui` keeps Grateful Me's inset table for its four screen shapes; a second table becomes a parameter when an app needs one.
+- `UiProvider` takes the words of the three alert buttons, `labels`, and an optional `onError(cause, { operation })`, the shape of `captureException` (ADR 0007). `showNotice` and `showDestructiveConfirm` are plain functions that take the labels; `useAlerts` binds them to the provider's. `useGuardedWrite` calls `onError`, then shows a notice.
+- `ui` holds the first-run gate and its deep-link guard, and takes the app's read of the flag as a function, so it imports no storage. `FirstRunGate` replaces through the provider's `router` in a layout effect, before the first paint, because `Redirect` is expo-router's and `ui` imports none of it. `createRedirectSystemPath` runs outside React, in `+native-intent.tsx`, and takes no router.
 - `anti-slop` holds `GlassView` to the icon button of `ui`, and HeroUI's `Button` to the one `ui` exports.

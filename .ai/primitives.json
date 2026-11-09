@@ -595,7 +595,7 @@
       "id": "ui-provider",
       "name": "UiProvider",
       "group": "ui",
-      "summary": "Takes the app's haptics, modules and router, reads both glass gates once; what reads it throws outside it",
+      "summary": "Takes the app's haptics, modules, router, alert labels and onError; reads both glass gates once; throws outside it",
       "code": ["packages/ui/src/ui-provider.tsx", "packages/ui/src/ui-modules.ts"],
       "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#errors"]
     },
@@ -633,6 +633,38 @@
       "summary": "A screen's back chevron and the slot opposite it: back when the router can, else a replace to a fallback",
       "code": ["packages/ui/src/back-header.tsx"],
       "docs": ["packages/ui/README.md#backheader"]
+    },
+    {
+      "id": "ui-navigation",
+      "name": "goBackOrHome and useGoBackOrHome",
+      "group": "ui",
+      "summary": "Goes back when the router can, else replaces with the app's home href: a deep link opens a screen alone",
+      "code": ["packages/ui/src/navigation.ts"],
+      "docs": ["packages/ui/README.md#gobackorhome"]
+    },
+    {
+      "id": "ui-alerts",
+      "name": "showNotice, showDestructiveConfirm and useAlerts",
+      "group": "ui",
+      "summary": "The system's notice and destructive-confirm alerts, with button labels from the app through UiProvider",
+      "code": ["packages/ui/src/alerts.ts"],
+      "docs": ["packages/ui/README.md#alerts"]
+    },
+    {
+      "id": "ui-guarded-write",
+      "name": "useGuardedWrite",
+      "group": "ui",
+      "summary": "One write in flight, held in a ref; a failure goes to the app's onError and shows a notice",
+      "code": ["packages/ui/src/use-guarded-write.ts"],
+      "docs": ["packages/ui/README.md#useguardedwrite"]
+    },
+    {
+      "id": "ui-first-run",
+      "name": "FirstRunGate and createRedirectSystemPath",
+      "group": "ui",
+      "summary": "The index route that replaces on the app's first-run flag, and the deep-link guard: cold to the gate, warm dropped",
+      "code": ["packages/ui/src/first-run.tsx"],
+      "docs": ["packages/ui/README.md#first-run"]
     },
     {
       "id": "ui-haptics",

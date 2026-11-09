@@ -4,6 +4,8 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
 
 import {
+  alertLabels,
+  createFakeErrors,
   createFakeGlassEffect,
   createFakeHaptics,
   createFakeRouter,
@@ -45,11 +47,18 @@ export async function launchApp({
   const symbols = createFakeSymbols();
   const haptics = createFakeHaptics();
   const router = createFakeRouter();
+  const errors = createFakeErrors();
 
   /** Renders `element` inside `UiProvider`, once iOS has answered the settings' first reads. */
   const renderInApp = async (element: ReactElement) => {
     const result = render(
-      <ui.UiProvider haptics={haptics} glassEffect={glassEffect} symbols={symbols} router={router}>
+      <ui.UiProvider
+        haptics={haptics}
+        glassEffect={glassEffect}
+        symbols={symbols}
+        router={router}
+        labels={alertLabels}
+        onError={errors.onError}>
         {element}
       </ui.UiProvider>,
     );
@@ -63,6 +72,8 @@ export async function launchApp({
     symbols,
     haptics,
     router,
+    errors,
+    shownAlerts: reactNative.shownAlerts,
     renderInApp,
     renderedButtons: heroui.renderedButtons,
     renderedScrollViews: keyboard.renderedScrollViews,

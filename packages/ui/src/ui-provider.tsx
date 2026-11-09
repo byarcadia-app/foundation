@@ -3,7 +3,14 @@ import type { ReactElement, ReactNode } from "react";
 import { withUniwind } from "uniwind";
 
 import type { Haptics } from "./haptics/create-haptics.ts";
-import type { GlassEffectModule, GlassViewProps, SymbolsModule, UiRouter } from "./ui-modules.ts";
+import type {
+  AlertLabels,
+  GlassEffectModule,
+  GlassViewProps,
+  SymbolsModule,
+  UiErrorHandler,
+  UiRouter,
+} from "./ui-modules.ts";
 
 export type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
@@ -14,6 +21,13 @@ export type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
+  /** The app's words for the alert buttons, such as its translations of "Done". */
+  labels: AlertLabels;
+  /**
+   * Told of a failure the Package catches, such as a write `useGuardedWrite` guards; the shape of
+   * `error-reporting`'s `captureException`, so the app passes it straight in.
+   */
+  onError?: UiErrorHandler;
   children?: ReactNode;
 };
 
@@ -29,6 +43,8 @@ type ResolvedGlass = {
 type UiContextValue = {
   haptics: Haptics;
   router: UiRouter;
+  labels: AlertLabels;
+  onError: UiErrorHandler | undefined;
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
 };
@@ -50,13 +66,15 @@ export function UiProvider({
   glassEffect,
   symbols,
   router,
+  labels,
+  onError,
   children,
 }: UiProviderProps): ReactElement {
   const [glass] = useState(() => resolveGlass(glassEffect));
 
   const value = useMemo(
-    () => ({ haptics, router, glass, SymbolView: symbols.SymbolView }),
-    [haptics, router, glass, symbols.SymbolView],
+    () => ({ haptics, router, labels, onError, glass, SymbolView: symbols.SymbolView }),
+    [haptics, router, labels, onError, glass, symbols.SymbolView],
   );
 
   return <UiContext value={value}>{children}</UiContext>;

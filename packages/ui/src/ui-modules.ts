@@ -59,6 +59,24 @@ type HrefParam = string | number | undefined | null | (string | number)[];
 /** A route, as expo-router's `Href` takes one: a path, or a pathname with its params. */
 export type UiHref = string | { pathname: string; params?: { [param: string]: HrefParam } };
 
+/** The app's words for the alert buttons: the Package ships no language. */
+export type AlertLabels = {
+  /** The button of a notice. */
+  done: string;
+  /** The button of a confirm that backs out. */
+  cancel: string;
+  /** The button of a confirm that acts. */
+  confirm: string;
+};
+
+/**
+ * The app's `onError`, such as `error-reporting`'s `captureException`. Checked both ways, so a
+ * handler typed with the app's own union of operations fits where the Package passes a string.
+ */
+export type UiErrorHandler = {
+  bivarianceHack(cause: unknown, context: { operation: string }): void;
+}["bivarianceHack"];
+
 /** The calls the Package makes on the app's expo-router `router`. */
 export type UiRouter = {
   canGoBack: () => boolean;
