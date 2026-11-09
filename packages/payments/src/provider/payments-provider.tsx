@@ -17,7 +17,7 @@ import Purchases, {
 } from "react-native-purchases";
 
 import { errors, type PaymentsError } from "#src/errors.ts";
-import { defaultTranslations } from "#src/translations.ts";
+import { PaymentsInternalsContext, type PaymentsInternals } from "#src/provider/internals.ts";
 import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
 
 const isCancellation = (
@@ -47,14 +47,34 @@ export interface PaymentsContextValue {
   /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
-  translations: typeof defaultTranslations;
-  onTrackEvent?: (...event: PaymentsEvent<string>) => void;
-  onError?: (error: PaymentsError) => void;
-  offeringsConfig: { default: string; rescue: string };
 }
 
 export const PaymentsContext: Context<PaymentsContextValue | null> =
   createContext<PaymentsContextValue | null>(null);
+
+interface ProviderState {
+  isReady: boolean;
+  isPro: boolean;
+  isInTrial: boolean;
+  isCustomerInfoLoaded: boolean;
+  expirationDate: string | null;
+  willRenew: boolean | null;
+  initError: PaymentsError | null;
+  customerInfoError: PaymentsError | null;
+  managementURL: string | null;
+}
+
+const INITIAL_STATE: ProviderState = {
+  isReady: false,
+  isPro: false,
+  isInTrial: false,
+  isCustomerInfoLoaded: false,
+  expirationDate: null,
+  willRenew: null,
+  initError: null,
+  customerInfoError: null,
+  managementURL: null,
+};
 
 interface PaymentsProviderProps<Source extends string> extends PaymentsConfig<Source> {
   children: ReactNode;
@@ -70,17 +90,18 @@ export const PaymentsProvider = <Source extends string = never>({
   devOverride,
   offerings,
   callbacks,
-  translations: translationOverrides,
 }: PaymentsProviderProps<Source>): JSX.Element => {
-  const [isReady, setIsReady] = useState(false);
-  const [isPro, setIsPro] = useState(false);
-  const [isInTrial, setIsInTrial] = useState(false);
-  const [isCustomerInfoLoaded, setIsCustomerInfoLoaded] = useState(false);
-  const [expirationDate, setExpirationDate] = useState<string | null>(null);
-  const [willRenew, setWillRenew] = useState<boolean | null>(null);
-  const [initError, setInitError] = useState<PaymentsError | null>(null);
-  const [customerInfoError, setCustomerInfoError] = useState<PaymentsError | null>(null);
-  const [managementURL, setManagementURL] = useState<string | null>(null);
+  const [state, setState] = useState<ProviderState>(INITIAL_STATE);
+  const update = useCallback((patch: Partial<ProviderState>) => {
+    setState((current) => {
+      // An update that changes nothing keeps the state, so consumers do not render again.
+      const next = { ...current, ...patch };
+      const before = Object.values(current);
+      const isSame = Object.values(next).every((value, index) => Object.is(value, before[index]));
+
+      return isSame ? current : next;
+    });
+  }, []);
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
   const customerInfoVersion = useRef(0);
@@ -103,52 +124,44 @@ export const PaymentsProvider = <Source extends string = never>({
     latest.current.callbacks?.onError?.(error);
   }, []);
 
-  const translations = useMemo(
+  const defaultOffering = offerings?.default ?? "default";
+  const rescueOffering = offerings?.rescue ?? "rescue";
+  const internals = useMemo<PaymentsInternals>(
     () => ({
-      ...defaultTranslations,
-      ...translationOverrides,
-      purchaseError: {
-        ...defaultTranslations.purchaseError,
-        ...translationOverrides?.purchaseError,
-      },
-      restoreError: {
-        ...defaultTranslations.restoreError,
-        ...translationOverrides?.restoreError,
-      },
+      onTrackEvent,
+      onError,
+      offerings: { default: defaultOffering, rescue: rescueOffering },
     }),
-    [translationOverrides],
+    [onTrackEvent, onError, defaultOffering, rescueOffering],
   );
 
-  const offeringsConfig = useMemo(
-    () => ({
-      default: offerings?.default ?? "default",
-      rescue: offerings?.rescue ?? "rescue",
-    }),
-    [offerings?.default, offerings?.rescue],
+  const updateCustomerInformation = useCallback(
+    (customerInfo: CustomerInfo) => {
+      const entitlement = customerInfo.entitlements.active[latest.current.entitlementName];
+
+      const newIsPro = entitlement !== undefined;
+      const newIsInTrial = entitlement?.periodType === "TRIAL";
+      const newExpirationDate = entitlement?.expirationDate ?? null;
+
+      customerInfoVersion.current += 1;
+      update({
+        isPro: newIsPro,
+        isInTrial: newIsInTrial,
+        expirationDate: newExpirationDate,
+        willRenew: entitlement?.willRenew ?? null,
+        isCustomerInfoLoaded: true,
+        customerInfoError: null,
+        managementURL: customerInfo.managementURL,
+      });
+
+      latest.current.callbacks?.onCustomerInfoUpdated?.(customerInfo, {
+        isPro: newIsPro,
+        isInTrial: newIsInTrial,
+        expirationDate: newExpirationDate,
+      });
+    },
+    [update],
   );
-
-  const updateCustomerInformation = useCallback((customerInfo: CustomerInfo) => {
-    const entitlement = customerInfo?.entitlements.active?.[latest.current.entitlementName];
-
-    const newIsPro = entitlement !== undefined;
-    const newIsInTrial = entitlement?.periodType === "TRIAL";
-    const newExpirationDate = entitlement?.expirationDate ?? null;
-
-    customerInfoVersion.current += 1;
-    setIsPro(newIsPro);
-    setIsInTrial(newIsInTrial);
-    setExpirationDate(newExpirationDate);
-    setWillRenew(entitlement?.willRenew ?? null);
-    setIsCustomerInfoLoaded(true);
-    setCustomerInfoError(null);
-    setManagementURL(customerInfo.managementURL);
-
-    latest.current.callbacks?.onCustomerInfoUpdated?.(customerInfo, {
-      isPro: newIsPro,
-      isInTrial: newIsInTrial,
-      expirationDate: newExpirationDate,
-    });
-  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -158,7 +171,7 @@ export const PaymentsProvider = <Source extends string = never>({
     };
 
     const failInit = (error: PaymentsError) => {
-      setInitError(error);
+      update({ initError: error });
       onError(error);
     };
 
@@ -182,8 +195,7 @@ export const PaymentsProvider = <Source extends string = never>({
 
         Purchases.addCustomerInfoUpdateListener(customerInfoUpdateListener);
 
-        setInitError(null);
-        setIsReady(true);
+        update({ initError: null, isReady: true });
       } catch (error) {
         if (isActive) {
           failInit(errors.INIT_FAILED(error));
@@ -207,7 +219,7 @@ export const PaymentsProvider = <Source extends string = never>({
         const failure = errors.CUSTOMER_INFO_FAILED(error);
 
         if (customerInfoVersion.current === version) {
-          setCustomerInfoError(failure);
+          update({ customerInfoError: failure });
         }
         onError(failure);
       }
@@ -219,7 +231,7 @@ export const PaymentsProvider = <Source extends string = never>({
       isActive = false;
       Purchases.removeCustomerInfoUpdateListener(customerInfoUpdateListener);
     };
-  }, [updateCustomerInformation, onError]);
+  }, [updateCustomerInformation, update, onError]);
 
   const purchasePackage = useCallback(
     async (pack: PurchasesPackage): Promise<boolean | undefined> => {
@@ -228,7 +240,7 @@ export const PaymentsProvider = <Source extends string = never>({
         updateCustomerInformation(result.customerInfo);
 
         return (
-          result.customerInfo.entitlements.active?.[latest.current.entitlementName] !== undefined
+          result.customerInfo.entitlements.active[latest.current.entitlementName] !== undefined
         );
       } catch (error: unknown) {
         // `undefined` is reserved for a cancel, so callers can tell it from a failure.
@@ -249,7 +261,7 @@ export const PaymentsProvider = <Source extends string = never>({
       const customerInfo = await Purchases.restorePurchases();
       updateCustomerInformation(customerInfo);
 
-      return customerInfo.entitlements.active?.[latest.current.entitlementName] !== undefined;
+      return customerInfo.entitlements.active[latest.current.entitlementName] !== undefined;
     } catch (error) {
       onError(errors.RESTORE_FAILED(error));
 
@@ -263,42 +275,24 @@ export const PaymentsProvider = <Source extends string = never>({
 
   const value = useMemo<PaymentsContextValue>(
     () => ({
-      isPro: override ?? isPro,
-      isInTrial: isStoreAnswer && isInTrial,
-      isReady,
-      isCustomerInfoLoaded: !isStoreAnswer || isCustomerInfoLoaded,
-      expirationDate: isStoreAnswer ? expirationDate : null,
-      willRenew: isStoreAnswer ? willRenew : null,
-      initError,
-      customerInfoError,
-      managementURL,
+      isPro: override ?? state.isPro,
+      isInTrial: isStoreAnswer && state.isInTrial,
+      isReady: state.isReady,
+      isCustomerInfoLoaded: !isStoreAnswer || state.isCustomerInfoLoaded,
+      expirationDate: isStoreAnswer ? state.expirationDate : null,
+      willRenew: isStoreAnswer ? state.willRenew : null,
+      initError: state.initError,
+      customerInfoError: state.customerInfoError,
+      managementURL: state.managementURL,
       purchasePackage,
       restorePurchases,
-      translations,
-      onTrackEvent,
-      onError,
-      offeringsConfig,
     }),
-    [
-      override,
-      isStoreAnswer,
-      isPro,
-      isInTrial,
-      isReady,
-      isCustomerInfoLoaded,
-      expirationDate,
-      willRenew,
-      initError,
-      customerInfoError,
-      managementURL,
-      purchasePackage,
-      restorePurchases,
-      translations,
-      onTrackEvent,
-      onError,
-      offeringsConfig,
-    ],
+    [override, isStoreAnswer, state, purchasePackage, restorePurchases],
   );
 
-  return <PaymentsContext.Provider value={value}>{children}</PaymentsContext.Provider>;
+  return (
+    <PaymentsInternalsContext.Provider value={internals}>
+      <PaymentsContext.Provider value={value}>{children}</PaymentsContext.Provider>
+    </PaymentsInternalsContext.Provider>
+  );
 };

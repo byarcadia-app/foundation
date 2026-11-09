@@ -129,6 +129,39 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves no unhandled rejection when the app's setLastAskedAt throws, and asks at the next call", async () => {
+    let unhandledCount = 0;
+    const record = () => {
+      unhandledCount += 1;
+    };
+    process.on("unhandledRejection", record);
+    let isStorageDown = true;
+    const app = appStoreReview({
+      setLastAskedAt: () => {
+        if (isStorageDown) {
+          throw new Error("storage is full");
+        }
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    // Node reports a rejection nothing handled after the microtask queue drains.
+    vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off("unhandledRejection", record);
+
+    expect(unhandledCount).toBe(0);
+    expect(app.onAsked).not.toHaveBeenCalled();
+
+    vi.useFakeTimers({ now: NOW });
+    isStorageDown = false;
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledTimes(2);
+  });
+
   it("asks once in the 122 days after an ask", async () => {
     const app = appStoreReview();
 

@@ -30,7 +30,7 @@
       "code": ["packages/payments"],
       "docs": [
         "packages/payments/README.md#setup",
-        "packages/payments/docs/store-setup.md",
+        "packages/payments/README.md#store-setup",
         "packages/payments/CHANGELOG.md"
       ]
     },
@@ -55,30 +55,24 @@
       "docs": [
         "packages/payments/README.md#paymentsprovider",
         "packages/payments/README.md#usepayments",
-        "packages/payments/README.md#events",
-        "packages/payments/docs/provider.md"
+        "packages/payments/README.md#events"
       ]
     },
     {
       "id": "payments-hooks",
       "name": "Offering and paywall hooks",
       "group": "payments",
-      "summary": "useOfferings loads offerings; usePaywall and useRescuePaywall drive the paywalls; useRestore restores anywhere",
+      "summary": "useOfferings loads offerings; usePaywall drives the main and the rescue paywall; useRestore restores anywhere",
       "code": ["packages/payments/src/hooks"],
-      "docs": ["packages/payments/README.md#hooks", "packages/payments/docs/hooks.md"]
+      "docs": ["packages/payments/README.md#hooks"]
     },
     {
       "id": "payments-errors",
-      "name": "Errors and translations",
+      "name": "Errors",
       "group": "payments",
-      "summary": "The PaymentsError codes and the default alert copy an app may translate",
-      "code": ["packages/payments/src/errors.ts", "packages/payments/src/translations.ts"],
-      "docs": [
-        "packages/payments/README.md#errors",
-        "packages/payments/README.md#translations",
-        "packages/payments/docs/errors.md",
-        "packages/payments/docs/translations.md"
-      ]
+      "summary": "The PaymentsError codes the provider and the hooks report through onError",
+      "code": ["packages/payments/src/errors.ts"],
+      "docs": ["packages/payments/README.md#errors"]
     },
     {
       "id": "payments-testing",
@@ -494,7 +488,7 @@
     },
     {
       "id": "database-query-client",
-      "name": "createQueryClientOptions and useAppStateFocus",
+      "name": "queryClientOptions and useAppStateFocus",
       "group": "database",
       "summary": "QueryClient options for a local database: no retry, stale at once, any network; AppState drives focusManager",
       "code": [
@@ -548,8 +542,7 @@
       "summary": "Takes the app's expo-local-authentication; a throw reads as false and reaches onError; the passcode stays a fallback",
       "code": [
         "packages/biometrics/src/create-biometrics.ts",
-        "packages/biometrics/src/local-authentication-module.ts",
-        "packages/biometrics/src/use-biometric-availability.ts"
+        "packages/biometrics/src/local-authentication-module.ts"
       ],
       "docs": [
         "packages/biometrics/README.md#createbiometrics",
@@ -563,7 +556,7 @@
       "name": "useBiometricLock",
       "group": "biometrics",
       "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
-      "code": ["packages/biometrics/src/use-biometric-lock.ts"],
+      "code": ["packages/biometrics/src/create-biometrics.ts"],
       "docs": ["packages/biometrics/README.md#usebiometriclock"]
     },
     {

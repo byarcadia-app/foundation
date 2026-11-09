@@ -54,7 +54,7 @@ export declare function MigrationGate<TSchema extends Record<string, unknown>>({
  * so its error shows at once. A read costs little, so a cached one is stale at once: a mount and the
  * app's return to the foreground read the rows again.
  */
-export declare function createQueryClientOptions(): QueryClientConfig;
+export declare const queryClientOptions: QueryClientConfig;
 /**
  * Tells TanStack Query when the app comes back to the foreground, which React Native never reports
  * to it on its own, so a query that went stale in the background refetches. Mount it once.

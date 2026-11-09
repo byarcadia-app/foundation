@@ -1,7 +1,6 @@
 import type { CustomerInfo } from "react-native-purchases";
 
 import type { PaymentsError } from "./errors.ts";
-import type { PaymentsTranslations } from "./translations.ts";
 
 /** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
 export type PaymentsEventParams = Record<string, string | number | boolean>;
@@ -70,5 +69,4 @@ export interface PaymentsConfig<Source extends string = never> {
     ) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
   };
-  translations?: Partial<PaymentsTranslations>;
 }

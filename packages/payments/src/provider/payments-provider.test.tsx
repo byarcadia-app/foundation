@@ -25,14 +25,11 @@ async function renderReady(props: ProviderProps = {}) {
   return rendered;
 }
 
-// Failures the SDK reports. On 11, an offerings failure during an iOS purchase reads as
-// `NETWORK_ERROR`, not `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and a blocked Play Store as
-// `PURCHASE_NOT_ALLOWED_ERROR`, not `STORE_PROBLEM_ERROR`.
+// Failures the SDK reports.
 const FAILURE_CODE_NAMES = [
   "STORE_PROBLEM_ERROR",
   "NETWORK_ERROR",
   "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR",
-  "PURCHASE_NOT_ALLOWED_ERROR",
 ] as const;
 
 /** A trial the person has cancelled: Pro until it ends, then nothing. */
@@ -44,6 +41,44 @@ describe("PaymentsProvider", () => {
 
     expect(Purchases.configure).not.toHaveBeenCalled();
     expect(Purchases.setLogLevel).not.toHaveBeenCalled();
+  });
+
+  it("hands usePayments the entitlement and the store actions, not its own plumbing", async () => {
+    const { result } = await renderReady({
+      callbacks: { onError: vi.fn(), onTrackEvent: vi.fn() },
+    });
+
+    expect(Object.keys(result.current).sort()).toEqual([
+      "customerInfoError",
+      "expirationDate",
+      "initError",
+      "isCustomerInfoLoaded",
+      "isInTrial",
+      "isPro",
+      "isReady",
+      "managementURL",
+      "purchasePackage",
+      "restorePurchases",
+      "willRenew",
+    ]);
+  });
+
+  it("renders its consumers again only when customer info changes something", async () => {
+    let renders = 0;
+    const { result } = renderInPayments(() => {
+      renders += 1;
+
+      return usePayments();
+    });
+    await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
+
+    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    expect(result.current.isPro).toBe(true);
+    const rendersAfterChange = renders;
+
+    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+
+    expect(renders).toBe(rendersAfterChange);
   });
 
   it("reads customer info only once the app has configured RevenueCat", async () => {

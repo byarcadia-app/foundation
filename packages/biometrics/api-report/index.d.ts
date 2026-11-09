@@ -9,6 +9,19 @@ type LocalAuthenticationModule = {
     success: boolean;
   }>;
 };
+/** A call of the Package whose SDK call threw, as on a build without the native module. */
+type BiometricsError = {
+  /** The Package's call, which resolved `false`. */
+  readonly call: "canAuthenticate" | "authenticate";
+  /** What expo-local-authentication threw. */
+  readonly cause: unknown;
+};
+type BiometricsConfig = {
+  /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */
+  localAuthentication: LocalAuthenticationModule;
+  /** Called with each SDK call that throws; without it, the throw is dropped. */
+  onError?: (error: BiometricsError) => void;
+};
 type BiometricLockOptions = {
   /** What the system prompt says, in the app's language. */
   promptMessage: string;
@@ -22,19 +35,6 @@ type BiometricLock = {
   isPrompting: boolean;
   /** Opens the prompt again, as from a button on the cover; nothing while one is open. */
   unlock: () => void;
-};
-/** A call of the Package whose SDK call threw, as on a build without the native module. */
-type BiometricsError = {
-  /** The Package's call, which resolved `false`. */
-  readonly call: "canAuthenticate" | "authenticate";
-  /** What expo-local-authentication threw. */
-  readonly cause: unknown;
-};
-type BiometricsConfig = {
-  /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */
-  localAuthentication: LocalAuthenticationModule;
-  /** Called with each SDK call that throws; without it, the throw is dropped. */
-  onError?: (error: BiometricsError) => void;
 };
 type Biometrics = {
   /** Resolves `true` with the hardware and an enrolled biometric; `false` on a throw. */
