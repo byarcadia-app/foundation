@@ -320,6 +320,22 @@
       ]
     },
     {
+      "id": "reminders-trial-notice",
+      "name": "createTrialNotice, the trial-end notice",
+      "group": "reminders",
+      "summary": "Schedules one notice a day before a trial ends, with the night rule, one call at a time, under an id of its own",
+      "code": ["packages/reminders/src/trial-notice.ts"],
+      "docs": ["packages/reminders/README.md#trial-notice"]
+    },
+    {
+      "id": "reminders-notification-tap",
+      "name": "createNotificationTap, the tap on a notification",
+      "group": "reminders",
+      "summary": "Counts a tap once, follows only the app's href, waits for the first-run gate, and clears the response first",
+      "code": ["packages/reminders/src/notification-tap.ts"],
+      "docs": ["packages/reminders/README.md#notification-tap"]
+    },
+    {
       "id": "reminders-rhythm",
       "name": "The rhythm and its stored schema",
       "group": "reminders",

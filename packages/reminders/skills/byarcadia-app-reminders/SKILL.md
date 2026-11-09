@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-reminders
-description: Set up, use and upgrade @byarcadia-app/reminders, local reminders for a byArcadia Expo Router app on its own expo-notifications. The app passes the module in; createReminders stores the person's rhythm, schedules it under the app's id prefix, puts it back on every launch and reads the permission. Use when the app adds a daily or weekly reminder, a reminder setting or onboarding step, a notification permission prompt or a Settings notice; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/reminders, local reminders for a byArcadia Expo Router app on its own expo-notifications. The app passes the module in; createReminders stores the person's rhythm, schedules it under the app's id prefix, puts it back on every launch and reads the permission; createTrialNotice schedules the trial-end notice and createNotificationTap handles a tap on a notification. Use when the app adds a daily or weekly reminder, a reminder setting or onboarding step, a notification permission prompt or a Settings notice, a trial-end notice, or a screen a notification opens; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes.
 ---
 
 # @byarcadia-app/reminders
@@ -16,11 +16,13 @@ README.
   the permission in Settings.
 - The permission dialog shows on a tap only, and a refusal leads to Settings rather than a dialog
   iOS will not show.
+- The app sells a free trial and warns the person a day before it ends (`createTrialNotice`).
+- A tap on a notification opens one screen the app allows, once and behind the first-run gate
+  (`createNotificationTap`).
 
-Call expo-notifications directly for anything else: a one-off notification on a date, a trial
-notice, push notifications, categories and actions, the badge, and what a tap opens
-(`useLastNotificationResponse`). Give each notification the app schedules itself an identifier
-under a prefix of its own, so `applyReminder`'s cancel never reaches it.
+Call expo-notifications directly for anything else: a one-off notification on a date, push
+notifications, categories and actions, and the badge. Give each notification the app schedules
+itself an identifier under a prefix of its own, so `applyReminder`'s cancel never reaches it.
 
 ## Set it up in an Expo Router app
 
@@ -260,6 +262,157 @@ scheduled notifications on a restore, a reinstall or past its limit of 64. It ne
 dialog, and with no stored rhythm it touches nothing.
 
 <!-- /README.md#scheduling -->
+
+## Wire the trial notice and the tap
+
+Do this when the app sells a free trial, or opens a screen from a notification.
+
+1. Read the app's store state for the trial's end and whether it renews, its first-run gate, its
+   router and its i18n copy for the notice.
+2. Create the notice and the hook in modules of their own, with a notice `idPrefix` apart from
+   the reminders', and export the reminders' `idPrefix` as one constant, which goes to
+   `createTrialNotice` as `reminderIdPrefix`. One `href` constant goes to both.
+3. Call `applyTrialNotice` in an effect of the layout every signed-in screen shares, once the store
+   has answered and the permission is read. Pass `null` for `trialEndsAt` when the trial no longer
+   renews. The app passes `trialEndsAt`; the Package never reads the store.
+4. Mount the tap hook in the layout a cold start from a tap reaches, one that renders after the
+   first-run gate opens. `navigate` calls the router, `isGateOpen` reads the gate, and `onTap`
+   calls the app's tracking by the prefixes it picks, if it has any.
+5. Run the app on a device with a trial a day and a few minutes ahead: the notice arrives, and a
+   tap opens `href` once.
+
+<!-- README.md#trial-notice -->
+
+## Trial notice
+
+`createTrialNotice` schedules the one notice that a free trial is about to end, and the app passes
+what is its own: the id prefixes, the address a tap opens, and on each call the end of the trial, the
+permission and the copy.
+
+```ts
+// src/utils/trial-notice.ts
+import { createTrialNotice } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+
+import { REMINDER_ID_PREFIX } from "@/utils/reminders"; // the `idPrefix` of `createReminders`
+
+export const TRIAL_ID_PREFIX = "trial:";
+export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
+
+export const { applyTrialNotice } = createTrialNotice({
+  notifications: Notifications,
+  idPrefix: TRIAL_ID_PREFIX,
+  reminderIdPrefix: REMINDER_ID_PREFIX,
+  href: TRIAL_NOTICE_HREF,
+});
+```
+
+Mount the call once, in the layout every signed-in screen shares, from the store's state and the
+permission the app already reads:
+
+```tsx
+const { permission } = useReminderPermission();
+const { isPremiumKnown, trialEndsAt, willRenew } = usePremium(); // the app's store state
+const priceLabel = useAnnualPriceLabel();
+
+useEffect(() => {
+  // Until the store answers, "no trial" is a default, and acting on it would cancel a real one.
+  if (!isPremiumKnown || permission === null) {
+    return;
+  }
+  applyTrialNotice({
+    // A trial cancelled in the store still runs to its end, and needs no notice about it.
+    trialEndsAt: willRenew === false ? null : trialEndsAt,
+    isPermissionGranted: permission.granted,
+    content: { body: i18n.t("trial.notice.body", { price: priceLabel }) },
+  }).catch(report);
+}, [isPremiumKnown, trialEndsAt, willRenew, permission, priceLabel]);
+```
+
+| field                 | type                       |                                                                         |
+| --------------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`         |
+| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                                    |
+| `reminderIdPrefix`    | `string`                   | the very `idPrefix` the app gives `createReminders`: share one constant |
+| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`                  |
+| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none        |
+| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                              |
+| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it          |
+
+- The notice lands a day before the trial ends, at the same time of day. A time between 22:00 and
+  08:00 moves back to the latest 20:00 before it: earlier, never later, so the notice always comes
+  at least a day ahead.
+- Each call states the whole truth. It cancels the notice, then schedules one only for a date still
+  ahead and with the permission, so a call with no trial, no permission or a past date leaves none.
+- Calls run one after another, in the order they were made, so a newer call cancels whatever an
+  older call that overlapped it scheduled. A call that rejects rejects to its caller and the next
+  call still runs.
+- The id is `<idPrefix>end`. The reminders' cancel reaches every id under their prefix, so
+  `createTrialNotice` throws when that id starts with `reminderIdPrefix`, and on an empty
+  `idPrefix`. The notice's own call cancels its one id and nothing else.
+- `content` gets the href added to its `data`, over any `url` it carries. The notice is a date
+  trigger, so it does not repeat.
+
+<!-- /README.md#trial-notice -->
+
+<!-- README.md#notification-tap -->
+
+## Notification tap
+
+`createNotificationTap` returns a hook that handles the person's tap on a notification: it reports
+the tap, and opens the one address the app allows. Mount the hook once, in the layout a cold start
+from a tap reaches.
+
+```ts
+// src/utils/notification-tap.ts
+import { createNotificationTap } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+import { router } from "expo-router";
+
+import { track } from "@/utils/analytics";
+import { REMINDER_ID_PREFIX } from "@/utils/reminders";
+import { getStored } from "@/utils/storage";
+import { TRIAL_ID_PREFIX, TRIAL_NOTICE_HREF } from "@/utils/trial-notice";
+
+export const useNotificationTap = createNotificationTap({
+  notifications: Notifications,
+  href: TRIAL_NOTICE_HREF,
+  isGateOpen: () => getStored("onboardingComplete"),
+  navigate: (href) => router.navigate(href),
+  // Every notification of the app reaches `onTap`, so the app picks the ones it tracks.
+  onTap: (identifier) => {
+    if (identifier.startsWith(TRIAL_ID_PREFIX)) {
+      track("notification_opened", { kind: "trial" });
+    } else if (identifier.startsWith(REMINDER_ID_PREFIX)) {
+      track("notification_opened", { kind: "reminder" });
+    }
+  },
+});
+```
+
+| field           | type                           |                                                                 |
+| --------------- | ------------------------------ | --------------------------------------------------------------- |
+| `notifications` | `NotificationTapNotifications` | the app's `import * as Notifications from "expo-notifications"` |
+| `href`          | `string`                       | the one address a tap may open                                  |
+| `isGateOpen`    | `() => boolean`                | the first-run gate, read when a tap arrives                     |
+| `navigate`      | `(href) => void`               | opens the href, such as `router.navigate`; typed as `href` is   |
+| `onTap`         | `(identifier) => void`         | optional; called once per tap, for the app's tracking           |
+
+For a response in the default action, in this order:
+
+1. `onTap` runs once per `identifier@date`. The count is held in the factory, not in the hook, so a
+   remount of the layout that holds the same response does not count it again.
+2. Only a `data.url` equal to `href` goes on. It is compared and never followed: `data` is whatever
+   was scheduled. A tap on a reminder, which carries no address, only opens the app.
+3. While `isGateOpen()` is false it stops. The response stays, and `isGateOpen` is read again only
+   when a response arrives or the hook mounts: mount the hook in a layout that renders after the
+   gate opens, and the next mount navigates. A way in that calls `navigate` on its own skips the
+   gate.
+4. It clears the response, then calls `navigate(href)`: a remount cannot open the href again.
+
+An action other than the default, such as one from a category the app adds, is ignored whole.
+
+<!-- /README.md#notification-tap -->
 
 ## Migrate between versions
 

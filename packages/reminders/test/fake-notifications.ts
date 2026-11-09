@@ -1,23 +1,32 @@
-import type { ReminderNotifications, ReminderPermission, ReminderRequest } from "#src/index.ts";
+import type {
+  ReminderNotifications,
+  ReminderPermission,
+  ReminderRequest,
+  TrialNoticeNotifications,
+  TrialNoticeRequest,
+} from "#src/index.ts";
 
-/** What a fake notification shows: a body, and nothing else. */
-export type FakeContent = { body: string };
+/** What a fake notification shows: a body, and the data it carries. */
+export type FakeContent = { body: string; data?: { url?: unknown; plan?: string } };
 
-/** The two trigger types, spelled as expo-notifications' `SchedulableTriggerInputTypes` spells them. */
-export const TRIGGER_TYPES = { DAILY: "daily", WEEKLY: "weekly" } as const;
+/** The trigger types, spelled as expo-notifications' `SchedulableTriggerInputTypes` spells them. */
+export const TRIGGER_TYPES = { DAILY: "daily", WEEKLY: "weekly", DATE: "date" } as const;
 
-export type FakeRequest = ReminderRequest<FakeContent, typeof TRIGGER_TYPES>;
+export type FakeRequest =
+  | ReminderRequest<FakeContent, typeof TRIGGER_TYPES>
+  | TrialNoticeRequest<FakeContent, typeof TRIGGER_TYPES>;
 
-export type FakeNotifications = ReminderNotifications<FakeContent, typeof TRIGGER_TYPES> & {
-  /** What iOS has scheduled, in the order it was scheduled. */
-  scheduled: FakeRequest[];
-  /** What iOS reports, until the person answers its dialog. */
-  permission: ReminderPermission;
-  /** What the person answers iOS's dialog. */
-  answer: boolean;
-  /** How many times the dialog was shown. */
-  dialogs: number;
-};
+export type FakeNotifications = ReminderNotifications<FakeContent, typeof TRIGGER_TYPES> &
+  TrialNoticeNotifications<FakeContent, typeof TRIGGER_TYPES> & {
+    /** What iOS has scheduled, in the order it was scheduled. */
+    scheduled: FakeRequest[];
+    /** What iOS reports, until the person answers its dialog. */
+    permission: ReminderPermission;
+    /** What the person answers iOS's dialog. */
+    answer: boolean;
+    /** How many times the dialog was shown. */
+    dialogs: number;
+  };
 
 /**
  * expo-notifications on a device: each call answers on a later microtask, as a native call does,
