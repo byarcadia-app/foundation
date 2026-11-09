@@ -20,7 +20,8 @@
     { "id": "new-package", "name": "@byarcadia-app/new-package" },
     { "id": "biometrics", "name": "@byarcadia-app/biometrics" },
     { "id": "ui", "name": "@byarcadia-app/ui" },
-    { "id": "data-export", "name": "@byarcadia-app/data-export" }
+    { "id": "data-export", "name": "@byarcadia-app/data-export" },
+    { "id": "search", "name": "@byarcadia-app/search" }
   ],
   "primitives": [
     {
@@ -856,6 +857,46 @@
       "code": ["packages/data-export/skills"],
       "docs": [
         "packages/data-export/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
+    },
+    {
+      "id": "search-package",
+      "name": "search Package",
+      "group": "search",
+      "summary": "Text folding and match marking for Expo apps: the entry point, manifest, build and test config, and changelog",
+      "code": ["packages/search"],
+      "docs": [
+        "packages/search/README.md#install",
+        "packages/search/README.md#peers",
+        "packages/search/README.md#setup",
+        "packages/search/README.md#errors"
+      ]
+    },
+    {
+      "id": "search-fold",
+      "name": "foldForSearch",
+      "group": "search",
+      "summary": "Folds accents, case and letters like ł and ß so both sides of a comparison meet",
+      "code": ["packages/search/src/fold.ts"],
+      "docs": ["packages/search/README.md#foldforsearch"]
+    },
+    {
+      "id": "search-match",
+      "name": "matchRanges and excerptAround",
+      "group": "search",
+      "summary": "Where a folded query sits in the text a person wrote, as source indexes, and the text shifted to open near the first hit",
+      "code": ["packages/search/src/match-ranges.ts", "packages/search/src/excerpt-around.ts"],
+      "docs": ["packages/search/README.md#matchranges", "packages/search/README.md#excerptaround"]
+    },
+    {
+      "id": "search-skill",
+      "name": "The search agent skill",
+      "group": "search",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
+      "code": ["packages/search/skills"],
+      "docs": [
+        "packages/search/README.md#agent-skill",
         "docs/contributing/adding-a-package.md#a-packages-agent-skill"
       ]
     }

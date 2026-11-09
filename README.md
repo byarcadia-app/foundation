@@ -17,6 +17,7 @@ linted or tested. Each one is versioned on its own.
 | [`i18n`](packages/i18n/README.md)                       | i18next options and plural rules             |
 | [`payments`](packages/payments/README.md)               | RevenueCat purchases and paywalls            |
 | [`reminders`](packages/reminders/README.md)             | local weekly reminders                       |
+| [`search`](packages/search/README.md)                   | text folded for search, matches marked       |
 | [`storage`](packages/storage/README.md)                 | typed MMKV storage parsed with zod           |
 | [`store-review`](packages/store-review/README.md)       | the store rating prompt, at most 3 a year    |
 | [`ui`](packages/ui/README.md)                           | screens, buttons and alerts on HeroUI Native |
