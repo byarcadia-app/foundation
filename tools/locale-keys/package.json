@@ -1,6 +1,7 @@
 {
   "name": "@byarcadia-app/locale-keys",
   "version": "0.1.0",
+  "private": true,
   "description": "Fails on a locale key that no code in an app's src/ reads, keys built from templates included.",
   "keywords": [
     "i18n",

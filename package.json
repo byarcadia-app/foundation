@@ -18,7 +18,6 @@
     "bundle-check": "node tools/bundle-check/src/cli.ts",
     "skill-sections": "node tools/skill-sections/src/cli.ts",
     "install-commands": "node tools/install-commands/src/cli.ts",
-    "adr-consequences": "node tools/adr-consequences/src/cli.ts",
     "new-package": "node tools/new-package/src/cli.ts",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
@@ -26,7 +25,6 @@
   },
   "devDependencies": {
     "@byarcadia-app/anti-slop": "workspace:*",
-    "@byarcadia-app/oxfmt-config": "workspace:*",
     "@byarcadia-app/oxlint-config": "workspace:*",
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.2",
