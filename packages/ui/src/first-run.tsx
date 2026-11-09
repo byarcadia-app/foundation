@@ -37,7 +37,7 @@ export type RedirectSystemPathConfig = {
   /** The app's read of its first-run flag. Called for each link, never subscribed. */
   isComplete: () => boolean;
   /** The route that renders `FirstRunGate`; a cold link before the first run goes here. */
-  homeHref?: string;
+  gateHref?: string;
 };
 
 /**
@@ -47,12 +47,12 @@ export type RedirectSystemPathConfig = {
  */
 export function createRedirectSystemPath({
   isComplete,
-  homeHref = "/",
+  gateHref = "/",
 }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null {
   return ({ path, initial }) => {
     if (isComplete()) {
       return path;
     }
-    return initial ? homeHref : null;
+    return initial ? gateHref : null;
   };
 }

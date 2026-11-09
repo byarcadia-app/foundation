@@ -276,14 +276,14 @@ type RedirectSystemPathConfig = {
   /** The app's read of its first-run flag. Called for each link, never subscribed. */
   isComplete: () => boolean;
   /** The route that renders `FirstRunGate`; a cold link before the first run goes here. */
-  homeHref?: string;
+  gateHref?: string;
 };
 /**
  * The guard for `+native-intent.tsx`: every URL from outside the app passes it, a plain launch too.
  * Before the first run a cold link goes to the gate, and a warm one is dropped, since the gate
  * would stack the first run over the screen on show.
  */
-export declare function createRedirectSystemPath({ isComplete, homeHref }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null;
+export declare function createRedirectSystemPath({ isComplete, gateHref }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null;
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;

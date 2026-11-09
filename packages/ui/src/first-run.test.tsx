@@ -30,11 +30,11 @@ describe("createRedirectSystemPath", () => {
     );
   });
 
-  test("sends a cold link to the home href the app gives", async () => {
+  test("sends a cold link to the gate href the app gives", async () => {
     const { ui } = await launchApp();
     const redirectSystemPath = ui.createRedirectSystemPath({
       isComplete: () => false,
-      homeHref: "/gate",
+      gateHref: "/gate",
     });
 
     expect(redirectSystemPath({ path: "myapp://entry/42", initial: true })).toBe("/gate");
