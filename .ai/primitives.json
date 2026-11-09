@@ -139,7 +139,7 @@
       "id": "error-reporting-package",
       "name": "error-reporting Package",
       "group": "error-reporting",
-      "summary": "Sentry error reporting and the crash-screen boundary for Expo apps: the entry point, manifest, build and test config, and the Sentry stand-in",
+      "summary": "Sentry error reporting and the crash-screen boundary: the entry point, manifest, build and test config, Sentry stand-in",
       "code": ["packages/error-reporting"],
       "docs": [
         "packages/error-reporting/README.md#install",
