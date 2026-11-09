@@ -44,6 +44,21 @@ export function listenerCount(event: SettingEvent): number {
   return listeners[event].size;
 }
 
+export type AlertButton = { text?: string; onPress?: () => void; style?: "cancel" | "destructive" };
+
+/** One `Alert.alert` call: what the person reads and the buttons they can press. */
+export type ShownAlert = { title: string; message?: string; buttons: AlertButton[] };
+
+/** Every alert shown since the stand-in loaded, in order. */
+export const shownAlerts: ShownAlert[] = [];
+
+/** The slice of react-native's `Alert` that the Package calls. */
+export const Alert = {
+  alert: (title: string, message?: string, buttons: AlertButton[] = []): void => {
+    shownAlerts.push({ title, message, buttons });
+  },
+};
+
 /** A view's frame, in points, as `onLayout` and `measureInWindow` answer it. */
 export type Rect = { x: number; y: number; width: number; height: number };
 
