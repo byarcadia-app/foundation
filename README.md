@@ -6,26 +6,26 @@ linted or tested. Each one is versioned on its own.
 
 ## Packages
 
-| Package                                                 | what it gives an app                                                     |
-| ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`analytics`](packages/analytics/README.md)             | PostHog events typed by one registry, with an allowlist on what leaves   |
-| [`biometrics`](packages/biometrics/README.md)           | biometric unlock, and a lock that re-arms in the background              |
-| [`database`](packages/database/README.md)               | Drizzle over the app's expo-sqlite, a migration gate and a test database |
-| [`dates`](packages/dates/README.md)                     | calendar days, weeks and months in the device's time zone, and labels    |
-| [`error-reporting`](packages/error-reporting/README.md) | Sentry options with privacy defaults and a typed error reporter          |
-| [`i18n`](packages/i18n/README.md)                       | i18next init options, the device's language and plural rules             |
-| [`payments`](packages/payments/README.md)               | RevenueCat purchases: entitlements, offerings, paywalls and restore      |
-| [`reminders`](packages/reminders/README.md)             | local weekly reminders, their permission and schedule                    |
-| [`storage`](packages/storage/README.md)                 | typed MMKV storage, every value parsed with zod                          |
-| [`store-review`](packages/store-review/README.md)       | the App Store and Google Play rating prompt, at most three times a year  |
-| [`ui`](packages/ui/README.md)                           | screens, buttons, alerts, haptics and the colour scheme on HeroUI Native |
+| Package                                                 | what it gives an app                         |
+| ------------------------------------------------------- | -------------------------------------------- |
+| [`analytics`](packages/analytics/README.md)             | typed PostHog events, with an allowlist      |
+| [`biometrics`](packages/biometrics/README.md)           | biometric unlock and an app lock             |
+| [`database`](packages/database/README.md)               | Drizzle on expo-sqlite, a migration gate     |
+| [`dates`](packages/dates/README.md)                     | local calendar days and their labels         |
+| [`error-reporting`](packages/error-reporting/README.md) | Sentry with privacy defaults                 |
+| [`i18n`](packages/i18n/README.md)                       | i18next options and plural rules             |
+| [`payments`](packages/payments/README.md)               | RevenueCat purchases and paywalls            |
+| [`reminders`](packages/reminders/README.md)             | local weekly reminders                       |
+| [`storage`](packages/storage/README.md)                 | typed MMKV storage parsed with zod           |
+| [`store-review`](packages/store-review/README.md)       | the store rating prompt, at most 3 a year    |
+| [`ui`](packages/ui/README.md)                           | screens, buttons and alerts on HeroUI Native |
 
 ## Tools
 
-| Tool                                             | what it does                                              |
-| ------------------------------------------------ | --------------------------------------------------------- |
-| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for the patterns oxlint's own rules miss |
-| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share                          |
+| Tool                                             | what it does                            |
+| ------------------------------------------------ | --------------------------------------- |
+| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for what oxlint misses |
+| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share        |
 
 ## Set up a Consumer App
 
@@ -36,9 +36,9 @@ Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its READM
   in its `pnpm-workspace.yaml`.
 - Packages ship ESM with type declarations, and the app owns every vendor SDK
   ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-- With `experiments.typedRoutes` on, Expo Router types `Href` from `.expo/types/router.d.ts`, which
-  `expo start` writes. In a fresh clone or in CI, run `expo customize tsconfig.json` before the type
-  check: it runs the same generator without Metro and includes the file in `tsconfig.json`.
+- With `experiments.typedRoutes` on, run `expo customize tsconfig.json` before the type check in a
+  fresh clone or in CI: Expo Router types `Href` from `.expo/types/router.d.ts`, which `expo start`
+  writes, and this command writes it without Metro.
 
 ## Contributing
 

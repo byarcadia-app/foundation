@@ -29,9 +29,6 @@ pnpm expo install expo-sqlite
 | `react`                 | ^19.0.0 |
 | `react-native`          | >=0.86  |
 
-The `drizzle-orm` range admits one minor: the test database reproduces a shape Drizzle owns (see
-[Testing](#testing)).
-
 ## Setup
 
 The app installs expo-sqlite, opens its database once and passes the connection in. The Package
