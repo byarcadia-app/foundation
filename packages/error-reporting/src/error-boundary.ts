@@ -1,0 +1,65 @@
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+
+import type { ErrorReporter } from "./error-reporter.ts";
+
+/** What expo-router hands the `ErrorBoundary` a route exports. */
+export type ErrorBoundaryProps = {
+  error: Error;
+  /** Remounts the route that threw. */
+  retry: () => Promise<void>;
+};
+
+export type RenderErrorProps = {
+  error: Error;
+  /** Retries the route. A rejection is reported under `render`; the screen awaits nothing. */
+  retry: () => void;
+};
+
+export type ErrorBoundaryConfig = {
+  /** The app's reporter. Its `Operation` union includes `"render"`. */
+  reporter: ErrorReporter<"render">;
+  /**
+   * The app's crash screen. The boundary renders in place of the root layout, so no provider of the
+   * layout stands above this screen.
+   */
+  renderError: (props: RenderErrorProps) => ReactNode;
+  /**
+   * Called once for each error, after the report: the app hides its splash screen here, as the
+   * overlay that would hide it is gone with the layout.
+   */
+  onReported?: (error: Error) => void;
+};
+
+/**
+ * Builds the component a root layout exports as `ErrorBoundary`. It reports the render error once
+ * under the operation `render` and draws the app's `renderError`. It draws no UI of its own.
+ */
+export function createErrorBoundary({
+  reporter,
+  renderError,
+  onReported,
+}: ErrorBoundaryConfig): (props: ErrorBoundaryProps) => ReactNode {
+  const reportRetryRejection = reporter.reportRejection("render");
+
+  return function ErrorBoundary({ error, retry }: ErrorBoundaryProps): ReactNode {
+    // A re-render with the same error, or StrictMode's second run of an effect, reports nothing.
+    const reported = useRef<Error>(undefined);
+
+    // A layout effect runs in the commit that mounts the screen, before any `useEffect` of its own.
+    useLayoutEffect(() => {
+      if (reported.current === error) {
+        return;
+      }
+      reported.current = error;
+      reporter.captureException(error, { operation: "render" });
+      onReported?.(error);
+    }, [error]);
+
+    return renderError({
+      error,
+      retry: () => {
+        retry().catch(reportRetryRejection);
+      },
+    });
+  };
+}

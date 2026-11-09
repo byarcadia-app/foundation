@@ -15,6 +15,7 @@ pnpm add @byarcadia-app/error-reporting @sentry/react-native
 | peer dependency        | version |
 | ---------------------- | ------- |
 | `@sentry/react-native` | ^8.0.0  |
+| `react`                | ^19.0.0 |
 
 ## Setup
 
@@ -41,7 +42,7 @@ Create the reporter once, typed by the app's own list of operations:
 // src/utils/error-reporter.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
-type Operation = "post.create" | "settings.export-journal" | "widget.update";
+type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
 ```
@@ -128,6 +129,45 @@ typed or touched.
   `A thrown non-Error value`, without the value, which may be a person's text.
 - In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
   instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
+
+## createErrorBoundary
+
+`createErrorBoundary({ reporter, renderError, onReported })` returns the component a root layout
+exports as expo-router's `ErrorBoundary`. It reports the render error once, under the operation
+`render`, and draws the app's `renderError`. The Package draws no UI of its own.
+
+| option        | type                               |                                                                           |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| `reporter`    | `ErrorReporter<"render">`          | the app's reporter, whose `Operation` union includes `"render"`           |
+| `renderError` | `({ error, retry }) => ReactNode`  | the app's crash screen                                                    |
+| `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
+
+```tsx
+// app/_layout.tsx
+import { createErrorBoundary } from "@byarcadia-app/error-reporting";
+import * as SplashScreen from "expo-splash-screen";
+
+import { CrashScreen } from "@/components/crash-screen";
+import { captureException, reportRejection } from "@/utils/error-reporter";
+
+export const ErrorBoundary = createErrorBoundary({
+  reporter: { captureException, reportRejection },
+  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
+  onReported: () => {
+    void SplashScreen.hideAsync();
+  },
+});
+```
+
+- The boundary renders in place of the root layout, so no provider of the layout stands above
+  `renderError`: draw it with React Native primitives, and read nothing from a context.
+- The report goes out in a layout effect, in the commit that mounts the screen, before any
+  `useEffect` of the screen. A re-render with the same error, and StrictMode's second effect run,
+  report nothing; a new error reports again.
+- `retry` calls expo-router's retry. A rejection is reported under `render` through
+  `reportRejection`, so the screen awaits nothing.
+- The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
+  it; the splash overlay and the crash copy are the app's.
 
 ## Errors
 

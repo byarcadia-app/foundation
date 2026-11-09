@@ -51,7 +51,9 @@ Take these steps in order; the Setup section below holds the code they put in th
    EAS build reads them from the EAS environment its build profile names in `eas.json`.
 7. Report what fails out of sight, as [Turn errors into messages](#turn-errors-into-messages) says:
    each `catch` that recovers, each promise nobody awaits, each other Package's `onError`, and the
-   root layout's `ErrorBoundary`.
+   root layout's `ErrorBoundary`, which `createErrorBoundary` builds as
+   [createErrorBoundary](#createerrorboundary) shows. Add `"render"` to the `Operation` union, and
+   hide the splash screen in `onReported`.
 8. Run the app's type check, then the app: in development each report logs
    `[sentry] <operation>` with the cause. A Release build with a DSN sends it to Sentry.
 
@@ -72,6 +74,7 @@ pnpm add @byarcadia-app/error-reporting @sentry/react-native
 | peer dependency        | version |
 | ---------------------- | ------- |
 | `@sentry/react-native` | ^8.0.0  |
+| `react`                | ^19.0.0 |
 
 <!-- /README.md#peers -->
 
@@ -102,7 +105,7 @@ Create the reporter once, typed by the app's own list of operations:
 // src/utils/error-reporter.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
-type Operation = "post.create" | "settings.export-journal" | "widget.update";
+type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
 ```
@@ -170,6 +173,49 @@ The union is the app's own list of what can fail, and each report's only tag. Ke
   instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
 
 <!-- /README.md#createerrorreporter -->
+
+<!-- README.md#createerrorboundary -->
+
+## createErrorBoundary
+
+`createErrorBoundary({ reporter, renderError, onReported })` returns the component a root layout
+exports as expo-router's `ErrorBoundary`. It reports the render error once, under the operation
+`render`, and draws the app's `renderError`. The Package draws no UI of its own.
+
+| option        | type                               |                                                                           |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| `reporter`    | `ErrorReporter<"render">`          | the app's reporter, whose `Operation` union includes `"render"`           |
+| `renderError` | `({ error, retry }) => ReactNode`  | the app's crash screen                                                    |
+| `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
+
+```tsx
+// app/_layout.tsx
+import { createErrorBoundary } from "@byarcadia-app/error-reporting";
+import * as SplashScreen from "expo-splash-screen";
+
+import { CrashScreen } from "@/components/crash-screen";
+import { captureException, reportRejection } from "@/utils/error-reporter";
+
+export const ErrorBoundary = createErrorBoundary({
+  reporter: { captureException, reportRejection },
+  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
+  onReported: () => {
+    void SplashScreen.hideAsync();
+  },
+});
+```
+
+- The boundary renders in place of the root layout, so no provider of the layout stands above
+  `renderError`: draw it with React Native primitives, and read nothing from a context.
+- The report goes out in a layout effect, in the commit that mounts the screen, before any
+  `useEffect` of the screen. A re-render with the same error, and StrictMode's second effect run,
+  report nothing; a new error reports again.
+- `retry` calls expo-router's retry. A rejection is reported under `render` through
+  `reportRejection`, so the screen awaits nothing.
+- The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
+  it; the splash overlay and the crash copy are the app's.
+
+<!-- /README.md#createerrorboundary -->
 
 <!-- README.md#createsentryoptions -->
 
@@ -241,8 +287,9 @@ failure:
 - Report another Package's `onError` with the cause it carries, under an operation of the union:
   `@byarcadia-app/payments` reports `PURCHASE_FAILED` as
   `captureException(error.cause, { operation: "payments.purchase" })`.
-- The root `ErrorBoundary` reports the render error, then renders the app's crash screen with a
-  retry. It renders in place of the root layout, so no provider of the layout stands above it.
+- The root `ErrorBoundary`, built by `createErrorBoundary`, reports the render error, then renders
+  the app's crash screen with a retry. It renders in place of the root layout, so no provider of the
+  layout stands above it.
 - Throw an `Error`, never another value, so the report keeps its message and stack.
 
 The Package throws nothing of its own.

@@ -181,6 +181,14 @@
       "docs": ["packages/error-reporting/README.md#createerrorreporter"]
     },
     {
+      "id": "error-reporting-boundary",
+      "name": "createErrorBoundary",
+      "group": "error-reporting",
+      "summary": "The root layout's ErrorBoundary: reports the render error once and draws the app's renderError",
+      "code": ["packages/error-reporting/src/error-boundary.ts"],
+      "docs": ["packages/error-reporting/README.md#createerrorboundary"]
+    },
+    {
       "id": "storage-package",
       "name": "storage Package",
       "group": "storage",
