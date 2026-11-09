@@ -144,10 +144,12 @@ Where the rules stop:
 ## Bans oxlint covers
 
 A ban that oxlint expresses is a config entry in the app's `.oxlintrc.json` or `vite.config.ts`, with
-the message the reader sees. The entries below are Foundation's own, in the root `vite.config.ts`;
-`no-restricted-imports` and `no-restricted-properties` each take one entry, so an app merges them
-into the ones it has. `react/jsx-no-literals` has no message. Each reports a named import, `export
-{ X } from` and `export *`, and refuses `import * as NS` of the module whole. None sees `require` or `await import()`.
+the message the reader sees. Foundation's own entries are in the root `vite.config.ts`, the source of
+the messages; the JSON below shows their shape. `no-restricted-imports` and
+`no-restricted-properties` each take one entry, so an app merges them into the ones it has.
+`react/jsx-no-literals` has no message. An import rule reports a named import, `export { X } from`
+and `export *`, and refuses `import * as NS` of the module whole. None sees `require` or
+`await import()`.
 
 ```json
 {
