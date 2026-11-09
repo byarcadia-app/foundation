@@ -15,28 +15,19 @@ Grateful Me keeps its own copy.
 
 1. The app keeps its bundles as `src/localization/<language>/<namespace>.json`, as the `i18n`
    Package's Setup imports them, and its code as `.ts` and `.tsx` files under `src/`.
-2. Install it as an exact dev dependency:
+2. The Tool is private and never published, so an app does not install it. It runs from a checkout
+   of Foundation, after `pnpm install` there, on Node 24, which strips the types of `src/cli.ts`.
+   Run it at the root of the app:
 
    ```sh
-   pnpm add -D -E @byarcadia-app/locale-keys
-   ```
-
-3. Add a script, and run it wherever the app runs its checks: CI, a pre-push hook.
-
-   ```jsonc
-   // package.json
-   {
-     "scripts": {
-       "keys:check": "locale-keys",
-     },
-   }
+   node <foundation>/tools/locale-keys/src/cli.ts
    ```
 
 ## Usage
 
-`locale-keys` works on the app in its working directory, as a package script runs it. It takes no
-arguments: given one, it prints its usage and exits 2. It exits 0 when code reads every key, and 1
-with a message otherwise:
+`locale-keys` works on the app in its working directory. It takes no arguments: given one, it
+prints its usage and exits 2. It exits 0 when code reads every key, and 1 with a message
+otherwise:
 
 - **A key nothing reads.** It names the key and each bundle that holds it. Delete the key as text
   in each bundle, so the rest of the file keeps its formatting; a JSON round-trip rewrites it all.
