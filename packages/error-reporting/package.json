@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/error-reporting",
   "version": "0.1.2",
-  "description": "Sentry options with privacy defaults and a typed error reporter for React Native apps.",
+  "description": "Sentry options with privacy defaults, a typed error reporter and the root crash-screen boundary for React Native apps.",
   "keywords": [
     "error-reporting",
     "privacy",
@@ -36,11 +36,17 @@
   },
   "devDependencies": {
     "@sentry/react-native": "catalog:",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "happy-dom": "21.0.4",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "react-native": "catalog:"
   },
   "peerDependencies": {
-    "@sentry/react-native": "^8.0.0"
+    "@sentry/react-native": "^8.0.0",
+    "react": "^19.0.0"
   }
 }

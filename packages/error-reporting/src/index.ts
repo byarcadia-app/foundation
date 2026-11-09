@@ -1,3 +1,10 @@
+export { createErrorBoundary } from "./error-boundary.ts";
+export type {
+  ErrorBoundaryConfig,
+  ErrorBoundaryProps,
+  RenderErrorProps,
+} from "./error-boundary.ts";
+
 export { createErrorReporter } from "./error-reporter.ts";
 export type { ErrorReporter } from "./error-reporter.ts";
 

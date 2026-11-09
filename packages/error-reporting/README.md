@@ -2,7 +2,9 @@
 
 [Sentry](https://sentry.io/) error reporting for Expo apps that sends errors, never what a person
 wrote and never the screen. `createSentryOptions` builds the options for the app's own
-`Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations.
+`Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations;
+`createErrorBoundary` builds the root layout's `ErrorBoundary`, which reports the render error and
+draws the app's crash screen.
 
 ## Install
 
@@ -15,6 +17,7 @@ pnpm add @byarcadia-app/error-reporting @sentry/react-native
 | peer dependency        | version |
 | ---------------------- | ------- |
 | `@sentry/react-native` | ^8.0.0  |
+| `react`                | ^19.0.0 |
 
 ## Setup
 
@@ -41,7 +44,7 @@ Create the reporter once, typed by the app's own list of operations:
 // src/utils/error-reporter.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
-type Operation = "post.create" | "settings.export-journal" | "widget.update";
+type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
 ```
@@ -129,6 +132,45 @@ typed or touched.
 - In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
   instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
 
+## createErrorBoundary
+
+`createErrorBoundary({ reporter, renderError, onReported })` returns the component a root layout
+exports as expo-router's `ErrorBoundary`. It reports the render error once, under the operation
+`render`, and draws the app's `renderError`. The Package draws no UI of its own.
+
+| option        | type                               |                                                                           |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| `reporter`    | `ErrorReporter<"render">`          | the app's reporter, whose `Operation` union includes `"render"`           |
+| `renderError` | `({ error, retry }) => ReactNode`  | the app's crash screen                                                    |
+| `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
+
+```tsx
+// app/_layout.tsx
+import { createErrorBoundary } from "@byarcadia-app/error-reporting";
+import * as SplashScreen from "expo-splash-screen";
+
+import { CrashScreen } from "@/components/crash-screen";
+import { captureException, reportRejection } from "@/utils/error-reporter";
+
+export const ErrorBoundary = createErrorBoundary({
+  reporter: { captureException, reportRejection },
+  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
+  onReported: () => {
+    void SplashScreen.hideAsync();
+  },
+});
+```
+
+- The boundary renders in place of the root layout, so no provider of the layout stands above
+  `renderError`: draw it with React Native primitives, and read nothing from a context.
+- The report goes out in a layout effect, in the commit that mounts the screen, before any
+  `useEffect` of the screen. A re-render with the same error, and StrictMode's second effect run,
+  report nothing; a new error reports again.
+- `retry` calls expo-router's retry. A rejection is reported under `render` through
+  `reportRejection`, so the screen awaits nothing.
+- The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
+  it; the splash overlay and the crash copy are the app's.
+
 ## Errors
 
 The Package shows nothing. `captureException` and `reportRejection` send an error to Sentry tagged
@@ -141,7 +183,7 @@ value, which may be a person's text (see [createErrorReporter](#createerrorrepor
 
 The Package ships no `./testing` entry. Its own tests replace `@sentry/react-native` with a fake and
 set `__DEV__` to `false`, and an app's tests do the same to see the call: with `__DEV__` true the
-reporter only logs.
+reporter only logs. The boundary's tests render it with React Testing Library under happy-dom.
 
 ## Agent skill
 
@@ -162,7 +204,9 @@ The link points into `node_modules`, so each later install of the Package brings
 The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/capture-exception.ts`, `src/utils/sentry-scrub.ts` and the options in
-`src/utils/sentry.ts`. Grateful Me keeps its own copy.
+`src/utils/sentry.ts`. The boundary comes from `src/shared-components/crash-screen.tsx` at
+[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74), without its copy
+and its look. Grateful Me keeps its own copy.
 
 ## License
 

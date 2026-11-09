@@ -139,7 +139,7 @@
       "id": "error-reporting-package",
       "name": "error-reporting Package",
       "group": "error-reporting",
-      "summary": "Sentry error reporting for Expo apps: the entry point, manifest, build and test config, and the Sentry stand-in",
+      "summary": "Sentry error reporting and the crash-screen boundary: the entry point, manifest, build and test config, Sentry stand-in",
       "code": ["packages/error-reporting"],
       "docs": [
         "packages/error-reporting/README.md#install",
@@ -179,6 +179,14 @@
       "summary": "captureException and reportRejection, tagged by the app's own Operation union; development logs instead",
       "code": ["packages/error-reporting/src/error-reporter.ts"],
       "docs": ["packages/error-reporting/README.md#createerrorreporter"]
+    },
+    {
+      "id": "error-reporting-boundary",
+      "name": "createErrorBoundary",
+      "group": "error-reporting",
+      "summary": "The root layout's ErrorBoundary: reports the render error once and draws the app's renderError",
+      "code": ["packages/error-reporting/src/error-boundary.ts"],
+      "docs": ["packages/error-reporting/README.md#createerrorboundary"]
     },
     {
       "id": "storage-package",
