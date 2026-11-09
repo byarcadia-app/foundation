@@ -173,8 +173,9 @@ export default defineConfig({
         },
       },
       {
-        // `relativeDayLabel` keeps its four parameters and its `interface` until `dates` is next
-        // reworked; the two rules below hold in every other Package.
+        // Issue #254 leaves `dates` untouched: `relativeDayLabel` keeps its four parameters and its
+        // `interface`, and its tests import `#src/index.ts` beside the file. Every other Package holds
+        // the three rules.
         files: ["packages/dates/**"],
         rules: {
           "max-params": "off",
