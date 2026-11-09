@@ -31,8 +31,8 @@ linted or tested. Each one is versioned on its own.
 
 Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its README holds its setup.
 
-- One owner publishes every Package, and a fix to one releases the Packages that depend on it the
-  same day. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude`
+- One owner publishes every Package, and a fix to one releases the Packages that depend on it.
+  An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude`
   in its `pnpm-workspace.yaml`.
 - Packages ship ESM with type declarations, and the app owns every vendor SDK
   ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
