@@ -13,22 +13,21 @@ packer, configured in the root `vite.config.ts`.
 
 ## Commands
 
-| command                 | what it does                                                                                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, `adr-consequences`, test, build, `api-report` and `bundle-check`, then its Checks |
-| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                                                                                              |
-| `pnpm format`           | format check; `format:fix` writes                                                                                                                                                                                    |
-| `pnpm test`             | one test project per Package and per Tool                                                                                                                                                                            |
-| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                                         |
-| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                                                 |
-| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                                                                             |
-| `pnpm bundle-check`     | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`                                                                       |
-| `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                                                       |
-| `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                                                |
-| `pnpm adr-consequences` | each bullet of an ADR's Consequences is about one Package, or shared by all of them                                                                                                                                  |
-| `pnpm new-package`      | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                                              |
-| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                                    |
-| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                                   |
+| command                 | what it does                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, test, build, `api-report` and `bundle-check`, then its Checks |
+| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                                                                          |
+| `pnpm format`           | format check; `format:fix` writes                                                                                                                                                                |
+| `pnpm test`             | one test project per Package and per Tool                                                                                                                                                        |
+| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                     |
+| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                             |
+| `pnpm api-report`       | each public Package's and Tool's API report matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                                                         |
+| `pnpm bundle-check`     | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`                                                   |
+| `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                                   |
+| `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                            |
+| `pnpm new-package`      | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                          |
+| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                |
+| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                               |
 
 `pnpm install` builds anti-slop and `oxlint-config`'s typed entry. Lint loads both as a Consumer App
 does, so they exist before the Gate's build step. It also installs a pre-commit hook that formats,
@@ -167,19 +166,14 @@ the Package template, `templates/package/`, by hand, with two differences:
    `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
    ADR 0003 holds for Packages only, because only Packages run on Hermes.
 
-A Tool that ships only a data file has nothing to pack: `tsconfig` and `oxfmt-config` ship JSON,
-and `pnpm-config` ships YAML. It has no `build` script and no `pack` block. Its `files` and
-`exports` name the file, and `pnpm exec publint run tools/<name>` checks what npm would serve,
-since `pnpm build` skips it.
-`oxlint-config` ships a JSON file too, beside a typed entry its build packs, so it keeps an API
-report like any packed Tool.
+`oxlint-config` ships a JSON file beside a typed entry its build packs, so it keeps an API report
+like any packed Tool.
 
-A Tool that ships a command, such as `native-fingerprint` or `route-types`, packs `src/cli.ts`,
-which opens with `#!/usr/bin/env node`, for Node. Its `pack` adds `platform: "node"`,
-`fixedExtension: false`, which keeps the `.js` and `.d.ts` extensions `api-report` reads, and
-`exports: { bin: "src/cli.ts", exclude: ["cli"] }`. The build writes `bin` and marks the file
-executable, and `exports` names only `package.json`. Its API report is the `export {}` the entry
-emits.
+A Tool that ships a command packs `src/cli.ts`, which opens with `#!/usr/bin/env node`, for Node.
+Its `pack` adds `platform: "node"`, `fixedExtension: false`, which keeps the `.js` and `.d.ts`
+extensions `api-report` reads, and `exports: { bin: "src/cli.ts", exclude: ["cli"] }`. The build
+writes `bin` and marks the file executable, and `exports` names only `package.json`. Its API report
+is the `export {}` the entry emits.
 
 A Tool whose code imports Node's built-in modules, such as `anti-slop`, which oxlint loads on Node,
 adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
@@ -187,6 +181,13 @@ adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
 A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
 `pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the
 types.
+
+## Typed routes
+
+Expo Router types `Href` from `.expo/types/router.d.ts`, which `expo start` writes and the app's
+`.gitignore` keeps out. A Consumer App with `experiments.typedRoutes` on runs
+`expo customize tsconfig.json` in a fresh clone or in CI, before its type check: it runs the same
+generator without Metro, and it rewrites the app's `tsconfig.json` to include the file.
 
 ## Releasing
 
@@ -247,8 +248,7 @@ A breaking changeset looks like this:
 Each Package and Tool that is not private and has a `build` script commits its API report: the
 `.d.ts` files its build emits into `dist`, byte for byte, under its `api-report/`. The build emits
 the same declarations from the same source, so a review sees each change to the public API as a
-diff of that directory. A private one keeps no report, and neither does one with no build, such as
-`tsconfig`, which ships a JSON file.
+diff of that directory. A private one keeps no report, and neither does one with no build.
 
 The Gate's `pnpm api-report` step runs after the build and fails when:
 

@@ -1,8 +1,0 @@
-# byArcadia's supply-chain policy. A Consumer App delegates these settings to this file through
-# `include` in its `pnpm-workspace.yaml`; its README says what each one does.
-
-minimumReleaseAge: 10080
-minimumReleaseAgeStrict: true
-blockExoticSubdeps: true
-trustPolicy: no-downgrade
-strictDepBuilds: true
