@@ -57,7 +57,8 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
   [ADR 0003](docs/adr/0003-es2022-is-the-ceiling.md)). Every export carries an explicit type
   ([ADR 0002](docs/adr/0002-declarations-come-from-oxc.md)).
 - Code reaches a parent directory as `#src/…`, never `../`, and each relative or `#` specifier
-  carries its extension.
+  carries its extension. A sibling is imported as `./`
+  ([Adding a Package](docs/contributing/adding-a-package.md#adding-a-package)).
 - A test drives the unit through its public API, with fakes at the native boundary (ADR 0006). A
   bug fix carries a regression test.
 - A comment says what the code cannot, in at most three lines. Docs say what is true, not what

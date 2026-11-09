@@ -16,9 +16,11 @@ one the Gate accepts. From the copy:
 
 1. Replace `example`, its test and its README section with the Package's API. Code reaches a parent
    directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#` specifier
-   carries its extension; lint enforces both. A `test/` directory takes a `#test/*` entry in
-   `imports`. An option only the tests need, such as DOM types, goes in `tsconfig.test.json`: the
-   type check uses the options of the config that includes a file.
+   carries its extension; lint enforces both. A file beside the importer is imported as `./name.ts`,
+   never through its `imports` alias (`#src/name.ts` from `src/`, `#test/name.ts` from `test/`); lint
+   enforces that too. A `test/` directory takes a `#test/*` entry in `imports`. An option only the
+   tests need, such as DOM types, goes in `tsconfig.test.json`: the type check uses the options of
+   the config that includes a file.
 2. Fill the README skeleton, section by section ([The README outline](#the-readme-outline)). Open
    the summary of its Primitive with what the Package does.
 3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
