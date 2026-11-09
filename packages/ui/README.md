@@ -341,16 +341,16 @@ flag for each link and never subscribes:
 // src/app/+native-intent.tsx
 export const redirectSystemPath = createRedirectSystemPath({
   isComplete: () => store.getBoolean("onboardingComplete") ?? false,
-  homeHref: "/",
+  gateHref: "/",
 });
 ```
 
 | link                     | before the first run                    | after it |
 | ------------------------ | --------------------------------------- | -------- |
-| cold (`initial` is true) | `homeHref`, the route of `FirstRunGate` | the path |
+| cold (`initial` is true) | `gateHref`, the route of `FirstRunGate` | the path |
 | warm (the app is open)   | dropped (`null`)                        | the path |
 
-A warm link is dropped because `homeHref` would stack the first run over the screen on show.
+A warm link is dropped because `gateHref` would stack the first run over the screen on show.
 `+native-intent.tsx` runs outside React, so the guard takes no router.
 
 ## ScreenLayout
