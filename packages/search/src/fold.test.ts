@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { foldForSearch } from "#src/index.ts";
+import { foldForSearch } from "./index.ts";
 
 // A combining acute accent, built at runtime so no formatter can compose it into the letter before.
 const ACUTE = String.fromCodePoint(0x0301);

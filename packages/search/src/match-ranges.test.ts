@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchRanges } from "#src/index.ts";
+import { matchRanges } from "./index.ts";
 
 // A combining acute accent, built at runtime so no formatter can compose it into the letter before.
 const ACUTE = String.fromCodePoint(0x0301);
@@ -83,7 +83,7 @@ describe("matchRanges", () => {
     ],
   ] as const;
 
-  it.each(cases)("%s", (_name, value, needle, ranges) => {
+  it.each(cases)("%s", (...[_name, value, needle, ranges]) => {
     expect(matchRanges(value, needle)).toEqual(ranges);
   });
 });
