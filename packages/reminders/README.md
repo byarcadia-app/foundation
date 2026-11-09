@@ -3,12 +3,16 @@
 Local reminders for Expo apps, on the app's own
 [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/). The person picks a
 rhythm and a time; `createReminders` stores it, schedules it, puts it back on every launch, and
-reads the notification permission without ever asking for it unprompted.
+reads the notification permission without ever asking for it unprompted. `createTrialNotice`
+schedules the notice that a free trial is about to end, and `createNotificationTap` handles a tap on
+a notification.
 
 The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/modules/reminders/utils/permission.ts`, `schedule.ts`, `launch.ts`, `reminder.ts`,
-`storage.ts` and `hooks/use-reminder-permission.ts`. Grateful Me keeps its own copy.
+`storage.ts` and `hooks/use-reminder-permission.ts`; the trial notice and the tap from
+[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
+`utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
 
 ## Setup
 
@@ -189,6 +193,117 @@ call still runs. `rescheduleStoredReminder()` applies the stored rhythm on launc
 scheduled notifications on a restore, a reinstall or past its limit of 64. It never shows the
 dialog, and with no stored rhythm it touches nothing.
 
+## Trial notice
+
+`createTrialNotice` schedules the one notice that a free trial is about to end, and the app passes
+what is its own: the id prefix, the address a tap opens, and on each call the end of the trial, the
+permission and the copy.
+
+```ts
+// src/utils/trial-notice.ts
+import { createTrialNotice } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+
+export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
+
+export const { applyTrialNotice } = createTrialNotice({
+  notifications: Notifications,
+  idPrefix: "trial:",
+  href: TRIAL_NOTICE_HREF,
+});
+```
+
+Mount the call once, in the layout every signed-in screen shares, from the store's state and the
+permission the app already reads:
+
+```tsx
+const { permission } = useReminderPermission();
+const { isPremiumKnown, trialEndsAt, willRenew } = usePremium(); // the app's store state
+const priceLabel = useAnnualPriceLabel();
+
+useEffect(() => {
+  // Until the store answers, "no trial" is a default, and acting on it would cancel a real one.
+  if (!isPremiumKnown || permission === null) {
+    return;
+  }
+  applyTrialNotice({
+    // A trial cancelled in the store still runs to its end, and needs no notice about it.
+    trialEndsAt: willRenew === false ? null : trialEndsAt,
+    isPermissionGranted: permission.granted,
+    content: { body: i18n.t("trial.notice.body", { price: priceLabel }) },
+  }).catch(report);
+}, [isPremiumKnown, trialEndsAt, willRenew, permission, priceLabel]);
+```
+
+| field                 | type                       |                                                                  |
+| --------------------- | -------------------------- | ---------------------------------------------------------------- |
+| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`  |
+| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                             |
+| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`           |
+| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none |
+| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                       |
+| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it   |
+
+- The notice lands a day before the trial ends, at the same time of day. A time between 22:00 and
+  08:00 moves back to the latest 20:00 before it: earlier, never later, so the notice always comes
+  at least a day ahead.
+- Each call states the whole truth. It cancels the notice, then schedules one only for a date still
+  ahead and with the permission, so a call with no trial, no permission or a past date leaves none.
+- Calls run one after another, in the order they were made, so a newer call cancels whatever an
+  older call that overlapped it scheduled. A call that rejects rejects to its caller and the next
+  call still runs.
+- The id is `<idPrefix>end`. Give it a prefix that is not the reminders' prefix, and that neither
+  starts with the other: the reminders' cancel reaches every id under its prefix, and the notice's
+  call never cancels anything else. `createTrialNotice` throws on an empty `idPrefix`.
+- `content` gets the href added to its `data`, over any `url` it carries. The notice is a date
+  trigger, so it does not repeat.
+
+## Notification tap
+
+`createNotificationTap` returns a hook that handles the person's tap on a notification: it reports
+the tap, and opens the one address the app allows. Mount the hook once, in the layout a cold start
+from a tap reaches.
+
+```ts
+// src/utils/notification-tap.ts
+import { createNotificationTap } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+import { router } from "expo-router";
+
+import { track } from "@/utils/analytics";
+import { getStored } from "@/utils/storage";
+import { TRIAL_NOTICE_HREF } from "@/utils/trial-notice";
+
+export const useNotificationTap = createNotificationTap({
+  notifications: Notifications,
+  href: TRIAL_NOTICE_HREF,
+  isGateOpen: () => getStored("onboardingComplete"),
+  navigate: (href) => router.navigate(href),
+  onTap: (identifier) =>
+    track("notification_opened", { kind: identifier.startsWith("trial:") ? "trial" : "reminder" }),
+});
+```
+
+| field           | type                           |                                                                 |
+| --------------- | ------------------------------ | --------------------------------------------------------------- |
+| `notifications` | `NotificationTapNotifications` | the app's `import * as Notifications from "expo-notifications"` |
+| `href`          | `string`                       | the one address a tap may open                                  |
+| `isGateOpen`    | `() => boolean`                | the first-run gate, read when a tap arrives                     |
+| `navigate`      | `(href) => void`               | opens the href, such as `router.navigate`; typed as `href` is   |
+| `onTap`         | `(identifier) => void`         | optional; called once per tap, for the app's tracking           |
+
+For a response in the default action, in this order:
+
+1. `onTap` runs once per `identifier@date`. The count is held in the factory, not in the hook, so a
+   remount of the layout that holds the same response does not count it again.
+2. Only a `data.url` equal to `href` goes on. It is compared and never followed: `data` is whatever
+   was scheduled. A tap on a reminder, which carries no address, only opens the app.
+3. While `isGateOpen()` is false it stops. The response stays, so the next mount after the gate
+   opens navigates. A way in that calls `navigate` on its own skips the gate.
+4. It clears the response, then calls `navigate(href)`: a remount cannot open the href again.
+
+An action other than the default, such as one from a category the app adds, is ignored whole.
+
 ## Testing
 
 The Package reaches the SDK only through the module the app passes in. In the app's tests, pass an
@@ -202,6 +317,12 @@ object of type `ReminderNotifications` in its place: the five calls of the table
 | `getAllScheduledNotificationsAsync` | reads each `identifier`                              |
 | `cancelScheduledNotificationAsync`  | an identifier under `idPrefix`                       |
 | `scheduleNotificationAsync`         | `{ identifier, content, trigger }`, one per reminder |
+
+`createTrialNotice` takes an object of type `TrialNoticeNotifications` the same way: the same
+`cancelScheduledNotificationAsync` and `scheduleNotificationAsync`, with a `{ type: DATE, date }`
+trigger, and `SchedulableTriggerInputTypes` with `DATE: "date"`. `createNotificationTap` takes a
+`NotificationTapNotifications`: `DEFAULT_ACTION_IDENTIFIER`, `useLastNotificationResponse`, a hook
+that returns `undefined`, `null` or the last tap's response, and `clearLastNotificationResponse`.
 
 ## Agent skill
 

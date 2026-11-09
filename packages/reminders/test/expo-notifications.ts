@@ -1,6 +1,7 @@
 /*
  * The declarations of expo-notifications 57.0.24 that the Package calls, copied from its
- * `build/*.d.ts`; installing the SDK would bring all of `expo`. Types the Package never reads are cut.
+ * `build/*.d.ts`; installing the SDK would bring all of `expo`. Types the Package never reads are cut,
+ * and a notification's `data`, a record in the SDK, is cut to the `url` the Package reads.
  */
 declare enum SchedulableTriggerInputTypes {
   CALENDAR = "calendar",
@@ -52,6 +53,7 @@ export type NotificationContentInput = {
   title?: string | null;
   subtitle?: string | null;
   body?: string | null;
+  data?: { url?: unknown };
   badge?: number;
   sound?: boolean | "default" | "defaultCritical" | "defaultRingtone" | (string & {});
   launchImageName?: string;
@@ -87,6 +89,23 @@ declare function cancelScheduledNotificationAsync(identifier: string): Promise<v
 declare function scheduleNotificationAsync(request: NotificationRequestInput): Promise<string>;
 declare function setNotificationHandler(handler: null): void;
 
+type NotificationResponse = {
+  notification: {
+    date: number;
+    request: {
+      identifier: string;
+      content: { title: string | null; body: string | null; data: { url?: unknown } };
+      trigger: unknown;
+    };
+  };
+  actionIdentifier: string;
+  userText?: string;
+};
+
+declare const DEFAULT_ACTION_IDENTIFIER: "expo.modules.notifications.actions.DEFAULT";
+declare function useLastNotificationResponse(): NotificationResponse | null | undefined;
+declare function clearLastNotificationResponse(): void;
+
 /** `typeof Notifications` for `import * as Notifications from "expo-notifications"`. */
 export type ExpoNotifications = {
   SchedulableTriggerInputTypes: typeof SchedulableTriggerInputTypes;
@@ -96,4 +115,7 @@ export type ExpoNotifications = {
   cancelScheduledNotificationAsync: typeof cancelScheduledNotificationAsync;
   scheduleNotificationAsync: typeof scheduleNotificationAsync;
   setNotificationHandler: typeof setNotificationHandler;
+  DEFAULT_ACTION_IDENTIFIER: typeof DEFAULT_ACTION_IDENTIFIER;
+  useLastNotificationResponse: typeof useLastNotificationResponse;
+  clearLastNotificationResponse: typeof clearLastNotificationResponse;
 };

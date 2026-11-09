@@ -122,4 +122,90 @@ export declare function createReminders<Content, Types extends ReminderTriggerTy
  * through `@byarcadia-app/storage` takes a `ReminderSetting` and nothing else.
  */
 export declare const reminderSettingSchema: z.ZodMiniType<ReminderSetting, ReminderSetting>;
-export type { ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, Weekday };
+/** The slice of expo-notifications' `NotificationResponse` the tap reads. */
+type NotificationTapResponse = {
+  actionIdentifier: string;
+  notification: {
+    date: number;
+    request: {
+      identifier: string;
+      content: {
+        data?: {
+          url?: unknown;
+        };
+      };
+    };
+  };
+};
+/** The calls the Package makes on the app's expo-notifications module to handle a tap. */
+type NotificationTapNotifications = {
+  DEFAULT_ACTION_IDENTIFIER: string;
+  /** `undefined` until the SDK knows, `null` while no one has tapped. */
+  useLastNotificationResponse: () => NotificationTapResponse | null | undefined;
+  clearLastNotificationResponse: () => void;
+};
+type NotificationTapConfig<Href extends string> = {
+  /** The app's module: `import * as Notifications from "expo-notifications"`. */
+  notifications: NotificationTapNotifications;
+  /** The one address a tap may open, such as the settings route. */
+  href: Href;
+  /** Whether the app's first-run gate is open; read when a tap arrives, never cached. */
+  isGateOpen: () => boolean;
+  /** Opens `href`, such as the app's expo-router `router.navigate`. */
+  navigate: (href: Href) => void;
+  /** Called once per tap with the notification's identifier, for the app's tracking. */
+  onTap?: (identifier: string) => void;
+};
+export declare function createNotificationTap<Href extends string>(config: NotificationTapConfig<Href>): () => void;
+/** The trigger type a trial notice uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
+type TrialNoticeTriggerTypes = {
+  readonly DATE: string;
+};
+/** The one notice the Package schedules, on a date. */
+type TrialNoticeRequest<Content, Types extends TrialNoticeTriggerTypes> = {
+  identifier: string;
+  content: Content;
+  trigger: {
+    type: Types["DATE"];
+    date: Date;
+  };
+};
+/** What a notice's content carries for the Package: the `data` its `url` goes into. */
+type TrialNoticeContent = {
+  data?: {
+    url?: unknown;
+  };
+};
+/**
+ * The calls the Package makes on the app's expo-notifications module for the trial notice. `Content`
+ * is the module's content input, which carries the `data` the tap reads the href from.
+ */
+type TrialNoticeNotifications<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
+  SchedulableTriggerInputTypes: Types;
+  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
+  scheduleNotificationAsync: (request: TrialNoticeRequest<Content, NoInfer<Types>>) => Promise<string>;
+};
+type TrialNoticeConfig<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
+  /** The app's module: `import * as Notifications from "expo-notifications"`. */
+  notifications: TrialNoticeNotifications<Content, Types>;
+  /** Names the notice, as `<idPrefix>end`; the reminders' prefix and this one share no start. */
+  idPrefix: string;
+  /** Where a tap on the notice lands; the notice carries it as `data.url`. */
+  href: string;
+};
+type ApplyTrialNotice<Content> = {
+  /** The end of the trial, as a `Date` or the ISO string a store reports; `null` is no trial. */
+  trialEndsAt: Date | string | null;
+  isPermissionGranted: boolean;
+  /** What the notice shows; the Package adds the href to its `data`. */
+  content: NoInfer<Content>;
+};
+type TrialNotice<Content> = {
+  /**
+   * The one writer of the trial notice. Each call states the whole truth, so it cancels the notice
+   * first and schedules one only for a date still ahead and with the permission.
+   */
+  applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
+};
+export declare function createTrialNotice<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes>(config: TrialNoticeConfig<Content, Types>): TrialNotice<Content>;
+export type { ApplyTrialNotice, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, TrialNotice, TrialNoticeConfig, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeTriggerTypes, Weekday };

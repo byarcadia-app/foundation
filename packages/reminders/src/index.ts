@@ -22,3 +22,21 @@ export {
 export type { ReminderCadence, ReminderSetting, ReminderTime, Weekday } from "./reminder.ts";
 
 export { reminderSettingSchema } from "./schema.ts";
+
+export { createNotificationTap } from "./notification-tap.ts";
+export type {
+  NotificationTapConfig,
+  NotificationTapNotifications,
+  NotificationTapResponse,
+} from "./notification-tap.ts";
+
+export { createTrialNotice } from "./trial-notice.ts";
+export type {
+  ApplyTrialNotice,
+  TrialNotice,
+  TrialNoticeConfig,
+  TrialNoticeContent,
+  TrialNoticeNotifications,
+  TrialNoticeRequest,
+  TrialNoticeTriggerTypes,
+} from "./trial-notice.ts";
