@@ -58,7 +58,24 @@ describe("exportDataFile", () => {
     });
 
     expect(JSON.parse(written)).toMatchObject({ version: 2, exportedAt: NOW.toISOString() });
-    expect(Object.keys(JSON.parse(written))).toEqual(["version", "exportedAt"]);
+  });
+
+  it("leads the file with the envelope, ahead of the payload", async () => {
+    const { app, exportDataFile } = setup();
+    let written = "";
+    onShareSheet((options) => {
+      written = app.disk.get(options.url ?? "") ?? "";
+      return Promise.resolve({ action: "sharedAction" });
+    });
+
+    await exportDataFile({
+      fileName: "a.json",
+      version: 2,
+      payload: { notes: [], version: 9 },
+      now: NOW,
+    });
+
+    expect(Object.keys(JSON.parse(written))).toEqual(["version", "exportedAt", "notes"]);
   });
 
   it("resolves shared once the person shared, and deletes the file", async () => {
