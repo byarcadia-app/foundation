@@ -19,7 +19,8 @@
     { "id": "database", "name": "@byarcadia-app/database" },
     { "id": "new-package", "name": "@byarcadia-app/new-package" },
     { "id": "biometrics", "name": "@byarcadia-app/biometrics" },
-    { "id": "ui", "name": "@byarcadia-app/ui" }
+    { "id": "ui", "name": "@byarcadia-app/ui" },
+    { "id": "data-export", "name": "@byarcadia-app/data-export" }
   ],
   "primitives": [
     {
@@ -812,6 +813,51 @@
       "summary": "The CSS an app imports beside heroui-native/styles, whose @source points Uniwind at the Package's build",
       "code": ["packages/ui/styles.css"],
       "docs": ["packages/ui/README.md#setup"]
+    },
+    {
+      "id": "data-export-package",
+      "name": "data-export Package",
+      "group": "data-export",
+      "summary": "The export and import file for Expo apps: the entry point, manifest, build and test config, and the Share stand-in",
+      "code": ["packages/data-export"],
+      "docs": [
+        "packages/data-export/README.md#install",
+        "packages/data-export/README.md#peers",
+        "packages/data-export/README.md#setup",
+        "packages/data-export/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
+      ]
+    },
+    {
+      "id": "data-export-file",
+      "name": "createDataExport: export and import",
+      "group": "data-export",
+      "summary": "Writes a temp file, opens the share sheet and deletes the file in finally; picks a JSON file and returns its text",
+      "code": ["packages/data-export/src/create-data-export.ts"],
+      "docs": [
+        "packages/data-export/README.md#createdataexport",
+        "packages/data-export/README.md#errors"
+      ]
+    },
+    {
+      "id": "data-export-read",
+      "name": "readDataFile",
+      "group": "data-export",
+      "summary": "Reads a file's text with the app's zod schema, telling a newer version from an unreadable file",
+      "code": ["packages/data-export/src/read-data-file.ts"],
+      "docs": ["packages/data-export/README.md#readdatafile"]
+    },
+    {
+      "id": "data-export-skill",
+      "name": "The data-export agent skill",
+      "group": "data-export",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors, migration; README parts copied",
+      "code": ["packages/data-export/skills"],
+      "docs": [
+        "packages/data-export/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     }
   ]
 }
