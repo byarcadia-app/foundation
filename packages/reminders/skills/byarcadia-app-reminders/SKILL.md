@@ -269,13 +269,15 @@ Do this when the app sells a free trial, or opens a screen from a notification.
 
 1. Read the app's store state for the trial's end and whether it renews, its first-run gate, its
    router and its i18n copy for the notice.
-2. Create the notice and the hook in modules of their own, with a notice prefix apart from the
-   reminders', exported as `reminderIdPrefix`. One `href` constant goes to both.
+2. Create the notice and the hook in modules of their own, with a notice `idPrefix` apart from
+   the reminders', and export the reminders' `idPrefix` as one constant, which goes to
+   `createTrialNotice` as `reminderIdPrefix`. One `href` constant goes to both.
 3. Call `applyTrialNotice` in an effect of the layout every signed-in screen shares, once the store
    has answered and the permission is read. Pass `null` for `trialEndsAt` when the trial no longer
    renews. The app passes `trialEndsAt`; the Package never reads the store.
-4. Mount the tap hook in the layout a cold start from a tap reaches. `navigate` calls the router,
-   `isGateOpen` reads the first-run gate, and `onTap` calls the app's tracking, if it has any.
+4. Mount the tap hook in the layout a cold start from a tap reaches, one that renders after the
+   first-run gate opens. `navigate` calls the router, `isGateOpen` reads the gate, and `onTap`
+   calls the app's tracking by the prefixes it picks, if it has any.
 5. Run the app on a device with a trial a day and a few minutes ahead: the notice arrives, and a
    tap opens `href` once.
 
@@ -294,11 +296,12 @@ import * as Notifications from "expo-notifications";
 
 import { REMINDER_ID_PREFIX } from "@/utils/reminders"; // the `idPrefix` of `createReminders`
 
+export const TRIAL_ID_PREFIX = "trial:";
 export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
 
 export const { applyTrialNotice } = createTrialNotice({
   notifications: Notifications,
-  idPrefix: "trial:",
+  idPrefix: TRIAL_ID_PREFIX,
   reminderIdPrefix: REMINDER_ID_PREFIX,
   href: TRIAL_NOTICE_HREF,
 });
@@ -326,15 +329,15 @@ useEffect(() => {
 }, [isPremiumKnown, trialEndsAt, willRenew, permission, priceLabel]);
 ```
 
-| field                 | type                       |                                                                             |
-| --------------------- | -------------------------- | --------------------------------------------------------------------------- |
-| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`             |
-| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                                        |
-| `reminderIdPrefix`    | `string`                   | the `idPrefix` of `createReminders`; the notice's id must not start with it |
-| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`                      |
-| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none            |
-| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                                  |
-| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it              |
+| field                 | type                       |                                                                         |
+| --------------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`         |
+| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                                    |
+| `reminderIdPrefix`    | `string`                   | the very `idPrefix` the app gives `createReminders`: share one constant |
+| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`                  |
+| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none        |
+| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                              |
+| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it          |
 
 - The notice lands a day before the trial ends, at the same time of day. A time between 22:00 and
   08:00 moves back to the latest 20:00 before it: earlier, never later, so the notice always comes
@@ -367,16 +370,23 @@ import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 
 import { track } from "@/utils/analytics";
+import { REMINDER_ID_PREFIX } from "@/utils/reminders";
 import { getStored } from "@/utils/storage";
-import { TRIAL_NOTICE_HREF } from "@/utils/trial-notice";
+import { TRIAL_ID_PREFIX, TRIAL_NOTICE_HREF } from "@/utils/trial-notice";
 
 export const useNotificationTap = createNotificationTap({
   notifications: Notifications,
   href: TRIAL_NOTICE_HREF,
   isGateOpen: () => getStored("onboardingComplete"),
   navigate: (href) => router.navigate(href),
-  onTap: (identifier) =>
-    track("notification_opened", { kind: identifier.startsWith("trial:") ? "trial" : "reminder" }),
+  // Every notification of the app reaches `onTap`, so the app picks the ones it tracks.
+  onTap: (identifier) => {
+    if (identifier.startsWith(TRIAL_ID_PREFIX)) {
+      track("notification_opened", { kind: "trial" });
+    } else if (identifier.startsWith(REMINDER_ID_PREFIX)) {
+      track("notification_opened", { kind: "reminder" });
+    }
+  },
 });
 ```
 
@@ -394,8 +404,10 @@ For a response in the default action, in this order:
    remount of the layout that holds the same response does not count it again.
 2. Only a `data.url` equal to `href` goes on. It is compared and never followed: `data` is whatever
    was scheduled. A tap on a reminder, which carries no address, only opens the app.
-3. While `isGateOpen()` is false it stops. The response stays, so the next mount after the gate
-   opens navigates. A way in that calls `navigate` on its own skips the gate.
+3. While `isGateOpen()` is false it stops. The response stays, and `isGateOpen` is read again only
+   when a response arrives or the hook mounts: mount the hook in a layout that renders after the
+   gate opens, and the next mount navigates. A way in that calls `navigate` on its own skips the
+   gate.
 4. It clears the response, then calls `navigate(href)`: a remount cannot open the href again.
 
 An action other than the default, such as one from a category the app adds, is ignored whole.
