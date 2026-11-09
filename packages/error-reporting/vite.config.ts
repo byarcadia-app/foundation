@@ -18,7 +18,10 @@ export default defineProject({
     ],
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    // The boundary renders into a DOM.
+    environment: "happy-dom",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./test/setup.ts"],
     clearMocks: true,
     restoreMocks: true,
     // Each test stubs `__DEV__`, the global React Native sets to tell a development build apart.

@@ -5,6 +5,6 @@
     "types": ["react-native"]
   },
   "include": ["src"],
-  // Tests run on Node; tsconfig.test.json checks them with Node's types.
-  "exclude": ["src/**/*.test.ts"]
+  // Tests run under happy-dom; tsconfig.test.json checks them with the DOM types they need.
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }
