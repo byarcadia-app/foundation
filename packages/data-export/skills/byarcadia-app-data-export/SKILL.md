@@ -16,7 +16,7 @@ version's README.
 - It must tell a file from a newer app version apart from a damaged one.
 
 Do not put the app's schema, its import plan or its merge in the Package: they stay in the app. A
-copy in iCloud is no part of it.
+copy in iCloud belongs to a Package of its own (ADR 0010).
 
 ## Set it up in an Expo Router app
 
@@ -143,7 +143,7 @@ app's expo-file-system module, whole: the Package calls `File`, `Paths.cache` an
 | `payload`  | `object`         | the app's data, whatever JSON holds                           |
 | `now`      | `Date`, optional | the time written as `exportedAt`; defaults to now             |
 
-- The file holds `{ ...payload, version, exportedAt }` as indented JSON. A `version` or
+- The file holds `{ version, exportedAt, ...payload }` as indented JSON. A `version` or
   `exportedAt` in `payload` is overwritten.
 - The file is a temp file in the cache. It is not encrypted, so the Package deletes it in a
   `finally`, once the sheet closes, whether the share succeeded or threw. The copies that remain
@@ -189,8 +189,8 @@ a bad file is a result, and the app shows a message for `newer` and for `unreada
 
 A throw from the app's expo-file-system module or from the share sheet reaches the caller of
 `exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The temp file
-of an export is deleted first.
-The app reports it, with `error-reporting` or its own handler, and shows its own message.
+of an export is deleted first. The app reports it, with `error-reporting` or its own handler, and
+shows its own message.
 
 <!-- /README.md#errors -->
 

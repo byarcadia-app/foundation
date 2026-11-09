@@ -55,7 +55,7 @@ type PickDataFileResult = {
 };
 type DataExport = {
   /**
-   * Writes `{ ...payload, version, exportedAt }` as JSON to a temp file in the cache, opens the share
+   * Writes `{ version, exportedAt, ...payload }` as JSON to a temp file in the cache, opens the share
    * sheet on it and deletes the file once the sheet closes or fails. Resolves with whether the person
    * shared it; Android always reports a share.
    */

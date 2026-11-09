@@ -58,6 +58,7 @@ describe("exportDataFile", () => {
     });
 
     expect(JSON.parse(written)).toMatchObject({ version: 2, exportedAt: NOW.toISOString() });
+    expect(Object.keys(JSON.parse(written))).toEqual(["version", "exportedAt"]);
   });
 
   it("resolves shared once the person shared, and deletes the file", async () => {

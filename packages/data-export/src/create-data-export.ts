@@ -46,7 +46,7 @@ export type PickDataFileResult = { kind: "canceled" } | { kind: "picked"; text: 
 
 export type DataExport = {
   /**
-   * Writes `{ ...payload, version, exportedAt }` as JSON to a temp file in the cache, opens the share
+   * Writes `{ version, exportedAt, ...payload }` as JSON to a temp file in the cache, opens the share
    * sheet on it and deletes the file once the sheet closes or fails. Resolves with whether the person
    * shared it; Android always reports a share.
    */
@@ -69,7 +69,9 @@ export function createDataExport<Directory>(config: DataExportConfig<Directory>)
 
     try {
       file.create({ overwrite: true });
-      file.write(JSON.stringify({ ...payload, version, exportedAt: now.toISOString() }, null, 2));
+      // The envelope leads the file, and wins over a field of the same name in the payload.
+      const envelope = { version, exportedAt: now.toISOString() };
+      file.write(JSON.stringify({ ...envelope, ...payload, ...envelope }, null, 2));
 
       const { action } = await Share.share({ url: file.uri });
 
