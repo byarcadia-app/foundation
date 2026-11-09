@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/expo-sqlite/driver";
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 
-import { FOREIGN_KEYS_ON, JOURNAL_MODE_WAL } from "#src/pragmas.ts";
+import { FOREIGN_KEYS_ON, JOURNAL_MODE_WAL } from "./pragmas.ts";
 
 /** The connection the app opens once with expo-sqlite's `openDatabaseSync`. */
 type Connection = Parameters<typeof drizzle>[0];

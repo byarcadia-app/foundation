@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { excerptAround } from "#src/index.ts";
+import { excerptAround } from "./index.ts";
 
 describe("excerptAround", () => {
   const cases = [
@@ -19,7 +19,7 @@ describe("excerptAround", () => {
     ],
   ] as const;
 
-  it.each(cases)("%s", (_name, value, needle, lead, excerpt) => {
+  it.each(cases)("%s", (...[_name, value, needle, lead, excerpt]) => {
     expect(excerptAround(value, needle, lead)).toBe(excerpt);
   });
 });

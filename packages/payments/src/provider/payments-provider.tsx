@@ -17,8 +17,9 @@ import Purchases, {
 } from "react-native-purchases";
 
 import { errors, operations, type PaymentsError } from "#src/errors.ts";
-import { PaymentsInternalsContext, type PaymentsInternals } from "#src/provider/internals.ts";
 import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
+
+import { PaymentsInternalsContext, type PaymentsInternals } from "./internals.ts";
 
 const isCancellation = (
   error: unknown,
@@ -28,7 +29,7 @@ const isCancellation = (
   "code" in error &&
   error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 
-export interface PaymentsContextValue {
+export type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
@@ -47,12 +48,12 @@ export interface PaymentsContextValue {
   /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
-}
+};
 
 export const PaymentsContext: Context<PaymentsContextValue | null> =
   createContext<PaymentsContextValue | null>(null);
 
-interface ProviderState {
+type ProviderState = {
   isReady: boolean;
   isPro: boolean;
   isInTrial: boolean;
@@ -62,7 +63,7 @@ interface ProviderState {
   initError: PaymentsError | null;
   customerInfoError: PaymentsError | null;
   managementURL: string | null;
-}
+};
 
 const INITIAL_STATE: ProviderState = {
   isReady: false,
@@ -76,9 +77,9 @@ const INITIAL_STATE: ProviderState = {
   managementURL: null,
 };
 
-interface PaymentsProviderProps<Source extends string> extends PaymentsConfig<Source> {
+type PaymentsProviderProps<Source extends string> = {
   children: ReactNode;
-}
+} & PaymentsConfig<Source>;
 
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement

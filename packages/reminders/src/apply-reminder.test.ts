@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { ReminderSetting } from "#src/index.ts";
 import { createAppReminders } from "#test/app-reminders.ts";
+
+import type { ReminderSetting } from "./index.ts";
 
 const at20 = { hour: 20, minute: 0 };
 

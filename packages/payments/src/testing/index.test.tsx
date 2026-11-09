@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { PaymentsProvider, useOfferings, usePaywall, usePayments } from "#src/index.ts";
+
 import Purchases, {
   customerInfo,
   emitCustomerInfo,
@@ -12,7 +13,7 @@ import Purchases, {
   PURCHASES_ERROR_CODE,
   resetFakePurchases,
   standardOfferings,
-} from "#src/testing/index.ts";
+} from "./index.ts";
 
 /** A paywall screen as a Consumer App writes one, reduced to its price button and Pro state. */
 function Paywall() {

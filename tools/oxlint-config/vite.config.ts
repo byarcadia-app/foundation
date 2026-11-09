@@ -3,7 +3,7 @@ import type { UserWorkspaceConfig } from "vite-plus";
 
 import { base } from "../../pack.base.ts";
 
-// The typed entry; `preset.json` ships beside it, as `.oxlintrc.json` extends it by path.
+// The config object, built to `dist` and typed as oxlint's `OxlintConfig`.
 const config: UserWorkspaceConfig = defineProject({
   pack: { ...base, entry: "src/index.ts" },
 });

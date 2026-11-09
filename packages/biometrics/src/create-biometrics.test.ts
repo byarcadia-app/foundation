@@ -1,8 +1,9 @@
 import { describe, expectTypeOf, it } from "vite-plus/test";
 
-import { createBiometrics } from "#src/index.ts";
-import type { Biometrics } from "#src/index.ts";
 import type { ExpoLocalAuthentication } from "#test/expo-local-authentication.ts";
+
+import { createBiometrics } from "./index.ts";
+import type { Biometrics } from "./index.ts";
 
 /** What an app writes, over expo-local-authentication's own declarations. */
 function createExpoBiometrics(localAuthentication: ExpoLocalAuthentication): Biometrics {

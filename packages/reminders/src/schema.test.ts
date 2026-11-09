@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { REMINDER_CADENCES, reminderSettingSchema, WEEKDAYS } from "#src/index.ts";
-import type { ReminderSetting } from "#src/index.ts";
+import { REMINDER_CADENCES, reminderSettingSchema, WEEKDAYS } from "./index.ts";
+import type { ReminderSetting } from "./index.ts";
 
 const time = { hour: 20, minute: 0 };
 

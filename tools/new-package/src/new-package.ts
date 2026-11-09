@@ -66,19 +66,16 @@ function readCatalogue(root: string): Catalogue {
   return parsed;
 }
 
-/** Why `name` is taken, or `undefined` while it is free. */
-function takenBy(
-  root: string,
-  name: string,
-  catalogue: Catalogue,
-  added: Entries,
-): string | undefined {
+/** Why a Package or a Tool already holds `name`, or `undefined` while none does. */
+function unitTakenBy(root: string, name: string): string | undefined {
   const unit = [join("packages", name), join("tools", name)].find((path) =>
     existsSync(join(root, path)),
   );
-  if (unit !== undefined) {
-    return `${unit} exists`;
-  }
+  return unit === undefined ? undefined : `${unit} exists`;
+}
+
+/** Why the catalogue already holds `name` or an entry of the template, or `undefined`. */
+function catalogueTakenBy(name: string, catalogue: Catalogue, added: Entries): string | undefined {
   if (catalogue.groups.some((group) => group.id === name)) {
     return `${catalogueFile} has a group "${name}"`;
   }
@@ -110,7 +107,7 @@ export function newPackage(root: string, name: string): string[] {
   }
   const catalogue = readCatalogue(root);
   const added = readTemplateEntries(root, name);
-  const taken = takenBy(root, name, catalogue, added);
+  const taken = unitTakenBy(root, name) ?? catalogueTakenBy(name, catalogue, added);
   if (taken !== undefined) {
     throw new Error(`@byarcadia-app/${name} is taken: ${taken}`);
   }

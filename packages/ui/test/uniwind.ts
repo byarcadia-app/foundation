@@ -115,7 +115,7 @@ export function withUniwind(
   options?: { style: { fromClassName: "className" } },
 ): (props: StyledGlassViewProps) => ReactElement {
   if (options === undefined) {
-    return (props) => createElement(Component, { ...props, glassEffectStyle: undefined });
+    return ({ glassEffectStyle: _claimed, ...props }) => createElement(Component, props);
   }
   return ({ className, ...props }) => {
     const style =

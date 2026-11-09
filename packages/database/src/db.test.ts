@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { createDatabase } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
 import { createFakeConnection } from "#test/fake-connection.ts";
 import { applyMigrations, lists, migrationsFolder, schema } from "#test/fixture/index.ts";
 import { addItem, titlesOf } from "#test/fixture/queries.ts";
+
+import { createDatabase } from "./index.ts";
 
 describe("Db", () => {
   it("takes the test database and its transaction", async () => {

@@ -135,7 +135,7 @@ export function IconButton({
   if (glass.renders && variant !== "plain") {
     return (
       <glass.View
-        className={className}
+        {...(className === undefined ? {} : { className })}
         style={{
           width: diameter,
           height: diameter,
@@ -147,7 +147,7 @@ export function IconButton({
         colorScheme={colorScheme}
         // The glass gives the native press feedback, so this path skips HeroUI's scale animation.
         isInteractive={!isDisabled}
-        tintColor={variant === "accent" ? accentColor : undefined}>
+        {...(variant === "accent" ? { tintColor: accentColor } : {})}>
         <Pressable
           className="flex-1 items-center justify-center"
           disabled={isDisabled}
@@ -166,12 +166,9 @@ export function IconButton({
     <Button
       isIconOnly
       variant={BUTTON_VARIANT[variant]}
-      className={cn(
-        sizeClassName,
-        "rounded-full",
-        hasHairline && "border border-border",
-        className,
-      )}
+      className={
+        cn(sizeClassName, "rounded-full", hasHairline && "border border-border", className) ?? ""
+      }
       isDisabled={isDisabled}
       onPress={handlePress}
       accessibilityLabel={accessibilityLabel}

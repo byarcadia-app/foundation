@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
 
-import { checkSkillSections, updateSkillSections } from "#src/skill-sections.ts";
 import { primitives, read, repository, write } from "#test/fixture.ts";
+
+import { checkSkillSections, updateSkillSections } from "./skill-sections.ts";
 
 const skill = "packages/a/skills/fixture-a/SKILL.md";
 

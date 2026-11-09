@@ -1,10 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
-import { createReminders } from "#src/index.ts";
-import type { Reminders } from "#src/index.ts";
 import { createMemoryStorage } from "#test/app-reminders.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
 import { createFakeNotifications, GRANTED } from "#test/fake-notifications.ts";
+
+import { createReminders } from "./index.ts";
+import type { Reminders } from "./index.ts";
 
 /** What an app writes at its root, over expo-notifications' own declarations. */
 function createExpoReminders(notifications: ExpoNotifications): Reminders {

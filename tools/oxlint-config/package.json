@@ -18,14 +18,10 @@
     "directory": "tools/oxlint-config"
   },
   "files": [
-    "dist",
-    "preset.json"
+    "dist"
   ],
   "type": "module",
   "sideEffects": false,
-  "imports": {
-    "#preset.json": "./preset.json"
-  },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"
@@ -35,6 +31,15 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
+    "oxlint": "1.89.0",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "oxlint": "1.89.0"
+  },
+  "peerDependenciesMeta": {
+    "oxlint": {
+      "optional": true
+    }
   }
 }

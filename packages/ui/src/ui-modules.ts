@@ -57,7 +57,7 @@ export type SymbolsModule = {
 type HrefParam = string | number | undefined | null | (string | number)[];
 
 /** A route, as expo-router's `Href` takes one: a path, or a pathname with its params. */
-export type UiHref = string | { pathname: string; params?: { [param: string]: HrefParam } };
+export type UiHref = string | { pathname: string; params?: Record<string, HrefParam> };
 
 /** The app's words for the alert buttons: the Package ships no language. */
 export type AlertLabels = {

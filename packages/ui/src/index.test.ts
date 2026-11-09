@@ -1,13 +1,14 @@
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
-import * as ui from "#src/index.ts";
-import type { GlassEffectModule, SymbolsModule, UiRouter } from "#src/index.ts";
 import type {
   ExpoGlassEffect,
   ExpoRouter,
   ExpoSymbols,
   TypedExpoRouter,
 } from "#test/expo-modules.ts";
+
+import * as ui from "./index.ts";
+import type { GlassEffectModule, SymbolsModule, UiRouter } from "./index.ts";
 
 describe("the modules an app imports from ui", () => {
   test("ui exports the accessibility, color scheme and haptics modules", () => {

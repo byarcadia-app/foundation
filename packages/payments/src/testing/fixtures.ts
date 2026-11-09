@@ -145,13 +145,13 @@ export const discountedFirstMonth: PurchasesIntroPrice = {
   periodNumberOfUnits: 1,
 };
 
-interface ProductSpec {
+type ProductSpec = {
   identifier: string;
   price: number;
   pricePerYear: number | null;
   subscriptionPeriod: string;
   introPrice?: PurchasesIntroPrice | null;
-}
+};
 
 function storeProduct(spec: ProductSpec, offeringIdentifier: string): PurchasesStoreProduct {
   const priceString = `${spec.price.toFixed(2).replace(".", ",")} zł`;

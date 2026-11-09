@@ -1,5 +1,5 @@
-import { checkSkillSections, updateSkillSections } from "#src/skill-sections.ts";
-import type { Problem } from "#src/skill-sections.ts";
+import { checkSkillSections, updateSkillSections } from "./skill-sections.ts";
+import type { Problem } from "./skill-sections.ts";
 
 const usage = "Usage: pnpm skill-sections [--update]";
 

@@ -26,10 +26,10 @@ packer, configured in the root `vite.config.ts`.
 
 ## Install
 
-`pnpm install` builds `oxlint-config`'s typed entry. Lint loads it as a Consumer App does, so it
+`pnpm install` builds `oxlint-config`'s config object. Lint loads it as a Consumer App does, so it
 exists before the Gate's build step. Lint loads anti-slop from its TypeScript source, so a rule edit
 reaches lint with no build. `pnpm install` also installs a pre-commit hook that formats, lints and
-type-checks the staged files. An edit to `oxlint-config`'s `preset.json` reaches lint after
+type-checks the staged files. An edit to `oxlint-config`'s `src/index.ts` reaches lint after
 `pnpm build`.
 
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a

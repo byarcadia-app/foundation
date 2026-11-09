@@ -10,9 +10,9 @@ import { errors, type PaymentsError } from "#src/errors.ts";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
-interface UseOfferingsOptions {
+type UseOfferingsOptions = {
   refetchKey?: string | number;
-}
+};
 
 const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage =>
   offer?.product.introPrice?.price === 0;
@@ -60,15 +60,15 @@ const savingsPercentage = (
   return Math.floor(((price - cheaper) / price) * 100);
 };
 
-interface Offers {
-  monthlyOffer?: PurchasesPackage;
-  annualOffer?: PurchasesPackage;
-  rescueOffer?: PurchasesPackage;
+type Offers = {
+  monthlyOffer?: PurchasesPackage | undefined;
+  annualOffer?: PurchasesPackage | undefined;
+  rescueOffer?: PurchasesPackage | undefined;
   monthlyHasTrial: boolean;
   annualHasTrial: boolean;
-}
+};
 
-interface UseOfferingsResult {
+type UseOfferingsResult = {
   isLoading: boolean;
   error: PaymentsError | null;
   refetch: () => void;
@@ -79,7 +79,7 @@ interface UseOfferingsResult {
   annualHasTrial: boolean;
   annualDiscountPercentage: number | undefined;
   rescueOffsetDiscountPercentage: number | undefined;
-}
+};
 
 const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
 

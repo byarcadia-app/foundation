@@ -60,6 +60,8 @@ export function useKeyboardBlock(
       }
 
       scrollHost.measureInWindow((_scrollX, scrollTop) => {
+        // React Native calls `measureInWindow` back with `(x, y, width, height)`.
+        // oxlint-disable-next-line max-params
         node.measureInWindow((_x, top, _width, height) => {
           if (inputTop < top || inputTop >= top + height) {
             return;

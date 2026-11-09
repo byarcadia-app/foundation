@@ -7,11 +7,11 @@ import { expect, test } from "vite-plus/test";
 // One Vite+ bump moves five pins (ADR 0005). Dependabot proposes `vite-plus`, `oxlint` and
 // `@oxlint/plugins`, never the `vite` catalog alias, so a bump that splits them fails here.
 
-interface Installed {
+type Installed = {
   name: string;
   version: string;
   url: URL;
-}
+};
 
 function isManifest(value: unknown): value is Pick<Installed, "name" | "version"> {
   return (

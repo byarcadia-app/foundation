@@ -32,12 +32,12 @@ export async function launchApp({
   ...gates
 }: Launch = {}) {
   vi.resetModules();
-  const reactNative = await import("#test/react-native.tsx");
-  const uniwind = await import("#test/uniwind.ts");
-  const heroui = await import("#test/heroui-native.tsx");
-  const keyboard = await import("#test/keyboard-controller.tsx");
-  const safeArea = await import("#test/safe-area-context.ts");
-  const reanimated = await import("#test/reanimated.ts");
+  const reactNative = await import("./react-native.tsx");
+  const uniwind = await import("./uniwind.ts");
+  const heroui = await import("./heroui-native.tsx");
+  const keyboard = await import("./keyboard-controller.tsx");
+  const safeArea = await import("./safe-area-context.ts");
+  const reanimated = await import("./reanimated.ts");
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   uniwind.paintTheme(theme);
   safeArea.setDeviceInsets(insets);

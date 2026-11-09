@@ -464,7 +464,7 @@
       "id": "oxlint-config-tool",
       "name": "oxlint-config Tool",
       "group": "oxlint-config",
-      "summary": "The preset an Expo app's lint config extends: plugins, categories and rules in preset.json; manifest, build, test",
+      "summary": "The preset an Expo app's lint config extends: plugins, categories and rules in src/index.ts; manifest, build, test",
       "code": ["tools/oxlint-config"],
       "docs": [
         "tools/oxlint-config/README.md#setup",
@@ -476,7 +476,7 @@
       "id": "oxlint-config-typed-entry",
       "name": "The typed entry",
       "group": "oxlint-config",
-      "summary": "preset.json narrowed to oxlint's levels, so extends in oxlint.config.ts or Vite+'s lint takes it with no cast",
+      "summary": "The default export, a defineConfig object that extends in oxlint.config.ts or Vite+'s lint takes with no cast",
       "code": ["tools/oxlint-config/src"],
       "docs": [
         "tools/oxlint-config/README.md#oxlintconfigmts",

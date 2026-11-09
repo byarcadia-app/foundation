@@ -19,7 +19,7 @@ export function appHaptics(setup: Setup = {}) {
   const haptics: Haptics = createHaptics({
     haptics: device,
     isEnabled: setup.readSwitch ?? (() => isEnabled),
-    onError: setup.onError,
+    ...(setup.onError === undefined ? {} : { onError: setup.onError }),
   });
 
   return {

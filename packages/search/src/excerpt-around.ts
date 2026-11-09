@@ -1,4 +1,4 @@
-import { matchRanges } from "#src/match-ranges.ts";
+import { matchRanges } from "./match-ranges.ts";
 
 /**
  * `value` shifted so the first hit is near the top of a clamped text, with "…" standing for what was

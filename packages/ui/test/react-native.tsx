@@ -47,7 +47,7 @@ export function listenerCount(event: SettingEvent): number {
 export type AlertButton = { text?: string; onPress?: () => void; style?: "cancel" | "destructive" };
 
 /** One `Alert.alert` call: what the person reads and the buttons they can press. */
-export type ShownAlert = { title: string; message?: string; buttons: AlertButton[] };
+export type ShownAlert = { title: string; message?: string | undefined; buttons: AlertButton[] };
 
 /** Every alert shown since the stand-in loaded, in order. */
 export const shownAlerts: ShownAlert[] = [];
@@ -68,7 +68,7 @@ export type LayoutEvent = { nativeEvent: { layout: Rect } };
 type StyleInput = ViewStyle | StyleInput[] | false | null | undefined;
 
 /** A host view as the platform keeps it: the `onLayout` it fires and the style it draws. */
-type Host = { onLayout?: (event: LayoutEvent) => void; style: ViewStyle };
+type Host = { onLayout?: ((event: LayoutEvent) => void) | undefined; style: ViewStyle };
 
 const hosts = new WeakMap<Element, Host>();
 const windowRects = new WeakMap<Element, Rect>();
@@ -100,6 +100,8 @@ export function hostRef(
   };
 }
 
+// React Native calls `measureInWindow` back with `(x, y, width, height)`.
+// oxlint-disable-next-line max-params
 type WindowCallback = (x: number, y: number, width: number, height: number) => void;
 
 type HostElement = {

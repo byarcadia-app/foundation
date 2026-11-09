@@ -10,4 +10,4 @@ Packages compile and type-check against ES2022 (`target` and `lib` in `tsconfig.
 
 Lint advice that needs a later level stays off: `unicorn/no-array-sort` and `unicorn/no-array-reverse` point to `toSorted` and `toReversed`, which are ES2023. Raising the ceiling starts with checking what the Hermes version in Consumer Apps supports.
 
-A Consumer App sets the same ceiling in its own `tsconfig.json`: `target` and `lib` at ES2022, after `expo/tsconfig.base`. Consumer Apps and Foundation get the same lint offs from `@byarcadia-app/oxlint-config` (`tools/oxlint-config/preset.json`), which the root `vite.config.ts` extends.
+A Consumer App sets the same ceiling in its own `tsconfig.json`: `target` and `lib` at ES2022, after `expo/tsconfig.base`. Consumer Apps and Foundation get the same lint offs from `@byarcadia-app/oxlint-config` (`tools/oxlint-config/src/index.ts`), which the root `vite.config.ts` extends.

@@ -22,7 +22,7 @@ type PaywallScreen = { is_rescue_offer: boolean };
  * Each event this Package tracks, by name, with its params. `Source` is the union of sources the app
  * gives `useRestore`; the paywalls add `"paywall"` and `"rescue_paywall"`.
  */
-export interface PaymentsEventMap<Source extends string = never> {
+export type PaymentsEventMap<Source extends string = never> = {
   paywall_subscription_type_changed: { type: PlanType };
   paywall_purchase_package: PaywallPurchase;
   paywall_purchase_success: PaywallPurchase;
@@ -34,7 +34,7 @@ export interface PaymentsEventMap<Source extends string = never> {
   restore_purchases: RestoreParams<Source>;
   restore_purchases_success: RestoreParams<Source>;
   restore_failed: RestoreParams<Source>;
-}
+};
 
 /**
  * One tracked event as `onTrackEvent` receives it. A handler that takes `(name, params)` sees
@@ -50,7 +50,7 @@ export type PaymentsEvent<Source extends string = never> = {
  * @example
  * const config: PaymentsConfig<"settings"> = { entitlementName: "Pro" };
  */
-export interface PaymentsConfig<Source extends string = never> {
+export type PaymentsConfig<Source extends string = never> = {
   entitlementName: string;
   /**
    * Stands in for the store's entitlement in a development build: `isPro` takes its value, with no
@@ -69,4 +69,4 @@ export interface PaymentsConfig<Source extends string = never> {
     ) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
   };
-}
+};

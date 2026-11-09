@@ -70,9 +70,7 @@ type HrefParam = string | number | undefined | null | (string | number)[];
 /** A route, as expo-router's `Href` takes one: a path, or a pathname with its params. */
 type UiHref = string | {
   pathname: string;
-  params?: {
-    [param: string]: HrefParam;
-  };
+  params?: Record<string, HrefParam>;
 };
 /** The app's words for the alert buttons: the Package ships no language. */
 type AlertLabels = {

@@ -1,7 +1,7 @@
 import type RealPurchases from "react-native-purchases";
 import type { CustomerInfo, CustomerInfoUpdateListener } from "react-native-purchases";
 
-import { customerInfo } from "#src/testing/fixtures.ts";
+import { customerInfo } from "./fixtures.ts";
 
 /** The SDK calls the Package makes, and the two an app makes at its root. */
 export type FakePurchases = Pick<

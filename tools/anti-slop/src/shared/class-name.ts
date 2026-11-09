@@ -111,10 +111,10 @@ export function reachedClassNameAttribute(
   return null;
 }
 
-export interface ReachedClass {
+export type ReachedClass = {
   element: ESTree.JSXElementName;
   tokens: string[];
-}
+};
 
 // The tokens of fixed class text and the element whose class attribute the text reaches.
 export function reachedClass(node: ESTree.Node, sourceCode: SourceCode): ReachedClass | null {

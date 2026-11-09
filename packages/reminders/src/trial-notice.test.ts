@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { createTrialNotice } from "#src/index.ts";
 import { createAppReminders, REMINDER_PREFIX } from "#test/app-reminders.ts";
 import { createAppTrialNotice, TRIAL_HREF, TRIAL_PREFIX } from "#test/app-trial-notice.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
 import { createFakeNotifications, GRANTED } from "#test/fake-notifications.ts";
+
+import { createTrialNotice } from "./index.ts";
 
 const content = { body: "Your trial ends tomorrow" };
 

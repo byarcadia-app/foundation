@@ -3,10 +3,11 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
 import { migrationsFolder, schema } from "#test/fixture/index.ts";
 import migrations from "#test/fixture/migrations/migrations.js";
+
+import { type Db, MigrationGate, type Migrations, type Seed } from "./index.ts";
 
 /** A table only the gate's migration creates: a child that reads it fails before that migration. */
 const notes = sqliteTable("notes", {

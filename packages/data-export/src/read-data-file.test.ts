@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { readDataFile } from "#src/index.ts";
+import { readDataFile } from "./index.ts";
 
 const backupV2 = z.object({
   version: z.literal(2),

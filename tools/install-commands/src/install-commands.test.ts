@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
 
-import { checkInstallCommands } from "#src/install-commands.ts";
 import { repository, setup, write } from "#test/fixture.ts";
+
+import { checkInstallCommands } from "./install-commands.ts";
 
 test("a README that installs an Expo SDK module with `pnpm add` fails, naming the line and module", () => {
   const root = repository();

@@ -2,10 +2,10 @@ import type { ESTree } from "@oxlint/plugins";
 
 import { staticMemberName } from "./syntax.ts";
 
-export interface NamedImport {
+export type NamedImport = {
   specifier: ESTree.ImportSpecifier;
   imported: string;
-}
+};
 
 // The export a specifier brings in, whatever local name it takes: `a` for `import { a as b }`.
 export function importedName(specifier: ESTree.ImportSpecifier): string {

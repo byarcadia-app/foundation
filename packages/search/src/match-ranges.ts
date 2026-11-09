@@ -1,4 +1,4 @@
-import { normalizeForSearch } from "#src/fold.ts";
+import { normalizeForSearch } from "./fold.ts";
 
 type TextRange = { start: number; end: number };
 

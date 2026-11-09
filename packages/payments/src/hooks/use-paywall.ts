@@ -2,51 +2,52 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { useOneAtATime } from "#src/hooks/use-one-at-a-time.ts";
-import { useRestoreAction } from "#src/hooks/use-restore.ts";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 import type { PaymentsEventMap } from "#src/types.ts";
 
+import { useOneAtATime } from "./use-one-at-a-time.ts";
+import { useRestoreAction } from "./use-restore.ts";
+
 type SubscriptionType = "monthly" | "annual";
 
-interface SharedPaywallOptions {
+type SharedPaywallOptions = {
   onClose?: () => void;
   onPurchaseFailed?: () => void;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
   termsUrl?: string;
   privacyUrl?: string;
-}
+};
 
 /** The main paywall: a monthly and an annual plan to pick from. */
-export interface MainPaywallOptions extends SharedPaywallOptions {
+export type MainPaywallOptions = {
   variant: "main";
-  monthlyOffer?: PurchasesPackage;
-  annualOffer?: PurchasesPackage;
+  monthlyOffer?: PurchasesPackage | undefined;
+  annualOffer?: PurchasesPackage | undefined;
   onPurchaseSuccess?: (subscriptionType: SubscriptionType) => void;
-}
+} & SharedPaywallOptions;
 
 /** The rescue paywall: one discounted package. */
-export interface RescuePaywallOptions extends SharedPaywallOptions {
+export type RescuePaywallOptions = {
   variant: "rescue";
-  rescueOffer?: PurchasesPackage;
+  rescueOffer?: PurchasesPackage | undefined;
   onPurchaseSuccess?: () => void;
-}
+} & SharedPaywallOptions;
 
-interface PaywallActions {
+type PaywallActions = {
   isPurchasing: boolean;
   handleTermsPress: () => void;
   handlePrivacyPress: () => void;
   handleClosePress: () => void;
   handleRestorePurchases: () => Promise<void>;
   handlePurchasePackage: () => Promise<void>;
-}
+};
 
-interface MainPaywallResult extends PaywallActions {
+type MainPaywallResult = {
   subscriptionType: SubscriptionType;
   handleSubscriptionTypeChange: (type: SubscriptionType) => void;
-}
+} & PaywallActions;
 
 /**
  * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen

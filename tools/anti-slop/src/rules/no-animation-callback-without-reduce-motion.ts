@@ -4,10 +4,10 @@ import type { ESTree, Rule } from "@oxlint/plugins";
 import { ModuleImports } from "#src/shared/module-imports.ts";
 import { staticPropertyKey } from "#src/shared/syntax.ts";
 
-interface AnimationArguments {
+type AnimationArguments = {
   config: number;
   callback: number;
-}
+};
 
 // Where each animation takes its config and its completion callback.
 const ANIMATIONS: ReadonlyMap<string, AnimationArguments> = new Map([

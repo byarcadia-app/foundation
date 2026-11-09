@@ -26,7 +26,7 @@ export function tapResponse(
 ): NotificationTapResponse {
   return {
     actionIdentifier,
-    notification: { date, request: { identifier, content: { data } } },
+    notification: { date, request: { identifier, content: data === undefined ? {} : { data } } },
   };
 }
 

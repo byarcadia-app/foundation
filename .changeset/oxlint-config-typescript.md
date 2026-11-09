@@ -1,0 +1,19 @@
+---
+"@byarcadia-app/oxlint-config": minor
+---
+
+**Breaking:** the preset is a config object authored in TypeScript with oxlint's `defineConfig`, and `preset.json` leaves the package. A `.oxlintrc.json` that extended `./node_modules/@byarcadia-app/oxlint-config/preset.json` moves to `oxlint.config.mts` or to `lint` in `vite.config.ts`, and extends the default export (README, "Setup").
+
+```diff
+- // .oxlintrc.json
+- { "extends": ["./node_modules/@byarcadia-app/oxlint-config/preset.json"] }
++ // oxlint.config.mts
++ import oxlintConfig from "@byarcadia-app/oxlint-config";
++ import { defineConfig } from "oxlint";
++
++ export default defineConfig({ extends: [oxlintConfig] });
+```
+
+The preset now turns on `typescript/no-unsafe-assignment`, `-return`, `-argument`, `-call` and `-member-access` (off in `*.test.ts(x)` and `test/` files), `typescript/no-non-null-assertion`, `typescript/ban-ts-comment`, `typescript/no-unsafe-function-type`, `typescript/consistent-indexed-object-style`, `typescript/no-import-type-side-effects`, `typescript/consistent-type-definitions` (`type`), `unicorn/filename-case`, `react/rules-of-hooks`, `react/jsx-no-constructed-context-values` and `max-params` (3).
+
+The package lists `oxlint` 1.89.0 as an optional peer dependency, the version its types come from.
