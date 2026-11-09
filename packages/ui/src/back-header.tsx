@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { IconButton } from "./icon-button.tsx";
 import type { IconButtonVariant } from "./icon-button.tsx";
+import { goBackOrHome } from "./navigation.ts";
 import type { UiHref } from "./ui-modules.ts";
 import { useUi } from "./ui-provider.tsx";
 
@@ -43,13 +44,8 @@ export function BackHeader({
 }: BackHeaderProps): ReactNode {
   const { router } = useUi("BackHeader");
 
-  // A deep link opens a screen alone in the stack, where `back()` does nothing.
   const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace(fallbackHref);
+    goBackOrHome(router, fallbackHref);
   };
 
   return (

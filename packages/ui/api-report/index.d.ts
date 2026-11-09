@@ -1,8 +1,8 @@
 import { SharedValue } from "react-native-reanimated";
 import { ReactElement, ReactNode, RefObject } from "react";
 import { ColorValue, GestureResponderEvent, View, ViewProps } from "react-native";
-import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
 import { ThemeName } from "uniwind";
+import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
 import "react-native-keyboard-controller";
 /**
  * Carries a change to Reduce Motion after launch to Reanimated, which reads it once. It mounts
@@ -74,6 +74,24 @@ type UiHref = string | {
     [param: string]: HrefParam;
   };
 };
+/** The app's words for the alert buttons: the Package ships no language. */
+type AlertLabels = {
+  /** The button of a notice. */
+  done: string;
+  /** The button of a confirm that backs out. */
+  cancel: string;
+  /** The button of a confirm that acts. */
+  confirm: string;
+};
+/**
+ * The app's `onError`, such as `error-reporting`'s `captureException`. Checked both ways, so a
+ * handler typed with the app's own union of operations fits where the Package passes a string.
+ */
+type UiErrorHandler = {
+  bivarianceHack(cause: unknown, context: {
+    operation: string;
+  }): void;
+}["bivarianceHack"];
 /** The calls the Package makes on the app's expo-router `router`. */
 type UiRouter = {
   canGoBack: () => boolean;
@@ -81,6 +99,29 @@ type UiRouter = {
   /** A method, checked both ways, so a router typed by the app's own routes fits. */
   replace(href: UiHref): void;
 };
+type NoticeContent = {
+  title: string;
+  message?: string;
+  /** Replaces the label of the one button. */
+  dismissText?: string;
+  onDismiss?: () => void;
+};
+type ConfirmContent = NoticeContent & {
+  /** Replaces the label of the button that acts. */
+  confirmText?: string;
+  /** Synchronous: a rejected promise here reports nothing. Do the async work in the caller. */
+  onConfirm?: () => void;
+};
+/** Native rather than HeroUI's `Dialog`: it is the system's own alert, which VoiceOver already reads. */
+export declare function showNotice({ title, message, dismissText, onDismiss }: NoticeContent, labels: AlertLabels): void;
+/** `confirmText` is always the button that acts, drawn as destructive. */
+export declare function showDestructiveConfirm({ title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent, labels: AlertLabels): void;
+type Alerts = {
+  showNotice: (content: NoticeContent) => void;
+  showDestructiveConfirm: (content: ConfirmContent) => void;
+};
+/** The two alerts with the labels `UiProvider` holds; it throws outside the provider. */
+export declare function useAlerts(): Alerts;
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 type IconButtonSize = "icon" | "fab";
 /**
@@ -214,6 +255,37 @@ type Haptics = {
 type HapticsOperation = keyof Haptics;
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export declare function createHaptics(config: HapticsConfig): Haptics;
+type FirstRunGateProps = {
+  /** The app's read of its first-run flag, such as onboarding done. Synchronous, read once. */
+  isComplete: () => boolean;
+  /** Where a first launch goes, such as the first onboarding step. */
+  firstRunHref: UiHref;
+  /** Where every later launch goes, such as the tabs. */
+  homeHref: UiHref;
+};
+/**
+ * The first-run gate: render it as the index route, not as a wrapper in the root layout, which
+ * would hold the splash screen. It replaces before the first paint, and reads the flag once, so a
+ * flag that flips while the person onboards cannot race the replace.
+ */
+export declare function FirstRunGate({ isComplete, firstRunHref, homeHref }: FirstRunGateProps): ReactNode;
+/** What expo-router hands `redirectSystemPath`; `path` is often a whole URL, never parsed here. */
+type SystemPathEvent = {
+  path: string;
+  initial: boolean;
+};
+type RedirectSystemPathConfig = {
+  /** The app's read of its first-run flag. Called for each link, never subscribed. */
+  isComplete: () => boolean;
+  /** The route that renders `FirstRunGate`; a cold link before the first run goes here. */
+  homeHref?: string;
+};
+/**
+ * The guard for `+native-intent.tsx`: every URL from outside the app passes it, a plain launch too.
+ * Before the first run a cold link goes to the gate, and a warm one is dropped, since the gate
+ * would stack the first run over the screen on show.
+ */
+export declare function createRedirectSystemPath({ isComplete, homeHref }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null;
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;
@@ -228,6 +300,13 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
+/**
+ * Back, or home when nothing is under this screen: a deep link opens it alone in the stack, where
+ * `back()` does nothing and a back button would be dead.
+ */
+export declare function goBackOrHome(router: UiRouter, homeHref?: UiHref): void;
+/** `goBackOrHome` on the router `UiProvider` holds; it throws outside the provider. */
+export declare function useGoBackOrHome(homeHref?: UiHref): () => void;
 /** The shape of a screen, which picks its insets: the README's ScreenLayout section has the table. */
 type ScreenPadding = "tabbed" | "standalone" | "pager" | "step";
 /**
@@ -293,12 +372,25 @@ type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
+  /** The app's words for the alert buttons, such as its translations of "Done". */
+  labels: AlertLabels;
+  /**
+   * Told of a failure the Package catches, such as a write `useGuardedWrite` guards; the shape of
+   * `error-reporting`'s `captureException`, so the app passes it straight in.
+   */
+  onError?: UiErrorHandler;
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, router, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, onError, children }: UiProviderProps): ReactElement;
+/**
+ * One write in flight per screen, and one door for what a failed one reports and shows. The guard is
+ * a ref, not state: two taps in one frame both see the render before `isDisabled` lands, and only a
+ * ref closes that frame. After the notice the next tap retries.
+ */
+export declare function useGuardedWrite(operation: string, notice: Required<Pick<NoticeContent, "title" | "message">>): (write: () => Promise<void>) => Promise<void>;
 /** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

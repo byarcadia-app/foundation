@@ -1,6 +1,8 @@
 export { ReduceMotionBridge } from "./accessibility/reduce-motion-bridge.tsx";
 export { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
 export { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
+export { showDestructiveConfirm, showNotice, useAlerts } from "./alerts.ts";
+export type { Alerts, ConfirmContent, NoticeContent } from "./alerts.ts";
 export { BackHeader } from "./back-header.tsx";
 export type { BackHeaderProps } from "./back-header.tsx";
 export { Button } from "./button.tsx";
@@ -18,6 +20,8 @@ export type {
   HapticsOperation,
   HapticsModule,
 } from "./haptics/create-haptics.ts";
+export { createRedirectSystemPath, FirstRunGate } from "./first-run.tsx";
+export type { FirstRunGateProps, RedirectSystemPathConfig, SystemPathEvent } from "./first-run.tsx";
 export { GlassChromeDisc, IconButton } from "./icon-button.tsx";
 export type {
   GlassChromeDiscProps,
@@ -28,17 +32,21 @@ export type {
 export { IconSymbol } from "./icon-symbol.tsx";
 export type { IconSymbolProps } from "./icon-symbol.tsx";
 export type {
+  AlertLabels,
   GlassEffectModule,
   GlassViewProps,
   SymbolsModule,
   SymbolViewProps,
   SymbolWeight,
+  UiErrorHandler,
   UiHref,
   UiRouter,
 } from "./ui-modules.ts";
+export { goBackOrHome, useGoBackOrHome } from "./navigation.ts";
 export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";
 export type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 export { UiProvider } from "./ui-provider.tsx";
 export type { UiProviderProps } from "./ui-provider.tsx";
+export { useGuardedWrite } from "./use-guarded-write.ts";
 export { useKeyboardSqueeze } from "./use-keyboard-block.ts";
 export { useLiquidGlass } from "./use-liquid-glass.ts";

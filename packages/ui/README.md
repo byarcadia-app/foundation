@@ -3,9 +3,11 @@
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): a screen
 scaffold that owns the safe-area insets, the keyboard and a footer that rides it, an icon-only
 button on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the theme, HeroUI's
-button with a haptic on each press, and a back header. `UiProvider` takes the app's haptics, its
-`expo-glass-effect` and `expo-symbols` modules and its expo-router `router`, and each component
-reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
+button with a haptic on each press, a back header, the native [notice and confirm alerts](#alerts),
+a [guarded write](#useguardedwrite), and the [first-run gate](#first-run) with its deep-link guard
+and [`goBackOrHome`](#gobackorhome). `UiProvider` takes the app's haptics, its
+`expo-glass-effect` and `expo-symbols` modules, its expo-router `router`, the words of its alert
+buttons and an optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
 also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
 [accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
 
@@ -19,8 +21,11 @@ the colour scheme and the accessibility hooks come from
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/haptics.ts`, `src/utils/color-scheme.ts`, `src/shared-hooks/use-color-scheme.ts`,
 `src/shared-hooks/use-reduce-motion.ts`, `src/shared-hooks/use-reduce-transparency.ts` and the
-Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. Grateful Me
-keeps its own copy.
+Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. The guarded
+write, the alerts and the first-run gate come from the same commit as the first:
+`src/shared-hooks/use-guarded-write.ts`, `src/utils/alerts.ts`, `src/app/index.tsx`,
+`src/app/+native-intent.tsx` and `src/modules/onboarding/utils/system-path.ts`. Grateful Me keeps its
+own copy.
 
 ## Setup
 
@@ -66,13 +71,25 @@ import * as Symbols from "expo-symbols";
 import { HeroUINativeProvider } from "heroui-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { captureException } from "@/utils/capture-exception";
 import { haptics } from "@/utils/haptics";
+import { t } from "@/utils/i18n";
 
 export default function RootLayout() {
   return (
     <KeyboardProvider>
       <HeroUINativeProvider>
-        <UiProvider haptics={haptics} glassEffect={GlassEffect} symbols={Symbols} router={router}>
+        <UiProvider
+          haptics={haptics}
+          glassEffect={GlassEffect}
+          symbols={Symbols}
+          router={router}
+          labels={{
+            done: t("common.done"),
+            cancel: t("common.cancel"),
+            confirm: t("common.confirm"),
+          }}
+          onError={captureException}>
           <Stack />
         </UiProvider>
       </HeroUINativeProvider>
@@ -84,6 +101,10 @@ export default function RootLayout() {
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
 wiring of its own, and never mounts a `SafeAreaProvider`.
+
+`labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
+optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
+the app passes one straight to the other; `useGuardedWrite` is what calls it.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
@@ -232,13 +253,122 @@ glyph on the background, never over content.
 | `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
 | `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
 
-- A press calls `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)`
-  otherwise. A deep link opens a screen alone in the stack, where `back()` does nothing and the
-  chevron would be dead.
+- A press is [`goBackOrHome`](#gobackorhome) with `fallbackHref` as the home href: it calls
+  `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)` otherwise.
 - `side="end"` closes a surface from the right corner, such as a paywall; its type takes no
   `children`.
 - The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
   inside its 44 pt box.
+
+## goBackOrHome
+
+`goBackOrHome(router, homeHref = "/")` goes back, or replaces with `homeHref` when nothing is under
+the screen. A deep link opens a screen alone in the stack, where `back()` does nothing and a back
+button would be dead. `useGoBackOrHome(homeHref = "/")` returns it bound to the router
+`UiProvider` holds:
+
+```tsx
+const goBackOrHome = useGoBackOrHome("/(app)/(tabs)");
+
+<Button onPress={goBackOrHome}>
+  <Button.Label>{t("cancel")}</Button.Label>
+</Button>;
+```
+
+`BackHeader` calls `goBackOrHome` with its `fallbackHref`.
+
+## Alerts
+
+`showNotice` and `showDestructiveConfirm` open the system's own alert, not HeroUI's `Dialog`, which
+VoiceOver already reads. Each takes the content and the app's `AlertLabels`; `useAlerts()` returns
+both with the labels `UiProvider` holds, which is how a component calls them:
+
+```tsx
+const { showNotice, showDestructiveConfirm } = useAlerts();
+
+showNotice({ title: t("saveFailed"), message: t("tryAgain") });
+showDestructiveConfirm({
+  title: t("deleteEntry"),
+  confirmText: t("delete"),
+  onConfirm: () => deleteEntry(id),
+});
+```
+
+| content       | default                           | what it does                          |
+| ------------- | --------------------------------- | ------------------------------------- |
+| `title`       | required                          | the alert's title                     |
+| `message`     |                                   | the text under it                     |
+| `dismissText` | `labels.done`, or `labels.cancel` | the button that backs out             |
+| `onDismiss`   |                                   | runs when that button is pressed      |
+| `confirmText` | `labels.confirm`                  | the destructive button (confirm only) |
+| `onConfirm`   |                                   | runs on it (confirm only)             |
+
+- `confirmText` is always the button that acts, drawn as destructive.
+- `onConfirm` is synchronous: a rejected promise there reports nothing and shows nothing. Do the
+  async work in the caller, inside [`useGuardedWrite`](#useguardedwrite).
+- A notice has one button, `dismissText`; a confirm has two.
+
+## useGuardedWrite
+
+`useGuardedWrite(operation, notice)` returns a function that runs one write at a time and reports
+and shows what a failed one did:
+
+```tsx
+const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t("tryAgain") });
+
+<Button onPress={() => guard(() => saveEntry(draft))}>
+  <Button.Label>{t("save")}</Button.Label>
+</Button>;
+```
+
+- A second call while one is in flight does nothing. The guard is a ref, not state: two taps in one
+  frame both see the render before `isDisabled` lands, and only a ref closes that frame.
+- A write that throws calls the app's `onError(cause, { operation })` from `UiProvider`, then shows
+  `notice` as a [notice](#alerts). Without an `onError` it only shows the notice.
+- After the failure the next call runs: a tap retries.
+
+## First run
+
+`FirstRunGate` and `createRedirectSystemPath` keep a launch from rendering past a first-run flow
+such as onboarding. The app passes its flag as a synchronous read, such as an MMKV `getBoolean`; the
+Package reads no storage.
+
+`FirstRunGate` is the index route, not a wrapper in the root layout, which would hold the splash
+screen. It reads the flag once and replaces with `homeHref` or `firstRunHref` before the first
+paint, on the router `UiProvider` holds, and renders nothing:
+
+```tsx
+// src/app/index.tsx
+export default function Index() {
+  return (
+    <FirstRunGate
+      isComplete={() => store.getBoolean("onboardingComplete") ?? false}
+      firstRunHref="/(app)/(onboarding)/intro"
+      homeHref="/(app)/(tabs)"
+    />
+  );
+}
+```
+
+`createRedirectSystemPath` is the guard for `+native-intent.tsx`. Every URL from outside the app
+passes it before it routes, a plain launch too, so a link cannot render past the gate. It reads the
+flag for each link and never subscribes:
+
+```tsx
+// src/app/+native-intent.tsx
+export const redirectSystemPath = createRedirectSystemPath({
+  isComplete: () => store.getBoolean("onboardingComplete") ?? false,
+  homeHref: "/",
+});
+```
+
+| link                     | before the first run                    | after it |
+| ------------------------ | --------------------------------------- | -------- |
+| cold (`initial` is true) | `homeHref`, the route of `FirstRunGate` | the path |
+| warm (the app is open)   | dropped (`null`)                        | the path |
+
+A warm link is dropped because `homeHref` would stack the first run over the screen on show.
+`+native-intent.tsx` runs outside React, so the guard takes no router.
 
 ## ScreenLayout
 
@@ -630,7 +760,7 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 | peer                               | the Package calls                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `heroui-native`                    | `Button`, `Button.Label`, `cn` and `useThemeColor`                                                                                                                                                                                                                                                                              |
-| `react-native`                     | `View`, `Pressable`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                                       |
+| `react-native`                     | `Alert.alert`, `View`, `Pressable`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                        |
 | `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                         |
 | `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
 | `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                 |
@@ -657,11 +787,13 @@ it. That `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from a
 
 ## Errors
 
-The Package reports nothing and shows nothing. `ScreenLayout` and `useKeyboardSqueeze` read
-nothing from `UiProvider`. Any other component or hook used outside it throws on its first
-render: `IconButton is used outside UiProvider. Render UiProvider once, inside
-HeroUINativeProvider in the root layout.` It is a setup error for the developer, never shown to the
-person.
+The Package reports a failure to the app's `onError` and shows the person a notice for one thing
+alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
+of `createHaptics`. `ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
+`showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
+`UiProvider`. Any other component or hook used outside it throws on its first render:
+`IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
+root layout.` It is a setup error for the developer, never shown to the person.
 
 ## Agent skill
 
