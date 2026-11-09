@@ -1,0 +1,136 @@
+# Adding a Package
+
+A Package starts as a copy of the template, `templates/package/`:
+
+```sh
+pnpm new-package <name>
+```
+
+The copy, `packages/<name>/`, is a private Package named `@byarcadia-app/<name>` that passes
+`pnpm check` before its first edit ([`new-package`](../../tools/new-package/README.md#usage)). It holds
+the `package.json` fields, `imports` and `exports` of every Package, a `tsconfig.json` that
+references one config for `src` and one for the tests, a `vite.config.ts` whose `pack` spreads
+`base` from `../../pack.base.ts`, one test, and a README skeleton. Its group and Primitive go into
+`.ai/primitives.json`. CI copies the template and runs the Gate on the copy, so the template stays
+one the Gate accepts. From the copy:
+
+1. Replace `example`, its test and its README section with the Package's API. Code reaches a parent
+   directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#` specifier
+   carries its extension; lint enforces both. A `test/` directory takes a `#test/*` entry in
+   `imports`. An option only the tests need, such as DOM types, goes in `tsconfig.test.json`: the
+   type check uses the options of the config that includes a file.
+2. Fill the README skeleton, section by section ([The README outline](#the-readme-outline)). Open
+   the summary of its Primitive with what the Package does.
+3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
+   bundle anything from `node_modules`. Their `devDependencies` take the version the `catalog` of
+   `pnpm-workspace.yaml` pins, as `catalog:`. React's and React Native's follow the oldest Expo SDK
+   the Packages support ([The versions a Package is tested on](#the-versions-a-package-is-tested-on)).
+4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
+   as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
+   test config points the peer's name at it, and so does the Package's own. So the entry imports
+   only types from the peer: a value import would resolve to the entry itself. It imports no test
+   runner either, and the build refuses one as it refuses any undeclared dependency. `payments`
+   shows the setup in its README's Testing section. A peer that ships its own test mock, such as
+   `react-native-reanimated`, gets no fake: the app's tests swap it for that mock, and the Package's
+   README lists what it calls, as `ui` does. A peer of plain JavaScript, such as
+   `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
+   stand in for it, and the Package's README lists what it calls, as `ui` does.
+   A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
+   `openTestDb` does: a `tsconfig.testing.json` checks it with Node's types, and its `pack` keeps
+   `node:` imports external.
+5. After a change to the entries, run `pnpm build` and commit the `exports` the build writes into
+   `package.json`.
+6. The Package stays private while its release is not decided; the release pipeline skips a private
+   Package. Once it is not, drop `private`, run `pnpm api-report --update` and commit its
+   `api-report/` (see [The API report](releasing.md#the-api-report)). Each of its peers goes into the catalog.
+   The Package and `tools/bundle-check` both list it as `catalog:` in their `devDependencies`. So
+   the Gate's Metro bundle resolves the version the Package's tests run
+   ([`bundle-check`](../../tools/bundle-check/README.md#the-fixture)).
+7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
+   [A Package's agent skill](#a-packages-agent-skill)).
+8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
+   `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
+   `pnpm add`. The Gate fails on a `pnpm add` of an `expo-*` module
+   ([`install-commands`](../../tools/install-commands/README.md#usage)).
+
+## The README outline
+
+Every Package README, and the template's, opens with a title and a paragraph on what the Package
+does for an Expo app: the vendor SDK it builds on, what the app passes in, and what it gets back.
+Its sections follow, in this order:
+
+| section              | holds                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `## Install`         | the `pnpm add` line                                                                                                                         |
+| `## Peers`           | the table of peer dependencies and their ranges                                                                                             |
+| `## Setup`           | the app installs and initializes the vendor SDK once, then passes it in ([ADR 0007](../adr/0007-the-consumer-app-owns-every-vendor-sdk.md)) |
+| a section per export | what each export, or group of exports, takes and returns, and the cases a caller meets                                                      |
+| `## Errors`          | each error the Package throws or passes to `onError`: whether the app reports it or shows it, and the message                               |
+| `## Testing`         | the `./testing` entry and how an app's tests use it, or why the Package needs none                                                          |
+| `## Agent skill`     | the skill the tarball ships                                                                                                                 |
+| `## Source`          | the Grateful Me commit and the files the code is read from ([ADR 0006](../adr/0006-apps-reuse-code-through-packages.md))                    |
+| `## License`         | `MIT`                                                                                                                                       |
+
+A README keeps a section it has nothing to say for, with one line that says so.
+
+## The versions a Package is tested on
+
+A Package is tested on what a Consumer App on the oldest supported Expo SDK runs. That SDK is 57.
+Its React Native, 0.86, is the floor of every `react-native` peer. The `catalog` of
+`pnpm-workspace.yaml` pins `react`, `react-dom`, `react-native` and `react-native-reanimated` at the
+exact versions that `bundledNativeModules.json` in SDK 57's `expo` package names. It holds
+`@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. It holds `expo`, `expo-blur`,
+`expo-router` and `expo-sqlite` on SDK 57. It holds six peers of `ui` or of `heroui-native` on SDK
+57 too. `bundledNativeModules.json` pins `react-native-keyboard-controller`, `react-native-svg` and
+`react-native-worklets` exactly, and the catalog takes those versions. `bundledNativeModules.json`
+names a `~` range for `react-native-gesture-handler`, `react-native-safe-area-context` and
+`react-native-screens`, and the catalog takes a version within it.
+
+A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
+it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
+`package.json`. `tools/bundle-check`'s `catalog.test.ts` fails when a `package.json` pins a
+dependency the catalog holds instead of taking it as `catalog:`, and when a catalog version lies
+outside a `peerDependencies` range of a Package or Tool that names it.
+
+The tests run on that React. Where a Package's tests swap React Native or Reanimated for a
+stand-in under `test/`, the pinned version reaches the type check only, through the declarations
+it ships.
+
+Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-reanimated`
+(`.github/dependabot.yml`). It moves the two type packages by a patch only. Of the six peers, it
+moves only the three with a `~` range, and by a patch only. It never moves the four Expo modules.
+SDK 58 publishes with trust evidence from 2026-09-29, and `trustPolicy: no-downgrade` refuses each
+SDK 57 patch published without it after that date. A patch of one moves by hand, with the owner's
+yes on an exact `trustPolicyExclude` entry. `catalog.test.ts` fails when a rule for one of the
+sixteen differs from these.
+
+When the oldest supported SDK changes, one change moves the sixteen in the catalog to the new SDK's
+versions. The same change raises each `react-native` peer to that SDK's React Native. A peer range
+that drops a version is breaking, so each Package it moves takes a changeset
+([Writing a changeset](releasing.md#writing-a-changeset)).
+
+`@sentry/react-native` is the one exception to the oldest SDK's versions. SDK 57's
+`bundledNativeModules.json` names `~7.11.0`, but `error-reporting` needs Sentry 8 and peers on
+`^8.0.0`. The catalog holds a Sentry 8, so the tests run on the major the peer names, ahead of SDK
+57's pin. A Consumer App lists `@sentry/react-native` under `expo.install.exclude`, so Expo's
+version check leaves it alone ([`error-reporting`'s Setup](../../packages/error-reporting/README.md#setup)).
+Dependabot moves it within its major only. A new major moves by hand, with the peer.
+
+## A Package's agent skill
+
+A Package ships an agent skill for the coding agent of a Consumer App that installs it, inside its
+tarball, so the skill matches the installed version; `payments` ships the first.
+`skills/<skill>/SKILL.md` is where the `skills` CLI's `experimental_sync` and TanStack Intent look
+for one in `node_modules`. The skill is named `byarcadia-app-<name>`, after the Package, so its name
+stays apart from the app's own skills. It says:
+
+- when to reach for the Package, and when to call the vendor SDK directly;
+- how to set it up in an Expo Router app, where the app owns the SDK and its init (ADR 0007);
+- which of its errors the app reports and which it shows, and how each becomes a message;
+- how to migrate between versions: by the **Breaking:** entries of `CHANGELOG.md`, which `files`
+  ships beside it.
+
+The parts that repeat the README are copies of README sections that `.ai/primitives.json` points
+to, between markers that `pnpm skill-sections --update` fills; the Gate fails when one differs
+from the README ([its README](../../tools/skill-sections/README.md#usage)). Edit the README, never the
+copy. The `payments` skill is the example to follow.

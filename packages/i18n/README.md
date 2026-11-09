@@ -4,22 +4,24 @@
 language: `createI18n` builds the options for the app's own `init`, reads the device's language,
 and counts plurals on Hermes, which ships no `Intl.PluralRules`.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/utils/i18n.ts`, `src/utils/get-device-language.ts` and `src/utils/plural-rules.ts`. The tests
-hold the plural rules equal to Node's `Intl.PluralRules` over the counts of
-`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/i18n i18next react-i18next
+pnpm expo install expo-localization
+```
+
+## Peers
+
+| peer dependency | version |
+| --------------- | ------- |
+| `i18next`       | ^26.0.0 |
 
 ## Setup
 
 The app installs i18next, react-i18next and expo-localization, and calls `init` once, at its root.
 The Package never calls `init` and never imports react-i18next or expo-localization: the app passes
 `getLocales` in.
-
-```bash
-pnpm add @byarcadia-app/i18n i18next react-i18next
-pnpm expo install expo-localization
-```
 
 ```ts
 // src/utils/i18n.ts
@@ -42,15 +44,6 @@ void i18n.use(initReactI18next).init(initOptions());
 
 export default i18n;
 ```
-
-| peer dependency | version |
-| --------------- | ------- |
-| `i18next`       | ^26.0.0 |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## createI18n
 
@@ -142,6 +135,18 @@ export const czechPluralRule: PluralRule = {
 };
 ```
 
+## Errors
+
+The Package shows nothing and reports nothing. `createI18n` throws on a language key that is not a
+bare, lowercase language code, such as `pl-PL` (see [createI18n](#createi18n)). TypeScript refuses a
+`fallbackLanguage` outside `resources` and a `pluralRules` that leaves a language out.
+
+## Testing
+
+The Package ships no `./testing` entry. `createI18n` builds the options for the app's own `init`, so
+a test passes them to an i18next instance of its own. Its tests hold the plural rules equal to
+Node's `Intl.PluralRules`.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-i18n/`,
@@ -154,3 +159,15 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/i18n.ts`, `src/utils/get-device-language.ts` and `src/utils/plural-rules.ts`. The tests
+hold the plural rules equal to Node's `Intl.PluralRules` over the counts of
+`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy.
+
+## License
+
+MIT

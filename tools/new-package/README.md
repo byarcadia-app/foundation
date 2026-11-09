@@ -2,8 +2,8 @@
 
 The command a Package starts from. It copies the template, `templates/package/`, into
 `packages/<name>/` and adds the template's Primitive to `.ai/primitives.json`, so the copy passes
-`pnpm check` before its first edit. The root README's
-[Adding a Package](../../README.md#adding-a-package) says what comes after.
+`pnpm check` before its first edit.
+[Adding a Package](../../docs/contributing/adding-a-package.md) says what comes after.
 
 The Tool is private and never packed: `pnpm new-package` runs `src/cli.ts` with Node, which strips
 the types. The template sits outside the workspace, so it is never built, tested or released, and

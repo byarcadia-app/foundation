@@ -29,9 +29,13 @@
       "summary": "RevenueCat purchases for Expo apps: the entry point, manifest, build and test config, and changelog",
       "code": ["packages/payments"],
       "docs": [
+        "packages/payments/README.md#install",
+        "packages/payments/README.md#peers",
         "packages/payments/README.md#setup",
         "packages/payments/README.md#store-setup",
-        "packages/payments/CHANGELOG.md"
+        "packages/payments/CHANGELOG.md",
+        "docs/adr/0006-apps-reuse-code-through-packages.md",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
     {
@@ -40,7 +44,10 @@
       "group": "payments",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors as messages, migration; README parts copied",
       "code": ["packages/payments/skills"],
-      "docs": ["packages/payments/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/payments/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "payments-provider",
@@ -80,7 +87,7 @@
       "group": "payments",
       "summary": "The fake react-native-purchases and its fixtures, for the Package's own tests and a Consumer App's",
       "code": ["packages/payments/src/testing"],
-      "docs": ["packages/payments/README.md#testing", "README.md#adding-a-package"]
+      "docs": ["packages/payments/README.md#testing", "docs/contributing/adding-a-package.md"]
     },
     {
       "id": "anti-slop-package",
@@ -91,7 +98,7 @@
       "docs": [
         "tools/anti-slop/README.md#setup",
         "tools/anti-slop/README.md#sources",
-        "tools/anti-slop/README.md#what-is-ours",
+        "tools/anti-slop/AGENTS.md#what-is-ours",
         "tools/anti-slop/README.md#versions"
       ]
     },
@@ -102,9 +109,9 @@
       "summary": "Foundation's own lint rules, one file per rule",
       "code": ["tools/anti-slop/src/rules"],
       "docs": [
-        "tools/anti-slop/README.md#rule-policy",
+        "tools/anti-slop/AGENTS.md#rule-policy",
         "tools/anti-slop/README.md#bans-oxlint-covers",
-        "tools/anti-slop/README.md#adding-a-rule"
+        "tools/anti-slop/AGENTS.md#adding-a-rule"
       ]
     },
     {
@@ -123,7 +130,7 @@
       "code": ["tools/anti-slop/upstream"],
       "docs": [
         "tools/anti-slop/upstream/UPSTREAM.md",
-        "tools/anti-slop/README.md#refreshing-upstream"
+        "tools/anti-slop/AGENTS.md#refreshing-upstream"
       ]
     },
     {
@@ -132,7 +139,11 @@
       "group": "error-reporting",
       "summary": "Sentry error reporting for Expo apps: the entry point, manifest, build and test config, and the Sentry stand-in",
       "code": ["packages/error-reporting"],
-      "docs": ["packages/error-reporting/README.md#setup"]
+      "docs": [
+        "packages/error-reporting/README.md#install",
+        "packages/error-reporting/README.md#peers",
+        "packages/error-reporting/README.md#setup"
+      ]
     },
     {
       "id": "error-reporting-skill",
@@ -140,7 +151,10 @@
       "group": "error-reporting",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, operations, the scrub, migration; README parts copied",
       "code": ["packages/error-reporting/skills"],
-      "docs": ["packages/error-reporting/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/error-reporting/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "error-reporting-sentry-options",
@@ -170,7 +184,12 @@
       "group": "storage",
       "summary": "Typed MMKV storage for Expo apps: the entry point, manifest, build and test config, and the MMKV stand-in",
       "code": ["packages/storage"],
-      "docs": ["packages/storage/README.md#setup"]
+      "docs": [
+        "packages/storage/README.md#install",
+        "packages/storage/README.md#peers",
+        "packages/storage/README.md#setup",
+        "docs/adr/0009-foundation-parses-with-zod.md"
+      ]
     },
     {
       "id": "storage-skill",
@@ -178,7 +197,10 @@
       "group": "storage",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, migration; README parts copied",
       "code": ["packages/storage/skills"],
-      "docs": ["packages/storage/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/storage/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "storage-registry",
@@ -197,7 +219,12 @@
       "group": "analytics",
       "summary": "Typed PostHog analytics for Expo apps: the entry point, manifest, build and test config, and the PostHog stand-in",
       "code": ["packages/analytics"],
-      "docs": ["packages/analytics/README.md#setup"]
+      "docs": [
+        "packages/analytics/README.md#install",
+        "packages/analytics/README.md#peers",
+        "packages/analytics/README.md#setup",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
     },
     {
       "id": "analytics-skill",
@@ -205,7 +232,10 @@
       "group": "analytics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the registry, migration; README parts copied",
       "code": ["packages/analytics/skills"],
-      "docs": ["packages/analytics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/analytics/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "analytics-registry",
@@ -236,7 +266,12 @@
       "group": "i18n",
       "summary": "i18next setup for Expo apps: the entry point, manifest, build and test config, and the engine stand-ins",
       "code": ["packages/i18n"],
-      "docs": ["packages/i18n/README.md#setup"]
+      "docs": [
+        "packages/i18n/README.md#install",
+        "packages/i18n/README.md#peers",
+        "packages/i18n/README.md#setup",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
     },
     {
       "id": "i18n-skill",
@@ -244,7 +279,10 @@
       "group": "i18n",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, plural rules, migration; README parts copied",
       "code": ["packages/i18n/skills"],
-      "docs": ["packages/i18n/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/i18n/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "i18n-create",
@@ -268,7 +306,12 @@
       "group": "store-review",
       "summary": "The store rating prompt for Expo apps: the entry point, manifest, build and test config, and the AppState stand-in",
       "code": ["packages/store-review"],
-      "docs": ["packages/store-review/README.md#setup"]
+      "docs": [
+        "packages/store-review/README.md#install",
+        "packages/store-review/README.md#peers",
+        "packages/store-review/README.md#setup",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
     },
     {
       "id": "store-review-ask",
@@ -288,7 +331,10 @@
       "group": "store-review",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, where to ask, migration; README parts copied",
       "code": ["packages/store-review/skills"],
-      "docs": ["packages/store-review/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/store-review/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "reminders-package",
@@ -296,7 +342,13 @@
       "group": "reminders",
       "summary": "Local reminders for Expo apps: the entry point, manifest, build and test config, and the fake expo-notifications",
       "code": ["packages/reminders"],
-      "docs": ["packages/reminders/README.md#setup", "packages/reminders/README.md#testing"]
+      "docs": [
+        "packages/reminders/README.md#install",
+        "packages/reminders/README.md#peers",
+        "packages/reminders/README.md#setup",
+        "packages/reminders/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
     },
     {
       "id": "reminders-skill",
@@ -304,7 +356,10 @@
       "group": "reminders",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the permission flow, migration; README parts copied",
       "code": ["packages/reminders/skills"],
-      "docs": ["packages/reminders/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/reminders/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "reminders-create",
@@ -353,7 +408,12 @@
       "group": "dates",
       "summary": "Calendar days, weeks and months and their Intl labels for Expo apps: the entry point, manifest, build and test config",
       "code": ["packages/dates"],
-      "docs": ["packages/dates/README.md#setup", "packages/dates/README.md#errors"]
+      "docs": [
+        "packages/dates/README.md#install",
+        "packages/dates/README.md#peers",
+        "packages/dates/README.md#setup",
+        "packages/dates/README.md#errors"
+      ]
     },
     {
       "id": "dates-calendar",
@@ -385,7 +445,10 @@
       "group": "dates",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
       "code": ["packages/dates/skills"],
-      "docs": ["packages/dates/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/dates/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "api-report-tool",
@@ -393,7 +456,7 @@
       "group": "api-report",
       "summary": "The Gate step: a public unit's .d.ts matches its build, and a change to it or its peers has a changeset",
       "code": ["tools/api-report"],
-      "docs": ["tools/api-report/README.md#usage", "README.md#the-api-report"]
+      "docs": ["tools/api-report/README.md#usage", "docs/contributing/releasing.md#the-api-report"]
     },
     {
       "id": "oxlint-config-tool",
@@ -424,7 +487,10 @@
       "group": "skill-sections",
       "summary": "The Gate step: each README section a unit's skill repeats matches the README, from a section a Primitive names",
       "code": ["tools/skill-sections"],
-      "docs": ["tools/skill-sections/README.md#usage", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "tools/skill-sections/README.md#usage",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "install-commands-tool",
@@ -432,7 +498,7 @@
       "group": "install-commands",
       "summary": "The Gate's step that fails on a pnpm add of an expo-* module in a Package's README or skill",
       "code": ["tools/install-commands"],
-      "docs": ["tools/install-commands/README.md#usage", "README.md#adding-a-package"]
+      "docs": ["tools/install-commands/README.md#usage", "docs/contributing/adding-a-package.md"]
     },
     {
       "id": "bundle-check-tool",
@@ -462,13 +528,17 @@
       "summary": "Drizzle on the app's connection: entries, manifest, configs, test stand-ins, and the README's rules for the app's side",
       "code": ["packages/database"],
       "docs": [
+        "packages/database/README.md#install",
+        "packages/database/README.md#peers",
         "packages/database/README.md#setup",
         "packages/database/README.md#migrations",
         "packages/database/README.md#drizzle-studio",
         "packages/database/README.md#query-functions",
         "packages/database/README.md#a-full-wipe",
         "packages/database/README.md#lint",
-        "packages/database/README.md#testing"
+        "packages/database/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
     {
@@ -477,7 +547,10 @@
       "group": "database",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, a new table, migration; README parts copied",
       "code": ["packages/database/skills"],
-      "docs": ["packages/database/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/database/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "database-create",
@@ -537,7 +610,7 @@
       "group": "new-package",
       "summary": "The template a Package starts from, and the command that copies it into packages/, renamed, with its Primitive",
       "code": ["tools/new-package", "templates/package"],
-      "docs": ["tools/new-package/README.md#usage", "README.md#adding-a-package"]
+      "docs": ["tools/new-package/README.md#usage", "docs/contributing/adding-a-package.md"]
     },
     {
       "id": "biometrics-package",
@@ -545,7 +618,13 @@
       "group": "biometrics",
       "summary": "Biometric unlock for Expo apps: the entry point, manifest, build and test config, the fake SDK and the AppState stand-in",
       "code": ["packages/biometrics"],
-      "docs": ["packages/biometrics/README.md#setup", "packages/biometrics/README.md#testing"]
+      "docs": [
+        "packages/biometrics/README.md#install",
+        "packages/biometrics/README.md#peers",
+        "packages/biometrics/README.md#setup",
+        "packages/biometrics/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
     },
     {
       "id": "biometrics-skill",
@@ -553,7 +632,10 @@
       "group": "biometrics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the cover, the switch, migration; README parts copied",
       "code": ["packages/biometrics/skills"],
-      "docs": ["packages/biometrics/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/biometrics/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "biometrics-authenticate",
@@ -585,7 +667,14 @@
       "group": "ui",
       "summary": "The layer an iOS app builds on HeroUI Native, with haptics, colour scheme and accessibility: entry, manifest, test setup",
       "code": ["packages/ui"],
-      "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#testing"]
+      "docs": [
+        "packages/ui/README.md#install",
+        "packages/ui/README.md#peers",
+        "packages/ui/README.md#setup",
+        "packages/ui/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
+        "docs/adr/0011-ui-adds-to-heroui-native-what-grateful-me-built-on-it.md"
+      ]
     },
     {
       "id": "ui-skill",
@@ -593,7 +682,10 @@
       "group": "ui",
       "summary": "The skill the tarball ships for a Consumer App's agent: each component's use, setup, migration; README parts copied",
       "code": ["packages/ui/skills"],
-      "docs": ["packages/ui/README.md#agent-skill", "README.md#a-packages-agent-skill"]
+      "docs": [
+        "packages/ui/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+      ]
     },
     {
       "id": "ui-provider",

@@ -1,0 +1,30 @@
+# Adding a Tool
+
+A Tool is published only once a Consumer App installs it. Until then it stays private, with
+`"private": true` in its `package.json`. When an app installs it, drop `private`, run
+`pnpm api-report --update` and commit its report ([The API report](releasing.md#the-api-report)).
+
+A Tool takes the `package.json` fields and `imports`, the `vite.config.ts` and the test layout of
+the Package template, `templates/package/`, by hand, with two differences:
+
+1. It lives in `tools/<name>/`. The workspace, the test projects and the `primitives` and
+   `comment-budget` Checks cover `tools/` as they cover `packages/`.
+2. Its `tsconfig.json` extends `../../tsconfig.node.json`, the Node base: the strictness of
+   `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
+   [ADR 0003](../adr/0003-es2022-is-the-ceiling.md) holds for Packages only, because only Packages run on Hermes.
+
+`oxlint-config` ships a JSON file beside a typed entry its build packs, so it keeps an API report
+like any packed Tool.
+
+A Tool that ships a command packs `src/cli.ts`, which opens with `#!/usr/bin/env node`, for Node.
+Its `pack` adds `platform: "node"`, `fixedExtension: false`, which keeps the `.js` and `.d.ts`
+extensions `api-report` reads, and `exports: { bin: "src/cli.ts", exclude: ["cli"] }`. The build
+writes `bin` and marks the file executable, and `exports` names only `package.json`. Its API report
+is the `export {}` the entry emits.
+
+A Tool whose code imports Node's built-in modules, such as `anti-slop`, which oxlint loads on Node,
+adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
+
+A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
+`pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the
+types.

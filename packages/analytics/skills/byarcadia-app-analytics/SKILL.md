@@ -33,7 +33,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - each `new PostHog`, `PostHogProvider`, `usePostHog` and `posthog.capture` in the code, and each
      other Package's `onTrackEvent`;
    - the `.env*` files, and `eas.json` when the app builds with EAS.
-2. Install with pnpm, as the Setup section below shows. PostHog reads the device through optional
+2. Install with pnpm, as the Install section below shows. PostHog reads the device through optional
    peers. It keeps its queue in a file through `expo-file-system`, and `new PostHog` throws
    `PostHog: No storage available` without it or AsyncStorage. `expo-application`, `expo-device`
    and `expo-localization` fill `$app_version`, the device and `$locale`. Install the ones the app
@@ -60,6 +60,28 @@ Take these steps in order; the Setup section below holds the code they put in th
 9. Run the app's type check, then the app: in development each `track` logs `[analytics] <event>`
    with its props. PostHog's activity view shows what passed the allowlist.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/analytics posthog-react-native zod
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency        | version |
+| ---------------------- | ------- |
+| `posthog-react-native` | ^4.78.0 |
+| `react`                | ^19.0.0 |
+| `zod`                  | ^4.0.0  |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -68,10 +90,6 @@ The app installs PostHog and zod, stores its analytics switch, and creates its c
 function it passes to the Package. The Package calls that function only while the switch is on: a
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
-
-```bash
-pnpm add @byarcadia-app/analytics posthog-react-native zod
-```
 
 The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
 
@@ -153,17 +171,6 @@ export default function RootLayout() {
   return <Stack />;
 }
 ```
-
-| peer dependency        | version |
-| ---------------------- | ------- |
-| `posthog-react-native` | ^4.78.0 |
-| `react`                | ^19.0.0 |
-| `zod`                  | ^4.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

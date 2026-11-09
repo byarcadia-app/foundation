@@ -1,9 +1,9 @@
 # Contributing
 
-Foundation holds the building blocks of byArcadia's Expo apps. A Package runs inside an app; a Tool
-runs on Node while an app or a Package is built, linted or tested. Each one is versioned on its
-own, and each one that is not private is published to npm under `@byarcadia-app/*`. [`GLOSSARY.md`](GLOSSARY.md) defines these
-terms, and the [README](README.md) holds the commands.
+Foundation holds the building blocks of byArcadia's Expo apps. [`GLOSSARY.md`](GLOSSARY.md) defines
+its terms: a Package runs inside an app, a Tool runs on Node while an app or a Package is built,
+linted or tested. Each one is versioned on its own, and each one that is not private is published to
+npm under `@byarcadia-app/*`.
 
 Bug reports, fixes and documentation are welcome. Everyone who takes part follows the
 [Code of Conduct](CODE_OF_CONDUCT.md). Report a vulnerability as [`SECURITY.md`](SECURITY.md) says,
@@ -26,32 +26,18 @@ Agree on the change in its issue before you write code when it:
 - loosens the Gate: a lint rule turned off, a Check exempted, a package excluded from the release-age
   gate.
 
-## Set up
+## Set up and check
 
-Node 24.11 or later and pnpm 12; `packageManager` in `package.json` pins the exact pnpm. Install with
-pnpm only: the lockfile and the install policy in `pnpm-workspace.yaml` are pnpm's.
+Install with pnpm only ([requirements](docs/contributing/commands.md#requirements)), then run the Gate:
 
 ```sh
 pnpm install
-```
-
-The install builds `oxlint-config`'s typed entry, which lint loads, and installs a
-pre-commit hook that formats, lints and type-checks the staged files. [Commands](README.md#commands)
-lists every script.
-
-## Check a change
-
-```sh
 pnpm check
 ```
 
-`pnpm check` is the Gate, and CI runs the same command on every pull request. It formats, lints and
-type-checks, runs the tests, builds each Package and Tool, compares the API reports and bundles the
-public Packages with Metro. Then its Checks judge the tree: links resolve, docs stay in the present
-tense, comments stay short. Each failure names the file and the fix. A Step that writes a tracked
-file fails the Gate as Drift, so commit the `exports` that `pnpm build` writes into a `package.json`.
-
-`pnpm test`, `pnpm lint` and `pnpm format` each run one part of it.
+[Commands](docs/contributing/commands.md) lists every script and what each Step and Check of the
+Gate judges. [Adding a Package](docs/contributing/adding-a-package.md) and
+[Adding a Tool](docs/contributing/adding-a-tool.md) walk through a new unit.
 
 ## How the code is written
 
@@ -77,9 +63,6 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
 - A comment says what the code cannot, in at most three lines. Docs say what is true, not what
   changed.
 
-[Adding a Package](README.md#adding-a-package) and [Adding a Tool](README.md#adding-a-tool) walk
-through a new unit.
-
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), lowercase and
@@ -90,21 +73,10 @@ imperative, scoped by the unit's name when the change stays in one:
 ## Changesets
 
 A change a Consumer App can observe takes a changeset: a fix, a new export, a changed signature, a
-moved peer. Docs, tests and refactors that keep behavior take none.
-
-```sh
-pnpm changeset
-```
-
-Pick the unit, its bump and a summary written for the app's developer: the changelog doubles as the
-migration guide. While a unit is 0.x, a breaking change bumps the minor. Its changeset opens with
-**Breaking:** and shows the code before and after
-([Writing a changeset](README.md#writing-a-changeset)). A change to a public API changes the unit's
-API report too: run `pnpm build && pnpm api-report --update` and commit the result
-([The API report](README.md#the-api-report)).
-
-A maintainer releases: merging the version pull request publishes to npm
-([Releasing](README.md#releasing)).
+moved peer. Docs, tests and refactors that keep behavior take none. Run `pnpm changeset`, pick the
+unit and its bump, and write the summary for the app's developer.
+[Releasing](docs/contributing/releasing.md) says how to write a breaking one, what a change to the
+API report needs and how a release publishes.
 
 ## Pull requests
 

@@ -31,7 +31,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - each `init` call and its options, and each `I18nextProvider`;
    - the bundles, such as `src/localization/<language>/translation.json`, and a `CustomTypeOptions`
      declaration on `i18next`.
-2. Install with pnpm, as the Setup section below shows. `expo-localization` is a native module, so
+2. Install with pnpm, as the Install section below shows. `expo-localization` is a native module, so
    the development build needs a rebuild before it runs.
 3. Create `src/utils/i18n.ts` as the Setup does: `createI18n` first, then
    `i18n.use(initReactI18next).init(initOptions())`, once, in that module.
@@ -46,6 +46,27 @@ Take these steps in order; the Setup section below holds the code they put in th
    one the app lacks, which shows the fallback. In Polish, a count of 2, 5 and 22 picks `_few`,
    `_many` and `_few`.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/i18n i18next react-i18next
+pnpm expo install expo-localization
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency | version |
+| --------------- | ------- |
+| `i18next`       | ^26.0.0 |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -53,11 +74,6 @@ Take these steps in order; the Setup section below holds the code they put in th
 The app installs i18next, react-i18next and expo-localization, and calls `init` once, at its root.
 The Package never calls `init` and never imports react-i18next or expo-localization: the app passes
 `getLocales` in.
-
-```bash
-pnpm add @byarcadia-app/i18n i18next react-i18next
-pnpm expo install expo-localization
-```
 
 ```ts
 // src/utils/i18n.ts
@@ -80,15 +96,6 @@ void i18n.use(initReactI18next).init(initOptions());
 
 export default i18n;
 ```
-
-| peer dependency | version |
-| --------------- | ------- |
-| `i18next`       | ^26.0.0 |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

@@ -5,18 +5,24 @@ RevenueCat; one provider tracks the person's entitlement, and hooks load offerin
 paywall and restore purchases. Analytics, alerts, copy and navigation stay in the app: the Package
 reports through callbacks.
 
-It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutus*` export
-`Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
-`isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
+## Install
+
+```bash
+pnpm add @byarcadia-app/payments react-native-purchases
+```
+
+## Peers
+
+| peer dependency          | version |
+| ------------------------ | ------- |
+| `react`                  | ^19.0.0 |
+| `react-native`           | >= 0.86 |
+| `react-native-purchases` | ^10.0.0 |
 
 ## Setup
 
 The app installs RevenueCat and configures it once, at module scope in its root layout. The
 Package never calls `Purchases.configure` itself.
-
-```bash
-pnpm add @byarcadia-app/payments react-native-purchases
-```
 
 ```tsx
 // app/_layout.tsx
@@ -60,17 +66,7 @@ import { usePayments } from "@byarcadia-app/payments";
 const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 ```
 
-| peer dependency          | version |
-| ------------------------ | ------- |
-| `react`                  | ^19.0.0 |
-| `react-native`           | >= 0.86 |
-| `react-native-purchases` | ^10.0.0 |
-
-The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
-An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
-`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
-Packages that depend on it the same day.
-RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
+Metro resolves the Package with no extra configuration. RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
 
 ## Store setup
@@ -499,6 +495,12 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutus*` export
+`Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
+`isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
 
 ## License
 

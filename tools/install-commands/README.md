@@ -2,8 +2,8 @@
 
 The Gate's step that holds a Package's docs to one install rule: an Expo SDK module, an `expo-*`
 package, installs with `pnpm expo install`, so its version follows the Consumer App's Expo SDK.
-`pnpm add` installs the latest version, which may not match it. The root README's
-[Adding a Package](../../README.md#adding-a-package) states the rule.
+`pnpm add` installs the latest version, which may not match it.
+[Adding a Package](../../docs/contributing/adding-a-package.md) states the rule.
 
 The Tool is private and never packed: `pnpm install-commands` runs `src/cli.ts` with Node, which
 strips the types. It reads the `README.md` of each unit in `packages/*` and `tools/*`, and every

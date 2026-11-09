@@ -27,7 +27,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - `package.json`, for `@byarcadia-app/store-review`, `@byarcadia-app/storage`,
      `@byarcadia-app/analytics` and `expo-store-review`;
    - the app's storage registry, and its analytics registry when it has one.
-2. Install with pnpm, as the Setup section below shows. `expo-store-review` is a native module, so
+2. Install with pnpm, as the Install section below shows. `expo-store-review` is a native module, so
    the development build needs a rebuild before it runs.
 3. Add an entry for the time of the last ask to the app's storage: a number or `null`, `null` by
    default.
@@ -39,6 +39,27 @@ Take these steps in order; the Setup section below holds the code they put in th
 7. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
    development build, clear the stored time.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/store-review
+pnpm expo install expo-store-review
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency | version |
+| --------------- | ------- |
+| `react-native`  | >= 0.86 |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -46,11 +67,6 @@ Take these steps in order; the Setup section below holds the code they put in th
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
 SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its own storage, in
 epoch milliseconds. With `@byarcadia-app/storage`:
-
-```bash
-pnpm add @byarcadia-app/store-review
-pnpm expo install expo-store-review
-```
 
 ```ts
 // src/utils/storage.ts
@@ -97,15 +113,6 @@ const finish = () => {
   router.replace("/");
 };
 ```
-
-| peer dependency | version |
-| --------------- | ------- |
-| `react-native`  | >= 0.86 |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

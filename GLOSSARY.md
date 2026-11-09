@@ -23,3 +23,23 @@ _Avoid_: client, host app, user
 **Source App**:
 A byArcadia Expo app whose code a Package is extracted from. It keeps its own copy and need not install the Package.
 _Avoid_: reference app, example app, donor app
+
+**Gate**:
+The command `pnpm check`, `dw-sdlc gate`, that CI runs on every pull request. Its Steps run in order and the first failure stops it; its Checks then judge the tree. The `gate` key of `.ai/agentic.config.json` declares it, and `docs/contributing/commands.md` lists both.
+_Avoid_: CI, quality gate, lint
+
+**Step**:
+One command of the Gate that runs a tool over the tree, such as `vp check`, the build or `api-report`.
+_Avoid_: stage, job
+
+**Check**:
+One judgement of the Gate that reads the tree and the docs after the Steps ran, such as `markdown-refs` or `primitives`.
+_Avoid_: rule, validation
+
+**Drift**:
+The failure of a Step that creates, changes or deletes a file git tracks or would track. The fix is to commit what the Step wrote, such as the `exports` that `pnpm build` writes into a `package.json`.
+_Avoid_: dirty tree, stale output
+
+**Primitive**:
+An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/` and `tools/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
+_Avoid_: component, feature, module

@@ -1,7 +1,7 @@
 # @byarcadia-app/skill-sections
 
 The Gate's step that keeps each README section a Package's agent skill repeats in step with the
-README. The root README's [A Package's agent skill](../../README.md#a-packages-agent-skill) says
+README. [A Package's agent skill](../../docs/contributing/adding-a-package.md#a-packages-agent-skill) says
 what the skill holds and how a Package ships it.
 
 The Tool is private and never packed: `pnpm skill-sections` runs `src/cli.ts` with Node, which strips

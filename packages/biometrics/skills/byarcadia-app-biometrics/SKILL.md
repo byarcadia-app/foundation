@@ -30,7 +30,7 @@ Take these steps in order; the Setup section below holds the code they put in th
      `@byarcadia-app/error-reporting` and `expo-local-authentication`;
    - `app.config.ts` or `app.json`, its storage registry, its error reporter, its root layout, and
      every place that imports `expo-local-authentication` today.
-2. Install with pnpm, as the Setup section below shows, and add the config plugin with the app's
+2. Install with pnpm, as the Install section below shows, and add the config plugin with the app's
    Face ID text. The SDK is a native module, so the development build needs a rebuild before it
    runs.
 3. Create the app's calls once, in `src/utils/biometrics.ts`, with `import * as
@@ -47,6 +47,28 @@ Take these steps in order; the Setup section below holds the code they put in th
    the passcode fallback and every throw reaches `onError`.
 8. Run the app's type check, then the app on a device: the simulator's Face ID is under Features.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/biometrics
+pnpm expo install expo-local-authentication
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency | version   |
+| --------------- | --------- |
+| `react`         | `^19.0.0` |
+| `react-native`  | `>=0.86`  |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -55,11 +77,6 @@ The app installs expo-local-authentication, adds its config plugin with the text
 asks for Face ID, and passes the module in. The Package never imports expo-local-authentication:
 the SDK's peer is all of `expo`, so its version follows the app's Expo SDK. The SDK is a native
 module, so the development build needs a rebuild.
-
-```bash
-pnpm add @byarcadia-app/biometrics
-pnpm expo install expo-local-authentication
-```
 
 ```ts
 // app.config.ts
@@ -153,16 +170,6 @@ export function BiometricLockSwitch() {
   return <Switch value={isEnabled} onValueChange={() => void toggle()} />;
 }
 ```
-
-| peer dependency | version   |
-| --------------- | --------- |
-| `react`         | `^19.0.0` |
-| `react-native`  | `>=0.86`  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

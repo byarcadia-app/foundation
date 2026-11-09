@@ -76,6 +76,33 @@ Take these steps in order; the Setup section below holds the code they put in th
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/ui
+pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency                    | version |
+| ---------------------------------- | ------- |
+| `heroui-native`                    | ^1.0.0  |
+| `react`                            | ^19.0.0 |
+| `react-native`                     | >= 0.86 |
+| `react-native-keyboard-controller` | ^1.21.0 |
+| `react-native-reanimated`          | ^4.0.0  |
+| `react-native-safe-area-context`   | ^5.0.0  |
+| `uniwind`                          | ^1.0.0  |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -88,11 +115,6 @@ their versions follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 The app installs Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
-
-```bash
-pnpm add @byarcadia-app/ui
-pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
-```
 
 `react-native-keyboard-controller` is a native module: the app runs a prebuild and a new
 development build before it starts, or the module fails as the app launches.
@@ -159,21 +181,6 @@ the app passes one straight to the other; `useGuardedWrite` is what calls it.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
-
-| peer dependency                    | version |
-| ---------------------------------- | ------- |
-| `heroui-native`                    | ^1.0.0  |
-| `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.86 |
-| `react-native-keyboard-controller` | ^1.21.0 |
-| `react-native-reanimated`          | ^4.0.0  |
-| `react-native-safe-area-context`   | ^5.0.0  |
-| `uniwind`                          | ^1.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

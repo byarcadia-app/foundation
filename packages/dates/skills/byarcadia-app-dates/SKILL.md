@@ -29,7 +29,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - the app's own date helpers: each `toLocaleDateString`, `Intl.DateTimeFormat`,
      `toDateString()` comparison, and each `86_400_000` or `24 * 60 * 60 * 1000`;
    - the app's translation bundles, for words for today and yesterday.
-2. Install with pnpm, as the Setup section below shows.
+2. Install with pnpm, as the Install section below shows.
 3. Before showing `relativeDayLabel`, add the words for today and yesterday to each language's
    bundle, and ask the owner for the copy.
 4. Replace each hand-written helper with its function below: a comparison by `toDateString()` or by
@@ -38,13 +38,30 @@ Take these steps in order; the Setup section below holds the code they put in th
 5. Run the app's type check and tests, then the app. A test that expects a label holds Node's text,
    which can read slightly differently from a device's.
 
-<!-- README.md#setup -->
+<!-- README.md#install -->
 
-## Setup
+## Install
 
 ```bash
 pnpm add @byarcadia-app/dates
 ```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+with every option these labels pass, and formats through each platform's own locale data
+([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+read slightly differently on Android, on iOS and on Node, where tests run.
+
+<!-- /README.md#peers -->
+
+<!-- README.md#setup -->
+
+## Setup
 
 The app passes i18next's active language, and its own words for today and yesterday:
 
@@ -67,16 +84,6 @@ export function EntryDate({ date }: { date: Date }) {
   );
 }
 ```
-
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
-with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

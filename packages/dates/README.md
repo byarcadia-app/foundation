@@ -5,16 +5,20 @@ app's language. Days count from local midnight, so a change to or from daylight 
 date. The labels come from `Intl.DateTimeFormat` in the language the app passes, and
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
-words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
-
-## Setup
+## Install
 
 ```bash
 pnpm add @byarcadia-app/dates
 ```
+
+## Peers
+
+The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+with every option these labels pass, and formats through each platform's own locale data
+([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+read slightly differently on Android, on iOS and on Node, where tests run.
+
+## Setup
 
 The app passes i18next's active language, and its own words for today and yesterday:
 
@@ -37,16 +41,6 @@ export function EntryDate({ date }: { date: Date }) {
   );
 }
 ```
-
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
-with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## Calendar
 
@@ -127,6 +121,12 @@ The Package reports nothing and shows nothing.
   specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
 
+## Testing
+
+The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
+Pass a language and a `Date`; a label can read slightly differently on Node than on a device (see
+[Peers](#peers)).
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-dates/`,
@@ -139,6 +139,13 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
+words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
 
 ## License
 

@@ -7,23 +7,26 @@ reads the notification permission without ever asking for it unprompted. `create
 schedules the notice that a free trial is about to end, and `createNotificationTap` handles a tap on
 a notification.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/modules/reminders/utils/permission.ts`, `schedule.ts`, `launch.ts`, `reminder.ts`,
-`storage.ts` and `hooks/use-reminder-permission.ts`; the trial notice and the tap from
-[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
-`utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/reminders zod
+pnpm expo install expo-notifications
+```
+
+## Peers
+
+| peer dependency | version |
+| --------------- | ------- |
+| `react`         | ^19.0.0 |
+| `react-native`  | >= 0.86 |
+| `zod`           | ^4.0.0  |
 
 ## Setup
 
 The app installs expo-notifications, sets its notification handler at module scope in its root
 layout, and passes the module in. The Package never imports expo-notifications: the SDK's peer is
 all of `expo`, so its version follows the app's Expo SDK.
-
-```bash
-pnpm add @byarcadia-app/reminders zod
-pnpm expo install expo-notifications
-```
 
 ```ts
 // src/utils/reminders.ts
@@ -75,17 +78,6 @@ Notifications.setNotificationHandler({
 
 rescheduleStoredReminder().catch(report);
 ```
-
-| peer dependency | version |
-| --------------- | ------- |
-| `react`         | ^19.0.0 |
-| `react-native`  | >= 0.86 |
-| `zod`           | ^4.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## createReminders
 
@@ -318,6 +310,15 @@ For a response in the default action, in this order:
 
 An action other than the default, such as one from a category the app adds, is ignored whole.
 
+## Errors
+
+The Package shows nothing and reports nothing.
+
+- `createReminders` throws on an empty `idPrefix`, and `createTrialNotice` throws on an empty
+  `idPrefix` or an id that starts with `reminderIdPrefix`.
+- A call that rejects, such as a native failure, rejects to its caller, and the next call still
+  runs. The app reports it.
+
 ## Testing
 
 The Package reaches the SDK only through the module the app passes in. In the app's tests, pass an
@@ -350,6 +351,15 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/modules/reminders/utils/permission.ts`, `schedule.ts`, `launch.ts`, `reminder.ts`,
+`storage.ts` and `hooks/use-reminder-permission.ts`; the trial notice and the tap from
+[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
+`utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
 
 ## License
 

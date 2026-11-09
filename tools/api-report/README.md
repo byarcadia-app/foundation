@@ -1,8 +1,8 @@
 # @byarcadia-app/api-report
 
 The Gate's step that keeps each public Package's and Tool's API report in step with its build, and
-asks for a changeset when the report or the unit's peers change. The root README's
-[The API report](../../README.md#the-api-report) says what the report is and when the step fails.
+asks for a changeset when the report or the unit's peers change.
+[The API report](../../docs/contributing/releasing.md#the-api-report) says what the report is and when the step fails.
 
 The Tool is private and never packed: `pnpm api-report` runs `src/cli.ts` with Node, which strips
 the types. It reads the workspace's units from `packages/*` and `tools/*`.
