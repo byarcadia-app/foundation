@@ -4,7 +4,7 @@ status: accepted
 
 # `ui` adds to HeroUI Native what Grateful Me built on it, and holds the haptics, colour scheme and accessibility settings a screen needs
 
-A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also holds the app's haptics, its colour scheme and the system's accessibility settings, so an app installs and imports one Package for its UI.
+A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me built a layer above it that a second app needs as much as the first: a screen scaffold that owns the safe-area insets, the keyboard and the footer; an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; an SF Symbol tinted from the theme; a back header; and a HeroUI button that plays a haptic on each press. These live in one Package, `ui`. It adds only what HeroUI does not ship, colours through the theme's tokens alone, so a brand stays in the app's CSS, and runs on iOS alone, as byArcadia's apps do. It also holds the app's haptics, its colour scheme and the system's accessibility settings, the native notice and destructive-confirm alerts, a guarded write, and the first-run gate with its deep-link guard and `goBackOrHome`, so an app installs and imports one Package for its UI.
 
 ## Considered options
 
@@ -14,6 +14,9 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 - **No re-exports.** An app that installs `haptics` beside `ui` at another version hands `UiProvider` a `Haptics` of a type `ui` does not take.
 - **Grateful Me's look as parameters**: the glow behind its screens, its tag colours, and the badge that names a screen's design board. They are that app's design, not a building block; an app draws its own background in the scaffold's `background` slot.
 - **A haptic wired at each call site**, through `onPressIn` on HeroUI's button. HeroUI Native plays no haptics, and its provider takes no handler for a press, so the button that plays one is a component of `ui`.
+
+- **`Redirect` from expo-router for the first-run gate.** It cannot come through `UiProvider` as a module, and `ui` imports none of expo-router (ADR 0007); the gate replaces through the provider's `router` before the first paint.
+- **Alert labels in a module-level store.** A plain function would read them without a provider, but global state outlives a test and an app's second root; the functions take the labels, and `useAlerts` binds them.
 
 ## Consequences
 

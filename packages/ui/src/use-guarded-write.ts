@@ -1,6 +1,7 @@
 import { useRef } from "react";
 
 import { showNotice } from "./alerts.ts";
+import type { NoticeContent } from "./alerts.ts";
 import { useUi } from "./ui-provider.tsx";
 
 /**
@@ -12,7 +13,7 @@ export function useGuardedWrite(
   /** The write's name, passed to the app's `onError` as `operation`. */
   operation: string,
   /** What the person reads when the write fails. */
-  notice: { title: string; message: string },
+  notice: Required<Pick<NoticeContent, "title" | "message">>,
 ): (write: () => Promise<void>) => Promise<void> {
   const { labels, onError } = useUi("useGuardedWrite");
   const isWriting = useRef(false);

@@ -388,10 +388,7 @@ export declare function UiProvider({ haptics, glassEffect, symbols, router, labe
  * a ref, not state: two taps in one frame both see the render before `isDisabled` lands, and only a
  * ref closes that frame. After the notice the next tap retries.
  */
-export declare function useGuardedWrite(operation: string, notice: {
-  title: string;
-  message: string;
-}): (write: () => Promise<void>) => Promise<void>;
+export declare function useGuardedWrite(operation: string, notice: Required<Pick<NoticeContent, "title" | "message">>): (write: () => Promise<void>) => Promise<void>;
 /** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
