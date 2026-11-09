@@ -1,10 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
-import { createNotificationTap } from "#src/index.ts";
 import { TRIAL_HREF } from "#test/app-trial-notice.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
 import { createFakeTapNotifications, tapResponse } from "#test/fake-tap-notifications.ts";
+
+import { createNotificationTap } from "./index.ts";
 
 /** An app's tap handling over a fake expo-notifications; `events` is what happened, in order. */
 function createAppNotificationTap({ isGateOpen = true }: { isGateOpen?: boolean } = {}) {

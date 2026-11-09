@@ -2,8 +2,8 @@ import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { Db } from "#src/db.ts";
-import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/pragmas.ts";
+import type { Db } from "./db.ts";
+import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "./pragmas.ts";
 
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
 export type Migrations = Parameters<typeof migrate>[1];

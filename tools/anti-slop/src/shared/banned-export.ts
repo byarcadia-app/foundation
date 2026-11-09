@@ -6,13 +6,13 @@ import { loadedModule } from "./module-source.ts";
 import { staticMemberName, staticPropertyKey } from "./syntax.ts";
 
 // The module, the one export of it an app may not reach, and the rule's text.
-export interface BannedExport {
+export type BannedExport = {
   source: string;
   name: string;
   description: string;
   messageId: string;
   message: string;
-}
+};
 
 // `Hero.Button` in `</Hero.Button.Label>` sits inside the whole tag name, not right under the tag.
 function isInClosingTag(node: ESTree.JSXMemberExpression): boolean {

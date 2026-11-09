@@ -1,6 +1,6 @@
-import { checkApiReports, updateApiReports } from "#src/api-report.ts";
-import type { Problem } from "#src/api-report.ts";
-import { git } from "#src/git.ts";
+import { checkApiReports, updateApiReports } from "./api-report.ts";
+import type { Problem } from "./api-report.ts";
+import { git } from "./git.ts";
 
 /** The branch changesets version from (`baseBranch` in `.changeset/config.json`). */
 const baseRef = "origin/main";

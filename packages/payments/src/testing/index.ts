@@ -1,11 +1,11 @@
 // The fake SDK: a Consumer App's test config points `react-native-purchases` here.
-export { default } from "#src/testing/fake-purchases.ts";
+export { default } from "./fake-purchases.ts";
 export {
   emitCustomerInfo,
   listenerCount,
   resetFakePurchases,
   type FakePurchases,
-} from "#src/testing/fake-purchases.ts";
+} from "./fake-purchases.ts";
 
 // The SDK's enums, and fixtures
 export {
@@ -26,4 +26,4 @@ export {
   PURCHASES_ERROR_CODE,
   rescuePackage,
   standardOfferings,
-} from "#src/testing/fixtures.ts";
+} from "./fixtures.ts";

@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
 
-import { bundleCheck } from "#src/bundle-check.ts";
 import { builtPackage, workspace, writePackage } from "#test/fixture.ts";
+
+import { bundleCheck } from "./bundle-check.ts";
 
 test("a Package whose entry imports a peer the fixture installs bundles for iOS", () => {
   const root = workspace();

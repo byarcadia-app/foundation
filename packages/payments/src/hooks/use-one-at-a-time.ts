@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 
-interface OneAtATime {
+type OneAtATime = {
   isBusy: boolean;
   /** Runs `action` unless another one runs; a call meanwhile does nothing. */
   run: (action: () => Promise<void>) => Promise<void>;
-}
+};
 
 /** Keeps a screen to one store action at a time, such as one purchase or one restore. */
 export const useOneAtATime = (): OneAtATime => {

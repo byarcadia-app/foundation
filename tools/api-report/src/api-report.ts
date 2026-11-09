@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { unitsReleasedSince } from "#src/changesets.ts";
-import { filesIn, sameFiles } from "#src/files.ts";
-import { filesAt } from "#src/git.ts";
+import { unitsReleasedSince } from "./changesets.ts";
+import { filesIn, sameFiles } from "./files.ts";
+import { filesAt } from "./git.ts";
+import type { Checkout } from "./git.ts";
 
 /** The directory beside a unit's `package.json` that holds its report. */
 const reportDir = "api-report";
@@ -108,15 +109,17 @@ function units(root: string): Unit[] {
 }
 
 /** The unit's manifest at commit `base`. */
-function manifestAt(root: string, base: string, unit: Unit): Manifest | undefined {
+function manifestAt(at: Checkout, unit: Unit): Manifest | undefined {
   const path = "package.json";
-  const content = filesAt(root, base, unit.dir, (file) => file === path).get(path);
-  return content === undefined ? undefined : parseManifest(`${base}:${unit.dir}/${path}`, content);
+  const content = filesAt(at, unit.dir, (file) => file === path).get(path);
+  return content === undefined
+    ? undefined
+    : parseManifest(`${at.base}:${unit.dir}/${path}`, content);
 }
 
 /** Whether the unit kept a report at commit `base` by its manifest, so it predates the reports. */
-function wasReportedAt(root: string, base: string, unit: Unit): boolean {
-  const manifest = manifestAt(root, base, unit);
+function wasReportedAt(at: Checkout, unit: Unit): boolean {
+  const manifest = manifestAt(at, unit);
   return manifest !== undefined && isReported(manifest);
 }
 
@@ -151,7 +154,8 @@ function apiOf(files: Map<string, string>): Map<string, string> {
  * A reported unit's report must be what its build emits; one that differs from its report at
  * `base`, or is a new unit's first, needs a changeset since then. Any other unit keeps none.
  */
-function reportProblems(root: string, base: string, unit: Unit, released: Set<string>): Problem[] {
+function reportProblems(at: Checkout, unit: Unit, released: Set<string>): Problem[] {
+  const { root } = at;
   const committed = filesIn(join(root, unit.dir, reportDir), isDeclaration);
   if (!unit.reported) {
     return committed.size > 0 ? [{ unit: unit.name, reason: "stray" }] : [];
@@ -160,13 +164,13 @@ function reportProblems(root: string, base: string, unit: Unit, released: Set<st
   if (built.size === 0) {
     return [{ unit: unit.name, reason: "unbuilt" }];
   }
-  const atBase = filesAt(root, base, join(unit.dir, reportDir), isDeclaration);
+  const atBase = filesAt(at, join(unit.dir, reportDir), isDeclaration);
   const problems: Problem[] = [];
   if (!sameFiles(built, committed)) {
     problems.push({ unit: unit.name, reason: "stale" });
   }
   const changed =
-    atBase.size > 0 ? !sameFiles(apiOf(built), apiOf(atBase)) : !wasReportedAt(root, base, unit);
+    atBase.size > 0 ? !sameFiles(apiOf(built), apiOf(atBase)) : !wasReportedAt(at, unit);
   if (changed && !released.has(unit.name)) {
     problems.push({ unit: unit.name, reason: "no-changeset" });
   }
@@ -174,11 +178,11 @@ function reportProblems(root: string, base: string, unit: Unit, released: Set<st
 }
 
 /** A public unit whose peers differ from its manifest at `base` needs a changeset since then. */
-function peerProblems(root: string, base: string, unit: Unit, released: Set<string>): Problem[] {
+function peerProblems(at: Checkout, unit: Unit, released: Set<string>): Problem[] {
   if (!unit.public) {
     return [];
   }
-  const moved = !isDeepStrictEqual(unit.peers, peers(manifestAt(root, base, unit)));
+  const moved = !isDeepStrictEqual(unit.peers, peers(manifestAt(at, unit)));
   return moved && !released.has(unit.name)
     ? [{ unit: unit.name, reason: "peers-no-changeset" }]
     : [];
@@ -186,9 +190,10 @@ function peerProblems(root: string, base: string, unit: Unit, released: Set<stri
 
 export function checkApiReports(root: string, base: string): Problem[] {
   const released = unitsReleasedSince(root, base);
+  const at = { root, base };
   return units(root).flatMap((unit) => [
-    ...reportProblems(root, base, unit, released),
-    ...peerProblems(root, base, unit, released),
+    ...reportProblems(at, unit, released),
+    ...peerProblems(at, unit, released),
   ]);
 }
 

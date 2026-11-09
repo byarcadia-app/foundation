@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { createDatabase } from "#src/index.ts";
 import { createFakeConnection } from "#test/fake-connection.ts";
 import { applyMigrations, lists, schema } from "#test/fixture/index.ts";
+
+import { createDatabase } from "./index.ts";
 
 describe("createDatabase", () => {
   it("turns on foreign keys and WAL on the app's connection", () => {

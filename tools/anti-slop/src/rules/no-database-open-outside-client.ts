@@ -14,9 +14,9 @@ const OPENERS: ReadonlySet<string> = new Set([
 ]);
 const DEFAULT_OWNER = "src/db/client.ts";
 
-interface OwnerOption {
+type OwnerOption = {
   owner: string;
-}
+};
 
 // oxlint checks the option against `schema` and merges in `defaultOptions` first; this only narrows.
 function isOwnerOption(value: unknown): value is OwnerOption {

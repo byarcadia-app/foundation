@@ -26,12 +26,12 @@ export const operations: Record<PaymentsErrorCode, PaymentsOperation> = {
   RESTORE_FAILED: "restore",
 };
 
-export interface PaymentsError {
+export type PaymentsError = {
   readonly code: PaymentsErrorCode;
   readonly message: string;
   readonly cause?: unknown;
   readonly package?: PurchasesPackage;
-}
+};
 
 /**
  * Builds the structured errors this Package holds in its hooks' state and reports through
@@ -52,7 +52,7 @@ export const errors = {
     code: "PURCHASE_FAILED",
     message: "Purchase failed",
     cause,
-    package: pack,
+    ...(pack === undefined ? {} : { package: pack }),
   }),
   OFFERINGS_FAILED: (cause: unknown): PaymentsError => ({
     code: "OFFERINGS_FAILED",

@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sectionOf } from "#src/markdown.ts";
-import { listedDocs } from "#src/primitives.ts";
+import { sectionOf } from "./markdown.ts";
+import { listedDocs } from "./primitives.ts";
 
 /** The directories whose subdirectories are the workspace's Packages and Tools. */
 const unitRoots = ["packages", "tools"];

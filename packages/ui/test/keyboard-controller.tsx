@@ -11,10 +11,10 @@ import type { LayoutEvent } from "./react-native.tsx";
 import { makeMutable } from "./reanimated.ts";
 
 export type RenderedScrollView = {
-  className?: string;
-  contentContainerClassName?: string;
-  contentContainerStyle?: { paddingTop?: number };
-  bottomOffset?: number;
+  className?: string | undefined;
+  contentContainerClassName?: string | undefined;
+  contentContainerStyle?: { paddingTop?: number } | undefined;
+  bottomOffset?: number | undefined;
 };
 
 /** The props of every `KeyboardAwareScrollView` rendered, in order. */
@@ -26,9 +26,9 @@ type ScrollEvent = { contentOffset: { x: number; y: number } };
 type ScrollViewProps = RenderedScrollView & {
   children?: ReactNode;
   ref?: Ref<unknown>;
-  onScroll?: (event: ScrollEvent) => void;
-  onLayout?: (event: LayoutEvent) => void;
-  onContentSizeChange?: (width: number, height: number) => void;
+  onScroll?: ((event: ScrollEvent) => void) | undefined;
+  onLayout?: ((event: LayoutEvent) => void) | undefined;
+  onContentSizeChange?: ((width: number, height: number) => void) | undefined;
 };
 
 type ScrollTarget = { y: number; animated?: boolean };

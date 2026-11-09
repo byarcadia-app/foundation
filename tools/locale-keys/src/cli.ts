@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { localeKeys } from "#src/locale-keys.ts";
+import { localeKeys } from "./locale-keys.ts";
 
 function run(args: string[]): number {
   if (args.length > 0) {

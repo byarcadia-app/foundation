@@ -1,6 +1,8 @@
 import oxlintConfig from "@byarcadia-app/oxlint-config";
 import { defineConfig } from "vite-plus";
 
+import { restrictedImports, siblingImportOverrides } from "./restricted-imports.ts";
+
 export default defineConfig({
   // `.gitignore` already keeps out `node_modules`, `dist` and the clones.
   fmt: {
@@ -114,47 +116,11 @@ export default defineConfig({
             "Styling is Uniwind `className` with semantic tokens. A `StyleSheet.create` block carries no token, variant or color scheme, and it hides the node's styling from anyone reading its class. Keep the `style` prop for what a class cannot express; `StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal.",
         },
       ],
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "heroui-native",
-              importNames: ["Button"],
-              message:
-                "Import `Button` from `@byarcadia-app/ui` instead. It is HeroUI's own `Button`, its props untouched, with the light haptic every filled button plays on a press; HeroUI's stays silent while every other button taps. An icon-only button is `ui`'s `IconButton`, which plays its own.",
-            },
-            {
-              name: "react-native-reanimated",
-              importNames: ["runOnJS"],
-              message:
-                "`runOnJS` is Reanimated's superseded scheduling API. Use `scheduleOnRN` from `react-native-worklets` instead. Guides and agent skills teach `runOnJS`; translate such code rather than copy it.",
-            },
-            {
-              name: "react-native-reanimated",
-              importNames: ["runOnUI"],
-              message:
-                "`runOnUI` is Reanimated's superseded scheduling API. Use `scheduleOnUI` from `react-native-worklets` instead. Guides and agent skills teach `runOnUI`; translate such code rather than copy it.",
-            },
-          ],
-          patterns: [
-            {
-              group: ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
-              importNames: ["useLiveQuery"],
-              message:
-                "Reactivity here is TanStack Query over Drizzle, not drizzle's `useLiveQuery`. Two reactivity systems over one database keep two caches that disagree, and a screen shows whichever one it happens to read. Read through the app's query hooks instead.",
-            },
-            {
-              regex: "(^|/)references/",
-              message:
-                "`references/` holds repositories cloned for reading: nothing there is built, linted, type-checked or shipped, and the next sync moves that code without a diff in this repository. Write what you need again here.",
-            },
-          ],
-        },
-      ],
+      "no-restricted-imports": restrictedImports(),
     },
 
     overrides: [
+      ...siblingImportOverrides,
       {
         // Package and Tool configs extend the shared root base, which no `imports` alias reaches.
         files: ["packages/*/*.config.ts", "tools/*/*.config.ts", "templates/*/*.config.ts"],
@@ -207,6 +173,16 @@ export default defineConfig({
         },
       },
       {
+        // `relativeDayLabel` keeps its four parameters and its `interface` until `dates` is next
+        // reworked; the two rules below hold in every other Package.
+        files: ["packages/dates/**"],
+        rules: {
+          "max-params": "off",
+          "typescript/consistent-type-definitions": "off",
+          "no-restricted-imports": restrictedImports(),
+        },
+      },
+      {
         // Vendored and byte-identical to upstream (its UPSTREAM.md): only the rules upstream's code breaks
         // are off. Ignoring the directory instead would drop its type check as well.
         files: ["tools/anti-slop/upstream/**"],
@@ -217,6 +193,7 @@ export default defineConfig({
           "anti-slop/no-unsafe-dictionary-type": "off",
           "anti-slop/require-safety-comment-for-type-assertion": "off",
           "import/no-relative-parent-imports": "off",
+          "max-params": "off",
           "no-underscore-dangle": "off",
           "typescript/no-unnecessary-boolean-literal-compare": "off",
           "typescript/no-unnecessary-condition": "off",

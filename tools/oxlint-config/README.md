@@ -4,7 +4,7 @@ An oxlint preset for byArcadia's Expo apps: the plugins, the `correctness` and `
 categories at `error`, and the rules those categories leave at another level. A Consumer App extends
 it from its lint config and loads `@byarcadia-app/anti-slop` beside it.
 
-The settings come from Grateful Me's `.oxlintrc.json` at
+The base settings come from Grateful Me's `.oxlintrc.json` at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a),
 minus its anti-slop plugin and rules and its `ignorePatterns`. Grateful Me keeps its own copy.
 
@@ -16,29 +16,10 @@ Install it as an exact dev dependency:
 pnpm add -D -E @byarcadia-app/oxlint-config
 ```
 
-Then extend it from the app's lint config, in one of three setups below. In each, the app's own
-`rules` come after the preset and win over it.
-
-`preset.json` holds the settings, and `.oxlintrc.json` extends it by path. A config in TypeScript
-extends config objects instead, so the package's default export is a typed entry built from
-`preset.json`. TypeScript types each level of a JSON file as a `string`, and oxlint's types refuse
-it. The typed entry narrows each level to oxlint's own, so a config extends it with no cast.
-
-### `.oxlintrc.json`
-
-`extends` takes a file path relative to the config, not a package name.
-
-```jsonc
-// .oxlintrc.json
-{
-  "extends": ["./node_modules/@byarcadia-app/oxlint-config/preset.json"],
-  "jsPlugins": ["@byarcadia-app/anti-slop"],
-  "rules": {
-    "anti-slop/require-safety-comment-for-type-assertion": "error",
-  },
-  "ignorePatterns": ["node_modules", ".expo", "dist", "ios", "android"],
-}
-```
+Then extend it from the app's lint config, in one of two setups below. In each, the app's own
+`rules` come after the preset and win over it. The package's default export is a config object
+authored in TypeScript with oxlint's `defineConfig`, typed as `OxlintConfig`, so a config extends it
+with no cast. It ships no JSON file: `.oxlintrc.json` cannot `extends` a package.
 
 ### `oxlint.config.mts`
 
@@ -61,7 +42,7 @@ export default defineConfig({
 });
 ```
 
-For the type-aware rules in either setup above, install `oxlint-tsgolint` and run
+For the type-aware rules in either setup, install `oxlint-tsgolint` and run
 `oxlint --type-aware` in the project-wide lint script. Without the flag, oxlint skips those rules.
 
 ### An app on Vite+
@@ -100,6 +81,12 @@ export default defineConfig({
 | `react/no-deriving-state-in-effects`, `react/rule-suppression`                                   | Two React Compiler checks outside the two categories: state an effect derives from props or state, and a React rule disabled inside a component.                                                           |
 | `react/self-closing-comp`                                                                        | An element with no children closes itself.                                                                                                                                                                 |
 | `import/no-cycle`, `import/no-duplicates`                                                        | Modules import each other in one direction only, and each module is imported once per file.                                                                                                                |
+| `typescript/no-unsafe-assignment`, `-return`, `-argument`, `-call`, `-member-access`             | A value of type `any` flows nowhere unparsed. Off in `*.test.ts(x)` and `test/` files, where vitest's asymmetric matchers (`expect.any`) type as `any`.                                                    |
+| `typescript/no-non-null-assertion`, `typescript/ban-ts-comment`                                  | No `!` and no `@ts-ignore`; the type says what the code does not know.                                                                                                                                     |
+| `typescript/no-unsafe-function-type`, `typescript/consistent-indexed-object-style`               | `Function` is no type, and an index signature is a `Record`.                                                                                                                                               |
+| `typescript/no-import-type-side-effects`, `typescript/consistent-type-definitions: type`         | An import of types only is `import type`, and a type is a `type` alias, never an `interface`.                                                                                                              |
+| `unicorn/filename-case`, `react/rules-of-hooks`, `react/jsx-no-constructed-context-values`       | Kebab-case file names, hooks called unconditionally, and a context value that is no new object on each render.                                                                                             |
+| `max-params: 3`                                                                                  | A fourth parameter is a named type or a function split in two.                                                                                                                                             |
 | `typescript/no-unsafe-type-assertion` off                                                        | The cast policy is anti-slop's: `require-safety-comment-for-type-assertion` keeps a cast legal when a comment argues for it, which this rule would forbid.                                                 |
 | `typescript/consistent-return` off                                                               | It reports a `switch` that covers every case and an effect that returns early.                                                                                                                             |
 | `unicorn/no-array-sort`, `unicorn/no-array-reverse` off                                          | Their advice, `toSorted` and `toReversed`, is ES2023, which Hermes lacks; the app's `tsconfig.json` stops `lib` at ES2022. Copy the array, then sort or reverse the copy.                                  |

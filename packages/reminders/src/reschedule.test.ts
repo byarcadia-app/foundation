@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ReminderSetting } from "#src/index.ts";
 import { createAppReminders, createMemoryStorage } from "#test/app-reminders.ts";
 import { createFakeNotifications, GRANTED, UNDECIDED } from "#test/fake-notifications.ts";
+
+import type { ReminderSetting } from "./index.ts";
 
 const weeklyOnMonday: ReminderSetting = {
   cadence: "weekly",

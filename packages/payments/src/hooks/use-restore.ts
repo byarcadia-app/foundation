@@ -3,18 +3,18 @@ import { useRef, useState } from "react";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
-interface UseRestoreOptions<Source extends string> {
+type UseRestoreOptions<Source extends string> = {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
   source: NoInfer<Source>;
-  onRestoreSuccess?: () => void;
-  onRestoreFailed?: () => void;
-}
+  onRestoreSuccess?: (() => void) | undefined;
+  onRestoreFailed?: (() => void) | undefined;
+};
 
-interface UseRestoreResult {
+type UseRestoreResult = {
   /** Resolves true when the entitlement comes back. A call while one runs gets that one's answer. */
   restore: () => Promise<boolean>;
   isRestoring: boolean;
-}
+};
 
 /** One restore with its events and callbacks, and no guard against a second: the caller owns that. */
 export const useRestoreAction = <Source extends string>({

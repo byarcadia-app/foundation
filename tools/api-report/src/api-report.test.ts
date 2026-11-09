@@ -3,8 +3,9 @@ import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
 
-import { checkApiReports, updateApiReports } from "#src/api-report.ts";
 import { commit, repository, write } from "#test/fixture.ts";
+
+import { checkApiReports, updateApiReports } from "./api-report.ts";
 
 const twoExports = "export declare function a(): void;\nexport declare function b(): void;\n";
 const oneExport = "export declare function a(): void;\n";

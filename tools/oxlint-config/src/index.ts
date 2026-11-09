@@ -1,56 +1,92 @@
-import preset from "#preset.json" with { type: "json" };
+import type { OxlintConfig } from "vite-plus/lint";
 
-/** A level oxlint takes for a rule, a category or an option. */
-type Level = "off" | "warn" | "error";
-
-/** A plugin built into oxlint that the preset turns on. */
-type Plugin = "react" | "typescript" | "unicorn" | "import" | "jsx-a11y" | "oxc";
-
-/**
- * The settings of `preset.json`, typed so that `extends` in `oxlint.config.ts` and in Vite+'s
- * `lint` takes them with no cast.
- */
-interface OxlintPreset {
-  plugins: Plugin[];
-  categories: { correctness: Level; suspicious: Level };
-  options: { reportUnusedDisableDirectives: Level };
-  rules: Record<string, Level>;
-}
-
-const levels: readonly Level[] = ["off", "warn", "error"];
-const plugins: readonly Plugin[] = ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc"];
-
-// JSON types each value as a `string`, which oxlint's types refuse, so each one is narrowed here.
-function narrow<T extends string>(allowed: readonly T[], value: string, setting: string): T {
-  const found = allowed.find((candidate) => candidate === value);
-  if (found === undefined) {
-    throw new Error(
-      `preset.json sets ${setting} to "${value}", which the typed entry does not take`,
-    );
-  }
-
-  return found;
-}
-
-const oxlintConfig: OxlintPreset = {
-  plugins: preset.plugins.map((name, index) => narrow(plugins, name, `plugins[${index}]`)),
+const oxlintConfig: OxlintConfig = {
+  plugins: ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc"],
   categories: {
-    correctness: narrow(levels, preset.categories.correctness, "categories.correctness"),
-    suspicious: narrow(levels, preset.categories.suspicious, "categories.suspicious"),
+    correctness: "error",
+    suspicious: "error",
   },
   options: {
-    reportUnusedDisableDirectives: narrow(
-      levels,
-      preset.options.reportUnusedDisableDirectives,
-      "options.reportUnusedDisableDirectives",
-    ),
+    reportUnusedDisableDirectives: "error",
   },
-  rules: Object.fromEntries(
-    Object.entries(preset.rules).map(([rule, value]) => [
-      rule,
-      narrow(levels, value, `rules.${rule}`),
-    ]),
-  ),
+  rules: {
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+
+    "typescript/consistent-type-exports": "error",
+    "typescript/dot-notation": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-mixed-enums": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unnecessary-qualifier": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-find": "error",
+    "typescript/prefer-includes": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/prefer-readonly": "error",
+    "typescript/prefer-reduce-type-parameter": "error",
+    "typescript/prefer-regexp-exec": "error",
+    "typescript/prefer-return-this-type": "error",
+    "typescript/prefer-string-starts-ends-with": "error",
+    "typescript/related-getter-setter-pairs": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/return-await": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "typescript/consistent-return": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+
+    // A value of type `any` reaches no assignment, return, argument, call or member access.
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+
+    // The practice the code already keeps, locked so it stays.
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/consistent-indexed-object-style": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "unicorn/filename-case": "error",
+    "react/rules-of-hooks": "error",
+    "react/jsx-no-constructed-context-values": "error",
+    "max-params": ["error", { max: 3 }],
+
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+
+    "react/react-in-jsx-scope": "off",
+    "react/self-closing-comp": "error",
+    "react/no-deriving-state-in-effects": "error",
+    "react/rule-suppression": "error",
+
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-unassigned-import": "off",
+
+    "jsx-a11y/anchor-is-valid": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+  },
+  overrides: [
+    {
+      // A test builds its subject from matchers and fakes that type as `any`, such as vitest's
+      // `expect.any`.
+      files: ["**/*.test.ts", "**/*.test.tsx", "**/test/**"],
+      rules: {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+      },
+    },
+  ],
 };
 
 export default oxlintConfig;

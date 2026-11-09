@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
-import { filesIn } from "#src/files.ts";
-import { filesAt } from "#src/git.ts";
+import { filesIn } from "./files.ts";
+import { filesAt } from "./git.ts";
 
 const changesetDir = ".changeset";
 
@@ -33,7 +33,7 @@ function releasedUnits(path: string, content: string): string[] {
 
 /** The units released by a changeset added or edited since commit `base`. */
 export function unitsReleasedSince(root: string, base: string): Set<string> {
-  const atBase = filesAt(root, base, changesetDir, isChangeset);
+  const atBase = filesAt({ root, base }, changesetDir, isChangeset);
   const now = filesIn(join(root, changesetDir), isChangeset);
   return new Set(
     [...now]

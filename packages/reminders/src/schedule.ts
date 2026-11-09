@@ -16,15 +16,20 @@ const IOS_WEEKDAY = {
   saturday: 7,
 } satisfies Record<Weekday, number>;
 
+/** What names a reminder and fills its notification. */
+type ReminderNaming<Content> = {
+  idPrefix: string;
+  content: (weekday: Weekday) => Content;
+};
+
 /**
  * What a rhythm schedules. One trigger carries one content, so a daily rhythm is one daily trigger
  * only while every weekday's content is the same, and one weekly trigger per day otherwise.
  */
 export function reminderRequests<Content, Types extends ReminderTriggerTypes>(
   setting: ReminderSetting,
-  content: (weekday: Weekday) => Content,
+  { idPrefix, content }: ReminderNaming<Content>,
   types: Types,
-  idPrefix: string,
 ): ReminderRequest<Content, Types>[] {
   const { hour, minute } = setting.time;
   const days = remindedWeekdays(setting).map((weekday) => ({ weekday, content: content(weekday) }));

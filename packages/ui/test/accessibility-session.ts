@@ -12,8 +12,8 @@ export async function launchAccessibility({
   isReduceTransparencyEnabled = false,
 }: Launch = {}) {
   vi.resetModules();
-  const reactNative = await import("#test/react-native.tsx");
-  const reanimated = await import("#test/reanimated.ts");
+  const reactNative = await import("./react-native.tsx");
+  const reanimated = await import("./reanimated.ts");
   reactNative.setSystemSetting("reduceMotionChanged", isReduceMotionEnabled);
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   reanimated.launchWithReduceMotion(isReduceMotionEnabled);

@@ -6,7 +6,8 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 
 import type { Db } from "#src/db.ts";
 import { FOREIGN_KEYS_ON } from "#src/pragmas.ts";
-import { durableStorage } from "#src/testing/durable-storage.ts";
+
+import { durableStorage } from "./durable-storage.ts";
 
 export type TestDb<TSchema extends Record<string, unknown>> = {
   /** The Drizzle database, typed as the app's query functions take it. */

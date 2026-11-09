@@ -4,8 +4,9 @@ import type { View, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
-import type { ScreenLayoutProps } from "#src/index.ts";
 import { launchApp } from "#test/session.tsx";
+
+import type { ScreenLayoutProps } from "./index.ts";
 
 /** The padding classes on the node that holds the element with `testID`, in order. */
 const paddingAround = (testID: string): string[] =>

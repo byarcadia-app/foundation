@@ -1,5 +1,5 @@
-import { checkInstallCommands } from "#src/install-commands.ts";
-import type { Problem } from "#src/install-commands.ts";
+import { checkInstallCommands } from "./install-commands.ts";
+import type { Problem } from "./install-commands.ts";
 
 const usage = "Usage: pnpm install-commands";
 

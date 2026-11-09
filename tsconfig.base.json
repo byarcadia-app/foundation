@@ -13,6 +13,12 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
+    // Node strips types and runs the rest as is, so a syntax that emits code (an `enum`, a namespace,
+    // a parameter property) is refused. `declare enum` in test fakes stays legal.
+    "erasableSyntaxOnly": true,
+    // An optional property takes `undefined` only where its type says so: in `{ ...defaults, ...overrides }`
+    // an explicit `undefined` would wipe a default.
+    "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
     // Declarations come from Oxc, which needs every export typed explicitly.
     "isolatedDeclarations": true,

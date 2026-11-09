@@ -94,12 +94,7 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
     if (!setting || !isPermissionGranted) {
       return;
     }
-    const requests = reminderRequests(
-      setting,
-      config.content,
-      notifications.SchedulableTriggerInputTypes,
-      config.idPrefix,
-    );
+    const requests = reminderRequests(setting, config, notifications.SchedulableTriggerInputTypes);
     await Promise.all(requests.map((request) => notifications.scheduleNotificationAsync(request)));
   };
 

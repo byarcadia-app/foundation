@@ -3,8 +3,9 @@ import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
 
-import { newPackage } from "#src/new-package.ts";
 import { catalogue, read, repository, write } from "#test/fixture.ts";
+
+import { newPackage } from "./new-package.ts";
 
 test("copies the template into packages/<name>, with the name in place of the placeholder", () => {
   const root = repository();

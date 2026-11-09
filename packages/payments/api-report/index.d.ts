@@ -3,12 +3,12 @@ import { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
 /** The call a failure belongs to, as `callbacks.onError` receives it. */
 type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore";
-interface PaymentsError {
+type PaymentsError = {
   readonly code: PaymentsErrorCode;
   readonly message: string;
   readonly cause?: unknown;
   readonly package?: PurchasesPackage;
-}
+};
 /** The params an event reaches `onTrackEvent` with: flat values an analytics call takes as is. */
 type PaymentsEventParams = Record<string, string | number | boolean>;
 type PlanType = "monthly" | "annual";
@@ -32,7 +32,7 @@ type PaywallScreen = {
  * Each event this Package tracks, by name, with its params. `Source` is the union of sources the app
  * gives `useRestore`; the paywalls add `"paywall"` and `"rescue_paywall"`.
  */
-interface PaymentsEventMap<Source extends string = never> {
+type PaymentsEventMap<Source extends string = never> = {
   paywall_subscription_type_changed: {
     type: PlanType;
   };
@@ -46,7 +46,7 @@ interface PaymentsEventMap<Source extends string = never> {
   restore_purchases: RestoreParams<Source>;
   restore_purchases_success: RestoreParams<Source>;
   restore_failed: RestoreParams<Source>;
-}
+};
 /**
  * One tracked event as `onTrackEvent` receives it. A handler that takes `(name, params)` sees
  * `params` narrow with `name`.
@@ -58,7 +58,7 @@ type PaymentsEvent<Source extends string = never> = { [Name in keyof PaymentsEve
  * @example
  * const config: PaymentsConfig<"settings"> = { entitlementName: "Pro" };
  */
-interface PaymentsConfig<Source extends string = never> {
+type PaymentsConfig<Source extends string = never> = {
   entitlementName: string;
   /**
    * Stands in for the store's entitlement in a development build: `isPro` takes its value, with no
@@ -80,8 +80,8 @@ interface PaymentsConfig<Source extends string = never> {
     }) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
   };
-}
-interface PaymentsContextValue {
+};
+type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
@@ -100,10 +100,10 @@ interface PaymentsContextValue {
   /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
   purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
   restorePurchases: () => Promise<boolean>;
-}
-interface PaymentsProviderProps<Source extends string> extends PaymentsConfig<Source> {
+};
+type PaymentsProviderProps<Source extends string> = {
   children: ReactNode;
-}
+} & PaymentsConfig<Source>;
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
  * state with every hook of this Package below it. `Source` is the union the app gives `useRestore`.
@@ -118,10 +118,10 @@ export declare const usePayments: () => PaymentsContextValue;
  * app it configures with one. The README's quick start shows the app's guard around `configure`.
  */
 export declare const isTestStoreKeyInRelease: (apiKey: string | undefined) => boolean;
-interface UseOfferingsOptions {
+type UseOfferingsOptions = {
   refetchKey?: string | number;
-}
-interface UseOfferingsResult {
+};
+type UseOfferingsResult = {
   isLoading: boolean;
   error: PaymentsError | null;
   refetch: () => void;
@@ -132,46 +132,46 @@ interface UseOfferingsResult {
   annualHasTrial: boolean;
   annualDiscountPercentage: number | undefined;
   rescueOffsetDiscountPercentage: number | undefined;
-}
+};
 /**
  * The default and rescue offerings, whether this person can still get each free trial, and the
  * savings between plans. Loading from the first render until everything has arrived.
  */
 export declare const useOfferings: (options?: UseOfferingsOptions) => UseOfferingsResult;
 type SubscriptionType = "monthly" | "annual";
-interface SharedPaywallOptions {
+type SharedPaywallOptions = {
   onClose?: () => void;
   onPurchaseFailed?: () => void;
   onRestoreSuccess?: () => void;
   onRestoreFailed?: () => void;
   termsUrl?: string;
   privacyUrl?: string;
-}
+};
 /** The main paywall: a monthly and an annual plan to pick from. */
-interface MainPaywallOptions extends SharedPaywallOptions {
+type MainPaywallOptions = {
   variant: "main";
-  monthlyOffer?: PurchasesPackage;
-  annualOffer?: PurchasesPackage;
+  monthlyOffer?: PurchasesPackage | undefined;
+  annualOffer?: PurchasesPackage | undefined;
   onPurchaseSuccess?: (subscriptionType: SubscriptionType) => void;
-}
+} & SharedPaywallOptions;
 /** The rescue paywall: one discounted package. */
-interface RescuePaywallOptions extends SharedPaywallOptions {
+type RescuePaywallOptions = {
   variant: "rescue";
-  rescueOffer?: PurchasesPackage;
+  rescueOffer?: PurchasesPackage | undefined;
   onPurchaseSuccess?: () => void;
-}
-interface PaywallActions {
+} & SharedPaywallOptions;
+type PaywallActions = {
   isPurchasing: boolean;
   handleTermsPress: () => void;
   handlePrivacyPress: () => void;
   handleClosePress: () => void;
   handleRestorePurchases: () => Promise<void>;
   handlePurchasePackage: () => Promise<void>;
-}
-interface MainPaywallResult extends PaywallActions {
+};
+type MainPaywallResult = {
   subscriptionType: SubscriptionType;
   handleSubscriptionTypeChange: (type: SubscriptionType) => void;
-}
+} & PaywallActions;
 /**
  * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen
  * plan, `"rescue"` sells its single package. A cancelled purchase is tracked as
@@ -179,17 +179,17 @@ interface MainPaywallResult extends PaywallActions {
  */
 export declare function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export declare function usePaywall(options: RescuePaywallOptions): PaywallActions;
-interface UseRestoreOptions<Source extends string> {
+type UseRestoreOptions<Source extends string> = {
   /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
   source: NoInfer<Source>;
-  onRestoreSuccess?: () => void;
-  onRestoreFailed?: () => void;
-}
-interface UseRestoreResult {
+  onRestoreSuccess?: (() => void) | undefined;
+  onRestoreFailed?: (() => void) | undefined;
+};
+type UseRestoreResult = {
   /** Resolves true when the entitlement comes back. A call while one runs gets that one's answer. */
   restore: () => Promise<boolean>;
   isRestoring: boolean;
-}
+};
 /**
  * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
  * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.

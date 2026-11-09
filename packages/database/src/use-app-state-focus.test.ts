@@ -2,9 +2,10 @@ import { focusManager, useQuery } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { useAppStateFocus } from "#src/index.ts";
 import { appStateListenerCount, moveAppTo } from "#test/react-native.ts";
 import { renderWithClient } from "#test/render-with-client.tsx";
+
+import { useAppStateFocus } from "./index.ts";
 
 describe("useAppStateFocus", () => {
   it("leaves TanStack Query unfocused when the app moves to the background", () => {

@@ -9,10 +9,12 @@ export function git(root: string, args: string[]): string {
   });
 }
 
-/** Each file under `dir` at commit `base` whose name `keep` accepts, by its path relative to `dir`. */
+/** A git repository at `root`, read as it stood at commit `base`. */
+export type Checkout = { root: string; base: string };
+
+/** Each file under `dir` at the commit whose name `keep` accepts, by its path relative to `dir`. */
 export function filesAt(
-  root: string,
-  base: string,
+  { root, base }: Checkout,
   dir: string,
   keep: (path: string) => boolean,
 ): Map<string, string> {

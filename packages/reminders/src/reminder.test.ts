@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { reminderTimeFromDate, reminderTimeToDate, rhythmCovers, withWeekday } from "#src/index.ts";
-import type { ReminderSetting } from "#src/index.ts";
+import { reminderTimeFromDate, reminderTimeToDate, rhythmCovers, withWeekday } from "./index.ts";
+import type { ReminderSetting } from "./index.ts";
 
 const time = { hour: 20, minute: 0 };
 

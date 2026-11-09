@@ -57,7 +57,7 @@ export type ExpoSymbols = { SymbolView: typeof SymbolView };
 
 type HrefObject = {
   pathname: string;
-  params?: { [param: string]: string | number | undefined | null | (string | number)[] };
+  params?: Record<string, string | number | undefined | null | (string | number)[]>;
 };
 type NavigationOptions = { relativeToDirectory?: boolean; withAnchor?: boolean };
 

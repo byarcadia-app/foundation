@@ -169,7 +169,7 @@ export function ScreenLayout({
   });
 
   return (
-    <View className={cn("flex-1 bg-background", className)} testID={testID}>
+    <View className={cn("flex-1 bg-background", className) ?? ""} testID={testID}>
       {/* First, so it lies under every other slot. */}
       {background}
 
@@ -180,7 +180,7 @@ export function ScreenLayout({
           ref={scrollRef}
           bottomOffset={keyboardCover}
           className="flex-1"
-          contentContainerClassName={cn("grow", contentClasses)}
+          contentContainerClassName={cn("grow", contentClasses) ?? ""}
           contentContainerStyle={headerReserve}
           onScroll={
             scrollOffset !== undefined || keyboardBlock !== undefined || hasScrollFade
@@ -210,7 +210,9 @@ export function ScreenLayout({
         </StyledKeyboardAwareScrollView>
       ) : (
         <View
-          className={cn("flex-1", scrolls === "child" ? contentContainerClassName : contentClasses)}
+          className={
+            cn("flex-1", scrolls === "child" ? contentContainerClassName : contentClasses) ?? ""
+          }
           style={headerReserve}>
           {children}
         </View>
@@ -219,7 +221,7 @@ export function ScreenLayout({
       {/* Over the content, and `box-none` so a drag between the chrome's nodes still scrolls. */}
       {isHeaderFloating ? (
         <View
-          className={cn("absolute inset-x-0 top-0", HEADER_INSET)}
+          className={cn("absolute inset-x-0 top-0", HEADER_INSET) ?? ""}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
           {header}
@@ -228,7 +230,7 @@ export function ScreenLayout({
 
       {hasFooter ? (
         <StyledKeyboardStickyView
-          className={cn(FOOTER_PADDING[padding], footerClassName)}
+          className={cn(FOOTER_PADDING[padding], footerClassName) ?? ""}
           offset={{ opened: bottom }}
           onLayout={onFooterLayout}>
           {hasScrollFade ? <ScrollFade remaining={remaining} /> : null}
@@ -240,7 +242,7 @@ export function ScreenLayout({
 
       {fab ? (
         <View
-          className={cn("absolute inset-x-4 items-end", FAB_INSET[padding])}
+          className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) ?? ""}
           pointerEvents="box-none">
           {fab}
         </View>

@@ -1,7 +1,8 @@
 import { createColorScheme } from "#src/index.ts";
 import type { ColorScheme, ColorSchemeControls } from "#src/index.ts";
-import { launchUniwind } from "#test/uniwind.ts";
-import type { SystemScheme } from "#test/uniwind.ts";
+
+import { launchUniwind } from "./uniwind.ts";
+import type { SystemScheme } from "./uniwind.ts";
 
 type Launch = { stored?: ColorScheme; systemScheme?: SystemScheme };
 

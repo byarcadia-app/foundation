@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vite-plus/test";
 
-import { openTestDb } from "#src/testing/index.ts";
 import { items, lists, migrationsFolder, schema } from "#test/fixture/index.ts";
+
+import { openTestDb } from "./index.ts";
 
 describe("openTestDb", () => {
   it("migrates the app's schema to its latest migration", async () => {

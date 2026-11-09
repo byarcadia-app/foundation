@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { bundleCheck } from "#src/bundle-check.ts";
+import { bundleCheck } from "./bundle-check.ts";
 
 /** Foundation's root, whose `packages/` the check packs. */
 const root = fileURLToPath(new URL("../../../", import.meta.url));

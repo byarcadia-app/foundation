@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-import { newPackage } from "#src/new-package.ts";
+import { newPackage } from "./new-package.ts";
 
 const usage = "Usage: pnpm new-package <name>";
 

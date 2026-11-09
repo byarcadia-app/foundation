@@ -18,14 +18,10 @@
     "directory": "tools/oxlint-config"
   },
   "files": [
-    "dist",
-    "preset.json"
+    "dist"
   ],
   "type": "module",
   "sideEffects": false,
-  "imports": {
-    "#preset.json": "./preset.json"
-  },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"

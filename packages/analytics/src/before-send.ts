@@ -126,11 +126,13 @@ export function createBeforeSend({ events, personProperties, environment }: Allo
       return SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value);
     });
 
+    const { $set: _set, $set_once: _setOnce, ...rest } = captured;
+    const person = captured.event === "$set" ? keep(captured.$set, personAllows) : undefined;
+
     return {
-      ...captured,
+      ...rest,
       properties: { ...properties, [ENVIRONMENT_PROP]: environment },
-      $set: captured.event === "$set" ? keep(captured.$set, personAllows) : undefined,
-      $set_once: undefined,
+      ...(person === undefined ? {} : { $set: person }),
     };
   };
 }

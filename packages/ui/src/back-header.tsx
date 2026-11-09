@@ -50,12 +50,14 @@ export function BackHeader({
 
   return (
     <View
-      className={cn(
-        "flex-row items-center pb-2",
-        // A disc stands 16 pt from the edge; a bare glyph's 44 pt box insets it, so it takes 8.
-        variant === "plain" ? "px-2" : "px-4",
-        side === "end" ? "justify-end" : "justify-between",
-      )}>
+      className={
+        cn(
+          "flex-row items-center pb-2",
+          // A disc stands 16 pt from the edge; a bare glyph's 44 pt box insets it, so it takes 8.
+          variant === "plain" ? "px-2" : "px-4",
+          side === "end" ? "justify-end" : "justify-between",
+        ) ?? ""
+      }>
       <IconButton
         icon={icon}
         variant={variant}

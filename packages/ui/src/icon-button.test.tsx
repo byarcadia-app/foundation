@@ -56,7 +56,7 @@ describe("IconButton", () => {
     const [accent, plain] = app.glassEffect.rendered.slice(-2);
     expect(accent).toMatchObject({ tintColor: app.themeValue("accent") });
     expect(accent?.style).toMatchObject({ borderWidth: 0 });
-    expect(plain).toMatchObject({ tintColor: undefined });
+    expect(plain).not.toHaveProperty("tintColor");
     expect(plain?.style).toMatchObject({ borderWidth: 1, borderColor: app.themeValue("border") });
   });
 

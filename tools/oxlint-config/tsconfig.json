@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.node.json",
-  "include": ["src", "preset.test.ts", "vite.config.ts"]
+  "include": ["src", "test", "preset.test.ts", "sibling-imports.test.ts", "vite.config.ts"]
 }
