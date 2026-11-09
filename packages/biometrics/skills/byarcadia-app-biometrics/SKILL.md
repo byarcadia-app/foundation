@@ -30,7 +30,7 @@ Take these steps in order; the Setup section below holds the code they put in th
      `@byarcadia-app/error-reporting` and `expo-local-authentication`;
    - `app.config.ts` or `app.json`, its storage registry, its error reporter, its root layout, and
      every place that imports `expo-local-authentication` today.
-2. Install with pnpm, as the Setup section below shows, and add the config plugin with the app's
+2. Install with pnpm, as the Install section below shows, and add the config plugin with the app's
    Face ID text. The SDK is a native module, so the development build needs a rebuild before it
    runs.
 3. Create the app's calls once, in `src/utils/biometrics.ts`, with `import * as

@@ -33,7 +33,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - `package.json`, for `expo-notifications`, `@byarcadia-app/storage` and `zod`;
    - the notifications the app already schedules, and the prefixes of their identifiers;
    - the i18n setup, for the reminder's copy.
-2. Install with pnpm, as the Setup section below shows: `pnpm expo install` picks the
+2. Install with pnpm, as the Install section below shows: `pnpm expo install` picks the
    expo-notifications of the app's Expo SDK. It is a native module, so the development build needs
    a rebuild before it runs.
 3. Store the rhythm. With `@byarcadia-app/storage`, add an entry whose schema is

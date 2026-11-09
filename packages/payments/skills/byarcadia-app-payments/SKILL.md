@@ -33,7 +33,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - `package.json`, for `@byarcadia-app/payments`, `@byarcadia-app/plutus` and
      `react-native-purchases`;
    - the `.env*` files, and `eas.json` when the app builds with EAS.
-2. Install with pnpm, as the Setup section below shows. `react-native-purchases` is a native module,
+2. Install with pnpm, as the Install section below shows. `react-native-purchases` is a native module,
    so the development build needs a rebuild before it runs.
 3. Configure RevenueCat at module scope in the root layout. RevenueCat's own sample configures in a
    `useEffect`, which runs too late here: see `PaymentsProvider` below. RevenueCat gives each store

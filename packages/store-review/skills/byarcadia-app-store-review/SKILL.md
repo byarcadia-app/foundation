@@ -27,7 +27,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - `package.json`, for `@byarcadia-app/store-review`, `@byarcadia-app/storage`,
      `@byarcadia-app/analytics` and `expo-store-review`;
    - the app's storage registry, and its analytics registry when it has one.
-2. Install with pnpm, as the Setup section below shows. `expo-store-review` is a native module, so
+2. Install with pnpm, as the Install section below shows. `expo-store-review` is a native module, so
    the development build needs a rebuild before it runs.
 3. Add an entry for the time of the last ask to the app's storage: a number or `null`, `null` by
    default.

@@ -34,7 +34,7 @@ Take these steps in order; the Setup section below holds the code they put in th
      `metro.config.js`, for `getSentryExpoConfig`;
    - each `Sentry.` call in the code, and each other Package's `onError`;
    - the `.env*` files, and `eas.json` when the app builds with EAS.
-2. Install with pnpm, as the Setup section below shows, and add the `expo.install.exclude` entry.
+2. Install with pnpm, as the Install section below shows, and add the `expo.install.exclude` entry.
    `@sentry/react-native` is a native module, so the development build needs a rebuild before it
    runs.
 3. Call `Sentry.init(createSentryOptions(...))` at module scope, as the Setup does. A module's

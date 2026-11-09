@@ -31,7 +31,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - each `init` call and its options, and each `I18nextProvider`;
    - the bundles, such as `src/localization/<language>/translation.json`, and a `CustomTypeOptions`
      declaration on `i18next`.
-2. Install with pnpm, as the Setup section below shows. `expo-localization` is a native module, so
+2. Install with pnpm, as the Install section below shows. `expo-localization` is a native module, so
    the development build needs a rebuild before it runs.
 3. Create `src/utils/i18n.ts` as the Setup does: `createI18n` first, then
    `i18n.use(initReactI18next).init(initOptions())`, once, in that module.

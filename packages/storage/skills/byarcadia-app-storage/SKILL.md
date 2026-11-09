@@ -27,7 +27,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - `package.json`, for `@byarcadia-app/storage`, `react-native-mmkv` and `zod`;
    - each `createMMKV` call, and the `id` it passes;
    - each MMKV read and write, the key strings they use, and the `?? default` each read carries.
-2. Install with pnpm, as the Setup section below shows. `react-native-mmkv` is a native module, so
+2. Install with pnpm, as the Install section below shows. `react-native-mmkv` is a native module, so
    the development build needs a rebuild before it runs.
 3. Keep one MMKV instance, in `src/utils/storage.ts`, and call `createStorage` with it there. An
    app that has an instance keeps its `id`: MMKV keeps each `id`'s values apart, and a new `id`

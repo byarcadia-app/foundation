@@ -29,7 +29,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - the app's own date helpers: each `toLocaleDateString`, `Intl.DateTimeFormat`,
      `toDateString()` comparison, and each `86_400_000` or `24 * 60 * 60 * 1000`;
    - the app's translation bundles, for words for today and yesterday.
-2. Install with pnpm, as the Setup section below shows.
+2. Install with pnpm, as the Install section below shows.
 3. Before showing `relativeDayLabel`, add the words for today and yesterday to each language's
    bundle, and ask the owner for the copy.
 4. Replace each hand-written helper with its function below: a comparison by `toDateString()` or by

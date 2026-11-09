@@ -31,7 +31,7 @@ Take these steps in order; the sections below hold the code they put in the app.
    - every call of `openDatabaseSync`, `openDatabaseAsync` or `SQLiteProvider` today;
    - `babel.config.js`, `metro.config.js`, the root layout `src/app/_layout.tsx` and how it hides
      its splash screen, the app's storage registry and its error reporter.
-2. Install with pnpm, as the Setup section below shows. expo-sqlite is a native module, so the
+2. Install with pnpm, as the Install section below shows. expo-sqlite is a native module, so the
    development build needs a rebuild before it runs.
 3. Write the schema under `src/db/schema/`. Every table carries `createdAt` and `updatedAt`.
 4. Add `drizzle.config.ts`, the Babel plugin, the Metro extension and the two scripts, as the

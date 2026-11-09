@@ -33,7 +33,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    - each `new PostHog`, `PostHogProvider`, `usePostHog` and `posthog.capture` in the code, and each
      other Package's `onTrackEvent`;
    - the `.env*` files, and `eas.json` when the app builds with EAS.
-2. Install with pnpm, as the Setup section below shows. PostHog reads the device through optional
+2. Install with pnpm, as the Install section below shows. PostHog reads the device through optional
    peers. It keeps its queue in a file through `expo-file-system`, and `new PostHog` throws
    `PostHog: No storage available` without it or AsyncStorage. `expo-application`, `expo-device`
    and `expo-localization` fill `$app_version`, the device and `$locale`. Install the ones the app
