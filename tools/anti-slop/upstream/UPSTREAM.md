@@ -20,9 +20,10 @@ Copied byte for byte from upstream's `src/`:
   `require-safety-comment-for-type-assertion`.
 - `shared/`, all seven modules.
 
-`no-conditional-empty-object-spread` and `no-shape-in-symbol-names` are style and naming taste, with
-no class of bug behind them. They ship for Grateful Me, which turns them on, and stay off in
-Foundation.
+Three of them stay unregistered, so no config reaches them: `no-conditional-empty-object-spread` and
+`no-shape-in-symbol-names` are style and naming taste with no class of bug behind them, and
+`no-known-value-widening` has an upstream false positive (Known upstream issues). Their files stay
+byte for byte, for the next refresh.
 
 ## Left out
 
@@ -39,8 +40,8 @@ Foundation.
 No vendored file differs from upstream. Foundation registers the rules and treats the directory
 differently:
 
-- **Registration**: `../src/index.ts` registers the rules taken, through `#upstream/*` and
-  `definePlugin`. Upstream's `index.ts` uses `eslintCompatPlugin`, which only adds ESLint-style
+- **Registration**: `../src/index.ts` registers the rules taken, except those three, through
+  `#upstream/*` and `definePlugin`. Upstream's `index.ts` uses `eslintCompatPlugin`, which only adds ESLint-style
   `create` methods to `createOnce` rules. oxlint ignores those, and on oxlint 1.88.0 both entry
   points report identical diagnostics.
 - **Format**: the root `vite.config.ts` lists it in `fmt.ignorePatterns`.

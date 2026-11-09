@@ -1,5 +1,4 @@
 // The fallback where glass cannot render is HeroUI's `Button`; `IconButton` plays its own haptic.
-// oxlint-disable-next-line anti-slop/no-heroui-button-outside-button
 import { Button, cn, useThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";

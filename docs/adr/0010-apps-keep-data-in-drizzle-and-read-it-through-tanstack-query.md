@@ -10,7 +10,7 @@ The data stays on the device. The stack has no sync, no backend and no CRDT, and
 
 ## Considered options
 
-- **Drizzle's `useLiveQuery`** for reads. Grateful Me's first version needed remounts and `useMemo` to keep it stable, and `anti-slop/no-live-query` bans it.
+- **Drizzle's `useLiveQuery`** for reads. Grateful Me's first version needed remounts and `useMemo` to keep it stable, and the app's `no-restricted-imports` config bans it.
 - **A Package API over TanStack Query**, such as `useDbQuery` or a generic key factory with declared invalidations. tRPC removed such a layer from its TanStack integration in v11, as a source of confusion that lags each new TanStack feature. Grateful Me's keys also follow its tables rather than one shape: two of its five key factories have lists and details, and the invalidations that matter, a cascade in the schema or a pick a write drops, are knowledge of the domain a generic helper cannot hold.
 - **TanStack Query owned by each app**, with no Package code. Every app would copy the QueryClient options and the AppState wiring, and an app that wires `onlineManager` to NetInfo for a network API would pause its SQLite reads while offline.
 

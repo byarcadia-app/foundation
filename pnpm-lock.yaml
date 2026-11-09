@@ -260,9 +260,6 @@ importers:
 
   .:
     devDependencies:
-      '@byarcadia-app/anti-slop':
-        specifier: workspace:*
-        version: link:tools/anti-slop
       '@byarcadia-app/oxlint-config':
         specifier: workspace:*
         version: link:tools/oxlint-config

@@ -1,11 +1,11 @@
 # @byarcadia-app/anti-slop
 
 An oxlint JS plugin for the patterns oxlint's built-in rules miss. A Consumer App installs it as a
-dev dependency in place of a vendored copy. Foundation lints itself with the same build: the root
-`vite.config.ts` loads the package through its `exports`, as a Consumer App does. ADR 0008 records
-why it ships as a plugin alone, pinned to one oxlint.
+dev dependency in place of a vendored copy. Foundation lints itself with the plugin's TypeScript
+source: the root `vite.config.ts` loads `tools/anti-slop/src/index.ts`, so a rule edit reaches lint
+with no build. ADR 0008 records why it ships as a plugin alone, pinned to one oxlint.
 
-The plugin ships as built JS, never as raw `.ts`: Node does not strip types inside `node_modules`.
+A Consumer App gets built JS, never raw `.ts`: Node does not strip types inside `node_modules`.
 The build bundles the vendored upstream code into `dist/index.js`, and `files` lists `dist` and
 `upstream/LICENSE`, so upstream's licence ships with its code.
 
@@ -68,55 +68,45 @@ from `./rules/`.
   Grateful Me keeps. A rule that needs one file of the app takes its path as an option.
 - A first-party rule arrives when a real bug or review finding in Foundation or a Consumer App calls
   for it, written test first.
-- Foundation turns each registered rule on at `error` or leaves it off; nothing sits at `warn`. A
-  rule with findings goes on in the commit that fixes them, and every `oxlint-disable` carries its
-  reason.
-- A rule that encodes a Consumer App's own policy ships, but stays off in Foundation. The table
-  below says why for each.
+- A ban that oxlint's `no-restricted-imports` or `no-restricted-properties` expresses is a config
+  entry with a message, not a rule here ("Bans oxlint covers").
+- A rule Foundation does not run is not registered. Foundation turns each registered rule on at
+  `error`; nothing sits at `warn`. A rule with findings goes on in the commit that fixes them, and
+  every `oxlint-disable` carries its reason.
 - A new upstream rule is measured on Foundation before it is turned on.
 
 ## Rules
 
-| rule                                          | source      | reports                                                                                             | in Foundation                                                                      |
-| --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `no-chained-type-assertions`                  | upstream    | `x as A as B` chains, unless every link is `as const`                                               | error                                                                              |
-| `no-conditional-empty-object-spread`          | upstream    | a spread that picks between an object and `{}` to omit a field                                      | off: style taste with no class of bug behind it; Grateful Me turns it on           |
-| `no-known-value-widening`                     | upstream    | an annotation that widens a known value to `unknown`, `object`, an anonymous object or a dictionary | off: an upstream false positive (`upstream/UPSTREAM.md`)                           |
-| `no-module-mocking`                           | upstream    | `vi.mock`, `jest.mock` and their kin                                                                | error                                                                              |
-| `no-object-parameters`                        | upstream    | `object` as a parameter type                                                                        | error                                                                              |
-| `no-reduce-accumulator-copy`                  | upstream    | copying a reducer's accumulator on every step                                                       | error, beside oxlint's `oxc/no-accumulating-spread`                                |
-| `no-reflect-apply`                            | upstream    | `Reflect.apply`                                                                                     | error                                                                              |
-| `no-reflect-get`                              | upstream    | `Reflect.get`                                                                                       | error                                                                              |
-| `no-runtime-typeof`                           | upstream    | `typeof` narrowing                                                                                  | error, with `allowInTypeGuards`: Foundation parses by hand, inside type predicates |
-| `no-shape-in-symbol-names`                    | upstream    | `shape`, in any case, inside a symbol name, except a member read off another value                  | off: naming taste with no class of bug behind it; Grateful Me turns it on          |
-| `no-unknown-parameters`                       | upstream    | an `unknown` parameter, except one named `cause` and a type predicate's subject                     | error                                                                              |
-| `no-unknown-returns`                          | upstream    | a return type that resolves to `unknown`                                                            | error                                                                              |
-| `no-unknown-type-aliases`                     | upstream    | a type alias that resolves to `unknown`                                                             | error                                                                              |
-| `no-unsafe-dictionary-type`                   | upstream    | dictionary values typed `unknown`, `any`, `object` or `{}`                                          | error                                                                              |
-| `no-widen-then-assert`                        | upstream    | widening a `const`, then asserting it back to a narrower type                                       | error                                                                              |
-| `require-safety-comment-for-type-assertion`   | upstream    | a type assertion without a `SAFETY:` comment                                                        | error                                                                              |
-| `no-animated-color`                           | first-party | `interpolateColor`, and `backgroundColor` or `borderColor` returned from `useAnimatedStyle`         | error                                                                              |
-| `no-animation-callback-without-reduce-motion` | first-party | a Reanimated animation with a completion callback and no inline `reduceMotion`                      | error                                                                              |
-| `no-async-transaction-callback`               | first-party | an `async` callback passed to a `transaction()` method                                              | error                                                                              |
-| `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                | error                                                                              |
-| `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it            | error                                                                              |
-| `no-cross-platform-branch`                    | first-party | web or android branches, and loading `react-native-web` or `react-dom`                              | off: an iOS-only app's policy, and `payments` handles Android                      |
-| `no-database-open-outside-client`             | first-party | opening the app's database outside the file `{ "owner": "src/db/client.ts" }` names                 | error: no Package opens the app's connection (ADR 0010)                            |
-| `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                   | error                                                                              |
-| `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                          | error                                                                              |
-| `no-glass-view-outside-icon-button`           | first-party | expo-glass-effect's `GlassView`, unless the module is handed on whole                               | error: `ui` renders the module the app hands it                                    |
-| `no-hardcoded-jsx-text`                       | first-party | words written straight into JSX children                                                            | error                                                                              |
-| `no-heroui-button-outside-button`             | first-party | heroui-native's `Button`                                                                            | error, with a disable comment in the two `ui` files that wrap it                   |
-| `no-inline-focus-effect-callback`             | first-party | an inline callback passed to `useFocusEffect`                                                       | error                                                                              |
-| `no-live-query`                               | first-party | drizzle's `useLiveQuery`                                                                            | error                                                                              |
-| `no-manual-memoization`                       | first-party | `useMemo` and `useCallback`, for an app on the React Compiler                                       | off: `payments` memoizes on purpose, for its effects and its context value         |
-| `no-padding-in-class-and-style`               | first-party | the same padding edge set in a class and in `style`                                                 | error                                                                              |
-| `no-pressable-around-chip`                    | first-party | a touchable wrapped around HeroUI's `Chip`                                                          | error                                                                              |
-| `no-reanimated-run-on`                        | first-party | Reanimated's `runOnJS` and `runOnUI`                                                                | error                                                                              |
-| `no-reference-import`                         | first-party | loading code from `references/`                                                                     | error                                                                              |
-| `no-shared-value-property-access`             | first-party | `.value` on a shared value                                                                          | error                                                                              |
-| `no-stylesheet-create`                        | first-party | `StyleSheet.create`                                                                                 | error                                                                              |
-| `no-use-translation-return-type`              | first-party | `ReturnType<typeof useTranslation>`                                                                 | error                                                                              |
+| rule                                          | source      | reports                                                                                                               | in Foundation                                                                      |
+| --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `no-chained-type-assertions`                  | upstream    | `x as A as B` chains, unless every link is `as const`                                                                 | error                                                                              |
+| `no-module-mocking`                           | upstream    | `vi.mock`, `jest.mock` and their kin                                                                                  | error                                                                              |
+| `no-object-parameters`                        | upstream    | `object` as a parameter type                                                                                          | error                                                                              |
+| `no-reduce-accumulator-copy`                  | upstream    | copying a reducer's accumulator on every step                                                                         | error, beside oxlint's `oxc/no-accumulating-spread`                                |
+| `no-reflect-apply`                            | upstream    | `Reflect.apply`                                                                                                       | error                                                                              |
+| `no-reflect-get`                              | upstream    | `Reflect.get`                                                                                                         | error                                                                              |
+| `no-runtime-typeof`                           | upstream    | `typeof` narrowing                                                                                                    | error, with `allowInTypeGuards`: Foundation parses by hand, inside type predicates |
+| `no-unknown-parameters`                       | upstream    | an `unknown` parameter, except one named `cause` and a type predicate's subject                                       | error                                                                              |
+| `no-unknown-returns`                          | upstream    | a return type that resolves to `unknown`                                                                              | error                                                                              |
+| `no-unknown-type-aliases`                     | upstream    | a type alias that resolves to `unknown`                                                                               | error                                                                              |
+| `no-unsafe-dictionary-type`                   | upstream    | dictionary values typed `unknown`, `any`, `object` or `{}`                                                            | error                                                                              |
+| `no-widen-then-assert`                        | upstream    | widening a `const`, then asserting it back to a narrower type                                                         | error                                                                              |
+| `require-safety-comment-for-type-assertion`   | upstream    | a type assertion without a `SAFETY:` comment                                                                          | error                                                                              |
+| `no-animated-color`                           | first-party | `interpolateColor`, and `backgroundColor` or `borderColor` returned from `useAnimatedStyle`                           | error                                                                              |
+| `no-animation-callback-without-reduce-motion` | first-party | a Reanimated animation with a completion callback and no inline `reduceMotion`                                        | error                                                                              |
+| `no-async-transaction-callback`               | first-party | an `async` callback passed to a `transaction()` method                                                                | error                                                                              |
+| `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                                  | error                                                                              |
+| `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it                              | error                                                                              |
+| `no-database-open-outside-client`             | first-party | opening the app's database outside the file `{ "owner": "src/db/client.ts" }` names                                   | error: no Package opens the app's connection (ADR 0010)                            |
+| `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                                     | error                                                                              |
+| `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                                            | error                                                                              |
+| `no-glass-view-outside-icon-button`           | first-party | expo-glass-effect's `GlassView`, unless the module is handed on whole                                                 | error: `ui` renders the module the app hands it                                    |
+| `no-hardcoded-jsx-text`                       | first-party | a string, template or concatenation written into JSX children in braces; text between tags is `react/jsx-no-literals` | error                                                                              |
+| `no-inline-focus-effect-callback`             | first-party | an inline callback passed to `useFocusEffect`                                                                         | error                                                                              |
+| `no-padding-in-class-and-style`               | first-party | the same padding edge set in a class and in `style`                                                                   | error                                                                              |
+| `no-pressable-around-chip`                    | first-party | a touchable wrapped around HeroUI's `Chip`                                                                            | error                                                                              |
+| `no-shared-value-property-access`             | first-party | `.value` on a shared value                                                                                            | error                                                                              |
+| `no-use-translation-return-type`              | first-party | `ReturnType<typeof useTranslation>`                                                                                   | error                                                                              |
 
 Where the rules stop:
 
@@ -133,15 +123,11 @@ Where the rules stop:
   included. The module bound whole to a name passes until the file reads `GlassView` off it, and
   so does `export * as`. `isLiquidGlassAvailable` passes: `ui`'s `useLiquidGlass` answers the same
   question with Reduce Transparency included.
-- `no-heroui-button-outside-button` holds a filled button to `ui`'s `Button`: HeroUI's own, its props
-  untouched, with the light haptic every filled button plays on a press. HeroUI's stays silent
-  while every other button taps. It reports `Button` in the same forms as the glass rule. `ui`'s
-  `button.tsx` and `icon-button.tsx` wrap HeroUI's `Button`, so each turns the rule off on its
-  import with the reason beside it.
-- Both see a module through `import`, `require` and `await import()` alone, and a rest element
-  destructured from it counts as the export. A namespace copied to another name, a destructuring
-  assignment such as `({ GlassView } = GlassEffect)`, a `require` wrapped in `as`, or a module read
-  inside `import().then()` goes unseen. A local name that shadows a namespace is taken for it.
+- `no-glass-view-outside-icon-button` sees a module through `import`, `require` and `await import()`
+  alone, and a rest element destructured from it counts as the export. A namespace copied to
+  another name, a destructuring assignment such as `({ GlassView } = GlassEffect)`, a `require`
+  wrapped in `as`, or a module read inside `import().then()` goes unseen. A local name that shadows
+  a namespace is taken for it.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
 - `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and
@@ -155,6 +141,56 @@ Where the rules stop:
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.
 
+## Bans oxlint covers
+
+A ban that oxlint expresses is a config entry in the app's `.oxlintrc.json` or `vite.config.ts`, with
+the message the reader sees. Foundation's own entries are in the root `vite.config.ts`, the source of
+the messages; the JSON below shows their shape. `no-restricted-imports` and
+`no-restricted-properties` each take one entry, so an app merges them into the ones it has.
+`react/jsx-no-literals` has no message. An import rule reports a named import, `export { X } from`
+and `export *`, and refuses `import * as NS` of the module whole. None sees `require` or
+`await import()`.
+
+```json
+{
+  "rules": {
+    "react/jsx-no-literals": "error",
+    "no-restricted-properties": [
+      "error",
+      { "object": "StyleSheet", "property": "create", "message": "…" }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "heroui-native", "importNames": ["Button"], "message": "…" },
+          { "name": "react-native-reanimated", "importNames": ["runOnJS"], "message": "…" },
+          { "name": "react-native-reanimated", "importNames": ["runOnUI"], "message": "…" }
+        ],
+        "patterns": [
+          {
+            "group": ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
+            "importNames": ["useLiveQuery"],
+            "message": "…"
+          },
+          { "regex": "(^|/)references/", "message": "…" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| ban                                                           | native entry                                                                                                                                                                                                         |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StyleSheet.create`                                           | `no-restricted-properties`                                                                                                                                                                                           |
+| heroui-native's `Button`                                      | `no-restricted-imports` `paths`; `ui`'s two wrappers turn it off                                                                                                                                                     |
+| Reanimated's `runOnJS` and `runOnUI`                          | `no-restricted-imports` `paths`, one entry each, for the replacement each names                                                                                                                                      |
+| drizzle's `useLiveQuery`                                      | `no-restricted-imports` `patterns` with `importNames`                                                                                                                                                                |
+| loading code from `references/`                               | `no-restricted-imports` `patterns` with `regex`                                                                                                                                                                      |
+| text between JSX tags                                         | `react/jsx-no-literals`                                                                                                                                                                                              |
+| `useMemo` and `useCallback`, for an app on the React Compiler | `no-restricted-imports` `paths` on `react` with `importNames: ["useMemo", "useCallback"]`; off in Foundation, whose `payments` memoizes on purpose, and no exemption for a `useCallback` that feeds `useFocusEffect` |
+
 ## Adding a rule
 
 1. Write the test first, in `src/rules/<rule-name>.test.ts`, with `RuleTester` from
@@ -162,18 +198,17 @@ Where the rules stop:
 2. Write the rule in `src/rules/<rule-name>.ts` with `defineRule` from `@oxlint/plugins`, its export
    typed `Rule`. Helpers shared between rules live in `src/shared/`. A rule that bans one export of
    one module wherever a file reaches it comes from `defineBannedExportRule` in
-   `src/shared/banned-export.ts`.
+   `src/shared/banned-export.ts`. A ban that `no-restricted-imports` or `no-restricted-properties`
+   expresses is a config entry instead.
    A rule with an option declares its `schema` and `defaultOptions`, and its row in the table above
    shows how an app sets it.
 3. Register it under `<rule-name>` in `src/index.ts`.
-4. Run `pnpm build`: Foundation's lint loads the build, not the source.
-5. Measure it on Foundation. Turn it on as `anti-slop/<rule-name>` at `error` in the root
-   `vite.config.ts` with its findings fixed in the same commit, or leave it off and give the
-   reason in the table above.
-6. Add a changeset: a new rule is a change a Consumer App can observe.
+4. Measure it on Foundation. Turn it on as `anti-slop/<rule-name>` at `error` in the root
+   `vite.config.ts` with its findings fixed in the same commit, or do not register it.
+5. Add a changeset: a new rule is a change a Consumer App can observe.
 
 A guard test fails when a registered rule has no test beside it, and when a vendored rule goes
-unregistered.
+unregistered without being named as left out.
 
 ## Refreshing upstream
 

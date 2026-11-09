@@ -35,7 +35,7 @@ pnpm only: the lockfile and the install policy in `pnpm-workspace.yaml` are pnpm
 pnpm install
 ```
 
-The install builds anti-slop and `oxlint-config`'s typed entry, which lint loads, and installs a
+The install builds `oxlint-config`'s typed entry, which lint loads, and installs a
 pre-commit hook that formats, lints and type-checks the staged files. [Commands](README.md#commands)
 lists every script.
 

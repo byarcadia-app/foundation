@@ -11,7 +11,7 @@
     "lint:fix": "vp lint --fix",
     "format": "vp fmt --check",
     "format:fix": "vp fmt",
-    "prepare": "vp config --no-agent && pnpm --filter @byarcadia-app/anti-slop --filter @byarcadia-app/oxlint-config run build",
+    "prepare": "vp config --no-agent && pnpm --filter @byarcadia-app/oxlint-config run build",
     "changeset": "changeset",
     "changeset:version": "changeset version && vp fmt",
     "api-report": "node tools/api-report/src/cli.ts",
@@ -24,7 +24,6 @@
     "check": "dw-sdlc gate"
   },
   "devDependencies": {
-    "@byarcadia-app/anti-slop": "workspace:*",
     "@byarcadia-app/oxlint-config": "workspace:*",
     "@changesets/cli": "3.0.3",
     "@types/node": "24.19.2",

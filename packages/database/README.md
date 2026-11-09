@@ -539,8 +539,8 @@ A report carries one of the app's operations, such as `db.migrate`, and the erro
 ## Lint
 
 [`@byarcadia-app/anti-slop`](https://github.com/byarcadia-app/foundation/tree/main/tools/anti-slop#readme)
-0.4.0 or later holds three rules for the database. The app installs it as that README's Setup says,
-and turns the three on:
+0.6.0 or later holds two rules for the database, and oxlint's own `no-restricted-imports` holds the
+third. The app installs anti-slop as that README's Setup says, and turns the three on:
 
 ```json
 {
@@ -548,7 +548,18 @@ and turns the three on:
   "rules": {
     "anti-slop/no-database-open-outside-client": ["error", { "owner": "src/db/client.ts" }],
     "anti-slop/no-async-transaction-callback": "error",
-    "anti-slop/no-live-query": "error"
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
+            "importNames": ["useLiveQuery"],
+            "message": "Read through TanStack Query, not drizzle's `useLiveQuery`: a second reactive layer keeps a second cache."
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -560,8 +571,10 @@ and turns the three on:
   `useNewConnection`, gets a second connection, without the pragmas `createDatabase` turned on.
 - `no-async-transaction-callback` reports an `async` callback passed to a `transaction()` method:
   its statements run after the commit (see [Query functions](#query-functions)).
-- `no-live-query` reports Drizzle's `useLiveQuery`. The app reads through TanStack Query, and a
-  second reactive layer over the same database keeps a second cache that disagrees with the first.
+- `no-restricted-imports` with `importNames` reports Drizzle's `useLiveQuery`, and refuses a
+  namespace import of the driver whole. The app reads through TanStack Query, and a second reactive
+  layer over the same database keeps a second cache that disagrees with the first. The native rule
+  does not see `require` or `await import()`.
 
 ## Testing
 

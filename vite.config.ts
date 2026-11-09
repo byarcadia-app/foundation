@@ -26,9 +26,9 @@ export default defineConfig({
     // The build's declarations, kept as it emits them; the source they come from is linted.
     ignorePatterns: ["packages/*/api-report", "tools/*/api-report"],
     jsPlugins: [
-      // The build the release ships, resolved through its `exports` as a Consumer App resolves it.
-      // `pnpm install` builds it; a rule edit reaches lint after `pnpm build`.
-      "@byarcadia-app/anti-slop",
+      // The plugin's TypeScript source, which Node runs by stripping types: a rule edit reaches lint
+      // with no build.
+      "./tools/anti-slop/src/index.ts",
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
@@ -96,16 +96,62 @@ export default defineConfig({
       "anti-slop/no-dynamic-process-env": "error",
       "anti-slop/no-glass-view-outside-icon-button": "error",
       "anti-slop/no-hardcoded-jsx-text": "error",
-      "anti-slop/no-heroui-button-outside-button": "error",
       "anti-slop/no-inline-focus-effect-callback": "error",
-      "anti-slop/no-live-query": "error",
       "anti-slop/no-padding-in-class-and-style": "error",
       "anti-slop/no-pressable-around-chip": "error",
-      "anti-slop/no-reanimated-run-on": "error",
-      "anti-slop/no-reference-import": "error",
       "anti-slop/no-shared-value-property-access": "error",
-      "anti-slop/no-stylesheet-create": "error",
       "anti-slop/no-use-translation-return-type": "error",
+
+      // The bans oxlint's own rules express. Text between JSX tags is `react/jsx-no-literals`;
+      // `anti-slop/no-hardcoded-jsx-text` above takes the strings written in braces.
+      "react/jsx-no-literals": "error",
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "StyleSheet",
+          property: "create",
+          message:
+            "Styling is Uniwind `className` with semantic tokens. A `StyleSheet.create` block carries no token, variant or color scheme, and it hides the node's styling from anyone reading its class. Keep the `style` prop for what a class cannot express; `StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal.",
+        },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "heroui-native",
+              importNames: ["Button"],
+              message:
+                "Import `Button` from `@byarcadia-app/ui` instead. It is HeroUI's own `Button`, its props untouched, with the light haptic every filled button plays on a press; HeroUI's stays silent while every other button taps. An icon-only button is `ui`'s `IconButton`, which plays its own.",
+            },
+            {
+              name: "react-native-reanimated",
+              importNames: ["runOnJS"],
+              message:
+                "`runOnJS` is Reanimated's superseded scheduling API. Use `scheduleOnRN` from `react-native-worklets` instead. Guides and agent skills teach `runOnJS`; translate such code rather than copy it.",
+            },
+            {
+              name: "react-native-reanimated",
+              importNames: ["runOnUI"],
+              message:
+                "`runOnUI` is Reanimated's superseded scheduling API. Use `scheduleOnUI` from `react-native-worklets` instead. Guides and agent skills teach `runOnUI`; translate such code rather than copy it.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
+              importNames: ["useLiveQuery"],
+              message:
+                "Reactivity here is TanStack Query over Drizzle, not drizzle's `useLiveQuery`. Two reactivity systems over one database keep two caches that disagree, and a screen shows whichever one it happens to read. Read through the app's query hooks instead.",
+            },
+            {
+              regex: "(^|/)references/",
+              message:
+                "`references/` holds repositories cloned for reading: nothing there is built, linted, type-checked or shipped, and the next sync moves that code without a diff in this repository. Write what you need again here.",
+            },
+          ],
+        },
+      ],
     },
 
     overrides: [
@@ -114,6 +160,13 @@ export default defineConfig({
         files: ["packages/*/*.config.ts", "tools/*/*.config.ts", "templates/*/*.config.ts"],
         rules: {
           "import/no-relative-parent-imports": "off",
+        },
+      },
+      {
+        // These two wrap HeroUI's `Button` into the one the rule sends everyone else to.
+        files: ["packages/ui/src/button.tsx", "packages/ui/src/icon-button.tsx"],
+        rules: {
+          "no-restricted-imports": "off",
         },
       },
       {

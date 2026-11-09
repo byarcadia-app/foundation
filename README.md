@@ -16,7 +16,7 @@ packer, configured in the root `vite.config.ts`.
 | command                 | what it does                                                                                                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm check`            | the Gate, `dw-sdlc gate`: `vp check` (format, lint, type check), `references:setup --check`, `skill-sections`, `install-commands`, test, build, `api-report` and `bundle-check`, then its Checks |
-| `pnpm lint`             | type-aware rules and the type check, with anti-slop's build; `lint:fix`                                                                                                                          |
+| `pnpm lint`             | type-aware rules and the type check, with anti-slop's source; `lint:fix`                                                                                                                         |
 | `pnpm format`           | format check; `format:fix` writes                                                                                                                                                                |
 | `pnpm test`             | one test project per Package and per Tool                                                                                                                                                        |
 | `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                     |
@@ -29,10 +29,11 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                |
 | `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                               |
 
-`pnpm install` builds anti-slop and `oxlint-config`'s typed entry. Lint loads both as a Consumer App
-does, so they exist before the Gate's build step. It also installs a pre-commit hook that formats,
-lints and type-checks the staged files. An edit to an anti-slop rule, or to `oxlint-config`'s
-`preset.json`, reaches lint after `pnpm build`.
+`pnpm install` builds `oxlint-config`'s typed entry. Lint loads it as a Consumer App does, so it
+exists before the Gate's build step. Lint loads anti-slop from its TypeScript source, so a rule edit
+reaches lint with no build. `pnpm install` also installs a pre-commit hook that formats, lints and
+type-checks the staged files. An edit to `oxlint-config`'s `preset.json` reaches lint after
+`pnpm build`.
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
 clone, so a clone where another hook manager set it gets no hook until
 `git config --unset core.hooksPath && pnpm install`.

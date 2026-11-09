@@ -45,7 +45,8 @@ export const noHardcodedJsxTextRule: Rule = defineRule({
   meta: {
     type: "problem",
     docs: {
-      description: "Disallow user-facing text written straight into JSX; copy comes from `t()`.",
+      description:
+        "Disallow user-facing text written into JSX as a string, template or concatenation in braces; copy comes from `t()`. Text between tags is `react/jsx-no-literals`.",
     },
     messages: {
       hardcodedJsxText:
@@ -53,24 +54,19 @@ export const noHardcodedJsxTextRule: Rule = defineRule({
     },
   },
   createOnce(context) {
-    function report(node: ESTree.Node, raw: string) {
+    function check(node: ESTree.Node) {
+      const raw = copyIn(node);
+      if (raw === null || !isJsxChild(node)) {
+        return;
+      }
+
       const text = raw.replace(/\s+/g, " ").trim();
       if (CARRIES_WORDS.test(text)) {
         context.report({ node, messageId: "hardcodedJsxText", data: { text } });
       }
     }
 
-    function check(node: ESTree.Node) {
-      const raw = copyIn(node);
-      if (raw !== null && isJsxChild(node)) {
-        report(node, raw);
-      }
-    }
-
     return {
-      JSXText(node) {
-        report(node, node.value);
-      },
       Literal: check,
       TemplateLiteral: check,
       BinaryExpression: check,
