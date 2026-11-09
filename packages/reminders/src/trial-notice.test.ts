@@ -13,7 +13,12 @@ const at = (day: number, hour: number, minute = 0) => new Date(2030, 2, day, hou
 
 /** What an app writes at its root, over expo-notifications' own declarations. */
 function createExpoTrialNotice(notifications: ExpoNotifications) {
-  return createTrialNotice({ notifications, idPrefix: TRIAL_PREFIX, href: TRIAL_HREF });
+  return createTrialNotice({
+    notifications,
+    idPrefix: TRIAL_PREFIX,
+    reminderIdPrefix: REMINDER_PREFIX,
+    href: TRIAL_HREF,
+  });
 }
 
 /** The same root, with content the SDK does not take. */
@@ -218,9 +223,25 @@ describe("createTrialNotice", () => {
       createTrialNotice({
         notifications: createFakeNotifications(GRANTED),
         idPrefix: "",
+        reminderIdPrefix: REMINDER_PREFIX,
         href: TRIAL_HREF,
       }),
     ).toThrow("idPrefix");
+  });
+
+  it.each([
+    ["the same prefix", "reminder:"],
+    ["a prefix that starts with the reminders'", "reminder:trial:"],
+    ["a prefix whose notice id starts with the reminders'", "reminder:e"],
+  ])("refuses %s, which would let the reminders' cancel reach the notice", (_, idPrefix) => {
+    expect(() =>
+      createTrialNotice({
+        notifications: createFakeNotifications(GRANTED),
+        idPrefix,
+        reminderIdPrefix: REMINDER_PREFIX,
+        href: TRIAL_HREF,
+      }),
+    ).toThrow("reminderIdPrefix");
   });
 
   it("takes expo-notifications' module whole, and types the content as the SDK does", () => {

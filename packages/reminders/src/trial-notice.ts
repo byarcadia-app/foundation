@@ -37,8 +37,10 @@ export type TrialNoticeConfig<
 > = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: TrialNoticeNotifications<Content, Types>;
-  /** Names the notice, as `<idPrefix>end`; the reminders' prefix and this one share no start. */
+  /** Names the notice, as `<idPrefix>end`, which must not start with `reminderIdPrefix`. */
   idPrefix: string;
+  /** The `idPrefix` the app gives `createReminders`, whose cancel reaches every id under it. */
+  reminderIdPrefix: string;
   /** Where a tap on the notice lands; the notice carries it as `data.url`. */
   href: string;
 };
@@ -87,8 +89,13 @@ export function createTrialNotice<
       "createTrialNotice needs a non-empty idPrefix: the notice's id would be a bare `end`, which the app's other notifications could share.",
     );
   }
-  // Its own prefix, so the reminders' cancel never reaches it and its cancel never reaches them.
   const noticeId = `${config.idPrefix}end`;
+  // The reminders' cancel reaches every id under their prefix; the notice must not be one.
+  if (noticeId.startsWith(config.reminderIdPrefix)) {
+    throw new Error(
+      `createTrialNotice needs an idPrefix apart from reminderIdPrefix: "${noticeId}" starts with "${config.reminderIdPrefix}", so the reminders' cancel would take the notice.`,
+    );
+  }
 
   const replaceNotice = async ({
     trialEndsAt,

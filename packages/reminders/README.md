@@ -196,7 +196,7 @@ dialog, and with no stored rhythm it touches nothing.
 ## Trial notice
 
 `createTrialNotice` schedules the one notice that a free trial is about to end, and the app passes
-what is its own: the id prefix, the address a tap opens, and on each call the end of the trial, the
+what is its own: the id prefixes, the address a tap opens, and on each call the end of the trial, the
 permission and the copy.
 
 ```ts
@@ -204,11 +204,14 @@ permission and the copy.
 import { createTrialNotice } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 
+import { REMINDER_ID_PREFIX } from "@/utils/reminders"; // the `idPrefix` of `createReminders`
+
 export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
 
 export const { applyTrialNotice } = createTrialNotice({
   notifications: Notifications,
   idPrefix: "trial:",
+  reminderIdPrefix: REMINDER_ID_PREFIX,
   href: TRIAL_NOTICE_HREF,
 });
 ```
@@ -235,14 +238,15 @@ useEffect(() => {
 }, [isPremiumKnown, trialEndsAt, willRenew, permission, priceLabel]);
 ```
 
-| field                 | type                       |                                                                  |
-| --------------------- | -------------------------- | ---------------------------------------------------------------- |
-| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`  |
-| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                             |
-| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`           |
-| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none |
-| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                       |
-| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it   |
+| field                 | type                       |                                                                             |
+| --------------------- | -------------------------- | --------------------------------------------------------------------------- |
+| `notifications`       | `TrialNoticeNotifications` | the app's `import * as Notifications from "expo-notifications"`             |
+| `idPrefix`            | `string`                   | names the notice, as `<idPrefix>end`                                        |
+| `reminderIdPrefix`    | `string`                   | the `idPrefix` of `createReminders`; the notice's id must not start with it |
+| `href`                | `string`                   | where a tap lands; the notice carries it as `data.url`                      |
+| `trialEndsAt`         | `Date \| string \| null`   | on each call: the trial's end, or the ISO string; `null` is none            |
+| `isPermissionGranted` | `boolean`                  | on each call: the permission the app holds                                  |
+| `content`             | the SDK's content          | on each call: what the notice shows, typed as the SDK types it              |
 
 - The notice lands a day before the trial ends, at the same time of day. A time between 22:00 and
   08:00 moves back to the latest 20:00 before it: earlier, never later, so the notice always comes
@@ -252,9 +256,9 @@ useEffect(() => {
 - Calls run one after another, in the order they were made, so a newer call cancels whatever an
   older call that overlapped it scheduled. A call that rejects rejects to its caller and the next
   call still runs.
-- The id is `<idPrefix>end`. Give it a prefix that is not the reminders' prefix, and that neither
-  starts with the other: the reminders' cancel reaches every id under its prefix, and the notice's
-  call never cancels anything else. `createTrialNotice` throws on an empty `idPrefix`.
+- The id is `<idPrefix>end`. The reminders' cancel reaches every id under their prefix, so
+  `createTrialNotice` throws when that id starts with `reminderIdPrefix`, and on an empty
+  `idPrefix`. The notice's own call cancels its one id and nothing else.
 - `content` gets the href added to its `data`, over any `url` it carries. The notice is a date
   trigger, so it does not repeat.
 

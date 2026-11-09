@@ -188,8 +188,10 @@ type TrialNoticeNotifications<Content extends TrialNoticeContent, Types extends 
 type TrialNoticeConfig<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: TrialNoticeNotifications<Content, Types>;
-  /** Names the notice, as `<idPrefix>end`; the reminders' prefix and this one share no start. */
+  /** Names the notice, as `<idPrefix>end`, which must not start with `reminderIdPrefix`. */
   idPrefix: string;
+  /** The `idPrefix` the app gives `createReminders`, whose cancel reaches every id under it. */
+  reminderIdPrefix: string;
   /** Where a tap on the notice lands; the notice carries it as `data.url`. */
   href: string;
 };

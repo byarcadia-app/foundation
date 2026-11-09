@@ -1,6 +1,7 @@
 import { createTrialNotice } from "#src/index.ts";
 import type { TrialNotice } from "#src/index.ts";
 
+import { REMINDER_PREFIX } from "./app-reminders.ts";
 import { createFakeNotifications, GRANTED } from "./fake-notifications.ts";
 import type { FakeContent, FakeNotifications } from "./fake-notifications.ts";
 
@@ -16,6 +17,7 @@ export function createAppTrialNotice({
   const trialNotice = createTrialNotice({
     notifications,
     idPrefix: TRIAL_PREFIX,
+    reminderIdPrefix: REMINDER_PREFIX,
     href: TRIAL_HREF,
   });
   return { ...trialNotice, notifications };
