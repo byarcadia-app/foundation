@@ -101,7 +101,11 @@
       "group": "anti-slop",
       "summary": "Foundation's own lint rules, one file per rule",
       "code": ["tools/anti-slop/src/rules"],
-      "docs": ["tools/anti-slop/README.md#rule-policy", "tools/anti-slop/README.md#adding-a-rule"]
+      "docs": [
+        "tools/anti-slop/README.md#rule-policy",
+        "tools/anti-slop/README.md#bans-oxlint-covers",
+        "tools/anti-slop/README.md#adding-a-rule"
+      ]
     },
     {
       "id": "anti-slop-shared",
