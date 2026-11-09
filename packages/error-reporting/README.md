@@ -4,19 +4,22 @@
 wrote and never the screen. `createSentryOptions` builds the options for the app's own
 `Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/utils/capture-exception.ts`, `src/utils/sentry-scrub.ts` and the options in
-`src/utils/sentry.ts`. Grateful Me keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/error-reporting @sentry/react-native
+```
+
+## Peers
+
+| peer dependency        | version |
+| ---------------------- | ------- |
+| `@sentry/react-native` | ^8.0.0  |
 
 ## Setup
 
 The app installs Sentry and initializes it once, at its root. The Package builds the options and
 never calls `Sentry.init` itself.
-
-```bash
-pnpm add @byarcadia-app/error-reporting @sentry/react-native
-```
 
 ```ts
 // app/_layout.tsx
@@ -53,10 +56,6 @@ try {
 void updateWidget().catch(reportRejection("widget.update"));
 ```
 
-| peer dependency        | version |
-| ---------------------- | ------- |
-| `@sentry/react-native` | ^8.0.0  |
-
 The app lists `@sentry/react-native` under `expo.install.exclude` in its `package.json`, so Expo's
 version check leaves Sentry alone:
 
@@ -74,10 +73,6 @@ The check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app'
 That pin lags the major the Package needs: SDK 57 pins `~7.11.0`. Without the entry, `expo-doctor`
 flags Sentry, and `pnpm expo install --fix` moves it below the peer's range. The app drops the
 entry once its Expo SDK pins a range inside the peer's.
-
-The Package ships ESM with type declarations. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
-`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
-Packages that depend on it the same day.
 
 ## createSentryOptions
 
@@ -134,6 +129,20 @@ typed or touched.
 - In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
   instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
 
+## Errors
+
+The Package shows nothing. `captureException` and `reportRejection` send an error to Sentry tagged
+with its operation. In development, `__DEV__`, they log
+`[sentry] <operation>` with the cause and send nothing. An `Error` keeps its stack; any other
+thrown value is reported as an `Error` with the message `A thrown non-Error value`, without the
+value, which may be a person's text (see [createErrorReporter](#createerrorreporter)).
+
+## Testing
+
+The Package ships no `./testing` entry. Its own tests replace `@sentry/react-native` with a fake and
+set `__DEV__` to `false`, and an app's tests do the same to see the call: with `__DEV__` true the
+reporter only logs.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
@@ -147,3 +156,14 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/capture-exception.ts`, `src/utils/sentry-scrub.ts` and the options in
+`src/utils/sentry.ts`. Grateful Me keeps its own copy.
+
+## License
+
+MIT

@@ -56,16 +56,34 @@ Take these steps in order; the Setup section below holds the code they put in th
 8. Run the app's type check, then the app: `usePayments().isReady` turns `true` once the provider
    listens to RevenueCat.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/payments react-native-purchases
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency          | version |
+| ------------------------ | ------- |
+| `react`                  | ^19.0.0 |
+| `react-native`           | >= 0.86 |
+| `react-native-purchases` | ^10.0.0 |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
 
 The app installs RevenueCat and configures it once, at module scope in its root layout. The
 Package never calls `Purchases.configure` itself.
-
-```bash
-pnpm add @byarcadia-app/payments react-native-purchases
-```
 
 ```tsx
 // app/_layout.tsx
@@ -109,17 +127,7 @@ import { usePayments } from "@byarcadia-app/payments";
 const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
 ```
 
-| peer dependency          | version |
-| ------------------------ | ------- |
-| `react`                  | ^19.0.0 |
-| `react-native`           | >= 0.86 |
-| `react-native-purchases` | ^10.0.0 |
-
-The Package ships ESM with type declarations. Metro resolves it with no extra configuration.
-An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
-`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
-Packages that depend on it the same day.
-RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
+Metro resolves the Package with no extra configuration. RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
 
 <!-- /README.md#setup -->

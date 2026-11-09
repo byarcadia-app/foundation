@@ -11,21 +11,24 @@ buttons and an optional `onError`, and each component reads them from it. The Pa
 also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
 [accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
 
-The code comes from Grateful Me at
-[`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
-`icon-button.tsx`, `icon-symbol.tsx`, `button.tsx` and `back-header.tsx` under
-`src/shared-components/ui/`, `src/shared-components/screen-layout/` without its glow and its
-design-board badge, and `src/utils/navigation.ts`, with the rules in its
-`docs/agents/liquid-glass.md`, `docs/agents/ui.md` and `docs/agents/screen-layout.md`. The haptics,
-the colour scheme and the accessibility hooks come from
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/utils/haptics.ts`, `src/utils/color-scheme.ts`, `src/shared-hooks/use-color-scheme.ts`,
-`src/shared-hooks/use-reduce-motion.ts`, `src/shared-hooks/use-reduce-transparency.ts` and the
-Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. The guarded
-write, the alerts and the first-run gate come from the same commit as the first:
-`src/shared-hooks/use-guarded-write.ts`, `src/utils/alerts.ts`, `src/app/index.tsx`,
-`src/app/+native-intent.tsx` and `src/modules/onboarding/utils/system-path.ts`. Grateful Me keeps its
-own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/ui
+pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
+```
+
+## Peers
+
+| peer dependency                    | version |
+| ---------------------------------- | ------- |
+| `heroui-native`                    | ^1.0.0  |
+| `react`                            | ^19.0.0 |
+| `react-native`                     | >= 0.86 |
+| `react-native-keyboard-controller` | ^1.21.0 |
+| `react-native-reanimated`          | ^4.0.0  |
+| `react-native-safe-area-context`   | ^5.0.0  |
+| `uniwind`                          | ^1.0.0  |
 
 ## Setup
 
@@ -37,11 +40,6 @@ their versions follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 The app installs Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
-
-```bash
-pnpm add @byarcadia-app/ui
-pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
-```
 
 `react-native-keyboard-controller` is a native module: the app runs a prebuild and a new
 development build before it starts, or the module fails as the app launches.
@@ -108,21 +106,6 @@ the app passes one straight to the other; `useGuardedWrite` is what calls it.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
-
-| peer dependency                    | version |
-| ---------------------------------- | ------- |
-| `heroui-native`                    | ^1.0.0  |
-| `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.86 |
-| `react-native-keyboard-controller` | ^1.21.0 |
-| `react-native-reanimated`          | ^4.0.0  |
-| `react-native-safe-area-context`   | ^5.0.0  |
-| `uniwind`                          | ^1.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## IconButton
 
@@ -743,6 +726,16 @@ right one again.
 It mounts nothing while the setting holds its launch value: a mounted `ReducedMotionConfig` logs a
 warning on every development launch.
 
+## Errors
+
+The Package reports a failure to the app's `onError` and shows the person a notice for one thing
+alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
+of `createHaptics`. `ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
+`showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
+`UiProvider`. Any other component or hook used outside it throws on its first render:
+`IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
+root layout.` It is a setup error for the developer, never shown to the person.
+
 ## Testing
 
 The Package ships no `./testing` entry: the app's modules reach it only through `UiProvider`, so a
@@ -785,16 +778,6 @@ test of `keyboardBlock` stubs three calls:
 `scrollTo()` is already a mock on the Jest `ScrollView`, so it needs no stub and the test asserts on
 it. That `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from an offset of 0.
 
-## Errors
-
-The Package reports a failure to the app's `onError` and shows the person a notice for one thing
-alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
-of `createHaptics`. `ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
-`showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
-`UiProvider`. Any other component or hook used outside it throws on its first render:
-`IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
-root layout.` It is a setup error for the developer, never shown to the person.
-
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-ui/`,
@@ -807,6 +790,24 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
+`icon-button.tsx`, `icon-symbol.tsx`, `button.tsx` and `back-header.tsx` under
+`src/shared-components/ui/`, `src/shared-components/screen-layout/` without its glow and its
+design-board badge, and `src/utils/navigation.ts`, with the rules in its
+`docs/agents/liquid-glass.md`, `docs/agents/ui.md` and `docs/agents/screen-layout.md`. The haptics,
+the colour scheme and the accessibility hooks come from
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/utils/haptics.ts`, `src/utils/color-scheme.ts`, `src/shared-hooks/use-color-scheme.ts`,
+`src/shared-hooks/use-reduce-motion.ts`, `src/shared-hooks/use-reduce-transparency.ts` and the
+Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. The guarded
+write, the alerts and the first-run gate come from the same commit as the first:
+`src/shared-hooks/use-guarded-write.ts`, `src/utils/alerts.ts`, `src/app/index.tsx`,
+`src/app/+native-intent.tsx` and `src/modules/onboarding/utils/system-path.ts`. Grateful Me keeps its
+own copy.
 
 ## License
 

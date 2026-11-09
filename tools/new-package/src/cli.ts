@@ -21,7 +21,7 @@ function run(args: string[]): number {
     return 1;
   }
   console.log(
-    `packages/${name}: copied from templates/package, with its Primitive in .ai/primitives.json. Replace \`example\` with its API, then follow README.md#adding-a-package.`,
+    `packages/${name}: copied from templates/package, with its Primitive in .ai/primitives.json. Replace \`example\` with its API, then follow docs/contributing/adding-a-package.md.`,
   );
   return 0;
 }

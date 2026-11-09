@@ -8,12 +8,19 @@ fingerprint; `authenticate` shows the system prompt; `useBiometricLock` keeps th
 covered behind it, and covers it again each time the app leaves the foreground. The app keeps the
 lock switch in its own storage and passes a read of it in.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/modules/biometrics/utils/authenticate.ts`, `hooks/use-face-id-availability.ts`,
-`hooks/use-face-id-lock.ts` and `utils/storage.ts`, and the order of the prompt and the write in
-`src/modules/settings/components/face-id-switch.tsx`. Its overlay, `components/face-id-lock.tsx`,
-stays in the app. Grateful Me keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/biometrics
+pnpm expo install expo-local-authentication
+```
+
+## Peers
+
+| peer dependency | version   |
+| --------------- | --------- |
+| `react`         | `^19.0.0` |
+| `react-native`  | `>=0.86`  |
 
 ## Setup
 
@@ -21,11 +28,6 @@ The app installs expo-local-authentication, adds its config plugin with the text
 asks for Face ID, and passes the module in. The Package never imports expo-local-authentication:
 the SDK's peer is all of `expo`, so its version follows the app's Expo SDK. The SDK is a native
 module, so the development build needs a rebuild.
-
-```bash
-pnpm add @byarcadia-app/biometrics
-pnpm expo install expo-local-authentication
-```
 
 ```ts
 // app.config.ts
@@ -119,16 +121,6 @@ export function BiometricLockSwitch() {
   return <Switch value={isEnabled} onValueChange={() => void toggle()} />;
 }
 ```
-
-| peer dependency | version   |
-| --------------- | --------- |
-| `react`         | `^19.0.0` |
-| `react-native`  | `>=0.86`  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## createBiometrics
 
@@ -253,6 +245,15 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/modules/biometrics/utils/authenticate.ts`, `hooks/use-face-id-availability.ts`,
+`hooks/use-face-id-lock.ts` and `utils/storage.ts`, and the order of the prompt and the write in
+`src/modules/settings/components/face-id-switch.tsx`. Its overlay, `components/face-id-lock.tsx`,
+stays in the app. Grateful Me keeps its own copy.
 
 ## License
 

@@ -4,21 +4,24 @@ The App Store and Google Play rating prompt for Expo apps, asked at a moment the
 most three times a year. The app says which moments may ask and keeps the time of the last ask in
 its own storage; `createStoreReview` decides whether an ask is due and makes it a second later.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/modules/store-review/utils/ask.ts`, under its decisions `0077`, `0092` and `0095`. Grateful Me
-keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/store-review
+pnpm expo install expo-store-review
+```
+
+## Peers
+
+| peer dependency | version |
+| --------------- | ------- |
+| `react-native`  | >= 0.86 |
 
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
 SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its own storage, in
 epoch milliseconds. With `@byarcadia-app/storage`:
-
-```bash
-pnpm add @byarcadia-app/store-review
-pnpm expo install expo-store-review
-```
 
 ```ts
 // src/utils/storage.ts
@@ -65,15 +68,6 @@ const finish = () => {
   router.replace("/");
 };
 ```
-
-| peer dependency | version |
-| --------------- | ------- |
-| `react-native`  | >= 0.86 |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## createStoreReview
 
@@ -122,6 +116,12 @@ from `storage.write` or `onAsked` is dropped, like a `requestReview` that throws
 `storage.write` nothing is stored, so the next call asks again; `onAsked` runs after the time is
 stored, so that ask stays spent.
 
+## Testing
+
+The Package ships no `./testing` entry: it reaches the store only through the functions the app
+passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview`, `isEligible` and
+`storage`, and advance fake timers by the one-second delay before the ask.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
@@ -134,3 +134,14 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/modules/store-review/utils/ask.ts`, under its decisions `0077`, `0092` and `0095`. Grateful Me
+keeps its own copy.
+
+## License
+
+MIT

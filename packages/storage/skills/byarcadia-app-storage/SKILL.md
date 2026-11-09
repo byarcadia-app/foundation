@@ -39,6 +39,28 @@ Take these steps in order; the Setup section below holds the code they put in th
 6. Replace each MMKV read and write with `getStored`, `setStored`, `removeStored` or `useStored`.
 7. Run the app's type check, then the app: a value a switch writes reads back after a reload.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/storage react-native-mmkv zod
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency     | version |
+| ------------------- | ------- |
+| `react`             | ^19.0.0 |
+| `react-native-mmkv` | ^4.0.0  |
+| `zod`               | ^4.0.0  |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
@@ -46,10 +68,6 @@ Take these steps in order; the Setup section below holds the code they put in th
 The app installs MMKV and zod, creates its MMKV instance, and passes it to the Package with its
 registry. The Package never creates an instance, so no read reaches MMKV's default instance by
 mistake.
-
-```bash
-pnpm add @byarcadia-app/storage react-native-mmkv zod
-```
 
 ```ts
 // src/utils/storage.ts
@@ -93,17 +111,6 @@ export function HapticsSwitch() {
   return <Switch value={isEnabled} onValueChange={setEnabled} />;
 }
 ```
-
-| peer dependency     | version |
-| ------------------- | ------- |
-| `react`             | ^19.0.0 |
-| `react-native-mmkv` | ^4.0.0  |
-| `zod`               | ^4.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 <!-- /README.md#setup -->
 

@@ -5,11 +5,19 @@ never what a person wrote. The app declares its events once, with the props each
 `createAnalytics` turns the registry into a typed `track` and a `before_send` allowlist that drops
 everything else.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`src/modules/analytics/events.ts`, `utils/before-send.ts`, `track.ts`, `opt-out.ts`, `person.ts`,
-`hooks/use-screen-tracking.ts` and the client options in `client.ts`. Grateful Me keeps its own
-copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/analytics posthog-react-native zod
+```
+
+## Peers
+
+| peer dependency        | version |
+| ---------------------- | ------- |
+| `posthog-react-native` | ^4.78.0 |
+| `react`                | ^19.0.0 |
+| `zod`                  | ^4.0.0  |
 
 ## Setup
 
@@ -17,10 +25,6 @@ The app installs PostHog and zod, stores its analytics switch, and creates its c
 function it passes to the Package. The Package calls that function only while the switch is on: a
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
-
-```bash
-pnpm add @byarcadia-app/analytics posthog-react-native zod
-```
 
 The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
 
@@ -102,17 +106,6 @@ export default function RootLayout() {
   return <Stack />;
 }
 ```
-
-| peer dependency        | version |
-| ---------------------- | ------- |
-| `posthog-react-native` | ^4.78.0 |
-| `react`                | ^19.0.0 |
-| `zod`                  | ^4.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
 
 ## createAnalytics
 
@@ -211,6 +204,23 @@ An app that sets its own `before_send` replaces the allowlist.
 - A data wipe that clears the app's storage keeps the switch: read it before the wipe and write
   it back after.
 
+## Errors
+
+The Package shows nothing. Tracking never fails where the person sees it.
+
+- `createAnalytics` throws on a registry it refuses: a prop name that takes a second kind, and a prop
+  named `environment` (see [createAnalytics](#createanalytics)).
+- Before the client is built, or without one, each call sends nothing and throws nothing (see
+  [Tracking](#tracking)).
+- `turnAnalyticsOff` rejects with the failure of a flush that fails offline, after it has opted out.
+  The app reports it (see [The switch](#the-switch)).
+
+## Testing
+
+The Package ships no `./testing` entry: it takes the PostHog client from a function the app passes.
+In the app's tests, return a fake client from that function and call `track` on the registry's
+result. In development, `__DEV__`, `track` also calls `console.info`.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
@@ -224,3 +234,15 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`src/modules/analytics/events.ts`, `utils/before-send.ts`, `track.ts`, `opt-out.ts`, `person.ts`,
+`hooks/use-screen-tracking.ts` and the client options in `client.ts`. Grateful Me keeps its own
+copy.
+
+## License
+
+MIT

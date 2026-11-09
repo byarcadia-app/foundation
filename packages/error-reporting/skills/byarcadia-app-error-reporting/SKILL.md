@@ -55,16 +55,32 @@ Take these steps in order; the Setup section below holds the code they put in th
 8. Run the app's type check, then the app: in development each report logs
    `[sentry] <operation>` with the cause. A Release build with a DSN sends it to Sentry.
 
+<!-- README.md#install -->
+
+## Install
+
+```bash
+pnpm add @byarcadia-app/error-reporting @sentry/react-native
+```
+
+<!-- /README.md#install -->
+
+<!-- README.md#peers -->
+
+## Peers
+
+| peer dependency        | version |
+| ---------------------- | ------- |
+| `@sentry/react-native` | ^8.0.0  |
+
+<!-- /README.md#peers -->
+
 <!-- README.md#setup -->
 
 ## Setup
 
 The app installs Sentry and initializes it once, at its root. The Package builds the options and
 never calls `Sentry.init` itself.
-
-```bash
-pnpm add @byarcadia-app/error-reporting @sentry/react-native
-```
 
 ```ts
 // app/_layout.tsx
@@ -101,10 +117,6 @@ try {
 void updateWidget().catch(reportRejection("widget.update"));
 ```
 
-| peer dependency        | version |
-| ---------------------- | ------- |
-| `@sentry/react-native` | ^8.0.0  |
-
 The app lists `@sentry/react-native` under `expo.install.exclude` in its `package.json`, so Expo's
 version check leaves Sentry alone:
 
@@ -122,10 +134,6 @@ The check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app'
 That pin lags the major the Package needs: SDK 57 pins `~7.11.0`. Without the entry, `expo-doctor`
 flags Sentry, and `pnpm expo install --fix` moves it below the peer's range. The app drops the
 entry once its Expo SDK pins a range inside the peer's.
-
-The Package ships ESM with type declarations. An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude` in its
-`pnpm-workspace.yaml`: one owner publishes every byArcadia Package, and a fix to one releases the
-Packages that depend on it the same day.
 
 <!-- /README.md#setup -->
 

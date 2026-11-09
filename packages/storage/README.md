@@ -5,22 +5,25 @@ its keys once, in one registry: each entry names its key string, the zod schema 
 with, and its default. `createStorage` turns the registry into a synchronous read and write and a
 hook, typed by it, that share each entry's default.
 
-The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
-`parseJsonValue` in `src/utils/mmkv-store.ts`, the key registry in `src/config/store.ts`, and the
-`useMMKVBoolean(key, store) ?? default` pattern in `src/shared-hooks/use-haptics.ts`,
-`src/shared-hooks/use-glow.ts` and `src/modules/analytics/hooks/use-analytics-enabled.ts`. Grateful Me
-keeps its own copy.
+## Install
+
+```bash
+pnpm add @byarcadia-app/storage react-native-mmkv zod
+```
+
+## Peers
+
+| peer dependency     | version |
+| ------------------- | ------- |
+| `react`             | ^19.0.0 |
+| `react-native-mmkv` | ^4.0.0  |
+| `zod`               | ^4.0.0  |
 
 ## Setup
 
 The app installs MMKV and zod, creates its MMKV instance, and passes it to the Package with its
 registry. The Package never creates an instance, so no read reaches MMKV's default instance by
 mistake.
-
-```bash
-pnpm add @byarcadia-app/storage react-native-mmkv zod
-```
 
 ```ts
 // src/utils/storage.ts
@@ -65,17 +68,6 @@ export function HapticsSwitch() {
 }
 ```
 
-| peer dependency     | version |
-| ------------------- | ------- |
-| `react`             | ^19.0.0 |
-| `react-native-mmkv` | ^4.0.0  |
-| `zod`               | ^4.0.0  |
-
-The Package ships ESM with type declarations. An app with a release-age gate lists
-`@byarcadia-app/*` under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`: one owner
-publishes every byArcadia Package, and a fix to one releases the Packages that depend on it the same
-day.
-
 ## createStorage
 
 `createStorage(instance, entries)` returns a `Storage`, typed by the entries:
@@ -118,6 +110,19 @@ have stored: renaming one leaves every value written under the old one behind.
 - `useStored` returns the same object on every render while the stored string is unchanged, so an
   effect that depends on it runs once per change.
 
+## Errors
+
+The Package shows nothing and reports nothing. A missing key, a truncated JSON write and a value the
+schema rejects all read as the entry's default, never as an error. A schema that throws on its own,
+with an async refinement or a transform that throws, still throws from the read (see
+[Reading and writing](#reading-and-writing)).
+
+## Testing
+
+The Package ships no `./testing` entry: it reaches MMKV only through the instance the app passes in.
+In the app's tests, pass `createMockMMKV()` from `react-native-mmkv`, or a fake that holds the four
+calls the Package makes: `getString`, `set`, `remove` and `addOnValueChangedListener`.
+
 ## Agent skill
 
 The Package ships an agent skill for the Consumer App's coding agent,
@@ -131,3 +136,16 @@ pnpm dlx skills@1.7.4 experimental_sync
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.
+
+## Source
+
+The code comes from Grateful Me at
+[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`parseJsonValue` in `src/utils/mmkv-store.ts`, the key registry in `src/config/store.ts`, and the
+`useMMKVBoolean(key, store) ?? default` pattern in `src/shared-hooks/use-haptics.ts`,
+`src/shared-hooks/use-glow.ts` and `src/modules/analytics/hooks/use-analytics-enabled.ts`. Grateful Me
+keeps its own copy.
+
+## License
+
+MIT

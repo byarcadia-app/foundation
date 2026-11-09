@@ -34,7 +34,7 @@ A `./testing` entry stays out of the app: it runs on Node, in a Consumer App's t
 
 The app installs this Tool's `devDependencies` and nothing else. They hold `expo` and
 `react-native` at the versions of the oldest Expo SDK the Packages support
-([The versions a Package is tested on](../../README.md#the-versions-a-package-is-tested-on)), and
+([The versions a Package is tested on](../../docs/contributing/adding-a-package.md#the-versions-a-package-is-tested-on)), and
 each peer of a public Package. All come from the `catalog` of `pnpm-workspace.yaml`, as they do in
 each Package that lists them, so the app bundles the version the Package's tests run.
 A Package that stops being private brings its peers here: `src/catalog.test.ts` fails while a peer

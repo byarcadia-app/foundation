@@ -3,7 +3,7 @@
 External repositories, cloned on each machine for reading. Git ignores everything here but this file
 and its `CLAUDE.md` symlink, which loads it whenever you open anything under `references/`.
 
-Each one is an entry in the `references` key of `.ai/agentic.config.json`, of one of two kinds, told
+Each one is an entry in `.ai/references.json`, of one of two kinds, told
 apart by its `ref`:
 
 - **A reference**: another project, read for how it solved something. Its `ref` is a branch, and the
@@ -31,7 +31,7 @@ apart by its `ref`:
 
 ## Repositories
 
-The setup writes this table from the `references` key, so edit the key, never the table. The key
+The setup writes this table from `.ai/references.json`, so edit the file, never the table. The file
 also holds what each one is, its repository, its ref and the paths its clone skips.
 `/sdlc-references-add <repository>` adds one: it reads the licence, picks the ref and the paths to
 skip, writes the entry, rewrites the table and syncs the clone.
