@@ -69,8 +69,8 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.4.0
   vite-plus: 1.4.0
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
-  # in `README.md`), with each peer of `ui` or of `heroui-native` that the SDK's
-  # `bundledNativeModules.json` names: one change moves them to the next SDK's.
+  # in `docs/contributing/adding-a-package.md`), with each peer of `ui` or of `heroui-native` that
+  # the SDK's `bundledNativeModules.json` names: one change moves them to the next SDK's.
   react: 19.2.3
   react-dom: 19.2.3
   react-native: 0.86.3
