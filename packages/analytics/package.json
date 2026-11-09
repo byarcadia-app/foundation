@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/analytics",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Typed PostHog analytics for React Native apps: one event registry, an allowlist on what leaves the device.",
   "keywords": [
     "analytics",
