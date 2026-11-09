@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # The cooldown matches the `minimumReleaseAge` that `@byarcadia-app/pnpm-config` sets: Dependabot's
+  # The cooldown matches the `minimumReleaseAge` that `pnpm-workspace.yaml` sets: Dependabot's
   # `pnpm install` refuses a version younger than 7 days.
   - package-ecosystem: npm
     directory: /

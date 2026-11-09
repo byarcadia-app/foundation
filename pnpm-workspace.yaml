@@ -7,30 +7,17 @@ packages:
 # --- Supply chain security: mandatory, do not remove or weaken ---
 # https://pnpm.io/supply-chain-security
 
-# Foundation installs under the policy it publishes: the five settings `include` names come from
-# `@byarcadia-app/pnpm-config`, whose README says what each one does. Pinned with its integrity, the
-# Tool skips the seven-day wait, with the owner's yes: the owner publishes every release of it.
-configDependencies:
-  "@byarcadia-app/pnpm-config": "0.1.1+sha512-85jFbgP6mBpeiHnE6D3nGvkgsIIhpeWLlR3OPfHdyu/RtH2JvYJi6etDqpNvROvWn7shPdR6eGSCP7Ud/g3kig=="
-
-# The Tool's seven-day wait fails `pnpm add` of a just-published version by design. One-shot bypass
-# for a genuine hotfix, with the owner's yes (ADR 0004):
+# A dependency resolves only once it has been public for seven days (10080 minutes); a younger
+# version fails the install. One-shot bypass for a genuine hotfix, with the owner's yes (ADR 0004):
 #   pnpm add -D <pkg> --config.minimumReleaseAge=0
-include:
-  "@byarcadia-app/pnpm-config":
-    - minimumReleaseAge
-    - minimumReleaseAgeStrict
-    - blockExoticSubdeps
-    - trustPolicy
-    - strictDepBuilds
-
-# pnpm installs config dependencies, and the pnpm that `packageManager` names, before it loads the
-# Tool's settings; an unset `bootConfig` setting falls back to global config, the environment or the
-# default. These hold the pnpm `packageManager` names to the seven-day wait and no-downgrade policy.
-bootConfig:
-  minimumReleaseAge: 10080
-  minimumReleaseAgeStrict: true
-  trustPolicy: no-downgrade
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# A transitive dependency never comes from a git URL or a tarball URL.
+blockExoticSubdeps: true
+# A version published without the trust evidence an earlier one had fails the install.
+trustPolicy: no-downgrade
+# An install fails on a lifecycle script that `allowBuilds` does not decide.
+strictDepBuilds: true
 
 # Exempt from the wait with the owner's yes: dw-sdlc is the owner's own package, published only
 # through npm trusted publishing. It goes if dw-sdlc ever publishes another way.
@@ -44,7 +31,7 @@ trustPolicyExclude:
   # last 6.x, so no attested version satisfies the range. Drop once @babel/core moves off semver 6.
   - semver@6.3.1
 
-# The Tool's `strictDepBuilds` fails an install on an unreviewed lifecycle script. Every entry is a
+# `strictDepBuilds` fails an install on an unreviewed lifecycle script. Every entry is a
 # decision: `true` means someone read that script and accepts it, `false` that it never runs. Each
 # one gets a comment on what its script does and why it may or may not run.
 allowBuilds:

@@ -5,22 +5,16 @@
     { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
     { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
     { "id": "storage", "name": "@byarcadia-app/storage" },
-    { "id": "tsconfig", "name": "@byarcadia-app/tsconfig" },
     { "id": "analytics", "name": "@byarcadia-app/analytics" },
     { "id": "i18n", "name": "@byarcadia-app/i18n" },
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
-    { "id": "adr-consequences", "name": "@byarcadia-app/adr-consequences" },
     { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
-    { "id": "oxfmt-config", "name": "@byarcadia-app/oxfmt-config" },
-    { "id": "pnpm-config", "name": "@byarcadia-app/pnpm-config" },
-    { "id": "native-fingerprint", "name": "@byarcadia-app/native-fingerprint" },
-    { "id": "route-types", "name": "@byarcadia-app/route-types" },
     { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
     { "id": "database", "name": "@byarcadia-app/database" },
     { "id": "new-package", "name": "@byarcadia-app/new-package" },
@@ -191,18 +185,6 @@
       "docs": [
         "packages/storage/README.md#createstorage",
         "packages/storage/README.md#reading-and-writing"
-      ]
-    },
-    {
-      "id": "tsconfig-package",
-      "name": "tsconfig Tool",
-      "group": "tsconfig",
-      "summary": "The preset an Expo app extends after Expo's base: strict options under the ES2022 ceiling, its manifest and test",
-      "code": ["tools/tsconfig"],
-      "docs": [
-        "tools/tsconfig/README.md#setup",
-        "tools/tsconfig/README.md#what-it-sets",
-        "tools/tsconfig/README.md#what-it-leaves-to-the-app"
       ]
     },
     {
@@ -433,69 +415,12 @@
       "docs": ["tools/install-commands/README.md#usage", "README.md#adding-a-package"]
     },
     {
-      "id": "adr-consequences-tool",
-      "name": "adr-consequences Tool",
-      "group": "adr-consequences",
-      "summary": "The Gate's step that fails an ADR Consequences bullet with a second Package as its subject, or a shared bullet with any",
-      "code": ["tools/adr-consequences"],
-      "docs": ["tools/adr-consequences/README.md#usage", "docs/agents/domain.md#adr-consequences"]
-    },
-    {
       "id": "bundle-check-tool",
       "name": "bundle-check Tool",
       "group": "bundle-check",
       "summary": "The Gate's step: Metro bundles each public Package's tarball for iOS, in an Expo app with expo and their peers only",
       "code": ["tools/bundle-check"],
       "docs": ["tools/bundle-check/README.md#usage", "tools/bundle-check/README.md#the-fixture"]
-    },
-    {
-      "id": "oxfmt-config-tool",
-      "name": "oxfmt-config Tool",
-      "group": "oxfmt-config",
-      "summary": "The preset an app spreads into its oxfmt config or Vite+'s fmt: options that differ from oxfmt's defaults, and its test",
-      "code": ["tools/oxfmt-config"],
-      "docs": [
-        "tools/oxfmt-config/README.md#setup",
-        "tools/oxfmt-config/README.md#what-it-sets",
-        "tools/oxfmt-config/README.md#what-it-leaves-to-the-app"
-      ]
-    },
-    {
-      "id": "pnpm-config-tool",
-      "name": "pnpm-config Tool",
-      "group": "pnpm-config",
-      "summary": "The config dependency an app delegates its supply-chain settings to through include: config.yaml, manifest and test",
-      "code": ["tools/pnpm-config"],
-      "docs": [
-        "tools/pnpm-config/README.md#setup",
-        "tools/pnpm-config/README.md#what-it-sets",
-        "tools/pnpm-config/README.md#what-it-leaves-to-the-app"
-      ]
-    },
-    {
-      "id": "native-fingerprint-tool",
-      "name": "native-fingerprint Tool",
-      "group": "native-fingerprint",
-      "summary": "The command that fails an Expo app's native change under its recorded version: record, per-package hash, tests",
-      "code": ["tools/native-fingerprint"],
-      "docs": [
-        "tools/native-fingerprint/README.md#setup",
-        "tools/native-fingerprint/README.md#usage",
-        "tools/native-fingerprint/README.md#what-it-fingerprints",
-        "tools/native-fingerprint/README.md#what-it-leaves-to-the-app"
-      ]
-    },
-    {
-      "id": "route-types-tool",
-      "name": "route-types Tool",
-      "group": "route-types",
-      "summary": "The CLI that writes Expo Router's .expo/types/router.d.ts without a dev server; manifest, build, test",
-      "code": ["tools/route-types"],
-      "docs": [
-        "tools/route-types/README.md#setup",
-        "tools/route-types/README.md#what-it-does",
-        "tools/route-types/README.md#what-it-leaves-to-the-app"
-      ]
     },
     {
       "id": "locale-keys-tool",
