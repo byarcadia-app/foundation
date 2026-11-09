@@ -43,14 +43,14 @@ export function createErrorBoundary({
 
   return function ErrorBoundary({ error, retry }: ErrorBoundaryProps): ReactNode {
     // A re-render with the same error, or StrictMode's second run of an effect, reports nothing.
-    const reported = useRef<Error>(undefined);
+    const lastReported = useRef<Error>(undefined);
 
     // A layout effect runs in the commit that mounts the screen, before any `useEffect` of its own.
     useLayoutEffect(() => {
-      if (reported.current === error) {
+      if (lastReported.current === error) {
         return;
       }
-      reported.current = error;
+      lastReported.current = error;
       reporter.captureException(error, { operation: "render" });
       onReported?.(error);
     }, [error]);
@@ -58,7 +58,10 @@ export function createErrorBoundary({
     return renderError({
       error,
       retry: () => {
-        retry().catch(reportRetryRejection);
+        // The async wrapper turns a synchronous throw of `retry` into a rejection too.
+        (async () => {
+          await retry();
+        })().catch(reportRetryRejection);
       },
     });
   };

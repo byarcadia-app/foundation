@@ -130,5 +130,24 @@ describe("the boundary", () => {
       });
       expect(Sentry.captureException).toHaveBeenCalledTimes(2);
     });
+
+    it("reports a retry that throws before it returns a promise", async () => {
+      const failure = new Error("Router not ready");
+
+      render(
+        <ErrorBoundary
+          {...boundaryProps(new Error("boom"), () => {
+            throw failure;
+          })}
+        />,
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByText(RETRY_LABEL));
+      });
+
+      expect(Sentry.captureException).toHaveBeenLastCalledWith(failure, {
+        tags: { operation: "render" },
+      });
+    });
   });
 });

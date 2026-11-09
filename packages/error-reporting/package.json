@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/error-reporting",
   "version": "0.1.2",
-  "description": "Sentry options with privacy defaults and a typed error reporter for React Native apps.",
+  "description": "Sentry options with privacy defaults, a typed error reporter and the root crash-screen boundary for React Native apps.",
   "keywords": [
     "error-reporting",
     "privacy",

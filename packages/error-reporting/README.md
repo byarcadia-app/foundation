@@ -2,7 +2,9 @@
 
 [Sentry](https://sentry.io/) error reporting for Expo apps that sends errors, never what a person
 wrote and never the screen. `createSentryOptions` builds the options for the app's own
-`Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations.
+`Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations;
+`createErrorBoundary` builds the root layout's `ErrorBoundary`, which reports the render error and
+draws the app's crash screen.
 
 ## Install
 
@@ -181,7 +183,7 @@ value, which may be a person's text (see [createErrorReporter](#createerrorrepor
 
 The Package ships no `./testing` entry. Its own tests replace `@sentry/react-native` with a fake and
 set `__DEV__` to `false`, and an app's tests do the same to see the call: with `__DEV__` true the
-reporter only logs.
+reporter only logs. The boundary's tests render it with React Testing Library under happy-dom.
 
 ## Agent skill
 
@@ -202,7 +204,9 @@ The link points into `node_modules`, so each later install of the Package brings
 The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/capture-exception.ts`, `src/utils/sentry-scrub.ts` and the options in
-`src/utils/sentry.ts`. Grateful Me keeps its own copy.
+`src/utils/sentry.ts`. The boundary comes from `src/shared-components/crash-screen.tsx` at
+[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74), without its copy
+and its look. Grateful Me keeps its own copy.
 
 ## License
 
