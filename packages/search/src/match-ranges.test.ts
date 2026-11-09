@@ -70,6 +70,12 @@ describe("matchRanges", () => {
       [{ start: 0, end: 12 }],
     ],
     [
+      "a needle of the whole folded value with an emoji marks all its units",
+      "a😀ł",
+      "a😀l",
+      [{ start: 0, end: 4 }],
+    ],
+    [
       "a needle of the whole folded ligatures marks them whole",
       "ÆØŒ",
       "aeooe",
