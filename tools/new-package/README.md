@@ -8,7 +8,8 @@ The command a Package starts from. It copies the template, `templates/package/`,
 The Tool is private and never packed: `pnpm new-package` runs `src/cli.ts` with Node, which strips
 the types. The template sits outside the workspace, so it is never built, tested or released, and
 outside the roots of the `primitives` Check. The Gate's format, lint and type check still cover it,
-and CI runs the whole Gate on a copy of it.
+and CI runs the Gate on a copy of it: every Step and Check, with the copy's tests alone and no
+`bundle-check`, which leaves a private Package out.
 
 ## Usage
 
