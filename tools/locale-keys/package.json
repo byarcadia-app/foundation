@@ -37,7 +37,7 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "oxc-parser": "0.156.0",
+    "oxc-parser": "0.157.0",
     "zod": "catalog:"
   },
   "devDependencies": {
