@@ -122,6 +122,41 @@ function reportOf(state: MigrationState): Error | undefined {
     : new Error(`Rows whose foreign key names no row: ${brokenKeys.join(", ")}`);
 }
 
+/** The app's `onError`, the same for every schema. */
+type OnError = MigrationGateProps<never>["onError"];
+
+/** Hands the app's `onError` what the migrations left to report, if anything. */
+function report(state: MigrationState, onError: OnError): void {
+  const error = reportOf(state);
+  if (error !== undefined) {
+    onError(error, { operation: "migrate" });
+  }
+}
+
+/**
+ * Writes the default rows in one transaction, then the flag. The flag is written after a failure
+ * too: the app opens without its defaults rather than retrying a bad row at every launch.
+ */
+function runSeed<TSchema extends Record<string, unknown>>(
+  db: Db<TSchema>,
+  seed: Seed<TSchema>,
+  onError: OnError,
+): void {
+  try {
+    db.transaction((tx) => {
+      seed.run(tx);
+    });
+  } catch (cause) {
+    onError(cause, { operation: "seed" });
+  } finally {
+    try {
+      seed.storage.write(true);
+    } catch (cause) {
+      onError(cause, { operation: "seed" });
+    }
+  }
+}
+
 /**
  * Holds the app's tree back until its migrations, and its seed, have run: it renders nothing while
  * they run, and the children once they are done. It renders no UI of its own.
@@ -135,13 +170,17 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
   const [migration, setMigration] = useState<MigrationState>({ status: "running" });
-  const isMigrated = migration.status === "migrated";
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
-  const [isSeeded, setIsSeeded] = useState(() => seed?.storage.read() ?? true);
+  const [isSeeded] = useState(() => seed?.storage.read() ?? true);
   // The app's `onError` may be a new function at each render; a state is reported once.
   const reported = useRef<MigrationState>(undefined);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
+  // The seed runs as the migrations settle, with the props of the last render before.
+  const latest = useRef({ seed, onError });
+  useLayoutEffect(() => {
+    latest.current = { seed, onError };
+  });
 
   useEffect(() => {
     if (migrated.current) {
@@ -150,52 +189,40 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     migrated.current = true;
     migrateWithForeignKeysOff(db, migrations).then(
       (check) => {
-        setMigration({ status: "migrated", check });
+        const state: MigrationState = { status: "migrated", check };
+        const pending = isSeeded ? undefined : latest.current.seed;
+        try {
+          if (pending !== undefined) {
+            // The gate renders nothing until the seed is done: the migrations are reported first.
+            reported.current = state;
+            report(state, latest.current.onError);
+            runSeed(db, pending, latest.current.onError);
+          }
+        } finally {
+          setMigration(state);
+        }
       },
       (cause: unknown) => {
         setMigration({ status: "failed", error: toError(cause) });
       },
     );
-  }, [db, migrations]);
+  }, [db, migrations, isSeeded]);
 
   // A layout effect runs in the commit that mounts the error screen or the children, before any
   // `useEffect` of theirs: the report goes out before the app's screens act on their mount.
   useLayoutEffect(() => {
-    const report = reportOf(migration);
-    if (report === undefined || reported.current === migration) {
+    if (reported.current === migration) {
       return;
     }
     reported.current = migration;
-    onError(report, { operation: "migrate" });
+    report(migration, onError);
   }, [migration, onError]);
-
-  useEffect(() => {
-    if (!isMigrated || isSeeded || seed === undefined) {
-      return;
-    }
-    try {
-      db.transaction((tx) => {
-        seed.run(tx);
-      });
-    } catch (cause) {
-      onError(cause, { operation: "seed" });
-    } finally {
-      // Written after a failure too: the app opens without its defaults rather than retrying a bad
-      // row at every launch.
-      try {
-        seed.storage.write(true);
-      } catch (cause) {
-        onError(cause, { operation: "seed" });
-      }
-      setIsSeeded(true);
-    }
-  }, [db, seed, onError, isMigrated, isSeeded]);
 
   if (migration.status === "failed") {
     return renderError(migration.error);
   }
 
-  if (!isMigrated || !isSeeded) {
+  if (migration.status === "running") {
     return null;
   }
 
