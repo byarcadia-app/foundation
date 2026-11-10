@@ -90,10 +90,10 @@ catalog:
   # Each other peer of a public Package: its own tests and the Gate's Metro bundle (`bundle-check`)
   # install the same version.
   "@sentry/react-native": 8.33.0
-  "@tanstack/react-query": 5.105.0
+  "@tanstack/react-query": 5.105.2
   drizzle-orm: 0.45.4
   heroui-native: 1.0.11
-  i18next: 26.5.12
+  i18next: 26.7.1
   posthog-react-native: 4.85.1
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.0
