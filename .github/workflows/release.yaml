@@ -1,10 +1,15 @@
 name: Release
 
 # Pending changesets on `main` open or update the version pull request. Once it merges, every
-# non-private Package or Tool whose version is not on npm yet is packed and published.
+# non-private Package or Tool whose version is not on npm yet is packed and published. A push that
+# touches neither a changeset nor a version has nothing to release, so it starts no run.
 on:
   push:
     branches: [main]
+    paths:
+      - ".changeset/**"
+      - "packages/*/package.json"
+      - "tools/*/package.json"
   # Starts the first release once the npm token is in place, without waiting for a push.
   workflow_dispatch:
 
