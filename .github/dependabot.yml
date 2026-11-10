@@ -54,6 +54,11 @@ updates:
       # the peer.
       - dependency-name: "@sentry/react-native"
         update-types: ["version-update:semver-major"]
+      # heroui-native 1.0.11 takes tailwind-variants `^3.2.2`, and on 4.0 its `tv` throws at module
+      # load: `twMergeConfig` is only supported by the `tailwind-variants/config` entry. ui's tests
+      # mock heroui-native, so the Gate cannot see it. A heroui-native release on `^4` drops this rule.
+      - dependency-name: "tailwind-variants"
+        update-types: ["version-update:semver-major"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
     # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: anti-slop's
     # `vite-plus-pins.test.ts` fails until the five pins of ADR 0005 match, on that pull request.
