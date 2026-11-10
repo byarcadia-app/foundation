@@ -19,47 +19,61 @@ import type {
 // The SDK's enums, typed as the SDK types them: the real ones would load its native module.
 // `INTRO_ELIGIBILITY_STATUS` is whole; the others hold only the members listed.
 
-// SAFETY: each value is the one the SDK's string enum holds.
-export const PURCHASES_ERROR_CODE = {
-  PURCHASE_CANCELLED_ERROR: "1",
-  STORE_PROBLEM_ERROR: "2",
-  PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR: "5",
-  NETWORK_ERROR: "10",
-} as Pick<
+/** The plain value an enum member holds: `"1"` for a string member, `0` for a numeric one. */
+type MemberValue<Member> = Member extends string
+  ? `${Member}`
+  : `${Member & number}` extends `${infer Value extends number}`
+    ? Value
+    : never;
+
+/**
+ * Types each plain value as the SDK's enum member it holds, the enum taken from the declared type:
+ * the type check compares each value with its member's.
+ */
+function sdkEnum<Members extends Record<string, string | number>>(
+  values: NoInfer<{ [Key in keyof Members]: MemberValue<Members[Key]> }>,
+): Members;
+function sdkEnum(values: Record<string, string | number>): Record<string, string | number> {
+  return values;
+}
+
+export const PURCHASES_ERROR_CODE: Pick<
   typeof SdkPurchasesErrorCode,
   | "PURCHASE_CANCELLED_ERROR"
   | "STORE_PROBLEM_ERROR"
   | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR"
   | "NETWORK_ERROR"
->;
+> = sdkEnum({
+  PURCHASE_CANCELLED_ERROR: "1",
+  STORE_PROBLEM_ERROR: "2",
+  PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR: "5",
+  NETWORK_ERROR: "10",
+});
 
-export const INTRO_ELIGIBILITY_STATUS: typeof SdkIntroEligibilityStatus = {
+export const INTRO_ELIGIBILITY_STATUS: typeof SdkIntroEligibilityStatus = sdkEnum({
   INTRO_ELIGIBILITY_STATUS_UNKNOWN: 0,
   INTRO_ELIGIBILITY_STATUS_INELIGIBLE: 1,
   INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2,
   INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS: 3,
-};
+});
 
-// SAFETY: each value is the one the SDK's string enum holds.
-export const PACKAGE_TYPE = { ANNUAL: "ANNUAL", MONTHLY: "MONTHLY" } as Pick<
-  typeof SdkPackageType,
-  "ANNUAL" | "MONTHLY"
->;
+export const PACKAGE_TYPE: Pick<typeof SdkPackageType, "ANNUAL" | "MONTHLY"> = sdkEnum({
+  ANNUAL: "ANNUAL",
+  MONTHLY: "MONTHLY",
+});
 
-// SAFETY: the value is the one the SDK's string enum holds.
-const PRODUCT_CATEGORY = { SUBSCRIPTION: "SUBSCRIPTION" } as Pick<
-  typeof SdkProductCategory,
-  "SUBSCRIPTION"
->;
+const PRODUCT_CATEGORY: Pick<typeof SdkProductCategory, "SUBSCRIPTION"> = sdkEnum({
+  SUBSCRIPTION: "SUBSCRIPTION",
+});
 
-// SAFETY: the value is the one the SDK's string enum holds.
-const PRODUCT_TYPE = { AUTO_RENEWABLE_SUBSCRIPTION: "AUTO_RENEWABLE_SUBSCRIPTION" } as Pick<
-  typeof SdkProductType,
-  "AUTO_RENEWABLE_SUBSCRIPTION"
->;
+const PRODUCT_TYPE: Pick<typeof SdkProductType, "AUTO_RENEWABLE_SUBSCRIPTION"> = sdkEnum({
+  AUTO_RENEWABLE_SUBSCRIPTION: "AUTO_RENEWABLE_SUBSCRIPTION",
+});
 
-// SAFETY: react-native-purchases does not re-export its VERIFICATION_RESULT enum; this is its value.
-const NOT_REQUESTED = "NOT_REQUESTED" as PurchasesEntitlementInfo["verification"];
+// react-native-purchases does not re-export its VERIFICATION_RESULT enum: one of its values.
+const { NOT_REQUESTED }: { NOT_REQUESTED: PurchasesEntitlementInfo["verification"] } = sdkEnum({
+  NOT_REQUESTED: "NOT_REQUESTED",
+});
 
 const PURCHASED_AT = "2026-09-01T10:00:00.000Z";
 const EXPIRES_AT = "2026-10-01T10:00:00.000Z";
