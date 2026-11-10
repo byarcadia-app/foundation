@@ -2,6 +2,7 @@ name: Quality gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   merge_group:
@@ -15,48 +16,30 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
-  NODE_VERSION: "24.22.1"
-
 jobs:
   check:
     name: Check
-    # A squash merge lands on `main` with `(#NN)` in its subject; its pull request already ran this
-    # gate against the merge with `main` as it stood at that run. Any other push to `main` runs.
-    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '(#') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: 🔨 Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # `pnpm api-report` compares each API report with the one where HEAD leaves `origin/main`.
-          fetch-depth: 0
-
-      # No `version:` input: the action reads `packageManager` and errors when both are set.
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-
-      - name: 📬 Setup node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      # No node_modules cache: the isolated linker also writes one per Package and Tool, and
-      # restoring the root tree alone would skip an install they still need.
-      - name: 🧰 Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The whole chain in one step, so a link added to `pnpm check` runs here too.
-      - name: ✅ Check
-        run: pnpm check
-
-      # A Package copied from the template passes the Gate before its first edit, and Drift fails it
-      # when its build rewrites the copy. The Gate above judges the tree without the copy.
-      - name: 📦 Gate on a copy of the Package template
-        run: |
-          pnpm new-package template-check
-          pnpm check
+    # A draft runs nothing: the Ship script marks it ready after its Review, and `ready_for_review`
+    # runs the gate on that head. A squash merge lands on `main` with `(#NN)` in its subject; its pull
+    # request already ran this gate against the merge with `main` as it stood at that run. Any other
+    # push to `main` runs.
+    if: ${{ !github.event.pull_request.draft && (github.event_name != 'push' || !contains(github.event.head_commit.message, '(#')) }}
+    # byArcadia's shared gate, one job: the secrets scan of a pull request's commits ahead of
+    # `pnpm install`, then the commands below.
+    uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@f71d1a10628600f4325b681afb1dd98141746227 # v1.0.0
+    with:
+      # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
+      node-version: "24.22.1"
+      # `pnpm api-report` compares each API report with the one where HEAD leaves `origin/main`, and
+      # the secrets scan reads the commits between the pull request's base and head.
+      fetch-depth: 0
+      secrets-scan: true
+      # About twice a green run.
+      timeout-minutes: 11
+      # The whole chain in one `pnpm check`, so a link added to it runs here too. A Package copied
+      # from the template passes the Gate before its first edit, and Drift fails it when its build
+      # rewrites the copy. The first `pnpm check` judges the tree without the copy.
+      run: |
+        pnpm check
+        pnpm new-package template-check
+        pnpm check

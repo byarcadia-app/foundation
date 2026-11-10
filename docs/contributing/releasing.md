@@ -1,7 +1,8 @@
 # Releasing
 
 Packages and Tools release the same way: each one that is not private is published from its own
-changesets. `.github/workflows/release.yaml` runs on every push to `main`:
+changesets. `.github/workflows/release.yaml` runs on a push to `main` that touches `.changeset/` or
+the `package.json` of a Package or a Tool:
 
 1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
    versions and writes the changelogs, then `vp fmt` formats them. GitHub does not run the quality
