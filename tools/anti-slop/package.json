@@ -35,15 +35,15 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "@oxlint/plugins": "1.90.0"
+    "@oxlint/plugins": "1.91.0"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "oxlint": "1.90.0",
+    "oxlint": "1.91.0",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "oxlint": "1.90.0"
+    "oxlint": "1.91.0"
   },
   "peerDependenciesMeta": {
     "oxlint": {

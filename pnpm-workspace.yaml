@@ -66,8 +66,8 @@ overrides:
 # vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus
 # is not the one `pack.base.ts` is typed against. `pnpm dedupe` joins them again.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vite-plus: 1.5.0
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
   # in `docs/contributing/adding-a-package.md`), with each peer of `ui` or of `heroui-native` that
   # the SDK's `bundledNativeModules.json` names: one change moves them to the next SDK's.
