@@ -50,16 +50,18 @@ describe("a rejected read of a system setting", () => {
     expect(app.errors.reported).toEqual([{ cause: readFailure, operation: "reduceMotion" }]);
   });
 
-  test("is dropped when the UiProvider holds no onError, and the hook keeps following changes", async () => {
+  test("is dropped when the UiProvider holds no onError, and the hook keeps its value and follows changes", async () => {
     const app = await launchApp({ isReduceTransparencyEnabled: true });
     const info = await accessibilityInfo();
-    vi.spyOn(info, "isReduceMotionEnabled").mockRejectedValue(readFailure);
-    vi.useFakeTimers({ toFake: ["setTimeout"] });
-    let isReduceMotion: boolean | undefined;
+    let isReduceTransparency: boolean | undefined;
     const Probe = () => {
-      isReduceMotion = app.ui.useReduceMotion();
+      isReduceTransparency = app.ui.useReduceTransparency();
       return null;
     };
+    const first = await app.renderInApp(<Probe />);
+    first.unmount();
+    vi.spyOn(info, "isReduceTransparencyEnabled").mockRejectedValue(readFailure);
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
 
     render(
       <app.ui.UiProvider
@@ -74,27 +76,34 @@ describe("a rejected read of a system setting", () => {
     await act(async () => {});
 
     expect(() => vi.runOnlyPendingTimers()).not.toThrow();
-    expect(isReduceMotion).toBe(false);
-    act(() => app.setSystemSetting("reduceMotionChanged", true));
-    expect(isReduceMotion).toBe(true);
+    expect(isReduceTransparency).toBe(true);
+    act(() => app.setSystemSetting("reduceTransparencyChanged", false));
+    expect(isReduceTransparency).toBe(false);
   });
 
   test("is dropped above UiProvider, and the hook keeps its value", async () => {
-    const app = await launchAccessibility();
+    const app = await launchAccessibility({
+      isReduceMotionEnabled: true,
+      isReduceTransparencyEnabled: true,
+    });
     const info = await accessibilityInfo();
+    const first = renderHook(() => [app.useReduceMotion(), app.useReduceTransparency()]);
+    await act(async () => {});
+    first.unmount();
     vi.spyOn(info, "isReduceMotionEnabled").mockRejectedValue(readFailure);
     vi.spyOn(info, "isReduceTransparencyEnabled").mockRejectedValue(readFailure);
     vi.useFakeTimers({ toFake: ["setTimeout"] });
 
-    const motion = renderHook(() => app.useReduceMotion());
-    const transparency = renderHook(() => app.useReduceTransparency());
+    const again = renderHook(() => [app.useReduceMotion(), app.useReduceTransparency()]);
     await act(async () => {});
 
     expect(() => vi.runOnlyPendingTimers()).not.toThrow();
-    expect(motion.result.current).toBe(false);
-    expect(transparency.result.current).toBe(false);
-    act(() => app.setSystemSetting("reduceMotionChanged", true));
-    expect(motion.result.current).toBe(true);
+    expect(again.result.current).toEqual([true, true]);
+    act(() => {
+      app.setSystemSetting("reduceMotionChanged", false);
+      app.setSystemSetting("reduceTransparencyChanged", false);
+    });
+    expect(again.result.current).toEqual([false, false]);
   });
 
   test("rethrows a throw from onError itself on a later task", async () => {

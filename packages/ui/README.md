@@ -703,7 +703,7 @@ person changes the setting.
   `reduceMotionChanged`. A change heard while the read is in flight wins over its answer.
 - A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
   hook as `"reduceMotion"`. Called above `UiProvider`, as in the root layout, or with no `onError`,
-  the rejection is dropped instead, and the hook still follows `reduceMotionChanged`.
+  the rejection is dropped, and the hook still follows `reduceMotionChanged`.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts from Reanimated's `useReducedMotion()`, the value at launch.
 - Read it for motion the app runs outside Reanimated, and for HeroUI's config, as above. A
@@ -720,7 +720,7 @@ the person changes the setting. On Android it is always `false`: React Native an
   `reduceTransparencyChanged`. A change heard while the read is in flight wins over its answer.
 - A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
   hook as `"reduceTransparency"`. Called above `UiProvider`, or with no `onError`, the rejection is
-  dropped instead, and the hook still follows `reduceTransparencyChanged`.
+  dropped, and the hook still follows `reduceTransparencyChanged`.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts at `false`: a one-frame flash of the effect costs a person who
   wants it nothing.
@@ -745,11 +745,10 @@ warning on every development launch.
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`; without an
-`onError`, or above `UiProvider`, that rejection is dropped. A throw
-from any `onError` is rethrown on a later task, never lost and never an unhandled rejection. React
-Native's global handler treats a rethrow as fatal, and in a release build it ends the app once
-Sentry has sent the event, so pass `onError` in production. An app
-whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
+`onError`, or above `UiProvider`, that rejection is dropped. A throw from any `onError` is
+rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
+treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
+pass `onError` in production. An app whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
 operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the functions
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
 from `UiProvider`. Any other component or hook used outside it throws on its first render:
