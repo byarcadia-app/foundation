@@ -64,7 +64,7 @@ export type DataExport = {
   pickDataFile: () => Promise<PickDataFileResult>;
 };
 
-/** The file a person exports and imports back: a temp file in the share sheet, and a JSON pick. */
+/** The file a person exports and imports back: a file in the share sheet, and a JSON pick. */
 export function createDataExport<Directory extends DataExportDirectory>(
   config: DataExportConfig<Directory>,
 ): DataExport {

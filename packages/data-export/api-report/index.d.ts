@@ -73,7 +73,7 @@ type DataExport = {
   /** Opens the system picker for a JSON file and resolves with its text, for `readDataFile`. */
   pickDataFile: () => Promise<PickDataFileResult>;
 };
-/** The file a person exports and imports back: a temp file in the share sheet, and a JSON pick. */
+/** The file a person exports and imports back: a file in the share sheet, and a JSON pick. */
 export declare function createDataExport<Directory extends DataExportDirectory>(config: DataExportConfig<Directory>): DataExport;
 /** What reading a file's text gives: its payload, or why there is none. */
 type DataFileRead<Data> = {

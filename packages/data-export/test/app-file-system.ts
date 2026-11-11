@@ -1,13 +1,8 @@
 import { vi } from "vite-plus/test";
 
-import type { DataExportFileSystem } from "#src/index.ts";
+import type { DataExportDirectory, DataExportFileSystem } from "#src/index.ts";
 
-type Directory = {
-  readonly path: string;
-  readonly exists: boolean;
-  create: () => void;
-  delete: () => void;
-};
+type Directory = DataExportDirectory & { readonly path: string };
 type PickerAnswer = { canceled: true } | { canceled: false; text: string };
 
 /**
