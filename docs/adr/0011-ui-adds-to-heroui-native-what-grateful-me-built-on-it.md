@@ -15,7 +15,7 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 - **Grateful Me's look as parameters**: the glow behind its screens, its tag colours, and the badge that names a screen's design board. They are that app's design, not a building block; an app draws its own background in the scaffold's `background` slot.
 - **A haptic wired at each call site**, through `onPressIn` on HeroUI's button. HeroUI Native plays no haptics, and its provider takes no handler for a press, so the button that plays one is a component of `ui`.
 
-- **`Redirect` from expo-router for the first-run gate.** It cannot come through `UiProvider` as a module, and `ui` imports none of expo-router (ADR 0007); the gate replaces through the provider's `router` before the first paint.
+- **`Redirect` from expo-router for the first-run gate.** It cannot come through `UiProvider` as a module, and `ui` imports none of expo-router (ADR 0007); the gate replaces through the provider's `router`.
 - **Alert labels in a module-level store.** A plain function would read them without a provider, but global state outlives a test and an app's second root; the functions take the labels, and `useAlerts` binds them.
 
 ## Consequences
@@ -27,5 +27,5 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 - `ui` reads the safe-area insets Uniwind gets from `HeroUINativeProvider`, so the app mounts that provider and adds no inset wiring of its own.
 - `ui` keeps Grateful Me's inset table for its four screen shapes; a second table becomes a parameter when an app needs one.
 - `UiProvider` takes the words of the three alert buttons, `labels`, and an optional `onError(cause, { operation })`, the shape of `captureException` (ADR 0007). `showNotice` and `showDestructiveConfirm` are plain functions that take the labels; `useAlerts` binds them to the provider's. `useGuardedWrite` calls `onError`, then shows a notice.
-- `ui` holds the first-run gate and its deep-link guard, and takes the app's read of the flag as a function, so it imports no storage. `FirstRunGate` replaces through the provider's `router` in a layout effect, before the first paint, because `Redirect` is expo-router's and `ui` imports none of it. `createRedirectSystemPath` runs outside React, in `+native-intent.tsx`, and takes no router.
+- `ui` holds the first-run gate and its deep-link guard, and takes the app's read of the flag as a function, so it imports no storage. `FirstRunGate` replaces through the provider's `router` once per mount, because `Redirect` is expo-router's and `ui` imports none of it. Its layout effect queues the replace as early as React allows; expo-router's `replace` only queues, and the queue runs in a `useEffect`, so the replace lands after the first commit. `createRedirectSystemPath` runs outside React, in `+native-intent.tsx`, and takes no router.
 - `anti-slop` holds `GlassView` to the icon button of `ui`, and HeroUI's `Button` to the one `ui` exports.

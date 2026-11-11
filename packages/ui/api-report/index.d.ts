@@ -263,8 +263,8 @@ type FirstRunGateProps = {
 };
 /**
  * The first-run gate: render it as the index route, not as a wrapper in the root layout, which
- * would hold the splash screen. It replaces before the first paint, and reads the flag once, so a
- * flag that flips while the person onboards cannot race the replace.
+ * would hold the splash screen. It reads the flag once and queues its replace in a layout effect;
+ * expo-router runs its queue in an effect, so the replace lands after the first commit.
  */
 export declare function FirstRunGate({ isComplete, firstRunHref, homeHref }: FirstRunGateProps): ReactNode;
 /** What expo-router hands `redirectSystemPath`; `path` is often a whole URL, never parsed here. */

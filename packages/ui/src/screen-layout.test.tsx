@@ -528,6 +528,8 @@ describe("ScreenLayout's keyboardBlock", () => {
     floatingHeaderHeight?: number;
     /** Where the content has scrolled to before the field is focused. */
     scrolledBy?: number;
+    /** False leaves the measures of the rising keyboard unanswered, as on a device that is slow. */
+    awaitsMeasures?: boolean;
   };
 
   /**
@@ -540,6 +542,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     hasFooter = true,
     floatingHeaderHeight,
     scrolledBy,
+    awaitsMeasures = true,
   }: KeyboardScenario) => {
     const app = await launchApp({ insets: { top: 59, bottom: 34 } });
     const block = createRef<View>();
@@ -575,6 +578,9 @@ describe("ScreenLayout's keyboardBlock", () => {
     app.placeInWindow(blockView(), blockFrame);
     app.focusInput(inputTop);
     app.showKeyboard(KEYBOARD);
+    if (awaitsMeasures) {
+      await app.settleMeasures();
+    }
 
     return { ...app, squeeze: () => squeeze?.get() };
   };
@@ -632,11 +638,25 @@ describe("ScreenLayout's keyboardBlock", () => {
     expect(app.squeeze()).toBe(0);
   });
 
+  test("keeps no squeeze when the keyboard falls before the measure answers", async () => {
+    const app = await raiseKeyboardOver({
+      blockFrame: { y: 100, height: 500 },
+      inputTop: 150,
+      awaitsMeasures: false,
+    });
+
+    app.hideKeyboard();
+    await app.settleMeasures();
+
+    expect(app.squeeze()).toBe(0);
+  });
+
   test("scrolls no further once the keyboard is up and the block sits where the scroll took it", async () => {
     const app = await raiseKeyboardOver({ blockFrame: { y: 400, height: 120 }, inputTop: 420 });
 
     app.placeInWindow(blockView(), { y: 302, height: 120 });
     app.settleKeyboard(KEYBOARD);
+    await app.settleMeasures();
 
     expect(app.scrolledTo).toEqual([{ y: 98, animated: true }]);
   });
@@ -648,6 +668,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     app.scrollContent(scrollView(), 90);
     app.placeInWindow(blockView(), { y: 310, height: 120 });
     app.settleKeyboard(KEYBOARD);
+    await app.settleMeasures();
 
     expect(app.scrolledTo).toEqual([
       { y: 98, animated: true },
@@ -661,6 +682,7 @@ describe("ScreenLayout's keyboardBlock", () => {
 
     app.placeInWindow(blockView(), { y: 0, height: 422 });
     app.settleKeyboard(KEYBOARD);
+    await app.settleMeasures();
 
     expect(app.squeeze()).toBe(78);
     expect(app.scrolledTo).toEqual([{ y: 100, animated: true }]);

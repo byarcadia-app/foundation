@@ -1,4 +1,5 @@
 import { act, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
@@ -49,19 +50,23 @@ export async function launchApp({
   const router = createFakeRouter();
   const errors = createFakeErrors();
 
-  /** Renders `element` inside `UiProvider`, once iOS has answered the settings' first reads. */
-  const renderInApp = async (element: ReactElement) => {
-    const result = render(
-      <ui.UiProvider
-        haptics={haptics}
-        glassEffect={glassEffect}
-        symbols={symbols}
-        router={router}
-        labels={alertLabels}
-        onError={errors.onError}>
-        {element}
-      </ui.UiProvider>,
+  /** Renders `element` inside `UiProvider` and, when `strict`, `StrictMode`, once iOS has answered the settings' first reads. */
+  const renderInApp = async (element: ReactElement, { strict = false } = {}) => {
+    const app = (
+      <>
+        <ui.UiProvider
+          haptics={haptics}
+          glassEffect={glassEffect}
+          symbols={symbols}
+          router={router}
+          labels={alertLabels}
+          onError={errors.onError}>
+          {element}
+        </ui.UiProvider>
+        <router.Host />
+      </>
     );
+    const result = render(strict ? <StrictMode>{app}</StrictMode> : app);
     await act(async () => {});
     return result;
   };
@@ -95,6 +100,8 @@ export async function launchApp({
     showKeyboard: inAct(keyboard.showKeyboard),
     settleKeyboard: inAct(keyboard.settleKeyboard),
     hideKeyboard: inAct(keyboard.hideKeyboard),
+    /** Waits for the frames `measureInWindow` was asked for, as a device answers on a later task. */
+    settleMeasures: () => act(reactNative.settleMeasures),
   };
 }
 

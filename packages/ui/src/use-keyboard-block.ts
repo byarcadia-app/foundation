@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import type { Context, RefObject } from "react";
 import { useWindowDimensions } from "react-native";
 import type { View } from "react-native";
@@ -43,6 +43,9 @@ export function useKeyboardBlock(
   const squeeze = useSharedValue(0);
   const { height: windowHeight } = useWindowDimensions();
   const { input: focusedInput } = useReanimatedFocusedInput();
+  // Counts the falls of the keyboard: native answers `measureInWindow` on a later task, and an
+  // answer to a measure asked before a fall must not squeeze the block again once the keyboard is down.
+  const falls = useRef(0);
 
   useEffect(() => {
     if (block === undefined) {
@@ -54,6 +57,7 @@ export function useKeyboardBlock(
       const node = block.current;
       const scrollView = scrollRef.current;
       const scrollHost = scrollView?.getNativeScrollRef() ?? null;
+      const fallsAtAsk = falls.current;
 
       if (inputTop === undefined || node === null || scrollView === null || scrollHost === null) {
         return;
@@ -63,7 +67,7 @@ export function useKeyboardBlock(
         // React Native calls `measureInWindow` back with `(x, y, width, height)`.
         // oxlint-disable-next-line max-params
         node.measureInWindow((_x, top, _width, height) => {
-          if (inputTop < top || inputTop >= top + height) {
+          if (fallsAtAsk !== falls.current || inputTop < top || inputTop >= top + height) {
             return;
           }
 
@@ -86,6 +90,7 @@ export function useKeyboardBlock(
       KeyboardEvents.addListener("keyboardWillShow", reveal),
       KeyboardEvents.addListener("keyboardDidShow", reveal),
       KeyboardEvents.addListener("keyboardWillHide", ({ duration }) => {
+        falls.current += 1;
         squeeze.set(withTiming(0, { duration }));
       }),
     ];

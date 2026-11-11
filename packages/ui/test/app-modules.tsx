@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import type {
@@ -107,10 +108,18 @@ export type FakeRouter = UiRouter & {
   navigations: Navigation[];
   /** What `canGoBack()` answers. */
   hasHistory: boolean;
+  /** Stands for expo-router's root: render it after the app, and a queued `replace` lands in its effect. */
+  Host: () => null;
 };
 
-/** The app's expo-router `router`. */
+/**
+ * The app's expo-router `router`. As in expo-router 57, `replace` only queues; the root runs the
+ * queue in a `useEffect`, so a navigation lands after the commit that asked for it.
+ */
 export function createFakeRouter(): FakeRouter {
+  const queue: UiHref[] = [];
+  let wake: (() => void) | undefined;
+
   const router: FakeRouter = {
     navigations: [],
     hasHistory: true,
@@ -119,7 +128,26 @@ export function createFakeRouter(): FakeRouter {
       router.navigations.push({ to: "back" });
     },
     replace: (href) => {
-      router.navigations.push({ to: "replace", href });
+      queue.push(href);
+      wake?.();
+    },
+    Host: () => {
+      const [, setRuns] = useState(0);
+      useEffect(() => {
+        wake = () => {
+          setRuns((runs) => runs + 1);
+        };
+        return () => {
+          wake = undefined;
+        };
+      }, []);
+      // No dependencies: the queue runs after each commit of the root, as expo-router's does.
+      useEffect(() => {
+        for (const href of queue.splice(0)) {
+          router.navigations.push({ to: "replace", href });
+        }
+      });
+      return null;
     },
   };
   return router;
