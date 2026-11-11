@@ -3,9 +3,18 @@ import type {
   ReminderPermission,
   ReminderTriggerTypes,
 } from "./notifications.ts";
+import { createQueue } from "./queue.ts";
 import type { ReminderSetting, Weekday } from "./reminder.ts";
 import type { RemindersOnError } from "./report-error.ts";
 import { reminderRequests } from "./schedule.ts";
+import { replaceTrialNotice } from "./trial-notice.ts";
+import type {
+  ApplyTrialNotice,
+  TrialNoticeContent,
+  TrialNoticeNotifications,
+  TrialNoticeSetting,
+  TrialNoticeTriggerTypes,
+} from "./trial-notice.ts";
 import { createUseReminderPermission } from "./use-reminder-permission.ts";
 import type { ReminderPermissionState } from "./use-reminder-permission.ts";
 
@@ -18,15 +27,20 @@ export type ReminderStorage = {
 export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: ReminderNotifications<Content, Types>;
-  /** Names every reminder, and the cancel reaches only names under it. */
+  /**
+   * The app's one prefix. The rhythm's ids are `<idPrefix>rhythm-<n>` and the trial notice's is
+   * `<idPrefix>trial-end`; each cancel reaches only its own.
+   */
   idPrefix: string;
   /** What the notification on `weekday` shows, read each time a rhythm is scheduled. */
   content: (weekday: Weekday) => NoInfer<Content>;
   storage: ReminderStorage;
+  /** Set it to get `applyTrialNotice`, which schedules the notice that a free trial is about to end. */
+  trialNotice?: TrialNoticeSetting;
   /**
    * Called for a read nobody awaits: `useReminderPermission`'s read on mount and on a return to the
-   * foreground. A promise the app holds rejects to the app and never reaches this. Without it, or
-   * when it throws, a later task rethrows the error.
+   * foreground. A promise the app holds rejects to the app and never reaches this. Without it, that
+   * read's failure is dropped.
    */
   onError?: RemindersOnError;
 };
@@ -45,15 +59,50 @@ export type Reminders = {
   useReminderPermission: () => ReminderPermissionState;
 };
 
-export function createReminders<Content, Types extends ReminderTriggerTypes>(
-  config: RemindersConfig<Content, Types>,
-): Reminders {
+/** What `createReminders` returns when the config has `trialNotice`. */
+export type RemindersWithTrialNotice<Content> = Reminders & {
+  /**
+   * The one writer of the trial notice. Each call states the whole truth, so it cancels the notice
+   * first and schedules one only for a date still ahead and with the permission.
+   */
+  applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
+};
+
+export function createReminders<
+  Content extends TrialNoticeContent,
+  Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
+>(
+  config: RemindersConfig<Content, Types> & {
+    notifications: TrialNoticeNotifications<Content, Types>;
+    trialNotice: TrialNoticeSetting;
+  },
+): RemindersWithTrialNotice<Content>;
+export function createReminders<
+  Content extends TrialNoticeContent,
+  Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
+>(
+  config: RemindersConfig<Content, Types> & {
+    notifications: TrialNoticeNotifications<Content, Types>;
+    trialNotice?: undefined;
+  },
+): Reminders;
+export function createReminders<
+  Content extends TrialNoticeContent,
+  Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
+>(
+  config: RemindersConfig<Content, Types> & {
+    notifications: TrialNoticeNotifications<Content, Types>;
+  },
+): Reminders | RemindersWithTrialNotice<Content> {
   const { notifications } = config;
   if (config.idPrefix === "") {
     throw new Error(
       "createReminders needs a non-empty idPrefix: every identifier starts with an empty one, so the cancel would reach all of the app's notifications.",
     );
   }
+  // The two id spaces never overlap, so the rhythm's cancel cannot reach the notice.
+  const rhythmPrefix = `${config.idPrefix}rhythm-`;
+  const noticeId = `${config.idPrefix}trial-end`;
 
   // Never cached: iOS answers from its own record, and a copy goes stale once Settings changes it.
   const readReminderPermission: Reminders["readReminderPermission"] = async () => {
@@ -79,12 +128,13 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
     return requested.granted;
   };
 
-  // Only names under the prefix: cancelling all would take the app's other notifications with them.
+  // Only names under the rhythm's prefix: cancelling all would take the app's other notifications,
+  // and the trial notice, with them.
   const cancelReminders = async () => {
     const scheduled = await notifications.getAllScheduledNotificationsAsync();
     await Promise.all(
       scheduled
-        .filter(({ identifier }) => identifier.startsWith(config.idPrefix))
+        .filter(({ identifier }) => identifier.startsWith(rhythmPrefix))
         .map(({ identifier }) => notifications.cancelScheduledNotificationAsync(identifier)),
     );
   };
@@ -101,20 +151,17 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
     if (!setting || !isPermissionGranted) {
       return;
     }
-    const requests = reminderRequests(setting, config, notifications.SchedulableTriggerInputTypes);
+    const requests = reminderRequests(
+      setting,
+      { idPrefix: rhythmPrefix, content: config.content },
+      notifications.SchedulableTriggerInputTypes,
+    );
     await Promise.all(requests.map((request) => notifications.scheduleNotificationAsync(request)));
   };
 
   // Two overlapping cancel-then-schedule runs interleave, and can leave both rhythms scheduled or
-  // neither; each call waits for the one before it.
-  let pending: Promise<void> = Promise.resolve();
-
-  const enqueue = (step: () => Promise<void>): Promise<void> => {
-    const run = pending.then(step);
-    // The chain outlives a rejection, which the caller still receives.
-    pending = run.catch(() => undefined);
-    return run;
-  };
+  // neither; each call, the notice's too, waits for the one before it.
+  const enqueue = createQueue();
 
   const applyReminder: Reminders["applyReminder"] = (setting, isPermissionGranted) =>
     enqueue(() => replaceReminders(setting, isPermissionGranted));
@@ -130,12 +177,23 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
       await replaceReminders(stored, await hasReminderPermission());
     });
 
-  return {
+  const reminders: Reminders = {
     readReminderPermission,
     hasReminderPermission,
     requestReminderPermission,
     applyReminder,
     rescheduleStoredReminder,
     useReminderPermission: createUseReminderPermission(readReminderPermission, config.onError),
+  };
+
+  const { trialNotice } = config;
+  if (trialNotice === undefined) {
+    return reminders;
+  }
+
+  return {
+    ...reminders,
+    applyTrialNotice: (call) =>
+      enqueue(() => replaceTrialNotice(notifications, { noticeId, href: trialNotice.href }, call)),
   };
 }

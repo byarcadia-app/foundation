@@ -14,7 +14,7 @@ describe("applyReminder", () => {
 
     expect(notifications.scheduled).toEqual([
       {
-        identifier: "reminder:0",
+        identifier: "reminder:rhythm-0",
         content: { body: "Time to write" },
         trigger: { type: "daily", hour: 7, minute: 30 },
       },
@@ -30,7 +30,9 @@ describe("applyReminder", () => {
     body = "Your next step is waiting";
     await applyReminder(setting, true);
 
-    expect(notifications.scheduled).toEqual([weekly("reminder:0", 2, "Your next step is waiting")]);
+    expect(notifications.scheduled).toEqual([
+      weekly("reminder:rhythm-0", 2, "Your next step is waiting"),
+    ]);
   });
 
   it("schedules a daily rhythm as seven weekly triggers when one day says something else", async () => {
@@ -43,13 +45,13 @@ describe("applyReminder", () => {
     await applyReminder({ cadence: "daily", time: at20 }, true);
 
     expect(notifications.scheduled).toEqual([
-      weekly("reminder:0", 2, "Time to write"),
-      weekly("reminder:1", 3, "Time to write"),
-      weekly("reminder:2", 4, "Time to write"),
-      weekly("reminder:3", 5, "Time to write"),
-      weekly("reminder:4", 6, "Time to write"),
-      weekly("reminder:5", 7, "Time to write"),
-      weekly("reminder:6", 1, "Your weekly review"),
+      weekly("reminder:rhythm-0", 2, "Time to write"),
+      weekly("reminder:rhythm-1", 3, "Time to write"),
+      weekly("reminder:rhythm-2", 4, "Time to write"),
+      weekly("reminder:rhythm-3", 5, "Time to write"),
+      weekly("reminder:rhythm-4", 6, "Time to write"),
+      weekly("reminder:rhythm-5", 7, "Time to write"),
+      weekly("reminder:rhythm-6", 1, "Your weekly review"),
     ]);
   });
 
@@ -59,8 +61,8 @@ describe("applyReminder", () => {
     await applyReminder({ cadence: "selectedDays", time: at20, days: ["sunday", "monday"] }, true);
 
     expect(notifications.scheduled).toEqual([
-      weekly("reminder:0", 2, "Time to write"),
-      weekly("reminder:1", 1, "Time to write"),
+      weekly("reminder:rhythm-0", 2, "Time to write"),
+      weekly("reminder:rhythm-1", 1, "Time to write"),
     ]);
   });
 
@@ -69,7 +71,7 @@ describe("applyReminder", () => {
 
     await applyReminder({ cadence: "weekly", time: at20, day: "saturday" }, true);
 
-    expect(notifications.scheduled).toEqual([weekly("reminder:0", 7, "Time to write")]);
+    expect(notifications.scheduled).toEqual([weekly("reminder:rhythm-0", 7, "Time to write")]);
   });
 
   it.each([
@@ -111,27 +113,27 @@ describe("applyReminder", () => {
       }),
     });
     await applyReminder({ cadence: "daily", time: at20 }, true);
-    await notifications.scheduleNotificationAsync(trialNotice);
+    await notifications.scheduleNotificationAsync(otherNotification);
 
     await applyReminder({ cadence: "weekly", time: at20, day: "monday" }, true);
 
     expect(notifications.scheduled).toEqual([
-      trialNotice,
-      weekly("reminder:0", 2, "Time to write"),
+      otherNotification,
+      weekly("reminder:rhythm-0", 2, "Time to write"),
     ]);
   });
 
   it("cancels every reminder without the permission, or with no rhythm, and clears the store", async () => {
     const { applyReminder, notifications, storage } = createAppReminders();
     await applyReminder({ cadence: "daily", time: at20 }, true);
-    await notifications.scheduleNotificationAsync(trialNotice);
+    await notifications.scheduleNotificationAsync(otherNotification);
 
     await applyReminder({ cadence: "daily", time: at20 }, false);
-    expect(notifications.scheduled).toEqual([trialNotice]);
+    expect(notifications.scheduled).toEqual([otherNotification]);
 
     await applyReminder({ cadence: "daily", time: at20 }, true);
     await applyReminder(null, true);
-    expect(notifications.scheduled).toEqual([trialNotice]);
+    expect(notifications.scheduled).toEqual([otherNotification]);
     expect(storage.stored).toBeNull();
   });
 
@@ -160,7 +162,7 @@ describe("applyReminder", () => {
       applyReminder(last, true),
     ]);
 
-    expect(notifications.scheduled).toEqual([weekly("reminder:0", 2, "Time to write")]);
+    expect(notifications.scheduled).toEqual([weekly("reminder:rhythm-0", 2, "Time to write")]);
     expect(storage.stored).toEqual(last);
   });
 
@@ -175,7 +177,7 @@ describe("applyReminder", () => {
 
     await expect(failed).rejects.toThrow("The native module failed");
     await next;
-    expect(notifications.scheduled).toEqual([weekly("reminder:0", 2, "Time to write")]);
+    expect(notifications.scheduled).toEqual([weekly("reminder:rhythm-0", 2, "Time to write")]);
   });
 
   it("rejects to the caller and does not reach onError", async () => {
@@ -193,9 +195,9 @@ describe("applyReminder", () => {
 });
 
 /** Another notification of the app's, under a prefix of its own. */
-const trialNotice = {
-  identifier: "trial:end",
-  content: { body: "Your trial ends tomorrow" },
+const otherNotification = {
+  identifier: "other:end",
+  content: { body: "Another notice" },
   trigger: { type: "daily", hour: 9, minute: 0 },
 } as const;
 

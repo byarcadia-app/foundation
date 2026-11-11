@@ -1,24 +1,31 @@
-import { createTrialNotice } from "#src/index.ts";
-import type { TrialNotice } from "#src/index.ts";
+import { createReminders } from "#src/index.ts";
+import type { RemindersWithTrialNotice } from "#src/index.ts";
 
-import { REMINDER_PREFIX } from "./app-reminders.ts";
+import { createMemoryStorage, REMINDER_PREFIX } from "./app-reminders.ts";
+import type { MemoryStorage } from "./app-reminders.ts";
 import { createFakeNotifications, GRANTED } from "./fake-notifications.ts";
 import type { FakeContent, FakeNotifications } from "./fake-notifications.ts";
 
-export const TRIAL_PREFIX = "trial:";
 export const TRIAL_HREF = "/(app)/(tabs)/settings";
+/** The notice's id under `REMINDER_PREFIX`. */
+export const TRIAL_ID = `${REMINDER_PREFIX}trial-end`;
 
-type AppTrialNotice = TrialNotice<FakeContent> & { notifications: FakeNotifications };
+type AppReminders = RemindersWithTrialNotice<FakeContent> & {
+  notifications: FakeNotifications;
+  storage: MemoryStorage;
+};
 
-/** An app's trial notice over a fake expo-notifications, landing on the settings tab. */
-export function createAppTrialNotice({
+/** An app's reminders with a trial notice over a fake expo-notifications, landing on the settings tab. */
+export function createAppTrialReminders({
   notifications = createFakeNotifications(GRANTED),
-}: { notifications?: FakeNotifications } = {}): AppTrialNotice {
-  const trialNotice = createTrialNotice({
+  storage = createMemoryStorage(),
+}: { notifications?: FakeNotifications; storage?: MemoryStorage } = {}): AppReminders {
+  const reminders = createReminders({
     notifications,
-    idPrefix: TRIAL_PREFIX,
-    reminderIdPrefix: REMINDER_PREFIX,
-    href: TRIAL_HREF,
+    idPrefix: REMINDER_PREFIX,
+    content: () => ({ body: "Time to write" }),
+    storage,
+    trialNotice: { href: TRIAL_HREF },
   });
-  return { ...trialNotice, notifications };
+  return { ...reminders, notifications, storage };
 }
