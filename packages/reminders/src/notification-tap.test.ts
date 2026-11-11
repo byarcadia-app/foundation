@@ -39,7 +39,8 @@ function createExpoNotificationTap(notifications: ExpoNotifications) {
   });
 }
 
-const trialTap = (date = 1) => tapResponse("trial:end", { date, data: { url: TRIAL_HREF } });
+const trialTap = (date = 1) =>
+  tapResponse("reminder:trial-end", { date, data: { url: TRIAL_HREF } });
 
 describe("useNotificationTap", () => {
   it("reports the tap, clears the response, then navigates to the href", () => {
@@ -50,7 +51,7 @@ describe("useNotificationTap", () => {
       notifications.tap(trialTap());
     });
 
-    expect(events).toEqual(["tap trial:end", "clear", `navigate ${TRIAL_HREF}`]);
+    expect(events).toEqual(["tap reminder:trial-end", "clear", `navigate ${TRIAL_HREF}`]);
   });
 
   it("does nothing while no one has tapped", () => {
@@ -74,7 +75,7 @@ describe("useNotificationTap", () => {
     first.unmount();
     renderHook(() => useNotificationTap());
 
-    expect(events).toEqual(["tap trial:end"]);
+    expect(events).toEqual(["tap reminder:trial-end"]);
   });
 
   it("counts the same notification delivered at another date, and another notification at the same date", () => {
@@ -82,16 +83,20 @@ describe("useNotificationTap", () => {
     renderHook(() => useNotificationTap());
 
     act(() => {
-      notifications.tap(tapResponse("reminder:0", { date: 1 }));
+      notifications.tap(tapResponse("reminder:rhythm-0", { date: 1 }));
     });
     act(() => {
-      notifications.tap(tapResponse("reminder:0", { date: 2 }));
+      notifications.tap(tapResponse("reminder:rhythm-0", { date: 2 }));
     });
     act(() => {
-      notifications.tap(tapResponse("reminder:1", { date: 2 }));
+      notifications.tap(tapResponse("reminder:rhythm-1", { date: 2 }));
     });
 
-    expect(events).toEqual(["tap reminder:0", "tap reminder:0", "tap reminder:1"]);
+    expect(events).toEqual([
+      "tap reminder:rhythm-0",
+      "tap reminder:rhythm-0",
+      "tap reminder:rhythm-1",
+    ]);
   });
 
   it("counts a tap whose address is not the app's, and does not navigate", () => {
@@ -99,10 +104,10 @@ describe("useNotificationTap", () => {
     renderHook(() => useNotificationTap());
 
     act(() => {
-      notifications.tap(tapResponse("reminder:0"));
+      notifications.tap(tapResponse("reminder:rhythm-0"));
     });
 
-    expect(events).toEqual(["tap reminder:0"]);
+    expect(events).toEqual(["tap reminder:rhythm-0"]);
   });
 
   it("ignores an action that is not the default one: no count, no navigation", () => {
@@ -111,7 +116,10 @@ describe("useNotificationTap", () => {
 
     act(() => {
       notifications.tap(
-        tapResponse("trial:end", { data: { url: TRIAL_HREF }, actionIdentifier: "snooze" }),
+        tapResponse("reminder:trial-end", {
+          data: { url: TRIAL_HREF },
+          actionIdentifier: "snooze",
+        }),
       );
     });
 
@@ -128,10 +136,10 @@ describe("useNotificationTap", () => {
     renderHook(() => useNotificationTap());
 
     act(() => {
-      notifications.tap(tapResponse("trial:end", { data: { url } }));
+      notifications.tap(tapResponse("reminder:trial-end", { data: { url } }));
     });
 
-    expect(events).toEqual(["tap trial:end"]);
+    expect(events).toEqual(["tap reminder:trial-end"]);
   });
 
   it("navigates nothing before the gate opens, and leaves the response for a later mount", () => {
@@ -142,13 +150,13 @@ describe("useNotificationTap", () => {
     act(() => {
       notifications.tap(trialTap());
     });
-    expect(events).toEqual(["tap trial:end"]);
+    expect(events).toEqual(["tap reminder:trial-end"]);
 
     state.isGateOpen = true;
     first.unmount();
     renderHook(() => useNotificationTap());
 
-    expect(events).toEqual(["tap trial:end", "clear", `navigate ${TRIAL_HREF}`]);
+    expect(events).toEqual(["tap reminder:trial-end", "clear", `navigate ${TRIAL_HREF}`]);
   });
 
   it("navigates once: the cleared response does not open the href again on a remount", () => {

@@ -31,16 +31,8 @@ export type TrialNoticeNotifications<
   ) => Promise<string>;
 };
 
-export type TrialNoticeConfig<
-  Content extends TrialNoticeContent,
-  Types extends TrialNoticeTriggerTypes,
-> = {
-  /** The app's module: `import * as Notifications from "expo-notifications"`. */
-  notifications: TrialNoticeNotifications<Content, Types>;
-  /** Names the notice, as `<idPrefix>end`, which must not start with `reminderIdPrefix`. */
-  idPrefix: string;
-  /** The `idPrefix` the app gives `createReminders`, whose cancel reaches every id under it. */
-  reminderIdPrefix: string;
+/** What the app says about its trial notice in the config of `createReminders`. */
+export type TrialNoticeSetting = {
   /** Where a tap on the notice lands; the notice carries it as `data.url`. */
   href: string;
 };
@@ -51,14 +43,6 @@ export type ApplyTrialNotice<Content> = {
   isPermissionGranted: boolean;
   /** What the notice shows; the Package adds the href to its `data`. */
   content: NoInfer<Content>;
-};
-
-export type TrialNotice<Content> = {
-  /**
-   * The one writer of the trial notice. Each call states the whole truth, so it cancels the notice
-   * first and schedules one only for a date still ahead and with the permission.
-   */
-  applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
 };
 
 /**
@@ -79,53 +63,29 @@ export function trialNoticeDate(trialEndsAt: Date): Date {
   return date;
 }
 
-export function createTrialNotice<
+/**
+ * Cancels the notice, then schedules one only for a date still ahead and with the permission: each
+ * call states the whole truth. Runs inside the queue.
+ */
+export async function replaceTrialNotice<
   Content extends TrialNoticeContent,
   Types extends TrialNoticeTriggerTypes,
->(config: TrialNoticeConfig<Content, Types>): TrialNotice<Content> {
-  const { notifications } = config;
-  if (config.idPrefix === "") {
-    throw new Error(
-      "createTrialNotice needs a non-empty idPrefix: the notice's id would be a bare `end`, which the app's other notifications could share.",
-    );
-  }
-  const noticeId = `${config.idPrefix}end`;
-  // The reminders' cancel reaches every id under their prefix; the notice must not be one.
-  if (noticeId.startsWith(config.reminderIdPrefix)) {
-    throw new Error(
-      `createTrialNotice needs an idPrefix apart from reminderIdPrefix: "${noticeId}" starts with "${config.reminderIdPrefix}", so the reminders' cancel would take the notice.`,
-    );
+>(
+  notifications: TrialNoticeNotifications<Content, Types>,
+  { noticeId, href }: { noticeId: string; href: string },
+  { trialEndsAt, isPermissionGranted, content }: ApplyTrialNotice<Content>,
+): Promise<void> {
+  await notifications.cancelScheduledNotificationAsync(noticeId);
+
+  const date = trialEndsAt === null ? null : trialNoticeDate(new Date(trialEndsAt));
+  // A date that is not one compares false, so it schedules nothing.
+  if (date === null || !isPermissionGranted || !(date.getTime() > Date.now())) {
+    return;
   }
 
-  const replaceNotice = async ({
-    trialEndsAt,
-    isPermissionGranted,
-    content,
-  }: ApplyTrialNotice<Content>) => {
-    await notifications.cancelScheduledNotificationAsync(noticeId);
-
-    const date = trialEndsAt === null ? null : trialNoticeDate(new Date(trialEndsAt));
-    // A date that is not one compares false, so it schedules nothing.
-    if (date === null || !isPermissionGranted || !(date.getTime() > Date.now())) {
-      return;
-    }
-
-    await notifications.scheduleNotificationAsync({
-      identifier: noticeId,
-      content: { ...content, data: { ...content.data, url: config.href } },
-      trigger: { type: notifications.SchedulableTriggerInputTypes.DATE, date },
-    });
-  };
-
-  // A stale call's schedule can land after a newer call's cancel; each call waits for the one before.
-  let pending: Promise<void> = Promise.resolve();
-
-  const applyTrialNotice: TrialNotice<Content>["applyTrialNotice"] = (call) => {
-    const run = pending.then(() => replaceNotice(call));
-    // The chain outlives a rejection, which the caller still receives.
-    pending = run.catch(() => undefined);
-    return run;
-  };
-
-  return { applyTrialNotice };
+  await notifications.scheduleNotificationAsync({
+    identifier: noticeId,
+    content: { ...content, data: { ...content.data, url: href } },
+    trigger: { type: notifications.SchedulableTriggerInputTypes.DATE, date },
+  });
 }
