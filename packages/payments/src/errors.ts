@@ -8,14 +8,23 @@ export type PaymentsErrorCode =
   | "TRIAL_ELIGIBILITY_FAILED"
   | "RESTORE_FAILED";
 
-/** The call a failure belongs to, as `callbacks.onError` receives it. */
+/**
+ * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
+ * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
+ */
 export type PaymentsOperation =
   | "init"
   | "customerInfo"
   | "purchase"
   | "offerings"
   | "trialEligibility"
-  | "restore";
+  | "restore"
+  | "customerInfoUpdated"
+  | "trackEvent"
+  | "purchaseSuccess"
+  | "purchaseFailed"
+  | "restoreSuccess"
+  | "restoreFailed";
 
 export const operations: Record<PaymentsErrorCode, PaymentsOperation> = {
   INIT_FAILED: "init",

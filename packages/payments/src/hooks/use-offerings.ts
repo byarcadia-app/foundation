@@ -88,8 +88,8 @@ const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
  * savings between plans. Loading from the first render until everything has arrived.
  */
 export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult => {
+  const { offerings: offeringIds, onError } = usePaymentsInternals("useOfferings");
   const { isReady, initError } = usePayments();
-  const { offerings: offeringIds, onError } = usePaymentsInternals();
 
   const [{ monthlyOffer, annualOffer, rescueOffer, monthlyHasTrial, annualHasTrial }, setOffers] =
     useState<Offers>(NO_OFFERS);
