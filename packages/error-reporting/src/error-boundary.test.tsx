@@ -1,9 +1,10 @@
 import * as Sentry from "@sentry/react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode, useEffect } from "react";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createErrorBoundary, createErrorReporter } from "./index.ts";
+import type { ErrorReporter } from "./index.ts";
 
 type Operation = "post.create" | "render";
 
@@ -86,6 +87,53 @@ describe("the boundary", () => {
 
     expect(onReported).toHaveBeenCalledExactlyOnceWith(error);
     expect(calls).toEqual(["reported", "onReported", "screen mounted"]);
+  });
+
+  describe("an app callback that throws", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("runs onReported when captureException throws, and rethrows the capture's error on a later task", () => {
+      const captureBug = new Error("Sentry is down");
+      const reporter: ErrorReporter<"render"> = {
+        captureException: () => {
+          throw captureBug;
+        },
+        reportRejection: () => () => {},
+      };
+      const onReported = vi.fn();
+      const ErrorBoundary = createErrorBoundary({
+        reporter,
+        renderError: ({ error }) => <p>{error.message}</p>,
+        onReported,
+      });
+      const error = new Error("boom");
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+      render(<ErrorBoundary {...boundaryProps(error)} />);
+
+      expect(screen.getByText("boom")).toBeTruthy();
+      expect(onReported).toHaveBeenCalledExactlyOnceWith(error);
+      expect(() => vi.runOnlyPendingTimers()).toThrow(captureBug);
+    });
+
+    it("keeps the crash screen when onReported throws, and rethrows its error on a later task", () => {
+      const splashBug = new Error("hiding the splash failed");
+      const ErrorBoundary = createErrorBoundary({
+        reporter: createErrorReporter<Operation>(),
+        renderError: ({ error }) => <p>{error.message}</p>,
+        onReported: () => {
+          throw splashBug;
+        },
+      });
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+      render(<ErrorBoundary {...boundaryProps(new Error("boom"))} />);
+
+      expect(screen.getByText("boom")).toBeTruthy();
+      expect(() => vi.runOnlyPendingTimers()).toThrow(splashBug);
+    });
   });
 
   describe("retry", () => {

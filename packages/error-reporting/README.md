@@ -170,6 +170,9 @@ export const ErrorBoundary = createErrorBoundary({
   `reportRejection`, so the screen awaits nothing.
 - The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
   it; the splash overlay and the crash copy are the app's.
+- `onReported` runs also when `captureException` throws, so the splash hides whether or not Sentry
+  works. A throw from `captureException` or from `onReported` is rethrown on a later task, where
+  React Native's global handler, and Sentry with it, receives it, and the crash screen still draws.
 
 ## Errors
 
