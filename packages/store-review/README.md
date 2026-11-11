@@ -112,9 +112,12 @@ The Package reports nothing and shows nothing. An ask that cannot go out spends 
 next call asks again, so the app has no error of the Package's to handle.
 
 A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`. One
-from `storage.write` or `onAsked` is dropped, like a `requestReview` that throws. After a throw from
-`storage.write` nothing is stored, so the next call asks again; `onAsked` runs after the time is
-stored, so that ask stays spent.
+from `storage.write` is dropped, like a `requestReview` that throws. After a throw from
+`storage.write` nothing is stored, so the next call asks again.
+
+`onAsked` runs after the time is stored, so that ask stays spent whatever `onAsked` does. The
+Package takes no `onError`, so a throw from `onAsked` is rethrown on a later task, where React
+Native's global handler, and Sentry with it, receives it.
 
 ## Testing
 
