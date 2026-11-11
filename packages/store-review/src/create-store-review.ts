@@ -38,6 +38,8 @@ const ASK_DELAY_MS = 1000;
 const DAYS_BETWEEN_ASKS = 122;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const SDK_OPERATIONS: ReadonlySet<StoreReviewOperation> = new Set(["isAvailable", "requestReview"]);
+
 /** A throw nobody can report goes to the global handler on a later task (ADR 0007). */
 function rethrowLater(cause: unknown): void {
   setTimeout(() => {
@@ -62,9 +64,9 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
 
   // The SDK's failure is the platform's answer, not the app's bug: without `onError` it is dropped.
   // A throw from the app's own `storage.write` or `onAsked` is rethrown instead.
-  const report = (cause: unknown, operation: StoreReviewOperation, isSdkFailure: boolean) => {
+  const report = (cause: unknown, operation: StoreReviewOperation) => {
     if (!config.onError) {
-      if (!isSdkFailure) {
+      if (!SDK_OPERATIONS.has(operation)) {
         rethrowLater(cause);
       }
       return;
@@ -88,7 +90,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
         return;
       }
     } catch (cause) {
-      report(cause, "isAvailable", true);
+      report(cause, "isAvailable");
       return;
     }
 
@@ -96,7 +98,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
     try {
       await config.requestReview();
     } catch (cause) {
-      report(cause, "requestReview", true);
+      report(cause, "requestReview");
       return;
     }
 
@@ -105,13 +107,13 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
     try {
       config.storage.write(calledAt);
     } catch (cause) {
-      report(cause, "write", false);
+      report(cause, "write");
     }
 
     try {
       config.onAsked?.();
     } catch (cause) {
-      report(cause, "asked", false);
+      report(cause, "asked");
     }
   };
 

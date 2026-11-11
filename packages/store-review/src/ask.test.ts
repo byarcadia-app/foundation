@@ -178,18 +178,23 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledOnce();
   });
 
-  it("drops a rejecting isAvailableAsync without onError", async () => {
-    const app = appStoreReview({
-      isAvailableAsync: async () => {
-        throw new Error("Play Store is unreachable");
-      },
-    });
+  it("drops a rejecting isAvailableAsync without onError, and asks at the next call", async () => {
+    const isAvailableAsync = vi
+      .fn<() => Promise<boolean>>()
+      .mockRejectedValueOnce(new Error("Play Store is unreachable"))
+      .mockResolvedValue(true);
+    const app = appStoreReview({ isAvailableAsync });
 
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(() => vi.runOnlyPendingTimers()).not.toThrow();
     expect(app.requestReview).not.toHaveBeenCalled();
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
   });
 
   it("keeps the ask spent when storage.write throws: onAsked runs, onError hears write, the next call asks nothing", async () => {
