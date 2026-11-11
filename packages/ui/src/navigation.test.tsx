@@ -1,3 +1,4 @@
+import { act, render } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
 import { createFakeRouter } from "#test/app-modules.tsx";
@@ -18,7 +19,10 @@ describe("goBackOrHome", () => {
     const router = createFakeRouter();
     router.hasHistory = false;
 
-    ui.goBackOrHome(router);
+    render(<router.Host />);
+    act(() => {
+      ui.goBackOrHome(router);
+    });
 
     expect(router.navigations).toEqual([{ to: "replace", href: "/" }]);
   });
@@ -28,7 +32,10 @@ describe("goBackOrHome", () => {
     const router = createFakeRouter();
     router.hasHistory = false;
 
-    ui.goBackOrHome(router, "/(tabs)/home");
+    render(<router.Host />);
+    act(() => {
+      ui.goBackOrHome(router, "/(tabs)/home");
+    });
 
     expect(router.navigations).toEqual([{ to: "replace", href: "/(tabs)/home" }]);
   });
@@ -45,7 +52,9 @@ describe("useGoBackOrHome", () => {
     };
 
     await app.renderInApp(<Probe />);
-    goBackOrHome?.();
+    act(() => {
+      goBackOrHome?.();
+    });
 
     expect(app.router.navigations).toEqual([{ to: "replace", href: "/home" }]);
   });

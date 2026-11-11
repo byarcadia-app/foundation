@@ -317,8 +317,10 @@ such as onboarding. The app passes its flag as a synchronous read, such as an MM
 Package reads no storage.
 
 `FirstRunGate` is the index route, not a wrapper in the root layout, which would hold the splash
-screen. It reads the flag once and replaces with `homeHref` or `firstRunHref` before the first
-paint, on the router `UiProvider` holds, and renders nothing:
+screen. It reads the flag once and replaces with `homeHref` or `firstRunHref`, once, also under
+StrictMode, on the router `UiProvider` holds, and renders nothing. Its layout effect queues the
+replace as early as React allows; expo-router runs the queue in an effect, so the replace lands
+after the first commit:
 
 ```tsx
 // src/app/index.tsx

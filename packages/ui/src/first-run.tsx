@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { UiHref } from "./ui-modules.ts";
@@ -15,15 +15,22 @@ export type FirstRunGateProps = {
 
 /**
  * The first-run gate: render it as the index route, not as a wrapper in the root layout, which
- * would hold the splash screen. It replaces before the first paint, and reads the flag once, so a
- * flag that flips while the person onboards cannot race the replace.
+ * would hold the splash screen. It reads the flag once and queues its replace in a layout effect;
+ * expo-router runs its queue in an effect, so the replace lands after the first commit.
  */
 export function FirstRunGate({ isComplete, firstRunHref, homeHref }: FirstRunGateProps): ReactNode {
   const { router } = useUi("FirstRunGate");
 
   const [target] = useState(() => (isComplete() ? homeHref : firstRunHref));
 
+  // Replaces once per mount: StrictMode runs the effect twice, and a second replace would stack.
+  const replaced = useRef(false);
+
   useLayoutEffect(() => {
+    if (replaced.current) {
+      return;
+    }
+    replaced.current = true;
     router.replace(target);
   }, [router, target]);
 

@@ -107,9 +107,26 @@ type WindowCallback = (x: number, y: number, width: number, height: number) => v
 type HostElement = {
   /** The `ref` of the `div` that draws the host view. */
   attach: (element: Element | null) => void;
-  /** Answers at once with the frame the test placed the view at; a view never placed throws. */
+  /** Answers on a later task with the frame the view has by then; a view never placed throws. */
   measureInWindow: (callback: WindowCallback) => void;
 };
+
+/** How many `measureInWindow` calls wait for their answer. */
+let pendingMeasures = 0;
+
+const hasPendingMeasures = (): boolean => pendingMeasures > 0;
+
+/**
+ * Lets every `measureInWindow` asked so far answer, and those their answers ask in turn. Await it
+ * where a device would have answered by the time the test looks.
+ */
+export async function settleMeasures(): Promise<void> {
+  while (hasPendingMeasures()) {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  }
+}
 
 /** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
 export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
@@ -120,12 +137,17 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
       element.current = node;
       host(node);
     },
+    // Native answers over the bridge, so the frame is read when the answer comes, not at the call.
     measureInWindow: (callback) => {
-      const rect = element.current === null ? undefined : windowRects.get(element.current);
-      if (rect === undefined) {
-        throw new Error("measureInWindow on a view the test never placed in the window");
-      }
-      callback(rect.x, rect.y, rect.width, rect.height);
+      pendingMeasures += 1;
+      setTimeout(() => {
+        pendingMeasures -= 1;
+        const rect = element.current === null ? undefined : windowRects.get(element.current);
+        if (rect === undefined) {
+          throw new Error("measureInWindow on a view the test never placed in the window");
+        }
+        callback(rect.x, rect.y, rect.width, rect.height);
+      }, 0);
     },
   };
 }
