@@ -66,8 +66,8 @@ overrides:
 # vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus
 # is not the one `pack.base.ts` is typed against. `pnpm dedupe` joins them again.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vite-plus: 1.5.0
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
   # in `docs/contributing/adding-a-package.md`), with each peer of `ui` or of `heroui-native` that
   # the SDK's `bundledNativeModules.json` names: one change moves them to the next SDK's.
@@ -90,11 +90,11 @@ catalog:
   # Each other peer of a public Package: its own tests and the Gate's Metro bundle (`bundle-check`)
   # install the same version.
   "@sentry/react-native": 8.33.0
-  "@tanstack/react-query": 5.105.2
+  "@tanstack/react-query": 5.105.3
   drizzle-orm: 0.45.4
   heroui-native: 1.0.11
   i18next: 26.7.1
-  posthog-react-native: 4.85.1
+  posthog-react-native: 4.85.2
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.0
   uniwind: 1.13.1
