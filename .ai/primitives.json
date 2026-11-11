@@ -71,7 +71,7 @@
       "id": "payments-hooks",
       "name": "Offering and paywall hooks",
       "group": "payments",
-      "summary": "useOfferings loads offerings; usePaywall drives the main and the rescue paywall; useRestore restores anywhere",
+      "summary": "useOfferings loads offerings; usePaywall drives the paywalls; usePurchaseFlow purchases and restores anywhere",
       "code": ["packages/payments/src/hooks"],
       "docs": ["packages/payments/README.md#hooks"]
     },

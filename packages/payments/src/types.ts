@@ -18,9 +18,15 @@ type RestoreParams<Source extends string> = { source: "paywall" | "rescue_paywal
 /** A paywall screen: the main one or the rescue one. */
 type PaywallScreen = { is_rescue_offer: boolean };
 
+/** How a purchase ends: `"busy"` when another purchase or restore already runs, so nothing started. */
+export type PurchaseOutcome = "purchased" | "cancelled" | "failed" | "busy";
+
+/** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
+export type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
+
 /**
  * Each event this Package tracks, by name, with its params. `Source` is the union of sources the app
- * gives `useRestore`; the paywalls add `"paywall"` and `"rescue_paywall"`.
+ * gives `usePurchaseFlow`; the paywalls add `"paywall"` and `"rescue_paywall"`.
  */
 export type PaymentsEventMap<Source extends string = never> = {
   paywall_subscription_type_changed: { type: PlanType };
@@ -45,7 +51,7 @@ export type PaymentsEvent<Source extends string = never> = {
 }[keyof PaymentsEventMap];
 
 /**
- * Props of `PaymentsProvider`. `Source` is the union of sources the app gives `useRestore`.
+ * Props of `PaymentsProvider`. `Source` is the union of sources the app gives `usePurchaseFlow`.
  *
  * @example
  * const config: PaymentsConfig<"settings"> = { entitlementName: "Pro" };
