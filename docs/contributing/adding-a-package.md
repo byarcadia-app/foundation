@@ -46,7 +46,7 @@ one the Gate accepts. From the copy:
    Package. Once it is not, drop `private`, run `pnpm api-report --update` and commit its
    `api-report/` (see [The API report](releasing.md#the-api-report)). Each of its peers goes into the catalog.
    The Package and `tools/bundle-check` both list it as `catalog:` in their `devDependencies`. So
-   the Gate's Metro bundle resolves the version the Package's tests run
+   the release's Metro bundle resolves the version the Package's tests run
    ([`bundle-check`](../../tools/bundle-check/README.md#the-fixture)).
 7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
    [A Package's agent skill](#a-packages-agent-skill)).
@@ -90,7 +90,7 @@ names a `~` range for `react-native-gesture-handler`, `react-native-safe-area-co
 
 A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
 it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
-`package.json`. `tools/bundle-check`'s `catalog.test.ts` fails when a `package.json` pins a
+`package.json`. `pnpm catalog-check` ([`catalog-check`](../../tools/catalog-check/README.md)) fails when a `package.json` pins a
 dependency the catalog holds instead of taking it as `catalog:`, and when a catalog version lies
 outside a `peerDependencies` range of a Package or Tool that names it.
 

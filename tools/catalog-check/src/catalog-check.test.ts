@@ -1,0 +1,95 @@
+import { expect, test } from "vite-plus/test";
+
+import { dependabot, repository, workspace, write, writeManifest } from "#test/fixture.ts";
+
+import { checkCatalog, oldestSdkIgnores } from "./catalog-check.ts";
+
+test("a repository that follows the policy has no problem", () => {
+  expect(checkCatalog(repository())).toEqual([]);
+});
+
+test("a catalog whose oldest-SDK block misses a dependency fails", () => {
+  const root = repository();
+  const { react: _react, ...sdk } = oldestSdkIgnores;
+  write(root, "pnpm-workspace.yaml", workspace({ zod: "4.6.7" }, sdk));
+
+  expect(checkCatalog(root)).toEqual([
+    expect.stringContaining("pnpm-workspace.yaml: the catalog needs one block"),
+  ]);
+});
+
+test("a manifest that pins a dependency the catalog holds fails, naming the manifest", () => {
+  const root = repository();
+  writeManifest(root, "packages/b/package.json", {
+    name: "@fixture/b",
+    devDependencies: { zod: "4.6.7" },
+  });
+
+  expect(checkCatalog(root)).toEqual([
+    "@fixture/b: zod@4.6.7 is in the catalog of pnpm-workspace.yaml. List it as `catalog:`.",
+  ]);
+});
+
+test("the fixture of the bundle check must install each peer of a public Package from the catalog", () => {
+  const root = repository();
+  writeManifest(root, "tools/bundle-check/package.json", { name: "@fixture/bundle-check" });
+
+  expect(checkCatalog(root)).toEqual([
+    "tools/bundle-check: zod, a peer of a public Package, is not in its devDependencies as `catalog:`.",
+  ]);
+});
+
+test("the peer of a private Package needs no place in the fixture", () => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", {
+    name: "@fixture/a",
+    private: true,
+    peerDependencies: { zod: "^4.0.0" },
+  });
+  writeManifest(root, "tools/bundle-check/package.json", { name: "@fixture/bundle-check" });
+
+  expect(checkCatalog(root)).toEqual([]);
+});
+
+test("Dependabot that updates a dependency of the oldest SDK freely fails", () => {
+  const root = repository();
+  const { expo: _expo, ...ignores } = oldestSdkIgnores;
+  write(root, ".github/dependabot.yml", dependabot(ignores));
+
+  expect(checkCatalog(root)).toEqual([
+    ".github/dependabot.yml: expo needs every update ignored, and has no ignore entry.",
+  ]);
+});
+
+test("Dependabot that ignores fewer update types than the policy names fails", () => {
+  const root = repository();
+  write(
+    root,
+    ".github/dependabot.yml",
+    dependabot({ ...oldestSdkIgnores, "react-native-screens": ["version-update:semver-major"] }),
+  );
+
+  expect(checkCatalog(root)).toEqual([
+    ".github/dependabot.yml: react-native-screens needs version-update:semver-major, version-update:semver-minor ignored, and has version-update:semver-major ignored.",
+  ]);
+});
+
+test("a catalog version outside the peer range of a unit fails", () => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", {
+    name: "@fixture/a",
+    peerDependencies: { zod: "^3.0.0" },
+  });
+
+  expect(checkCatalog(root)).toEqual(["@fixture/a: zod@4.6.7 is outside its peer range ^3.0.0."]);
+});
+
+test("a peer range of a form the check does not parse throws", () => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", {
+    name: "@fixture/a",
+    peerDependencies: { zod: "~4.0.0" },
+  });
+
+  expect(() => checkCatalog(root)).toThrow("~4.0.0");
+});

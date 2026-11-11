@@ -7,9 +7,11 @@ the `package.json` of a Package or a Tool:
 1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
    versions and writes the changelogs, then `vp fmt` formats them. GitHub does not run the quality
    gate on it, because `GITHUB_TOKEN` opened it.
-2. Merging it leaves versions that npm does not have yet. The workflow runs `pnpm check`, packs
-   those Packages and Tools, publishes them with public access, and creates a git tag and a GitHub
-   release for each one. A private Package or Tool is never packed.
+2. Merging it leaves versions that npm does not have yet. The workflow runs `pnpm check`, then
+   `pnpm bundle-check` (Metro bundles the packed Packages for iOS) and `pnpm bundle-check:test`.
+   If one fails, nothing is packed or published. It then packs those Packages and Tools, publishes
+   them with public access, and creates a git tag and a GitHub release for each one. A private
+   Package or Tool is never packed.
 
 To see what the next release publishes, without publishing:
 
