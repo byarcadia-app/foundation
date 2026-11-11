@@ -872,7 +872,9 @@ warning on every development launch.
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`. A throw
-from any `onError` is rethrown on a later task, never lost and never an unhandled rejection. An app
+from any `onError` is rethrown on a later task, never lost and never an unhandled rejection. React
+Native's global handler treats a rethrow as fatal, and in a release build it ends the app once
+Sentry has sent the event, so pass `onError` in production. An app
 whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
 operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the functions
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
