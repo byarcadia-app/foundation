@@ -1,7 +1,8 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { launchAccessibility } from "#test/accessibility-session.ts";
+import { alertLabels } from "#test/app-modules.tsx";
 import { launchApp } from "#test/session.tsx";
 
 const readFailure = new Error("accessibility service unavailable");
@@ -49,15 +50,88 @@ describe("a rejected read of a system setting", () => {
     expect(app.errors.reported).toEqual([{ cause: readFailure, operation: "reduceMotion" }]);
   });
 
-  test("is rethrown on a later task when no UiProvider holds an onError", async () => {
-    const app = await launchAccessibility();
+  test("is dropped when the UiProvider holds no onError, and the hook keeps its value and follows changes", async () => {
+    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    const info = await accessibilityInfo();
+    let isReduceTransparency: boolean | undefined;
+    const Probe = () => {
+      isReduceTransparency = app.ui.useReduceTransparency();
+      return null;
+    };
+    const first = await app.renderInApp(<Probe />);
+    first.unmount();
+    vi.spyOn(info, "isReduceTransparencyEnabled").mockRejectedValue(readFailure);
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    render(
+      <app.ui.UiProvider
+        haptics={app.haptics}
+        glassEffect={app.glassEffect}
+        symbols={app.symbols}
+        router={app.router}
+        labels={alertLabels}>
+        <Probe />
+      </app.ui.UiProvider>,
+    );
+    await act(async () => {});
+
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    expect(isReduceTransparency).toBe(true);
+    act(() => app.setSystemSetting("reduceTransparencyChanged", false));
+    expect(isReduceTransparency).toBe(false);
+  });
+
+  test("is dropped above UiProvider, and the hook keeps its value", async () => {
+    const app = await launchAccessibility({
+      isReduceMotionEnabled: true,
+      isReduceTransparencyEnabled: true,
+    });
+    const info = await accessibilityInfo();
+    const first = renderHook(() => [app.useReduceMotion(), app.useReduceTransparency()]);
+    await act(async () => {});
+    first.unmount();
+    vi.spyOn(info, "isReduceMotionEnabled").mockRejectedValue(readFailure);
+    vi.spyOn(info, "isReduceTransparencyEnabled").mockRejectedValue(readFailure);
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    const again = renderHook(() => [app.useReduceMotion(), app.useReduceTransparency()]);
+    await act(async () => {});
+
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    expect(again.result.current).toEqual([true, true]);
+    act(() => {
+      app.setSystemSetting("reduceMotionChanged", false);
+      app.setSystemSetting("reduceTransparencyChanged", false);
+    });
+    expect(again.result.current).toEqual([false, false]);
+  });
+
+  test("rethrows a throw from onError itself on a later task", async () => {
+    const app = await launchApp();
     const info = await accessibilityInfo();
     vi.spyOn(info, "isReduceMotionEnabled").mockRejectedValue(readFailure);
     vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const handlerFailure = new Error("the app's onError threw");
+    const Probe = () => {
+      app.ui.useReduceMotion();
+      return null;
+    };
 
-    renderHook(() => app.useReduceMotion());
+    render(
+      <app.ui.UiProvider
+        haptics={app.haptics}
+        glassEffect={app.glassEffect}
+        symbols={app.symbols}
+        router={app.router}
+        labels={alertLabels}
+        onError={() => {
+          throw handlerFailure;
+        }}>
+        <Probe />
+      </app.ui.UiProvider>,
+    );
     await act(async () => {});
 
-    expect(() => vi.runOnlyPendingTimers()).toThrow(readFailure);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(handlerFailure);
   });
 });

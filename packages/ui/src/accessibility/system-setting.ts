@@ -19,9 +19,9 @@ const operations: Record<SettingEvent, string> = {
 };
 
 /**
- * A hook that reads one system setting and follows its changes. A mount starts from the last value
- * the session read or heard, or from the hook's `initial` value before the first answer. A rejected
- * read keeps that value and reaches `UiProvider`'s `onError`, or is rethrown later without one.
+ * A hook that reads one system setting and follows its changes, from the last value the session read
+ * or heard, or from `initial`. A rejected read keeps that value and reaches `UiProvider`'s
+ * `onError`, or is dropped without one.
  */
 export function createSystemSetting(event: SettingEvent): (initial: boolean) => boolean {
   // Module scope on purpose: it mirrors device-wide system state, which every mount of the hook
@@ -41,8 +41,9 @@ export function createSystemSetting(event: SettingEvent): (initial: boolean) => 
 
       const report = (cause: unknown) => {
         const handler = latestOnError.current;
+        // A rejected read is the platform's answer, not the app's bug: without an `onError` it is
+        // dropped, as ADR 0007 says of a call nobody awaits.
         if (handler === undefined) {
-          rethrowLater(cause);
           return;
         }
         try {
