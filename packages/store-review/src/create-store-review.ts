@@ -52,11 +52,20 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       }
       await config.requestReview();
       config.storage.write(calledAt);
-      config.onAsked?.();
     } catch {
       // iOS throws without a foreground scene, Android when Play's review flow fails. `ask` runs
-      // inside a timer, so a throw from the app's own setter or `onAsked` would reject unhandled.
+      // inside a timer, so a throw from the app's own setter would reject unhandled.
       return;
+    }
+
+    // The ask is spent. This Package takes no `onError`, so a throw from the app's `onAsked` goes to
+    // the global handler on a later task (ADR 0007).
+    try {
+      config.onAsked?.();
+    } catch (thrown) {
+      setTimeout(() => {
+        throw thrown;
+      }, 0);
     }
   };
 

@@ -30,6 +30,12 @@ export type ErrorBoundaryConfig = {
   onReported?: (error: Error) => void;
 };
 
+function rethrowLater(cause: unknown): void {
+  setTimeout(() => {
+    throw cause;
+  }, 0);
+}
+
 /**
  * Builds the component a root layout exports as `ErrorBoundary`. It reports the render error once
  * under the operation `render` and draws the app's `renderError`. It draws no UI of its own.
@@ -51,8 +57,18 @@ export function createErrorBoundary({
         return;
       }
       lastReported.current = error;
-      reporter.captureException(error, { operation: "render" });
-      onReported?.(error);
+      // The Package has no `onError`: a throw from the reporter or the app's `onReported` goes to
+      // the global handler on a later task, and the screen still draws (ADR 0007).
+      try {
+        reporter.captureException(error, { operation: "render" });
+      } catch (thrown) {
+        rethrowLater(thrown);
+      }
+      try {
+        onReported?.(error);
+      } catch (thrown) {
+        rethrowLater(thrown);
+      }
     }, [error]);
 
     return renderError({

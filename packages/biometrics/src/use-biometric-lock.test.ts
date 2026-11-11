@@ -222,35 +222,36 @@ describe("useBiometricLock", () => {
     expect(prompts.count()).toBe(1);
   });
 
-  it("can prompt again after an onError that throws, which stays an unhandled rejection", async () => {
-    let unhandledCount = 0;
-    const record = () => {
-      unhandledCount += 1;
-    };
-    process.on("unhandledRejection", record);
+  it("can prompt again after an onError that throws, which is rethrown on a later task", async () => {
+    const reporterBug = new Error("the reporter failed");
     const { device, useBiometricLock } = appBiometrics({
       onError: () => {
-        throw new Error("the reporter failed");
+        throw reporterBug;
       },
     });
     device.authenticateAsync = () => Promise.reject(new Error("UnavailabilityError"));
     const { isEnabled } = lockSwitch(true);
-    const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
-    // Real timers: Node reports a rejection nothing handled after a macrotask, and the prompt
-    // settles 300 ms after it closed.
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 350));
-    });
-    process.off("unhandledRejection", record);
-    expect(unhandledCount).toBe(1);
-    expect(result.current.isPrompting).toBe(false);
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const { result } = renderHook(() => useBiometricLock({ promptMessage, isEnabled }));
+      await act(async () => {});
 
-    const prompts = holdPrompts(device);
-    act(() => {
-      result.current.unlock();
-    });
+      // The rethrow is the first timer, and the prompt settles 300 ms after it closed.
+      expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
+      act(() => {
+        vi.runOnlyPendingTimers();
+      });
+      expect(result.current).toMatchObject({ isLocked: true, isPrompting: false });
 
-    expect(prompts.count()).toBe(1);
+      const prompts = holdPrompts(device);
+      act(() => {
+        result.current.unlock();
+      });
+
+      expect(prompts.count()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("hands a prompt the SDK throws on to onError, and stays locked", async () => {

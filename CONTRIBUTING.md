@@ -47,7 +47,10 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
   client, its options or a function; it never calls the SDK's init
   ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 - A Package reports through typed callbacks: `onError`, and `onTrackEvent` typed by its
-  `<Name>EventMap`. It never imports `analytics` or `error-reporting` (ADR 0007).
+  `<Name>EventMap`. It never imports `analytics` or `error-reporting`, and it settles its own
+  result before it calls a callback the app passed in, so a throw from the app never changes what
+  the Package returns, shows or reports as its own failure
+  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 - What belongs to one app, such as copy, storage keys, routes or brand, is a parameter
   ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
 - A value that crosses a boundary into a Package is parsed with a zod schema

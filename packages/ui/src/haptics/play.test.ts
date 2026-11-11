@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { HapticsOperation } from "#src/index.ts";
 import { appHaptics, settle } from "#test/app-haptics.ts";
@@ -90,27 +90,25 @@ describe("a haptic", () => {
     ]);
   });
 
-  it("lets a throw from the app's onError reach the app, as an unhandled rejection", async () => {
+  it("rethrows a throw from the app's onError on a later task, not as an unhandled rejection", async () => {
+    const reporterBug = new Error("the reporter is gone");
     const app = appHaptics({
       onError: () => {
-        throw new Error("the reporter is gone");
+        throw reporterBug;
       },
     });
     app.device.failure = new Error("The method or property Haptic.selectionAsync is not available");
-    let unhandled = 0;
-    const record = () => {
-      unhandled += 1;
-    };
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
 
-    process.on("unhandledRejection", record);
     try {
       app.selection();
-      await settle();
-    } finally {
-      process.off("unhandledRejection", record);
-    }
+      // `settle` waits on a timer, which this test fakes.
+      await new Promise((resolve) => setImmediate(resolve));
 
-    expect(unhandled).toBe(1);
+      expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("lets a throw from the app's read of its switch reach the caller, and plays nothing", async () => {

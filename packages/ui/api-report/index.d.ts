@@ -382,9 +382,9 @@ type UiProviderProps = {
 /** Hands the app's haptics, modules and router to every component of the Package. */
 export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, onError, children }: UiProviderProps): ReactElement;
 /**
- * One write in flight per screen, and one door for what a failed one reports and shows. The guard is
- * a ref, not state: two taps in one frame both see the render before `isDisabled` lands, and only a
- * ref closes that frame. After the notice the next tap retries.
+ * One write in flight per hook instance, not per screen, and one door for what a failed one reports
+ * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
+ * the render before `isDisabled` lands. A throw from `onError` is rethrown later; the notice shows.
  */
 export declare function useGuardedWrite(operation: string, notice: Required<Pick<NoticeContent, "title" | "message">>): (write: () => Promise<void>) => Promise<void>;
 /** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */

@@ -162,6 +162,25 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the ask spent when onAsked throws, and rethrows its error on a later task", async () => {
+    const trackingBug = new Error("tracking is down");
+    const app = appStoreReview({
+      onAsked: () => {
+        throw trackingBug;
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.storedLastAskedAt()).toBe(NOW.getTime());
+    expect(() => vi.runOnlyPendingTimers()).toThrow(trackingBug);
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
   it("asks once in the 122 days after an ask", async () => {
     const app = appStoreReview();
 

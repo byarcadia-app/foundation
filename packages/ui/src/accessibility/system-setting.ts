@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
+
+import { rethrowLater } from "#src/rethrow-later.ts";
+import { useUiErrorHandler } from "#src/ui-provider.tsx";
 
 /** The event React Native fires when a setting changes, which names the setting here. */
 export type SettingEvent = "reduceMotionChanged" | "reduceTransparencyChanged";
@@ -9,21 +12,54 @@ const reads: Record<SettingEvent, () => Promise<boolean>> = {
   reduceTransparencyChanged: () => AccessibilityInfo.isReduceTransparencyEnabled(),
 };
 
+/** What `UiProvider`'s `onError` receives as `operation` when a read of the setting rejects. */
+const operations: Record<SettingEvent, string> = {
+  reduceMotionChanged: "reduceMotion",
+  reduceTransparencyChanged: "reduceTransparency",
+};
+
 /**
  * A hook that reads one system setting and follows its changes. A mount starts from the last value
- * the session read or heard, or from the hook's `initial` value before the first answer.
+ * the session read or heard, or from the hook's `initial` value before the first answer. A rejected
+ * read keeps that value and reaches `UiProvider`'s `onError`, or is rethrown later without one.
  */
 export function createSystemSetting(event: SettingEvent): (initial: boolean) => boolean {
+  // Module scope on purpose: it mirrors device-wide system state, which every mount of the hook
+  // shares, so a later mount starts from the value an earlier one read or heard.
   let lastKnown: boolean | undefined;
 
   return function useSystemSetting(initial) {
     const [isEnabled, setIsEnabled] = useState(lastKnown ?? initial);
+    const onError = useUiErrorHandler();
+    const latestOnError = useRef(onError);
+    useEffect(() => {
+      latestOnError.current = onError;
+    });
 
     useEffect(() => {
       let hasHeardChange = false;
 
+      const report = (cause: unknown) => {
+        const handler = latestOnError.current;
+        if (handler === undefined) {
+          rethrowLater(cause);
+          return;
+        }
+        try {
+          handler(cause, { operation: operations[event] });
+        } catch (thrown) {
+          rethrowLater(thrown);
+        }
+      };
+
       const read = async () => {
-        const answer = await reads[event]();
+        let answer: boolean;
+        try {
+          answer = await reads[event]();
+        } catch (cause) {
+          report(cause);
+          return;
+        }
         // A change heard while the read was in flight is newer than its answer.
         if (!hasHeardChange) {
           lastKnown = answer;

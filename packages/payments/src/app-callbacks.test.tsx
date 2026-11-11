@@ -272,6 +272,64 @@ describe("an app callback that throws at start-up and in the SDK listener", () =
   });
 });
 
+describe("an app callback that throws when the app passed no onError", () => {
+  it("rethrows a throw from onCustomerInfoUpdated on a later task and keeps the purchase", async () => {
+    const onPurchaseSuccess = vi.fn();
+    const { result } = await renderPaywall(
+      { onCustomerInfoUpdated: throwing(true) },
+      { onPurchaseSuccess },
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+      purchaseResult(customerInfo([entitlement()]), annualPackage()),
+    );
+
+    await act(() => result.current.paywall.handlePurchasePackage());
+
+    expect(result.current.payments.isPro).toBe(true);
+    expect(onPurchaseSuccess).toHaveBeenCalledOnce();
+    expect(() => vi.runOnlyPendingTimers()).toThrow(appBug);
+  });
+
+  it("rethrows a throw from onTrackEvent on a later task", async () => {
+    const { result } = await renderPaywall({ onTrackEvent: throwing() });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+      purchaseResult(customerInfo([entitlement()]), annualPackage()),
+    );
+
+    await act(() => result.current.paywall.handlePurchasePackage());
+
+    expect(result.current.payments.isPro).toBe(true);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(appBug);
+  });
+
+  it("rethrows a throw from onPurchaseSuccess on a later task", async () => {
+    const { result } = await renderPaywall({}, { onPurchaseSuccess: throwing() });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+      purchaseResult(customerInfo([entitlement()]), annualPackage()),
+    );
+
+    await act(() => result.current.paywall.handlePurchasePackage());
+
+    expect(result.current.paywall.isPurchasing).toBe(false);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(appBug);
+  });
+
+  it("drops a store failure nobody asked to hear about", async () => {
+    const { result } = await renderPaywall({});
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+      purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
+    );
+
+    await act(() => result.current.paywall.handlePurchasePackage());
+
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+  });
+});
+
 describe("a hook used outside PaymentsProvider", () => {
   const hooks: [string, () => void][] = [
     ["useOfferings", () => void useOfferings()],

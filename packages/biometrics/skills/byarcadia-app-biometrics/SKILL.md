@@ -278,9 +278,9 @@ passes one straight to the other:
   and `"authenticate"`.
 - Without `onError`, the Package drops the throw.
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
-  listener after it. A throw from `onError` rejects the promise of `canAuthenticate()` or
-  `authenticate()`, and the two hooks leave that rejection unhandled. `useBiometricLock` can still
-  prompt after it; `useBiometricAvailability` stays `null`.
+  listener after it. A throw from `onError` changes no answer: the call still reads `false`, and the
+  error is rethrown on a later task, where React Native's global handler, and Sentry with it,
+  receives it. `useBiometricLock` can still prompt after it.
 
 <!-- /README.md#errors -->
 

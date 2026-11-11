@@ -93,7 +93,6 @@ function useLock(
       isPromptBusyRef.current = true;
       setIsPrompting(true);
 
-      // `finally` also runs after a throw from the app's `onError`: the next prompt must still open.
       const isUnlocked = await authenticate(promptMessage).finally(() => {
         setIsPrompting(false);
         setTimeout(() => {
@@ -133,6 +132,18 @@ function useLock(
 export function createBiometrics(config: BiometricsConfig): Biometrics {
   const { localAuthentication } = config;
 
+  // A throw from the app's `onError` has no one to report to: a later task hands it to the global
+  // handler, and the call still reads `false` (ADR 0007).
+  const report = (cause: unknown, operation: BiometricsOperation) => {
+    try {
+      config.onError?.(cause, { operation });
+    } catch (thrown) {
+      setTimeout(() => {
+        throw thrown;
+      }, 0);
+    }
+  };
+
   // A throw reads as `false`: the app leaves its content open, the safe way to be wrong.
   const canAuthenticate = async () => {
     try {
@@ -142,7 +153,7 @@ export function createBiometrics(config: BiometricsConfig): Biometrics {
       ]);
       return hasHardware && isEnrolled;
     } catch (cause) {
-      config.onError?.(cause, { operation: "canAuthenticate" });
+      report(cause, "canAuthenticate");
       return false;
     }
   };
@@ -156,7 +167,7 @@ export function createBiometrics(config: BiometricsConfig): Biometrics {
       });
       return result.success;
     } catch (cause) {
-      config.onError?.(cause, { operation: "authenticate" });
+      report(cause, "authenticate");
       return false;
     }
   };

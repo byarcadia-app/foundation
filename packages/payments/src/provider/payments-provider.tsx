@@ -29,6 +29,13 @@ const isCancellation = (
   "code" in error &&
   error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 
+/** A later task hands the error to React Native's global handler, and Sentry with it (ADR 0007). */
+const rethrowLater = (cause: unknown): void => {
+  setTimeout(() => {
+    throw cause;
+  }, 0);
+};
+
 export type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
@@ -118,11 +125,8 @@ export const PaymentsProvider = <Source extends string = never>({
     try {
       latest.current.callbacks?.onError?.(cause, { operation });
     } catch (thrown) {
-      // A broken `onError` has no one to report to: a later task hands the error to the global
-      // handler, and the store's outcome stays as it is.
-      setTimeout(() => {
-        throw thrown;
-      }, 0);
+      // A broken `onError` has no one to report to, and the store's outcome stays as it is.
+      rethrowLater(thrown);
     }
   }, []);
 
@@ -131,6 +135,11 @@ export const PaymentsProvider = <Source extends string = never>({
       try {
         call();
       } catch (cause) {
+        // With no `onError` the app's own bug still reaches the global handler, never dropped.
+        if (latest.current.callbacks?.onError === undefined) {
+          rethrowLater(cause);
+          return;
+        }
         report(cause, operation);
       }
     },

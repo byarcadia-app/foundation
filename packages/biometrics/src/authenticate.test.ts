@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { appBiometrics } from "#test/app-biometrics.ts";
 
@@ -38,6 +38,40 @@ describe("canAuthenticate", () => {
     device.isEnrolledAsync = () => Promise.reject(new Error("UnavailabilityError"));
 
     await expect(canAuthenticate()).resolves.toBe(false);
+  });
+});
+
+describe("an onError that throws", () => {
+  const reporterBug = new Error("the reporter failed");
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("leaves canAuthenticate false, and rethrows its error on a later task", async () => {
+    const { canAuthenticate, device } = appBiometrics({
+      onError: () => {
+        throw reporterBug;
+      },
+    });
+    device.hasHardwareAsync = () => Promise.reject(new Error("UnavailabilityError"));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    await expect(canAuthenticate()).resolves.toBe(false);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
+  });
+
+  it("leaves authenticate false, and rethrows its error on a later task", async () => {
+    const { authenticate, device } = appBiometrics({
+      onError: () => {
+        throw reporterBug;
+      },
+    });
+    device.authenticateAsync = () => Promise.reject(new Error("UnavailabilityError"));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    await expect(authenticate("Unlock your journal")).resolves.toBe(false);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
   });
 });
 

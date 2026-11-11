@@ -13,13 +13,15 @@ type Setup = {
   requestReview?: () => Promise<void>;
   /** The app's write to its storage; it stores in memory by default. */
   write?: (at: number) => void;
+  /** The app's `onAsked`; it does nothing by default. */
+  onAsked?: () => void;
 };
 
 /** An app's `createStoreReview` over in-memory storage and fakes of expo-store-review. */
 export function appStoreReview(setup: Setup = {}) {
   let lastAskedAt = setup.lastAskedAt ?? null;
   const requestReview = vi.fn(setup.requestReview ?? (async () => undefined));
-  const onAsked = vi.fn();
+  const onAsked = vi.fn(setup.onAsked ?? (() => {}));
 
   const storeReview: StoreReview = createStoreReview({
     isAvailableAsync: async () => setup.isAvailable ?? true,

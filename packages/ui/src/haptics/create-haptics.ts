@@ -1,3 +1,5 @@
+import { rethrowLater } from "#src/rethrow-later.ts";
+
 /**
  * The calls the Package makes on the app's expo-haptics module, which the app passes in whole.
  * Methods are checked both ways, so the SDK's calls fit though they take optional enums, not
@@ -47,7 +49,11 @@ export function createHaptics(config: HapticsConfig): Haptics {
     try {
       await call();
     } catch (cause) {
-      config.onError?.(cause, { operation });
+      try {
+        config.onError?.(cause, { operation });
+      } catch (thrown) {
+        rethrowLater(thrown);
+      }
     }
   };
 

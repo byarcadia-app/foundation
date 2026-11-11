@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { alertLabels } from "#test/app-modules.tsx";
 import { launchApp } from "#test/session.tsx";
@@ -18,6 +18,10 @@ async function renderGuard() {
   const run = (write: () => Promise<void>) => act(async () => guard?.(write));
   return { app, run };
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("useGuardedWrite", () => {
   test("runs the write, and reports and shows nothing when it succeeds", async () => {
@@ -104,5 +108,37 @@ describe("useGuardedWrite", () => {
     await act(async () => guard?.(() => Promise.reject(new Error("disk full"))));
 
     expect(shownAlerts).toHaveLength(1);
+  });
+
+  test("shows the notice and settles when onError throws, and rethrows its error on a later task", async () => {
+    const { ui, shownAlerts, glassEffect, symbols, haptics, router } = await launchApp();
+    const reporterBug = new Error("the reporter is down");
+    let guard: ReturnType<typeof ui.useGuardedWrite> | undefined;
+    const Probe = () => {
+      guard = ui.useGuardedWrite("saveEntry", notice);
+      return null;
+    };
+    render(
+      <ui.UiProvider
+        haptics={haptics}
+        glassEffect={glassEffect}
+        symbols={symbols}
+        router={router}
+        labels={alertLabels}
+        onError={() => {
+          throw reporterBug;
+        }}>
+        <Probe />
+      </ui.UiProvider>,
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const retry = vi.fn(() => Promise.resolve());
+
+    await act(async () => guard?.(() => Promise.reject(new Error("disk full"))));
+    await act(async () => guard?.(retry));
+
+    expect(shownAlerts).toHaveLength(1);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
   });
 });
