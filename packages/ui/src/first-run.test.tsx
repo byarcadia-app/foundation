@@ -72,6 +72,17 @@ describe("FirstRunGate", () => {
     expect(app.router.navigations).toEqual([{ to: "replace", href: "/home" }]);
   });
 
+  test("replaces once under StrictMode, which runs the layout effect twice", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.FirstRunGate isComplete={() => false} firstRunHref="/intro" homeHref="/home" />,
+      { strict: true },
+    );
+
+    expect(app.router.navigations).toEqual([{ to: "replace", href: "/intro" }]);
+  });
+
   test("renders nothing", async () => {
     const app = await launchApp();
 
