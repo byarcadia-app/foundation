@@ -335,7 +335,6 @@ describe("PaymentsProvider", () => {
     let isPro = false;
     function Probe() {
       // The probe reports what the component saw on its last render.
-      // oxlint-disable-next-line react/globals
       isPro = usePayments().isPro;
       return null;
     }

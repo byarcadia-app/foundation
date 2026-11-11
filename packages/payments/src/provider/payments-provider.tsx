@@ -165,7 +165,9 @@ export const PaymentsProvider = <Source extends string = never>({
   );
 
   useEffect(() => {
-    let isActive = true;
+    // A field the cleanup flips, not a `let` it reassigns: `react/immutability` reports reassigning
+    // a local of an effect that reads a ref.
+    const run = { isActive: true };
 
     const customerInfoUpdateListener = (info: CustomerInfo) => {
       updateCustomerInformation(info);
@@ -181,7 +183,7 @@ export const PaymentsProvider = <Source extends string = never>({
         const isConfigured = await Purchases.isConfigured();
 
         // Unmounted while the check ran: a later run owns the listener.
-        if (!isActive) {
+        if (!run.isActive) {
           return;
         }
 
@@ -198,7 +200,7 @@ export const PaymentsProvider = <Source extends string = never>({
 
         update({ initError: null, isReady: true });
       } catch (error) {
-        if (isActive) {
+        if (run.isActive) {
           failInit(errors.INIT_FAILED(error));
         }
         return;
@@ -209,11 +211,11 @@ export const PaymentsProvider = <Source extends string = never>({
       try {
         const customerInfo = await Purchases.getCustomerInfo();
 
-        if (isActive && customerInfoVersion.current === version) {
+        if (run.isActive && customerInfoVersion.current === version) {
           updateCustomerInformation(customerInfo);
         }
       } catch (error) {
-        if (!isActive) {
+        if (!run.isActive) {
           return;
         }
 
@@ -229,7 +231,7 @@ export const PaymentsProvider = <Source extends string = never>({
     void init();
 
     return () => {
-      isActive = false;
+      run.isActive = false;
       Purchases.removeCustomerInfoUpdateListener(customerInfoUpdateListener);
     };
   }, [updateCustomerInformation, update, onError]);
