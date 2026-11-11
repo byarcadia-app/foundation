@@ -1,4 +1,8 @@
 import { Share } from "react-native";
+import type * as core from "zod/v4/core";
+
+import { parseDataFile } from "./parse-data-file.ts";
+import type { DataFileImport } from "./parse-data-file.ts";
 
 /** The calls the Package makes on a file of the app's expo-file-system module. */
 export type DataExportFile = {
@@ -35,40 +39,59 @@ export type DataExportFileSystem<Directory extends DataExportDirectory> = {
   Paths: { cache: Directory };
 };
 
-export type DataExportConfig<Directory extends DataExportDirectory> = {
+export type DataFileConfig<
+  Directory extends DataExportDirectory,
+  Schema extends core.$ZodType<unknown, object>,
+  Older extends core.$ZodType,
+> = {
   /** The app's `expo-file-system` module: `import * as fileSystem from "expo-file-system"`. */
   fileSystem: DataExportFileSystem<Directory>;
-};
-
-export type ExportDataFileOptions = {
-  /** The name of the file the person sees in the share sheet, `.json` included. */
-  fileName: string;
   /** The version of the shape the app writes, a whole number. */
   version: number;
-  /** The app's data. A `version` or `exportedAt` field of its own never reaches the file. */
-  payload: object;
+  /**
+   * The schema of the current payload, without `version` and `exportedAt`: the Package writes the
+   * envelope and strips it on read.
+   */
+  schema: Schema;
+  /**
+   * The schema of the whole file an earlier version wrote, a union when there are several. Its
+   * `version` need not be a number. Without it, a file of an earlier version is unreadable.
+   */
+  older?: Older;
+};
+
+export type ExportDataFileOptions<Schema extends core.$ZodType> = {
+  /** The name of the file the person sees in the share sheet, `.json` included. */
+  fileName: string;
+  /** The app's data, typed as the schema's input. A `version` or `exportedAt` field of its own never reaches the file. */
+  payload: core.input<Schema>;
   /** The time written as `exportedAt`, an ISO string. Defaults to now. */
   now?: Date;
 };
 
-export type PickDataFileResult = { kind: "canceled" } | { kind: "picked"; text: string };
-
-export type DataExport = {
+export type DataFile<Schema extends core.$ZodType, Older extends core.$ZodType> = {
   /**
    * Writes `{ version, exportedAt, ...payload }` as JSON to a file named `fileName` in a directory of
    * its own in the cache, opens the share sheet on it and deletes the directory once the sheet closes
    * or fails. Resolves with whether the person shared it; Android always reports a share.
    */
-  exportDataFile: (options: ExportDataFileOptions) => Promise<{ shared: boolean }>;
-  /** Opens the system picker for a JSON file and resolves with its text, for `readDataFile`. */
-  pickDataFile: () => Promise<PickDataFileResult>;
+  exportDataFile: (options: ExportDataFileOptions<Schema>) => Promise<{ shared: boolean }>;
+  /**
+   * Opens the system picker for a JSON file and reads it: `readable` with the payload of a current
+   * file, `older` with the whole file `older` parses, `newer` for a later version, `unreadable` for
+   * the rest. A file parses whole or not at all.
+   */
+  importDataFile: () => Promise<DataFileImport<core.output<Schema>, core.output<Older>>>;
 };
 
-/** The file a person exports and imports back: a file in the share sheet, and a JSON pick. */
-export function createDataExport<Directory extends DataExportDirectory>(
-  config: DataExportConfig<Directory>,
-): DataExport {
-  const { Directory, File, Paths } = config.fileSystem;
+/** The file a person exports and imports back: its format declared once, a share sheet and a JSON pick. */
+export function createDataFile<
+  Directory extends DataExportDirectory,
+  Schema extends core.$ZodType<unknown, object>,
+  Older extends core.$ZodType = core.$ZodNever,
+>(config: DataFileConfig<Directory, Schema, Older>): DataFile<Schema, Older> {
+  const { fileSystem, version, schema, older } = config;
+  const { Directory, File, Paths } = fileSystem;
   let exportCount = 0;
 
   // A directory per call, so a second export of one file name never deletes the file of a first
@@ -80,10 +103,9 @@ export function createDataExport<Directory extends DataExportDirectory>(
 
   async function exportDataFile({
     fileName,
-    version,
     payload,
     now = new Date(),
-  }: ExportDataFileOptions): Promise<{ shared: boolean }> {
+  }: ExportDataFileOptions<Schema>): Promise<{ shared: boolean }> {
     const directory = new Directory(Paths.cache, uniqueName());
 
     try {
@@ -104,14 +126,16 @@ export function createDataExport<Directory extends DataExportDirectory>(
     }
   }
 
-  async function pickDataFile(): Promise<PickDataFileResult> {
+  async function importDataFile(): Promise<
+    DataFileImport<core.output<Schema>, core.output<Older>>
+  > {
     const picked = await File.pickFileAsync({ mimeTypes: ["application/json"] });
     if (picked.canceled) {
       return { kind: "canceled" };
     }
 
-    return { kind: "picked", text: await picked.result.text() };
+    return parseDataFile(await picked.result.text(), { version, schema, older });
   }
 
-  return { exportDataFile, pickDataFile };
+  return { exportDataFile, importDataFile };
 }
