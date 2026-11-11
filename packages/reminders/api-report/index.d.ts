@@ -83,6 +83,12 @@ export declare function withWeekday(setting: ReminderSetting, weekday: Weekday):
  */
 export declare function reminderTimeToDate({ hour, minute }: ReminderTime): Date;
 export declare function reminderTimeFromDate(date: Date): ReminderTime;
+/** What a read or a callback nobody awaits was doing when it failed. */
+type RemindersOperation = "readPermission" | "tap";
+/** The app's reporter, such as Sentry's `captureException`; its shape is `error-reporting`'s. */
+type RemindersOnError = (cause: unknown, context: {
+  operation: RemindersOperation;
+}) => void;
 type ReminderPermissionState = {
   /** `null` until the first read answers. */
   permission: ReminderPermission | null;
@@ -102,6 +108,12 @@ type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** What the notification on `weekday` shows, read each time a rhythm is scheduled. */
   content: (weekday: Weekday) => NoInfer<Content>;
   storage: ReminderStorage;
+  /**
+   * Called for a read nobody awaits: `useReminderPermission`'s read on mount and on a return to the
+   * foreground. A promise the app holds rejects to the app and never reaches this. Without it, or
+   * when it throws, a later task rethrows the error.
+   */
+  onError?: RemindersOnError;
 };
 type Reminders = {
   /** What iOS reports; never shows its dialog. */
@@ -155,6 +167,11 @@ type NotificationTapConfig<Href extends string> = {
   navigate: (href: Href) => void;
   /** Called once per tap with the notification's identifier, for the app's tracking. */
   onTap?: (identifier: string) => void;
+  /**
+   * Called when `onTap` throws, which never stops the tap from opening `href`. Without it, or when
+   * it throws, a later task rethrows the error.
+   */
+  onError?: RemindersOnError;
 };
 export declare function createNotificationTap<Href extends string>(config: NotificationTapConfig<Href>): () => void;
 /** The trigger type a trial notice uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
@@ -210,4 +227,4 @@ type TrialNotice<Content> = {
   applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
 };
 export declare function createTrialNotice<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes>(config: TrialNoticeConfig<Content, Types>): TrialNotice<Content>;
-export type { ApplyTrialNotice, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, TrialNotice, TrialNoticeConfig, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeTriggerTypes, Weekday };
+export type { ApplyTrialNotice, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, TrialNotice, TrialNoticeConfig, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeTriggerTypes, Weekday };

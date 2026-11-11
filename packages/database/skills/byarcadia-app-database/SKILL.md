@@ -150,10 +150,11 @@ it. A migration that has run on a device is never edited: Drizzle's migrator rec
 `MigrationGate` turns foreign keys off on the connection before the migrations and back on after
 them, so a table drizzle-kit recreates does not take its children's rows with it.
 
-After the migrations, at each launch, the gate checks every foreign key. A row whose foreign key
+After a launch that applied a migration, the gate checks every foreign key. A row whose foreign key
 names no row reaches `onError` with `"migrate"`, and so does a key SQLite cannot follow, such as one
-that references a column without a unique index. The app opens either way. The report comes back at
-each launch until the app's next migration fixes the rows.
+that references a column without a unique index. The app opens either way. The gate counts the rows
+of `__drizzle_migrations` before and after the run: a launch with no new migration scans nothing,
+so a violation is reported once, on the launch that caused it.
 
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
 `.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
@@ -249,8 +250,8 @@ export default function RootLayout() {
   screen in place of the children, so the screen that hides the splash never mounts.
 - `renderError(error)` is the app's own screen. A failed migration leaves the database in an
   unknown state, so the gate never renders the children after one.
-- A broken foreign key the gate finds after the migrations reaches `onError` with `"migrate"`, and
-  the children render (see [Migrations](#migrations)).
+- A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
+  `"migrate"`, and the children render (see [Migrations](#migrations)).
 
 The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
 not in the database:
@@ -317,7 +318,7 @@ both:
 | failure                                       | where it lands                                                                                                                                 | the app                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen |
-| a broken foreign key after the migrations     | `onError` with `"migrate"`; the children render                                                                                                | reports it and fixes the rows with its next migration       |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration       |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults    |
 | a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |

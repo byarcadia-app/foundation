@@ -177,6 +177,19 @@ describe("applyReminder", () => {
     await next;
     expect(notifications.scheduled).toEqual([weekly("reminder:0", 2, "Time to write")]);
   });
+
+  it("rejects to the caller and does not reach onError", async () => {
+    const onError = vi.fn();
+    const { applyReminder, notifications } = createAppReminders({ onError });
+    vi.spyOn(notifications, "scheduleNotificationAsync").mockRejectedValueOnce(
+      new Error("The native module failed"),
+    );
+
+    await expect(applyReminder({ cadence: "daily", time: at20 }, true)).rejects.toThrow(
+      "The native module failed",
+    );
+    expect(onError).not.toHaveBeenCalled();
+  });
 });
 
 /** Another notification of the app's, under a prefix of its own. */
