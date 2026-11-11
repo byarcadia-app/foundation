@@ -10,8 +10,8 @@ type StorageEntry<Schema extends z.$ZodType> = {
 };
 /** The schema of each entry, by the name the app reads and writes it under. */
 type SchemaMap = Record<string, z.$ZodType>;
-/** What a write takes: the schema's input, which JSON can hold, so `undefined` is left out. */
-type Written<Schema extends z.$ZodType> = Exclude<z.input<Schema>, undefined>;
+/** What a write takes: the schema's output, which it encodes to JSON, so `undefined` is left out. */
+type Written<Schema extends z.$ZodType> = Exclude<z.output<Schema>, undefined>;
 type Storage<Schemas extends SchemaMap> = {
   getStored: <Name extends keyof Schemas>(name: Name) => z.output<Schemas[Name]>;
   setStored: <Name extends keyof Schemas>(name: Name, value: Written<Schemas[Name]>) => void;

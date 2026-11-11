@@ -45,6 +45,15 @@ export const { getStored, setStored, removeStored, useStored } = createStorage(m
     schema: z.object({ hour: z.int().min(0).max(23), weekdays: z.array(z.int()) }).nullable(),
     default: null,
   },
+  // A codec stores a Date as an ISO string and reads it back as a Date.
+  lastBackup: {
+    key: "@my-app/last-backup",
+    schema: z.codec(z.iso.datetime(), z.date(), {
+      decode: (iso) => new Date(iso),
+      encode: (date) => date.toISOString(),
+    }),
+    default: new Date(0),
+  },
 });
 ```
 
@@ -82,7 +91,7 @@ Each `StorageEntry` holds:
 | field     | type            |                                                              |
 | --------- | --------------- | ------------------------------------------------------------ |
 | `key`     | `string`        | the MMKV key the value lives under                           |
-| `schema`  | a zod schema    | parses the stored value; a write takes its input type        |
+| `schema`  | a zod schema    | encodes a write and decodes a read; a write takes its output |
 | `default` | its output type | what a read gives for an absent, malformed or rejected value |
 
 Declare the entries inline in the call. TypeScript then checks each default against its schema and
@@ -93,16 +102,20 @@ have stored: renaming one leaves every value written under the old one behind.
 
 | function                 | what it does                                                    |
 | ------------------------ | --------------------------------------------------------------- |
-| `getStored(name)`        | reads the entry, parsed with its schema, or its default         |
-| `setStored(name, value)` | writes the value as JSON under the entry's key                  |
+| `getStored(name)`        | reads the entry, decoded with its schema, or its default        |
+| `setStored(name, value)` | encodes the value with the schema, writes its JSON, or throws   |
 | `removeStored(name)`     | removes the key, so the entry reads as its default              |
 | `useStored(name)`        | returns `[value, setValue]` and re-renders when the key changes |
 
-- Every value is stored as a JSON string, so a schema describes a JSON value: a date is an ISO
-  string, such as `z.iso.datetime()`, never a `Date`.
-- A missing key, a truncated JSON write and a value the schema rejects all read as the entry's
-  default, never as an error. A schema that throws on its own, with an async refinement or a
-  transform that throws, still throws from the read.
+- Every value is stored as a JSON string. A write takes the schema's output type and encodes it with
+  zod's `safeEncode`; a read decodes with `safeDecode`. A schema without a transform stores the value
+  as it is, and a codec, such as the `lastBackup` entry above, stores a `Date` as an ISO string and
+  reads a `Date` back.
+- A write the schema refuses throws at the write, with the zod error as its `cause`, and leaves the
+  stored value as it was. A refinement the value fails and `NaN` against `z.number()` both throw.
+- A missing key, a truncated JSON write and a value the schema cannot decode all read as the
+  entry's default, never as an error. A schema that throws on its own, with an async refinement or
+  a transform that throws, still throws from the read.
 - `useStored` and `getStored` parse the same string with the same entry, so a switch and the code
   outside React never disagree. The hook re-renders on `setStored`, `removeStored` and its own
   `setValue`. On iOS and Android it also re-renders on a call on the app's instance, such as
@@ -112,10 +125,11 @@ have stored: renaming one leaves every value written under the old one behind.
 
 ## Errors
 
-The Package shows nothing and reports nothing. A missing key, a truncated JSON write and a value the
-schema rejects all read as the entry's default, never as an error. A schema that throws on its own,
-with an async refinement or a transform that throws, still throws from the read (see
-[Reading and writing](#reading-and-writing)).
+The Package shows nothing and reports nothing. A write the schema refuses throws from `setStored`
+and from the setter of `useStored`, and the app catches it where it writes. A missing key, a
+truncated JSON write and a value the schema cannot decode all read as the entry's default, never as
+an error. A schema that throws on its own, with an async refinement or a transform that throws,
+still throws from the read (see [Reading and writing](#reading-and-writing)).
 
 ## Testing
 

@@ -21,6 +21,20 @@ function createAppStorage() {
       schema: z.object({ hour: z.int().min(0).max(23), weekdays: z.array(z.int()) }).nullable(),
       default: null,
     },
+    lastBackup: {
+      key: "@app/last-backup",
+      schema: z.codec(z.iso.datetime(), z.date(), {
+        decode: (iso) => new Date(iso),
+        encode: (date) => date.toISOString(),
+      }),
+      default: new Date(0),
+    },
+    nickname: {
+      key: "@app/nickname",
+      schema: z.string().refine((name) => name.trim().length > 0),
+      default: "friend",
+    },
+    streak: { key: "@app/streak", schema: z.number(), default: 0 },
   });
 
   return { mmkv, ...storage };
@@ -38,6 +52,13 @@ describe("getStored", () => {
     mmkv.set("@app/color-scheme", '"da');
 
     expect(getStored("colorScheme")).toBe("system");
+  });
+
+  it("reads a value its codec cannot decode as its entry's default", () => {
+    const { mmkv, getStored } = createAppStorage();
+    mmkv.set("@app/last-backup", '"not a date"');
+
+    expect(getStored("lastBackup")).toEqual(new Date(0));
   });
 
   it("reads a value its schema rejects as its entry's default", () => {
@@ -67,6 +88,47 @@ describe("setStored", () => {
     setStored("colorScheme", "dark");
 
     expect(mmkv.getString("@app/color-scheme")).toBe('"dark"');
+  });
+
+  it("round-trips a Date through a codec", () => {
+    const { mmkv, getStored, setStored } = createAppStorage();
+    const backedUpAt = new Date("2026-11-09T10:00:00.000Z");
+
+    setStored("lastBackup", backedUpAt);
+
+    expect(getStored("lastBackup")).toEqual(backedUpAt);
+    expect(mmkv.getString("@app/last-backup")).toBe('"2026-11-09T10:00:00.000Z"');
+  });
+
+  it("throws at the write for a string its refinement rejects, and keeps the old value", () => {
+    const { getStored, setStored } = createAppStorage();
+    setStored("nickname", "Ada");
+
+    expect(() => {
+      setStored("nickname", "   ");
+    }).toThrow();
+    expect(getStored("nickname")).toBe("Ada");
+  });
+
+  it("throws at the write for NaN against z.number(), and keeps the old value", () => {
+    const { mmkv, getStored, setStored } = createAppStorage();
+    setStored("streak", 3);
+
+    expect(() => {
+      setStored("streak", Number.NaN);
+    }).toThrow();
+    expect(getStored("streak")).toBe(3);
+    expect(mmkv.getString("@app/streak")).toBe("3");
+  });
+
+  it("carries the zod error as the cause of a refused write", () => {
+    const { setStored } = createAppStorage();
+
+    expect(() => {
+      setStored("streak", Number.NaN);
+    }).toThrow(
+      expect.objectContaining({ cause: expect.objectContaining({ issues: expect.any(Array) }) }),
+    );
   });
 });
 
@@ -130,6 +192,28 @@ describe("useStored", () => {
     expect(getStored("hapticsEnabled")).toBe(false);
   });
 
+  it("round-trips a Date through its setter", () => {
+    const { useStored } = createAppStorage();
+    const { result } = renderHook(() => useStored("lastBackup"));
+    const backedUpAt = new Date("2026-11-09T10:00:00.000Z");
+
+    act(() => {
+      result.current[1](backedUpAt);
+    });
+
+    expect(result.current[0]).toEqual(backedUpAt);
+  });
+
+  it("throws from its setter for a value the schema refuses, and keeps the old value", () => {
+    const { useStored } = createAppStorage();
+    const { result } = renderHook(() => useStored("streak"));
+
+    expect(() => {
+      result.current[1](Number.NaN);
+    }).toThrow();
+    expect(result.current[0]).toBe(0);
+  });
+
   it("returns the same object on every render while the stored value is unchanged", () => {
     const { setStored, useStored } = createAppStorage();
     setStored("reminder", { hour: 20, weekdays: [1, 3] });
@@ -150,9 +234,16 @@ describe("the registry", () => {
     expectTypeOf(useStored<"hapticsEnabled">).returns.toEqualTypeOf<
       [value: boolean, setValue: (value: boolean) => void]
     >();
-    expectTypeOf(setStored).toBeCallableWith("colorScheme", "dark");
-    // @ts-expect-error: "sepia" is not one of the schema's values.
-    expectTypeOf(setStored).toBeCallableWith("colorScheme", "sepia");
+    expectTypeOf(setStored<"colorScheme">).parameters.toEqualTypeOf<
+      [name: "colorScheme", value: "light" | "dark" | "system"]
+    >();
+    // A codec's write takes its output, a Date, not the ISO string it stores.
+    expectTypeOf(setStored<"lastBackup">).parameters.toEqualTypeOf<
+      [name: "lastBackup", value: Date]
+    >();
+    expectTypeOf(useStored<"lastBackup">).returns.toEqualTypeOf<
+      [value: Date, setValue: (value: Date) => void]
+    >();
     expectTypeOf(getStored).toBeCallableWith("hapticsEnabled");
     // @ts-expect-error: no entry is named "fontSize".
     expectTypeOf(getStored).toBeCallableWith("fontSize");
