@@ -651,6 +651,16 @@ describe("ScreenLayout's keyboardBlock", () => {
     expect(app.squeeze()).toBe(0);
   });
 
+  test("squeezes again when the keyboard rises after a fall", async () => {
+    const app = await raiseKeyboardOver({ blockFrame: { y: 100, height: 500 }, inputTop: 150 });
+
+    app.hideKeyboard();
+    app.showKeyboard(KEYBOARD);
+    await app.settleMeasures();
+
+    expect(app.squeeze()).toBe(78);
+  });
+
   test("scrolls no further once the keyboard is up and the block sits where the scroll took it", async () => {
     const app = await raiseKeyboardOver({ blockFrame: { y: 400, height: 120 }, inputTop: 420 });
 
