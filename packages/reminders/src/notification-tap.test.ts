@@ -1,11 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, expectTypeOf, it } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { TRIAL_HREF } from "#test/app-trial-notice.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
 import { createFakeTapNotifications, tapResponse } from "#test/fake-tap-notifications.ts";
 
 import { createNotificationTap } from "./index.ts";
+import type { RemindersOnError } from "./index.ts";
 
 /** An app's tap handling over a fake expo-notifications; `events` is what happened, in order. */
 function createAppNotificationTap({ isGateOpen = true }: { isGateOpen?: boolean } = {}) {
@@ -179,6 +180,74 @@ describe("useNotificationTap", () => {
     });
 
     expect(navigated).toEqual([TRIAL_HREF]);
+  });
+
+  describe("an onTap that throws", () => {
+    const appBug = new Error("tracking broke");
+
+    function tapWithThrowingOnTap(onError?: RemindersOnError) {
+      const notifications = createFakeTapNotifications();
+      const navigated: string[] = [];
+      const useNotificationTap = createNotificationTap({
+        notifications,
+        href: TRIAL_HREF,
+        isGateOpen: () => true,
+        navigate: (href) => navigated.push(href),
+        onTap: () => {
+          throw appBug;
+        },
+        ...(onError === undefined ? {} : { onError }),
+      });
+      renderHook(() => useNotificationTap());
+      return { notifications, navigated };
+    }
+
+    it("reaches onError as a tap, and the tap still opens the href", () => {
+      const onError = vi.fn();
+      const { notifications, navigated } = tapWithThrowingOnTap(onError);
+
+      expect(() => {
+        act(() => {
+          notifications.tap(trialTap());
+        });
+      }).not.toThrow();
+
+      expect(onError).toHaveBeenCalledWith(appBug, { operation: "tap" });
+      expect(navigated).toEqual([TRIAL_HREF]);
+    });
+
+    it("is rethrown on a later task with no onError, and the tap still opens the href", () => {
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      const { notifications, navigated } = tapWithThrowingOnTap();
+
+      expect(() => {
+        act(() => {
+          notifications.tap(trialTap());
+        });
+      }).not.toThrow();
+
+      expect(navigated).toEqual([TRIAL_HREF]);
+      expect(() => vi.runOnlyPendingTimers()).toThrow(appBug);
+      vi.useRealTimers();
+    });
+
+    it("is rethrown on a later task when onError throws too", () => {
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      const reporterBug = new Error("reporter broke");
+      const { notifications, navigated } = tapWithThrowingOnTap(() => {
+        throw reporterBug;
+      });
+
+      expect(() => {
+        act(() => {
+          notifications.tap(trialTap());
+        });
+      }).not.toThrow();
+
+      expect(navigated).toEqual([TRIAL_HREF]);
+      expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
+      vi.useRealTimers();
+    });
   });
 
   it("takes expo-notifications' module whole", () => {

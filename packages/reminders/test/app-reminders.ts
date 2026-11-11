@@ -1,8 +1,8 @@
 import { createReminders } from "#src/index.ts";
-import type { Reminders, ReminderSetting, Weekday } from "#src/index.ts";
+import type { Reminders, RemindersConfig, ReminderSetting, Weekday } from "#src/index.ts";
 
 import { createFakeNotifications, GRANTED } from "./fake-notifications.ts";
-import type { FakeContent, FakeNotifications } from "./fake-notifications.ts";
+import type { FakeContent, FakeNotifications, TRIGGER_TYPES } from "./fake-notifications.ts";
 
 export const REMINDER_PREFIX = "reminder:";
 
@@ -34,16 +34,19 @@ export function createAppReminders({
   notifications = createFakeNotifications(GRANTED),
   storage = createMemoryStorage(),
   content = () => ({ body: "Time to write" }),
+  onError,
 }: {
   notifications?: FakeNotifications;
   storage?: MemoryStorage;
   content?: (weekday: Weekday) => FakeContent;
+  onError?: RemindersConfig<FakeContent, typeof TRIGGER_TYPES>["onError"];
 } = {}): AppReminders {
   const reminders = createReminders({
     notifications,
     idPrefix: REMINDER_PREFIX,
     content,
     storage,
+    ...(onError === undefined ? {} : { onError }),
   });
   return { ...reminders, notifications, storage };
 }

@@ -87,6 +87,7 @@ rescheduleStoredReminder().catch(report);
 | `idPrefix`      | `string`                                            | names every reminder, as `<idPrefix>0`, `<idPrefix>1` and on        |
 | `content`       | `(weekday) => content`                              | what the notification on that weekday shows, typed as the SDK types |
 | `storage`       | `{ read: () => setting; write: (setting) => void }` | where the rhythm lives; `null` is no rhythm                         |
+| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits (see [Errors](#errors))   |
 
 - `createReminders` throws on an empty `idPrefix`: every identifier starts with one, so a cancel
   would reach all of the app's notifications. A notification the app schedules itself, such as a
@@ -105,7 +106,7 @@ It returns:
 | `hasReminderPermission()`                     | `granted` alone                                                                 |
 | `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer             |
 | `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels every reminder, and schedules it with the permission |
-| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads                 |
+| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn    |
 | `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground  |
 
 ## Rhythms
@@ -288,13 +289,14 @@ export const useNotificationTap = createNotificationTap({
 });
 ```
 
-| field           | type                           |                                                                 |
-| --------------- | ------------------------------ | --------------------------------------------------------------- |
-| `notifications` | `NotificationTapNotifications` | the app's `import * as Notifications from "expo-notifications"` |
-| `href`          | `string`                       | the one address a tap may open                                  |
-| `isGateOpen`    | `() => boolean`                | the first-run gate, read when a tap arrives                     |
-| `navigate`      | `(href) => void`               | opens the href, such as `router.navigate`; typed as `href` is   |
-| `onTap`         | `(identifier) => void`         | optional; called once per tap, for the app's tracking           |
+| field           | type                             |                                                                 |
+| --------------- | -------------------------------- | --------------------------------------------------------------- |
+| `notifications` | `NotificationTapNotifications`   | the app's `import * as Notifications from "expo-notifications"` |
+| `href`          | `string`                         | the one address a tap may open                                  |
+| `isGateOpen`    | `() => boolean`                  | the first-run gate, read when a tap arrives                     |
+| `navigate`      | `(href) => void`                 | opens the href, such as `router.navigate`; typed as `href` is   |
+| `onTap`         | `(identifier) => void`           | optional; called once per tap, for the app's tracking           |
+| `onError`       | `(cause, { operation }) => void` | optional; hears an `onTap` that throws, as `"tap"`              |
 
 For a response in the default action, in this order:
 
@@ -312,12 +314,27 @@ An action other than the default, such as one from a category the app adds, is i
 
 ## Errors
 
-The Package shows nothing and reports nothing.
+The Package shows nothing.
 
 - `createReminders` throws on an empty `idPrefix`, and `createTrialNotice` throws on an empty
   `idPrefix` or an id that starts with `reminderIdPrefix`.
 - A call that rejects, such as a native failure, rejects to its caller, and the next call still
-  runs. The app reports it.
+  runs. The app reports it, and `onError` never hears it a second time.
+- `onError(cause, { operation })` reports what no caller awaits, with the shape of
+  `error-reporting`'s `captureException`, so an app passes one to the other:
+
+  ```ts
+  createReminders({ /* … */ onError: captureException });
+  createNotificationTap({ /* … */ onError: captureException });
+  ```
+
+  | `operation`        | when                                                                                |
+  | ------------------ | ----------------------------------------------------------------------------------- |
+  | `"readPermission"` | the read of `useReminderPermission` on mount or on a return to the foreground fails |
+  | `"tap"`            | the app's `onTap` throws; the tap still opens `href`                                |
+
+  Without `onError`, or when it throws, a later task rethrows the error, so React Native's global
+  handler receives it.
 
 ## Testing
 

@@ -9,6 +9,8 @@ export type {
   ReminderTriggerTypes,
 } from "./notifications.ts";
 
+export type { RemindersOnError, RemindersOperation } from "./report-error.ts";
+
 export type { ReminderPermissionState } from "./use-reminder-permission.ts";
 
 export {

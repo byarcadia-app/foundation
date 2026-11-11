@@ -4,6 +4,7 @@ import type {
   ReminderTriggerTypes,
 } from "./notifications.ts";
 import type { ReminderSetting, Weekday } from "./reminder.ts";
+import type { RemindersOnError } from "./report-error.ts";
 import { reminderRequests } from "./schedule.ts";
 import { createUseReminderPermission } from "./use-reminder-permission.ts";
 import type { ReminderPermissionState } from "./use-reminder-permission.ts";
@@ -22,6 +23,12 @@ export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** What the notification on `weekday` shows, read each time a rhythm is scheduled. */
   content: (weekday: Weekday) => NoInfer<Content>;
   storage: ReminderStorage;
+  /**
+   * Called for a read nobody awaits: `useReminderPermission`'s read on mount and on a return to the
+   * foreground. A promise the app holds rejects to the app and never reaches this. Without it, or
+   * when it throws, a later task rethrows the error.
+   */
+  onError?: RemindersOnError;
 };
 
 export type Reminders = {
@@ -102,21 +109,26 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
   // neither; each call waits for the one before it.
   let pending: Promise<void> = Promise.resolve();
 
-  const applyReminder: Reminders["applyReminder"] = (setting, isPermissionGranted) => {
-    const run = pending.then(() => replaceReminders(setting, isPermissionGranted));
+  const enqueue = (step: () => Promise<void>): Promise<void> => {
+    const run = pending.then(step);
     // The chain outlives a rejection, which the caller still receives.
     pending = run.catch(() => undefined);
     return run;
   };
 
-  // iOS drops scheduled notifications on a restore, a reinstall or past its limit of 64.
-  const rescheduleStoredReminder: Reminders["rescheduleStoredReminder"] = async () => {
-    const stored = config.storage.read();
-    if (!stored) {
-      return;
-    }
-    await applyReminder(stored, await hasReminderPermission());
-  };
+  const applyReminder: Reminders["applyReminder"] = (setting, isPermissionGranted) =>
+    enqueue(() => replaceReminders(setting, isPermissionGranted));
+
+  // iOS drops scheduled notifications on a restore, a reinstall or past its limit of 64. The step
+  // reads the rhythm and the permission in its own turn, so it sees every write queued before it.
+  const rescheduleStoredReminder: Reminders["rescheduleStoredReminder"] = () =>
+    enqueue(async () => {
+      const stored = config.storage.read();
+      if (!stored) {
+        return;
+      }
+      await replaceReminders(stored, await hasReminderPermission());
+    });
 
   return {
     readReminderPermission,
@@ -124,6 +136,6 @@ export function createReminders<Content, Types extends ReminderTriggerTypes>(
     requestReminderPermission,
     applyReminder,
     rescheduleStoredReminder,
-    useReminderPermission: createUseReminderPermission(readReminderPermission),
+    useReminderPermission: createUseReminderPermission(readReminderPermission, config.onError),
   };
 }
