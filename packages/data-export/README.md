@@ -1,11 +1,12 @@
 # @byarcadia-app/data-export
 
 The file a person exports and imports back, for Expo apps, on the app's own
-[expo-file-system](https://docs.expo.dev/versions/latest/sdk/filesystem/). `createDataExport` writes
-the app's data as a versioned JSON file, opens the share sheet on it and deletes the file after;
-it also opens the system picker for a JSON file and returns its text. `readDataFile` reads that
-text with the app's zod schema and tells a file of a newer version from an unreadable one. The
-app keeps its schema, its import plan and its merge.
+[expo-file-system](https://docs.expo.dev/versions/latest/sdk/filesystem/). `createDataFile` declares
+the file's format once: its version and the zod schema of its payload. `exportDataFile` writes the
+payload as a versioned JSON file, opens the share sheet on it and deletes the file after;
+`importDataFile` opens the system picker for a JSON file and reads it, telling a file of a newer
+version from an older one and from an unreadable one. The app keeps its payload, its import plan
+and its merge.
 
 ## Install
 
@@ -28,25 +29,37 @@ peer is all of `expo`, so its version follows the app's Expo SDK. The app builds
 exports and merges the data it imports; the Package holds neither.
 
 ```ts
-// src/utils/data-export.ts
-import { createDataExport } from "@byarcadia-app/data-export";
+// src/utils/data-file.ts
+import { createDataFile } from "@byarcadia-app/data-export";
 import * as fileSystem from "expo-file-system";
+import * as z from "zod/mini";
 
-export const { exportDataFile, pickDataFile } = createDataExport({ fileSystem });
+// The current payload only: the Package writes `version` and `exportedAt` and strips them on read.
+const backup = z.object({ notes: z.array(note) });
+
+// The whole file the first version wrote, whose `version` is a string.
+const backupV1 = z.object({
+  version: z.literal("1.0"),
+  data: z.object({ notes: z.array(noteV1) }),
+});
+
+export const { exportDataFile, importDataFile } = createDataFile({
+  fileSystem,
+  version: 2,
+  schema: backup,
+  older: backupV1,
+});
 ```
 
 ```ts
 // src/modules/backup/export.ts
-import { exportDataFile } from "@/utils/data-export";
-
-export const BACKUP_VERSION = 2;
+import { exportDataFile } from "@/utils/data-file";
 
 export async function exportJournal(now = new Date()) {
   const journal = await getJournal(db);
   const { shared } = await exportDataFile({
     fileName: `my-app-${now.toISOString().slice(0, 10)}.json`,
-    version: BACKUP_VERSION,
-    payload: toBackup(journal),
+    payload: toBackup(journal), // typed from the schema: a `Map` or an older shape does not compile
     now,
   });
 
@@ -58,90 +71,90 @@ export async function exportJournal(now = new Date()) {
 
 ```ts
 // src/modules/backup/import.ts
-import { readDataFile } from "@byarcadia-app/data-export";
-import { z } from "zod";
-
-import { pickDataFile } from "@/utils/data-export";
-
-// The whole file, `version` and `exportedAt` included. A union reads an older shape too.
-const backup = z.object({
-  version: z.literal(2),
-  exportedAt: z.iso.datetime(),
-  notes: z.array(note),
-});
+import { importDataFile } from "@/utils/data-file";
 
 export async function importJournal() {
-  const picked = await pickDataFile();
-  if (picked.kind === "canceled") {
-    return { kind: "canceled" };
+  const imported = await importDataFile();
+  switch (imported.kind) {
+    case "readable":
+      return mergeJournal(db, planBackup(imported.data)); // the app's own plan and merge
+    case "older":
+      return mergeJournal(db, planBackup(upgradeBackupV1(imported.data))); // the app turns it into the current shape
+    default:
+      return imported; // "canceled"; "newer": ask the person to update; "unreadable": say the file is damaged
   }
-
-  const read = readDataFile(picked.text, { version: BACKUP_VERSION, schema: backup });
-  if (read.kind !== "readable") {
-    return read; // "newer": ask the person to update; "unreadable": say the file is damaged
-  }
-
-  return mergeJournal(db, planBackup(read.data)); // the app's own plan and merge
 }
 ```
 
-## createDataExport
+## createDataFile
 
-`createDataExport({ fileSystem })` returns `{ exportDataFile, pickDataFile }`. `fileSystem` is the
-app's expo-file-system module, whole: the Package calls `Directory`, `File`, `Paths.cache` and
-`File.pickFileAsync`.
+`createDataFile({ fileSystem, version, schema, older? })` returns `{ exportDataFile, importDataFile }`.
 
-`exportDataFile(options)` takes:
+| field        | type                   |                                                                                               |
+| ------------ | ---------------------- | --------------------------------------------------------------------------------------------- |
+| `fileSystem` | module                 | the app's expo-file-system module, whole: `Directory`, `File`, `Paths.cache`, `pickFileAsync` |
+| `version`    | `number`               | the version of the shape the app writes, a whole number                                       |
+| `schema`     | zod 4 schema           | the current payload only, an object; no `version` or `exportedAt`                             |
+| `older`      | zod 4 schema, optional | the whole file an earlier version wrote; a union when there are several                       |
 
-| field      | type             |                                                               |
-| ---------- | ---------------- | ------------------------------------------------------------- |
-| `fileName` | `string`         | the name the person sees in the share sheet, `.json` included |
-| `version`  | `number`         | the version of the shape the app writes, a whole number       |
-| `payload`  | `object`         | the app's data, whatever JSON holds                           |
-| `now`      | `Date`, optional | the time written as `exportedAt`; defaults to now             |
+Schemas come through `zod/v4/core`, so any zod 4 schema works, `zod/mini` included.
 
-- The file holds `{ version, exportedAt, ...payload }` as indented JSON. A `version` or
-  `exportedAt` in `payload` is overwritten.
+### The envelope
+
+The Package owns the envelope `{ version, exportedAt }`. It writes it ahead of the payload and
+strips it before `schema` sees the file, so `schema` describes the payload and nothing else. A
+`version` or `exportedAt` in the payload is overwritten on export and stripped on import, so
+`schema` must not declare either field.
+
+### exportDataFile
+
+`exportDataFile({ fileName, payload, now? })` takes:
+
+| field      | type              |                                                                                 |
+| ---------- | ----------------- | ------------------------------------------------------------------------------- |
+| `fileName` | `string`          | the name the person sees in the share sheet, `.json` included                   |
+| `payload`  | `z.input<schema>` | the app's data; a `Map`, or a typed shape of an older version, fails to compile |
+| `now`      | `Date`, optional  | the time written as `exportedAt`; defaults to now                               |
+
+- The file holds `{ version, exportedAt, ...payload }` as indented JSON.
 - The file keeps the name the app gave it, in a directory of its own inside the cache, unique to
   the call. Two exports of one file name never delete each other's file. The file is not encrypted,
   so the Package deletes the whole directory in a `finally`, once the sheet closes, whether the
-  share succeeded or threw. The copies that remain
-  are the ones the person chose to keep.
+  share succeeded or threw. The copies that remain are the ones the person chose to keep.
 - It resolves `{ shared: boolean }`: `true` when the person shared the file, `false` when they
   dismissed the sheet. Android reports every close as a share. The app tracks the event, if it has
   one.
 
-`pickDataFile()` opens the system picker for a JSON file and resolves `{ kind: "canceled" }` when
-the person backs out, or `{ kind: "picked", text }` with the file's text, for `readDataFile`.
+## importDataFile
 
-## readDataFile
+`importDataFile()` opens the system picker for a JSON file and resolves one of:
 
-`readDataFile(text, { version, schema })` parses the text of a file and returns one of:
+| result                       | when                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `{ kind: "canceled" }`       | the person backed out of the picker                                                 |
+| `{ kind: "readable", data }` | the file's `version` is the current one and `schema` parses its payload             |
+| `{ kind: "older", data }`    | any other file that `older` parses whole                                            |
+| `{ kind: "newer" }`          | the file's `version` is a whole number greater than the current one                 |
+| `{ kind: "unreadable" }`     | the text is not JSON, or the schema refuses the file, or there is no `older` for it |
 
-| result                       | when                                                            |
-| ---------------------------- | --------------------------------------------------------------- |
-| `{ kind: "readable", data }` | the schema parses the whole file; `data` is the schema's output |
-| `{ kind: "newer" }`          | the file's `version` is a whole number greater than `version`   |
-| `{ kind: "unreadable" }`     | the text is not JSON, or the schema refuses the file            |
-
-- `version` is the newest the app reads. A file of a later one reads as `newer` before the schema
-  sees it, so an app that has not updated says "update", never "damaged".
-- `schema` is any zod 4 schema of the whole file, `version` and `exportedAt` included. Its output
-  reaches the app as `data`, so a `transform` or a default applies. One union of each shape the app
-  has ever written reads the older files; its version need not be a number, as a first shape's
-  `"1.0"` was.
+- A file of a later version reads as `newer` before any schema sees it, so an app that has not
+  updated says "update", never "damaged".
+- `data` of `readable` is the output of `schema`, so a `transform` or a default applies. `data` of
+  `older` is the output of `older` for the whole file; its `version` need not be a number, as a
+  first shape's `"1.0"` was. Turning it into the current shape stays the app's.
 - A file parses whole or not at all: a partly damaged backup is suspect, and no part of it is
   returned.
+- `exportedAt` is not in the result.
 
 ## Errors
 
-The Package reports nothing and shows nothing; it has no `onError`. `readDataFile` throws nothing:
-a bad file is a result, and the app shows a message for `newer` and for `unreadable`.
+The Package reports nothing and shows nothing; it has no `onError`. `importDataFile` throws nothing
+for a bad file: it is a result, and the app shows a message for `newer` and for `unreadable`.
 
 A throw from the app's expo-file-system module or from the share sheet reaches the caller of
-`exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The directory
-of an export is deleted first. The app reports it, with `error-reporting` or its own handler, and
-shows its own message.
+`exportDataFile` or `importDataFile`: a failed write or share, or a picker that fails. The
+directory of an export is deleted first. The app reports it, with `error-reporting` or its own
+handler, and shows its own message.
 
 ## Testing
 

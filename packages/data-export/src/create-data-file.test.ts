@@ -4,9 +4,14 @@ import { z } from "zod";
 import { appFileSystem } from "#test/app-file-system.ts";
 import { onShareSheet, resetShareSheet } from "#test/react-native.ts";
 
-import { createDataExport, readDataFile } from "./index.ts";
+import { createDataFile } from "./index.ts";
 
 const NOW = new Date("2026-11-09T10:00:00.000Z");
+
+const journal = z.object({ notes: z.array(z.object({ id: z.number().int() })) });
+
+// The file before: a string version, and its data one level down.
+const journalV1 = z.object({ version: z.literal("1.0"), data: journal });
 
 afterEach(() => {
   resetShareSheet();
@@ -19,7 +24,7 @@ function expectCacheEmpty(app: ReturnType<typeof appFileSystem>) {
 
 function setup() {
   const app = appFileSystem();
-  return { app, ...createDataExport({ fileSystem: app.fileSystem }) };
+  return { app, ...createDataFile({ fileSystem: app.fileSystem, version: 2, schema: journal }) };
 }
 
 describe("exportDataFile", () => {
@@ -35,7 +40,6 @@ describe("exportDataFile", () => {
 
     await exportDataFile({
       fileName: "journal-2026-11-09.json",
-      version: 2,
       payload: { notes: [{ id: 1 }] },
       now: NOW,
     });
@@ -49,7 +53,9 @@ describe("exportDataFile", () => {
   });
 
   it("keeps the app's own version and exportedAt out of the file", async () => {
-    const { app, exportDataFile } = setup();
+    const app = appFileSystem();
+    const schema = z.looseObject({});
+    const { exportDataFile } = createDataFile({ fileSystem: app.fileSystem, version: 2, schema });
     let written = "";
     onShareSheet((options) => {
       written = app.disk.get(options.url ?? "") ?? "";
@@ -58,7 +64,6 @@ describe("exportDataFile", () => {
 
     await exportDataFile({
       fileName: "a.json",
-      version: 2,
       payload: { version: 9, exportedAt: "never" },
       now: NOW,
     });
@@ -74,12 +79,7 @@ describe("exportDataFile", () => {
       return Promise.resolve({ action: "sharedAction" });
     });
 
-    await exportDataFile({
-      fileName: "a.json",
-      version: 2,
-      payload: { notes: [], version: 9 },
-      now: NOW,
-    });
+    await exportDataFile({ fileName: "a.json", payload: { notes: [] }, now: NOW });
 
     expect(Object.keys(JSON.parse(written))).toEqual(["version", "exportedAt", "notes"]);
   });
@@ -87,7 +87,7 @@ describe("exportDataFile", () => {
   it("resolves shared once the person shared, and deletes the file", async () => {
     const { app, exportDataFile } = setup();
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).resolves.toEqual({
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).resolves.toEqual({
       shared: true,
     });
     expectCacheEmpty(app);
@@ -97,7 +97,7 @@ describe("exportDataFile", () => {
     const { app, exportDataFile } = setup();
     onShareSheet(() => Promise.resolve({ action: "dismissedAction" }));
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).resolves.toEqual({
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).resolves.toEqual({
       shared: false,
     });
     expectCacheEmpty(app);
@@ -107,7 +107,7 @@ describe("exportDataFile", () => {
     const { app, exportDataFile } = setup();
     onShareSheet(() => Promise.reject(new Error("share sheet failed")));
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).rejects.toThrow(
       "share sheet failed",
     );
     expectCacheEmpty(app);
@@ -118,7 +118,7 @@ describe("exportDataFile", () => {
     const failure = new Error("disk full");
     app.failWrite(failure);
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toBe(
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).rejects.toBe(
       failure,
     );
     expectCacheEmpty(app);
@@ -128,7 +128,7 @@ describe("exportDataFile", () => {
     const { app, exportDataFile } = setup();
     app.failCreate(new Error("no cache"));
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).rejects.toThrow(
       "no cache",
     );
     expectCacheEmpty(app);
@@ -138,7 +138,7 @@ describe("exportDataFile", () => {
     const { app, exportDataFile } = setup();
     app.failCreateDirectory(new Error("no cache"));
 
-    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
+    await expect(exportDataFile({ fileName: "a.json", payload: { notes: [] } })).rejects.toThrow(
       "no cache",
     );
     expectCacheEmpty(app);
@@ -152,7 +152,7 @@ describe("exportDataFile", () => {
       return Promise.resolve({ action: "sharedAction" });
     });
 
-    await exportDataFile({ fileName: "my journal.json", version: 1, payload: {} });
+    await exportDataFile({ fileName: "my journal.json", payload: { notes: [] } });
 
     expect(sharedUrl.split("/").at(-1)).toBe("my journal.json");
   });
@@ -173,64 +173,91 @@ describe("exportDataFile", () => {
       });
     });
 
-    const first = exportDataFile({ fileName: "journal.json", version: 1, payload: { n: 1 } });
+    const first = exportDataFile({ fileName: "journal.json", payload: { notes: [{ id: 1 }] } });
     await vi.waitFor(() => {
       expect(firstUrl).not.toBe("");
     });
     await expect(
-      exportDataFile({ fileName: "journal.json", version: 1, payload: { n: 2 } }),
+      exportDataFile({ fileName: "journal.json", payload: { notes: [{ id: 2 }] } }),
     ).rejects.toThrow("share sheet failed");
 
-    expect(JSON.parse(app.disk.get(firstUrl) ?? "null")).toMatchObject({ n: 1 });
+    expect(JSON.parse(app.disk.get(firstUrl) ?? "null")).toMatchObject({ notes: [{ id: 1 }] });
 
     closeFirstSheet?.({ action: "sharedAction" });
     await first;
     expectCacheEmpty(app);
   });
+});
 
-  it("writes a file readDataFile reads back", async () => {
-    const { app, exportDataFile } = setup();
-    let written = "";
-    onShareSheet((options) => {
-      written = app.disk.get(options.url ?? "") ?? "";
-      return Promise.resolve({ action: "sharedAction" });
-    });
-    const schema = z.object({
-      version: z.literal(2),
-      exportedAt: z.iso.datetime(),
-      notes: z.array(z.string()),
-    });
+describe("exportDataFile payload type", () => {
+  it("fails to compile for a Map, and for the shape of an older version", () => {
+    const { exportDataFile } = setup();
 
-    await exportDataFile({ fileName: "a.json", version: 2, payload: { notes: ["a"] }, now: NOW });
-
-    expect(readDataFile(written, { version: 2, schema })).toEqual({
-      kind: "readable",
-      data: { version: 2, exportedAt: NOW.toISOString(), notes: ["a"] },
-    });
+    // @ts-expect-error a Map is not in the schema's input
+    void exportDataFile({ fileName: "a.json", payload: { notes: new Map() } });
+    // @ts-expect-error the older file's shape is not the current payload
+    void exportDataFile({ fileName: "a.json", payload: { version: "1.0", data: { notes: [] } } });
   });
 });
 
-describe("pickDataFile", () => {
+describe("importDataFile", () => {
   it("asks the picker for a JSON file", async () => {
-    const { app, pickDataFile } = setup();
+    const { app, importDataFile } = setup();
     app.pickCancels();
 
-    await pickDataFile();
+    await importDataFile();
 
     expect(app.File.pickFileAsync).toHaveBeenCalledWith({ mimeTypes: ["application/json"] });
   });
 
-  it("returns the text of the picked file", async () => {
-    const { app, pickDataFile } = setup();
-    app.pickReturns('{"version":2}');
+  it("reads back, from the file an export wrote, the payload as exported", async () => {
+    const { app, exportDataFile, importDataFile } = setup();
+    onShareSheet((options) => {
+      app.pickReturns(app.disk.get(options.url ?? "") ?? "");
+      return Promise.resolve({ action: "sharedAction" });
+    });
+    const payload = { notes: [{ id: 1 }, { id: 2 }] };
 
-    await expect(pickDataFile()).resolves.toEqual({ kind: "picked", text: '{"version":2}' });
+    await exportDataFile({ fileName: "a.json", payload, now: NOW });
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "readable", data: payload });
   });
 
-  it("returns canceled when the person backs out", async () => {
-    const { app, pickDataFile } = setup();
+  it("reads a file of a later version as newer", async () => {
+    const { app, importDataFile } = setup();
+    app.pickReturns(JSON.stringify({ version: 3, anything: "new" }));
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "newer" });
+  });
+
+  it("reads a file the older schema matches as older, whole", async () => {
+    const app = appFileSystem();
+    const { importDataFile } = createDataFile({
+      fileSystem: app.fileSystem,
+      version: 2,
+      schema: journal,
+      older: journalV1,
+    });
+    const written = { version: "1.0", data: { notes: [{ id: 1 }] } };
+    app.pickReturns(JSON.stringify(written));
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "older", data: written });
+  });
+
+  it("reads malformed JSON and a mismatched shape as unreadable", async () => {
+    const { app, importDataFile } = setup();
+
+    app.pickReturns("not json");
+    await expect(importDataFile()).resolves.toEqual({ kind: "unreadable" });
+
+    app.pickReturns(JSON.stringify({ version: 2, notes: [{ id: "x" }] }));
+    await expect(importDataFile()).resolves.toEqual({ kind: "unreadable" });
+  });
+
+  it("reads a cancelled pick as canceled", async () => {
+    const { app, importDataFile } = setup();
     app.pickCancels();
 
-    await expect(pickDataFile()).resolves.toEqual({ kind: "canceled" });
+    await expect(importDataFile()).resolves.toEqual({ kind: "canceled" });
   });
 });
