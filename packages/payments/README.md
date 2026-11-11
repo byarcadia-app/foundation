@@ -404,6 +404,7 @@ answer first, writes its state, and then calls your callback: a purchase that we
 reads as a success, and a restore that found the purchase still resolves `true`. The throw reaches
 `onError` under the callback's name without `on`, in lower camel case. A throw from `onError` itself
 is rethrown on a later task, where React Native's global handler, and Sentry with it, receives it.
+So is a throw from your callback when you passed no `onError`: the Package never drops it.
 
 A minor release may add an operation while the Package is 0.x, so keep a `default` branch in a
 `switch` over `operation` (`PaymentsOperation`). The app's own `Operation` union lists each one it

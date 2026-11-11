@@ -131,6 +131,14 @@ export const PaymentsProvider = <Source extends string = never>({
       try {
         call();
       } catch (cause) {
+        if (latest.current.callbacks?.onError === undefined) {
+          // The app passed no `onError`, so its own bug goes to the global handler on a later
+          // task, never dropped.
+          setTimeout(() => {
+            throw cause;
+          }, 0);
+          return;
+        }
         report(cause, operation);
       }
     },
