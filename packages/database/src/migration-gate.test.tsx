@@ -92,6 +92,21 @@ function Cards({ db }: { db: Db<typeof schema> }) {
   );
 }
 
+/** The app's error boundary: it shows the message of what its tree threw. */
+class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  override state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  override render() {
+    const { error } = this.state;
+
+    return error === null ? this.props.children : <p role="alert">{error.message}</p>;
+  }
+}
+
 describe("MigrationGate", () => {
   it("renders nothing while it migrates, then its children", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
@@ -605,20 +620,6 @@ describe("MigrationGate", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { db } = await openTestDb(schema, migrationsFolder);
     const write = vi.fn();
-    /** The app's error boundary: it shows the message of what its tree threw. */
-    class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-      override state: { error: Error | null } = { error: null };
-
-      static getDerivedStateFromError(error: Error) {
-        return { error };
-      }
-
-      override render() {
-        const { error } = this.state;
-
-        return error === null ? this.props.children : <p role="alert">{error.message}</p>;
-      }
-    }
 
     render(
       <Boundary>
@@ -642,6 +643,36 @@ describe("MigrationGate", () => {
     const alert = await screen.findByRole("alert");
 
     expect(alert.textContent).toBe("The app's reporter failed");
+    expect(write).toHaveBeenCalledExactlyOnceWith(true);
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it("seeds and writes the flag when onError throws on a broken foreign key", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const run = vi.fn();
+    const write = vi.fn();
+
+    render(
+      <Boundary>
+        <MigrationGate
+          db={db}
+          migrations={withMigration(ORPHAN_ITEMS)}
+          onError={() => {
+            throw new Error("The app's reporter failed");
+          }}
+          renderError={() => null}
+          seed={{ storage: { read: () => false, write }, run }}>
+          <Notes db={db} />
+        </MigrationGate>
+      </Boundary>,
+    );
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toBe("The app's reporter failed");
+    expect(run).toHaveBeenCalledOnce();
     expect(write).toHaveBeenCalledExactlyOnceWith(true);
     vi.mocked(console.error).mockRestore();
   });

@@ -205,13 +205,22 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
         if (pending !== undefined) {
           // The gate renders nothing until the seed is done: the migrations are reported first.
           reported.current = state;
-          try {
-            report(state, latest.current.onError);
-            runSeed(db, pending, latest.current.onError);
-          } catch (error) {
-            // An `onError` that throws reaches the app's error boundary, as a throw in an effect does.
+          const thrown: unknown[] = [];
+          for (const step of [
+            () => report(state, latest.current.onError),
+            () => runSeed(db, pending, latest.current.onError),
+          ]) {
+            try {
+              step();
+            } catch (error) {
+              thrown.push(error);
+            }
+          }
+          // An `onError` that throws reaches the app's error boundary, as a throw in an effect does,
+          // and the seed runs all the same.
+          if (thrown.length > 0) {
             setMigration(() => {
-              throw error;
+              throw thrown[0];
             });
             return;
           }
