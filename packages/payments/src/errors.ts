@@ -4,6 +4,7 @@ export type PaymentsErrorCode =
   | "INIT_FAILED"
   | "CUSTOMER_INFO_FAILED"
   | "PURCHASE_FAILED"
+  | "PURCHASE_NOT_ENTITLED"
   | "OFFERINGS_FAILED"
   | "TRIAL_ELIGIBILITY_FAILED"
   | "RESTORE_FAILED";
@@ -20,16 +21,13 @@ export type PaymentsOperation =
   | "trialEligibility"
   | "restore"
   | "customerInfoUpdated"
-  | "trackEvent"
-  | "purchaseSuccess"
-  | "purchaseFailed"
-  | "restoreSuccess"
-  | "restoreFailed";
+  | "trackEvent";
 
 export const operations: Record<PaymentsErrorCode, PaymentsOperation> = {
   INIT_FAILED: "init",
   CUSTOMER_INFO_FAILED: "customerInfo",
   PURCHASE_FAILED: "purchase",
+  PURCHASE_NOT_ENTITLED: "purchase",
   OFFERINGS_FAILED: "offerings",
   TRIAL_ELIGIBILITY_FAILED: "trialEligibility",
   RESTORE_FAILED: "restore",
@@ -62,6 +60,12 @@ export const errors = {
     message: "Purchase failed",
     cause,
     ...(pack === undefined ? {} : { package: pack }),
+  }),
+  PURCHASE_NOT_ENTITLED: (pack: PurchasesPackage): PaymentsError => ({
+    code: "PURCHASE_NOT_ENTITLED",
+    message: "The store completed the purchase but the entitlement is inactive",
+    cause: new Error("Payments: the store completed the purchase but the entitlement is inactive."),
+    package: pack,
   }),
   OFFERINGS_FAILED: (cause: unknown): PaymentsError => ({
     code: "OFFERINGS_FAILED",

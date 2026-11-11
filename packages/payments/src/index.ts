@@ -8,7 +8,7 @@ export { isTestStoreKeyInRelease } from "./test-store-key.ts";
 // Hooks
 export { useOfferings } from "./hooks/use-offerings.ts";
 export { usePaywall } from "./hooks/use-paywall.ts";
-export { useRestore } from "./hooks/use-restore.ts";
+export { usePurchaseFlow } from "./hooks/use-purchase-flow.ts";
 
 // Errors
 export type { PaymentsError, PaymentsErrorCode, PaymentsOperation } from "./errors.ts";
@@ -19,4 +19,6 @@ export type {
   PaymentsEvent,
   PaymentsEventMap,
   PaymentsEventParams,
+  PurchaseOutcome,
+  RestoreOutcome,
 } from "./types.ts";

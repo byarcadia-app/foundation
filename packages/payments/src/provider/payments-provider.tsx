@@ -12,14 +12,19 @@ import {
 } from "react";
 import Purchases, {
   type CustomerInfo,
+  type MakePurchaseResult,
   PURCHASES_ERROR_CODE,
   type PurchasesPackage,
 } from "react-native-purchases";
 
 import { errors, operations, type PaymentsError, type PaymentsOperation } from "#src/errors.ts";
-import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
+import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
 
-import { PaymentsInternalsContext, type PaymentsInternals } from "./internals.ts";
+import {
+  PaymentsInternalsContext,
+  type PaymentsInternals,
+  type PendingAction,
+} from "./internals.ts";
 
 const isCancellation = (
   error: unknown,
@@ -52,9 +57,6 @@ export type PaymentsContextValue = {
   /** The `CUSTOMER_INFO_FAILED` error of the start-up read, such as offline with no cache; null once customer info arrives. */
   customerInfoError: PaymentsError | null;
   managementURL: string | null;
-  /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
-  purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
-  restorePurchases: () => Promise<boolean>;
 };
 
 export const PaymentsContext: Context<PaymentsContextValue | null> =
@@ -90,7 +92,7 @@ type PaymentsProviderProps<Source extends string> = {
 
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
- * state with every hook of this Package below it. `Source` is the union the app gives `useRestore`.
+ * state with every hook of this Package below it. `Source` is the union the app gives `usePurchaseFlow`.
  */
 export const PaymentsProvider = <Source extends string = never>({
   children,
@@ -149,7 +151,7 @@ export const PaymentsProvider = <Source extends string = never>({
   const onTrackEvent = useCallback(
     (...event: PaymentsEvent<string>) => {
       callApp("trackEvent", () => {
-        // SAFETY: a source comes from a paywall, or from a `useRestore` call the app types with the
+        // SAFETY: a source comes from a paywall, or from a `usePurchaseFlow` call the app types with the
         // same `Source` union it gives this provider.
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
         latest.current.callbacks?.onTrackEvent?.(...(event as PaymentsEvent<Source>));
@@ -163,18 +165,6 @@ export const PaymentsProvider = <Source extends string = never>({
       report(error.cause, operations[error.code]);
     },
     [report],
-  );
-
-  const defaultOffering = offerings?.default ?? "default";
-  const rescueOffering = offerings?.rescue ?? "rescue";
-  const internals = useMemo<PaymentsInternals>(
-    () => ({
-      onTrackEvent,
-      onError,
-      callApp,
-      offerings: { default: defaultOffering, rescue: rescueOffering },
-    }),
-    [onTrackEvent, onError, callApp, defaultOffering, rescueOffering],
   );
 
   const updateCustomerInformation = useCallback(
@@ -280,41 +270,99 @@ export const PaymentsProvider = <Source extends string = never>({
     };
   }, [updateCustomerInformation, update, onError]);
 
-  const purchasePackage = useCallback(
-    async (pack: PurchasesPackage): Promise<boolean | undefined> => {
-      try {
-        const result = await Purchases.purchasePackage(pack);
-        updateCustomerInformation(result.customerInfo);
+  const purchase = useCallback(
+    async (pack: PurchasesPackage): Promise<Exclude<PurchaseOutcome, "busy">> => {
+      let result: MakePurchaseResult;
 
-        return (
-          result.customerInfo.entitlements.active[latest.current.entitlementName] !== undefined
-        );
+      try {
+        result = await Purchases.purchasePackage(pack);
       } catch (error: unknown) {
-        // `undefined` is reserved for a cancel, so callers can tell it from a failure.
         if (isCancellation(error)) {
-          return undefined;
+          return "cancelled";
         }
 
         onError(errors.PURCHASE_FAILED(error, pack));
 
-        return false;
+        return "failed";
       }
+
+      updateCustomerInformation(result.customerInfo);
+
+      if (result.customerInfo.entitlements.active[latest.current.entitlementName] === undefined) {
+        onError(errors.PURCHASE_NOT_ENTITLED(pack));
+
+        return "failed";
+      }
+
+      return "purchased";
     },
     [updateCustomerInformation, onError],
   );
 
-  const restorePurchases = useCallback(async (): Promise<boolean> => {
-    try {
-      const customerInfo = await Purchases.restorePurchases();
-      updateCustomerInformation(customerInfo);
+  const restore = useCallback(async (): Promise<Exclude<RestoreOutcome, "busy">> => {
+    let info: CustomerInfo;
 
-      return customerInfo.entitlements.active[latest.current.entitlementName] !== undefined;
+    try {
+      info = await Purchases.restorePurchases();
     } catch (error) {
       onError(errors.RESTORE_FAILED(error));
 
-      return false;
+      return "failed";
     }
+
+    updateCustomerInformation(info);
+
+    return info.entitlements.active[latest.current.entitlementName] === undefined
+      ? "nothingFound"
+      : "restored";
   }, [updateCustomerInformation, onError]);
+
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  // A ref as well as state: two taps in one frame both run before `pending` renders.
+  const inFlight = useRef(false);
+
+  const runExclusive = useCallback(
+    async <Outcome,>(kind: PendingAction, action: () => Promise<Outcome>) => {
+      if (inFlight.current) {
+        return "busy" as const;
+      }
+
+      inFlight.current = true;
+      setPending(kind);
+
+      try {
+        return await action();
+      } finally {
+        inFlight.current = false;
+        setPending(null);
+      }
+    },
+    [],
+  );
+
+  const defaultOffering = offerings?.default ?? "default";
+  const rescueOffering = offerings?.rescue ?? "rescue";
+  const internals = useMemo<PaymentsInternals>(
+    () => ({
+      onTrackEvent,
+      onError,
+      offerings: { default: defaultOffering, rescue: rescueOffering },
+      pending,
+      runExclusive,
+      purchase,
+      restore,
+    }),
+    [
+      onTrackEvent,
+      onError,
+      defaultOffering,
+      rescueOffering,
+      pending,
+      runExclusive,
+      purchase,
+      restore,
+    ],
+  );
 
   // Read here, not by the app, so an override left in place never grants Pro in a Release build.
   const override = __DEV__ ? devOverride : undefined;
@@ -331,10 +379,8 @@ export const PaymentsProvider = <Source extends string = never>({
       initError: state.initError,
       customerInfoError: state.customerInfoError,
       managementURL: state.managementURL,
-      purchasePackage,
-      restorePurchases,
     }),
-    [override, isStoreAnswer, state, purchasePackage, restorePurchases],
+    [override, isStoreAnswer, state],
   );
 
   return (

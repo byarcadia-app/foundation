@@ -1,7 +1,7 @@
 import type { Analytics, EventRegistry, PropRegistry } from "@byarcadia-app/analytics";
 import { describe, expectTypeOf, it } from "vite-plus/test";
 
-import { useRestore } from "./hooks/use-restore.ts";
+import { usePurchaseFlow } from "./hooks/use-purchase-flow.ts";
 import type { PaymentsConfig } from "./types.ts";
 
 /** The sources an app restores from beyond the two paywalls. */
@@ -79,13 +79,13 @@ const trackPayments: OnTrackEvent = (name, params) => {
 };
 
 // The type check proves these: a restore names the app's union and takes a source only from it.
-const useSettingsRestore = () => useRestore<AppRestoreSource>({ source: "settings" });
+const useSettingsRestore = () => usePurchaseFlow<AppRestoreSource>("settings");
 const useUnnamedRestore = () =>
   // @ts-expect-error: a call that names no union takes no source.
-  useRestore({ source: "settings" });
+  usePurchaseFlow("settings");
 const useMisspelledRestore = () =>
   // @ts-expect-error: "setings" is not one of the app's sources.
-  useRestore<AppRestoreSource>({ source: "setings" });
+  usePurchaseFlow<AppRestoreSource>("setings");
 
 describe("PaymentsEvent with an @byarcadia-app/analytics registry", () => {
   it("passes every event to track as it arrives", () => {
