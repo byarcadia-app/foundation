@@ -3,7 +3,7 @@ import { use } from "react";
 import { PaymentsContext, type PaymentsContextValue } from "./payments-provider.tsx";
 
 /**
- * Entitlement state and purchase actions from the nearest `PaymentsProvider`.
+ * Entitlement state from the nearest `PaymentsProvider`.
  */
 export const usePayments = (): PaymentsContextValue => {
   const context = use(PaymentsContext);

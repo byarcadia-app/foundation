@@ -1,17 +1,9 @@
 import { act, render, waitFor } from "@testing-library/react";
-import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
+import Purchases from "react-native-purchases";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  annualPackage,
-  customerInfo,
-  emitCustomerInfo,
-  entitlement,
-  listenerCount,
-  purchaseResult,
-  purchasesError,
-} from "#src/testing/index.ts";
+import { customerInfo, emitCustomerInfo, entitlement, listenerCount } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 
@@ -25,13 +17,6 @@ async function renderReady(props: ProviderProps = {}) {
   return rendered;
 }
 
-// Failures the SDK reports.
-const FAILURE_CODE_NAMES = [
-  "STORE_PROBLEM_ERROR",
-  "NETWORK_ERROR",
-  "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR",
-] as const;
-
 /** A trial the person has cancelled: Pro until it ends, then nothing. */
 const cancelledTrial = () => customerInfo([entitlement({ periodType: "TRIAL", willRenew: false })]);
 
@@ -43,7 +28,7 @@ describe("PaymentsProvider", () => {
     expect(Purchases.setLogLevel).not.toHaveBeenCalled();
   });
 
-  it("hands usePayments the entitlement and the store actions, not its own plumbing", async () => {
+  it("hands usePayments the entitlement state, not its own plumbing or store actions", async () => {
     const { result } = await renderReady({
       callbacks: { onError: vi.fn(), onTrackEvent: vi.fn() },
     });
@@ -57,8 +42,6 @@ describe("PaymentsProvider", () => {
       "isPro",
       "isReady",
       "managementURL",
-      "purchasePackage",
-      "restorePurchases",
       "willRenew",
     ]);
   });
@@ -365,113 +348,5 @@ describe("PaymentsProvider", () => {
 
     expect(listenerCount()).toBe(0);
     expect(Purchases.getCustomerInfo).not.toHaveBeenCalled();
-  });
-
-  describe("purchasePackage", () => {
-    it("resolves true and makes the person Pro when the purchase grants the entitlement", async () => {
-      const { result } = await renderReady();
-      const pkg = annualPackage();
-      vi.mocked(Purchases.purchasePackage).mockResolvedValue(
-        purchaseResult(customerInfo([entitlement()]), pkg),
-      );
-
-      let outcome: boolean | undefined;
-      await act(async () => {
-        outcome = await result.current.purchasePackage(pkg);
-      });
-
-      expect(outcome).toBe(true);
-      expect(result.current.isPro).toBe(true);
-    });
-
-    it("resolves false when the purchase leaves the entitlement inactive", async () => {
-      const { result } = await renderReady();
-      const pkg = annualPackage();
-      vi.mocked(Purchases.purchasePackage).mockResolvedValue(purchaseResult(customerInfo(), pkg));
-
-      let outcome: boolean | undefined;
-      await act(async () => {
-        outcome = await result.current.purchasePackage(pkg);
-      });
-
-      expect(outcome).toBe(false);
-    });
-
-    it("resolves undefined and reports nothing when the person cancels", async () => {
-      const onError = vi.fn();
-      const { result } = await renderReady({ callbacks: { onError } });
-      vi.mocked(Purchases.purchasePackage).mockRejectedValue(
-        purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
-      );
-
-      let outcome: boolean | undefined = false;
-      await act(async () => {
-        outcome = await result.current.purchasePackage(annualPackage());
-      });
-
-      expect(outcome).toBeUndefined();
-      expect(onError).not.toHaveBeenCalled();
-    });
-
-    it.each(FAILURE_CODE_NAMES)(
-      "resolves false and reports PURCHASE_FAILED on %s, never a cancel",
-      async (name) => {
-        const onError = vi.fn();
-        const { result } = await renderReady({ callbacks: { onError } });
-        const pkg = annualPackage();
-        const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
-        vi.mocked(Purchases.purchasePackage).mockRejectedValue(failure);
-
-        let outcome: boolean | undefined;
-        await act(async () => {
-          outcome = await result.current.purchasePackage(pkg);
-        });
-
-        expect(outcome).toBe(false);
-        expect(onError).toHaveBeenCalledExactlyOnceWith(failure, { operation: "purchase" });
-      },
-    );
-  });
-
-  describe("restorePurchases", () => {
-    it("resolves true and makes the person Pro when the entitlement comes back", async () => {
-      const { result } = await renderReady();
-      vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
-
-      let outcome = false;
-      await act(async () => {
-        outcome = await result.current.restorePurchases();
-      });
-
-      expect(outcome).toBe(true);
-      expect(result.current.isPro).toBe(true);
-    });
-
-    it("resolves false when nothing is restored", async () => {
-      const { result } = await renderReady();
-      vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo());
-
-      let outcome = true;
-      await act(async () => {
-        outcome = await result.current.restorePurchases();
-      });
-
-      expect(outcome).toBe(false);
-    });
-
-    it.each(FAILURE_CODE_NAMES)("resolves false and reports RESTORE_FAILED on %s", async (name) => {
-      const onError = vi.fn();
-      const { result } = await renderReady({ callbacks: { onError } });
-      const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
-      vi.mocked(Purchases.restorePurchases).mockRejectedValue(failure);
-
-      let outcome = true;
-      await act(async () => {
-        outcome = await result.current.restorePurchases();
-      });
-
-      expect(outcome).toBe(false);
-      expect(onError).toHaveBeenCalledExactlyOnceWith(failure, { operation: "restore" });
-    });
   });
 });

@@ -212,23 +212,19 @@ Every hook must be used inside `PaymentsProvider`.
 
 ### usePayments
 
-| field                  | meaning                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                                              |
-| `isReady`              | the app configured RevenueCat, and the provider listens to it                                                     |
-| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known                                                   |
-| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                                                        |
-| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one                                                |
-| `initError`            | the `INIT_FAILED` error when the provider could not start                                                         |
-| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives                                     |
-| `managementURL`        | the store's subscription management page                                                                          |
-| `purchasePackage`      | resolves `true` with the entitlement active after it, `false` on a failure or without it, `undefined` on a cancel |
-| `restorePurchases`     | resolves `true` when the restored purchases carry the entitlement                                                 |
+| field                  | meaning                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                          |
+| `isReady`              | the app configured RevenueCat, and the provider listens to it                 |
+| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known               |
+| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                    |
+| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one            |
+| `initError`            | the `INIT_FAILED` error when the provider could not start                     |
+| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives |
+| `managementURL`        | the store's subscription management page                                      |
 
-`purchasePackage` also resolves `false` when the store completes the purchase but the entitlement
-stays inactive, with no `onError`; a failure reaches `onError` as `"purchase"`. A
-failed `restorePurchases` reaches it as `"restore"`. Neither tracks an event: the paywall and
-`useRestore` do.
+`usePayments` holds entitlement state only. A purchase and a restore go through
+[`usePurchaseFlow`](#usepurchaseflow).
 
 Customer info may never arrive: offline on a fresh install, the start-up read fails with
 `CUSTOMER_INFO_FAILED`. So wait for `isCustomerInfoLoaded` where the entitlement decides what to
@@ -275,59 +271,74 @@ const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurc
     variant: "main",
     monthlyOffer,
     annualOffer,
-    onPurchaseSuccess: () => router.back(),
     termsUrl: "https://example.com/terms",
     privacyUrl: "https://example.com/privacy",
   });
 
-const rescue = usePaywall({ variant: "rescue", rescueOffer, onPurchaseSuccess: router.back });
+const rescue = usePaywall({ variant: "rescue", rescueOffer });
 ```
 
-| option                                | meaning                                                                              |
-| ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `variant`                             | `"main"` or `"rescue"`                                                               |
-| `monthlyOffer`, `annualOffer`         | `"main"`: the plans from `useOfferings`; a purchase does nothing until both are set  |
-| `rescueOffer`                         | `"rescue"`: the package to sell; a purchase does nothing until it is set             |
-| `onClose`                             | the close button was pressed                                                         |
-| `onPurchaseSuccess`                   | a purchase left the entitlement active; `"main"` passes the plan, `"rescue"` nothing |
-| `onPurchaseFailed`                    | a purchase failed, or left the entitlement inactive; a cancel calls nothing          |
-| `onRestoreSuccess`, `onRestoreFailed` | a restore brought the entitlement back; it found nothing, or failed                  |
-| `termsUrl`, `privacyUrl`              | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`         |
+| option                        | meaning                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `variant`                     | `"main"` or `"rescue"`                                                                     |
+| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` until both are set |
+| `rescueOffer`                 | `"rescue"`: the package to sell; a purchase resolves `"failed"` until it is set            |
+| `onClose`                     | the close button was pressed                                                               |
+| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`               |
 
-| field                                              | meaning                                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `isPurchasing`                                     | a purchase or a restore runs                                                 |
-| `handlePurchasePackage`                            | buys the chosen plan, or the rescue package                                  |
-| `handleRestorePurchases`                           | restores, with the source `"paywall"` or `"rescue_paywall"`                  |
-| `handleClosePress`                                 | calls `onClose`                                                              |
-| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl` when set                                    |
-| `subscriptionType`, `handleSubscriptionTypeChange` | `"main"` only: the chosen plan, `"annual"` at first, and the call that picks |
+| field                                              | meaning                                                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `isPurchasing`                                     | a purchase or a restore runs, from this screen or another                                |
+| `handlePurchasePackage`                            | buys the chosen plan, or the rescue package; resolves a `PurchaseOutcome`                |
+| `handleRestorePurchases`                           | restores, with the source `"paywall"` or `"rescue_paywall"`; resolves a `RestoreOutcome` |
+| `handleClosePress`                                 | calls `onClose`                                                                          |
+| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl` when set                                                |
+| `subscriptionType`, `handleSubscriptionTypeChange` | `"main"` only: the chosen plan, `"annual"` at first, and the call that picks             |
 
 Each handler tracks its event before it acts, a legal link's event even without its URL, and every
-event carries `is_rescue_offer`. A cancelled purchase is tracked as `paywall_purchase_cancelled`
-and calls no failure callback.
+event carries `is_rescue_offer`. A purchase and a restore are `usePurchaseFlow`'s: the outcome and
+the events are the ones it names, and the paywall adds no callback for them. A purchase with no offer
+for the chosen plan resolves `"failed"` with no store call, event or `onError`.
 
-A paywall runs one store action at a time. A purchase or restore pressed while one runs does
-nothing, even two taps in one frame, and `isPurchasing` covers both.
-
-### useRestore
+### usePurchaseFlow
 
 ```tsx
-const { restore, isRestoring } = useRestore<RestoreSource>({
-  source: "settings",
-  onRestoreFailed: () => showNotice(t("restore.nothingFound")),
-});
+const { purchase, restore, pending } = usePurchaseFlow<RestoreSource>("settings");
+
+const outcome = await restore();
+if (outcome === "nothingFound") {
+  showNotice(t("restore.nothingFound"));
+}
 ```
 
-`restore()` resolves `true` when the restored purchases carry the entitlement, and calls
-`onRestoreSuccess`. A store that finds nothing and a store that fails both resolve `false` and call
-`onRestoreFailed`. A call while one runs tracks nothing and gets that one's answer, and a store that fails also
-reaches `onError` as `"restore"`. The paywall restores the same way, with `source` `"paywall"`
-or `"rescue_paywall"`.
+The one way to purchase or restore. `purchase(pack, plan)` takes a `PurchasesPackage` and the plan,
+`"monthly"`, `"annual"` or `"rescue"`, which feeds the purchase events. `restore()` takes nothing; the
+`source` the hook got feeds the restore events. Both resolve a named outcome and never reject.
+`pending` is `"purchase"`, `"restore"` or `null`.
+
+| action     | outcome          | when                                                                 | event tracked after the start | `onError`                                                  |
+| ---------- | ---------------- | -------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| `purchase` | `"purchased"`    | the store completed it and the entitlement is active                 | `paywall_purchase_success`    | none                                                       |
+| `purchase` | `"cancelled"`    | the person cancelled                                                 | `paywall_purchase_cancelled`  | none                                                       |
+| `purchase` | `"failed"`       | the store threw, or completed it with the entitlement still inactive | `paywall_purchase_failed`     | `"purchase"`: `PURCHASE_FAILED` or `PURCHASE_NOT_ENTITLED` |
+| `restore`  | `"restored"`     | the entitlement comes back                                           | `restore_purchases_success`   | none                                                       |
+| `restore`  | `"nothingFound"` | the store answered without the entitlement                           | `restore_failed`              | none                                                       |
+| `restore`  | `"failed"`       | the store threw                                                      | `restore_failed`              | `"restore"`: `RESTORE_FAILED`                              |
+| either     | `"busy"`         | another purchase or restore runs                                     | none                          | none                                                       |
+
+An action runs in this order: `pending` is set, the start event (`paywall_purchase_package` or
+`restore_purchases`) is tracked, the store is called, customer info is applied (the app's
+`onCustomerInfoUpdated`), the outcome is named and a failure reaches `onError`, the outcome event is
+tracked, `pending` clears, and the promise resolves.
+
+One purchase or restore runs at a time under a `PaymentsProvider`, from any screen. A call while one
+runs, even two taps in one frame or a restore from a second screen while the paywall purchases,
+resolves `"busy"` at once: no store call, no event, no app callback and no `onError`. Show the
+person nothing for `"busy"`; the action that runs shows its own state, and `pending` says so.
 
 Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
 `onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
-and any `source` in a call that names no union.
+and any `source` in a call that names no union. `PurchaseOutcome` and `RestoreOutcome` are exported.
 
 ## Events
 
@@ -350,7 +361,7 @@ written as `(name, params)` sees `params` narrow with `name`.
 
 Each param is a literal from a closed list or a boolean, and every call of an event carries all of
 its params, so a registry that declares them takes each event as it arrives. The app names the
-sources it gives `useRestore` once, as a union, and types its handler with it:
+sources it gives `usePurchaseFlow` once, as a union, and types its handler with it:
 
 ```ts
 type RestoreSource = "settings";
@@ -388,20 +399,17 @@ interface PaymentsError {
 | ----------------------- | -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
 | `"init"`                | `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
 | `"customerInfo"`        | `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
-| `"purchase"`            | `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
+| `"purchase"`            | `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchase` resolves `"failed"`                    |
+| `"purchase"`            | `PURCHASE_NOT_ENTITLED`    | the store completes a purchase and the entitlement stays inactive             | `purchase` resolves `"failed"`                    |
 | `"offerings"`           | `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
 | `"trialEligibility"`    | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
-| `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
+| `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restore` resolves `"failed"`                     |
 | `"customerInfoUpdated"` | none                       | your `onCustomerInfoUpdated` throws                                           | none                                              |
 | `"trackEvent"`          | none                       | your `onTrackEvent` throws                                                    | none                                              |
-| `"purchaseSuccess"`     | none                       | your paywall's `onPurchaseSuccess` throws                                     | none                                              |
-| `"purchaseFailed"`      | none                       | your paywall's `onPurchaseFailed` throws                                      | none                                              |
-| `"restoreSuccess"`      | none                       | your `onRestoreSuccess` throws                                                | none                                              |
-| `"restoreFailed"`       | none                       | your `onRestoreFailed` throws                                                 | none                                              |
 
 A throw from one of your own callbacks is not a store failure. The Package settles the store's
 answer first, writes its state, and then calls your callback: a purchase that went through still
-reads as a success, and a restore that found the purchase still resolves `true`. The throw reaches
+resolves `"purchased"`, and a restore that found the purchase still resolves `"restored"`. The throw reaches
 `onError` under the callback's name without `on`, in lower camel case. A throw from `onError` itself
 is rethrown on a later task, where React Native's global handler, and Sentry with it, receives it.
 So is a throw from your callback when you passed no `onError`: the Package never drops it. The
@@ -421,10 +429,9 @@ reports. Decide per operation whether the app reports it, shows it or lets it pa
   `Purchases.configure` for a missing key or a Test Store key in a Release build. `refetch()`
   loads nothing then. Fix the setup in development; in a Release build, report it.
 
-The person sees a message from the paywall's callbacks, not from `onError`, in the app's own
-copy: `onPurchaseFailed` and `onRestoreFailed` are where it shows an alert. `onPurchaseFailed` also
-runs when the store completes a purchase that leaves the entitlement inactive, which reaches no
-`onError`, and a purchase the person cancels calls neither.
+The person sees a message from the outcome, not from `onError`, in the app's own copy: show an
+alert for `"failed"` from `purchase` and `restore`, and a notice for `"nothingFound"`. A purchase the
+person cancels resolves `"cancelled"`, and `"busy"` needs no message.
 
 ## Testing
 
@@ -514,7 +521,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 It replaces `@byarcadia-app/plutus@0.2.0`, ships ESM only, and names each `Plutus*` export
-`Payments*`. `willRenew`, `customerInfoError`, `devOverride`, `useRestore`, the paywall guard and
+`Payments*`. `willRenew`, `customerInfoError`, `devOverride`, the purchase flow, the paywall guard and
 `isTestStoreKeyInRelease` come from Grateful Me: `byarcadia-app/grateful-me-app-v2` at `7093192f`.
 
 ## License

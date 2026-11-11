@@ -1,11 +1,11 @@
 import { JSX, ReactNode } from "react";
 import { CustomerInfo, PurchasesPackage } from "react-native-purchases";
-type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
+type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "PURCHASE_NOT_ENTITLED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
 /**
  * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
  * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
  */
-type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "trackEvent" | "purchaseSuccess" | "purchaseFailed" | "restoreSuccess" | "restoreFailed";
+type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "trackEvent";
 type PaymentsError = {
   readonly code: PaymentsErrorCode;
   readonly message: string;
@@ -31,9 +31,13 @@ type RestoreParams<Source extends string> = {
 type PaywallScreen = {
   is_rescue_offer: boolean;
 };
+/** How a purchase ends: `"busy"` when another purchase or restore already runs, so nothing started. */
+type PurchaseOutcome = "purchased" | "cancelled" | "failed" | "busy";
+/** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
+type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
 /**
  * Each event this Package tracks, by name, with its params. `Source` is the union of sources the app
- * gives `useRestore`; the paywalls add `"paywall"` and `"rescue_paywall"`.
+ * gives `usePurchaseFlow`; the paywalls add `"paywall"` and `"rescue_paywall"`.
  */
 type PaymentsEventMap<Source extends string = never> = {
   paywall_subscription_type_changed: {
@@ -56,7 +60,7 @@ type PaymentsEventMap<Source extends string = never> = {
  */
 type PaymentsEvent<Source extends string = never> = { [Name in keyof PaymentsEventMap]: [name: Name, params: PaymentsEventMap<Source>[Name]]; }[keyof PaymentsEventMap];
 /**
- * Props of `PaymentsProvider`. `Source` is the union of sources the app gives `useRestore`.
+ * Props of `PaymentsProvider`. `Source` is the union of sources the app gives `usePurchaseFlow`.
  *
  * @example
  * const config: PaymentsConfig<"settings"> = { entitlementName: "Pro" };
@@ -100,20 +104,17 @@ type PaymentsContextValue = {
   /** The `CUSTOMER_INFO_FAILED` error of the start-up read, such as offline with no cache; null once customer info arrives. */
   customerInfoError: PaymentsError | null;
   managementURL: string | null;
-  /** `true` on success, `false` on a failure, `undefined` when the person cancelled. */
-  purchasePackage: (pack: PurchasesPackage) => Promise<boolean | undefined>;
-  restorePurchases: () => Promise<boolean>;
 };
 type PaymentsProviderProps<Source extends string> = {
   children: ReactNode;
 } & PaymentsConfig<Source>;
 /**
  * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
- * state with every hook of this Package below it. `Source` is the union the app gives `useRestore`.
+ * state with every hook of this Package below it. `Source` is the union the app gives `usePurchaseFlow`.
  */
 export declare const PaymentsProvider: <Source extends string = never>({ children, entitlementName, devOverride, offerings, callbacks }: PaymentsProviderProps<Source>) => JSX.Element;
 /**
- * Entitlement state and purchase actions from the nearest `PaymentsProvider`.
+ * Entitlement state from the nearest `PaymentsProvider`.
  */
 export declare const usePayments: () => PaymentsContextValue;
 /**
@@ -144,9 +145,6 @@ export declare const useOfferings: (options?: UseOfferingsOptions) => UseOfferin
 type SubscriptionType = "monthly" | "annual";
 type SharedPaywallOptions = {
   onClose?: () => void;
-  onPurchaseFailed?: () => void;
-  onRestoreSuccess?: () => void;
-  onRestoreFailed?: () => void;
   termsUrl?: string;
   privacyUrl?: string;
 };
@@ -155,21 +153,19 @@ type MainPaywallOptions = {
   variant: "main";
   monthlyOffer?: PurchasesPackage | undefined;
   annualOffer?: PurchasesPackage | undefined;
-  onPurchaseSuccess?: (subscriptionType: SubscriptionType) => void;
 } & SharedPaywallOptions;
 /** The rescue paywall: one discounted package. */
 type RescuePaywallOptions = {
   variant: "rescue";
   rescueOffer?: PurchasesPackage | undefined;
-  onPurchaseSuccess?: () => void;
 } & SharedPaywallOptions;
 type PaywallActions = {
   isPurchasing: boolean;
   handleTermsPress: () => void;
   handlePrivacyPress: () => void;
   handleClosePress: () => void;
-  handleRestorePurchases: () => Promise<void>;
-  handlePurchasePackage: () => Promise<void>;
+  handleRestorePurchases: () => Promise<RestoreOutcome>;
+  handlePurchasePackage: () => Promise<PurchaseOutcome>;
 };
 type MainPaywallResult = {
   subscriptionType: SubscriptionType;
@@ -177,25 +173,24 @@ type MainPaywallResult = {
 } & PaywallActions;
 /**
  * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen
- * plan, `"rescue"` sells its single package. A cancelled purchase is tracked as
- * `paywall_purchase_cancelled` and calls no failure callback.
+ * plan, `"rescue"` sells its single package. A purchase and a restore resolve the outcome of
+ * `usePurchaseFlow`; a purchase with no offer for the chosen plan resolves `"failed"` and does nothing else.
  */
 export declare function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export declare function usePaywall(options: RescuePaywallOptions): PaywallActions;
-type UseRestoreOptions<Source extends string> = {
-  /** Where the restore starts, such as `"settings"`; each event it tracks carries it. */
-  source: NoInfer<Source>;
-  onRestoreSuccess?: (() => void) | undefined;
-  onRestoreFailed?: (() => void) | undefined;
-};
-type UseRestoreResult = {
-  /** Resolves true when the entitlement comes back. A call while one runs gets that one's answer. */
-  restore: () => Promise<boolean>;
-  isRestoring: boolean;
+type Plan = "monthly" | "annual" | "rescue";
+type PurchaseFlow = {
+  /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
+  purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;
+  /** Restores purchases; `source` feeds the restore events. Never rejects. */
+  restore: () => Promise<RestoreOutcome>;
+  /** The action that runs under the provider, from any screen. */
+  pending: "purchase" | "restore" | null;
 };
 /**
- * Restores purchases from any screen and reports the outcome: a store that finds nothing and a
- * store that fails both call `onRestoreFailed`. `source` is one of `Source`, the union the call names.
+ * The one way to purchase or restore: each action resolves a named outcome and never rejects. A call
+ * while another runs under the provider resolves `"busy"`. `source` is one of `Source`, which each
+ * restore event carries.
  */
-export declare const useRestore: <Source extends string = never>(options: UseRestoreOptions<Source>) => UseRestoreResult;
-export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation };
+export declare const usePurchaseFlow: <Source extends string = never>(source: NoInfer<Source>) => PurchaseFlow;
+export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PurchaseOutcome, RestoreOutcome };
