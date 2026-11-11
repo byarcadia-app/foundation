@@ -375,10 +375,11 @@
       "id": "reminders-create",
       "name": "createReminders, the permission and the schedule",
       "group": "reminders",
-      "summary": "Reads and requests the permission, stores the rhythm, and schedules it under the app's prefix, one call at a time",
+      "summary": "Reads and requests the permission, stores the rhythm, and schedules it and the trial notice in one queue",
       "code": [
         "packages/reminders/src/create-reminders.ts",
         "packages/reminders/src/notifications.ts",
+        "packages/reminders/src/queue.ts",
         "packages/reminders/src/schedule.ts",
         "packages/reminders/src/use-reminder-permission.ts"
       ],
@@ -390,9 +391,9 @@
     },
     {
       "id": "reminders-trial-notice",
-      "name": "createTrialNotice, the trial-end notice",
+      "name": "applyTrialNotice, the trial-end notice",
       "group": "reminders",
-      "summary": "Schedules one notice a day before a trial ends, with the night rule, one call at a time, under an id of its own",
+      "summary": "Schedules one notice a day before a trial ends, with the night rule, in the rhythm's queue, under its own id",
       "code": ["packages/reminders/src/trial-notice.ts"],
       "docs": ["packages/reminders/README.md#trial-notice"]
     },

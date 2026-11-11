@@ -18,6 +18,8 @@ export type FakeRequest =
 
 export type FakeNotifications = ReminderNotifications<FakeContent, typeof TRIGGER_TYPES> &
   TrialNoticeNotifications<FakeContent, typeof TRIGGER_TYPES> & {
+    /** One call for a reminder's request and a notice's alike. */
+    scheduleNotificationAsync: (request: FakeRequest) => Promise<string>;
     /** What iOS has scheduled, in the order it was scheduled. */
     scheduled: FakeRequest[];
     /** What iOS reports, until the person answers its dialog. */

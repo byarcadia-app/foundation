@@ -140,17 +140,40 @@ describe("useReminderPermission", () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it("rethrows a failed read on a later task when the app passes no onError", async () => {
+  it("drops a failed read, and throws nothing on a later task, when the app passes no onError", async () => {
     const notifications = createFakeNotifications(GRANTED);
-    const failure = new Error("native module failed");
-    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(failure);
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(
+      new Error("native module failed"),
+    );
     const { useReminderPermission } = createAppReminders({ notifications });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    const { result } = renderHook(() => useReminderPermission());
+    await act(async () => {});
+
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    expect(result.current.permission).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("rethrows on a later task when onError itself throws", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(
+      new Error("native module failed"),
+    );
+    const reporterFailure = new Error("reporter failed");
+    const { useReminderPermission } = createAppReminders({
+      notifications,
+      onError: () => {
+        throw reporterFailure;
+      },
+    });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
 
     renderHook(() => useReminderPermission());
     await act(async () => {});
 
-    expect(() => vi.runOnlyPendingTimers()).toThrow(failure);
+    expect(() => vi.runOnlyPendingTimers()).toThrow(reporterFailure);
     vi.useRealTimers();
   });
 });

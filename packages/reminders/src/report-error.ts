@@ -5,8 +5,9 @@ export type RemindersOperation = "readPermission" | "tap";
 export type RemindersOnError = (cause: unknown, context: { operation: RemindersOperation }) => void;
 
 /**
- * Hands a failure nobody awaits to the app's `onError`. Without one, or when it throws, a later
- * task rethrows it, so React Native's global handler receives it and the caller's flow carries on.
+ * Hands a failure nobody awaits to the app's `onError`. Without one, a vendor SDK's failure is
+ * dropped, since a rethrow ends a release build; any other failure, and a throw from `onError`,
+ * is rethrown on a later task.
  */
 export function reportError(
   onError: RemindersOnError | undefined,
@@ -15,6 +16,9 @@ export function reportError(
 ): void {
   try {
     if (onError === undefined) {
+      if (operation === "readPermission") {
+        return;
+      }
       throw cause;
     }
     onError(cause, { operation });
