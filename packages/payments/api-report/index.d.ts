@@ -1,8 +1,11 @@
 import { JSX, ReactNode } from "react";
 import { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
-/** The call a failure belongs to, as `callbacks.onError` receives it. */
-type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore";
+/**
+ * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
+ * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
+ */
+type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "trackEvent" | "purchaseSuccess" | "purchaseFailed" | "restoreSuccess" | "restoreFailed";
 type PaymentsError = {
   readonly code: PaymentsErrorCode;
   readonly message: string;
