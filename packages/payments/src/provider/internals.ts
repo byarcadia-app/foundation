@@ -1,16 +1,14 @@
 import { type Context, createContext, use } from "react";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import type { PaymentsError, PaymentsOperation } from "#src/errors.ts";
-import type { PaymentsEvent } from "#src/types.ts";
+import type { PaymentsError } from "#src/errors.ts";
+import type { PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
 
 /** What the provider hands the hooks of this Package and no one else. */
 export type PaymentsInternals = {
   /** Tracks an event; a throw from the app's `onTrackEvent` reaches `onError` as `"trackEvent"`. */
   onTrackEvent: (...event: PaymentsEvent<string>) => void;
   onError: (error: PaymentsError) => void;
-  /** Calls a callback of the app once the Package has settled its own result; a throw reaches `onError` under `operation`. */
-  callApp: (operation: PaymentsOperation, call: () => void) => void;
   offerings: { default: string; rescue: string };
   /** The one purchase or restore that runs under this provider, if any. */
   pending: PendingAction | null;
@@ -23,9 +21,9 @@ export type PaymentsInternals = {
     action: () => Promise<Outcome>,
   ) => Promise<Outcome | "busy">;
   /** One store purchase, its customer info applied; a failure has reached `onError`. */
-  purchase: (pack: PurchasesPackage) => Promise<"purchased" | "cancelled" | "failed">;
+  purchase: (pack: PurchasesPackage) => Promise<Exclude<PurchaseOutcome, "busy">>;
   /** One store restore, its customer info applied; a failure has reached `onError`. */
-  restore: () => Promise<"restored" | "nothingFound" | "failed">;
+  restore: () => Promise<Exclude<RestoreOutcome, "busy">>;
 };
 
 export type PendingAction = "purchase" | "restore";

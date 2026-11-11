@@ -132,8 +132,9 @@ describe("usePaywall main", () => {
     expect(result.current.isPurchasing).toBe(false);
   });
 
-  it("resolves failed with no store call, event or error while an offer is missing", async () => {
+  it("resolves failed with no store call, event or error while the chosen plan has no offer", async () => {
     const { result, onTrackEvent, onError } = renderPaywall({ monthlyOffer: undefined });
+    act(() => result.current.handleSubscriptionTypeChange("monthly"));
     onTrackEvent.mockClear();
 
     let outcome;
@@ -145,6 +146,21 @@ describe("usePaywall main", () => {
     expect(Purchases.purchasePackage).not.toHaveBeenCalled();
     expect(onTrackEvent).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("buys the chosen plan while the other plan has no offer", async () => {
+    const { result, monthlyOffer } = renderPaywall({ annualOffer: undefined });
+    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+      purchaseResult(customerInfo([entitlement()]), monthlyOffer),
+    );
+
+    act(() => result.current.handleSubscriptionTypeChange("monthly"));
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.handlePurchasePackage();
+    });
+
+    expect(outcome).toBe("purchased");
   });
 
   it("resolves restored and tracks it as the paywall's when the entitlement comes back", async () => {

@@ -278,13 +278,13 @@ const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurc
 const rescue = usePaywall({ variant: "rescue", rescueOffer });
 ```
 
-| option                        | meaning                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------ |
-| `variant`                     | `"main"` or `"rescue"`                                                                     |
-| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` until both are set |
-| `rescueOffer`                 | `"rescue"`: the package to sell; a purchase resolves `"failed"` until it is set            |
-| `onClose`                     | the close button was pressed                                                               |
-| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`               |
+| option                        | meaning                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `variant`                     | `"main"` or `"rescue"`                                                                                     |
+| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` while the chosen plan has no offer |
+| `rescueOffer`                 | `"rescue"`: the package to sell; a purchase resolves `"failed"` until it is set                            |
+| `onClose`                     | the close button was pressed                                                                               |
+| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`                               |
 
 | field                                              | meaning                                                                                  |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |

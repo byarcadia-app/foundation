@@ -18,7 +18,7 @@ import Purchases, {
 } from "react-native-purchases";
 
 import { errors, operations, type PaymentsError, type PaymentsOperation } from "#src/errors.ts";
-import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
+import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
 
 import {
   PaymentsInternalsContext,
@@ -271,7 +271,7 @@ export const PaymentsProvider = <Source extends string = never>({
   }, [updateCustomerInformation, update, onError]);
 
   const purchase = useCallback(
-    async (pack: PurchasesPackage): Promise<"purchased" | "cancelled" | "failed"> => {
+    async (pack: PurchasesPackage): Promise<Exclude<PurchaseOutcome, "busy">> => {
       let result: MakePurchaseResult;
 
       try {
@@ -299,7 +299,7 @@ export const PaymentsProvider = <Source extends string = never>({
     [updateCustomerInformation, onError],
   );
 
-  const restore = useCallback(async (): Promise<"restored" | "nothingFound" | "failed"> => {
+  const restore = useCallback(async (): Promise<Exclude<RestoreOutcome, "busy">> => {
     let info: CustomerInfo;
 
     try {
@@ -346,7 +346,6 @@ export const PaymentsProvider = <Source extends string = never>({
     () => ({
       onTrackEvent,
       onError,
-      callApp,
       offerings: { default: defaultOffering, rescue: rescueOffering },
       pending,
       runExclusive,
@@ -356,7 +355,6 @@ export const PaymentsProvider = <Source extends string = never>({
     [
       onTrackEvent,
       onError,
-      callApp,
       defaultOffering,
       rescueOffering,
       pending,

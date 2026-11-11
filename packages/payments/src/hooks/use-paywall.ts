@@ -75,14 +75,9 @@ export function usePaywall(
       return options.rescueOffer ? purchase(options.rescueOffer, "rescue") : "failed";
     }
 
-    if (!options.monthlyOffer || !options.annualOffer) {
-      return "failed";
-    }
+    const offer = subscriptionType === "monthly" ? options.monthlyOffer : options.annualOffer;
 
-    return purchase(
-      subscriptionType === "monthly" ? options.monthlyOffer : options.annualOffer,
-      subscriptionType,
-    );
+    return offer ? purchase(offer, subscriptionType) : "failed";
   };
 
   const handleClosePress = () => {

@@ -178,19 +178,20 @@ type MainPaywallResult = {
  */
 export declare function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export declare function usePaywall(options: RescuePaywallOptions): PaywallActions;
+type PendingAction = "purchase" | "restore";
 type Plan = "monthly" | "annual" | "rescue";
 type PurchaseFlow = {
   /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
   purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;
-  /** Restores purchases; `source` feeds the restore events. Never rejects. */
+  /** Restores purchases; the hook's `source` feeds the restore events. Never rejects. */
   restore: () => Promise<RestoreOutcome>;
   /** The action that runs under the provider, from any screen. */
-  pending: "purchase" | "restore" | null;
+  pending: PendingAction | null;
 };
 /**
  * The one way to purchase or restore: each action resolves a named outcome and never rejects. A call
- * while another runs under the provider resolves `"busy"`. `source` is one of `Source`, which each
- * restore event carries.
+ * while another runs under the provider resolves `"busy"`. `source` is one of the app's `Source`
+ * union and goes on each restore event.
  */
 export declare const usePurchaseFlow: <Source extends string = never>(source: NoInfer<Source>) => PurchaseFlow;
 export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PurchaseOutcome, RestoreOutcome };

@@ -1,6 +1,6 @@
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { usePaymentsInternals } from "#src/provider/internals.ts";
+import { type PendingAction, usePaymentsInternals } from "#src/provider/internals.ts";
 import type { PaymentsEventMap, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
 
 type Plan = "monthly" | "annual" | "rescue";
@@ -8,10 +8,10 @@ type Plan = "monthly" | "annual" | "rescue";
 type PurchaseFlow = {
   /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
   purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;
-  /** Restores purchases; `source` feeds the restore events. Never rejects. */
+  /** Restores purchases; the hook's `source` feeds the restore events. Never rejects. */
   restore: () => Promise<RestoreOutcome>;
   /** The action that runs under the provider, from any screen. */
-  pending: "purchase" | "restore" | null;
+  pending: PendingAction | null;
 };
 
 const purchaseParams = (plan: Plan): PaymentsEventMap["paywall_purchase_package"] =>
@@ -21,8 +21,8 @@ const purchaseParams = (plan: Plan): PaymentsEventMap["paywall_purchase_package"
 
 /**
  * The one way to purchase or restore: each action resolves a named outcome and never rejects. A call
- * while another runs under the provider resolves `"busy"`. `source` is one of `Source`, which each
- * restore event carries.
+ * while another runs under the provider resolves `"busy"`. `source` is one of the app's `Source`
+ * union and goes on each restore event.
  */
 export const usePurchaseFlow = <Source extends string = never>(
   source: NoInfer<Source>,
