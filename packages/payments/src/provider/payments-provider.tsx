@@ -10,12 +10,7 @@ import {
   type JSX,
   type ReactNode,
 } from "react";
-import Purchases, {
-  type CustomerInfo,
-  type MakePurchaseResult,
-  PURCHASES_ERROR_CODE,
-  type PurchasesPackage,
-} from "react-native-purchases";
+import type { CustomerInfo, MakePurchaseResult, PurchasesPackage } from "react-native-purchases";
 
 import { errors, operations, type PaymentsError, type PaymentsOperation } from "#src/errors.ts";
 import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
@@ -26,13 +21,8 @@ import {
   type PendingAction,
 } from "./internals.ts";
 
-const isCancellation = (
-  error: unknown,
-): error is { code: PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR } =>
-  typeof error === "object" &&
-  error !== null &&
-  "code" in error &&
-  error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
+const isCancellation = (error: unknown, cancelledCode: string): error is { code: string } =>
+  typeof error === "object" && error !== null && "code" in error && error.code === cancelledCode;
 
 /** A later task hands the error to React Native's global handler, and Sentry with it (ADR 0007). */
 const rethrowLater = (cause: unknown): void => {
@@ -91,11 +81,12 @@ type PaymentsProviderProps<Source extends string> = {
 } & PaymentsConfig<Source>;
 
 /**
- * Reads the person's customer info once the app has configured RevenueCat, and shares entitlement
- * state with every hook of this Package below it. `Source` is the union the app gives `usePurchaseFlow`.
+ * Reads the person's customer info from `purchases` once the app has configured RevenueCat, and
+ * shares entitlement state with every hook of this Package below it. `Source` is the union the app gives `usePurchaseFlow`.
  */
 export const PaymentsProvider = <Source extends string = never>({
   children,
+  purchases,
   entitlementName,
   devOverride,
   offerings,
@@ -214,7 +205,7 @@ export const PaymentsProvider = <Source extends string = never>({
 
     const init = async () => {
       try {
-        const isConfigured = await Purchases.isConfigured();
+        const isConfigured = await purchases.isConfigured();
 
         // Unmounted while the check ran: a later run owns the listener.
         if (!run.isActive) {
@@ -224,13 +215,13 @@ export const PaymentsProvider = <Source extends string = never>({
         if (!isConfigured) {
           failInit(
             errors.INIT_FAILED(
-              new Error("Payments: call Purchases.configure before rendering PaymentsProvider."),
+              new Error("Payments: configure the SDK before rendering PaymentsProvider."),
             ),
           );
           return;
         }
 
-        Purchases.addCustomerInfoUpdateListener(customerInfoUpdateListener);
+        purchases.addCustomerInfoUpdateListener(customerInfoUpdateListener);
 
         update({ initError: null, isReady: true });
       } catch (error) {
@@ -243,7 +234,7 @@ export const PaymentsProvider = <Source extends string = never>({
       const version = customerInfoVersion.current;
 
       try {
-        const customerInfo = await Purchases.getCustomerInfo();
+        const customerInfo = await purchases.getCustomerInfo();
 
         if (run.isActive && customerInfoVersion.current === version) {
           updateCustomerInformation(customerInfo);
@@ -266,18 +257,18 @@ export const PaymentsProvider = <Source extends string = never>({
 
     return () => {
       run.isActive = false;
-      Purchases.removeCustomerInfoUpdateListener(customerInfoUpdateListener);
+      purchases.removeCustomerInfoUpdateListener(customerInfoUpdateListener);
     };
-  }, [updateCustomerInformation, update, onError]);
+  }, [purchases, updateCustomerInformation, update, onError]);
 
   const purchase = useCallback(
     async (pack: PurchasesPackage): Promise<Exclude<PurchaseOutcome, "busy">> => {
       let result: MakePurchaseResult;
 
       try {
-        result = await Purchases.purchasePackage(pack);
+        result = await purchases.purchasePackage(pack);
       } catch (error: unknown) {
-        if (isCancellation(error)) {
+        if (isCancellation(error, purchases.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR)) {
           return "cancelled";
         }
 
@@ -296,14 +287,14 @@ export const PaymentsProvider = <Source extends string = never>({
 
       return "purchased";
     },
-    [updateCustomerInformation, onError],
+    [purchases, updateCustomerInformation, onError],
   );
 
   const restore = useCallback(async (): Promise<Exclude<RestoreOutcome, "busy">> => {
     let info: CustomerInfo;
 
     try {
-      info = await Purchases.restorePurchases();
+      info = await purchases.restorePurchases();
     } catch (error) {
       onError(errors.RESTORE_FAILED(error));
 
@@ -315,7 +306,7 @@ export const PaymentsProvider = <Source extends string = never>({
     return info.entitlements.active[latest.current.entitlementName] === undefined
       ? "nothingFound"
       : "restored";
-  }, [updateCustomerInformation, onError]);
+  }, [purchases, updateCustomerInformation, onError]);
 
   const [pending, setPending] = useState<PendingAction | null>(null);
   // A ref as well as state: two taps in one frame both run before `pending` renders.
@@ -351,8 +342,10 @@ export const PaymentsProvider = <Source extends string = never>({
       runExclusive,
       purchase,
       restore,
+      purchases,
     }),
     [
+      purchases,
       onTrackEvent,
       onError,
       defaultOffering,

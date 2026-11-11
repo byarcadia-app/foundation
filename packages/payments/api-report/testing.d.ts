@@ -1,17 +1,27 @@
-import Purchases$1, { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
-/** The SDK calls the Package makes, and the two an app makes at its root. */
-type FakePurchases = Pick<typeof Purchases$1, "configure" | "isConfigured" | "setLogLevel" | "addCustomerInfoUpdateListener" | "removeCustomerInfoUpdateListener" | "getCustomerInfo" | "getOfferings" | "purchasePackage" | "restorePurchases" | "checkTrialOrIntroductoryPriceEligibility">;
+import { a as PaymentsPurchases } from "./types-BqnhgUIb.js";
+import { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
+/** A `PaymentsPurchases` of one test, with the two things only a test does: emit and count listeners. */
+type FakePurchases = PaymentsPurchases & {
+  /** What the native SDK does when RevenueCat reports new customer info: reaches this instance's listeners. */
+  emitCustomerInfo: (info: CustomerInfo) => void;
+  /** How many customer info listeners this instance holds: none once every provider has unmounted. */
+  listenerCount: () => number;
+};
+/** What a fake starts with; each field has a default that models a fresh install. */
+type FakePurchasesState = {
+  /** What `getCustomerInfo` resolves. Default: a person who owns nothing. */
+  customerInfo?: CustomerInfo;
+  /** What `isConfigured` resolves. Default: `true`. */
+  isConfigured?: boolean;
+  /** What `getOfferings` resolves. Default: it rejects, naming itself, until the test assigns an answer. */
+  offerings?: PurchasesOfferings;
+};
 /**
- * Stands in for `react-native-purchases`' default export. A test gives a call its answer by assigning
- * the method, or through its runner's spy; `resetFakePurchases` puts every default back.
+ * A fresh stand-in for the instance an app hands `PaymentsProvider`, with its own listeners. A test
+ * gives a call its answer by assigning the method, or through its runner's spy; a call it gave no
+ * answer rejects and names itself.
  */
-declare const Purchases: FakePurchases;
-/** Back to a fresh install with no listeners. Calls a test gave no answer reject and name themselves. */
-export declare function resetFakePurchases(): void;
-/** What the native SDK does when RevenueCat reports new customer info. */
-export declare function emitCustomerInfo(info: CustomerInfo): void;
-/** How many customer info listeners are registered: none once every provider has unmounted. */
-export declare function listenerCount(): number;
+export declare function createFakePurchases(state?: FakePurchasesState): FakePurchases;
 export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR" | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR" | "NETWORK_ERROR">;
 export declare const INTRO_ELIGIBILITY_STATUS: typeof INTRO_ELIGIBILITY_STATUS$1;
 export declare const PACKAGE_TYPE: Pick<typeof PACKAGE_TYPE$1, "ANNUAL" | "MONTHLY">;
@@ -43,4 +53,4 @@ export declare function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage
 export declare function purchasesError(code: PURCHASES_ERROR_CODE$1): PurchasesError;
 /** The store's answer for one product, keyed the way the SDK returns it. */
 export declare function eligibility(productIdentifier: string, status: INTRO_ELIGIBILITY_STATUS$1): Record<string, IntroEligibility>;
-export { type FakePurchases, Purchases as default };
+export type { FakePurchases, FakePurchasesState };

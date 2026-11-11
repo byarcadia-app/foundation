@@ -21,8 +21,10 @@ pnpm add @byarcadia-app/payments react-native-purchases
 
 ## Setup
 
-The app installs RevenueCat and configures it once, at module scope in its root layout. The
-Package never calls `Purchases.configure` itself.
+The app installs RevenueCat, configures it once at module scope in its root layout, and hands the
+configured `Purchases` to `PaymentsProvider` as `purchases`. The Package never configures the SDK:
+its `PaymentsPurchases` type leaves out `configure` and `setLogLevel`, and it imports only types from
+`react-native-purchases`.
 
 ```tsx
 // app/_layout.tsx
@@ -47,6 +49,7 @@ if (isTestStoreKeyInRelease(apiKey)) {
 export default function RootLayout() {
   return (
     <PaymentsProvider
+      purchases={Purchases}
       entitlementName="Pro"
       callbacks={{
         onError: captureException,
@@ -163,12 +166,12 @@ never starts the provider again. A new `entitlementName` takes effect with the n
 
 The provider never configures RevenueCat. Once it mounts, it:
 
-1. awaits `Purchases.isConfigured()`. When it resolves `false`, the provider reports `INIT_FAILED`,
-   whose `cause` says to call `Purchases.configure` before rendering `PaymentsProvider`. When the
+1. awaits `purchases.isConfigured()`. When it resolves `false`, the provider reports `INIT_FAILED`,
+   whose `cause` says to configure the SDK before rendering `PaymentsProvider`. When the
    check throws, `INIT_FAILED` carries what it threw. Either way `initError` holds the error,
    `isReady` stays `false`, and the provider goes no further.
 2. listens for the SDK's customer info updates and sets `isReady`. `useOfferings` starts loading.
-3. reads customer info with `Purchases.getCustomerInfo()`. When the listener delivers customer info
+3. reads customer info with `purchases.getCustomerInfo()`. When the listener delivers customer info
    first, the read's answer is dropped. A read that fails reports `CUSTOMER_INFO_FAILED`, and unless
    customer info arrived meanwhile, `customerInfoError` holds it until some does.
 
@@ -435,43 +438,27 @@ person cancels resolves `"cancelled"`, and `"busy"` needs no message.
 
 ## Testing
 
-`@byarcadia-app/payments/testing` stands in for `react-native-purchases` in a Consumer App's tests.
-A paywall screen renders on Node over it, without the native module and without `vi.mock`. It
-imports no test runner. In the app's Vitest config, point the SDK at it and inline the Package:
-Vitest hands a dependency to Node, which ignores the alias.
-
-```ts
-export default defineConfig({
-  resolve: {
-    alias: [{ find: /^react-native-purchases$/, replacement: "@byarcadia-app/payments/testing" }],
-  },
-  test: {
-    server: { deps: { inline: ["@byarcadia-app/payments"] } },
-  },
-});
-```
-
-The app swaps `react-native` itself, as any React Native test on Node does. A test then gives the
-fake its answers:
+`@byarcadia-app/payments/testing` gives a test the `purchases` a `PaymentsProvider` takes.
+`createFakePurchases()` returns a fresh one on every call, so a paywall screen renders on Node
+without the native module and without `vi.mock`. It imports no test runner. The app swaps `react-native` itself, as any React Native test on Node does.
+A test creates a fake, gives it its answers and hands it to the provider:
 
 ```tsx
-import Purchases, {
+import {
+  createFakePurchases,
   customerInfo,
   entitlement,
   purchaseResult,
-  resetFakePurchases,
   standardOfferings,
 } from "@byarcadia-app/payments/testing";
 
-beforeEach(() => resetFakePurchases());
-
 it("unlocks Pro after the annual purchase", async () => {
-  Purchases.getOfferings = () => Promise.resolve(standardOfferings());
-  Purchases.purchasePackage = (pkg) =>
+  const purchases = createFakePurchases({ offerings: standardOfferings() });
+  purchases.purchasePackage = (pkg) =>
     Promise.resolve(purchaseResult(customerInfo([entitlement()]), pkg));
 
   render(
-    <PaymentsProvider entitlementName="Pro">
+    <PaymentsProvider purchases={purchases} entitlementName="Pro">
       <Paywall />
     </PaymentsProvider>,
   );
@@ -479,19 +466,22 @@ it("unlocks Pro after the annual purchase", async () => {
 });
 ```
 
-The default export is the SDK, so the app's own `import Purchases from "react-native-purchases"`
-gets the same object. After `resetFakePurchases()` it is a fresh install on a configured SDK:
-`isConfigured` resolves `true`, `getCustomerInfo` a person who owns nothing, and the eligibility
-check `{}`. `getOfferings`, `purchasePackage` and `restorePurchases` reject, naming themselves, until
-the test answers them: assign the method, or spy with the runner, as in
-`vi.spyOn(Purchases, "getOfferings").mockResolvedValue(standardOfferings())`.
-`emitCustomerInfo(info)` does what the native SDK does when RevenueCat reports new customer info,
-such as a renewal.
+A fake is a fresh install on a configured SDK: `isConfigured` resolves `true`, `getCustomerInfo` a
+person who owns nothing, and the eligibility check `{}`. `getOfferings`, `purchasePackage` and
+`restorePurchases` reject, naming themselves, until the test answers them: assign the method, or
+spy with the runner, as in `vi.spyOn(purchases, "getOfferings").mockResolvedValue(standardOfferings())`.
+The optional `state` argument changes where it starts: `customerInfo`, `isConfigured` and
+`offerings`. Each fake holds its own listeners, so two providers in one test read two fakes in two
+states. `purchases.emitCustomerInfo(info)` does what the native SDK does when RevenueCat reports new
+customer info, such as a renewal, and `purchases.listenerCount()` says how many listeners the fake
+holds.
 
-The fake implements the calls the Package makes, plus `configure` and `setLogLevel`; any other SDK
-method is `undefined` on it. Of the SDK's enums it exports `INTRO_ELIGIBILITY_STATUS` whole,
-`PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`, `STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and
-`PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and `PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
+The fake implements `PaymentsPurchases`: the calls the Package makes and the enums it reads. Any
+other SDK method is `undefined` on it, and it has no `configure` or `setLogLevel`: the app configures
+the real SDK at its root, outside the provider. The module also exports the SDK's enums
+`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
+`STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and
+`PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
 
 | fixture                                                  | builds                                                                       |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------- |

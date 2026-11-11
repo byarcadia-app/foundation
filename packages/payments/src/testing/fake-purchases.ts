@@ -1,67 +1,68 @@
-import type RealPurchases from "react-native-purchases";
-import type { CustomerInfo, CustomerInfoUpdateListener } from "react-native-purchases";
+import type {
+  CustomerInfo,
+  CustomerInfoUpdateListener,
+  PurchasesOfferings,
+} from "react-native-purchases";
 
-import { customerInfo } from "./fixtures.ts";
+import type { PaymentsPurchases } from "#src/types.ts";
 
-/** The SDK calls the Package makes, and the two an app makes at its root. */
-export type FakePurchases = Pick<
-  typeof RealPurchases,
-  | "configure"
-  | "isConfigured"
-  | "setLogLevel"
-  | "addCustomerInfoUpdateListener"
-  | "removeCustomerInfoUpdateListener"
-  | "getCustomerInfo"
-  | "getOfferings"
-  | "purchasePackage"
-  | "restorePurchases"
-  | "checkTrialOrIntroductoryPriceEligibility"
->;
+import {
+  customerInfo as freshCustomerInfo,
+  INTRO_ELIGIBILITY_STATUS,
+  PACKAGE_TYPE,
+  PURCHASES_ERROR_CODE,
+} from "./fixtures.ts";
 
-const listeners = new Set<CustomerInfoUpdateListener>();
+/** A `PaymentsPurchases` of one test, with the two things only a test does: emit and count listeners. */
+export type FakePurchases = PaymentsPurchases & {
+  /** What the native SDK does when RevenueCat reports new customer info: reaches this instance's listeners. */
+  emitCustomerInfo: (info: CustomerInfo) => void;
+  /** How many customer info listeners this instance holds: none once every provider has unmounted. */
+  listenerCount: () => number;
+};
 
-const noAnswer = (name: keyof FakePurchases) => () =>
+/** What a fake starts with; each field has a default that models a fresh install. */
+export type FakePurchasesState = {
+  /** What `getCustomerInfo` resolves. Default: a person who owns nothing. */
+  customerInfo?: CustomerInfo;
+  /** What `isConfigured` resolves. Default: `true`. */
+  isConfigured?: boolean;
+  /** What `getOfferings` resolves. Default: it rejects, naming itself, until the test assigns an answer. */
+  offerings?: PurchasesOfferings;
+};
+
+const noAnswer = (name: string) => () =>
   Promise.reject(new Error(`Purchases.${name} has no answer: assign one in the test.`));
 
-// A fresh install on an SDK the app has configured: RevenueCat knows the person, they own nothing,
-// and the store has no eligibility answer for any product.
-const defaults = (): FakePurchases => ({
-  configure: () => {},
-  isConfigured: () => Promise.resolve(true),
-  setLogLevel: () => Promise.resolve(),
-  addCustomerInfoUpdateListener: (listener) => {
-    listeners.add(listener);
-  },
-  removeCustomerInfoUpdateListener: (listener) => listeners.delete(listener),
-  getCustomerInfo: () => Promise.resolve(customerInfo()),
-  getOfferings: noAnswer("getOfferings"),
-  purchasePackage: noAnswer("purchasePackage"),
-  restorePurchases: noAnswer("restorePurchases"),
-  checkTrialOrIntroductoryPriceEligibility: () => Promise.resolve({}),
-});
-
 /**
- * Stands in for `react-native-purchases`' default export. A test gives a call its answer by assigning
- * the method, or through its runner's spy; `resetFakePurchases` puts every default back.
+ * A fresh stand-in for the instance an app hands `PaymentsProvider`, with its own listeners. A test
+ * gives a call its answer by assigning the method, or through its runner's spy; a call it gave no
+ * answer rejects and names itself.
  */
-const Purchases: FakePurchases = defaults();
+export function createFakePurchases(state: FakePurchasesState = {}): FakePurchases {
+  const listeners = new Set<CustomerInfoUpdateListener>();
+  const { customerInfo = freshCustomerInfo(), isConfigured = true, offerings } = state;
 
-export default Purchases;
-
-/** Back to a fresh install with no listeners. Calls a test gave no answer reject and name themselves. */
-export function resetFakePurchases(): void {
-  listeners.clear();
-  Object.assign(Purchases, defaults());
-}
-
-/** What the native SDK does when RevenueCat reports new customer info. */
-export function emitCustomerInfo(info: CustomerInfo): void {
-  for (const listener of listeners) {
-    listener(info);
-  }
-}
-
-/** How many customer info listeners are registered: none once every provider has unmounted. */
-export function listenerCount(): number {
-  return listeners.size;
+  return {
+    PURCHASES_ERROR_CODE,
+    PACKAGE_TYPE,
+    INTRO_ELIGIBILITY_STATUS,
+    isConfigured: () => Promise.resolve(isConfigured),
+    addCustomerInfoUpdateListener: (listener) => {
+      listeners.add(listener);
+    },
+    removeCustomerInfoUpdateListener: (listener) => listeners.delete(listener),
+    getCustomerInfo: () => Promise.resolve(customerInfo),
+    getOfferings: offerings ? () => Promise.resolve(offerings) : noAnswer("getOfferings"),
+    purchasePackage: noAnswer("purchasePackage"),
+    restorePurchases: noAnswer("restorePurchases"),
+    // The store has no eligibility answer for any product.
+    checkTrialOrIntroductoryPriceEligibility: () => Promise.resolve({}),
+    emitCustomerInfo: (info) => {
+      for (const listener of listeners) {
+        listener(info);
+      }
+    },
+    listenerCount: () => listeners.size,
+  };
 }

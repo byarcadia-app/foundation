@@ -1,5 +1,4 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { useOfferings } from "#src/hooks/use-offerings.ts";
@@ -7,15 +6,16 @@ import { usePaywall } from "#src/hooks/use-paywall.ts";
 import { usePurchaseFlow } from "#src/hooks/use-purchase-flow.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 import {
+  PURCHASES_ERROR_CODE,
   annualPackage,
   customerInfo,
-  emitCustomerInfo,
   entitlement,
   monthlyPackage,
   purchaseResult,
   purchasesError,
 } from "#src/testing/index.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
+import { purchases } from "#test/spied-purchases.ts";
 
 type Callbacks = NonNullable<ProviderProps["callbacks"]>;
 
@@ -75,10 +75,10 @@ describe("an app callback that throws at start-up and in the SDK listener", () =
     const onError = vi.fn();
     const { result } = await renderPaywall({ onError, onCustomerInfoUpdated: throwing(true) });
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
     expect(result.current.payments.isPro).toBe(true);
 
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
     expect(result.current.payments.isPro).toBe(false);
     expect(operationsOf(onError)).toEqual([
       { operation: "customerInfoUpdated" },
@@ -93,7 +93,9 @@ describe("an app callback that throws at start-up and in the SDK listener", () =
     });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
 
-    expect(() => act(() => emitCustomerInfo(customerInfo([entitlement()])))).not.toThrow();
+    expect(() =>
+      act(() => purchases.emitCustomerInfo(customerInfo([entitlement()]))),
+    ).not.toThrow();
     expect(result.current.payments.isPro).toBe(true);
     expect(() => vi.runOnlyPendingTimers()).toThrow(appBug);
   });
@@ -103,7 +105,7 @@ describe("an app callback that throws when the app passed no onError", () => {
   it("rethrows a throw from onCustomerInfoUpdated on a later task and keeps the purchase", async () => {
     const { result } = await renderPaywall({ onCustomerInfoUpdated: throwing(true) });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), annualPackage()),
     );
 
@@ -120,7 +122,7 @@ describe("an app callback that throws when the app passed no onError", () => {
   it("rethrows a throw from onTrackEvent on a later task", async () => {
     const { result } = await renderPaywall({ onTrackEvent: throwing() });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), annualPackage()),
     );
 
@@ -133,7 +135,7 @@ describe("an app callback that throws when the app passed no onError", () => {
   it("drops a store failure nobody asked to hear about", async () => {
     const { result } = await renderPaywall({});
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
     );
 

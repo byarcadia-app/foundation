@@ -12,9 +12,6 @@ export default defineProject({
     alias: [
       // react-native ships Flow source Node cannot load: the tests swap it for a stand-in under `test/`.
       { find: /^react-native$/, replacement: fromHere("./test/react-native.ts") },
-      // react-native-purchases needs its native module: the tests swap it for the `./testing` entry,
-      // as a Consumer App's tests do.
-      { find: /^react-native-purchases$/, replacement: fromHere("./src/testing/index.ts") },
     ],
   },
   test: {

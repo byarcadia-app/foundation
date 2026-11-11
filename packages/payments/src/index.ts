@@ -19,6 +19,7 @@ export type {
   PaymentsEvent,
   PaymentsEventMap,
   PaymentsEventParams,
+  PaymentsPurchases,
   PurchaseOutcome,
   RestoreOutcome,
 } from "./types.ts";

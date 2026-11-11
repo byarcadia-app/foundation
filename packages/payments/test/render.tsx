@@ -5,6 +5,8 @@ import { PaymentsProvider } from "#src/provider/payments-provider.tsx";
 import { ENTITLEMENT } from "#src/testing/index.ts";
 import type { PaymentsConfig } from "#src/types.ts";
 
+import { purchases } from "./spied-purchases.ts";
+
 export type ProviderProps = Partial<PaymentsConfig>;
 
 /**
@@ -13,7 +15,7 @@ export type ProviderProps = Partial<PaymentsConfig>;
  */
 export function renderInPayments<Result>(hook: () => Result, props: ProviderProps = {}) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <PaymentsProvider entitlementName={ENTITLEMENT} {...props}>
+    <PaymentsProvider purchases={purchases} entitlementName={ENTITLEMENT} {...props}>
       {children}
     </PaymentsProvider>
   );

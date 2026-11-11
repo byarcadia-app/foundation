@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform } from "react-native";
-import Purchases, {
-  INTRO_ELIGIBILITY_STATUS,
-  PACKAGE_TYPE,
-  type PurchasesPackage,
-} from "react-native-purchases";
+import type { PurchasesPackage } from "react-native-purchases";
 
 import { errors, type PaymentsError } from "#src/errors.ts";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
+import type { PaymentsPurchases } from "#src/types.ts";
 
 type UseOfferingsOptions = {
   refetchKey?: string | number;
@@ -22,6 +19,7 @@ const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage 
  * whether an intro offer was used; the SDK answers UNKNOWN elsewhere, so a free intro price decides.
  */
 const findTrials = async (
+  purchases: PaymentsPurchases,
   offers: (PurchasesPackage | undefined)[],
   onError: (error: PaymentsError) => void,
 ): Promise<Set<string>> => {
@@ -32,13 +30,13 @@ const findTrials = async (
   }
 
   try {
-    const eligibility = await Purchases.checkTrialOrIntroductoryPriceEligibility(identifiers);
+    const eligibility = await purchases.checkTrialOrIntroductoryPriceEligibility(identifiers);
 
     return new Set(
       identifiers.filter(
         (identifier) =>
           eligibility[identifier]?.status ===
-          INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE,
+          purchases.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE,
       ),
     );
   } catch (cause) {
@@ -88,7 +86,7 @@ const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
  * savings between plans. Loading from the first render until everything has arrived.
  */
 export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult => {
-  const { offerings: offeringIds, onError } = usePaymentsInternals("useOfferings");
+  const { purchases, offerings: offeringIds, onError } = usePaymentsInternals("useOfferings");
   const { isReady, initError } = usePayments();
 
   const [{ monthlyOffer, annualOffer, rescueOffer, monthlyHasTrial, annualHasTrial }, setOffers] =
@@ -110,7 +108,7 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
 
     const loadOfferings = async () => {
       try {
-        const offerings = await Purchases.getOfferings();
+        const offerings = await purchases.getOfferings();
 
         if (!isCurrent) {
           return;
@@ -119,9 +117,13 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
         const defaultPackages = offerings.all[offeringIds.default]?.availablePackages;
         const rescuePackages = offerings.all[offeringIds.rescue]?.availablePackages;
 
-        const monthly = defaultPackages?.find((pkg) => pkg.packageType === PACKAGE_TYPE.MONTHLY);
-        const annual = defaultPackages?.find((pkg) => pkg.packageType === PACKAGE_TYPE.ANNUAL);
-        const trials = await findTrials([monthly, annual], onError);
+        const monthly = defaultPackages?.find(
+          (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.MONTHLY,
+        );
+        const annual = defaultPackages?.find(
+          (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.ANNUAL,
+        );
+        const trials = await findTrials(purchases, [monthly, annual], onError);
 
         if (!isCurrent) {
           return;
@@ -130,7 +132,9 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
         setOffers({
           monthlyOffer: monthly,
           annualOffer: annual,
-          rescueOffer: rescuePackages?.find((pkg) => pkg.packageType === PACKAGE_TYPE.ANNUAL),
+          rescueOffer: rescuePackages?.find(
+            (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.ANNUAL,
+          ),
           monthlyHasTrial: monthly !== undefined && trials.has(monthly.product.identifier),
           annualHasTrial: annual !== undefined && trials.has(annual.product.identifier),
         });
@@ -156,7 +160,7 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
     };
     // `refetchKey` and `attempt` are not read inside: a change to either is what triggers a refetch.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [isReady, offeringIds, onError, options?.refetchKey, attempt]);
+  }, [isReady, purchases, offeringIds, onError, options?.refetchKey, attempt]);
 
   const refetch = useCallback(() => setAttempt((count) => count + 1), []);
 

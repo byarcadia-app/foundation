@@ -1,12 +1,21 @@
 import { vi } from "vite-plus/test";
 
-import Purchases, { resetFakePurchases, type FakePurchases } from "#src/testing/index.ts";
+import { createFakePurchases, type FakePurchases } from "#src/testing/index.ts";
 
-// Every method of the fake: the type fails when the fake gains or loses one.
-const METHODS: { [Method in keyof FakePurchases]: Method } = {
-  configure: "configure",
+// Every call the fake answers: the type fails when the fake gains or loses one.
+const METHODS: {
+  [
+    Method in Exclude<
+      keyof FakePurchases,
+      | "PURCHASES_ERROR_CODE"
+      | "PACKAGE_TYPE"
+      | "INTRO_ELIGIBILITY_STATUS"
+      | "emitCustomerInfo"
+      | "listenerCount"
+    >
+  ]: Method;
+} = {
   isConfigured: "isConfigured",
-  setLogLevel: "setLogLevel",
   addCustomerInfoUpdateListener: "addCustomerInfoUpdateListener",
   removeCustomerInfoUpdateListener: "removeCustomerInfoUpdateListener",
   getCustomerInfo: "getCustomerInfo",
@@ -16,10 +25,19 @@ const METHODS: { [Method in keyof FakePurchases]: Method } = {
   checkTrialOrIntroductoryPriceEligibility: "checkTrialOrIntroductoryPriceEligibility",
 };
 
-/** The published fake, back to its defaults, with a `vi` spy on every method to stub and assert. */
-export function resetSpiedPurchases(): void {
-  resetFakePurchases();
+/** A fresh fake with a `vi` spy on each call, to stub and assert. */
+export function createSpiedPurchases(): FakePurchases {
+  const fake = createFakePurchases();
   for (const method of Object.values(METHODS)) {
-    vi.spyOn(Purchases, method);
+    vi.spyOn(fake, method);
   }
+
+  return fake;
+}
+
+/** The fake of the running test: `beforeEach` swaps in a fresh one, so no test sees another's calls. */
+export let purchases: FakePurchases = createSpiedPurchases();
+
+export function resetSpiedPurchases(): void {
+  purchases = createSpiedPurchases();
 }
