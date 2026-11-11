@@ -745,10 +745,11 @@ warning on every development launch.
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`. A throw
-from any `onError` is rethrown on a later task, never lost and never an unhandled rejection.
-`ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
-`showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
-`UiProvider`. Any other component or hook used outside it throws on its first render:
+from any `onError` is rethrown on a later task, never lost and never an unhandled rejection. An app
+whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
+operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the functions
+`showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
+from `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
 root layout.` It is a setup error for the developer, never shown to the person.
 
