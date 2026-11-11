@@ -18,8 +18,8 @@ export type StorageEntry<Schema extends z.$ZodType> = {
 /** The schema of each entry, by the name the app reads and writes it under. */
 type SchemaMap = Record<string, z.$ZodType>;
 
-/** What a write takes: the schema's input, which JSON can hold, so `undefined` is left out. */
-type Written<Schema extends z.$ZodType> = Exclude<z.input<Schema>, undefined>;
+/** What a write takes: the schema's output, which it encodes to JSON, so `undefined` is left out. */
+type Written<Schema extends z.$ZodType> = Exclude<z.output<Schema>, undefined>;
 
 export type Storage<Schemas extends SchemaMap> = {
   getStored: <Name extends keyof Schemas>(name: Name) => z.output<Schemas[Name]>;
@@ -45,7 +45,10 @@ function parseStored<Schema extends z.$ZodType>(
     return entry.default;
   }
 
-  const parsed = z.safeParse(entry.schema, decoded);
+  // SAFETY: `safeDecode` types its input as the schema's input, and checks that input at run time;
+  // the JSON the app stored is the very thing it checks, and a mismatch is a failed result.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const parsed = z.safeDecode(entry.schema, decoded as z.input<Schema>);
   return parsed.success ? parsed.data : entry.default;
 }
 
@@ -60,7 +63,15 @@ export function createStorage<Schemas extends SchemaMap>(
   };
 
   const setStored: Storage<Schemas>["setStored"] = (name, value) => {
-    instance.set(entries[name].key, JSON.stringify(value));
+    const entry = entries[name];
+    const encoded = z.safeEncode(entry.schema, value);
+    if (!encoded.success) {
+      throw new Error(`Cannot store "${String(name)}": the value does not fit its schema.`, {
+        cause: encoded.error,
+      });
+    }
+
+    instance.set(entry.key, JSON.stringify(encoded.data));
   };
 
   const removeStored: Storage<Schemas>["removeStored"] = (name) => {
