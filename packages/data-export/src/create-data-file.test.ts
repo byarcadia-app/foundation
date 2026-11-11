@@ -260,4 +260,65 @@ describe("importDataFile", () => {
 
     await expect(importDataFile()).resolves.toEqual({ kind: "canceled" });
   });
+
+  it("strips the envelope before the schema, so a strict schema parses", async () => {
+    const app = appFileSystem();
+    const schema = z.strictObject({ notes: z.array(z.string()) });
+    const { importDataFile } = createDataFile({ fileSystem: app.fileSystem, version: 2, schema });
+    app.pickReturns(JSON.stringify({ version: 2, exportedAt: "x", notes: ["a"] }));
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "readable", data: { notes: ["a"] } });
+  });
+
+  it("returns the schema's output, so a transform reaches the app", async () => {
+    const app = appFileSystem();
+    const schema = z.object({ notes: z.array(z.string()).transform((notes) => notes.length) });
+    const { importDataFile } = createDataFile({ fileSystem: app.fileSystem, version: 2, schema });
+    app.pickReturns(JSON.stringify({ version: 2, notes: ["a", "b"] }));
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "readable", data: { notes: 2 } });
+  });
+
+  it("reads a file of an earlier whole-number version with older, and as unreadable without it", async () => {
+    const app = appFileSystem();
+    const older = z.object({ version: z.literal(1), items: z.array(z.string()) });
+    const written = { version: 1, items: ["a"] };
+    const withOlder = createDataFile({
+      fileSystem: app.fileSystem,
+      version: 2,
+      schema: journal,
+      older,
+    });
+    app.pickReturns(JSON.stringify(written));
+
+    await expect(withOlder.importDataFile()).resolves.toEqual({ kind: "older", data: written });
+
+    const without = setup();
+    without.app.pickReturns(JSON.stringify(written));
+    await expect(without.importDataFile()).resolves.toEqual({ kind: "unreadable" });
+  });
+
+  it("does not offer a damaged current file to older", async () => {
+    const app = appFileSystem();
+    const older = z.looseObject({ version: z.literal(2) });
+    const { importDataFile } = createDataFile({
+      fileSystem: app.fileSystem,
+      version: 2,
+      schema: journal,
+      older,
+    });
+    app.pickReturns(JSON.stringify({ version: 2, notes: [{ id: "x" }] }));
+
+    await expect(importDataFile()).resolves.toEqual({ kind: "unreadable" });
+  });
+
+  it.each([null, 7, "text", [], { notes: [] }, { version: "3" }, { version: 3.5 }])(
+    "reads %j as unreadable: only a whole version past the current one is newer",
+    async (value) => {
+      const { app, importDataFile } = setup();
+      app.pickReturns(JSON.stringify(value));
+
+      await expect(importDataFile()).resolves.toEqual({ kind: "unreadable" });
+    },
+  );
 });
