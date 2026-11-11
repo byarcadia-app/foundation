@@ -22,7 +22,7 @@ describe("rescheduleStoredReminder", () => {
 
     expect(notifications.scheduled).toEqual([
       {
-        identifier: "reminder:0",
+        identifier: "reminder:rhythm-0",
         content: { body: "Time to write" },
         trigger: { type: "weekly", weekday: 2, hour: 20, minute: 0 },
       },
@@ -45,7 +45,7 @@ describe("rescheduleStoredReminder", () => {
   it("leaves the app's notifications alone with no stored rhythm", async () => {
     const { rescheduleStoredReminder, notifications } = createAppReminders();
     const other = {
-      identifier: "reminder:0",
+      identifier: "reminder:rhythm-0",
       content: { body: "Scheduled before the store was wiped" },
       trigger: { type: "daily", hour: 9, minute: 0 },
     } as const;

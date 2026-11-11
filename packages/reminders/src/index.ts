@@ -1,5 +1,10 @@
 export { createReminders } from "./create-reminders.ts";
-export type { Reminders, RemindersConfig, ReminderStorage } from "./create-reminders.ts";
+export type {
+  Reminders,
+  RemindersConfig,
+  RemindersWithTrialNotice,
+  ReminderStorage,
+} from "./create-reminders.ts";
 
 export type {
   ReminderNotifications,
@@ -32,13 +37,11 @@ export type {
   NotificationTapResponse,
 } from "./notification-tap.ts";
 
-export { createTrialNotice } from "./trial-notice.ts";
 export type {
   ApplyTrialNotice,
-  TrialNotice,
-  TrialNoticeConfig,
   TrialNoticeContent,
   TrialNoticeNotifications,
   TrialNoticeRequest,
+  TrialNoticeSetting,
   TrialNoticeTriggerTypes,
 } from "./trial-notice.ts";
