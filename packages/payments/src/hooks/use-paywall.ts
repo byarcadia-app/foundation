@@ -61,13 +61,16 @@ export function usePaywall(
 ): MainPaywallResult | PaywallActions {
   const { onClose, onPurchaseFailed, termsUrl, privacyUrl } = options;
   const isRescue = options.variant === "rescue";
+  const { onTrackEvent, callApp } = usePaymentsInternals("usePaywall");
   const { purchasePackage } = usePayments();
-  const { onTrackEvent } = usePaymentsInternals();
-  const restore = useRestoreAction<"paywall" | "rescue_paywall">({
-    source: isRescue ? "rescue_paywall" : "paywall",
-    onRestoreSuccess: options.onRestoreSuccess,
-    onRestoreFailed: options.onRestoreFailed,
-  });
+  const restore = useRestoreAction<"paywall" | "rescue_paywall">(
+    {
+      source: isRescue ? "rescue_paywall" : "paywall",
+      onRestoreSuccess: options.onRestoreSuccess,
+      onRestoreFailed: options.onRestoreFailed,
+    },
+    "usePaywall",
+  );
   const { isBusy: isPurchasing, run } = useOneAtATime();
 
   const [subscriptionType, setSubscriptionType] = useState<SubscriptionType>("annual");
@@ -112,12 +115,12 @@ export function usePaywall(
 
       if (purchased) {
         onTrackEvent("paywall_purchase_success", purchase);
-        onSuccess?.();
+        callApp("purchaseSuccess", () => onSuccess?.());
       } else if (purchased === undefined) {
         onTrackEvent("paywall_purchase_cancelled", purchase);
       } else {
         onTrackEvent("paywall_purchase_failed", purchase);
-        onPurchaseFailed?.();
+        callApp("purchaseFailed", () => onPurchaseFailed?.());
       }
     });
   };
