@@ -841,22 +841,22 @@
     },
     {
       "id": "data-export-file",
-      "name": "createDataExport: export and import",
+      "name": "createDataFile: the file format and its export",
       "group": "data-export",
-      "summary": "Writes a temp file, opens the share sheet and deletes the file in finally; picks a JSON file and returns its text",
-      "code": ["packages/data-export/src/create-data-export.ts"],
+      "summary": "Declares the file format once; writes a temp file, opens the share sheet, deletes its directory in finally",
+      "code": ["packages/data-export/src/create-data-file.ts"],
       "docs": [
-        "packages/data-export/README.md#createdataexport",
+        "packages/data-export/README.md#createdatafile",
         "packages/data-export/README.md#errors"
       ]
     },
     {
       "id": "data-export-read",
-      "name": "readDataFile",
+      "name": "importDataFile",
       "group": "data-export",
-      "summary": "Reads a file's text with the app's zod schema, telling a newer version from an unreadable file",
-      "code": ["packages/data-export/src/read-data-file.ts"],
-      "docs": ["packages/data-export/README.md#readdatafile"]
+      "summary": "Picks a JSON file and reads it by version: readable, older, newer, unreadable or canceled",
+      "code": ["packages/data-export/src/parse-data-file.ts"],
+      "docs": ["packages/data-export/README.md#importdatafile"]
     },
     {
       "id": "data-export-skill",
