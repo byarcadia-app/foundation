@@ -110,16 +110,20 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.onAsked).not.toHaveBeenCalled();
   });
 
-  it("spends nothing when the prompt throws, and asks at the next call", async () => {
+  it("spends nothing when the prompt rejects, reports it as requestReview, and asks at the next call", async () => {
+    const platformError = new Error("No active window scene");
+    const onError = vi.fn();
     const app = appStoreReview({
       requestReview: async () => {
-        throw new Error("No active window scene");
+        throw platformError;
       },
+      onError,
     });
 
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
+    expect(onError).toHaveBeenCalledExactlyOnceWith(platformError, { operation: "requestReview" });
     expect(app.storedLastAskedAt()).toBeNull();
     expect(app.onAsked).not.toHaveBeenCalled();
 
@@ -129,40 +133,144 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledTimes(2);
   });
 
-  it("leaves no unhandled rejection when the app's storage.write throws, and asks at the next call", async () => {
-    let unhandledCount = 0;
-    const record = () => {
-      unhandledCount += 1;
-    };
-    process.on("unhandledRejection", record);
-    let isStorageDown = true;
+  it("drops a rejecting prompt without onError, and asks at the next call", async () => {
     const app = appStoreReview({
-      write: () => {
-        if (isStorageDown) {
-          throw new Error("storage is full");
-        }
+      requestReview: async () => {
+        throw new Error("Play's review flow failed");
       },
     });
 
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
-    // Node reports a rejection nothing handled after the microtask queue drains.
-    vi.useRealTimers();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    process.off("unhandledRejection", record);
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
 
-    expect(unhandledCount).toBe(0);
-    expect(app.onAsked).not.toHaveBeenCalled();
-
-    vi.useFakeTimers({ now: NOW });
-    isStorageDown = false;
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(app.requestReview).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the ask spent when onAsked throws, and rethrows its error on a later task", async () => {
+  it("reports a rejecting isAvailableAsync as isAvailable, asks nothing, and asks at the next call", async () => {
+    const sdkError = new Error("Play Store is unreachable");
+    const onError = vi.fn();
+    let isDown = true;
+    const app = appStoreReview({
+      isAvailableAsync: async () => {
+        if (isDown) {
+          throw sdkError;
+        }
+        return true;
+      },
+      onError,
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(sdkError, { operation: "isAvailable" });
+    expect(app.requestReview).not.toHaveBeenCalled();
+    expect(app.storedLastAskedAt()).toBeNull();
+
+    isDown = false;
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("drops a rejecting isAvailableAsync without onError, and asks at the next call", async () => {
+    const isAvailableAsync = vi
+      .fn<() => Promise<boolean>>()
+      .mockRejectedValueOnce(new Error("Play Store is unreachable"))
+      .mockResolvedValue(true);
+    const app = appStoreReview({ isAvailableAsync });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    expect(app.requestReview).not.toHaveBeenCalled();
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the ask spent when storage.write throws: onAsked runs, onError hears write, the next call asks nothing", async () => {
+    const storageBug = new Error("storage is full");
+    const onError = vi.fn();
+    const app = appStoreReview({
+      write: () => {
+        throw storageBug;
+      },
+      onError,
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(storageBug, { operation: "write" });
+    expect(app.onAsked).toHaveBeenCalledOnce();
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("asks again 122 days after an ask whose write threw", async () => {
+    const app = appStoreReview({
+      write: () => {
+        throw new Error("storage is full");
+      },
+      onError: () => {},
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(121 * DAY_MS);
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(DAY_MS);
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledTimes(2);
+  });
+
+  it("rethrows a throwing storage.write on a later task without onError, leaves no unhandled rejection, and keeps the ask spent", async () => {
+    let unhandledCount = 0;
+    const record = () => {
+      unhandledCount += 1;
+    };
+    process.on("unhandledRejection", record);
+    const storageBug = new Error("storage is full");
+    const app = appStoreReview({
+      write: () => {
+        throw storageBug;
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.onAsked).toHaveBeenCalledOnce();
+    expect(() => vi.runOnlyPendingTimers()).toThrow(storageBug);
+
+    // Node reports a rejection nothing handled after the microtask queue drains.
+    vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off("unhandledRejection", record);
+    expect(unhandledCount).toBe(0);
+
+    vi.useFakeTimers({ now: NOW });
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the ask spent when onAsked throws, and rethrows its error on a later task without onError", async () => {
     const trackingBug = new Error("tracking is down");
     const app = appStoreReview({
       onAsked: () => {
@@ -179,6 +287,42 @@ describe("askForStoreReviewIfDue", () => {
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
     expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("reports a throwing onAsked as asked, and rethrows nothing", async () => {
+    const trackingBug = new Error("tracking is down");
+    const onError = vi.fn();
+    const app = appStoreReview({
+      onAsked: () => {
+        throw trackingBug;
+      },
+      onError,
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(trackingBug, { operation: "asked" });
+    expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    expect(app.storedLastAskedAt()).toBe(NOW.getTime());
+  });
+
+  it("rethrows a throwing onError on a later task, and the ask still completes", async () => {
+    const reporterBug = new Error("reporter is down");
+    const app = appStoreReview({
+      write: () => {
+        throw new Error("storage is full");
+      },
+      onError: () => {
+        throw reporterBug;
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.onAsked).toHaveBeenCalledOnce();
+    expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
   });
 
   it("asks once in the 122 days after an ask", async () => {

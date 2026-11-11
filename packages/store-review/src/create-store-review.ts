@@ -6,6 +6,9 @@ export type StoreReviewStorage = {
   write: (at: number) => void;
 };
 
+/** What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or `onAsked`. */
+export type StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked";
+
 export type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
   isAvailableAsync: () => Promise<boolean>;
@@ -16,6 +19,11 @@ export type StoreReviewConfig = {
   storage: StoreReviewStorage;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
+  /**
+   * Called with each failure. Without it, a rejection from the SDK is dropped, and a throw from
+   * `storage.write` or `onAsked` is rethrown on a later task.
+   */
+  onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
 
 export type StoreReview = {
@@ -30,17 +38,48 @@ const ASK_DELAY_MS = 1000;
 const DAYS_BETWEEN_ASKS = 122;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const SDK_OPERATIONS: ReadonlySet<StoreReviewOperation> = new Set(["isAvailable", "requestReview"]);
+
+/** A throw nobody can report goes to the global handler on a later task (ADR 0007). */
+function rethrowLater(cause: unknown): void {
+  setTimeout(() => {
+    throw cause;
+  }, 0);
+}
+
 /** Asks for a store rating at most once in 122 days, keeping the time of the last ask in the app. */
 export function createStoreReview(config: StoreReviewConfig): StoreReview {
+  // The time of the last ask this factory made: once the prompt returned the ask is spent, even when
+  // the app's storage cannot keep it.
+  let askedAt: number | null = null;
+
   const isDue = (now: number) => {
     if (!config.isEligible()) {
       return false;
     }
 
-    const lastAskedAt = config.storage.read();
-    return lastAskedAt === null || now - lastAskedAt >= DAYS_BETWEEN_ASKS * DAY_MS;
+    const lastAskedAt = Math.max(config.storage.read() ?? -Infinity, askedAt ?? -Infinity);
+    return now - lastAskedAt >= DAYS_BETWEEN_ASKS * DAY_MS;
   };
 
+  // The SDK's failure is the platform's answer, not the app's bug: without `onError` it is dropped.
+  // A throw from the app's own `storage.write` or `onAsked` is rethrown instead.
+  const report = (cause: unknown, operation: StoreReviewOperation) => {
+    if (!config.onError) {
+      if (!SDK_OPERATIONS.has(operation)) {
+        rethrowLater(cause);
+      }
+      return;
+    }
+
+    try {
+      config.onError(cause, { operation });
+    } catch (thrown) {
+      rethrowLater(thrown);
+    }
+  };
+
+  // `ask` runs inside a timer, so nothing in it may reject.
   const ask = async (calledAt: number) => {
     if (AppState.currentState !== "active") {
       return;
@@ -50,22 +89,31 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       if (!(await config.isAvailableAsync())) {
         return;
       }
-      await config.requestReview();
-      config.storage.write(calledAt);
-    } catch {
-      // iOS throws without a foreground scene, Android when Play's review flow fails. `ask` runs
-      // inside a timer, so a throw from the app's own setter would reject unhandled.
+    } catch (cause) {
+      report(cause, "isAvailable");
       return;
     }
 
-    // The ask is spent. This Package takes no `onError`, so a throw from the app's `onAsked` goes to
-    // the global handler on a later task (ADR 0007).
+    // iOS throws without a foreground scene, Android when Play's review flow fails: nothing showed.
+    try {
+      await config.requestReview();
+    } catch (cause) {
+      report(cause, "requestReview");
+      return;
+    }
+
+    // The ask is spent: the prompt returned, whatever the app's storage and `onAsked` do next.
+    askedAt = calledAt;
+    try {
+      config.storage.write(calledAt);
+    } catch (cause) {
+      report(cause, "write");
+    }
+
     try {
       config.onAsked?.();
-    } catch (thrown) {
-      setTimeout(() => {
-        throw thrown;
-      }, 0);
+    } catch (cause) {
+      report(cause, "asked");
     }
   };
 
