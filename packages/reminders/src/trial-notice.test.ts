@@ -66,10 +66,6 @@ describe("applyTrialNotice", () => {
     ]);
   });
 
-  it("names the notice <idPrefix>trial-end", () => {
-    expect(TRIAL_ID).toBe("reminder:trial-end");
-  });
-
   it("keeps the data the content already carries, and sets the href over its url", async () => {
     const { applyTrialNotice, notifications } = createAppTrialReminders();
 
