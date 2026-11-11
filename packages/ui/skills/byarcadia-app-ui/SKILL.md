@@ -409,8 +409,13 @@ const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t(
 
 - A second call while one is in flight does nothing. The guard is a ref, not state: two taps in one
   frame both see the render before `isDisabled` lands, and only a ref closes that frame.
+- The guard belongs to one hook instance, not to a screen. Two `useGuardedWrite` calls on one
+  screen each run their own write at once; share one guard to share one write in flight.
 - A write that throws calls the app's `onError(cause, { operation })` from `UiProvider`, then shows
   `notice` as a [notice](#alerts). Without an `onError` it only shows the notice.
+- A throw from `onError` does not skip the notice, and the promise from the guard still settles.
+  The error is rethrown on a later task, where React Native's global handler, and Sentry with it,
+  receives it.
 - After the failure the next call runs: a tap retries.
 
 <!-- /README.md#useguardedwrite -->
@@ -680,7 +685,8 @@ export function HapticsSwitch() {
   when the app's `Operation` union lists each call. Without `onError`, the Package drops the
   rejection.
 - A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
-  A throw from `onError` reaches the app as an unhandled promise rejection.
+  A throw from `onError` is rethrown on a later task, where React Native's global handler, and
+  Sentry with it, receives it; it is never an unhandled promise rejection.
 
 <!-- /README.md#haptics -->
 
@@ -818,6 +824,9 @@ person changes the setting.
 
 - Each mount reads `AccessibilityInfo.isReduceMotionEnabled()` and listens for
   `reduceMotionChanged`. A change heard while the read is in flight wins over its answer.
+- A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
+  hook as `"reduceMotion"`. Called above `UiProvider`, as in the root layout, or with no `onError`,
+  the rejection is rethrown on a later task instead.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts from Reanimated's `useReducedMotion()`, the value at launch.
 - Read it for motion the app runs outside Reanimated, and for HeroUI's config, as above. A
@@ -832,6 +841,9 @@ the person changes the setting. On Android it is always `false`: React Native an
 
 - Each mount reads `AccessibilityInfo.isReduceTransparencyEnabled()` and listens for
   `reduceTransparencyChanged`. A change heard while the read is in flight wins over its answer.
+- A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
+  hook as `"reduceTransparency"`. Called above `UiProvider`, or with no `onError`, the rejection is
+  rethrown on a later task instead.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts at `false`: a one-frame flash of the effect costs a person who
   wants it nothing.
@@ -859,7 +871,9 @@ warning on every development launch.
 
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
-of `createHaptics`. `ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
+of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`. A throw
+from any `onError` is rethrown on a later task, never lost and never an unhandled rejection.
+`ScreenLayout`, `useKeyboardSqueeze` and the functions `showNotice`,
 `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing from
 `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the

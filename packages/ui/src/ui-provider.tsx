@@ -80,6 +80,14 @@ export function UiProvider({
   return <UiContext value={value}>{children}</UiContext>;
 }
 
+/**
+ * The app's `onError` from `UiProvider`, or `undefined` when the app passed none or the caller sits
+ * outside the provider, as the accessibility hooks do in a root layout.
+ */
+export function useUiErrorHandler(): UiErrorHandler | undefined {
+  return useContext(UiContext)?.onError;
+}
+
 /** What `UiProvider` holds, for the component or hook named; it throws outside the provider. */
 export function useUi(component: string): UiContextValue {
   const value = useContext(UiContext);

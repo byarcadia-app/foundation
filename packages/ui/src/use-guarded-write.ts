@@ -2,12 +2,13 @@ import { useRef } from "react";
 
 import { showNotice } from "./alerts.ts";
 import type { NoticeContent } from "./alerts.ts";
+import { rethrowLater } from "./rethrow-later.ts";
 import { useUi } from "./ui-provider.tsx";
 
 /**
- * One write in flight per screen, and one door for what a failed one reports and shows. The guard is
- * a ref, not state: two taps in one frame both see the render before `isDisabled` lands, and only a
- * ref closes that frame. After the notice the next tap retries.
+ * One write in flight per hook instance, not per screen, and one door for what a failed one reports
+ * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
+ * the render before `isDisabled` lands. A throw from `onError` is rethrown later; the notice shows.
  */
 export function useGuardedWrite(
   /** The write's name, passed to the app's `onError` as `operation`. */
@@ -28,7 +29,11 @@ export function useGuardedWrite(
     try {
       await write();
     } catch (cause) {
-      onError?.(cause, { operation });
+      try {
+        onError?.(cause, { operation });
+      } catch (thrown) {
+        rethrowLater(thrown);
+      }
       showNotice(notice, labels);
     } finally {
       isWriting.current = false;
