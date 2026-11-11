@@ -33,6 +33,7 @@ type MemberValue<Member> = Member extends string
 function sdkEnum<Members extends Record<string, string | number>>(
   values: NoInfer<{ [Key in keyof Members]: MemberValue<Members[Key]> }>,
 ): Members;
+// SAFETY: the signature above holds each value to its member's; this body hands it back as is.
 function sdkEnum(values: Record<string, string | number>): Record<string, string | number> {
   return values;
 }
