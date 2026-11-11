@@ -73,13 +73,14 @@ const finish = () => {
 
 `createStoreReview(config)` returns `{ askForStoreReviewIfDue }`:
 
-| field              | type                     |                                                                                                                 |
-| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `isAvailableAsync` | `() => Promise<boolean>` | `isAvailableAsync` from expo-store-review                                                                       |
-| `requestReview`    | `() => Promise<void>`    | `requestReview` from expo-store-review                                                                          |
-| `isEligible`       | `() => boolean`          | the app's own rule for whether the moment may ask at all                                                        |
-| `storage`          | `{ read, write }`        | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
-| `onAsked`          | `() => void`, optional   | called once an ask is spent                                                                                     |
+| field              | type                                       |                                                                                                                 |
+| ------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `isAvailableAsync` | `() => Promise<boolean>`                   | `isAvailableAsync` from expo-store-review                                                                       |
+| `requestReview`    | `() => Promise<void>`                      | `requestReview` from expo-store-review                                                                          |
+| `isEligible`       | `() => boolean`                            | the app's own rule for whether the moment may ask at all                                                        |
+| `storage`          | `{ read, write }`                          | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
+| `onAsked`          | `() => void`, optional                     | called once an ask is spent                                                                                     |
+| `onError`          | `(cause, { operation }) => void`, optional | called with each failure, under its operation; pass it in production                                            |
 
 - `isEligible` holds what only the app knows: a count of saved moments, a later day than another
   one-time sheet, a Premium state. The Package adds the 122 days between asks.
@@ -100,24 +101,38 @@ const finish = () => {
   still asks.
 - At that second it asks only while `AppState.currentState` is `active` and `isAvailableAsync()`
   resolves `true`: never on TestFlight, nor on Android without the Play Store.
-- An ask is spent once `requestReview` returns: the Package writes the time of the call through
-  `storage.write`, then calls `onAsked`. iOS never says whether the prompt showed.
-- An ask skipped at that second, or a `requestReview` that throws, spends nothing, and the next call
-  asks again. iOS throws without a foreground scene, Android when Play's review flow fails.
+- An ask is spent once `requestReview` returns: the Package keeps the time of the call for the life
+  of the factory, writes it through `storage.write`, then calls `onAsked`. iOS never says whether
+  the prompt showed. The next call finds the ask spent, whether or not the write went through.
+- An ask skipped at that second, or a `requestReview` or `isAvailableAsync` that rejects, spends
+  nothing, and the next call asks again. iOS throws without a foreground scene, Android when Play's
+  review flow fails.
 - One ask waits at a time, so a double tap asks once.
 
 ## Errors
 
-The Package reports nothing and shows nothing. An ask that cannot go out spends nothing, and the
-next call asks again, so the app has no error of the Package's to handle.
+`onError(cause, { operation })` has the shape of `error-reporting`'s `captureException`, so an app
+passes one straight to the other. It hears four operations:
 
-A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`. One
-from `storage.write` is dropped, like a `requestReview` that throws. After a throw from
-`storage.write` nothing is stored, so the next call asks again.
+| operation       | what failed                 | the ask                     |
+| --------------- | --------------------------- | --------------------------- |
+| `isAvailable`   | `isAvailableAsync` rejected | not spent; next call asks   |
+| `requestReview` | `requestReview` rejected    | not spent; next call asks   |
+| `write`         | `storage.write` threw       | spent; `onAsked` still runs |
+| `asked`         | `onAsked` threw             | spent                       |
 
-`onAsked` runs after the time is stored, so that ask stays spent whatever `onAsked` does. The
-Package takes no `onError`, so a throw from `onAsked` is rethrown on a later task, where React
-Native's global handler, and Sentry with it, receives it.
+- A rejection from the SDK is the platform's answer, so without `onError` it is dropped, never
+  rethrown. Nothing showed, so the next call asks.
+- A throw from `storage.write` or `onAsked` is the app's own. Without `onError` it is rethrown on a
+  later task, where React Native's global handler, and Sentry with it, receives it.
+- Once `requestReview` returns, the ask is spent whatever the storage does: the Package keeps the
+  time of the ask for the life of the factory, and an ask is due only when both it and the stored
+  time are 122 days old.
+- A throw from `onError` itself is rethrown on a later task, and the ask carries on.
+- A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`.
+
+In a release build React Native's global handler ends the app once Sentry has sent the event, so
+pass `onError` in production: a failed write then reports instead of crashing.
 
 ## Testing
 

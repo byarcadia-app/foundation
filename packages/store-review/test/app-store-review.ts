@@ -1,7 +1,7 @@
 import { vi } from "vite-plus/test";
 
 import { createStoreReview } from "#src/index.ts";
-import type { StoreReview } from "#src/index.ts";
+import type { StoreReview, StoreReviewOperation } from "#src/index.ts";
 
 type Setup = {
   /** The time of the last ask the app's storage holds, in epoch milliseconds. */
@@ -15,6 +15,10 @@ type Setup = {
   write?: (at: number) => void;
   /** The app's `onAsked`; it does nothing by default. */
   onAsked?: () => void;
+  /** What `isAvailableAsync` from expo-store-review does; it resolves `isAvailable` by default. */
+  isAvailableAsync?: () => Promise<boolean>;
+  /** The app's `onError`; the app passes none by default. */
+  onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
 
 /** An app's `createStoreReview` over in-memory storage and fakes of expo-store-review. */
@@ -24,7 +28,7 @@ export function appStoreReview(setup: Setup = {}) {
   const onAsked = vi.fn(setup.onAsked ?? (() => {}));
 
   const storeReview: StoreReview = createStoreReview({
-    isAvailableAsync: async () => setup.isAvailable ?? true,
+    isAvailableAsync: setup.isAvailableAsync ?? (async () => setup.isAvailable ?? true),
     requestReview,
     isEligible: setup.isEligible ?? (() => true),
     storage: {
@@ -36,6 +40,7 @@ export function appStoreReview(setup: Setup = {}) {
         }),
     },
     onAsked,
+    ...(setup.onError ? { onError: setup.onError } : {}),
   });
 
   return {
