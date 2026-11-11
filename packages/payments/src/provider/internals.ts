@@ -2,13 +2,20 @@ import { type Context, createContext, use } from "react";
 import type { PurchasesPackage } from "react-native-purchases";
 
 import type { PaymentsError } from "#src/errors.ts";
-import type { PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
+import type {
+  PaymentsEvent,
+  PaymentsPurchases,
+  PurchaseOutcome,
+  RestoreOutcome,
+} from "#src/types.ts";
 
 /** What the provider hands the hooks of this Package and no one else. */
 export type PaymentsInternals = {
   /** Tracks an event; a throw from the app's `onTrackEvent` reaches `onError` as `"trackEvent"`. */
   onTrackEvent: (...event: PaymentsEvent<string>) => void;
   onError: (error: PaymentsError) => void;
+  /** The instance the app handed `PaymentsProvider`. */
+  purchases: PaymentsPurchases;
   offerings: { default: string; rescue: string };
   /** The one purchase or restore that runs under this provider, if any. */
   pending: PendingAction | null;

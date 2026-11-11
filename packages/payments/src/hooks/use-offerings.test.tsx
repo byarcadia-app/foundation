@@ -1,9 +1,9 @@
 import { act, waitFor } from "@testing-library/react";
-import Purchases, { INTRO_ELIGIBILITY_STATUS } from "react-native-purchases";
 import type { IntroEligibility, PurchasesOfferings } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
+  INTRO_ELIGIBILITY_STATUS,
   annualPackage,
   discountedFirstMonth,
   eligibility,
@@ -16,6 +16,7 @@ import {
 import { deferred } from "#test/deferred.ts";
 import { setPlatformOS } from "#test/react-native.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
+import { purchases } from "#test/spied-purchases.ts";
 
 import { useOfferings } from "./use-offerings.ts";
 
@@ -28,7 +29,7 @@ async function renderLoaded(props: ProviderProps = {}) {
 
 describe("useOfferings", () => {
   it("resolves monthly and annual from the default offering, and annual from the rescue offering", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
 
     const { result } = await renderLoaded();
 
@@ -38,7 +39,7 @@ describe("useOfferings", () => {
   });
 
   it("reads the offering identifiers the provider is given", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
       offerings(
         offering("premium", [annualPackage(undefined, "premium"), monthlyPackage(null, "premium")]),
         offering("win-back", [rescuePackage("win-back")]),
@@ -58,7 +59,7 @@ describe("useOfferings", () => {
   });
 
   it("leaves an offer undefined when its package is missing", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
       offerings(offering("default", [annualPackage()])),
     );
 
@@ -79,8 +80,8 @@ describe("useOfferings", () => {
         false,
       ],
     ])("reports a trial for %s: %s", async (_label, status, hasTrial) => {
-      vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
-      vi.mocked(Purchases.checkTrialOrIntroductoryPriceEligibility).mockResolvedValue(
+      vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
+      vi.mocked(purchases.checkTrialOrIntroductoryPriceEligibility).mockResolvedValue(
         eligibility("annual", status),
       );
 
@@ -89,11 +90,11 @@ describe("useOfferings", () => {
       expect(result.current.annualHasTrial).toBe(hasTrial);
       expect(result.current.monthlyHasTrial).toBe(false);
       // Only the product with a free intro price is asked about.
-      expect(Purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalledWith(["annual"]);
+      expect(purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalledWith(["annual"]);
     });
 
     it("reports no trial when the store has no answer for the product", async () => {
-      vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+      vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
 
       const { result } = await renderLoaded();
 
@@ -102,8 +103,8 @@ describe("useOfferings", () => {
 
     it("reports no trial and TRIAL_ELIGIBILITY_FAILED when the check fails, and still loads the offers", async () => {
       const onError = vi.fn();
-      vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
-      vi.mocked(Purchases.checkTrialOrIntroductoryPriceEligibility).mockRejectedValue(
+      vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
+      vi.mocked(purchases.checkTrialOrIntroductoryPriceEligibility).mockRejectedValue(
         new Error("store unavailable"),
       );
 
@@ -116,12 +117,12 @@ describe("useOfferings", () => {
 
     it("keeps loading until the eligibility answer arrives", async () => {
       const answer = deferred<Record<string, IntroEligibility>>();
-      vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
-      vi.mocked(Purchases.checkTrialOrIntroductoryPriceEligibility).mockReturnValue(answer.promise);
+      vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
+      vi.mocked(purchases.checkTrialOrIntroductoryPriceEligibility).mockReturnValue(answer.promise);
 
       const { result } = renderInPayments(() => useOfferings());
       await waitFor(() =>
-        expect(Purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalled(),
+        expect(purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalled(),
       );
       expect(result.current.isLoading).toBe(true);
 
@@ -138,27 +139,27 @@ describe("useOfferings", () => {
 
   it("takes a free intro price alone as a trial off iOS, where the SDK cannot tell", async () => {
     setPlatformOS("android");
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
 
     const { result } = await renderLoaded();
 
     expect(result.current.annualHasTrial).toBe(true);
-    expect(Purchases.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled();
+    expect(purchases.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled();
   });
 
   it("does not count a paid intro price as a trial, and does not ask about it", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
       offerings(offering("default", [annualPackage(discountedFirstMonth), monthlyPackage()])),
     );
 
     const { result } = await renderLoaded();
 
     expect(result.current.annualHasTrial).toBe(false);
-    expect(Purchases.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled();
+    expect(purchases.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled();
   });
 
   it("computes the annual and rescue savings, floored", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
 
     const { result } = await renderLoaded();
 
@@ -168,7 +169,7 @@ describe("useOfferings", () => {
   });
 
   it("has no discount without the offer to compare against", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
       offerings(offering("default", [annualPackage()])),
     );
 
@@ -179,7 +180,7 @@ describe("useOfferings", () => {
   });
 
   it("reads as loading from the first frame until the offers arrive", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
 
     const { result } = renderInPayments(() => useOfferings());
 
@@ -191,16 +192,16 @@ describe("useOfferings", () => {
   });
 
   it("stops loading and hands over the init error when the SDK never started", async () => {
-    vi.mocked(Purchases.isConfigured).mockResolvedValue(false);
+    vi.mocked(purchases.isConfigured).mockResolvedValue(false);
     const { result } = renderInPayments(() => useOfferings());
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatchObject({ code: "INIT_FAILED" });
-    expect(Purchases.getOfferings).not.toHaveBeenCalled();
+    expect(purchases.getOfferings).not.toHaveBeenCalled();
   });
 
   it("fetches again on refetch and clears the error once it succeeds", async () => {
-    vi.mocked(Purchases.getOfferings)
+    vi.mocked(purchases.getOfferings)
       .mockRejectedValueOnce(new Error("network"))
       .mockResolvedValueOnce(standardOfferings());
 
@@ -211,18 +212,18 @@ describe("useOfferings", () => {
 
     await waitFor(() => expect(result.current.annualOffer).toBeDefined());
     expect(result.current.error).toBeNull();
-    expect(Purchases.getOfferings).toHaveBeenCalledTimes(2);
+    expect(purchases.getOfferings).toHaveBeenCalledTimes(2);
   });
 
   it("ignores a fetch that settles after a newer one", async () => {
     const stale = deferred<PurchasesOfferings>();
-    vi.mocked(Purchases.getOfferings)
+    vi.mocked(purchases.getOfferings)
       .mockReturnValueOnce(stale.promise)
       .mockResolvedValueOnce(standardOfferings());
     let refetchKey = 1;
 
     const { rerender, result } = renderInPayments(() => useOfferings({ refetchKey }));
-    await waitFor(() => expect(Purchases.getOfferings).toHaveBeenCalledOnce());
+    await waitFor(() => expect(purchases.getOfferings).toHaveBeenCalledOnce());
     refetchKey = 2;
     rerender();
     await waitFor(() => expect(result.current.monthlyOffer).toBeDefined());
@@ -235,7 +236,7 @@ describe("useOfferings", () => {
 
   it("is loading while the fetch is in flight and settles after it", async () => {
     const fetch = deferred<PurchasesOfferings>();
-    vi.mocked(Purchases.getOfferings).mockReturnValue(fetch.promise);
+    vi.mocked(purchases.getOfferings).mockReturnValue(fetch.promise);
 
     const { result } = renderInPayments(() => useOfferings());
     await waitFor(() => expect(result.current.isLoading).toBe(true));
@@ -248,7 +249,7 @@ describe("useOfferings", () => {
 
   it("reports OFFERINGS_FAILED and leaves the offers undefined when the fetch fails", async () => {
     const onError = vi.fn();
-    vi.mocked(Purchases.getOfferings).mockRejectedValue(new Error("network"));
+    vi.mocked(purchases.getOfferings).mockRejectedValue(new Error("network"));
 
     const { result } = renderInPayments(() => useOfferings(), { callbacks: { onError } });
 
@@ -261,7 +262,7 @@ describe("useOfferings", () => {
   });
 
   it("fetches again when the refetch key changes", async () => {
-    vi.mocked(Purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
     let refetchKey = "2026-09-26";
 
     const { rerender, result } = renderInPayments(() => useOfferings({ refetchKey }));
@@ -270,6 +271,6 @@ describe("useOfferings", () => {
     refetchKey = "2026-09-27";
     rerender();
 
-    await waitFor(() => expect(Purchases.getOfferings).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(purchases.getOfferings).toHaveBeenCalledTimes(2));
   });
 });

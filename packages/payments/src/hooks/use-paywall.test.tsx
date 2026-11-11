@@ -1,10 +1,11 @@
 import { act } from "@testing-library/react";
 import { Linking } from "react-native";
-import Purchases, { PACKAGE_TYPE, PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { CustomerInfo, MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
+  PACKAGE_TYPE,
+  PURCHASES_ERROR_CODE,
   annualPackage,
   customerInfo,
   entitlement,
@@ -15,6 +16,7 @@ import {
 } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
 import { renderInPayments } from "#test/render.tsx";
+import { purchases } from "#test/spied-purchases.ts";
 
 import { usePaywall, type MainPaywallOptions, type RescuePaywallOptions } from "./use-paywall.ts";
 
@@ -60,7 +62,7 @@ describe("usePaywall main", () => {
 
   it("buys the selected package and resolves purchased", async () => {
     const { result, onTrackEvent, annualOffer } = renderPaywall();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), annualOffer),
     );
 
@@ -70,7 +72,7 @@ describe("usePaywall main", () => {
     });
 
     expect(outcome).toBe("purchased");
-    expect(Purchases.purchasePackage).toHaveBeenCalledWith(
+    expect(purchases.purchasePackage).toHaveBeenCalledWith(
       expect.objectContaining({ packageType: PACKAGE_TYPE.ANNUAL }),
     );
     expect(onTrackEvent.mock.calls).toEqual([
@@ -82,21 +84,21 @@ describe("usePaywall main", () => {
 
   it("buys the monthly package once the plan is switched", async () => {
     const { result, monthlyOffer } = renderPaywall();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), monthlyOffer),
     );
 
     act(() => result.current.handleSubscriptionTypeChange("monthly"));
     await act(() => result.current.handlePurchasePackage());
 
-    expect(Purchases.purchasePackage).toHaveBeenCalledWith(
+    expect(purchases.purchasePackage).toHaveBeenCalledWith(
       expect.objectContaining({ packageType: PACKAGE_TYPE.MONTHLY }),
     );
   });
 
   it("resolves failed and tracks it when the store fails", async () => {
     const { result, onTrackEvent } = renderPaywall();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
     );
 
@@ -114,7 +116,7 @@ describe("usePaywall main", () => {
 
   it("resolves cancelled and tracks a cancel, not a failure", async () => {
     const { result, onTrackEvent } = renderPaywall();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
     );
 
@@ -143,14 +145,14 @@ describe("usePaywall main", () => {
     });
 
     expect(outcome).toBe("failed");
-    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+    expect(purchases.purchasePackage).not.toHaveBeenCalled();
     expect(onTrackEvent).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
   });
 
   it("buys the chosen plan while the other plan has no offer", async () => {
     const { result, monthlyOffer } = renderPaywall({ annualOffer: undefined });
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), monthlyOffer),
     );
 
@@ -165,7 +167,7 @@ describe("usePaywall main", () => {
 
   it("resolves restored and tracks it as the paywall's when the entitlement comes back", async () => {
     const { result, onTrackEvent } = renderPaywall();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
@@ -178,7 +180,7 @@ describe("usePaywall main", () => {
 
   it("resolves nothingFound when a restore finds nothing", async () => {
     const { result, onTrackEvent } = renderPaywall();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo());
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo());
 
     let outcome;
     await act(async () => {
@@ -192,7 +194,7 @@ describe("usePaywall main", () => {
   it("resolves busy for a second tap and a restore while a purchase runs", async () => {
     const { result, annualOffer } = renderPaywall();
     const answer = deferred<MakePurchaseResult>();
-    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+    vi.mocked(purchases.purchasePackage).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -204,15 +206,15 @@ describe("usePaywall main", () => {
     });
 
     expect(outcomes).toEqual(["purchased", "busy", "busy"]);
-    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
-    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(purchases.restorePurchases).not.toHaveBeenCalled();
     expect(result.current.isPurchasing).toBe(false);
   });
 
   it("resolves a purchase busy while a restore runs", async () => {
     const { result } = renderPaywall();
     const answer = deferred<CustomerInfo>();
-    vi.mocked(Purchases.restorePurchases).mockReturnValue(answer.promise);
+    vi.mocked(purchases.restorePurchases).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -224,8 +226,8 @@ describe("usePaywall main", () => {
     });
 
     expect(outcomes).toEqual(["nothingFound", "busy"]);
-    expect(Purchases.restorePurchases).toHaveBeenCalledOnce();
-    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+    expect(purchases.restorePurchases).toHaveBeenCalledOnce();
+    expect(purchases.purchasePackage).not.toHaveBeenCalled();
   });
 
   it("closes and tracks the close", () => {
@@ -258,7 +260,7 @@ describe("usePaywall main", () => {
 describe("usePaywall rescue", () => {
   it("buys the rescue package and resolves purchased", async () => {
     const { result, onTrackEvent, rescueOffer } = renderRescue();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), rescueOffer),
     );
 
@@ -268,7 +270,7 @@ describe("usePaywall rescue", () => {
     });
 
     expect(outcome).toBe("purchased");
-    expect(Purchases.purchasePackage).toHaveBeenCalledWith(rescueOffer);
+    expect(purchases.purchasePackage).toHaveBeenCalledWith(rescueOffer);
     expect(onTrackEvent.mock.calls).toEqual([
       ["paywall_purchase_package", { type: "rescue", is_rescue_offer: true }],
       ["paywall_purchase_success", { type: "rescue", is_rescue_offer: true }],
@@ -277,7 +279,7 @@ describe("usePaywall rescue", () => {
 
   it("resolves cancelled and tracks a cancel, not a failure", async () => {
     const { result, onTrackEvent } = renderRescue();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
     );
 
@@ -296,7 +298,7 @@ describe("usePaywall rescue", () => {
 
   it("resolves failed and tracks it when the store fails", async () => {
     const { result, onTrackEvent } = renderRescue();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
     );
 
@@ -322,13 +324,13 @@ describe("usePaywall rescue", () => {
     });
 
     expect(outcome).toBe("failed");
-    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+    expect(purchases.purchasePackage).not.toHaveBeenCalled();
     expect(onTrackEvent).not.toHaveBeenCalled();
   });
 
   it("tracks a restore as the rescue paywall's", async () => {
     const { result, onTrackEvent } = renderRescue();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
@@ -344,7 +346,7 @@ describe("usePaywall rescue", () => {
   it("resolves busy for a second tap and a restore while a purchase runs", async () => {
     const { result, rescueOffer } = renderRescue();
     const answer = deferred<MakePurchaseResult>();
-    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+    vi.mocked(purchases.purchasePackage).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -356,8 +358,8 @@ describe("usePaywall rescue", () => {
     });
 
     expect(outcomes).toEqual(["purchased", "busy", "busy"]);
-    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
-    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(purchases.restorePurchases).not.toHaveBeenCalled();
     expect(result.current.isPurchasing).toBe(false);
   });
 

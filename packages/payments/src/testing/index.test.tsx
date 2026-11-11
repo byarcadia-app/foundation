@@ -1,18 +1,18 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { PaymentsProvider, useOfferings, usePaywall, usePayments } from "#src/index.ts";
 
-import Purchases, {
+import {
+  createFakePurchases,
   customerInfo,
-  emitCustomerInfo,
   ENTITLEMENT,
   entitlement,
   purchaseResult,
   purchasesError,
   PURCHASES_ERROR_CODE,
-  resetFakePurchases,
   standardOfferings,
+  type FakePurchases,
 } from "./index.ts";
 
 /** A paywall screen as a Consumer App writes one, reduced to its price button and Pro state. */
@@ -32,26 +32,22 @@ function Paywall() {
   );
 }
 
-function renderPaywall() {
+function renderPaywall(purchases: FakePurchases) {
   render(
-    <PaymentsProvider entitlementName={ENTITLEMENT}>
+    <PaymentsProvider purchases={purchases} entitlementName={ENTITLEMENT}>
       <Paywall />
     </PaymentsProvider>,
   );
 }
 
-// Imports only the two public entries, as a Consumer App does: its test config points
-// `react-native-purchases` at `./testing`, and the fake takes its answers without a test runner.
+// Imports only the two public entries, as a Consumer App does: the fake takes its answers without a
+// test runner, and each test makes its own.
 describe("the ./testing entry", () => {
-  beforeEach(() => {
-    resetFakePurchases();
-  });
-
   it("makes a person Pro once they buy the annual plan", async () => {
-    Purchases.getOfferings = () => Promise.resolve(standardOfferings());
-    Purchases.purchasePackage = (pkg) =>
+    const purchases = createFakePurchases({ offerings: standardOfferings() });
+    purchases.purchasePackage = (pkg) =>
       Promise.resolve(purchaseResult(customerInfo([entitlement()]), pkg));
-    renderPaywall();
+    renderPaywall(purchases);
 
     fireEvent.click(await screen.findByRole("button", { name: "99,99 zł" }));
 
@@ -59,13 +55,30 @@ describe("the ./testing entry", () => {
   });
 
   it("shows Pro when RevenueCat reports the entitlement", async () => {
-    Purchases.getOfferings = () => Promise.resolve(standardOfferings());
-    renderPaywall();
+    const purchases = createFakePurchases({ offerings: standardOfferings() });
+    renderPaywall(purchases);
     await screen.findByRole("button", { name: "99,99 zł" });
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
 
     expect(screen.getByRole("status", { name: ENTITLEMENT })).toBeDefined();
+  });
+
+  it("starts from the state it is given, and no call leaks into another instance", async () => {
+    const first = createFakePurchases({ isConfigured: false });
+    const second = createFakePurchases();
+
+    expect(await first.isConfigured()).toBe(false);
+    expect(await second.isConfigured()).toBe(true);
+
+    first.addCustomerInfoUpdateListener(() => {});
+
+    expect(first.listenerCount()).toBe(1);
+    expect(second.listenerCount()).toBe(0);
+  });
+
+  it("rejects a call it has no answer for, naming it", async () => {
+    await expect(createFakePurchases().getOfferings()).rejects.toThrow(/Purchases\.getOfferings/);
   });
 });
 

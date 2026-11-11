@@ -55,7 +55,7 @@
       "id": "payments-provider",
       "name": "PaymentsProvider and usePayments",
       "group": "payments",
-      "summary": "Waits for the app to configure RevenueCat, guards its key, tracks the entitlement, reports via typed callbacks",
+      "summary": "Takes the app's configured purchases, waits for it, guards the key, tracks the entitlement, reports via callbacks",
       "code": [
         "packages/payments/src/provider",
         "packages/payments/src/types.ts",
@@ -87,7 +87,7 @@
       "id": "payments-testing",
       "name": "The ./testing entry",
       "group": "payments",
-      "summary": "The fake react-native-purchases and its fixtures, for the Package's own tests and a Consumer App's",
+      "summary": "createFakePurchases, a fresh fake purchases per test, and the fixtures, for the Package and a Consumer App",
       "code": ["packages/payments/src/testing"],
       "docs": ["packages/payments/README.md#testing", "docs/contributing/adding-a-package.md"]
     },

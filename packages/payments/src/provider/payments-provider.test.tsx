@@ -1,11 +1,11 @@
-import { act, render, waitFor } from "@testing-library/react";
-import Purchases from "react-native-purchases";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { customerInfo, emitCustomerInfo, entitlement, listenerCount } from "#src/testing/index.ts";
+import { createFakePurchases, customerInfo, ENTITLEMENT, entitlement } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
+import { purchases } from "#test/spied-purchases.ts";
 
 import { PaymentsProvider } from "./payments-provider.tsx";
 import { usePayments } from "./use-payments.ts";
@@ -17,15 +17,40 @@ async function renderReady(props: ProviderProps = {}) {
   return rendered;
 }
 
+/** The Pro state the nearest provider holds, as a status named `label` once customer info arrives. */
+function Pro({ label }: { label: string }) {
+  const { isCustomerInfoLoaded, isPro } = usePayments();
+
+  return isCustomerInfoLoaded ? <output aria-label={label}>{String(isPro)}</output> : null;
+}
+
 /** A trial the person has cancelled: Pro until it ends, then nothing. */
 const cancelledTrial = () => customerInfo([entitlement({ periodType: "TRIAL", willRenew: false })]);
 
 describe("PaymentsProvider", () => {
-  it("leaves configuring RevenueCat to the app", async () => {
-    await renderReady();
+  it("reads each provider's own purchases when two render side by side", async () => {
+    const owner = createFakePurchases({ customerInfo: customerInfo([entitlement()]) });
+    const newcomer = createFakePurchases();
 
-    expect(Purchases.configure).not.toHaveBeenCalled();
-    expect(Purchases.setLogLevel).not.toHaveBeenCalled();
+    render(
+      <>
+        <PaymentsProvider purchases={owner} entitlementName={ENTITLEMENT}>
+          <Pro label="owner" />
+        </PaymentsProvider>
+        <PaymentsProvider purchases={newcomer} entitlementName={ENTITLEMENT}>
+          <Pro label="newcomer" />
+        </PaymentsProvider>
+      </>,
+    );
+
+    expect((await screen.findByRole("status", { name: "owner" })).textContent).toBe("true");
+    expect((await screen.findByRole("status", { name: "newcomer" })).textContent).toBe("false");
+
+    act(() => newcomer.emitCustomerInfo(customerInfo([entitlement()])));
+
+    expect(screen.getByRole("status", { name: "newcomer" }).textContent).toBe("true");
+    expect(owner.listenerCount()).toBe(1);
+    expect(newcomer.listenerCount()).toBe(1);
   });
 
   it("hands usePayments the entitlement state, not its own plumbing or store actions", async () => {
@@ -55,23 +80,23 @@ describe("PaymentsProvider", () => {
     });
     await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
     expect(result.current.isPro).toBe(true);
     const rendersAfterChange = renders;
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
 
     expect(renders).toBe(rendersAfterChange);
   });
 
   it("reads customer info only once the app has configured RevenueCat", async () => {
     const check = deferred<boolean>();
-    vi.mocked(Purchases.isConfigured).mockReturnValue(check.promise);
+    vi.mocked(purchases.isConfigured).mockReturnValue(check.promise);
     const { result } = renderInPayments(() => usePayments());
 
     await act(async () => {});
     expect(result.current.isReady).toBe(false);
-    expect(Purchases.getCustomerInfo).not.toHaveBeenCalled();
+    expect(purchases.getCustomerInfo).not.toHaveBeenCalled();
 
     await act(async () => check.resolve(true));
 
@@ -81,7 +106,7 @@ describe("PaymentsProvider", () => {
 
   it("reports INIT_FAILED and stays not ready when rendered before the app configured RevenueCat", async () => {
     const onError = vi.fn();
-    vi.mocked(Purchases.isConfigured).mockResolvedValue(false);
+    vi.mocked(purchases.isConfigured).mockResolvedValue(false);
 
     const { result } = renderInPayments(() => usePayments(), { callbacks: { onError } });
 
@@ -90,14 +115,14 @@ describe("PaymentsProvider", () => {
     );
     expect(result.current.isReady).toBe(false);
     expect(result.current.initError).toMatchObject({ code: "INIT_FAILED" });
-    expect(Purchases.getCustomerInfo).not.toHaveBeenCalled();
-    expect(listenerCount()).toBe(0);
+    expect(purchases.getCustomerInfo).not.toHaveBeenCalled();
+    expect(purchases.listenerCount()).toBe(0);
   });
 
   it("reports INIT_FAILED with the cause when the configuration check throws", async () => {
     const onError = vi.fn();
     const failure = new Error("native module missing");
-    vi.mocked(Purchases.isConfigured).mockRejectedValue(failure);
+    vi.mocked(purchases.isConfigured).mockRejectedValue(failure);
 
     const { result } = renderInPayments(() => usePayments(), { callbacks: { onError } });
 
@@ -109,7 +134,9 @@ describe("PaymentsProvider", () => {
   it("makes a person Pro when their customer info carries the entitlement", async () => {
     const { result } = await renderReady();
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()], "https://apps.apple.com/account")));
+    act(() =>
+      purchases.emitCustomerInfo(customerInfo([entitlement()], "https://apps.apple.com/account")),
+    );
 
     expect(result.current).toMatchObject({
       isPro: true,
@@ -129,7 +156,7 @@ describe("PaymentsProvider", () => {
     async (periodType, isInTrial) => {
       const { result } = await renderReady();
 
-      act(() => emitCustomerInfo(customerInfo([entitlement({ periodType })])));
+      act(() => purchases.emitCustomerInfo(customerInfo([entitlement({ periodType })])));
 
       expect(result.current).toMatchObject({ isPro: true, isInTrial });
     },
@@ -138,7 +165,7 @@ describe("PaymentsProvider", () => {
   it("ignores an active entitlement under another name", async () => {
     const { result } = await renderReady();
 
-    act(() => emitCustomerInfo(customerInfo([entitlement({ identifier: "Legacy" })])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement({ identifier: "Legacy" })])));
 
     expect(result.current.isPro).toBe(false);
   });
@@ -148,7 +175,7 @@ describe("PaymentsProvider", () => {
     await renderReady({ callbacks: { onCustomerInfoUpdated } });
     const info = customerInfo([entitlement({ periodType: "TRIAL" })]);
 
-    act(() => emitCustomerInfo(info));
+    act(() => purchases.emitCustomerInfo(info));
 
     expect(onCustomerInfoUpdated).toHaveBeenCalledWith(info, {
       isPro: true,
@@ -161,7 +188,7 @@ describe("PaymentsProvider", () => {
     const { result } = await renderReady();
 
     act(() =>
-      emitCustomerInfo(
+      purchases.emitCustomerInfo(
         customerInfo([
           entitlement({ periodType: "TRIAL", expirationDate: "2026-09-08T10:00:00Z" }),
         ]),
@@ -169,7 +196,7 @@ describe("PaymentsProvider", () => {
     );
     expect(result.current.expirationDate).toBe("2026-09-08T10:00:00Z");
 
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
     expect(result.current.expirationDate).toBeNull();
   });
 
@@ -177,25 +204,25 @@ describe("PaymentsProvider", () => {
     const { result } = await renderReady();
     expect(result.current.willRenew).toBeNull();
 
-    act(() => emitCustomerInfo(customerInfo([entitlement({ willRenew: false })])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement({ willRenew: false })])));
     expect(result.current.willRenew).toBe(false);
 
-    act(() => emitCustomerInfo(customerInfo([entitlement({ willRenew: true })])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement({ willRenew: true })])));
     expect(result.current.willRenew).toBe(true);
 
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
     expect(result.current.willRenew).toBeNull();
   });
 
   describe("devOverride", () => {
     it("stands in for the store's entitlement in a development build", async () => {
-      vi.mocked(Purchases.getCustomerInfo).mockResolvedValue(customerInfo());
+      vi.mocked(purchases.getCustomerInfo).mockResolvedValue(customerInfo());
       const { result } = renderInPayments(() => usePayments(), { devOverride: true });
 
       expect(result.current).toMatchObject({ isPro: true, isCustomerInfoLoaded: true });
 
-      await waitFor(() => expect(Purchases.getCustomerInfo).toHaveBeenCalled());
-      act(() => emitCustomerInfo(cancelledTrial()));
+      await waitFor(() => expect(purchases.getCustomerInfo).toHaveBeenCalled());
+      act(() => purchases.emitCustomerInfo(cancelledTrial()));
 
       expect(result.current).toMatchObject({
         isPro: true,
@@ -207,7 +234,7 @@ describe("PaymentsProvider", () => {
 
     it("takes Pro away in a development build when false", async () => {
       const onCustomerInfoUpdated = vi.fn();
-      vi.mocked(Purchases.getCustomerInfo).mockResolvedValue(cancelledTrial());
+      vi.mocked(purchases.getCustomerInfo).mockResolvedValue(cancelledTrial());
       const { result } = renderInPayments(() => usePayments(), {
         devOverride: false,
         callbacks: { onCustomerInfoUpdated },
@@ -220,7 +247,7 @@ describe("PaymentsProvider", () => {
 
     it("is ignored in a Release build", async () => {
       vi.stubGlobal("__DEV__", false);
-      vi.mocked(Purchases.getCustomerInfo).mockResolvedValue(cancelledTrial());
+      vi.mocked(purchases.getCustomerInfo).mockResolvedValue(cancelledTrial());
       const { result } = renderInPayments(() => usePayments(), { devOverride: false });
 
       await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
@@ -231,15 +258,15 @@ describe("PaymentsProvider", () => {
 
   it("removes its customer info listener on unmount", async () => {
     const { unmount } = await renderReady();
-    expect(listenerCount()).toBe(1);
+    expect(purchases.listenerCount()).toBe(1);
 
     unmount();
 
-    expect(listenerCount()).toBe(0);
+    expect(purchases.listenerCount()).toBe(0);
   });
 
   it("reads customer info right after configuring, before the SDK reports any", async () => {
-    vi.mocked(Purchases.getCustomerInfo).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.getCustomerInfo).mockResolvedValue(customerInfo([entitlement()]));
 
     const { result } = renderInPayments(() => usePayments());
     expect(result.current.isCustomerInfoLoaded).toBe(false);
@@ -250,10 +277,10 @@ describe("PaymentsProvider", () => {
 
   it("drops the start-up read when the SDK reported newer customer info first", async () => {
     const startUpRead = deferred<CustomerInfo>();
-    vi.mocked(Purchases.getCustomerInfo).mockReturnValue(startUpRead.promise);
+    vi.mocked(purchases.getCustomerInfo).mockReturnValue(startUpRead.promise);
     const { result } = await renderReady();
 
-    act(() => emitCustomerInfo(customerInfo([entitlement()])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
     await act(async () => startUpRead.resolve(customerInfo()));
 
     expect(result.current.isPro).toBe(true);
@@ -261,7 +288,7 @@ describe("PaymentsProvider", () => {
 
   it("reports CUSTOMER_INFO_FAILED and waits for the SDK when the start-up read fails", async () => {
     const onError = vi.fn();
-    vi.mocked(Purchases.getCustomerInfo).mockRejectedValue(new Error("offline"));
+    vi.mocked(purchases.getCustomerInfo).mockRejectedValue(new Error("offline"));
     const { result } = await renderReady({ callbacks: { onError } });
 
     await waitFor(() =>
@@ -269,14 +296,14 @@ describe("PaymentsProvider", () => {
     );
     expect(result.current.isCustomerInfoLoaded).toBe(false);
 
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
 
     expect(result.current.isCustomerInfoLoaded).toBe(true);
   });
 
   it("exposes a failed start-up read until customer info arrives", async () => {
     const failure = new Error("offline");
-    vi.mocked(Purchases.getCustomerInfo).mockRejectedValue(failure);
+    vi.mocked(purchases.getCustomerInfo).mockRejectedValue(failure);
     const { result } = await renderReady();
 
     await waitFor(() =>
@@ -286,7 +313,7 @@ describe("PaymentsProvider", () => {
       }),
     );
 
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
 
     expect(result.current.customerInfoError).toBeNull();
   });
@@ -297,7 +324,10 @@ describe("PaymentsProvider", () => {
     // Kept beside the one test that renders it.
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     const tree = (onCustomerInfoUpdated: () => void) => (
-      <PaymentsProvider entitlementName="Pro" callbacks={{ onCustomerInfoUpdated }}>
+      <PaymentsProvider
+        purchases={purchases}
+        entitlementName="Pro"
+        callbacks={{ onCustomerInfoUpdated }}>
         {null}
       </PaymentsProvider>
     );
@@ -307,46 +337,40 @@ describe("PaymentsProvider", () => {
 
     rerender(tree(second));
     await act(async () => {});
-    act(() => emitCustomerInfo(customerInfo()));
+    act(() => purchases.emitCustomerInfo(customerInfo()));
 
-    expect(Purchases.getCustomerInfo).toHaveBeenCalledOnce();
+    expect(purchases.getCustomerInfo).toHaveBeenCalledOnce();
     expect(first).toHaveBeenCalledOnce();
     expect(second).toHaveBeenCalledOnce();
   });
 
   it("honours a new entitlement name without starting again", async () => {
-    let isPro = false;
-    function Probe() {
-      // The probe reports what the component saw on its last render.
-      isPro = usePayments().isPro;
-      return null;
-    }
     // Kept beside the one test that renders it.
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     const tree = (entitlementName: string) => (
-      <PaymentsProvider entitlementName={entitlementName}>
-        <Probe />
+      <PaymentsProvider purchases={purchases} entitlementName={entitlementName}>
+        <Pro label="probe" />
       </PaymentsProvider>
     );
     const { rerender } = render(tree("Pro"));
-    await waitFor(() => expect(listenerCount()).toBe(1));
+    await waitFor(() => expect(purchases.listenerCount()).toBe(1));
 
     rerender(tree("Legacy"));
-    act(() => emitCustomerInfo(customerInfo([entitlement({ identifier: "Legacy" })])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement({ identifier: "Legacy" })])));
 
-    expect(isPro).toBe(true);
-    expect(Purchases.isConfigured).toHaveBeenCalledOnce();
+    expect(screen.getByRole("status", { name: "probe" }).textContent).toBe("true");
+    expect(purchases.isConfigured).toHaveBeenCalledOnce();
   });
 
   it("leaves RevenueCat alone when unmounted before the start finished", async () => {
     const check = deferred<boolean>();
-    vi.mocked(Purchases.isConfigured).mockReturnValue(check.promise);
+    vi.mocked(purchases.isConfigured).mockReturnValue(check.promise);
     const { unmount } = renderInPayments(() => usePayments());
 
     unmount();
     await act(async () => check.resolve(true));
 
-    expect(listenerCount()).toBe(0);
-    expect(Purchases.getCustomerInfo).not.toHaveBeenCalled();
+    expect(purchases.listenerCount()).toBe(0);
+    expect(purchases.getCustomerInfo).not.toHaveBeenCalled();
   });
 });

@@ -1,10 +1,10 @@
 import { act, waitFor } from "@testing-library/react";
-import Purchases, { PURCHASES_ERROR_CODE } from "react-native-purchases";
 import type { CustomerInfo, MakePurchaseResult } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { usePayments } from "#src/provider/use-payments.ts";
 import {
+  PURCHASES_ERROR_CODE,
   annualPackage,
   customerInfo,
   entitlement,
@@ -15,6 +15,7 @@ import {
 } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
+import { purchases } from "#test/spied-purchases.ts";
 
 import { usePurchaseFlow } from "./use-purchase-flow.ts";
 
@@ -68,7 +69,7 @@ describe("usePurchaseFlow purchase", () => {
   it.each(FAILURE_CODE_NAMES)("resolves failed, never cancelled, on %s", async (name) => {
     const { result, onError } = await renderFlow();
     const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(failure);
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(failure);
 
     let outcome;
     await act(async () => {
@@ -82,7 +83,7 @@ describe("usePurchaseFlow purchase", () => {
   it("resolves purchased, tracks it and reports nothing when the entitlement is active", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
     const pack = annualPackage();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), pack),
     );
 
@@ -103,7 +104,7 @@ describe("usePurchaseFlow purchase", () => {
 
   it("resolves cancelled, tracks the cancel and reports nothing", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
     );
 
@@ -123,7 +124,7 @@ describe("usePurchaseFlow purchase", () => {
   it("resolves failed, tracks it and reports the store's error when the store throws", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
     const failure = purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR);
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(failure);
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(failure);
 
     let outcome;
     await act(async () => {
@@ -141,7 +142,7 @@ describe("usePurchaseFlow purchase", () => {
   it("resolves failed and reports PURCHASE_NOT_ENTITLED once when the entitlement stays inactive", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
     const pack = annualPackage();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(purchaseResult(customerInfo(), pack));
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(purchaseResult(customerInfo(), pack));
 
     let outcome;
     await act(async () => {
@@ -162,7 +163,7 @@ describe("usePurchaseFlow purchase", () => {
 
   it("feeds the plan to the events", async () => {
     const { result, onTrackEvent } = await renderFlow();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
     );
 
@@ -181,7 +182,7 @@ describe("usePurchaseFlow purchase", () => {
 
   it("tracks the start before it asks the store", async () => {
     const { result, onTrackEvent } = await renderFlow();
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
     );
 
@@ -190,7 +191,7 @@ describe("usePurchaseFlow purchase", () => {
     });
 
     expect(onTrackEvent.mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(Purchases.purchasePackage).mock.invocationCallOrder[0] ?? 0,
+      vi.mocked(purchases.purchasePackage).mock.invocationCallOrder[0] ?? 0,
     );
   });
 
@@ -206,7 +207,7 @@ describe("usePurchaseFlow purchase", () => {
     });
     order.length = 0;
     const pack = annualPackage();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), pack),
     );
 
@@ -226,7 +227,7 @@ describe("usePurchaseFlow restore", () => {
   it.each(FAILURE_CODE_NAMES)("resolves failed on %s", async (name) => {
     const { result, onError } = await renderFlow();
     const failure = purchasesError(PURCHASES_ERROR_CODE[name]);
-    vi.mocked(Purchases.restorePurchases).mockRejectedValue(failure);
+    vi.mocked(purchases.restorePurchases).mockRejectedValue(failure);
 
     let outcome;
     await act(async () => {
@@ -239,7 +240,7 @@ describe("usePurchaseFlow restore", () => {
 
   it("resolves restored and tracks it when the entitlement comes back", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
@@ -257,7 +258,7 @@ describe("usePurchaseFlow restore", () => {
 
   it("resolves nothingFound, tracks restore_failed and reports nothing when nothing comes back", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo());
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo());
 
     let outcome;
     await act(async () => {
@@ -275,7 +276,7 @@ describe("usePurchaseFlow restore", () => {
   it("resolves failed, tracks restore_failed and reports the store's error when the store throws", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
     const failure = purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR);
-    vi.mocked(Purchases.restorePurchases).mockRejectedValue(failure);
+    vi.mocked(purchases.restorePurchases).mockRejectedValue(failure);
 
     let outcome;
     await act(async () => {
@@ -296,7 +297,7 @@ describe("usePurchaseFlow in flight", () => {
   it("is pending with the action that runs until the store answers", async () => {
     const { result } = await renderFlow();
     const answer = deferred<CustomerInfo>();
-    vi.mocked(Purchases.restorePurchases).mockReturnValue(answer.promise);
+    vi.mocked(purchases.restorePurchases).mockReturnValue(answer.promise);
     expect(result.current.flow.pending).toBeNull();
 
     let running = Promise.resolve<unknown>(undefined);
@@ -317,7 +318,7 @@ describe("usePurchaseFlow in flight", () => {
     const { result, onTrackEvent, onError } = await renderFlow();
     const pack = annualPackage();
     const answer = deferred<MakePurchaseResult>();
-    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+    vi.mocked(purchases.purchasePackage).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -328,7 +329,7 @@ describe("usePurchaseFlow in flight", () => {
     });
 
     expect(outcomes).toEqual(["purchased", "busy"]);
-    expect(Purchases.purchasePackage).toHaveBeenCalledOnce();
+    expect(purchases.purchasePackage).toHaveBeenCalledOnce();
     expect(eventNames(onTrackEvent)).toEqual([
       "paywall_purchase_package",
       "paywall_purchase_success",
@@ -340,7 +341,7 @@ describe("usePurchaseFlow in flight", () => {
     const { result, onTrackEvent } = await renderFlow();
     const pack = annualPackage();
     const answer = deferred<MakePurchaseResult>();
-    vi.mocked(Purchases.purchasePackage).mockReturnValue(answer.promise);
+    vi.mocked(purchases.purchasePackage).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -351,14 +352,14 @@ describe("usePurchaseFlow in flight", () => {
     });
 
     expect(outcomes).toEqual(["purchased", "busy"]);
-    expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+    expect(purchases.restorePurchases).not.toHaveBeenCalled();
     expect(eventNames(onTrackEvent)).not.toContain("restore_purchases");
   });
 
   it("resolves a purchase busy while a restore runs", async () => {
     const { result } = await renderFlow();
     const answer = deferred<CustomerInfo>();
-    vi.mocked(Purchases.restorePurchases).mockReturnValue(answer.promise);
+    vi.mocked(purchases.restorePurchases).mockReturnValue(answer.promise);
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -369,7 +370,7 @@ describe("usePurchaseFlow in flight", () => {
     });
 
     expect(outcomes).toEqual(["nothingFound", "busy"]);
-    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
+    expect(purchases.purchasePackage).not.toHaveBeenCalled();
   });
 
   it("resolves a second restore busy with no store call, event or callback", async () => {
@@ -377,7 +378,7 @@ describe("usePurchaseFlow in flight", () => {
     const { result, onTrackEvent, onError } = await renderFlow({ onCustomerInfoUpdated });
     onCustomerInfoUpdated.mockClear();
     const answer = deferred<CustomerInfo>();
-    vi.mocked(Purchases.restorePurchases).mockReturnValue(answer.promise);
+    vi.mocked(purchases.restorePurchases).mockReturnValue(answer.promise);
 
     let busy: unknown;
     await act(async () => {
@@ -388,7 +389,7 @@ describe("usePurchaseFlow in flight", () => {
     });
 
     expect(busy).toBe("busy");
-    expect(Purchases.restorePurchases).toHaveBeenCalledOnce();
+    expect(purchases.restorePurchases).toHaveBeenCalledOnce();
     expect(eventNames(onTrackEvent)).toEqual(["restore_purchases", "restore_failed"]);
     expect(onCustomerInfoUpdated).toHaveBeenCalledOnce();
     expect(onError).not.toHaveBeenCalled();
@@ -396,7 +397,7 @@ describe("usePurchaseFlow in flight", () => {
 
   it("takes the next action once the first settles", async () => {
     const { result } = await renderFlow();
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo());
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo());
 
     let outcomes: unknown[] = [];
     await act(async () => {
@@ -413,7 +414,7 @@ describe("an app callback that throws during the flow", () => {
       onCustomerInfoUpdated: throwing(true),
     });
     const pack = annualPackage();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), pack),
     );
 
@@ -431,7 +432,7 @@ describe("an app callback that throws during the flow", () => {
   it("leaves a purchase as purchased when onTrackEvent throws", async () => {
     const { result, onError } = await renderFlow({ onTrackEvent: throwing() });
     const pack = annualPackage();
-    vi.mocked(Purchases.purchasePackage).mockResolvedValue(
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
       purchaseResult(customerInfo([entitlement()]), pack),
     );
 
@@ -449,7 +450,7 @@ describe("an app callback that throws during the flow", () => {
 
   it("leaves a restore as restored when onCustomerInfoUpdated throws", async () => {
     const { result, onError } = await renderFlow({ onCustomerInfoUpdated: throwing(true) });
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
@@ -462,7 +463,7 @@ describe("an app callback that throws during the flow", () => {
 
   it("leaves a restore as restored when onTrackEvent throws", async () => {
     const { result, onError } = await renderFlow({ onTrackEvent: throwing() });
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
@@ -479,7 +480,7 @@ describe("an app callback that throws during the flow", () => {
   it("resolves a failure and clears pending when onError itself throws", async () => {
     const { result } = await renderFlow({ onError: throwing() });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    vi.mocked(Purchases.purchasePackage).mockRejectedValue(
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
       purchasesError(PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR),
     );
 
@@ -498,9 +499,9 @@ describe("an app callback that throws during the flow", () => {
     const rendered = renderInPayments(() => usePurchaseFlow<"settings">("settings"), {
       callbacks: { onTrackEvent },
     });
-    await waitFor(() => expect(Purchases.getCustomerInfo).toHaveBeenCalled());
+    await waitFor(() => expect(purchases.getCustomerInfo).toHaveBeenCalled());
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    vi.mocked(Purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
 
     let outcome;
     await act(async () => {
