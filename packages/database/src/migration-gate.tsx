@@ -176,11 +176,19 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   const reported = useRef<MigrationState>(undefined);
   // Migrates once per mount, as the app launches: a new `migrations` object at a render adds none.
   const migrated = useRef(false);
-  // The seed runs as the migrations settle, with the props of the last render before.
+  // The seed runs as the migrations settle, with the props of the last render before they do.
   const latest = useRef({ seed, onError });
   useLayoutEffect(() => {
     latest.current = { seed, onError };
   });
+  // A gate unmounted before its migrations settle neither seeds nor reports: the next mount does.
+  const isMounted = useRef(false);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (migrated.current) {
@@ -189,18 +197,26 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
     migrated.current = true;
     migrateWithForeignKeysOff(db, migrations).then(
       (check) => {
+        if (!isMounted.current) {
+          return;
+        }
         const state: MigrationState = { status: "migrated", check };
         const pending = isSeeded ? undefined : latest.current.seed;
-        try {
-          if (pending !== undefined) {
-            // The gate renders nothing until the seed is done: the migrations are reported first.
-            reported.current = state;
+        if (pending !== undefined) {
+          // The gate renders nothing until the seed is done: the migrations are reported first.
+          reported.current = state;
+          try {
             report(state, latest.current.onError);
             runSeed(db, pending, latest.current.onError);
+          } catch (error) {
+            // An `onError` that throws reaches the app's error boundary, as a throw in an effect does.
+            setMigration(() => {
+              throw error;
+            });
+            return;
           }
-        } finally {
-          setMigration(state);
         }
+        setMigration(state);
       },
       (cause: unknown) => {
         setMigration({ status: "failed", error: toError(cause) });

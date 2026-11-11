@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { Component, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { openTestDb } from "#src/testing/index.ts";
@@ -573,6 +573,77 @@ describe("MigrationGate", () => {
     await screen.findAllByRole("listitem");
 
     expect(order).toEqual(["report migrate", "seed runs", "screen mounts"]);
+  });
+
+  it("neither seeds nor reports when it unmounts before the migrations settle", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const onError = vi.fn();
+    const run = vi.fn();
+    const write = vi.fn();
+
+    const { unmount } = render(
+      <MigrationGate
+        db={db}
+        migrations={withMigration(ORPHAN_ITEMS)}
+        onError={onError}
+        renderError={() => null}
+        seed={{ storage: { read: () => false, write }, run }}>
+        <Notes db={db} />
+      </MigrationGate>,
+    );
+    unmount();
+    await vi.waitFor(() => db.select().from(notes).all());
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("hands an onError that throws on a failed seed to the app's error boundary, and writes the flag", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { db } = await openTestDb(schema, migrationsFolder);
+    const write = vi.fn();
+    /** The app's error boundary: it shows the message of what its tree threw. */
+    class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+      override state: { error: Error | null } = { error: null };
+
+      static getDerivedStateFromError(error: Error) {
+        return { error };
+      }
+
+      override render() {
+        const { error } = this.state;
+
+        return error === null ? this.props.children : <p role="alert">{error.message}</p>;
+      }
+    }
+
+    render(
+      <Boundary>
+        <MigrationGate
+          db={db}
+          migrations={withMigration(CREATE_NOTES)}
+          onError={() => {
+            throw new Error("The app's reporter failed");
+          }}
+          renderError={() => null}
+          seed={{
+            storage: { read: () => false, write },
+            run: () => {
+              throw new Error("A default row the schema refuses");
+            },
+          }}>
+          <Notes db={db} />
+        </MigrationGate>
+      </Boundary>,
+    );
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toBe("The app's reporter failed");
+    expect(write).toHaveBeenCalledExactlyOnceWith(true);
+    vi.mocked(console.error).mockRestore();
   });
 
   it("refuses an async seed, whose writes would land after its transaction commits", () => {
