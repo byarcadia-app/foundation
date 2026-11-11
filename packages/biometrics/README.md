@@ -211,7 +211,8 @@ passes one straight to the other:
 - A throw from the app's own `isEnabled` reaches React at the first render, and from the `AppState`
   listener after it. A throw from `onError` changes no answer: the call still reads `false`, and the
   error is rethrown on a later task, where React Native's global handler, and Sentry with it,
-  receives it. `useBiometricLock` can still prompt after it.
+  receives it. The handler treats a rethrow as fatal, and in a release build it ends the app once
+  Sentry has sent the event.
 
 ## Testing
 

@@ -334,7 +334,8 @@ The Package shows nothing.
   | `"tap"`            | the app's `onTap` throws; the tap still opens `href`                                |
 
   Without `onError`, or when it throws, a later task rethrows the error, so React Native's global
-  handler receives it.
+  handler receives it. The handler treats a rethrow as fatal, and in a release build it ends the app
+  once Sentry has sent the event, so pass `onError` in production.
 
 ## Testing
 
