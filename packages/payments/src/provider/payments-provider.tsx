@@ -16,7 +16,7 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 
-import { errors, operations, type PaymentsError } from "#src/errors.ts";
+import { errors, operations, type PaymentsError, type PaymentsOperation } from "#src/errors.ts";
 import type { PaymentsConfig, PaymentsEvent } from "#src/types.ts";
 
 import { PaymentsInternalsContext, type PaymentsInternals } from "./internals.ts";
@@ -114,16 +114,47 @@ export const PaymentsProvider = <Source extends string = never>({
     latest.current = { entitlementName, callbacks };
   });
 
-  const onTrackEvent = useCallback((...event: PaymentsEvent<string>) => {
-    // SAFETY: a source comes from a paywall, or from a `useRestore` call the app types with the
-    // same `Source` union it gives this provider.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    latest.current.callbacks?.onTrackEvent?.(...(event as PaymentsEvent<Source>));
+  const report = useCallback((cause: unknown, operation: PaymentsOperation) => {
+    try {
+      latest.current.callbacks?.onError?.(cause, { operation });
+    } catch (thrown) {
+      // A broken `onError` has no one to report to: a later task hands the error to the global
+      // handler, and the store's outcome stays as it is.
+      setTimeout(() => {
+        throw thrown;
+      }, 0);
+    }
   }, []);
 
-  const onError = useCallback((error: PaymentsError) => {
-    latest.current.callbacks?.onError?.(error.cause, { operation: operations[error.code] });
-  }, []);
+  const callApp = useCallback(
+    (operation: PaymentsOperation, call: () => void) => {
+      try {
+        call();
+      } catch (cause) {
+        report(cause, operation);
+      }
+    },
+    [report],
+  );
+
+  const onTrackEvent = useCallback(
+    (...event: PaymentsEvent<string>) => {
+      callApp("trackEvent", () => {
+        // SAFETY: a source comes from a paywall, or from a `useRestore` call the app types with the
+        // same `Source` union it gives this provider.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+        latest.current.callbacks?.onTrackEvent?.(...(event as PaymentsEvent<Source>));
+      });
+    },
+    [callApp],
+  );
+
+  const onError = useCallback(
+    (error: PaymentsError) => {
+      report(error.cause, operations[error.code]);
+    },
+    [report],
+  );
 
   const defaultOffering = offerings?.default ?? "default";
   const rescueOffering = offerings?.rescue ?? "rescue";
@@ -131,9 +162,10 @@ export const PaymentsProvider = <Source extends string = never>({
     () => ({
       onTrackEvent,
       onError,
+      callApp,
       offerings: { default: defaultOffering, rescue: rescueOffering },
     }),
-    [onTrackEvent, onError, defaultOffering, rescueOffering],
+    [onTrackEvent, onError, callApp, defaultOffering, rescueOffering],
   );
 
   const updateCustomerInformation = useCallback(
@@ -155,13 +187,16 @@ export const PaymentsProvider = <Source extends string = never>({
         managementURL: customerInfo.managementURL,
       });
 
-      latest.current.callbacks?.onCustomerInfoUpdated?.(customerInfo, {
-        isPro: newIsPro,
-        isInTrial: newIsInTrial,
-        expirationDate: newExpirationDate,
+      // The state is written first: whatever the app's callback does, the store's answer stands.
+      callApp("customerInfoUpdated", () => {
+        latest.current.callbacks?.onCustomerInfoUpdated?.(customerInfo, {
+          isPro: newIsPro,
+          isInTrial: newIsInTrial,
+          expirationDate: newExpirationDate,
+        });
       });
     },
-    [update],
+    [update, callApp],
   );
 
   useEffect(() => {

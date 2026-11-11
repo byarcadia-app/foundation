@@ -249,14 +249,26 @@ interface PaymentsError {
 }
 ```
 
-| `operation`          | code                       | when                                                                          | also held in                                      |
-| -------------------- | -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| `"init"`             | `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
-| `"customerInfo"`     | `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
-| `"purchase"`         | `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
-| `"offerings"`        | `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
-| `"trialEligibility"` | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
-| `"restore"`          | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
+| `operation`             | code                       | when                                                                          | also held in                                      |
+| ----------------------- | -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| `"init"`                | `INIT_FAILED`              | the provider mounts before the app configured RevenueCat, or the check throws | `usePayments().initError`, `useOfferings().error` |
+| `"customerInfo"`        | `CUSTOMER_INFO_FAILED`     | reading customer info right after start fails                                 | `usePayments().customerInfoError`                 |
+| `"purchase"`            | `PURCHASE_FAILED`          | a purchase fails; a cancel is not a failure                                   | `purchasePackage` resolves `false`                |
+| `"offerings"`           | `OFFERINGS_FAILED`         | loading offerings fails                                                       | `useOfferings().error`                            |
+| `"trialEligibility"`    | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
+| `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restorePurchases` resolves `false`               |
+| `"customerInfoUpdated"` | none                       | your `onCustomerInfoUpdated` throws                                           | none                                              |
+| `"trackEvent"`          | none                       | your `onTrackEvent` throws                                                    | none                                              |
+| `"purchaseSuccess"`     | none                       | your paywall's `onPurchaseSuccess` throws                                     | none                                              |
+| `"purchaseFailed"`      | none                       | your paywall's `onPurchaseFailed` throws                                      | none                                              |
+| `"restoreSuccess"`      | none                       | your `onRestoreSuccess` throws                                                | none                                              |
+| `"restoreFailed"`       | none                       | your `onRestoreFailed` throws                                                 | none                                              |
+
+A throw from one of your own callbacks is not a store failure. The Package settles the store's
+answer first, writes its state, and then calls your callback: a purchase that went through still
+reads as a success, and a restore that found the purchase still resolves `true`. The throw reaches
+`onError` under the callback's name without `on`, in lower camel case. A throw from `onError` itself
+is rethrown on a later task, where React Native's global handler, and Sentry with it, receives it.
 
 A minor release may add an operation while the Package is 0.x, so keep a `default` branch in a
 `switch` over `operation` (`PaymentsOperation`). The app's own `Operation` union lists each one it
