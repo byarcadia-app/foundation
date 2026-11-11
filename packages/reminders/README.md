@@ -87,7 +87,7 @@ rescheduleStoredReminder().catch(report);
 | `idPrefix`      | `string`                                            | names every reminder, as `<idPrefix>0`, `<idPrefix>1` and on        |
 | `content`       | `(weekday) => content`                              | what the notification on that weekday shows, typed as the SDK types |
 | `storage`       | `{ read: () => setting; write: (setting) => void }` | where the rhythm lives; `null` is no rhythm                         |
-| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits (see [Errors](#errors))   |
+| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits                           |
 
 - `createReminders` throws on an empty `idPrefix`: every identifier starts with one, so a cancel
   would reach all of the app's notifications. A notification the app schedules itself, such as a
