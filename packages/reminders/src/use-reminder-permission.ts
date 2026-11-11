@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 import type { ReminderPermission } from "./notifications.ts";
+import { reportError } from "./report-error.ts";
+import type { RemindersOnError } from "./report-error.ts";
 
 export type ReminderPermissionState = {
   /** `null` until the first read answers. */
@@ -22,6 +24,7 @@ function keepIfUnchanged(
 
 export function createUseReminderPermission(
   readReminderPermission: () => Promise<ReminderPermission>,
+  onError: RemindersOnError | undefined,
 ): () => ReminderPermissionState {
   return function useReminderPermission() {
     const [permission, setPermission] = useState<ReminderPermission | null>(null);
@@ -32,18 +35,25 @@ export function createUseReminderPermission(
       return next;
     }, []);
 
+    // The hook's own reads have no caller to reject to.
+    const refreshQuietly = useCallback(() => {
+      refresh().catch((cause: unknown) => {
+        reportError(onError, cause, "readPermission");
+      });
+    }, [refresh]);
+
     // Read again on every return to the foreground: a grant made in Settings reaches the app then.
     useEffect(() => {
-      void refresh();
+      refreshQuietly();
       const subscription = AppState.addEventListener("change", (state) => {
         if (state === "active") {
-          void refresh();
+          refreshQuietly();
         }
       });
       return () => {
         subscription.remove();
       };
-    }, [refresh]);
+    }, [refreshQuietly]);
 
     return { permission, refresh };
   };

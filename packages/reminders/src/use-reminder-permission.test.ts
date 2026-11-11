@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createAppReminders } from "#test/app-reminders.ts";
 import { createFakeNotifications, DENIED, GRANTED, UNDECIDED } from "#test/fake-notifications.ts";
@@ -87,5 +87,70 @@ describe("useReminderPermission", () => {
     unmount();
 
     expect(appStateListenerCount()).toBe(0);
+  });
+
+  it("reports a read that fails on mount to onError, with nothing unhandled", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    const failure = new Error("native module failed");
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(failure);
+    const onError = vi.fn();
+    const { useReminderPermission } = createAppReminders({ notifications, onError });
+
+    const { result } = renderHook(() => useReminderPermission());
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(failure, { operation: "readPermission" });
+    });
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(result.current.permission).toBeNull();
+  });
+
+  it("reports a read that fails on a return to the foreground", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    const onError = vi.fn();
+    const { useReminderPermission } = createAppReminders({ notifications, onError });
+    const { result } = renderHook(() => useReminderPermission());
+    await waitFor(() => {
+      expect(result.current.permission).toEqual(GRANTED);
+    });
+    const failure = new Error("native module failed");
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(failure);
+
+    act(() => {
+      moveAppTo("active");
+    });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(failure, { operation: "readPermission" });
+    });
+    expect(result.current.permission).toEqual(GRANTED);
+  });
+
+  it("rejects a refresh to the app that awaits it, and not to onError", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    const onError = vi.fn();
+    const { useReminderPermission } = createAppReminders({ notifications, onError });
+    const { result } = renderHook(() => useReminderPermission());
+    await waitFor(() => {
+      expect(result.current.permission).toEqual(GRANTED);
+    });
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(new Error("native"));
+
+    await expect(result.current.refresh()).rejects.toThrow("native");
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("rethrows a failed read on a later task when the app passes no onError", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    const failure = new Error("native module failed");
+    vi.spyOn(notifications, "getPermissionsAsync").mockRejectedValueOnce(failure);
+    const { useReminderPermission } = createAppReminders({ notifications });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    renderHook(() => useReminderPermission());
+    await act(async () => {});
+
+    expect(() => vi.runOnlyPendingTimers()).toThrow(failure);
+    vi.useRealTimers();
   });
 });

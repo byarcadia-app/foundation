@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 
+import { reportError } from "./report-error.ts";
+import type { RemindersOnError } from "./report-error.ts";
+
 /** The slice of expo-notifications' `NotificationResponse` the tap reads. */
 export type NotificationTapResponse = {
   actionIdentifier: string;
@@ -28,6 +31,11 @@ export type NotificationTapConfig<Href extends string> = {
   navigate: (href: Href) => void;
   /** Called once per tap with the notification's identifier, for the app's tracking. */
   onTap?: (identifier: string) => void;
+  /**
+   * Called when `onTap` throws, which never stops the tap from opening `href`. Without it, or when
+   * it throws, a later task rethrows the error.
+   */
+  onError?: RemindersOnError;
 };
 
 export function createNotificationTap<Href extends string>(
@@ -51,7 +59,11 @@ export function createNotificationTap<Href extends string>(
       const key = `${identifier}@${response.notification.date}`;
       if (countedTap !== key) {
         countedTap = key;
-        config.onTap?.(identifier);
+        try {
+          config.onTap?.(identifier);
+        } catch (cause) {
+          reportError(config.onError, cause, "tap");
+        }
       }
 
       // Compared, never followed: `data` is whatever was scheduled, and one address is the app's.

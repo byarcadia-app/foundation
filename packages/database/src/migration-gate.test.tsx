@@ -428,6 +428,33 @@ describe("MigrationGate", () => {
     );
   });
 
+  it("reports a violation on the launch that caused it, and not on the next launch", async () => {
+    const { db } = await openTestDb(schema, migrationsFolder);
+    db.insert(schema.lists).values({ id: 1, name: "Groceries" }).run();
+    db.insert(schema.items).values({ listId: 1, title: "Milk" }).run();
+    const orphaning = withMigration(ORPHAN_ITEMS);
+    const launch = async () => {
+      const onError = vi.fn();
+      const { unmount } = render(
+        <MigrationGate db={db} migrations={orphaning} onError={onError} renderError={() => null}>
+          <Notes db={db} />
+        </MigrationGate>,
+      );
+      await screen.findByRole("list");
+      unmount();
+      return onError;
+    };
+
+    const first = await launch();
+    const second = await launch();
+
+    expect(first).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: expect.stringContaining("items → lists (1 row)") }),
+      { operation: "migrate" },
+    );
+    expect(second).not.toHaveBeenCalled();
+  });
+
   it("reports a foreign key the check cannot follow, and renders the children", async () => {
     const { db } = await openTestDb(schema, migrationsFolder);
     const onError = vi.fn();

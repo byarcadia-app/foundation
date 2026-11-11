@@ -75,6 +75,22 @@ function checkForeignKeys<TSchema extends Record<string, unknown>>(
   };
 }
 
+/** Drizzle's table of applied migrations: its migrator creates it and adds one row for each. */
+const MIGRATIONS_TABLE = "__drizzle_migrations";
+
+/** How many migrations the database has applied; none before Drizzle creates its table. */
+function countAppliedMigrations<TSchema extends Record<string, unknown>>(db: Db<TSchema>): number {
+  const tables = db.values(
+    `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '${MIGRATIONS_TABLE}'`,
+  );
+  if (tables.length === 0) {
+    return 0;
+  }
+  const [row] = db.values(`SELECT count(*) FROM "${MIGRATIONS_TABLE}"`);
+
+  return Number(row?.[0] ?? 0);
+}
+
 /**
  * Runs the migrations with foreign keys off. Drizzle's migrator wraps them in one transaction, where
  * the `PRAGMA foreign_keys=OFF` drizzle-kit writes before it recreates a table does nothing, and
@@ -86,12 +102,14 @@ async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>
 ): Promise<ForeignKeyCheck> {
   db.run(FOREIGN_KEYS_OFF);
   try {
+    const appliedBefore = countAppliedMigrations(db);
     // SAFETY: `migrate` calls only the dialect and session every synchronous Drizzle SQLite
     // database carries; its type names the Expo driver alone, which the test database is not.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     await migrate(db as ExpoSQLiteDatabase<TSchema>, migrations);
 
-    return checkForeignKeys(db);
+    // A violation is reported on the launch that caused it, never again by a launch with nothing new.
+    return countAppliedMigrations(db) > appliedBefore ? checkForeignKeys(db) : { brokenKeys: [] };
   } finally {
     db.run(FOREIGN_KEYS_ON);
   }
