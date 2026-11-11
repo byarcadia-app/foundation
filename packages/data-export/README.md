@@ -88,7 +88,7 @@ export async function importJournal() {
 ## createDataExport
 
 `createDataExport({ fileSystem })` returns `{ exportDataFile, pickDataFile }`. `fileSystem` is the
-app's expo-file-system module, whole: the Package calls `File`, `Paths.cache` and
+app's expo-file-system module, whole: the Package calls `Directory`, `File`, `Paths.cache` and
 `File.pickFileAsync`.
 
 `exportDataFile(options)` takes:
@@ -102,8 +102,10 @@ app's expo-file-system module, whole: the Package calls `File`, `Paths.cache` an
 
 - The file holds `{ version, exportedAt, ...payload }` as indented JSON. A `version` or
   `exportedAt` in `payload` is overwritten.
-- The file is a temp file in the cache. It is not encrypted, so the Package deletes it in a
-  `finally`, once the sheet closes, whether the share succeeded or threw. The copies that remain
+- The file keeps the name the app gave it, in a directory of its own inside the cache, unique to
+  the call. Two exports of one file name never delete each other's file. The file is not encrypted,
+  so the Package deletes the whole directory in a `finally`, once the sheet closes, whether the
+  share succeeded or threw. The copies that remain
   are the ones the person chose to keep.
 - It resolves `{ shared: boolean }`: `true` when the person shared the file, `false` when they
   dismissed the sheet. Android reports every close as a share. The app tracks the event, if it has
@@ -137,7 +139,7 @@ The Package reports nothing and shows nothing; it has no `onError`. `readDataFil
 a bad file is a result, and the app shows a message for `newer` and for `unreadable`.
 
 A throw from the app's expo-file-system module or from the share sheet reaches the caller of
-`exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The temp file
+`exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The directory
 of an export is deleted first. The app reports it, with `error-reporting` or its own handler, and
 shows its own message.
 
@@ -148,12 +150,13 @@ passes in, and `react-native` only for `Share`. In the app's tests, pass an obje
 `DataExportFileSystem` in place of expo-file-system, and let the app's `react-native` stand-in
 answer `Share.share`.
 
-| call                 | the Package passes or reads                                                      |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `Paths.cache`        | the directory it hands to `new File(directory, fileName)`                        |
-| `new File`           | reads `uri` and `exists`; calls `create({ overwrite: true })`, `write`, `delete` |
-| `File.pickFileAsync` | `{ mimeTypes: ["application/json"] }`; reads `canceled` and `result.text()`      |
-| `Share.share`        | `{ url: file.uri }`; reads `action` against `Share.sharedAction`                 |
+| call                 | the Package passes or reads                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `Paths.cache`        | the directory it hands to `new Directory(Paths.cache, name)`                                  |
+| `new Directory`      | reads `exists`; calls `create()` and `delete()`; its name is unique per export                |
+| `new File`           | `new File(directory, fileName)`; reads `uri`; calls `create({ overwrite: true })` and `write` |
+| `File.pickFileAsync` | `{ mimeTypes: ["application/json"] }`; reads `canceled` and `result.text()`                   |
+| `Share.share`        | `{ url: file.uri }`; reads `action` against `Share.sharedAction`                              |
 
 ## Agent skill
 

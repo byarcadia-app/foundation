@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-data-export
-description: Set up, use and upgrade @byarcadia-app/data-export, the file a person exports and imports back in a byArcadia Expo Router app. The app passes expo-file-system in, keeps its own schema, import plan and merge; the Package writes a versioned JSON file to a temp file, opens the share sheet, deletes the file, picks a JSON file, and reads it with the app's zod schema, telling a newer version from an unreadable file. Use when the app adds a backup, export or import of the person's data, or bumps @byarcadia-app/data-export to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/data-export, the file a person exports and imports back in a byArcadia Expo Router app. The app passes expo-file-system in, keeps its own schema, import plan and merge; the Package writes a versioned JSON file into a directory of its own in the cache, opens the share sheet, deletes the directory, picks a JSON file, and reads it with the app's zod schema, telling a newer version from an unreadable file. Use when the app adds a backup, export or import of the person's data, or bumps @byarcadia-app/data-export to a version with breaking changes.
 ---
 
 # @byarcadia-app/data-export
@@ -131,7 +131,7 @@ export async function importJournal() {
 ## createDataExport
 
 `createDataExport({ fileSystem })` returns `{ exportDataFile, pickDataFile }`. `fileSystem` is the
-app's expo-file-system module, whole: the Package calls `File`, `Paths.cache` and
+app's expo-file-system module, whole: the Package calls `Directory`, `File`, `Paths.cache` and
 `File.pickFileAsync`.
 
 `exportDataFile(options)` takes:
@@ -145,8 +145,10 @@ app's expo-file-system module, whole: the Package calls `File`, `Paths.cache` an
 
 - The file holds `{ version, exportedAt, ...payload }` as indented JSON. A `version` or
   `exportedAt` in `payload` is overwritten.
-- The file is a temp file in the cache. It is not encrypted, so the Package deletes it in a
-  `finally`, once the sheet closes, whether the share succeeded or threw. The copies that remain
+- The file keeps the name the app gave it, in a directory of its own inside the cache, unique to
+  the call. Two exports of one file name never delete each other's file. The file is not encrypted,
+  so the Package deletes the whole directory in a `finally`, once the sheet closes, whether the
+  share succeeded or threw. The copies that remain
   are the ones the person chose to keep.
 - It resolves `{ shared: boolean }`: `true` when the person shared the file, `false` when they
   dismissed the sheet. Android reports every close as a share. The app tracks the event, if it has
@@ -188,7 +190,7 @@ The Package reports nothing and shows nothing; it has no `onError`. `readDataFil
 a bad file is a result, and the app shows a message for `newer` and for `unreadable`.
 
 A throw from the app's expo-file-system module or from the share sheet reaches the caller of
-`exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The temp file
+`exportDataFile` or `pickDataFile`: a failed write or share, or a picker that fails. The directory
 of an export is deleted first. The app reports it, with `error-reporting` or its own handler, and
 shows its own message.
 

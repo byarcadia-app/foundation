@@ -9,15 +9,23 @@ type DataExportFile = {
   write: (content: string) => void;
   delete: () => void;
 };
+/** The calls the Package makes on a directory of the app's expo-file-system module. */
+type DataExportDirectory = {
+  readonly exists: boolean;
+  create: () => void;
+  delete: () => void;
+};
 /** What a picked file offers: its text. */
 type DataExportPicked = {
   text: () => Promise<string>;
 };
 /**
  * The calls the Package makes on the app's expo-file-system module, which the app passes in whole.
- * `Directory` is the module's own directory class, so `Paths.cache` and `File` agree on its type.
+ * `Directory` is the module's own directory class, so `Paths.cache`, `Directory` and `File` agree on
+ * its type.
  */
-type DataExportFileSystem<Directory> = {
+type DataExportFileSystem<Directory extends DataExportDirectory> = {
+  Directory: new (parent: Directory, name: string) => Directory;
   File: {
     new (directory: Directory, name: string): DataExportFile;
     pickFileAsync: (options: {
@@ -33,7 +41,7 @@ type DataExportFileSystem<Directory> = {
     cache: Directory;
   };
 };
-type DataExportConfig<Directory> = {
+type DataExportConfig<Directory extends DataExportDirectory> = {
   /** The app's `expo-file-system` module: `import * as fileSystem from "expo-file-system"`. */
   fileSystem: DataExportFileSystem<Directory>;
 };
@@ -55,9 +63,9 @@ type PickDataFileResult = {
 };
 type DataExport = {
   /**
-   * Writes `{ version, exportedAt, ...payload }` as JSON to a temp file in the cache, opens the share
-   * sheet on it and deletes the file once the sheet closes or fails. Resolves with whether the person
-   * shared it; Android always reports a share.
+   * Writes `{ version, exportedAt, ...payload }` as JSON to a file named `fileName` in a directory of
+   * its own in the cache, opens the share sheet on it and deletes the directory once the sheet closes
+   * or fails. Resolves with whether the person shared it; Android always reports a share.
    */
   exportDataFile: (options: ExportDataFileOptions) => Promise<{
     shared: boolean;
@@ -66,7 +74,7 @@ type DataExport = {
   pickDataFile: () => Promise<PickDataFileResult>;
 };
 /** The file a person exports and imports back: a temp file in the share sheet, and a JSON pick. */
-export declare function createDataExport<Directory>(config: DataExportConfig<Directory>): DataExport;
+export declare function createDataExport<Directory extends DataExportDirectory>(config: DataExportConfig<Directory>): DataExport;
 /** What reading a file's text gives: its payload, or why there is none. */
 type DataFileRead<Data> = {
   kind: "readable";
@@ -88,4 +96,4 @@ type ReadDataFileOptions<Schema extends core.$ZodType> = {
  * at all.
  */
 export declare function readDataFile<Schema extends core.$ZodType>(text: string, { version, schema }: ReadDataFileOptions<Schema>): DataFileRead<core.output<Schema>>;
-export type { DataExport, DataExportConfig, DataExportFile, DataExportFileSystem, DataExportPicked, DataFileRead, ExportDataFileOptions, PickDataFileResult, ReadDataFileOptions };
+export type { DataExport, DataExportConfig, DataExportDirectory, DataExportFile, DataExportFileSystem, DataExportPicked, DataFileRead, ExportDataFileOptions, PickDataFileResult, ReadDataFileOptions };

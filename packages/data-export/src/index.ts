@@ -2,6 +2,7 @@ export { createDataExport } from "./create-data-export.ts";
 export type {
   DataExport,
   DataExportConfig,
+  DataExportDirectory,
   DataExportFile,
   DataExportFileSystem,
   DataExportPicked,

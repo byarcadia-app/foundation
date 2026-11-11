@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { appFileSystem } from "#test/app-file-system.ts";
@@ -11,6 +11,11 @@ const NOW = new Date("2026-11-09T10:00:00.000Z");
 afterEach(() => {
   resetShareSheet();
 });
+
+function expectCacheEmpty(app: ReturnType<typeof appFileSystem>) {
+  expect(app.disk.size).toBe(0);
+  expect(app.directories.size).toBe(0);
+}
 
 function setup() {
   const app = appFileSystem();
@@ -35,7 +40,7 @@ describe("exportDataFile", () => {
       now: NOW,
     });
 
-    expect(sharedUrl).toBe("file:///cache/journal-2026-11-09.json");
+    expect(sharedUrl).toMatch(/^file:\/\/\/cache\/[^/]+\/journal-2026-11-09\.json$/);
     expect(JSON.parse(written ?? "")).toEqual({
       notes: [{ id: 1 }],
       version: 2,
@@ -85,7 +90,7 @@ describe("exportDataFile", () => {
     await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).resolves.toEqual({
       shared: true,
     });
-    expect(app.disk.size).toBe(0);
+    expectCacheEmpty(app);
   });
 
   it("resolves not shared when the person dismisses the sheet, and deletes the file", async () => {
@@ -95,7 +100,7 @@ describe("exportDataFile", () => {
     await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).resolves.toEqual({
       shared: false,
     });
-    expect(app.disk.size).toBe(0);
+    expectCacheEmpty(app);
   });
 
   it("deletes the file after a failed share, and rethrows", async () => {
@@ -105,7 +110,7 @@ describe("exportDataFile", () => {
     await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
       "share sheet failed",
     );
-    expect(app.disk.size).toBe(0);
+    expectCacheEmpty(app);
   });
 
   it("deletes the file after a failed write, and rethrows", async () => {
@@ -116,7 +121,7 @@ describe("exportDataFile", () => {
     await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toBe(
       failure,
     );
-    expect(app.disk.size).toBe(0);
+    expectCacheEmpty(app);
   });
 
   it("leaves nothing behind when the file cannot be created, and rethrows", async () => {
@@ -126,7 +131,61 @@ describe("exportDataFile", () => {
     await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
       "no cache",
     );
-    expect(app.disk.size).toBe(0);
+    expectCacheEmpty(app);
+  });
+
+  it("leaves nothing behind when the directory cannot be created, and rethrows", async () => {
+    const { app, exportDataFile } = setup();
+    app.failCreateDirectory(new Error("no cache"));
+
+    await expect(exportDataFile({ fileName: "a.json", version: 1, payload: {} })).rejects.toThrow(
+      "no cache",
+    );
+    expectCacheEmpty(app);
+  });
+
+  it("shares the file under the name the app gave it", async () => {
+    const { exportDataFile } = setup();
+    let sharedUrl = "";
+    onShareSheet((options) => {
+      sharedUrl = options.url ?? "";
+      return Promise.resolve({ action: "sharedAction" });
+    });
+
+    await exportDataFile({ fileName: "my journal.json", version: 1, payload: {} });
+
+    expect(sharedUrl.split("/").at(-1)).toBe("my journal.json");
+  });
+
+  it("keeps the first export's file while a second export of the same name fails to share", async () => {
+    const { app, exportDataFile } = setup();
+    let firstUrl = "";
+    let closeFirstSheet: ((result: { action: "sharedAction" }) => void) | undefined;
+    let sharesOpened = 0;
+    onShareSheet((options) => {
+      sharesOpened += 1;
+      if (sharesOpened > 1) {
+        return Promise.reject(new Error("share sheet failed"));
+      }
+      firstUrl = options.url ?? "";
+      return new Promise((resolve) => {
+        closeFirstSheet = resolve;
+      });
+    });
+
+    const first = exportDataFile({ fileName: "journal.json", version: 1, payload: { n: 1 } });
+    await vi.waitFor(() => {
+      expect(firstUrl).not.toBe("");
+    });
+    await expect(
+      exportDataFile({ fileName: "journal.json", version: 1, payload: { n: 2 } }),
+    ).rejects.toThrow("share sheet failed");
+
+    expect(JSON.parse(app.disk.get(firstUrl) ?? "null")).toMatchObject({ n: 1 });
+
+    closeFirstSheet?.({ action: "sharedAction" });
+    await first;
+    expectCacheEmpty(app);
   });
 
   it("writes a file readDataFile reads back", async () => {
