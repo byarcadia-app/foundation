@@ -103,7 +103,7 @@ Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-rea
 moves only the three with a `~` range, and by a patch only. It never moves the four Expo modules.
 SDK 58 publishes with trust evidence from 2026-09-29, and `trustPolicy: no-downgrade` refuses each
 SDK 57 patch published without it after that date. A patch of one moves by hand, with the owner's
-yes on an exact `trustPolicyExclude` entry. `catalog.test.ts` fails when a rule for one of the
+yes on an exact `trustPolicyExclude` entry. `pnpm catalog-check` fails when a rule for one of the
 sixteen differs from these.
 
 When the oldest supported SDK changes, one change moves the sixteen in the catalog to the new SDK's
