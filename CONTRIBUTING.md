@@ -55,6 +55,13 @@ The [ADRs](docs/adr/) record the reasons. These are the rules a review checks fi
   ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
 - A value that crosses a boundary into a Package is parsed with a zod schema
   ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
+- A Tool parses the JSON it reads with a zod schema, as a Package does, not with a hand-written
+  guard ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
+- A state with more than one shape is a discriminated union, never a boolean beside optional fields
+  that only one shape fills.
+- A type guard checks every field its predicate claims, so what it narrows to is what it found.
+- An id that crosses a boundary takes a branded type, made only by a guard, a parse or a `// SAFETY:`
+  cast.
 - Packages ship ESM only and stay within ES2022, because apps run on Hermes
   ([ADR 0001](docs/adr/0001-packages-ship-esm-only.md),
   [ADR 0003](docs/adr/0003-es2022-is-the-ceiling.md)). Every export carries an explicit type
