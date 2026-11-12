@@ -43,8 +43,21 @@ jobs:
       # format, lint, type check, tests and build on what the copy adds. A Step renamed in the
       # config only runs in full here, and a project name that matches nothing fails. The Metro
       # export of the packed Packages is no Step: the release workflow runs it.
+      #
+      # A pull request that changes files only in Packages and `.changeset/` skips the second check:
+      # the template uses no Package, and the Steps judge each unit apart. The step runs `bash -e`
+      # without pipefail, so the diff runs alone, where its failure fails the job.
       run: |
         pnpm check
+        if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          changed=$(git diff --name-only --no-renames "origin/$GITHUB_BASE_REF...HEAD")
+          copy_inputs=$(printf '%s\n' "$changed" |
+            awk '!/^(packages\/[^\/]+|\.changeset)\// || /^packages\/template-check\//')
+          if [ -z "$copy_inputs" ]; then
+            echo "::notice::The second pnpm check skips: the pull request changes no input of the template-check copy."
+            exit 0
+          fi
+        fi
         pnpm new-package template-check
         jq '
           def copy: {
