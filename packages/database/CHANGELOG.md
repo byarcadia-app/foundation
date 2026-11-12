@@ -1,5 +1,11 @@
 # @byarcadia-app/database
 
+## 0.2.1
+
+### Patch Changes
+
+- 41c0b0c: `MigrationGate` checks foreign keys only on a launch whose `migrate` applied a migration. It counts the rows of Drizzle's migrations table before and after the run, so a launch with nothing new skips the full scan and opens sooner, and a violation reaches `onError` once, on the launch that caused it, not at every launch after it. A launch that applies a migration reports a violation as before.
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @byarcadia-app/biometrics
 
+## 0.3.0
+
+### Minor Changes
+
+- 5b82050: **Breaking:** a throw from the app's `onError` no longer rejects `canAuthenticate()` or `authenticate()`: the call reads `false`, as for any SDK throw, and the error is rethrown on a later task, where React Native's global handler, and Sentry with it, receives it. In a release build an uncaught error ends the app, so a throwing `onError` now crashes where it ran on.
+
 ## 0.2.0
 
 ### Minor Changes
