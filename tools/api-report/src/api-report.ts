@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
+import * as z from "zod/mini";
+
 import { unitsReleasedSince } from "./changesets.ts";
 import { filesIn, sameFiles } from "./files.ts";
 import { filesAt } from "./git.ts";
@@ -24,11 +26,15 @@ type Peers = {
   peerDependenciesMeta?: unknown;
 };
 
-type Manifest = Peers & {
-  name: string;
-  private?: boolean;
-  scripts?: { build?: string };
-};
+const manifestSchema = z.object({
+  name: z.string(),
+  private: z.optional(z.boolean()),
+  scripts: z.optional(z.object({ build: z.optional(z.string()) })),
+  peerDependencies: z.optional(z.unknown()),
+  peerDependenciesMeta: z.optional(z.unknown()),
+});
+
+type Manifest = z.infer<typeof manifestSchema>;
 
 type Unit = {
   name: string;
@@ -39,25 +45,6 @@ type Unit = {
   dir: string;
   peers: Peers;
 };
-
-function isScripts(value: unknown): value is Manifest["scripts"] {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    (!("build" in value) || typeof value.build === "string")
-  );
-}
-
-function isManifest(value: unknown): value is Manifest {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "name" in value &&
-    typeof value.name === "string" &&
-    (!("private" in value) || typeof value.private === "boolean") &&
-    (!("scripts" in value) || isScripts(value.scripts))
-  );
-}
 
 function isPublic(manifest: Manifest): boolean {
   return manifest.private !== true;
@@ -76,11 +63,11 @@ function peers(manifest: Manifest | undefined): Peers {
 }
 
 function parseManifest(path: string, content: string): Manifest {
-  const manifest: unknown = JSON.parse(content);
-  if (!isManifest(manifest)) {
-    throw new Error(`${path} has no name, or a \`private\` or \`scripts\` of the wrong type`);
+  const parsed = manifestSchema.safeParse(JSON.parse(content));
+  if (!parsed.success) {
+    throw new Error(`${path} is malformed:\n${z.prettifyError(parsed.error)}`);
   }
-  return manifest;
+  return parsed.data;
 }
 
 function units(root: string): Unit[] {

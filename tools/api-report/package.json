@@ -8,5 +8,8 @@
   "imports": {
     "#src/*": "./src/*",
     "#test/*": "./test/*"
+  },
+  "devDependencies": {
+    "zod": "catalog:"
   }
 }

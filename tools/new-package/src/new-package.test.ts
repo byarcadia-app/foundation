@@ -114,3 +114,66 @@ test("a template file it cannot read writes nothing, so the name stays free", ()
   expect(existsSync(join(root, "packages/widgets"))).toBe(false);
   expect(read(root, ".ai/primitives.json")).toBe(catalogue);
 });
+
+/** The message `newPackage` fails with. */
+function refusal(root: string): string {
+  try {
+    newPackage(root, "widgets");
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  throw new Error("newPackage did not fail");
+}
+
+test.each([
+  ["a catalogue with no version", '{ "groups": [], "primitives": [] }', "version"],
+  [
+    "a group without a string id",
+    '{ "version": 1, "groups": [{ "id": 7 }], "primitives": [] }',
+    "groups[0].id",
+  ],
+  [
+    "primitives that are no array",
+    '{ "version": 1, "groups": [], "primitives": {} }',
+    "primitives",
+  ],
+])("refuses %s, names the file and the field, and writes nothing", (_case, malformed, field) => {
+  const root = repository();
+  write(root, ".ai/primitives.json", malformed);
+
+  const message = refusal(root);
+
+  expect(message).toContain(".ai/primitives.json");
+  expect(message).toContain(field);
+  expect(existsSync(join(root, "packages/widgets"))).toBe(false);
+  expect(read(root, ".ai/primitives.json")).toBe(malformed);
+});
+
+test("refuses a template whose Primitive has no string id, names the file and the field, and writes nothing", () => {
+  const root = repository();
+  write(
+    root,
+    "templates/package/primitives.json",
+    '{ "groups": [], "primitives": [{ "name": "package-name Package" }] }',
+  );
+
+  const message = refusal(root);
+
+  expect(message).toContain("templates/package/primitives.json");
+  expect(message).toContain("primitives[0].id");
+  expect(existsSync(join(root, "packages/widgets"))).toBe(false);
+  expect(read(root, ".ai/primitives.json")).toBe(catalogue);
+});
+
+test("writes back the fields of an entry it does not read", () => {
+  const root = repository();
+  write(
+    root,
+    ".ai/primitives.json",
+    '{ "version": 1, "groups": [{ "id": "dates", "extra": [1, 2] }], "primitives": [] }',
+  );
+
+  newPackage(root, "widgets");
+
+  expect(read(root, ".ai/primitives.json")).toContain('{"id":"dates","extra":[1,2]}');
+});

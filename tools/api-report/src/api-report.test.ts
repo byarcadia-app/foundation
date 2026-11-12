@@ -306,3 +306,51 @@ test("a private unit passes the check when a peer moves", () => {
 
   expect(checkApiReports(root, base)).toEqual([]);
 });
+
+/** The message `run` fails with. */
+function failure(run: () => void): string {
+  try {
+    run();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  throw new Error("the call did not fail");
+}
+
+test.each([
+  ["no name", "{}", "name"],
+  ["a private that is no boolean", '{ "name": "@fixture/a", "private": "yes" }', "private"],
+  ["scripts that are no object", '{ "name": "@fixture/a", "scripts": "vp pack" }', "scripts"],
+  [
+    "a build script that is no string",
+    '{ "name": "@fixture/a", "scripts": { "build": 1 } }',
+    "scripts.build",
+  ],
+])(
+  "a manifest with %s fails both calls, naming the file and the field",
+  (_case, manifest, field) => {
+    const root = repository();
+    write(root, "packages/a/package.json", manifest);
+    const base = commit(root);
+
+    for (const message of [
+      failure(() => checkApiReports(root, base)),
+      failure(() => updateApiReports(root)),
+    ]) {
+      expect(message).toContain("packages/a/package.json");
+      expect(message).toContain(field);
+    }
+  },
+);
+
+test("a manifest at the base that is malformed fails the check, naming the commit and the field", () => {
+  const root = repository();
+  write(root, "packages/a/package.json", '{ "name": "@fixture/a", "private": "yes" }');
+  const base = commit(root);
+  unit(root, "packages/a", { name: "@fixture/a" });
+
+  const message = failure(() => checkApiReports(root, base));
+
+  expect(message).toContain(`${base}:packages/a/package.json`);
+  expect(message).toContain("private");
+});
