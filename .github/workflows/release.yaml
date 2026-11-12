@@ -146,6 +146,14 @@ jobs:
       - name: ✅ Check
         run: pnpm check
 
+      # Metro bundles the tarballs of the public Packages as a Consumer App would, and the Tool's
+      # own tests that run Metro follow. A pull request skips both; here a failure stops the release
+      # before the pack and the publish.
+      - name: 📱 Bundle the packed Packages
+        run: |
+          pnpm bundle-check
+          pnpm bundle-check:test
+
       - name: 📦 Pack
         id: pack
         uses: changesets/action/pack@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2

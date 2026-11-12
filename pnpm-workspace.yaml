@@ -87,7 +87,7 @@ catalog:
   expo-blur: 57.0.3
   expo-router: 57.0.22
   expo-sqlite: 57.0.3
-  # Each other peer of a public Package: its own tests and the Gate's Metro bundle (`bundle-check`)
+  # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
   "@sentry/react-native": 8.33.0
   "@tanstack/react-query": 5.105.3
@@ -100,7 +100,7 @@ catalog:
   uniwind: 1.13.1
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
-  # Gate's Metro bundle install: the newest the peer range takes.
+  # release's Metro bundle install: the newest the peer range takes.
   "@gorhom/bottom-sheet": 5.2.14
   tailwind-merge: 3.7.0
   tailwind-variants: 3.3.1

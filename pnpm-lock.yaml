@@ -697,6 +697,12 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
 
+  tools/catalog-check:
+    devDependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
   tools/install-commands: {}
 
   tools/locale-keys:

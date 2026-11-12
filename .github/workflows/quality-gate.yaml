@@ -40,9 +40,9 @@ jobs:
       # from the template passes the Gate before its first edit, and Drift fails it when its build
       # rewrites the copy. The first `pnpm check` judges the tree without the copy. The second runs
       # on a local layer that jq writes from `.ai/agentic.config.json`: every Step and Check, the
-      # format, lint, type check, tests and build on what the copy adds, and no bundle-check, which
-      # leaves a private Package out. A Step renamed in the config only runs in full here, and a
-      # project name that matches nothing fails.
+      # format, lint, type check, tests and build on what the copy adds. A Step renamed in the
+      # config only runs in full here, and a project name that matches nothing fails. The Metro
+      # export of the packed Packages is no Step: the release workflow runs it.
       run: |
         pnpm check
         pnpm new-package template-check
@@ -52,6 +52,6 @@ jobs:
             "pnpm exec vp test run": "pnpm exec vp test run --project @byarcadia-app/template-check",
             "pnpm build": "pnpm --filter @byarcadia-app/template-check run build"
           };
-          {gate: {steps: [.gate.steps[] | select(. != "pnpm bundle-check") | copy[.] // .]}}
+          {gate: {steps: [.gate.steps[] | copy[.] // .]}}
         ' .ai/agentic.config.json > .ai/agentic.config.local.json
         pnpm check

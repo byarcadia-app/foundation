@@ -1,9 +1,9 @@
 # @byarcadia-app/bundle-check
 
-The Gate's step that bundles the public Packages with Metro, as a Consumer App's build does. The
-tests run each Package on Node against fakes at the native boundary (ADR 0006), so they never see
-how Metro resolves what npm serves. This step packs each public Package and bundles the tarballs
-for iOS.
+The check the release runs, which bundles the public Packages with Metro, as a Consumer App's build
+does. The tests run each Package on Node against fakes at the native boundary (ADR 0006), so they
+never see how Metro resolves what npm serves. This check packs each public Package and bundles the
+tarballs for iOS. The Gate does not run it: a pull request pays for no Metro export.
 
 The Tool is private and never packed: `pnpm bundle-check` runs `src/cli.ts` with Node, which strips
 the types.
@@ -12,8 +12,12 @@ the types.
 
 ```sh
 pnpm build
-pnpm bundle-check
+pnpm bundle-check        # the check the release runs
+pnpm bundle-check:test   # the Tool's own tests that run Metro, which the release runs too
 ```
+
+`.github/workflows/release.yaml` runs both after `pnpm check` and before it packs, so a failure
+stops the publish. `pnpm test` leaves out the tests that run Metro (`*.metro.test.ts`).
 
 It takes no arguments: given one, it prints its usage and exits 2. It runs after the build, since
 a tarball holds the `dist` the build writes. Then it:
@@ -37,8 +41,9 @@ The app installs this Tool's `devDependencies` and nothing else. They hold `expo
 ([The versions a Package is tested on](../../docs/contributing/adding-a-package.md#the-versions-a-package-is-tested-on)), and
 each peer of a public Package. All come from the `catalog` of `pnpm-workspace.yaml`, as they do in
 each Package that lists them, so the app bundles the version the Package's tests run.
-A Package that stops being private brings its peers here: `src/catalog.test.ts` fails while a peer
-of a public Package is missing from the fixture or does not come from the catalog.
+A Package that stops being private brings its peers here: `pnpm catalog-check`, a Gate Step, fails
+while a peer of a public Package is missing from the fixture or does not come from the catalog
+([`catalog-check`](../catalog-check/README.md)).
 
 The app lives outside Foundation, so a Package resolves a module only from the app's
 `node_modules`: neither Foundation's own dependencies nor the packages pnpm hoists into its store

@@ -1,0 +1,29 @@
+# @byarcadia-app/catalog-check
+
+The Gate's step that holds the pnpm catalog and Dependabot's ignores to the repository's policy:
+which versions the units install, and which updates may move them. The policy covers the whole
+repository, not bundling, so it has a Tool of its own.
+
+The Tool is private and never packed: `pnpm catalog-check` runs `src/cli.ts` with Node, which strips
+the types.
+
+## Usage
+
+```sh
+pnpm catalog-check   # the check the Gate runs
+```
+
+It prints one line per breach and exits 1. It takes no argument (given one, it prints its usage and
+exits 2) and writes nothing. A line it cannot parse, such as a peer range of another form than
+`^x.y.z` or `>=x.y[.z]`, fails it with that line, so a new form gets handled on purpose.
+
+## What it checks
+
+- The block of the `catalog` in `pnpm-workspace.yaml` that opens with "The versions of the oldest
+  Expo SDK the Packages support" holds exactly the sixteen dependencies of that SDK.
+- A `package.json` that lists a dependency the catalog holds takes it as `catalog:`.
+- `tools/bundle-check` lists each peer of a public Package as `catalog:`, so Metro bundles the
+  version the Package's tests run ([`bundle-check`](../bundle-check/README.md#the-fixture)).
+- `.github/dependabot.yml` ignores the updates that move the sixteen off the oldest Expo SDK: every
+  update for most, major and minor for the rest.
+- Each catalog version lies in every peer range of a Package or Tool that names it.

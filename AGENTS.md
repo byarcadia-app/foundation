@@ -36,8 +36,9 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, shared by al
 
 ## Commands
 
-`pnpm check` is the [Gate](GLOSSARY.md), and CI runs it. [`docs/contributing/commands.md`](docs/contributing/commands.md) lists its Steps and Checks.
+`pnpm check` is the [Gate](GLOSSARY.md), and CI runs it on every pull request. [`docs/contributing/commands.md`](docs/contributing/commands.md) lists its Steps and Checks.
 
+- The Gate runs no Metro export. The release workflow runs `pnpm bundle-check` and `pnpm bundle-check:test` after the Gate and before it packs or publishes; run both after `pnpm build` to see a release's result.
 - Every export carries an explicit type: declarations come from Oxc through `isolatedDeclarations` ([ADR 0002](docs/adr/0002-declarations-come-from-oxc.md)).
 - Commit what a Step writes, or the Gate fails it as [Drift](GLOSSARY.md): `pnpm build` rewrites the `exports` of each Package and Tool, and `pnpm api-report --update` writes an API report, which needs a changeset ([`releasing.md`](docs/contributing/releasing.md#the-api-report)).
 - Dependencies are pinned exactly and must be at least 7 days old, `dw-sdlc` aside (`pnpm-workspace.yaml`, [ADR 0004](docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md)). Never lower the gate or add an exclusion without asking.

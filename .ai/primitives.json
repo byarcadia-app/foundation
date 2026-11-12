@@ -12,6 +12,7 @@
     { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
     { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
     { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
+    { "id": "catalog-check", "name": "@byarcadia-app/catalog-check" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
@@ -515,9 +516,20 @@
       "id": "bundle-check-tool",
       "name": "bundle-check Tool",
       "group": "bundle-check",
-      "summary": "The Gate's step: Metro bundles each public Package's tarball for iOS, in an Expo app with expo and their peers only",
+      "summary": "The release's check: Metro bundles each public Package's tarball for iOS, in an Expo app with expo and their peers only",
       "code": ["tools/bundle-check"],
       "docs": ["tools/bundle-check/README.md#usage", "tools/bundle-check/README.md#the-fixture"]
+    },
+    {
+      "id": "catalog-check-tool",
+      "name": "catalog-check Tool",
+      "group": "catalog-check",
+      "summary": "The Gate's step that fails on a breach of the pnpm catalog or Dependabot policy",
+      "code": ["tools/catalog-check"],
+      "docs": [
+        "tools/catalog-check/README.md#usage",
+        "tools/catalog-check/README.md#what-it-checks"
+      ]
     },
     {
       "id": "locale-keys-tool",

@@ -8,21 +8,23 @@ packer, configured in the root `vite.config.ts`.
 
 ## Scripts
 
-| command                 | what it does                                                                                                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`            | the [Gate](../../GLOSSARY.md), `dw-sdlc gate`; [The Gate](#the-gate) lists its Steps and Checks                                                                         |
-| `pnpm lint`             | type-aware rules and the type check, with anti-slop's source; `lint:fix`                                                                                                |
-| `pnpm format`           | format check; `format:fix` writes                                                                                                                                       |
-| `pnpm test`             | one test project per Package and per Tool                                                                                                                               |
-| `pnpm build`            | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                            |
-| `pnpm changeset`        | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                    |
-| `pnpm api-report`       | each public Package's and Tool's [API report](releasing.md#the-api-report) matches its build, and a changed one or a moved peer has a changeset; `--update` writes them |
-| `pnpm bundle-check`     | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`                          |
-| `pnpm skill-sections`   | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                          |
-| `pnpm install-commands` | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                   |
-| `pnpm new-package`      | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                 |
-| `pnpm references:sync`  | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                       |
-| `pnpm references:setup` | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                      |
+| command                  | what it does                                                                                                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`             | the [Gate](../../GLOSSARY.md), `dw-sdlc gate`; [The Gate](#the-gate) lists its Steps and Checks                                                                                        |
+| `pnpm lint`              | type-aware rules and the type check, with anti-slop's source; `lint:fix`                                                                                                               |
+| `pnpm format`            | format check; `format:fix` writes                                                                                                                                                      |
+| `pnpm test`              | one test project per Package and per Tool                                                                                                                                              |
+| `pnpm build`             | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                           |
+| `pnpm changeset`         | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                   |
+| `pnpm api-report`        | each public Package's and Tool's [API report](releasing.md#the-api-report) matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                |
+| `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release runs it, the Gate does not |
+| `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                   |
+| `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, and Dependabot keeps the oldest Expo SDK's versions                                |
+| `pnpm skill-sections`    | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                         |
+| `pnpm install-commands`  | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                  |
+| `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                |
+| `pnpm references:sync`   | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                      |
+| `pnpm references:setup`  | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                     |
 
 ## Install
 
@@ -48,7 +50,10 @@ clone, so a clone where another hook manager set it gets no hook until
 5. test.
 6. build.
 7. `api-report`.
-8. `bundle-check`.
+8. `catalog-check`.
+
+The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
+`pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish.
 
 A Step that creates, changes or deletes a file git tracks or would track fails the Gate as
 [Drift](../../GLOSSARY.md). Commit what the Step wrote: the `exports` that `pnpm build` writes

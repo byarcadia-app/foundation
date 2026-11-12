@@ -19,7 +19,7 @@
       "pnpm exec vp test run",
       "pnpm build",
       "pnpm api-report",
-      "pnpm bundle-check"
+      "pnpm catalog-check"
     ],
     "checks": {
       "primitives": {
