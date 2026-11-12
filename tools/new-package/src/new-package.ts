@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import * as z from "zod/mini";
+
 /** The name the template holds wherever a Package's own name goes. */
 const placeholder = "package-name";
 
@@ -15,55 +17,46 @@ const catalogueFile = ".ai/primitives.json";
 const packageName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 /** A group or a Primitive: only its id is read, and every other field is written back as it is. */
-type Entry = { id: string };
+const entrySchema = z.looseObject({ id: z.string() });
+
+type Entry = z.infer<typeof entrySchema>;
 
 /** The groups and Primitives of the catalogue, or the ones the template adds to it. */
-type Entries = { groups: Entry[]; primitives: Entry[] };
+const entriesSchema = z.object({
+  groups: z.array(entrySchema),
+  primitives: z.array(entrySchema),
+});
 
-type Catalogue = Entries & { version: number };
+type Entries = z.infer<typeof entriesSchema>;
 
-function isEntry(value: unknown): value is Entry {
-  return (
-    typeof value === "object" && value !== null && "id" in value && typeof value.id === "string"
-  );
-}
+const catalogueSchema = z.extend(entriesSchema, { version: z.number() });
 
-function isEntries(value: unknown): value is Entries {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "groups" in value &&
-    Array.isArray(value.groups) &&
-    value.groups.every(isEntry) &&
-    "primitives" in value &&
-    Array.isArray(value.primitives) &&
-    value.primitives.every(isEntry)
-  );
-}
+type Catalogue = z.infer<typeof catalogueSchema>;
 
-function isCatalogue(value: unknown): value is Catalogue {
-  return isEntries(value) && "version" in value && typeof value.version === "number";
+/** The JSON in `file` as `schema` reads it, or an error that names the file and the bad fields. */
+function parseJson<Schema extends z.ZodMiniType>(
+  schema: Schema,
+  file: string,
+  text: string,
+): z.output<Schema> {
+  const parsed = schema.safeParse(JSON.parse(text));
+  if (!parsed.success) {
+    throw new Error(`${file} is malformed:\n${z.prettifyError(parsed.error)}`);
+  }
+  return parsed.data;
 }
 
 function readTemplateEntries(root: string, name: string): Entries {
   const file = join(template, templatePrimitives);
-  const parsed: unknown = JSON.parse(
+  return parseJson(
+    entriesSchema,
+    file,
     readFileSync(join(root, file), "utf8").replaceAll(placeholder, name),
   );
-  if (!isEntries(parsed)) {
-    throw new Error(`${file} holds no groups and primitives arrays of entries with a string id`);
-  }
-  return parsed;
 }
 
 function readCatalogue(root: string): Catalogue {
-  const parsed: unknown = JSON.parse(readFileSync(join(root, catalogueFile), "utf8"));
-  if (!isCatalogue(parsed)) {
-    throw new Error(
-      `${catalogueFile} holds no version, or no groups and primitives arrays of entries with a string id`,
-    );
-  }
-  return parsed;
+  return parseJson(catalogueSchema, catalogueFile, readFileSync(join(root, catalogueFile), "utf8"));
 }
 
 /** Why a Package or a Tool already holds `name`, or `undefined` while none does. */
