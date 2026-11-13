@@ -15,6 +15,7 @@ import { noUnsafeDictionaryTypeRule } from "#upstream/rules/no-unsafe-dictionary
 import { noWidenThenAssertRule } from "#upstream/rules/no-widen-then-assert.ts";
 import { requireSafetyCommentForTypeAssertionRule } from "#upstream/rules/require-safety-comment-for-type-assertion.ts";
 
+import { maxTernaryDepthRule } from "./rules/max-ternary-depth.ts";
 import { noAnimatedColorRule } from "./rules/no-animated-color.ts";
 import { noAnimationCallbackWithoutReduceMotionRule } from "./rules/no-animation-callback-without-reduce-motion.ts";
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
@@ -54,6 +55,7 @@ const plugin: Plugin = definePlugin({
 
     // First-party: traps byArcadia's Expo apps and repositories meet, which oxlint's built-in rules
     // do not cover.
+    "max-ternary-depth": maxTernaryDepthRule,
     "no-animated-color": noAnimatedColorRule,
     "no-animation-callback-without-reduce-motion": noAnimationCallbackWithoutReduceMotionRule,
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,

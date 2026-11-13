@@ -66,6 +66,7 @@ from `./rules/`.
 | `no-unsafe-dictionary-type`                   | upstream    | dictionary values typed `unknown`, `any`, `object` or `{}`                                                            | error                                                                              |
 | `no-widen-then-assert`                        | upstream    | widening a `const`, then asserting it back to a narrower type                                                         | error                                                                              |
 | `require-safety-comment-for-type-assertion`   | upstream    | a type assertion without a `SAFETY:` comment                                                                          | error                                                                              |
+| `max-ternary-depth`                           | first-party | a ternary nested past two levels                                                                                      | error                                                                              |
 | `no-animated-color`                           | first-party | `interpolateColor`, and `backgroundColor` or `borderColor` returned from `useAnimatedStyle`                           | error                                                                              |
 | `no-animation-callback-without-reduce-motion` | first-party | a Reanimated animation with a completion callback and no inline `reduceMotion`                                        | error                                                                              |
 | `no-async-transaction-callback`               | first-party | an `async` callback passed to a `transaction()` method                                                                | error                                                                              |
@@ -111,6 +112,10 @@ Where the rules stop:
   `require`, `import()` and `export *` of the root entry reach every export, so each is reported.
   `deserializeDatabase*` passes: it opens an in-memory database. `withExclusiveTransactionAsync`
   opens a second connection from the owner's own, which no import shows.
+- `max-ternary-depth` counts a chain through a ternary's test and both branches, and through
+  parentheses, `as`, `satisfies`, `!` and `<T>`. A ternary inside a call, a function or JSX starts
+  its own count. Its behaviour follows HumanLayer's rule of the same name
+  (`humanlayer/humanlayer`).
 - `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.
