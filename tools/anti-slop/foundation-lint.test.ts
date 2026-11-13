@@ -40,7 +40,7 @@ test("Foundation runs every rule the plugin registers at `error`, and no rule it
   );
 });
 
-test("only the vendored upstream code turns an anti-slop rule off", () => {
+test("no override but the vendored upstream one sets an anti-slop rule", () => {
   const scopes = (lint.overrides ?? [])
     .filter(({ rules = {} }) => Object.keys(rules).some(isAntiSlop))
     .map(({ files }) => files);
@@ -86,6 +86,9 @@ test("oxlint loads the plugin with Foundation's anti-slop rules and reports a vi
     encoding: "utf8",
     env: { ...process.env, VP_VERSION: undefined },
   });
+  if (run.error !== undefined) {
+    throw run.error;
+  }
   const output = `${run.stdout}${run.stderr}`;
   // Each finding of the `unix` format ends in `[<severity>/<plugin>(<rule>)]`.
   const findings = [...output.matchAll(/ \[(\w+\/[^\]]+)\]$/gm)].map(([, finding]) => finding);
