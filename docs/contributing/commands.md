@@ -69,8 +69,8 @@ Its Checks then each judge the tree:
 - `temporal-language`: docs say what is true, not what changed.
 - `comment-budget`: a comment block holds at most three lines of prose.
 - `disable-directives`: every `oxlint-disable*`, `eslint-disable*`, `@ts-expect-error` and
-  `@ts-ignore` gives its reason, after `--` or the directive on its line, or in a comment on the
-  line above. `tools/anti-slop/upstream/` is exempt: it stays byte-identical to upstream.
+  `@ts-ignore` gives its reason: after `--` on its line, after an `@ts-` directive, or in a comment
+  on the line above. `tools/anti-slop/upstream/` is exempt: it stays byte-identical to upstream.
 - `decision-records`: the ADRs are numbered with no gap, and each has a title and a `status`
   ([`docs/agents/domain.md`](../agents/domain.md)).
 - `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes, and `GLOSSARY.md` within

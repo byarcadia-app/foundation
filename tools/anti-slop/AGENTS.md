@@ -53,7 +53,8 @@ Tool ships as a plugin alone, pinned to one oxlint.
 A guard test fails when a registered rule has no test beside it, and when a vendored rule goes
 unregistered without being named as left out. `foundation-lint.test.ts` fails when the root
 `vite.config.ts` leaves a registered rule out or below `error`, or when an override other than the
-vendored one sets a rule. It also runs oxlint on a violating file, which proves the plugin loads.
+vendored one sets an anti-slop rule. It also runs oxlint on a violating file, which proves the
+plugin loads.
 
 ## Refreshing upstream
 
