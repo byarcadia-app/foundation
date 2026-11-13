@@ -5,6 +5,7 @@
     "vite.config.ts",
     "vitest.setup.ts",
     "vitest.setup.test.ts",
-    "vite-plus-pins.test.ts"
+    "vite-plus-pins.test.ts",
+    "foundation-lint.test.ts"
   ]
 }
