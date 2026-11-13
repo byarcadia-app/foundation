@@ -45,6 +45,8 @@ One plugin, named `anti-slop`, holds rules from two sources:
   `upstream/LICENSE` is upstream's MIT licence.
 - **First-party**: rules in `src/rules/`, with their helpers in `src/shared/`. Most have a
   counterpart in grateful-me-app-v2's own plugin, the app where their bugs first showed.
+  `max-ternary-depth` follows HumanLayer's rule of the same name (`humanlayer/humanlayer`), under
+  the MIT notice in `upstream/LICENSE`.
 
 `src/index.ts` registers both: vendored rules through the `#upstream/*` import, first-party rules
 from `./rules/`.
@@ -114,8 +116,7 @@ Where the rules stop:
   opens a second connection from the owner's own, which no import shows.
 - `max-ternary-depth` counts a chain through a ternary's test and both branches, and through
   parentheses, `as`, `satisfies`, `!` and `<T>`. A ternary inside a call, a function or JSX starts
-  its own count. Its behaviour follows HumanLayer's rule of the same name
-  (`humanlayer/humanlayer`).
+  its own count.
 - `no-dynamic-process-env` reads `process.env` as written, not through an alias. It assumes no file
   layout: a Consumer App turns it off through `overrides` for files that run in Node, such as
   `app.config.ts`.

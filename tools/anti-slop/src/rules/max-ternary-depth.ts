@@ -1,6 +1,9 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
+// After HumanLayer's rule of the same name (humanlayer/humanlayer, tools/oxlint/anti-slop): MIT,
+// © 2026 Dillon Mulroy, the notice `upstream/LICENSE` ships with the plugin.
+
 const maxDepth = 2;
 
 // Syntax that wraps an expression without branching: a chain runs on through it.
