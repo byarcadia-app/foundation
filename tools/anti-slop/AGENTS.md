@@ -16,9 +16,9 @@ Tool ships as a plugin alone, pinned to one oxlint.
   and the override that turns off, for that directory only, the rules upstream's code breaks.
   Ignoring the directory in lint instead would drop its type check.
 - For the Gate, in `.ai/`: the `comment-budget` roots in `agentic.config.json`, whose exclude
-  pathspec leaves `tools/anti-slop/upstream` out, and the entry in
-  `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts` at its
-  upstream length.
+  pathspec leaves `tools/anti-slop/upstream` out, the `disable-directives` `exempt` there, and the
+  entry in `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts`
+  at its upstream length.
 
 ## Rule policy
 
@@ -51,7 +51,10 @@ Tool ships as a plugin alone, pinned to one oxlint.
 5. Add a changeset: a new rule is a change a Consumer App can observe.
 
 A guard test fails when a registered rule has no test beside it, and when a vendored rule goes
-unregistered without being named as left out.
+unregistered without being named as left out. `foundation-lint.test.ts` fails when the root
+`vite.config.ts` leaves a registered rule out or below `error`, or when an override other than the
+vendored one sets an anti-slop rule. It also runs oxlint on a violating file, which proves the
+plugin loads.
 
 ## Refreshing upstream
 

@@ -46,6 +46,9 @@
           "src",
           ":(exclude)tools/anti-slop/upstream"
         ]
+      },
+      "disable-directives": {
+        "exempt": ["tools/anti-slop/upstream/**"]
       }
     }
   }

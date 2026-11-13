@@ -86,6 +86,7 @@ export default defineConfig({
       "anti-slop/no-unsafe-dictionary-type": "error",
       "anti-slop/no-widen-then-assert": "error",
       "anti-slop/require-safety-comment-for-type-assertion": "error",
+      "anti-slop/max-ternary-depth": "error",
       "anti-slop/no-animated-color": "error",
       "anti-slop/no-animation-callback-without-reduce-motion": "error",
       "anti-slop/no-async-transaction-callback": "error",
