@@ -16,9 +16,9 @@ Tool ships as a plugin alone, pinned to one oxlint.
   and the override that turns off, for that directory only, the rules upstream's code breaks.
   Ignoring the directory in lint instead would drop its type check.
 - For the Gate, in `.ai/`: the `comment-budget` roots in `agentic.config.json`, whose exclude
-  pathspec leaves `tools/anti-slop/upstream` out, and the entry in
-  `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts` at its
-  upstream length.
+  pathspec leaves `tools/anti-slop/upstream` out, the `disable-directives` `exempt` there, and the
+  entry in `file-size-ratchet.baseline.json` that holds the vendored `shared/dictionary-types.ts`
+  at its upstream length.
 
 ## Rule policy
 
