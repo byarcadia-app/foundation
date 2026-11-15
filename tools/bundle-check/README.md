@@ -36,7 +36,8 @@ A `./testing` entry stays out of the app: it runs on Node, in a Consumer App's t
 
 ## The fixture
 
-The app installs this Tool's `devDependencies` and nothing else. They hold `expo` and
+The app installs this Tool's `devDependencies` and nothing else, bar the `workspace:` one, the
+Tool's own code. They hold `expo` and
 `react-native` at the versions of the oldest Expo SDK the Packages support
 ([The versions a Package is tested on](../../docs/contributing/adding-a-package.md#the-versions-a-package-is-tested-on)), and
 each peer of a public Package. All come from the `catalog` of `pnpm-workspace.yaml`, as they do in

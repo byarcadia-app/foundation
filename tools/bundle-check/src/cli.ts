@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { noArguments, runCli } from "@byarcadia-app/tool-shared/cli";
+import { noArguments, runCli } from "@byarcadia-app/tool-shared/command";
 
 import { bundleCheck } from "./bundle-check.ts";
 

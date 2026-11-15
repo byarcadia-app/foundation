@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { noArguments, runCli } from "@byarcadia-app/tool-shared/cli";
+import { noArguments, runCli } from "@byarcadia-app/tool-shared/command";
 
 import { localeKeys } from "./locale-keys.ts";
 

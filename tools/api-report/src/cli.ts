@@ -1,4 +1,4 @@
-import { runCli } from "@byarcadia-app/tool-shared/cli";
+import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { checkApiReports, updateApiReports } from "./api-report.ts";
 import type { Problem } from "./api-report.ts";
@@ -36,7 +36,7 @@ function mergeBase(root: string): string {
 }
 
 /** Whether the arguments ask to write the reports first, or `undefined` for any other list. */
-function update(args: string[]): boolean | undefined {
+function writesReports(args: string[]): boolean | undefined {
   if (args.length === 0) {
     return false;
   }
@@ -53,4 +53,4 @@ function run(writeReports: boolean): number {
   return problems.length > 0 ? 1 : 0;
 }
 
-runCli({ usage, parse: update, run });
+runCli({ usage, parse: writesReports, run });

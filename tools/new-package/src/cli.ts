@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-import { runCli } from "@byarcadia-app/tool-shared/cli";
+import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { newPackage } from "./new-package.ts";
 

@@ -23,14 +23,20 @@ A manifest the schema refuses throws an error that names its file and the bad fi
 
 ## The CLI wrapper
 
-`@byarcadia-app/tool-shared/cli` runs a Tool's `src/cli.ts`. The file calls `runCli` with a
+`@byarcadia-app/tool-shared/command` runs a Tool's `src/cli.ts`. The file calls `runCli` with a
 `Command`:
 
 ```ts
 runCli({
   usage: "Usage: pnpm catalog-check",
   parse: noArguments,
-  run: () => report(checkCatalog(process.cwd())),
+  run: () => {
+    const problems = checkCatalog(process.cwd());
+    for (const problem of problems) {
+      console.error(problem);
+    }
+    return problems.length > 0 ? 1 : 0;
+  },
 });
 ```
 

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vite-plus/test";
 
-import { exitCodeOf, noArguments } from "./cli.ts";
-import type { Command } from "./cli.ts";
+import { exitCodeOf, noArguments } from "./command.ts";
+import type { Command } from "./command.ts";
 
 /** What `exitCodeOf` returns, and the lines it prints to stderr. */
 function exit<Options>(command: Command<Options>, args: string[]): [number, string[]] {

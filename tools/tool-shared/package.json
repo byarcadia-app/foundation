@@ -10,7 +10,7 @@
     "#test/*": "./test/*"
   },
   "exports": {
-    "./cli": "./src/cli.ts",
+    "./command": "./src/command.ts",
     "./units": "./src/units.ts"
   },
   "devDependencies": {

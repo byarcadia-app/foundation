@@ -31,8 +31,9 @@ types.
 
 ## The shared code
 
-A Tool lists `@byarcadia-app/tool-shared` as `workspace:*` in its `devDependencies` and takes two
-things from it ([`tool-shared`](../../tools/tool-shared/README.md)):
+A Tool with a command, or one that reads the Packages or Tools, lists `@byarcadia-app/tool-shared`
+as `workspace:*` in its `devDependencies` and takes from it
+([`tool-shared`](../../tools/tool-shared/README.md)):
 
 - Its `src/cli.ts` calls `runCli` with its usage, a `parse` of its arguments and a `run`. The
   wrapper prints the usage with exit code 2 and a thrown error's message with exit code 1.

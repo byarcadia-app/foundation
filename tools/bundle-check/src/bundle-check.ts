@@ -53,10 +53,16 @@ function unpack(app: string, { name, filename }: Packed): void {
   execFileSync("tar", ["-xzf", filename, "-C", target, "--strip-components=1"]);
 }
 
-/** Links each module the fixture installs into the app, as pnpm links an app's dependencies. */
+/**
+ * Links each module the fixture installs into the app, as pnpm links an app's dependencies. A
+ * `workspace:` one is the Tool's own code, which the app never imports.
+ */
 function linkFixtureModules(app: string): void {
   const { devDependencies } = readManifest(toolManifestSchema, toolDir);
-  for (const name of Object.keys(devDependencies)) {
+  const installed = Object.entries(devDependencies)
+    .filter(([, version]) => !version.startsWith("workspace:"))
+    .map(([name]) => name);
+  for (const name of installed) {
     const link = join(app, "node_modules", name);
     mkdirSync(dirname(link), { recursive: true });
     symlinkSync(realpathSync(join(toolDir, "node_modules", name)), link, "dir");
