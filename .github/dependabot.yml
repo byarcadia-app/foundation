@@ -12,6 +12,9 @@ updates:
       default-days: 7
     # Every rebase of the group's pull request runs CI again; `@dependabot rebase` asks for one.
     rebase-strategy: disabled
+    # A squash-merged pull request keeps the commit convention: `chore(deps): bump ...`.
+    commit-message:
+      prefix: "chore(deps)"
     # The types track the Node major CI runs on (`NODE_VERSION` in the workflows); a new major moves
     # them by hand, with the runtime.
     ignore:
@@ -75,6 +78,8 @@ updates:
       timezone: Europe/Warsaw
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
     groups:
       actions:
         patterns: ["*"]

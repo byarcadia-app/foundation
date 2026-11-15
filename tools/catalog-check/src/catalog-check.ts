@@ -1,6 +1,6 @@
 import { manifestOf, unitManifests } from "./manifests.ts";
 import { satisfies } from "./ranges.ts";
-import { catalog, catalogBlocks, dependabotIgnores } from "./workspace.ts";
+import { catalog, catalogBlocks, dependabotIgnores, uncommentedEntries } from "./workspace.ts";
 
 const major = "version-update:semver-major";
 const minor = "version-update:semver-minor";
@@ -105,6 +105,43 @@ function peerRangesTakeCatalogVersions(root: string): string[] {
   );
 }
 
+/** The modules the Consumer App owns: a Package reaches them through a callback, never a dependency. */
+const appOwned = ["analytics", "error-reporting", "storage"].map(
+  (name) => `@byarcadia-app/${name}`,
+);
+
+function packagesDependOnAppOwned(root: string): string[] {
+  return unitManifests(root, ["packages"]).flatMap(({ name, runtime, peers }) =>
+    appOwned
+      .filter((module) => runtime.includes(module) || module in peers)
+      .map(
+        (module) =>
+          `${name}: lists ${module} in dependencies or peerDependencies. The Consumer App owns it; a Package reports through a callback (ADR 0007).`,
+      ),
+  );
+}
+
+/** A version that names one release, a `workspace:` link or the catalog. */
+const pinned = /^(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|workspace:.+|catalog:)$/;
+
+function versionsArePinned(root: string): string[] {
+  return [manifestOf(root), ...unitManifests(root)].flatMap(({ name, versions }) =>
+    Object.entries(versions)
+      .filter(([, version]) => !pinned.test(version))
+      .map(
+        ([dependency, version]) =>
+          `${name}: ${dependency}@${version} is not exact. Pin one version, or list it as \`catalog:\` (ADR 0004).`,
+      ),
+  );
+}
+
+function workspaceEntriesCarryReasons(root: string): string[] {
+  return uncommentedEntries(root).map(
+    (entry) =>
+      `pnpm-workspace.yaml: ${entry} has no comment above it. Say why it exists and when it goes.`,
+  );
+}
+
 /** What breaks the repository's catalog and Dependabot policy; empty when it holds. */
 export function checkCatalog(root: string): string[] {
   return [
@@ -113,5 +150,8 @@ export function checkCatalog(root: string): string[] {
     ...fixtureInstallsPeers(root),
     ...dependabotHoldsSdk(root),
     ...peerRangesTakeCatalogVersions(root),
+    ...packagesDependOnAppOwned(root),
+    ...versionsArePinned(root),
+    ...workspaceEntriesCarryReasons(root),
   ];
 }

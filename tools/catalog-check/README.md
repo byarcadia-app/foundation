@@ -27,3 +27,8 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 - `.github/dependabot.yml` ignores the updates that move the sixteen off the oldest Expo SDK: every
   update for most, major and minor for the rest.
 - Each catalog version lies in every peer range of a Package or Tool that names it.
+- No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
+  `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- Every version in a manifest is exact, `workspace:` or `catalog:`.
+- Every entry of `minimumReleaseAgeExclude`, `trustPolicyExclude` and `overrides` in
+  `pnpm-workspace.yaml` has a comment above it, or above its key when it is the key's first.

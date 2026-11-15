@@ -33,6 +33,7 @@
         ]
       },
       "markdown-refs": true,
+      "pinned-actions": true,
       "temporal-language": true,
       "decision-records": true,
       "file-size-ratchet": true,

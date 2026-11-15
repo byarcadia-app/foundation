@@ -41,38 +41,9 @@ Gate judges. [Adding a Package](docs/contributing/adding-a-package.md) and
 
 ## How the code is written
 
-The [ADRs](docs/adr/) record the reasons. These are the rules a review checks first:
-
-- The Consumer App owns each vendor SDK. A Package declares the SDK a peer and takes the configured
-  client, its options or a function; it never calls the SDK's init
-  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-- A Package reports through typed callbacks: `onError`, and `onTrackEvent` typed by its
-  `<Name>EventMap`. It never imports `analytics` or `error-reporting`, and it settles its own
-  result before it calls a callback the app passed in, so a throw from the app never changes what
-  the Package returns, shows or reports as its own failure
-  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-- What belongs to one app, such as copy, storage keys, routes or brand, is a parameter
-  ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
-- A value that crosses a boundary into a Package is parsed with a zod schema
-  ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
-- A Tool parses the JSON it reads with a zod schema, as a Package does, not with a hand-written
-  guard ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
-- A state with more than one shape is a discriminated union, never a boolean beside optional fields
-  that only one shape fills.
-- A type guard checks every field its predicate claims, so what it narrows to is what it found.
-- An id that crosses a boundary takes a branded type, made only by a guard, a parse or a `// SAFETY:`
-  cast.
-- Packages ship ESM only and stay within ES2022, because apps run on Hermes
-  ([ADR 0001](docs/adr/0001-packages-ship-esm-only.md),
-  [ADR 0003](docs/adr/0003-es2022-is-the-ceiling.md)). Every export carries an explicit type
-  ([ADR 0002](docs/adr/0002-declarations-come-from-oxc.md)).
-- Code reaches a parent directory as `#src/…`, never `../`, and each relative or `#` specifier
-  carries its extension. A sibling is imported as `./`
-  ([Adding a Package](docs/contributing/adding-a-package.md#adding-a-package)).
-- A test drives the unit through its public API, with fakes at the native boundary (ADR 0006). A
-  bug fix carries a regression test.
-- A comment says what the code cannot, in at most three lines. Docs say what is true, not what
-  changed.
+Lint, `tsconfig` and the Gate hold the mechanical rules ([`vite.config.ts`](vite.config.ts),
+[the Gate](docs/contributing/commands.md#the-gate)). The reviewer reads
+[`CODING_STANDARDS.md`](CODING_STANDARDS.md), with the reasons in the [ADRs](docs/adr/).
 
 ## Commit messages
 

@@ -18,6 +18,8 @@ export type Manifest = {
   private: boolean;
   /** The version it installs each of its dependencies at, dev ones included. */
   versions: Record<string, string>;
+  /** The names it lists under `dependencies`, which an app installs with it. */
+  runtime: string[];
   /** The range each of its peers takes. */
   peers: Record<string, string>;
 };
@@ -27,6 +29,7 @@ function toManifest(manifest: z.output<typeof manifestSchema>): Manifest {
     name: manifest.name,
     private: manifest.private === true,
     versions: { ...manifest.dependencies, ...manifest.devDependencies },
+    runtime: Object.keys(manifest.dependencies ?? {}),
     peers: manifest.peerDependencies ?? {},
   };
 }

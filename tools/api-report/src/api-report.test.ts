@@ -6,6 +6,7 @@ import { expect, test } from "vite-plus/test";
 import { commit, repository, write } from "#test/fixture.ts";
 
 import { checkApiReports, updateApiReports } from "./api-report.ts";
+import { breakingNotFirst } from "./changesets.ts";
 
 const twoExports = "export declare function a(): void;\nexport declare function b(): void;\n";
 const oneExport = "export declare function a(): void;\n";
@@ -33,6 +34,10 @@ function build(root: string, dir: string, declarations: string): void {
 function changeset(root: string, id: string, ...names: string[]): void {
   const releases = names.map((name) => `"${name}": minor\n`).join("");
   write(root, `.changeset/${id}.md`, `---\n${releases}---\n\nA change.\n`);
+}
+
+function frontmatter(bump: string): string {
+  return `---\n"@fixture/a": ${bump}\n---\n\n`;
 }
 
 /** Commits `@fixture/a` with two exports as the base, then drops one and regenerates its report. */
@@ -346,4 +351,14 @@ test("a manifest at the base that is malformed fails the check, naming the commi
 
   expect(message).toContain(`${base}:packages/a/package.json`);
   expect(message).toContain("private");
+});
+
+test("a changeset opens with **Breaking:** when it is a major bump or holds that paragraph", () => {
+  const root = repository();
+  write(root, ".changeset/ok.md", `${frontmatter("minor")}**Breaking:** a change.\n`);
+  write(root, ".changeset/plain.md", `${frontmatter("patch")}A fix.\n`);
+  write(root, ".changeset/late.md", `${frontmatter("minor")}Intro.\n\n**Breaking:** a change.\n`);
+  write(root, ".changeset/major.md", `${frontmatter("major")}A change.\n`);
+
+  expect(breakingNotFirst(root)).toEqual([".changeset/late.md", ".changeset/major.md"]);
 });

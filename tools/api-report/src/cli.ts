@@ -2,6 +2,7 @@ import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { checkApiReports, updateApiReports } from "./api-report.ts";
 import type { Problem } from "./api-report.ts";
+import { breakingNotFirst } from "./changesets.ts";
 import { git } from "./git.ts";
 
 /** The branch changesets version from (`baseBranch` in `.changeset/config.json`). */
@@ -50,7 +51,13 @@ function run(writeReports: boolean): number {
   for (const problem of problems) {
     console.error(message(problem));
   }
-  return problems.length > 0 ? 1 : 0;
+  const misplaced = breakingNotFirst(root);
+  for (const path of misplaced) {
+    console.error(
+      `${path}: a major bump or a **Breaking:** paragraph must open the changeset with **Breaking:**.`,
+    );
+  }
+  return problems.length + misplaced.length > 0 ? 1 : 0;
 }
 
 runCli({ usage, parse: writesReports, run });

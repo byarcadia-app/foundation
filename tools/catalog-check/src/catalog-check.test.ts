@@ -93,3 +93,66 @@ test("a peer range of a form the check does not parse throws", () => {
 
   expect(() => checkCatalog(root)).toThrow("~4.0.0");
 });
+
+test.each([
+  ["dependencies", { dependencies: { "@byarcadia-app/storage": "workspace:*" } }],
+  ["peerDependencies", { peerDependencies: { "@byarcadia-app/analytics": "^1.0.0" } }],
+])("a Package that lists an app-owned module in %s fails", (_field, fields) => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", { name: "@fixture/a", private: true, ...fields });
+
+  expect(checkCatalog(root)).toEqual([
+    expect.stringMatching(/^@fixture\/a: lists @byarcadia-app\//),
+  ]);
+});
+
+test("a Package may list an app-owned module in devDependencies", () => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", {
+    name: "@fixture/a",
+    devDependencies: { "@byarcadia-app/storage": "workspace:*" },
+  });
+
+  expect(checkCatalog(root)).toEqual([]);
+});
+
+test("a manifest version that is not exact, `workspace:` or `catalog:` fails", () => {
+  const root = repository();
+  writeManifest(root, "packages/a/package.json", {
+    name: "@fixture/a",
+    devDependencies: {
+      left: "^1.2.3",
+      right: "1.2.3",
+      linked: "workspace:*",
+      beta: "2.0.0-beta.1",
+    },
+  });
+
+  expect(checkCatalog(root)).toEqual([
+    "@fixture/a: left@^1.2.3 is not exact. Pin one version, or list it as `catalog:` (ADR 0004).",
+  ]);
+});
+
+test("an exclusion or an override with no comment above it fails", () => {
+  const root = repository();
+  const body = workspace({ zod: "4.6.7" });
+  write(
+    root,
+    "pnpm-workspace.yaml",
+    `${body}minimumReleaseAgeExclude:\n  - bare\ntrustPolicyExclude:\n  # Why.\n  - ok@1.0.0\n  - second@1.0.0\noverrides:\n  # Why.\n  fine: 1.0.0\n  loose: 1.0.0\n`,
+  );
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: minimumReleaseAgeExclude: bare has no comment above it. Say why it exists and when it goes.",
+    "pnpm-workspace.yaml: trustPolicyExclude: second@1.0.0 has no comment above it. Say why it exists and when it goes.",
+    "pnpm-workspace.yaml: overrides: loose has no comment above it. Say why it exists and when it goes.",
+  ]);
+});
+
+test("a comment above the key covers the first exclusion under it", () => {
+  const root = repository();
+  const body = workspace({ zod: "4.6.7" });
+  write(root, "pnpm-workspace.yaml", `${body}# Why.\nminimumReleaseAgeExclude:\n  - covered\n`);
+
+  expect(checkCatalog(root)).toEqual([]);
+});

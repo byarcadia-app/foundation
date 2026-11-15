@@ -72,3 +72,43 @@ export function dependabotIgnores(root: string): Map<string, string[]> {
   }
   return ignores;
 }
+
+/** The top-level keys of `pnpm-workspace.yaml` whose every entry needs the reason it exists. */
+const reasonedKeys = ["minimumReleaseAgeExclude", "trustPolicyExclude", "overrides"];
+
+function isComment(line: string | undefined): boolean {
+  return /^\s*#/.test(line ?? "");
+}
+
+/**
+ * The entries of `reasonedKeys` with no comment directly above: an entry has one when the line
+ * before it is a comment, or when it is its key's first and the line before the key is one.
+ */
+export function uncommentedEntries(root: string): string[] {
+  const lines = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8").split("\n");
+  const missing: string[] = [];
+  let key: string | undefined;
+  let keyLine = 0;
+  lines.forEach((line, index) => {
+    const top = /^([A-Za-z]\w*):/.exec(line)?.[1];
+    if (top !== undefined) {
+      key = top;
+      keyLine = index;
+      return;
+    }
+    const entry = /^ +(?:- )?"?([^\s"#:]+)"?(?::.*)?$/.exec(line)?.[1];
+    if (
+      key === undefined ||
+      !reasonedKeys.includes(key) ||
+      entry === undefined ||
+      isComment(line)
+    ) {
+      return;
+    }
+    const firstOfKey = keyLine === index - 1;
+    if (!isComment(lines[index - 1]) && !(firstOfKey && isComment(lines[keyLine - 1]))) {
+      missing.push(`${key}: ${entry}`);
+    }
+  });
+  return missing;
+}
