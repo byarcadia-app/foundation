@@ -14,7 +14,8 @@ function isChangeset(path: string): boolean {
 
 /** A changeset's frontmatter lines and the text after them. */
 function splitChangeset(path: string, content: string): { lines: string[]; body: string } {
-  const match = /^---\n((?:.*\n)*?)---(?:\n|$)/.exec(content.replaceAll("\r\n", "\n"));
+  const text = content.replaceAll("\r\n", "\n");
+  const match = /^---\n((?:.*\n)*?)---(?:\n|$)/.exec(text);
   if (match?.[1] === undefined) {
     throw new Error(`${changesetDir}/${path} has no frontmatter`);
   }
@@ -22,7 +23,7 @@ function splitChangeset(path: string, content: string): { lines: string[]; body:
     lines: match[1]
       .split("\n")
       .filter((line) => line.trim() !== "" && !line.trimStart().startsWith("#")),
-    body: content.replaceAll("\r\n", "\n").slice(match[0].length),
+    body: text.slice(match[0].length),
   };
 }
 

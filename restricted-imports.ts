@@ -18,13 +18,13 @@ type PackageSourcePath = {
 const appOwned = (name: string, owner: string): PackageSourcePath => ({
   name: `@byarcadia-app/${name}`,
   allowTypeImports: true,
-  message: `A Package never imports \`${name}\`: ${owner} Report through a typed callback instead (ADR 0007). A type import stays legal.`,
+  message: `A Package never imports \`${name}\`: ${owner} (ADR 0007). A type import stays legal.`,
 });
 
 /** The modules a Package's `src` reaches through the Consumer App's client or callback, never as a value (ADR 0007). */
 const packageSourcePaths: PackageSourcePath[] = [
-  appOwned("analytics", "the app wires it."),
-  appOwned("error-reporting", "the app wires it."),
+  appOwned("analytics", "the app wires it, and a Package reports through a typed callback."),
+  appOwned("error-reporting", "the app wires it, and a Package reports through a typed callback."),
   appOwned("storage", "the app passes its storage in."),
   {
     name: "react-native-purchases",
