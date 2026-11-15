@@ -8,15 +8,60 @@ type RestrictedImportsRule = Extract<
   unknown[]
 >;
 
+type PackageSourcePath = {
+  name: string;
+  importNames?: string[];
+  message: string;
+  allowTypeImports?: boolean;
+};
+
+const appOwned = (name: string, owner: string): PackageSourcePath => ({
+  name: `@byarcadia-app/${name}`,
+  allowTypeImports: true,
+  message: `A Package never imports \`${name}\`: ${owner} (ADR 0007). A type import stays legal.`,
+});
+
+/** The modules a Package's `src` reaches through the Consumer App's client or callback, never as a value (ADR 0007). */
+const packageSourcePaths: PackageSourcePath[] = [
+  appOwned("analytics", "the app wires it, and a Package reports through a typed callback."),
+  appOwned("error-reporting", "the app wires it, and a Package reports through a typed callback."),
+  appOwned("storage", "the app passes its storage in."),
+  {
+    name: "react-native-purchases",
+    allowTypeImports: true,
+    message:
+      "A Package takes the app's configured `Purchases` client and never imports the SDK as a value (ADR 0007). `src/testing/` imports only types from the native peer it fakes.",
+  },
+  {
+    name: "i18next",
+    allowTypeImports: true,
+    message:
+      "A Package takes the app's i18next instance and never imports the module as a value (ADR 0007).",
+  },
+  {
+    name: "posthog-react-native",
+    importNames: ["default"],
+    allowTypeImports: true,
+    message:
+      "A Package takes the app's configured PostHog client and never imports the default export as a value (ADR 0007).",
+  },
+];
+
 /**
  * The `no-restricted-imports` entry: a module a Package or Tool must reach another way. With
- * `directory`, a file beside the importer is refused through its `imports` alias as well.
+ * `directory`, a file beside the importer is refused through its `imports` alias as well. With
+ * `packageSource`, the file is a Package's `src`, which also keeps the vendor SDKs the app owns out
+ * as values.
  */
-export function restrictedImports(directory?: string): RestrictedImportsRule {
+export function restrictedImports(
+  directory?: string,
+  packageSource = false,
+): RestrictedImportsRule {
   return [
     "error",
     {
       paths: [
+        ...(packageSource ? packageSourcePaths : []),
         {
           name: "heroui-native",
           importNames: ["Button"],
@@ -71,13 +116,32 @@ const codeDirectories = new Set(
     .map((path) => dirname(path).replace(/^[^/]+\/[^/]+\//, "")),
 );
 
+const isSource = (directory: string): boolean =>
+  directory === "src" || directory.startsWith("src/");
+
 /**
  * A file reaches a sibling as `./name.ts`. A pattern knows no file, so each directory of code gets
  * an override that refuses the alias path of its own files; `../` is `import/no-relative-parent-imports`.
+ * A Package's `src` directories keep the vendor SDK rule as well, because an override replaces the rule.
  */
 export const siblingImportOverrides: NonNullable<OxlintConfig["overrides"]> = [
   ...codeDirectories,
-].map((directory) => ({
-  files: [`{packages,tools,templates}/*/${directory}/*.{ts,tsx}`],
-  rules: { "no-restricted-imports": restrictedImports(directory) },
-}));
+].flatMap((directory) =>
+  isSource(directory)
+    ? [
+        {
+          files: [`packages/*/${directory}/*.{ts,tsx}`],
+          rules: { "no-restricted-imports": restrictedImports(directory, true) },
+        },
+        {
+          files: [`{tools,templates}/*/${directory}/*.{ts,tsx}`],
+          rules: { "no-restricted-imports": restrictedImports(directory) },
+        },
+      ]
+    : [
+        {
+          files: [`{packages,tools,templates}/*/${directory}/*.{ts,tsx}`],
+          rules: { "no-restricted-imports": restrictedImports(directory) },
+        },
+      ],
+);

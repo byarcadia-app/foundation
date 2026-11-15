@@ -75,3 +75,28 @@ test("a test helper imported through the `#test/` alias fails from its own direc
     }),
   ).toEqual(["eslint(no-restricted-imports)"]);
 });
+
+test("a Package's source imports no app-owned module as a value, and may import its types", () => {
+  const value = 'import { track } from "@byarcadia-app/analytics";\n\nexport const copy = track;\n';
+  const type =
+    'import type { Analytics } from "@byarcadia-app/analytics";\n\nexport type Copy = Analytics;\n';
+  expect(lint({ "packages/demo/src/hooks/a.ts": value })).toEqual([
+    "eslint(no-restricted-imports)",
+  ]);
+  expect(lint({ "packages/demo/src/testing/a.ts": value })).toEqual([
+    "eslint(no-restricted-imports)",
+  ]);
+  expect(lint({ "packages/demo/src/a.ts": type })).toEqual([]);
+  expect(lint({ "packages/demo/test/a.ts": value })).toEqual([]);
+});
+
+test("a Package's source imports no vendor SDK value the app owns", () => {
+  const purchases =
+    'import Purchases from "react-native-purchases";\n\nexport const copy = Purchases;\n';
+  const posthog = 'import PostHog from "posthog-react-native";\n\nexport const copy = PostHog;\n';
+  const named =
+    'import { PostHogPersistedProperty } from "posthog-react-native";\n\nexport const copy = PostHogPersistedProperty;\n';
+  expect(lint({ "packages/demo/src/a.ts": purchases })).toEqual(["eslint(no-restricted-imports)"]);
+  expect(lint({ "packages/demo/src/a.ts": posthog })).toEqual(["eslint(no-restricted-imports)"]);
+  expect(lint({ "packages/demo/src/a.ts": named })).toEqual([]);
+});

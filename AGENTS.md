@@ -14,7 +14,8 @@ Match this table before researching or coding: read every row that matches.
 | add a Package: the README outline, the tested versions, the `./testing` entry, the agent skill | `docs/contributing/adding-a-package.md`                                 |
 | add a Tool, or decide when it is published                                                     | `docs/contributing/adding-a-tool.md`                                    |
 | write a changeset, update an API report, release, rotate the npm token                         | `docs/contributing/releasing.md`                                        |
-| propose a change, how the code is written, a commit message, a pull request                    | `CONTRIBUTING.md`                                                       |
+| review a change, or how the code is written here                                               | `CODING_STANDARDS.md`                                                   |
+| propose a change, a commit message, a pull request                                             | `CONTRIBUTING.md`                                                       |
 
 ## Agent skills
 

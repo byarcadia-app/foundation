@@ -40,7 +40,7 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 
 ## ADR status
 
-Each ADR opens with frontmatter that holds its `status`: `proposed`, `accepted`, `active`, `deprecated` or `superseded`, nothing else. A superseded record names its successor in its body, not in the status. The Gate's `decision-records` Check fails a record without one, and a gap in the numbering.
+Each ADR opens with frontmatter that holds its `status`: `proposed`, `accepted`, `active`, `deprecated` or `superseded`, nothing else. A superseded record names its successor in its body, not in the status; this repository's rule holds over the `superseded by ADR-NNNN` form in the vendored `ADR-FORMAT.md`. The Gate's `decision-records` Check fails a record without one, and a gap in the numbering.
 
 ## ADR consequences
 

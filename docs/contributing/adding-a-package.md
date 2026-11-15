@@ -30,7 +30,9 @@ one the Gate accepts. From the copy:
 4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
    as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
    test config points the peer's name at it, and so does the Package's own. So the entry imports
-   only types from the peer: a value import would resolve to the entry itself. It imports no test
+   only types from the native peer it fakes: a value import would resolve to the entry itself. Lint
+   holds it. `database`'s `open-test-db.ts` imports `drizzle-orm` values, rightly: `drizzle-orm` is
+   no native peer. It imports no test
    runner either, and the build refuses one as it refuses any undeclared dependency. `payments`
    shows the setup in its README's Testing section. A peer that ships its own test mock, such as
    `react-native-reanimated`, gets no fake: the app's tests swap it for that mock, and the Package's

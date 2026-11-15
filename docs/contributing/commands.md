@@ -8,21 +8,21 @@ packer, configured in the root `vite.config.ts`.
 
 ## Scripts
 
-| command                  | what it does                                                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`             | the [Gate](../../GLOSSARY.md), `dw-sdlc gate`; [The Gate](#the-gate) lists its Steps and Checks                                                                                        |
-| `pnpm lint`              | type-aware rules and the type check, with anti-slop's source; `lint:fix`                                                                                                               |
-| `pnpm format`            | format check; `format:fix` writes                                                                                                                                                      |
-| `pnpm test`              | one test project per Package and per Tool                                                                                                                                              |
-| `pnpm build`             | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                           |
-| `pnpm changeset`         | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                   |
-| `pnpm api-report`        | a changed [API report](releasing.md#the-api-report) or a moved peer has a changeset; `--update` first writes each report from its build                                                |
-| `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release runs it, the Gate does not |
-| `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                   |
-| `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, and Dependabot keeps the oldest Expo SDK's versions                                |
-| `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                |
-| `pnpm references:sync`   | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                      |
-| `pnpm references:setup`  | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                     |
+| command                  | what it does                                                                                                                                                                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`             | the [Gate](../../GLOSSARY.md), `dw-sdlc gate`; [The Gate](#the-gate) lists its Steps and Checks                                                                                                                                                                 |
+| `pnpm lint`              | type-aware rules and the type check, with anti-slop's source; `lint:fix`                                                                                                                                                                                        |
+| `pnpm format`            | format check; `format:fix` writes                                                                                                                                                                                                                               |
+| `pnpm test`              | one test project per Package and per Tool                                                                                                                                                                                                                       |
+| `pnpm build`             | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                                                                                    |
+| `pnpm changeset`         | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                                                                                            |
+| `pnpm api-report`        | a changed [API report](releasing.md#the-api-report) or a moved peer has a changeset, and a breaking one opens with **Breaking:**; `--update` first writes each report from its build                                                                            |
+| `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release runs it, the Gate does not                                                                          |
+| `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                                                                                            |
+| `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, Dependabot keeps the oldest Expo SDK's versions, a Package lists no app-owned module, every version is exact, and every override and exclusion has a reason |
+| `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                                                                                         |
+| `pnpm references:sync`   | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                                                                               |
+| `pnpm references:setup`  | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                                                                              |
 
 ## Install
 
@@ -65,6 +65,7 @@ Its Checks then each judge the tree:
 - `routed-docs`: a Task Router row or a [Primitive](../../GLOSSARY.md)'s docs reach every
   markdown doc under `docs/` but `docs/research/`.
 - `markdown-refs`: relative links resolve, anchors included.
+- `pinned-actions`: every `uses:` in a workflow names a full commit SHA and a `# vX.Y.Z` comment.
 - `temporal-language`: docs say what is true, not what changed.
 - `comment-budget`: a comment block holds at most three lines of prose.
 - `disable-directives`: every `oxlint-disable*`, `eslint-disable*`, `@ts-expect-error` and

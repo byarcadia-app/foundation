@@ -21,3 +21,7 @@ The changeset check compares each build's declarations and each public unit's `p
 CI checks out with `fetch-depth: 0`. A changeset counts for a unit when its frontmatter
 gives the unit a `major`, `minor` or `patch` bump and the file was added or edited since that
 commit. A frontmatter line it cannot read fails the check, so no release goes unseen.
+
+A changeset that is a `major` bump or contains `**Breaking:**` opens with it, in every changeset under
+`.changeset/`, not only those since the base. A 0.x changelog files a breaking change under Minor
+Changes, so the opening paragraph is what marks it.

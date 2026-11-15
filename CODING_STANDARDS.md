@@ -1,0 +1,51 @@
+# Coding standards
+
+The rules a Review holds a change to. Lint, `tsconfig` and the [Gate](GLOSSARY.md) hold the mechanical
+rules ([`vite.config.ts`](vite.config.ts), [the Gate](docs/contributing/commands.md#the-gate)); a
+rule here is a judgement call only a reader makes. The [ADRs](docs/adr/) give the reasons. A new
+rule comes through `/retro`.
+
+## Callbacks and vendor SDKs
+
+- A Package settles its own result before it calls a callback the app passed in; a throw from the
+  callback goes to `onError` or is rethrown on a later task
+  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- Each call site of an app callback has a test with a throwing callback
+  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- A Package declares a vendor SDK a peer and takes its configured client; it takes the whole module
+  only when the SDK's own peer is all of `expo`
+  ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- What belongs to one app (copy, storage keys, routes, brand) is a parameter
+  ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
+
+## Types and data
+
+- Data a Package keeps, returns or hands on, and the JSON a Tool reads, is parsed with a zod schema;
+  a type predicate only narrows ([ADR 0009](docs/adr/0009-foundation-parses-with-zod.md)).
+- A state with more than one shape is a discriminated union, never a boolean beside optional fields.
+- A type guard checks every field its predicate claims.
+- An id that crosses a boundary takes a branded type.
+
+## Tests, comments and names
+
+- A test drives the unit through its public API, with fakes at the native boundary; a bug fix
+  carries a regression test ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
+- A comment says what the code cannot.
+- Names use [`GLOSSARY.md`](GLOSSARY.md) terms, and a change that contradicts an ADR says so.
+
+## Docs and releases
+
+- A Package skill covers when to use it, setup, errors and migration; a changeset says whether the
+  change breaks.
+
+## Authoring standards
+
+Each one has a single home; follow it.
+
+- A Package: [`adding-a-package.md`](docs/contributing/adding-a-package.md).
+- A Tool, units listed through `listUnits` included: [`adding-a-tool.md`](docs/contributing/adding-a-tool.md).
+- An ADR, the Consequences rule included: [`domain.md`](docs/agents/domain.md#adr-consequences).
+- A changeset: [`releasing.md`](docs/contributing/releasing.md#writing-a-changeset).
+- A pull request body: [the template](.github/PULL_REQUEST_TEMPLATE.md).
+- A doc gets a Task Router row or a [Primitive](GLOSSARY.md)'s docs entry; extend an existing doc
+  before you add one.

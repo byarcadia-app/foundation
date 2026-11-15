@@ -123,6 +123,28 @@ export default defineConfig({
     overrides: [
       ...siblingImportOverrides,
       {
+        // The Consumer App owns each vendor SDK's init (ADR 0007). The StyleSheet ban repeats here
+        // because an override replaces the rule.
+        files: ["packages/*/src/**"],
+        rules: {
+          "no-restricted-properties": [
+            "error",
+            {
+              object: "StyleSheet",
+              property: "create",
+              message:
+                "Styling is Uniwind `className` with semantic tokens. A `StyleSheet.create` block carries no token, variant or color scheme, and it hides the node's styling from anyone reading its class. Keep the `style` prop for what a class cannot express; `StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal.",
+            },
+            {
+              object: "Sentry",
+              property: "init",
+              message:
+                "The Consumer App calls `Sentry.init`; a Package takes the configured client or builds options for the app's own call (ADR 0007).",
+            },
+          ],
+        },
+      },
+      {
         // Package and Tool configs extend the shared root base, which no `imports` alias reaches.
         files: ["packages/*/*.config.ts", "tools/*/*.config.ts", "templates/*/*.config.ts"],
         rules: {
@@ -179,7 +201,7 @@ export default defineConfig({
         rules: {
           "max-params": "off",
           "typescript/consistent-type-definitions": "off",
-          "no-restricted-imports": restrictedImports(),
+          "no-restricted-imports": restrictedImports(undefined, true),
         },
       },
       {
