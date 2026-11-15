@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import { parseManifest } from "@byarcadia-app/tool-shared/units";
 import * as z from "zod/mini";
 
 /** The name the template holds wherever a Package's own name goes. */
@@ -33,22 +34,9 @@ const catalogueSchema = z.extend(entriesSchema, { version: z.number() });
 
 type Catalogue = z.infer<typeof catalogueSchema>;
 
-/** The JSON in `file` as `schema` reads it, or an error that names the file and the bad fields. */
-function parseJson<Schema extends z.ZodMiniType>(
-  schema: Schema,
-  file: string,
-  text: string,
-): z.output<Schema> {
-  const parsed = schema.safeParse(JSON.parse(text));
-  if (!parsed.success) {
-    throw new Error(`${file} is malformed:\n${z.prettifyError(parsed.error)}`);
-  }
-  return parsed.data;
-}
-
 function readTemplateEntries(root: string, name: string): Entries {
   const file = join(template, templatePrimitives);
-  return parseJson(
+  return parseManifest(
     entriesSchema,
     file,
     readFileSync(join(root, file), "utf8").replaceAll(placeholder, name),
@@ -56,7 +44,11 @@ function readTemplateEntries(root: string, name: string): Entries {
 }
 
 function readCatalogue(root: string): Catalogue {
-  return parseJson(catalogueSchema, catalogueFile, readFileSync(join(root, catalogueFile), "utf8"));
+  return parseManifest(
+    catalogueSchema,
+    catalogueFile,
+    readFileSync(join(root, catalogueFile), "utf8"),
+  );
 }
 
 /** Why a Package or a Tool already holds `name`, or `undefined` while none does. */

@@ -16,8 +16,8 @@ export type Unit<Manifest> = {
 const allGroups: UnitGroup[] = ["packages", "tools"];
 
 /**
- * The `package.json` text read from `file`, as `schema` reads it, or an error that names the file
- * and the bad fields.
+ * The JSON `text` read from `file`, as `schema` reads it, or an error that names the file and the
+ * bad fields. It reads a `package.json`, and any other JSON file a Tool holds.
  */
 export function parseManifest<Schema extends z.ZodMiniType>(
   schema: Schema,
