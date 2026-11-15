@@ -55,7 +55,7 @@ function unpack(app: string, { name, filename }: Packed): void {
 
 /**
  * Links each module the fixture installs into the app, as pnpm links an app's dependencies. A
- * `workspace:` one is the Tool's own code, which the app never imports.
+ * `workspace:` one is shared code the Tool runs on Node, which the app never imports.
  */
 function linkFixtureModules(app: string): void {
   const { devDependencies } = readManifest(toolManifestSchema, toolDir);
