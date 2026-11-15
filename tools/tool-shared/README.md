@@ -17,7 +17,8 @@ names only the fields it reads.
   the `groups` given, that holds a `package.json`: by group, then by name, as `{ dir, manifest }`.
   `dir` is relative to `root`. A group the repository lacks holds no unit.
 - `readManifest(schema, root, dir?)` reads one `package.json`: the root's, or the one in `dir`.
-- `parseManifest(schema, file, text)` reads `package.json` text from elsewhere, such as a commit.
+- `parseManifest(schema, file, text)` reads JSON text from elsewhere, such as a commit or a catalogue
+  file, and names `file` when it is malformed.
 
 A manifest the schema refuses throws an error that names its file and the bad fields.
 

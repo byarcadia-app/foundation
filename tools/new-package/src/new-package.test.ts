@@ -143,7 +143,7 @@ test.each([
 
   const message = refusal(root);
 
-  expect(message).toContain(".ai/primitives.json");
+  expect(message).toContain(".ai/primitives.json is malformed:");
   expect(message).toContain(field);
   expect(existsSync(join(root, "packages/widgets"))).toBe(false);
   expect(read(root, ".ai/primitives.json")).toBe(malformed);
@@ -159,7 +159,7 @@ test("refuses a template whose Primitive has no string id, names the file and th
 
   const message = refusal(root);
 
-  expect(message).toContain("templates/package/primitives.json");
+  expect(message).toContain("templates/package/primitives.json is malformed:");
   expect(message).toContain("primitives[0].id");
   expect(existsSync(join(root, "packages/widgets"))).toBe(false);
   expect(read(root, ".ai/primitives.json")).toBe(catalogue);
