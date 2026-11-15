@@ -1,19 +1,10 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { listUnits, readManifest } from "@byarcadia-app/tool-shared/units";
 import * as z from "zod/mini";
 
 /** The Tool's directory: the app installs each of its devDependencies, as pnpm linked them here. */
@@ -38,18 +29,11 @@ const packedSchema = z.object({ name: z.string(), filename: z.string() });
 
 type Packed = z.infer<typeof packedSchema>;
 
-function isPublic(dir: string): boolean {
-  const path = join(dir, "package.json");
-  return manifestSchema.parse(JSON.parse(readFileSync(path, "utf8"))).private !== true;
-}
-
 /** The directories under `root/packages` whose Package is not private. */
 function publicPackages(root: string): string[] {
-  const packagesDir = join(root, "packages");
-  return readdirSync(packagesDir)
-    .map((name) => join(packagesDir, name))
-    .filter((dir) => existsSync(join(dir, "package.json")))
-    .filter((dir) => isPublic(dir));
+  return listUnits(manifestSchema, root, ["packages"])
+    .filter(({ manifest }) => manifest.private !== true)
+    .map(({ dir }) => join(root, dir));
 }
 
 /** Packs the Package in `dir` into `destination` with `pnpm pack`, as the release packs it. */
@@ -69,11 +53,16 @@ function unpack(app: string, { name, filename }: Packed): void {
   execFileSync("tar", ["-xzf", filename, "-C", target, "--strip-components=1"]);
 }
 
-/** Links each module the fixture installs into the app, as pnpm links an app's dependencies. */
+/**
+ * Links each module the fixture installs into the app, as pnpm links an app's dependencies. A
+ * `workspace:` one is shared code the Tool runs on Node, which the app never imports.
+ */
 function linkFixtureModules(app: string): void {
-  const manifest = readFileSync(join(toolDir, "package.json"), "utf8");
-  const { devDependencies } = toolManifestSchema.parse(JSON.parse(manifest));
-  for (const name of Object.keys(devDependencies)) {
+  const { devDependencies } = readManifest(toolManifestSchema, toolDir);
+  const installed = Object.entries(devDependencies)
+    .filter(([, version]) => !version.startsWith("workspace:"))
+    .map(([name]) => name);
+  for (const name of installed) {
     const link = join(app, "node_modules", name);
     mkdirSync(dirname(link), { recursive: true });
     symlinkSync(realpathSync(join(toolDir, "node_modules", name)), link, "dir");

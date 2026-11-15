@@ -41,6 +41,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@byarcadia-app/tool-shared": "workspace:*",
     "@types/node": "24.19.2",
     "vite-plus": "catalog:"
   }

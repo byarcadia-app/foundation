@@ -1,0 +1,19 @@
+{
+  "name": "@byarcadia-app/tool-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The code the Tools share: the walker that lists the workspace's units and the wrapper that runs a Tool's command.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    "./command": "./src/command.ts",
+    "./units": "./src/units.ts"
+  },
+  "devDependencies": {
+    "zod": "catalog:"
+  }
+}

@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
+import { listUnits, parseManifest } from "@byarcadia-app/tool-shared/units";
 import * as z from "zod/mini";
 
 import { unitsReleasedSince } from "./changesets.ts";
@@ -11,9 +12,6 @@ import type { Checkout } from "./git.ts";
 
 /** The directory beside a unit's `package.json` that holds its report. */
 const reportDir = "api-report";
-
-/** The directories whose subdirectories are the workspace's Packages and Tools. */
-const unitRoots = ["packages", "tools"];
 
 export type Problem = {
   unit: string;
@@ -62,37 +60,14 @@ function peers(manifest: Manifest | undefined): Peers {
   };
 }
 
-function parseManifest(path: string, content: string): Manifest {
-  const parsed = manifestSchema.safeParse(JSON.parse(content));
-  if (!parsed.success) {
-    throw new Error(`${path} is malformed:\n${z.prettifyError(parsed.error)}`);
-  }
-  return parsed.data;
-}
-
 function units(root: string): Unit[] {
-  return unitRoots.flatMap((unitRoot) => {
-    const parent = join(root, unitRoot);
-    if (!existsSync(parent)) {
-      return [];
-    }
-    return readdirSync(parent, { withFileTypes: true })
-      .filter(
-        (entry) => entry.isDirectory() && existsSync(join(parent, entry.name, "package.json")),
-      )
-      .map((entry) => {
-        const dir = join(unitRoot, entry.name);
-        const path = join(root, dir, "package.json");
-        const manifest = parseManifest(path, readFileSync(path, "utf8"));
-        return {
-          name: manifest.name,
-          public: isPublic(manifest),
-          reported: isReported(manifest),
-          dir,
-          peers: peers(manifest),
-        };
-      });
-  });
+  return listUnits(manifestSchema, root).map(({ dir, manifest }) => ({
+    name: manifest.name,
+    public: isPublic(manifest),
+    reported: isReported(manifest),
+    dir,
+    peers: peers(manifest),
+  }));
 }
 
 /** The unit's manifest at commit `base`. */
@@ -101,7 +76,7 @@ function manifestAt(at: Checkout, unit: Unit): Manifest | undefined {
   const content = filesAt(at, unit.dir, (file) => file === path).get(path);
   return content === undefined
     ? undefined
-    : parseManifest(`${at.base}:${unit.dir}/${path}`, content);
+    : parseManifest(manifestSchema, `${at.base}:${unit.dir}/${path}`, content);
 }
 
 /** Whether the unit kept a report at commit `base` by its manifest, so it predates the reports. */
