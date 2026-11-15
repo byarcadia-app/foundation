@@ -35,21 +35,6 @@ function changeset(root: string, id: string, ...names: string[]): void {
   write(root, `.changeset/${id}.md`, `---\n${releases}---\n\nA change.\n`);
 }
 
-test("removing an export fails the check until the report is regenerated", () => {
-  const root = repository();
-  unit(root, "packages/a", { name: "@fixture/a" });
-  build(root, "packages/a", twoExports);
-  updateApiReports(root);
-  const base = commit(root);
-
-  build(root, "packages/a", oneExport);
-  changeset(root, "remove-b", "@fixture/a");
-
-  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "stale" }]);
-  updateApiReports(root);
-  expect(checkApiReports(root, base)).toEqual([]);
-});
-
 /** Commits `@fixture/a` with two exports as the base, then drops one and regenerates its report. */
 function dropExportSinceBase(root: string): string {
   unit(root, "packages/a", { name: "@fixture/a" });
@@ -76,10 +61,8 @@ test("a report whose `//#region` comments alone changed since the base needs no 
   const base = commit(root);
 
   build(root, "packages/a", `//#region src/index.d.ts\n${oneExport}//#endregion\n`);
-  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/a", reason: "stale" }]);
-
-  build(root, "packages/a", oneExport);
   updateApiReports(root);
+
   expect(checkApiReports(root, base)).toEqual([]);
 });
 
@@ -209,7 +192,18 @@ test("a private unit gets no report", () => {
   expect(existsSync(join(root, "tools/p/api-report"))).toBe(false);
 });
 
-test("a private unit passes the check with no report", () => {
+test("updating removes the report of a private unit", () => {
+  const root = repository();
+  unit(root, "tools/p", { name: "@fixture/p", private: true });
+  build(root, "tools/p", oneExport);
+  write(root, "tools/p/api-report/index.d.ts", oneExport);
+
+  updateApiReports(root);
+
+  expect(existsSync(join(root, "tools/p/api-report"))).toBe(false);
+});
+
+test("a private unit passes the check", () => {
   const root = repository();
   unit(root, "tools/p", { name: "@fixture/p", private: true });
   build(root, "tools/p", oneExport);
@@ -218,14 +212,13 @@ test("a private unit passes the check with no report", () => {
   expect(checkApiReports(root, base)).toEqual([]);
 });
 
-test("a private unit that keeps a report fails the check", () => {
+test("the check reads no committed report: a hand-edited one is Drift's to catch", () => {
   const root = repository();
-  unit(root, "tools/p", { name: "@fixture/p", private: true });
-  build(root, "tools/p", oneExport);
-  write(root, "tools/p/api-report/index.d.ts", oneExport);
-  const base = commit(root);
+  const base = dropExportSinceBase(root);
+  changeset(root, "remove-b", "@fixture/a");
+  write(root, "packages/a/api-report/index.d.ts", "export declare const edited: 1;\n");
 
-  expect(checkApiReports(root, base)).toEqual([{ unit: "@fixture/p", reason: "stray" }]);
+  expect(checkApiReports(root, base)).toEqual([]);
 });
 
 /** Commits `@fixture/a`, built and reported, with the peers `manifest` gives it, as the base. */

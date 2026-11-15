@@ -52,8 +52,8 @@ one the Gate accepts. From the copy:
    [A Package's agent skill](#a-packages-agent-skill)).
 8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
-   `pnpm add`. The Gate fails on a `pnpm add` of an `expo-*` module
-   ([`install-commands`](../../tools/install-commands/README.md#usage)).
+   `pnpm add`. The Gate fails on a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module
+   ([The Gate](commands.md#the-gate)).
 
 ## The README outline
 
@@ -133,6 +133,6 @@ stays apart from the app's own skills. It says:
   ships beside it.
 
 The parts that repeat the README are copies of README sections that `.ai/primitives.json` points
-to, between markers that `pnpm skill-sections --update` fills; the Gate fails when one differs
-from the README ([its README](../../tools/skill-sections/README.md#usage)). Edit the README, never the
+to, between markers that `pnpm exec dw-sdlc check skill-sections --write` fills; the Gate's
+`skill-sections` Check fails when one differs from the README ([The Gate](commands.md#the-gate)). Edit the README, never the
 copy. The `payments` skill is the example to follow.

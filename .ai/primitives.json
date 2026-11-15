@@ -9,8 +9,6 @@
     { "id": "i18n", "name": "@byarcadia-app/i18n" },
     { "id": "api-report", "name": "@byarcadia-app/api-report" },
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
-    { "id": "skill-sections", "name": "@byarcadia-app/skill-sections" },
-    { "id": "install-commands", "name": "@byarcadia-app/install-commands" },
     { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
     { "id": "catalog-check", "name": "@byarcadia-app/catalog-check" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
@@ -466,7 +464,7 @@
       "id": "api-report-tool",
       "name": "api-report Tool",
       "group": "api-report",
-      "summary": "The Gate step: a public unit's .d.ts matches its build, and a change to it or its peers has a changeset",
+      "summary": "The Gate step: writes each public unit's API report from its build; a change to it or its peers needs a changeset",
       "code": ["tools/api-report"],
       "docs": ["tools/api-report/README.md#usage", "docs/contributing/releasing.md#the-api-report"]
     },
@@ -492,25 +490,6 @@
         "tools/oxlint-config/README.md#oxlintconfigmts",
         "tools/oxlint-config/README.md#an-app-on-vite"
       ]
-    },
-    {
-      "id": "skill-sections-tool",
-      "name": "skill-sections Tool",
-      "group": "skill-sections",
-      "summary": "The Gate step: each README section a unit's skill repeats matches the README, from a section a Primitive names",
-      "code": ["tools/skill-sections"],
-      "docs": [
-        "tools/skill-sections/README.md#usage",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
-      ]
-    },
-    {
-      "id": "install-commands-tool",
-      "name": "install-commands Tool",
-      "group": "install-commands",
-      "summary": "The Gate's step that fails on a pnpm add of an expo-* module in a Package's README or skill",
-      "code": ["tools/install-commands"],
-      "docs": ["tools/install-commands/README.md#usage", "docs/contributing/adding-a-package.md"]
     },
     {
       "id": "bundle-check-tool",

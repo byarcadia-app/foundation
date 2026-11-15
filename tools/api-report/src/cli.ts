@@ -11,12 +11,6 @@ const askForChangeset = `and no changeset added or edited since then names it. R
 
 function message({ unit, reason }: Problem): string {
   switch (reason) {
-    case "stale": {
-      return `${unit}: its build emits other declarations than its api-report holds. Run \`pnpm build && pnpm api-report --update\`, review the diff and commit it.`;
-    }
-    case "stray": {
-      return `${unit}: keeps an api-report, but it is private or has no \`build\` script. Run \`pnpm api-report --update\`, which removes it.`;
-    }
     case "unbuilt": {
       return `${unit}: its build emitted no declarations under dist. Run \`pnpm build\`.`;
     }
@@ -45,8 +39,8 @@ function run(args: string[]): number {
     return 2;
   }
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim();
-  const problems =
-    args[0] === "--update" ? updateApiReports(root) : checkApiReports(root, mergeBase(root));
+  const unbuilt = args[0] === "--update" ? updateApiReports(root) : [];
+  const problems = unbuilt.length > 0 ? unbuilt : checkApiReports(root, mergeBase(root));
   for (const problem of problems) {
     console.error(message(problem));
   }
