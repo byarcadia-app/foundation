@@ -1,7 +1,4 @@
-import { join } from "node:path";
-
-import { manifestsIn, readManifest } from "./manifests.ts";
-import type { Manifest } from "./manifests.ts";
+import { manifestOf, unitManifests } from "./manifests.ts";
 import { satisfies } from "./ranges.ts";
 import { catalog, catalogBlocks, dependabotIgnores } from "./workspace.ts";
 
@@ -34,11 +31,6 @@ export const oldestSdkIgnores: Record<string, string[]> = {
 /** How the comment that opens the catalog's block of the oldest supported Expo SDK begins. */
 export const oldestSdkComment = "The versions of the oldest Expo SDK the Packages support";
 
-/** The manifest of each Package and Tool. */
-function unitManifests(root: string): Manifest[] {
-  return [...manifestsIn(root, "packages"), ...manifestsIn(root, "tools")];
-}
-
 function sameList(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
 }
@@ -58,7 +50,7 @@ function oldestSdkBlock(root: string): string[] {
 
 function entriesTakenAsCatalog(root: string): string[] {
   const held = catalog(root);
-  return [readManifest(root), ...unitManifests(root)].flatMap(({ name, versions }) =>
+  return [manifestOf(root), ...unitManifests(root)].flatMap(({ name, versions }) =>
     Object.entries(versions)
       .filter(([dependency, version]) => held.has(dependency) && version !== "catalog:")
       .map(
@@ -69,8 +61,8 @@ function entriesTakenAsCatalog(root: string): string[] {
 }
 
 function fixtureInstallsPeers(root: string): string[] {
-  const fixture = readManifest(join(root, "tools", "bundle-check"));
-  const peers = manifestsIn(root, "packages")
+  const fixture = manifestOf(root, "tools/bundle-check");
+  const peers = unitManifests(root, ["packages"])
     .filter((manifest) => !manifest.private)
     .flatMap((manifest) => Object.keys(manifest.peers));
   return [...new Set(peers)]

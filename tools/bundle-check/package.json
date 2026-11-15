@@ -10,6 +10,7 @@
     "#test/*": "./test/*"
   },
   "devDependencies": {
+    "@byarcadia-app/tool-shared": "workspace:*",
     "@gorhom/bottom-sheet": "catalog:",
     "@sentry/react-native": "catalog:",
     "@tanstack/react-query": "catalog:",

@@ -1,15 +1,16 @@
 import { spawnSync } from "node:child_process";
 
+import { runCli } from "@byarcadia-app/tool-shared/cli";
+
 import { newPackage } from "./new-package.ts";
 
-const usage = "Usage: pnpm new-package <name>";
-
-function run(args: string[]): number {
+/** The one argument, the Package's name, or `undefined` for any other list. */
+function packageName(args: string[]): string | undefined {
   const [name] = args;
-  if (args.length !== 1 || name === undefined || name.startsWith("-")) {
-    console.error(usage);
-    return 2;
-  }
+  return args.length === 1 && name !== undefined && !name.startsWith("-") ? name : undefined;
+}
+
+function run(name: string): number {
   const written = newPackage(process.cwd(), name);
   // The name moves line lengths, and the catalogue comes out one entry to a line.
   const formatted = spawnSync("vp", ["fmt", ...written], { stdio: "inherit" });
@@ -26,9 +27,4 @@ function run(args: string[]): number {
   return 0;
 }
 
-try {
-  process.exitCode = run(process.argv.slice(2));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-}
+runCli({ usage: "Usage: pnpm new-package <name>", parse: packageName, run });

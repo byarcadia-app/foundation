@@ -622,12 +622,18 @@ importers:
 
   tools/api-report:
     devDependencies:
+      '@byarcadia-app/tool-shared':
+        specifier: workspace:*
+        version: link:../tool-shared
       zod:
         specifier: 'catalog:'
         version: 4.6.7
 
   tools/bundle-check:
     devDependencies:
+      '@byarcadia-app/tool-shared':
+        specifier: workspace:*
+        version: link:../tool-shared
       '@gorhom/bottom-sheet':
         specifier: 'catalog:'
         version: 5.2.14(3bb1e36c920b18e7060b97771cbbe09a)
@@ -703,6 +709,9 @@ importers:
 
   tools/catalog-check:
     devDependencies:
+      '@byarcadia-app/tool-shared':
+        specifier: workspace:*
+        version: link:../tool-shared
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -716,6 +725,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@byarcadia-app/tool-shared':
+        specifier: workspace:*
+        version: link:../tool-shared
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
@@ -725,6 +737,9 @@ importers:
 
   tools/new-package:
     devDependencies:
+      '@byarcadia-app/tool-shared':
+        specifier: workspace:*
+        version: link:../tool-shared
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -740,6 +755,12 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.5.0(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  tools/tool-shared:
+    devDependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
 packages:
 

@@ -1,3 +1,5 @@
+import { runCli } from "@byarcadia-app/tool-shared/cli";
+
 import { checkApiReports, updateApiReports } from "./api-report.ts";
 import type { Problem } from "./api-report.ts";
 import { git } from "./git.ts";
@@ -33,13 +35,17 @@ function mergeBase(root: string): string {
   }
 }
 
-function run(args: string[]): number {
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--update")) {
-    console.error(usage);
-    return 2;
+/** Whether the arguments ask to write the reports first, or `undefined` for any other list. */
+function update(args: string[]): boolean | undefined {
+  if (args.length === 0) {
+    return false;
   }
+  return args.length === 1 && args[0] === "--update" ? true : undefined;
+}
+
+function run(writeReports: boolean): number {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim();
-  const unbuilt = args[0] === "--update" ? updateApiReports(root) : [];
+  const unbuilt = writeReports ? updateApiReports(root) : [];
   const problems = unbuilt.length > 0 ? unbuilt : checkApiReports(root, mergeBase(root));
   for (const problem of problems) {
     console.error(message(problem));
@@ -47,9 +53,4 @@ function run(args: string[]): number {
   return problems.length > 0 ? 1 : 0;
 }
 
-try {
-  process.exitCode = run(process.argv.slice(2));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-}
+runCli({ usage, parse: update, run });

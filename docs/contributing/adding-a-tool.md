@@ -28,3 +28,16 @@ adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
 A private Tool that only Foundation runs, such as `api-report`, skips the pack too: it has no
 `pack`, `build` script or `exports`, and a root script runs its `src` with Node, which strips the
 types.
+
+## The shared code
+
+A Tool lists `@byarcadia-app/tool-shared` as `workspace:*` in its `devDependencies` and takes two
+things from it ([`tool-shared`](../../tools/tool-shared/README.md)):
+
+- Its `src/cli.ts` calls `runCli` with its usage, a `parse` of its arguments and a `run`. The
+  wrapper prints the usage with exit code 2 and a thrown error's message with exit code 1.
+- A Tool that reads the Packages or Tools lists them with `listUnits` and its own zod schema of
+  their `package.json`, never with a `readdirSync` of its own.
+
+A Tool that packs bundles the code it imports from `tool-shared`, so its tarball installs nothing of
+it.

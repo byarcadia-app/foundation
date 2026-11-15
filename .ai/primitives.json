@@ -11,6 +11,7 @@
     { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
     { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
     { "id": "catalog-check", "name": "@byarcadia-app/catalog-check" },
+    { "id": "tool-shared", "name": "@byarcadia-app/tool-shared" },
     { "id": "store-review", "name": "@byarcadia-app/store-review" },
     { "id": "reminders", "name": "@byarcadia-app/reminders" },
     { "id": "dates", "name": "@byarcadia-app/dates" },
@@ -508,6 +509,18 @@
       "docs": [
         "tools/catalog-check/README.md#usage",
         "tools/catalog-check/README.md#what-it-checks"
+      ]
+    },
+    {
+      "id": "tool-shared-tool",
+      "name": "tool-shared Tool",
+      "group": "tool-shared",
+      "summary": "The code the Tools share: listUnits reads each Package's and Tool's package.json with a schema; runCli runs a src/cli.ts",
+      "code": ["tools/tool-shared"],
+      "docs": [
+        "tools/tool-shared/README.md#the-unit-walker",
+        "tools/tool-shared/README.md#the-cli-wrapper",
+        "docs/contributing/adding-a-tool.md"
       ]
     },
     {
