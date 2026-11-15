@@ -16,12 +16,10 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm test`              | one test project per Package and per Tool                                                                                                                                              |
 | `pnpm build`             | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                           |
 | `pnpm changeset`         | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                   |
-| `pnpm api-report`        | each public Package's and Tool's [API report](releasing.md#the-api-report) matches its build, and a changed one or a moved peer has a changeset; `--update` writes them                |
+| `pnpm api-report`        | a changed [API report](releasing.md#the-api-report) or a moved peer has a changeset; `--update` first writes each report from its build                                                |
 | `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release runs it, the Gate does not |
 | `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                   |
 | `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, and Dependabot keeps the oldest Expo SDK's versions                                |
-| `pnpm skill-sections`    | each README section a Package's agent skill repeats matches the README; `--update` writes them                                                                                         |
-| `pnpm install-commands`  | a Package's README and skills install each `expo-*` module with `pnpm expo install`, never `pnpm add`                                                                                  |
 | `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitive                                                |
 | `pnpm references:sync`   | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                      |
 | `pnpm references:setup`  | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                     |
@@ -45,19 +43,20 @@ clone, so a clone where another hook manager set it gets no hook until
 
 1. `vp check`: format, lint, type check.
 2. `references:setup --check`.
-3. `skill-sections`.
-4. `install-commands`.
-5. test.
-6. build.
-7. `api-report`.
-8. `catalog-check`.
+3. `git grep` for a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module in a Package README or
+   skill: an Expo SDK module installs with `pnpm expo install`, so its version follows the Consumer
+   App's Expo SDK.
+4. test.
+5. build.
+6. `api-report --update`.
+7. `catalog-check`.
 
 The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
 `pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish.
 
 A Step that creates, changes or deletes a file git tracks or would track fails the Gate as
-[Drift](../../GLOSSARY.md). Commit what the Step wrote: the `exports` that `pnpm build` writes
-into a `package.json`, or an API report.
+[Drift](../../GLOSSARY.md), and names the file. Commit what the Step wrote: the `exports` that
+`pnpm build` writes into a `package.json`, or an API report. A hand-edited API report fails this way.
 
 Its Checks then each judge the tree:
 
@@ -78,5 +77,8 @@ Its Checks then each judge the tree:
 - `file-size-ratchet`: a file of code stays within its group's line limit: 500 for source, 2000 for
   tests. A file over it may only shrink from the count `.ai/file-size-ratchet.baseline.json`
   records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
+- `skill-sections`: each README section a Package's agent skill repeats, between
+  `<!-- README.md#<anchor> -->` markers, matches the README; `pnpm exec dw-sdlc check skill-sections --write`
+  writes each part ([A Package's agent skill](adding-a-package.md#a-packages-agent-skill)).
 - `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and
   `tools/` but the tests, and each path and doc anchor it names exists.

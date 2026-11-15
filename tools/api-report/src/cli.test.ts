@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vite-plus/test";
@@ -33,27 +35,22 @@ function run(root: string, ...args: string[]): { status: number | null; stderr: 
   return { status, stderr };
 }
 
-test("removing an export fails the check until `--update` regenerates the report", () => {
+test("`--update` writes the report of a build that dropped an export, and a changeset covers it", () => {
   const root = published();
   write(root, "packages/a/dist/index.d.ts", "export declare const a: 1;\n");
   write(root, ".changeset/drop-b.md", '---\n"@fixture/a": minor\n---\n\nDrop `b`.\n');
 
-  const before = run(root);
-  run(root, "--update");
-
-  expect(before).toEqual({
-    status: 1,
-    stderr: expect.stringContaining("pnpm api-report --update"),
-  });
-  expect(run(root)).toEqual({ status: 0, stderr: "" });
+  expect(run(root, "--update")).toEqual({ status: 0, stderr: "" });
+  expect(readFileSync(join(root, "packages/a/api-report/index.d.ts"), "utf8")).toBe(
+    "export declare const a: 1;\n",
+  );
 });
 
 test("a changed report without a changeset names the unit and the fix", () => {
   const root = published();
   write(root, "packages/a/dist/index.d.ts", "export declare const a: 1;\n");
-  run(root, "--update");
 
-  expect(run(root)).toEqual({
+  expect(run(root, "--update")).toEqual({
     status: 1,
     stderr: expect.stringMatching(/@fixture\/a.*origin\/main.*pnpm changeset/s),
   });

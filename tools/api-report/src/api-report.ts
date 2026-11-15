@@ -17,7 +17,7 @@ const unitRoots = ["packages", "tools"];
 
 export type Problem = {
   unit: string;
-  reason: "stale" | "stray" | "unbuilt" | "no-changeset" | "peers-no-changeset";
+  reason: "unbuilt" | "no-changeset" | "peers-no-changeset";
 };
 
 /** The peers a unit asks a Consumer App for; compared whole, so their shape is never read. */
@@ -138,30 +138,21 @@ function apiOf(files: Map<string, string>): Map<string, string> {
 }
 
 /**
- * A reported unit's report must be what its build emits; one that differs from its report at
- * `base`, or is a new unit's first, needs a changeset since then. Any other unit keeps none.
+ * A reported unit whose build differs from its report at `base`, or is a new unit's first, needs a
+ * changeset since then. The committed report is not read: the Gate writes it and Drift fails a stale one.
  */
 function reportProblems(at: Checkout, unit: Unit, released: Set<string>): Problem[] {
-  const { root } = at;
-  const committed = filesIn(join(root, unit.dir, reportDir), isDeclaration);
   if (!unit.reported) {
-    return committed.size > 0 ? [{ unit: unit.name, reason: "stray" }] : [];
+    return [];
   }
-  const built = declarations(root, unit);
+  const built = declarations(at.root, unit);
   if (built.size === 0) {
     return [{ unit: unit.name, reason: "unbuilt" }];
   }
   const atBase = filesAt(at, join(unit.dir, reportDir), isDeclaration);
-  const problems: Problem[] = [];
-  if (!sameFiles(built, committed)) {
-    problems.push({ unit: unit.name, reason: "stale" });
-  }
   const changed =
     atBase.size > 0 ? !sameFiles(apiOf(built), apiOf(atBase)) : !wasReportedAt(at, unit);
-  if (changed && !released.has(unit.name)) {
-    problems.push({ unit: unit.name, reason: "no-changeset" });
-  }
-  return problems;
+  return changed && !released.has(unit.name) ? [{ unit: unit.name, reason: "no-changeset" }] : [];
 }
 
 /** A public unit whose peers differ from its manifest at `base` needs a changeset since then. */

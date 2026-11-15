@@ -14,11 +14,10 @@
     "steps": [
       "pnpm exec vp check",
       "pnpm references:setup --check",
-      "pnpm skill-sections",
-      "pnpm install-commands",
+      "git grep -nE 'pnpm (add|i|install)([[:space:]].*)?[^[:alnum:]_-]expo-' -- 'packages/*/README.md' 'packages/*/skills'; test $? -eq 1",
       "pnpm exec vp test run",
       "pnpm build",
-      "pnpm api-report",
+      "pnpm api-report --update",
       "pnpm catalog-check"
     ],
     "checks": {
@@ -37,6 +36,7 @@
       "temporal-language": true,
       "decision-records": true,
       "file-size-ratchet": true,
+      "skill-sections": true,
       "comment-budget": {
         "roots": [
           "packages",

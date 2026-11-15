@@ -66,17 +66,18 @@ Each Package and Tool that is not private and has a `build` script commits its A
 the same declarations from the same source, so a review sees each change to the public API as a
 diff of that directory. A private one keeps no report, and neither does one with no build.
 
-The Gate's `pnpm api-report` step runs after the build and fails when:
+The Gate's `pnpm api-report --update` step runs after the build. It writes each report from the
+build and removes the report of a unit that keeps none. A report that was out of date, or edited by
+hand, therefore changes a tracked file, and the Gate fails the step as [Drift](../../GLOSSARY.md)
+and names the file: review the diff and commit it. The step also fails when:
 
-- a report differs from what the build emits. Run `pnpm build && pnpm api-report --update`, review
-  the diff and commit it.
 - a report differs from the one where HEAD leaves `origin/main`, or is the first of a unit that kept
   none there, and no changeset added or edited since then releases its unit. A `none` bump releases
   nothing.
 - a public unit's `peerDependencies` or `peerDependenciesMeta` differ from that commit's, and no
   such changeset releases it. A moved peer reaches every Consumer App that installs the unit, so it
   needs a changeset whether or not the unit keeps a report.
-- a unit that keeps no report has one. `pnpm api-report --update` removes it.
+- a reported unit's build emitted no declarations under `dist`. Run `pnpm build`.
 
 The report holds every doc comment, so a new `@deprecated` or `@beta` needs a changeset like any
 change to a signature. A bundler's `//#region` comment names a source file, not an export, so the
