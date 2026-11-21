@@ -67,7 +67,7 @@ overrides:
 # is not the one `pack.base.ts` is typed against. `pnpm dedupe` joins them again.
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.5.0
-  vite-plus: 1.5.0
+  vite-plus: 1.6.0
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
   # in `docs/contributing/adding-a-package.md`), with each peer of `ui` or of `heroui-native` that
   # the SDK's `bundledNativeModules.json` names: one change moves them to the next SDK's.
@@ -89,15 +89,15 @@ catalog:
   expo-sqlite: 57.0.3
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@sentry/react-native": 8.33.0
-  "@tanstack/react-query": 5.105.3
+  "@sentry/react-native": 8.35.0
+  "@tanstack/react-query": 5.107.1
   drizzle-orm: 0.45.4
   heroui-native: 1.0.11
-  i18next: 26.7.1
-  posthog-react-native: 4.85.2
+  i18next: 27.1.1
+  posthog-react-native: 4.86.0
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.0
-  uniwind: 1.13.1
+  uniwind: 1.13.2
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
   # release's Metro bundle install: the newest the peer range takes.
