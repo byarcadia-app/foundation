@@ -1,5 +1,34 @@
 # @byarcadia-app/store-review
 
+## 0.3.0
+
+### Minor Changes
+
+- b2fa031: **Breaking:** the `react-native` peer is `>=0.88`: Expo SDK 58 is the oldest SDK the Package supports, and its tests run on SDK 58's React Native 0.88 and React 19.3. An app on Expo SDK 57 moves to SDK 58 with the Package:
+
+  ```diff
+  - "expo": "~57.0.24",
+  - "react-native": "0.86.3",
+  + "expo": "~58.0.25",
+  + "react-native": "0.88.1",
+  ```
+
+- 5b82050: **Breaking:** a throw from `onAsked` is rethrown on a later task, where React Native's global handler, and Sentry with it, receives it. Before, the Package dropped it. In a release build an uncaught error ends the app, so a throwing `onAsked` now crashes where it ran on. The ask stays spent either way.
+- 8ccf68f: **Breaking:** an ask is spent once `requestReview` returns, whatever the app's storage does. A `storage.write` that throws no longer leaves the ask unspent. The Package keeps the time of the ask for the life of the factory, still calls `onAsked`, and reports the throw as `"write"`, or rethrows it on a later task when the app passes no `onError`. In a release build that rethrow ends the app, so pass `onError`:
+
+  ```diff
+   export const { askForStoreReviewIfDue } = createStoreReview({
+     // ...
+  +  onError: (cause, { operation }) => {
+  +    captureException(cause, { operation });
+  +  },
+   });
+  ```
+
+  A throwing `storage.write` used to ask again at the next call; it now asks again 122 days after the ask.
+
+  `createStoreReview` takes an optional `onError(cause, { operation })`, with `StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked"`. A rejection from `isAvailableAsync` or `requestReview` reaches it, and is dropped without it: nothing showed, so the next call asks. A throw from `storage.write` or `onAsked` reaches it too, and is rethrown on a later task without it.
+
 ## 0.2.0
 
 ### Minor Changes

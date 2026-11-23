@@ -1,5 +1,22 @@
 # @byarcadia-app/database
 
+## 0.3.0
+
+### Minor Changes
+
+- b2fa031: **Breaking:** the `react-native` peer is `>=0.88`: Expo SDK 58 is the oldest SDK the Package supports, and its tests run on SDK 58's React Native 0.88 and React 19.3. An app on Expo SDK 57 moves to SDK 58 with the Package:
+
+  ```diff
+  - "expo": "~57.0.24",
+  - "react-native": "0.86.3",
+  + "expo": "~58.0.25",
+  + "react-native": "0.88.1",
+  ```
+
+### Patch Changes
+
+- 41c0b0c: `MigrationGate` checks foreign keys only on a launch whose `migrate` applied a migration. It counts the rows of Drizzle's migrations table before and after the run, so a launch with nothing new skips the full scan and opens sooner, and a violation reaches `onError` once, on the launch that caused it, not at every launch after it. A launch that applies a migration reports a violation as before.
+
 ## 0.2.0
 
 ### Minor Changes
