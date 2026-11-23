@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 import type { Context, RefObject } from "react";
 import { useWindowDimensions } from "react-native";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { KeyboardEvents, useReanimatedFocusedInput } from "react-native-keyboard-controller";
 import type {
   KeyboardAwareScrollViewRef,
@@ -37,7 +37,7 @@ type BlockGeometry = {
  * and a tall field keeps its lower half under the keyboard without this; `keyboardDidShow` repeats.
  */
 export function useKeyboardBlock(
-  block: RefObject<View | null> | undefined,
+  block: RefObject<ViewInstance | null> | undefined,
   { scrollRef, scrollY, topCover, bottomCover }: BlockGeometry,
 ): SharedValue<number> {
   const squeeze = useSharedValue(0);

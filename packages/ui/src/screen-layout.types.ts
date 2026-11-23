@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 /** The shape of a screen, which picks its insets: the README's ScreenLayout section has the table. */
@@ -37,7 +37,7 @@ export type ScreenLayoutProps = ScreenScrolling & {
   /** Takes the content's vertical scroll offset, for a header that reacts to it. */
   scrollOffset?: SharedValue<number>;
   /** The block holding a field and what belongs to it, kept whole above the lifted footer. */
-  keyboardBlock?: RefObject<View | null>;
+  keyboardBlock?: RefObject<ViewInstance | null>;
   /** Pinned below the content, outside the scroll area, riding the keyboard: a CTA. */
   footer?: ReactNode;
   /** Floating chrome at the bottom right, above every other slot. */

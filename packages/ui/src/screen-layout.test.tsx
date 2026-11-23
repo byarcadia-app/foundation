@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import type { View, ViewStyle } from "react-native";
+import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
@@ -545,7 +545,7 @@ describe("ScreenLayout's keyboardBlock", () => {
     awaitsMeasures = true,
   }: KeyboardScenario) => {
     const app = await launchApp({ insets: { top: 59, bottom: 34 } });
-    const block = createRef<View>();
+    const block = createRef<ViewInstance>();
     let squeeze: SharedValue<number> | undefined;
     const Field = () => {
       squeeze = app.ui.useKeyboardSqueeze();

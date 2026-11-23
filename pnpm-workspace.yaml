@@ -69,27 +69,28 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.5.0
   vite-plus: 1.5.0
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
-  # in `docs/contributing/adding-a-package.md`), with each peer of `ui` or of `heroui-native` that
-  # the SDK's `bundledNativeModules.json` names: one change moves them to the next SDK's.
-  react: 19.2.3
-  react-dom: 19.2.3
-  react-native: 0.86.3
-  react-native-reanimated: 4.5.1
-  react-native-keyboard-controller: 1.21.9
-  react-native-svg: 15.15.4
-  react-native-worklets: 0.10.1
-  react-native-gesture-handler: 2.32.0
-  react-native-safe-area-context: 5.7.0
-  react-native-screens: 4.26.2
-  "@types/react": 19.2.18
-  "@types/react-dom": 19.2.7
-  expo: 57.0.24
-  expo-blur: 57.0.3
-  expo-router: 57.0.22
-  expo-sqlite: 57.0.3
+  # in `docs/contributing/adding-a-package.md`), with each peer of `ui`, of `heroui-native` or of
+  # `error-reporting` that the SDK's `bundledNativeModules.json` names: one change moves them to the
+  # next SDK's.
+  react: 19.3.0
+  react-dom: 19.3.0
+  react-native: 0.88.1
+  react-native-reanimated: 4.7.1
+  react-native-keyboard-controller: 1.22.7
+  react-native-svg: 15.16.0
+  react-native-worklets: 0.13.0
+  react-native-gesture-handler: 3.3.0
+  react-native-safe-area-context: 5.11.1
+  react-native-screens: 4.30.1
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  expo: 58.0.25
+  expo-blur: 58.0.6
+  expo-router: 58.0.31
+  expo-sqlite: 58.0.17
+  "@sentry/react-native": 8.28.0
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@sentry/react-native": 8.33.0
   "@tanstack/react-query": 5.105.3
   drizzle-orm: 0.45.4
   heroui-native: 1.0.11

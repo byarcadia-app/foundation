@@ -12,7 +12,7 @@ test("a Package whose entry imports a peer the fixture installs bundles for iOS"
   );
   writePackage(root, {
     ...built,
-    manifest: { ...built.manifest, peerDependencies: { "react-native": ">=0.86" } },
+    manifest: { ...built.manifest, peerDependencies: { "react-native": ">=0.88" } },
   });
 
   expect(bundleCheck(root)).toEqual({ ok: true, output: expect.stringContaining("iOS Bundled") });

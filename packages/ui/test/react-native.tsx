@@ -187,7 +187,7 @@ type ViewProps = {
   testID?: string;
   style?: StyleInput;
   onLayout?: (event: LayoutEvent) => void;
-  /** Takes any ref: a screen's `RefObject<View>` gets `measureInWindow`, the one call the Package makes. */
+  /** Takes any ref: a screen's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
   ref?: Ref<unknown>;
 };
 

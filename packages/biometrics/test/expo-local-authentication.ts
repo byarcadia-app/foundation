@@ -1,5 +1,5 @@
 /*
- * The declarations of expo-local-authentication 57.0.3, from its `build/LocalAuthentication.d.ts` and
+ * The declarations of expo-local-authentication 58.0.3, from its `build/LocalAuthentication.d.ts` and
  * `build/LocalAuthentication.types.d.ts`, without doc comments or the deprecated `SecurityLevel.BIOMETRIC`
  * alias; installing the SDK would bring all of `expo`.
  */

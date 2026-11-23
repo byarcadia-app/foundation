@@ -22,10 +22,11 @@ export const oldestSdkIgnores: Record<string, string[]> = {
   "react-native-screens": [major, minor],
   "@types/react": [major, minor],
   "@types/react-dom": [major, minor],
-  expo: [],
-  "expo-blur": [],
-  "expo-router": [],
-  "expo-sqlite": [],
+  expo: [major, minor],
+  "expo-blur": [major, minor],
+  "expo-router": [major, minor],
+  "expo-sqlite": [major, minor],
+  "@sentry/react-native": [major, minor],
 };
 
 /** How the comment that opens the catalog's block of the oldest supported Expo SDK begins. */

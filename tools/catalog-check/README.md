@@ -20,12 +20,12 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 ## What it checks
 
 - The block of the `catalog` in `pnpm-workspace.yaml` that opens with "The versions of the oldest
-  Expo SDK the Packages support" holds exactly the sixteen dependencies of that SDK.
+  Expo SDK the Packages support" holds exactly the seventeen dependencies of that SDK.
 - A `package.json` that lists a dependency the catalog holds takes it as `catalog:`.
 - `tools/bundle-check` lists each peer of a public Package as `catalog:`, so Metro bundles the
   version the Package's tests run ([`bundle-check`](../bundle-check/README.md#the-fixture)).
-- `.github/dependabot.yml` ignores the updates that move the sixteen off the oldest Expo SDK: every
-  update for most, major and minor for the rest.
+- `.github/dependabot.yml` ignores the updates that move the seventeen off the oldest Expo SDK:
+  every update for an exact pin, major and minor for the rest.
 - Each catalog version lies in every peer range of a Package or Tool that names it.
 - No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
   `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).

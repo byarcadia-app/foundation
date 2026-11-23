@@ -20,7 +20,7 @@ pnpm expo install expo-local-authentication
 | peer dependency | version   |
 | --------------- | --------- |
 | `react`         | `^19.0.0` |
-| `react-native`  | `>=0.86`  |
+| `react-native`  | `>=0.88`  |
 
 ## Setup
 

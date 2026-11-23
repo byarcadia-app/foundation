@@ -59,8 +59,18 @@ try {
 void updateWidget().catch(reportRejection("widget.update"));
 ```
 
-The app lists `@sentry/react-native` under `expo.install.exclude` in its `package.json`, so Expo's
-version check leaves Sentry alone:
+Expo's version check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app's Expo
+SDK pins. Whether the app needs an `expo.install.exclude` entry for Sentry depends on that pin:
+
+| Expo SDK | `@sentry/react-native` pin | `expo.install.exclude` entry |
+| -------- | -------------------------- | ---------------------------- |
+| 57       | `~7.11.0`                  | needed                       |
+| 58       | `~8.28.0`                  | not needed                   |
+
+A pin inside the peer's `^8.0.0` needs no entry. A pin outside it lags the major the Package
+needs: without the entry, `expo-doctor` flags Sentry, and `pnpm expo install --fix` moves it below
+the peer's range. On such an SDK the app lists `@sentry/react-native` under `expo.install.exclude`
+in its `package.json`, so Expo's version check leaves Sentry alone:
 
 ```json
 {
@@ -72,10 +82,7 @@ version check leaves Sentry alone:
 }
 ```
 
-The check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app's Expo SDK pins.
-That pin lags the major the Package needs: SDK 57 pins `~7.11.0`. Without the entry, `expo-doctor`
-flags Sentry, and `pnpm expo install --fix` moves it below the peer's range. The app drops the
-entry once its Expo SDK pins a range inside the peer's.
+SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK needs no entry.
 
 ## createSentryOptions
 

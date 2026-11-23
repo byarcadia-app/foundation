@@ -20,9 +20,10 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # React and React Native libraries of the oldest supported Expo SDK (`README.md`, "The
-      # versions a Package is tested on") take what its `bundledNativeModules.json` allows: no
-      # update for an exact pin, a patch for a `~` range. The type packages take a patch.
+      # The libraries of the oldest supported Expo SDK ("The versions a Package is tested on" in
+      # `docs/contributing/adding-a-package.md`) take what its `bundledNativeModules.json` allows: no
+      # update for an exact pin, a patch for a `~` range. `expo` itself and the type packages take a
+      # patch.
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "react-native"
@@ -40,22 +41,20 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # The Expo modules take no update. SDK 58 publishes with trust evidence from 2026-09-29.
-      # `trustPolicy: no-downgrade` refuses each SDK 57 patch published without it after that date.
-      # Once the oldest supported SDK publishes with trust evidence, these ignore majors only.
       - dependency-name: "expo"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-blur"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-router"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-sqlite"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@sentry/react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported
       # SDK cannot build 11 on iOS until CocoaPods serves the `PurchasesHybridCommon` 20.x pod.
       # Issue #178 moves it to 11 and drops this rule.
       - dependency-name: "react-native-purchases"
-        update-types: ["version-update:semver-major"]
-      # `error-reporting`'s tests run on the Sentry major its peer names, ahead of the oldest SDK's
-      # pin (`README.md`, "The versions a Package is tested on"). A new major moves by hand, with
-      # the peer.
-      - dependency-name: "@sentry/react-native"
         update-types: ["version-update:semver-major"]
       # heroui-native 1.0.11 takes tailwind-variants `^3.2.2`, and on 4.0 its `tv` throws at module
       # load: `twMergeConfig` is only supported by the `tailwind-variants/config` entry. ui's tests

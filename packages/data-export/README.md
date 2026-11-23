@@ -19,7 +19,7 @@ pnpm expo install expo-file-system
 
 | peer dependency | version |
 | --------------- | ------- |
-| `react-native`  | >= 0.86 |
+| `react-native`  | >= 0.88 |
 | `zod`           | ^4.0.0  |
 
 ## Setup

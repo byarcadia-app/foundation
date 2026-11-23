@@ -27,7 +27,7 @@ pnpm expo install expo-sqlite
 | `@tanstack/react-query` | ^5.0.0  |
 | `drizzle-orm`           | ^0.45.0 |
 | `react`                 | ^19.0.0 |
-| `react-native`          | >=0.86  |
+| `react-native`          | >=0.88  |
 
 ## Setup
 

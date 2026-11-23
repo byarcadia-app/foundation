@@ -73,7 +73,7 @@ pnpm add @byarcadia-app/payments react-native-purchases
 | peer dependency          | version |
 | ------------------------ | ------- |
 | `react`                  | ^19.0.0 |
-| `react-native`           | >= 0.86 |
+| `react-native`           | >= 0.88 |
 | `react-native-purchases` | ^10.0.0 |
 
 <!-- /README.md#peers -->
