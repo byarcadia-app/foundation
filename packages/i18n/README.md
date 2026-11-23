@@ -15,7 +15,7 @@ pnpm expo install expo-localization
 
 | peer dependency | version |
 | --------------- | ------- |
-| `i18next`       | ^26.0.0 |
+| `i18next`       | ^27.0.0 |
 
 ## Setup
 
