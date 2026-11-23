@@ -15,7 +15,7 @@ pnpm catalog-check   # the check the Gate runs
 
 It prints one line per breach and exits 1. It takes no argument (given one, it prints its usage and
 exits 2) and writes nothing. A line it cannot parse, such as a peer range of another form than
-`^x.y.z` or `>=x.y[.z]`, fails it with that line, so a new form gets handled on purpose.
+`^x.y.z` or `>=x.y[.z]`, alone or as alternatives joined by `||`, fails it with that line, so a new form gets handled on purpose.
 
 ## What it checks
 

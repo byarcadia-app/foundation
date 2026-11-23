@@ -21,11 +21,20 @@ function parseVersion(version: string): Version {
 }
 
 /**
- * Whether the exact `version` lies in `range`, which is `^x.y.z` or `>=x.y[.z]`, the two forms the
- * peer ranges of catalog entries use; any other form throws, so a new one gets handled on purpose.
+ * Whether the exact `version` lies in `range`: alternatives joined by `||`, each `^x.y.z` or
+ * `>=x.y[.z]`, the forms the peer ranges of catalog entries use. The version holds when any
+ * alternative holds. Any other form throws, so a new one gets handled on purpose.
  */
 export function satisfies(version: string, range: string): boolean {
   const parsed = parseVersion(version);
+  // Parse every alternative, so an unparsed one throws even after an earlier one holds.
+  const results = range
+    .split("||")
+    .map((alternative) => satisfiesAlternative(parsed, alternative.trim()));
+  return results.some(Boolean);
+}
+
+function satisfiesAlternative(parsed: Version, range: string): boolean {
   const caret = /^\^(\d+\.\d+\.\d+)$/.exec(range)?.[1];
   if (caret !== undefined) {
     const floor = parseVersion(caret);
