@@ -2,4 +2,9 @@
 "@byarcadia-app/i18n": minor
 ---
 
-The `i18next` peer range moves from `^26.0.0` to `^27.0.0`. An app installs i18next 27 and react-i18next 18, and the Package's tests run on i18next 27. An app on i18next 26 upgrades it with this release.
+**Breaking:** the `i18next` peer range moves to 27 and drops 26. An app on i18next 26 moves it with this release. i18next 27 needs Node 22 or later.
+
+```diff
+- "i18next": "^26.0.0"
++ "i18next": "^27.0.0"
+```
