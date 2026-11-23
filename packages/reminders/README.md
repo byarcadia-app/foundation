@@ -19,7 +19,7 @@ pnpm expo install expo-notifications
 | peer dependency | version |
 | --------------- | ------- |
 | `react`         | ^19.0.0 |
-| `react-native`  | >= 0.86 |
+| `react-native`  | >= 0.88 |
 | `zod`           | ^4.0.0  |
 
 ## Setup

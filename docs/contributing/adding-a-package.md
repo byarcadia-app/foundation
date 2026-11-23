@@ -79,19 +79,20 @@ A README keeps a section it has nothing to say for, with one line that says so.
 
 ## The versions a Package is tested on
 
-A Package is tested on what a Consumer App on the oldest supported Expo SDK runs. That SDK is 57.
-Its React Native, 0.86, is the floor of every `react-native` peer. The `catalog` of
+A Package is tested on what a Consumer App on the oldest supported Expo SDK runs. That SDK is 58.
+Its React Native, 0.88, is the floor of every `react-native` peer. The `catalog` of
 `pnpm-workspace.yaml` pins `react`, `react-dom`, `react-native` and `react-native-reanimated` at the
-exact versions that `bundledNativeModules.json` in SDK 57's `expo` package names. It holds
-`@types/react` and `@types/react-dom` on that SDK's React minor, 19.2. It holds `expo`, `expo-blur`,
-`expo-router` and `expo-sqlite` on SDK 57. It holds six peers of `ui` or of `heroui-native` on SDK
-57 too. `bundledNativeModules.json` pins `react-native-keyboard-controller`, `react-native-svg` and
-`react-native-worklets` exactly, and the catalog takes those versions. `bundledNativeModules.json`
-names a `~` range for `react-native-gesture-handler`, `react-native-safe-area-context` and
-`react-native-screens`, and the catalog takes a version within it.
+exact versions that `bundledNativeModules.json` in SDK 58's `expo` package names. It holds
+`@types/react` and `@types/react-dom` on that SDK's React minor, 19.3. It holds `expo`, `expo-blur`,
+`expo-router` and `expo-sqlite` on SDK 58. It holds six peers of `ui` or of `heroui-native`, and
+`error-reporting`'s peer `@sentry/react-native`, on SDK 58 too. `bundledNativeModules.json` pins
+`react-native-keyboard-controller`, `react-native-svg` and `react-native-worklets` exactly, and the
+catalog takes those versions. `bundledNativeModules.json` names a `~` range for
+`react-native-gesture-handler`, `react-native-safe-area-context`, `react-native-screens`, the three
+Expo modules and `@sentry/react-native`, and the catalog takes a version within it.
 
-A unit that lists one of the sixteen in its `devDependencies` takes it as `catalog:`, whether or not
-it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
+A unit that lists one of the seventeen in its `devDependencies` takes it as `catalog:`, whether or
+not it has a `react-native` peer. `pnpm pack` writes the concrete version into the packed
 `package.json`. `pnpm catalog-check` ([`catalog-check`](../../tools/catalog-check/README.md)) fails when a `package.json` pins a
 dependency the catalog holds instead of taking it as `catalog:`, and when a catalog version lies
 outside a `peerDependencies` range of a Package or Tool that names it.
@@ -101,24 +102,26 @@ stand-in under `test/`, the pinned version reaches the type check only, through 
 it ships.
 
 Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-reanimated`
-(`.github/dependabot.yml`). It moves the two type packages by a patch only. Of the six peers, it
-moves only the three with a `~` range, and by a patch only. It never moves the four Expo modules.
-SDK 58 publishes with trust evidence from 2026-09-29, and `trustPolicy: no-downgrade` refuses each
-SDK 57 patch published without it after that date. A patch of one moves by hand, with the owner's
-yes on an exact `trustPolicyExclude` entry. `pnpm catalog-check` fails when a rule for one of the
-sixteen differs from these.
+(`.github/dependabot.yml`), nor the three peers `bundledNativeModules.json` pins exactly. It moves
+the two type packages, `expo` and each dependency with a `~` range by a patch only.
+`pnpm catalog-check` fails when a rule for one of the seventeen differs from these.
 
-When the oldest supported SDK changes, one change moves the sixteen in the catalog to the new SDK's
-versions. The same change raises each `react-native` peer to that SDK's React Native. A peer range
-that drops a version is breaking, so each Package it moves takes a changeset
+When the oldest supported SDK changes, one change moves the seventeen in the catalog to the new
+SDK's versions. The same change raises each `react-native` peer to that SDK's React Native. A peer
+range that drops a version is breaking, so each Package it moves takes a changeset
 ([Writing a changeset](releasing.md#writing-a-changeset)).
 
-`@sentry/react-native` is the one exception to the oldest SDK's versions. SDK 57's
-`bundledNativeModules.json` names `~7.11.0`, but `error-reporting` needs Sentry 8 and peers on
-`^8.0.0`. The catalog holds a Sentry 8, so the tests run on the major the peer names, ahead of SDK
-57's pin. A Consumer App lists `@sentry/react-native` under `expo.install.exclude`, so Expo's
-version check leaves it alone ([`error-reporting`'s Setup](../../packages/error-reporting/README.md#setup)).
-Dependabot moves it within its major only. A new major moves by hand, with the peer.
+`error-reporting` peers on `@sentry/react-native` `^8.0.0`. An Expo SDK whose pin lies outside that
+range needs `@sentry/react-native` under the app's `expo.install.exclude`, so Expo's version check
+leaves it alone ([`error-reporting`'s Setup](../../packages/error-reporting/README.md#setup)):
+
+| Expo SDK | `@sentry/react-native` pin | `expo.install.exclude` entry |
+| -------- | -------------------------- | ---------------------------- |
+| 57       | `~7.11.0`                  | needed                       |
+| 58       | `~8.28.0`                  | not needed                   |
+
+SDK 57 lies below the oldest supported SDK, so no Consumer App of the Packages needs the entry. A
+new Sentry major moves by hand, with the peer.
 
 ## A Package's agent skill
 

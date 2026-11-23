@@ -1,9 +1,9 @@
 /*
- * The declarations of expo-glass-effect 57.0.3, expo-symbols 57.0.3, expo-haptics 57.0.3 and
- * expo-router 57.0.22's `router`, copied without their doc comments, with `SFSymbol` cut to three
+ * The declarations of expo-glass-effect 58.0.5, expo-symbols 58.0.5, expo-haptics 58.0.8 and
+ * expo-router 58.0.31's `router`, copied without their doc comments, with `SFSymbol` cut to three
  * names and `AndroidHaptics` to two; installing the SDKs would bring all of `expo`.
  */
-import type { JSX, ReactNode, Ref } from "react";
+import type { ComponentRef, JSX, ReactNode, Ref } from "react";
 import type { ColorValue, View, ViewProps } from "react-native";
 
 type GlassStyle = "clear" | "regular" | "none";
@@ -14,7 +14,7 @@ type GlassViewProps = {
   tintColor?: ColorValue;
   isInteractive?: boolean;
   colorScheme?: GlassColorScheme;
-  ref?: Ref<View>;
+  ref?: Ref<ComponentRef<typeof View>>;
 } & ViewProps;
 
 declare function GlassView(props: GlassViewProps): JSX.Element;
@@ -59,11 +59,16 @@ type HrefObject = {
   pathname: string;
   params?: Record<string, string | number | undefined | null | (string | number)[]>;
 };
-type NavigationOptions = { relativeToDirectory?: boolean; withAnchor?: boolean };
+type NavigationOptions = {
+  inTransition?: boolean;
+  relativeToDirectory?: boolean;
+  withAnchor?: boolean;
+};
+type TransitionOptions = Pick<NavigationOptions, "inTransition">;
 
 /** expo-router's `router` without typed routes, where `Href` is `string | HrefObject`. */
 export type ExpoRouter = {
-  back: () => void;
+  back: (options?: TransitionOptions) => void;
   canGoBack: () => boolean;
   replace: (href: string | HrefObject, options?: NavigationOptions) => void;
 };

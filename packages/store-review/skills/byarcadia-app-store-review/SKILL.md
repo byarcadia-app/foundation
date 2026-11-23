@@ -56,7 +56,7 @@ pnpm expo install expo-store-review
 
 | peer dependency | version |
 | --------------- | ------- |
-| `react-native`  | >= 0.86 |
+| `react-native`  | >= 0.88 |
 
 <!-- /README.md#peers -->
 

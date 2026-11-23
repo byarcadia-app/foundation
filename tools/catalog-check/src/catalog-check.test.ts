@@ -57,7 +57,21 @@ test("Dependabot that updates a dependency of the oldest SDK freely fails", () =
   write(root, ".github/dependabot.yml", dependabot(ignores));
 
   expect(checkCatalog(root)).toEqual([
-    ".github/dependabot.yml: expo needs every update ignored, and has no ignore entry.",
+    ".github/dependabot.yml: expo needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
+  ]);
+});
+
+test("Dependabot that holds an Expo module or Sentry at its version, not its patch line, fails", () => {
+  const root = repository();
+  write(
+    root,
+    ".github/dependabot.yml",
+    dependabot({ ...oldestSdkIgnores, "expo-router": [], "@sentry/react-native": [] }),
+  );
+
+  expect(checkCatalog(root)).toEqual([
+    ".github/dependabot.yml: expo-router needs version-update:semver-major, version-update:semver-minor ignored, and has every update ignored.",
+    ".github/dependabot.yml: @sentry/react-native needs version-update:semver-major, version-update:semver-minor ignored, and has every update ignored.",
   ]);
 });
 

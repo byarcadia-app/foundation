@@ -1,6 +1,6 @@
 import { SharedValue } from "react-native-reanimated";
 import { ReactElement, ReactNode, RefObject } from "react";
-import { ColorValue, GestureResponderEvent, View, ViewProps } from "react-native";
+import { ColorValue, GestureResponderEvent, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
 import "react-native-keyboard-controller";
@@ -335,7 +335,7 @@ type ScreenLayoutProps = ScreenScrolling & {
   /** Takes the content's vertical scroll offset, for a header that reacts to it. */
   scrollOffset?: SharedValue<number>;
   /** The block holding a field and what belongs to it, kept whole above the lifted footer. */
-  keyboardBlock?: RefObject<View | null>;
+  keyboardBlock?: RefObject<ViewInstance | null>;
   /** Pinned below the content, outside the scroll area, riding the keyboard: a CTA. */
   footer?: ReactNode;
   /** Floating chrome at the bottom right, above every other slot. */

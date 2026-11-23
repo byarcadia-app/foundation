@@ -95,7 +95,7 @@ pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keybo
 | ---------------------------------- | ------- |
 | `heroui-native`                    | ^1.0.0  |
 | `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.86 |
+| `react-native`                     | >= 0.88 |
 | `react-native-keyboard-controller` | ^1.21.0 |
 | `react-native-reanimated`          | ^4.0.0  |
 | `react-native-safe-area-context`   | ^5.0.0  |

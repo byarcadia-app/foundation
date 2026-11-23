@@ -1,5 +1,5 @@
 /*
- * The declarations of expo-notifications 57.0.24 that the Package calls, copied from its
+ * The declarations of expo-notifications 58.1.9 that the Package calls, copied from its
  * `build/*.d.ts`; installing the SDK would bring all of `expo`. Types the Package never reads are cut,
  * and a notification's `data`, a record in the SDK, is cut to the `url` the Package reads.
  */

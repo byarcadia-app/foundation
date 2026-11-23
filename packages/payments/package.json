@@ -49,7 +49,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-native": ">=0.86",
+    "react-native": ">=0.88",
     "react-native-purchases": "^10.0.0"
   }
 }
