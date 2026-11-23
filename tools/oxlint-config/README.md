@@ -102,7 +102,7 @@ of `no-unused-vars`, which ignores a name that starts with `_` by default. `no-u
 
 ### The React Compiler's checks
 
-oxlint 1.89.0 reports each kind of React Compiler check as a rule of its own, such as
+oxlint 1.91.0 reports each kind of React Compiler check as a rule of its own, such as
 `react/set-state-in-effect`. Grateful Me's oxlint 1.76.0 reports them under one rule,
 `react/react-compiler`. The categories turn on the rules in `correctness` and `suspicious`, and the
 preset adds two more that 1.76.0 reports. `react/todo` and `react/unsupported-syntax` stay off: they
@@ -121,8 +121,8 @@ reports neither.
 ## Versions
 
 The test lints a Consumer App in each setup with the oxlint and `oxlint-tsgolint` that Foundation's
-Vite+ ships, 1.89.0 and 7.0.2004, and type-checks its config in TypeScript with oxlint's
-`--type-check`. A TypeScript config needs Node 22.18.0 or later, which strips the types. An oxlint
-that lacks a rule the preset names refuses the config with
+Vite+ ships: oxlint 1.91.0 and `oxlint-tsgolint` 7.0.2005. It type-checks its config in TypeScript
+with oxlint's `--type-check`. A TypeScript config needs Node 22.18.0 or later, which strips the
+types. An oxlint that lacks a rule the preset names refuses the config with
 `Rule '<name>' not found in plugin '<plugin>'`. oxlint 1.76.0 refuses it so: it has no
 `react/no-deriving-state-in-effects` and no `react/rule-suppression`.
