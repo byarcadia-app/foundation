@@ -1,5 +1,64 @@
 # @byarcadia-app/payments
 
+## 0.7.0
+
+### Minor Changes
+
+- 9785531: A purchase and a restore read as what the store answered, whatever the app's callbacks do. The Package writes its state from the store's answer, then calls the app: an `onCustomerInfoUpdated` that throws no longer turns a paid purchase into `paywall_purchase_failed`, or a restore that found the purchase into `false`. This holds for a purchase, a restore, the start-up read and the SDK's customer-info listener.
+
+  A throw from one of your callbacks reaches `onError` under the callback's name without `on`: `PaymentsOperation` gains `"customerInfoUpdated"` and `"trackEvent"`. A throw from `onError` itself is rethrown on a later task. `useOfferings` and `usePaywall` used outside `PaymentsProvider` now name themselves in their error.
+
+- 650808f: **Breaking:** one hook, `usePurchaseFlow(source)`, purchases and restores, and each action resolves a named outcome: `PurchaseOutcome` (`"purchased" | "cancelled" | "failed" | "busy"`) and `RestoreOutcome` (`"restored" | "nothingFound" | "failed" | "busy"`). One purchase or restore runs at a time under a `PaymentsProvider`, from any screen; a call while one runs resolves `"busy"` with no store call, event or callback. `useRestore`, `usePayments().purchasePackage` and `usePayments().restorePurchases` are removed, and `usePaywall` drops `onPurchaseSuccess`, `onPurchaseFailed`, `onRestoreSuccess` and `onRestoreFailed`: its `handlePurchasePackage` and `handleRestorePurchases` resolve the outcome.
+
+  ```diff
+  - const { restore, isRestoring } = useRestore({ source: "settings", onRestoreFailed: showNotice });
+  - const isRestored = await restore();
+  + const { restore, pending } = usePurchaseFlow("settings");
+  + const outcome = await restore();
+  + if (outcome === "nothingFound" || outcome === "failed") {
+  +   showNotice();
+  + }
+  ```
+
+  ```diff
+  - usePaywall({ variant: "main", monthlyOffer, annualOffer, onPurchaseSuccess: router.back });
+  + const { handlePurchasePackage } = usePaywall({ variant: "main", monthlyOffer, annualOffer });
+  + if ((await handlePurchasePackage()) === "purchased") {
+  +   router.back();
+  + }
+  ```
+
+  A purchase the store completes with the entitlement still inactive now resolves `"failed"` and reaches `onError` as `"purchase"` under the new code `PURCHASE_NOT_ENTITLED`; it was a silent `false`. `PaymentsOperation` loses `"purchaseSuccess"`, `"purchaseFailed"`, `"restoreSuccess"` and `"restoreFailed"`, the operations of the removed callbacks. `PaymentsEventMap` does not change.
+
+- 1c73181: **Breaking:** `PaymentsProvider` takes the instance the app configured as a required `purchases` prop, and the Package imports only types from `react-native-purchases`, which stays a peer for them. `PaymentsPurchases`, the prop's type, is a `Pick` of the SDK's class: the calls the Package makes and the enums it reads. It leaves out `configure` and `setLogLevel`, so the type holds that the Package never configures the SDK. The `INIT_FAILED` cause for an SDK that is not configured now reads "configure the SDK before rendering `PaymentsProvider`".
+
+  `./testing` exports `createFakePurchases(state?)`, a fresh fake with its own listeners on every call; `emitCustomerInfo` and `listenerCount` are methods of it. The default export, `emitCustomerInfo`, `listenerCount`, `resetFakePurchases` and the `react-native-purchases` alias are gone, with the `deps.inline` recipe: a test no longer needs either.
+
+  ```diff
+  - import Purchases from "react-native-purchases";
+  - <PaymentsProvider entitlementName="Pro">
+  + <PaymentsProvider purchases={Purchases} entitlementName="Pro">
+  ```
+
+  ```diff
+  - import Purchases, { emitCustomerInfo, resetFakePurchases } from "@byarcadia-app/payments/testing";
+  - beforeEach(() => resetFakePurchases());
+  - Purchases.getOfferings = () => Promise.resolve(standardOfferings());
+  + import { createFakePurchases } from "@byarcadia-app/payments/testing";
+  + const purchases = createFakePurchases({ offerings: standardOfferings() });
+  + // render <PaymentsProvider purchases={purchases} …>, then purchases.emitCustomerInfo(info)
+  ```
+
+- 5b82050: **Breaking:** a throw from one of your callbacks is rethrown on a later task when you passed no `onError`, where React Native's global handler, and Sentry with it, receives it. Before, the Package dropped it. In a release build an uncaught error ends the app, so an app that passes no `onError` and has a throwing callback now crashes where it ran on. Pass an `onError`, or fix the callback.
+- b2fa031: **Breaking:** the `react-native` peer is `>=0.88`: Expo SDK 58 is the oldest SDK the Package supports, and its tests run on SDK 58's React Native 0.88 and React 19.3. An app on Expo SDK 57 moves to SDK 58 with the Package:
+
+  ```diff
+  - "expo": "~57.0.24",
+  - "react-native": "0.86.3",
+  + "expo": "~58.0.25",
+  + "react-native": "0.88.1",
+  ```
+
 ## 0.6.0
 
 ### Minor Changes

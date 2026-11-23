@@ -1,5 +1,22 @@
 # @byarcadia-app/anti-slop
 
+## 0.8.0
+
+### Minor Changes
+
+- 3a0b7bb: `max-ternary-depth` reports a ternary nested more than two levels deep. A ternary inside another passes; a third level is reported once, at the outermost ternary. The chain runs on through parentheses, `as`, `satisfies`, `!` and `<T>`, and a ternary inside a call, a function or JSX starts its own count. Like every rule here, it stays off until the app lists it:
+
+  ```json
+  "anti-slop/max-ternary-depth": "error"
+  ```
+
+- b93383d: **Breaking:** the `oxlint` peer is 1.93.0, the oxlint that Vite+ 1.6.0 ships, and drops 1.91.0. An app moves its `oxlint`, or its `vite-plus`, with the Tool.
+
+  ```diff
+  - "oxlint": "1.91.0"
+  + "oxlint": "1.93.0"
+  ```
+
 ## 0.7.0
 
 ### Minor Changes

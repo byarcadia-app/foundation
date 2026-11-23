@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/data-export",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The file a person exports and imports back, for React Native apps: a temp file in the share sheet, a JSON pick, and a versioned read that the app's zod schemas parse.",
   "keywords": [
     "backup",

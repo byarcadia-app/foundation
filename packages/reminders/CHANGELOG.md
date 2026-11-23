@@ -1,5 +1,45 @@
 # @byarcadia-app/reminders
 
+## 0.3.0
+
+### Minor Changes
+
+- b2fa031: **Breaking:** the `react-native` peer is `>=0.88`: Expo SDK 58 is the oldest SDK the Package supports, and its tests run on SDK 58's React Native 0.88 and React 19.3. An app on Expo SDK 57 moves to SDK 58 with the Package:
+
+  ```diff
+  - "expo": "~57.0.24",
+  - "react-native": "0.86.3",
+  + "expo": "~58.0.25",
+  + "react-native": "0.88.1",
+  ```
+
+- 41c0b0c: A launch reschedule never brings back a rhythm the person just replaced. `rescheduleStoredReminder` reads the stored rhythm and the permission inside its own queued step, so it sees every `applyReminder` queued before it: "not now" applied while the launch waits on iOS stays stored with nothing scheduled, and `applyReminder(B)` then `rescheduleStoredReminder()` in one tick leaves `B`.
+
+  `createReminders` and `createNotificationTap` take an optional `onError(cause, { operation })` for what no caller awaits: `useReminderPermission`'s read on mount and on a return to the foreground reports as `"readPermission"`, and a throwing `onTap` reports as `"tap"` and no longer stops the tap from opening `href`. Without `onError`, or when it throws, a later task rethrows the error. A promise the app holds from `applyReminder` or `rescheduleStoredReminder` still rejects to the app and never reaches `onError`. The Package exports `RemindersOnError` and `RemindersOperation`.
+
+- 7fb6061: **Breaking:** `createReminders` owns the trial notice, and `createTrialNotice` is gone. Pass `trialNotice: { href }` to `createReminders` and call the `applyTrialNotice` it returns; a config without `trialNotice` returns none. The app declares `idPrefix` once, and the Package splits it: the rhythm's ids are `<idPrefix>rhythm-<n>` and the notice's is `<idPrefix>trial-end`, so a cancel reaches only its own. `applyReminder`, `rescheduleStoredReminder` and `applyTrialNotice` share one serial queue, which has no timeout: a step whose SDK call never settles holds the steps after it. The `notifications` you pass must now carry the date trigger as expo-notifications does (`SchedulableTriggerInputTypes.DATE`).
+
+  ```diff
+  - export const { applyReminder } = createReminders({ notifications, idPrefix: "reminder:", content, storage });
+  - export const { applyTrialNotice } = createTrialNotice({
+  -   notifications,
+  -   idPrefix: "trial:",
+  -   reminderIdPrefix: "reminder:",
+  -   href: "/settings",
+  - });
+  + export const { applyReminder, applyTrialNotice } = createReminders({
+  +   notifications,
+  +   idPrefix: "reminder:",
+  +   content,
+  +   storage,
+  +   trialNotice: { href: "/settings" },
+  + });
+  ```
+
+  Notifications scheduled under the old ids, `reminder:<n>` and `trial:end`, are not reached by the new cancels: apply the rhythm and the notice again once after the update, and cancel the old ids if you must. `TrialNoticeConfig`, `TrialNotice` and `reminderIdPrefix` are removed.
+
+  A permission read that `useReminderPermission` makes on mount or on a return to the foreground and that fails with no `onError` is now dropped, where it was rethrown on a later task and ended a release build. With an `onError` that throws, the throw is still rethrown, as is a throw from `onTap`.
+
 ## 0.2.0
 
 ### Minor Changes
