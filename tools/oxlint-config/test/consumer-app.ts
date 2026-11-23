@@ -26,6 +26,32 @@ const vitePlusManifest = pathToFileURL(join(vitePlusDir, "package.json"));
 const oxlintDir = installedDir("oxlint", vitePlusManifest);
 const tsgolintDir = installedDir("oxlint-tsgolint", vitePlusManifest);
 
+// oxlint prints its version; tsgolint prints none, so its version comes from the store directory
+// pnpm names after it.
+function oxlintVersion(): string {
+  const run = spawnSync(process.execPath, [join(oxlintDir, "bin", "oxlint"), "--version"], {
+    encoding: "utf8",
+  });
+  const version = /^Version: (\S+)/m.exec(run.stdout)?.[1];
+  if (version === undefined) {
+    throw new Error(`oxlint --version printed no version:\n${run.stdout}${run.stderr}`);
+  }
+
+  return version;
+}
+
+function tsgolintVersion(): string {
+  const version = /oxlint-tsgolint@(\d+\.\d+\.\d+)/.exec(tsgolintDir)?.[1];
+  if (version === undefined) {
+    throw new Error(`${tsgolintDir} is not a pnpm store directory named after its version`);
+  }
+
+  return version;
+}
+
+/** The versions of the oxlint and `oxlint-tsgolint` the tests lint with. */
+export const lintVersions = { oxlint: oxlintVersion(), tsgolint: tsgolintVersion() };
+
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
   writeFileSync(join(root, path), content);
