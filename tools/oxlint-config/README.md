@@ -102,7 +102,7 @@ of `no-unused-vars`, which ignores a name that starts with `_` by default. `no-u
 
 ### The React Compiler's checks
 
-oxlint 1.91.0 reports each kind of React Compiler check as a rule of its own, such as
+oxlint 1.93.0 reports each kind of React Compiler check as a rule of its own, such as
 `react/set-state-in-effect`. Grateful Me's oxlint 1.76.0 reports them under one rule,
 `react/react-compiler`. The categories turn on the rules in `correctness` and `suspicious`, and the
 preset adds two more that 1.76.0 reports. `react/todo` and `react/unsupported-syntax` stay off: they
