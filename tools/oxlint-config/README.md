@@ -121,7 +121,7 @@ reports neither.
 ## Versions
 
 The test lints a Consumer App in each setup with the oxlint and `oxlint-tsgolint` that Foundation's
-Vite+ ships: oxlint 1.91.0 and `oxlint-tsgolint` 7.0.2005. It type-checks its config in TypeScript
+Vite+ ships: oxlint 1.93.0 and `oxlint-tsgolint` 7.0.2006. It type-checks its config in TypeScript
 with oxlint's `--type-check`. A TypeScript config needs Node 22.18.0 or later, which strips the
 types. An oxlint that lacks a rule the preset names refuses the config with
 `Rule '<name>' not found in plugin '<plugin>'`. oxlint 1.76.0 refuses it so: it has no
