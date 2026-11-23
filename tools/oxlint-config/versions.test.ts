@@ -16,12 +16,18 @@ function section(markdown: string, heading: string): string {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
+function escaped(text: string): string {
+  return text.replaceAll(".", "\\.");
+}
+
 const versions = section(readFileSync(join(toolDir, "README.md"), "utf8"), "Versions");
 
 test("the README names the oxlint the tests run on", () => {
-  expect(versions).toContain(`oxlint ${lintVersions.oxlint}`);
+  expect(versions).toMatch(new RegExp(`oxlint ${escaped(lintVersions.oxlint)}(?!\\d)`));
 });
 
 test("the README names the `oxlint-tsgolint` the tests run on", () => {
-  expect(versions).toContain(`\`oxlint-tsgolint\` ${lintVersions.tsgolint}`);
+  expect(versions).toMatch(
+    new RegExp(`\`oxlint-tsgolint\` ${escaped(lintVersions.tsgolint)}(?!\\d)`),
+  );
 });

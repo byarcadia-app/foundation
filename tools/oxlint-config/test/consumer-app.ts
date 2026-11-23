@@ -1,13 +1,5 @@
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -34,29 +26,31 @@ const vitePlusManifest = pathToFileURL(join(vitePlusDir, "package.json"));
 const oxlintDir = installedDir("oxlint", vitePlusManifest);
 const tsgolintDir = installedDir("oxlint-tsgolint", vitePlusManifest);
 
-function hasVersion(value: unknown): value is { version: string } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "version" in value &&
-    typeof value.version === "string"
-  );
-}
-
-function versionOf(dir: string): string {
-  const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-  if (!hasVersion(manifest)) {
-    throw new Error(`${dir} has no version`);
+// oxlint prints its version; tsgolint prints none, so its version comes from the store directory
+// pnpm names after it.
+function oxlintVersion(): string {
+  const run = spawnSync(process.execPath, [join(oxlintDir, "bin", "oxlint"), "--version"], {
+    encoding: "utf8",
+  });
+  const version = /^Version: (\S+)/m.exec(run.stdout)?.[1];
+  if (version === undefined) {
+    throw new Error(`oxlint --version printed no version:\n${run.stdout}${run.stderr}`);
   }
 
-  return manifest.version;
+  return version;
+}
+
+function tsgolintVersion(): string {
+  const version = /oxlint-tsgolint@(\d+\.\d+\.\d+)/.exec(tsgolintDir)?.[1];
+  if (version === undefined) {
+    throw new Error(`${tsgolintDir} is not a pnpm store directory named after its version`);
+  }
+
+  return version;
 }
 
 /** The versions of the oxlint and `oxlint-tsgolint` the tests lint with. */
-export const lintVersions = {
-  oxlint: versionOf(oxlintDir),
-  tsgolint: versionOf(tsgolintDir),
-};
+export const lintVersions = { oxlint: oxlintVersion(), tsgolint: tsgolintVersion() };
 
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
