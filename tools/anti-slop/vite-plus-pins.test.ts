@@ -4,8 +4,9 @@ import { pathToFileURL } from "node:url";
 
 import { expect, test } from "vite-plus/test";
 
-// One Vite+ bump moves five pins (ADR 0005). Dependabot proposes `vite-plus`, `oxlint` and
-// `@oxlint/plugins`, never the `vite` catalog alias, so a bump that splits them fails here.
+// One Vite+ bump moves seven pins (ADR 0005), anti-slop's three among them. Dependabot proposes
+// `vite-plus`, `oxlint` and `@oxlint/plugins`, never the `vite` catalog alias, so a bump that
+// splits them fails here.
 
 type Installed = {
   name: string;
