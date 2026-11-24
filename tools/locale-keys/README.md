@@ -62,6 +62,6 @@ a language that still holds it.
 
 ## Versions
 
-It parses the code with `oxc-parser` 0.156.0. On Grateful Me's `src/` at `2776e74`, it reads the
+It parses the code with `oxc-parser` 0.159.0. On Grateful Me's `src/` at `2776e74`, it reads the
 same 3796 keys in 4 bundles, through the same 92 templates, as Grateful Me's script. Its tests run
 on Node 24.
