@@ -90,10 +90,10 @@ catalog:
   expo-blur: 58.0.6
   expo-router: 58.0.31
   expo-sqlite: 58.0.17
-  "@sentry/react-native": 8.28.0
+  "@sentry/react-native": 8.28.1
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@tanstack/react-query": 5.107.1
+  "@tanstack/react-query": 5.107.2
   drizzle-orm: 0.45.4
   heroui-native: 1.0.11
   i18next: 27.1.3
