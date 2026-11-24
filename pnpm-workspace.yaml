@@ -60,7 +60,7 @@ overrides:
 #
 # One Vite+ bump is one change across seven pins: the `vite` and `vite-plus` entries here,
 # anti-slop's `@oxlint/plugins`, and the `oxlint` dev dependency and `oxlint` peer of anti-slop and
-# of oxlint-config (ADR 0008). Each is the exact version the new vite-plus depends on.
+# of oxlint-config (ADR 0008). All but `vite-plus` take the exact version the new vite-plus depends on.
 #
 # `pnpm catalog-check` fails any pin of a vite-plus dependency that differs from the installed one's.
 #
