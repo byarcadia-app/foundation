@@ -4,11 +4,12 @@ import type {
   ExpoGlassEffect,
   ExpoRouter,
   ExpoSymbols,
+  ExpoSymbolViewProps,
   TypedExpoRouter,
 } from "#test/expo-modules.ts";
 
 import * as ui from "./index.ts";
-import type { GlassEffectModule, SymbolsModule, UiRouter } from "./index.ts";
+import type { GlassEffectModule, SymbolsModule, SymbolViewProps, UiRouter } from "./index.ts";
 
 describe("the modules an app imports from ui", () => {
   test("ui exports the accessibility, color scheme and haptics modules", () => {
@@ -32,6 +33,10 @@ describe("the app's modules UiProvider takes", () => {
 
   test("expo-symbols' module fits, though it types a symbol's name as its SF Symbol union", () => {
     expectTypeOf<ExpoSymbols>().toExtend<SymbolsModule>();
+  });
+
+  test("expo-symbols' props fit the props the Package passes, an Android weight object included", () => {
+    expectTypeOf<ExpoSymbolViewProps>().toExtend<SymbolViewProps>();
   });
 
   test("expo-router's router fits, with typed routes or without", () => {
