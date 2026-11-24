@@ -30,6 +30,7 @@ export type ExpoGlassEffect = {
 
 type SFSymbol = "checkmark" | "chevron.left" | "xmark";
 type AndroidSymbol = "check" | "arrow_back" | "close";
+type AndroidSymbolWeight = { name: string; font: number };
 type SymbolWeight =
   | "unspecified"
   | "ultraLight"
@@ -41,16 +42,58 @@ type SymbolWeight =
   | "bold"
   | "heavy"
   | "black";
-type SymbolViewProps = {
+type SymbolScale = "default" | "unspecified" | "small" | "medium" | "large";
+type SymbolType = "monochrome" | "hierarchical" | "palette" | "multicolor";
+type ContentMode =
+  | "scaleToFill"
+  | "scaleAspectFit"
+  | "scaleAspectFill"
+  | "redraw"
+  | "center"
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "topLeft"
+  | "topRight"
+  | "bottomLeft"
+  | "bottomRight";
+type AnimationEffect = {
+  type: "bounce" | "pulse" | "scale";
+  wholeSymbol?: boolean;
+  direction?: "up" | "down";
+};
+type VariableAnimationSpec = {
+  reversing?: boolean;
+  nonReversing?: boolean;
+  cumulative?: boolean;
+  iterative?: boolean;
+  hideInactiveLayers?: boolean;
+  dimInactiveLayers?: boolean;
+};
+type AnimationSpec = {
+  effect?: AnimationEffect;
+  repeating?: boolean;
+  repeatCount?: number;
+  speed?: number;
+  variableAnimationSpec?: VariableAnimationSpec;
+};
+
+/** expo-symbols' `SymbolViewProps`. */
+export type ExpoSymbolViewProps = {
   name: SFSymbol | { ios?: SFSymbol; android?: AndroidSymbol; web?: AndroidSymbol };
   fallback?: ReactNode;
-  weight?: SymbolWeight | { ios: SymbolWeight; android: "normal" | "bold" };
+  type?: SymbolType;
+  scale?: SymbolScale;
+  weight?: SymbolWeight | { ios: SymbolWeight; android: AndroidSymbolWeight };
   colors?: ColorValue | ColorValue[];
   size?: number;
   tintColor?: ColorValue;
+  resizeMode?: ContentMode;
+  animationSpec?: AnimationSpec;
 } & ViewProps;
 
-declare function SymbolView(props: SymbolViewProps): JSX.Element;
+declare function SymbolView(props: ExpoSymbolViewProps): JSX.Element;
 
 /** `typeof Symbols` for `import * as Symbols from "expo-symbols"`. */
 export type ExpoSymbols = { SymbolView: typeof SymbolView };

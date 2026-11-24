@@ -44,6 +44,16 @@ type GlassEffectModule = {
 /** An SF Symbol's weight, from expo-symbols' `SymbolWeight`. */
 type SymbolWeight = "unspecified" | "ultraLight" | "thin" | "light" | "regular" | "medium" | "semibold" | "bold" | "heavy" | "black";
 /**
+ * A Material Symbols font for one weight on Android, from expo-symbols' `AndroidSymbolWeight`, such as
+ * the one `expo-symbols/androidWeights/bold` exports.
+ */
+type AndroidSymbolWeight = {
+  /** The font's name, such as `MaterialSymbols_700Bold`. */
+  name: string;
+  /** The font file's asset, as `require` returns it. */
+  font: number;
+};
+/**
  * The props of expo-symbols' `SymbolView` that the Package passes, as wide as the SDK takes each, so
  * the SDK's own props fit them. The Package passes a name and one weight.
  */
@@ -57,7 +67,7 @@ type SymbolViewProps = {
   size?: number;
   weight?: SymbolWeight | {
     ios: SymbolWeight;
-    android: string;
+    android: AndroidSymbolWeight;
   };
   tintColor?: ColorValue;
 };
