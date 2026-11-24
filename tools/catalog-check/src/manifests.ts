@@ -43,3 +43,18 @@ export function manifestOf(root: string, dir?: string): Manifest {
 export function unitManifests(root: string, groups?: UnitGroup[]): Manifest[] {
   return listUnits(manifestSchema, root, groups).map(({ manifest }) => toManifest(manifest));
 }
+
+const installedSchema = z.object({ version: z.string(), dependencies: versionsSchema });
+
+/** The `vite-plus` that `pnpm install` put in the repository at `root`. */
+export type InstalledVitePlus = {
+  version: string;
+  /** The version it depends on each of its dependencies at, as its manifest writes it. */
+  dependencies: Record<string, string>;
+};
+
+/** The `vite-plus` in the root `node_modules` of the repository at `root`. */
+export function installedVitePlus(root: string): InstalledVitePlus {
+  const { version, dependencies } = readManifest(installedSchema, root, "node_modules/vite-plus");
+  return { version, dependencies: dependencies ?? {} };
+}

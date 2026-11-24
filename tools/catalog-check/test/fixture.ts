@@ -29,10 +29,26 @@ function catalogLines(versions: Record<string, string>): string {
     .join("");
 }
 
-/** The `pnpm-workspace.yaml` with a catalog that holds the oldest-SDK block and `others`. */
+/** The core that the fixture's vite-plus depends on, as `vite`. */
+export const viteCore = "npm:@voidzero-dev/vite-plus-core@1.6.0";
+
+/**
+ * The `pnpm-workspace.yaml` with a catalog that holds the oldest-SDK block, then `vite`,
+ * `vite-plus` and `others`.
+ */
 export function workspace(others: Record<string, string> = {}, sdk = oldestSdkIgnores): string {
   const block = catalogLines(Object.fromEntries(Object.keys(sdk).map((name) => [name, "1.2.3"])));
-  return `catalog:\n  # ${oldestSdkComment}.\n${block}  # The rest.\n${catalogLines(others)}\npeerDependencyRules: {}\n`;
+  const rest = catalogLines({ vite: viteCore, "vite-plus": "1.6.0", ...others });
+  return `catalog:\n  # ${oldestSdkComment}.\n${block}  # The rest.\n${rest}\npeerDependencyRules: {}\n`;
+}
+
+/** The manifest of the vite-plus that `pnpm install` put in the fixture, at `version`. */
+export function installedVitePlus(version = "1.6.0"): string {
+  return JSON.stringify({
+    name: "vite-plus",
+    version,
+    dependencies: { oxlint: "=1.93.0", vite: viteCore },
+  });
 }
 
 /** The `.github/dependabot.yml` whose ignore entries are `ignores`, by dependency. */
@@ -54,7 +70,11 @@ export function repository(): string {
   });
   write(root, "pnpm-workspace.yaml", workspace({ zod: "4.6.7" }));
   write(root, ".github/dependabot.yml", dependabot());
-  writeManifest(root, "package.json", { name: "root", devDependencies: { zod: "catalog:" } });
+  write(root, "node_modules/vite-plus/package.json", installedVitePlus());
+  writeManifest(root, "package.json", {
+    name: "root",
+    devDependencies: { "vite-plus": "catalog:", zod: "catalog:" },
+  });
   writeManifest(root, "packages/a/package.json", {
     name: "@fixture/a",
     peerDependencies: { zod: "^4.0.0" },
@@ -63,6 +83,11 @@ export function repository(): string {
     name: "@fixture/bundle-check",
     private: true,
     devDependencies: { zod: "catalog:" },
+  });
+  writeManifest(root, "tools/lint/package.json", {
+    name: "@fixture/lint",
+    devDependencies: { oxlint: "1.93.0" },
+    peerDependencies: { oxlint: "1.93.0" },
   });
   return root;
 }

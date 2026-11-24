@@ -1,6 +1,13 @@
 import { expect, test } from "vite-plus/test";
 
-import { dependabot, repository, workspace, write, writeManifest } from "#test/fixture.ts";
+import {
+  dependabot,
+  installedVitePlus,
+  repository,
+  workspace,
+  write,
+  writeManifest,
+} from "#test/fixture.ts";
 
 import { checkCatalog, oldestSdkIgnores } from "./catalog-check.ts";
 
@@ -169,4 +176,40 @@ test("a comment above the key covers the first exclusion under it", () => {
   write(root, "pnpm-workspace.yaml", `${body}# Why.\nminimumReleaseAgeExclude:\n  - covered\n`);
 
   expect(checkCatalog(root)).toEqual([]);
+});
+
+test("a dependency or peer that follows Vite+ at another version than vite-plus depends on fails", () => {
+  const root = repository();
+  writeManifest(root, "tools/lint/package.json", {
+    name: "@fixture/lint",
+    devDependencies: { oxlint: "1.94.0" },
+    peerDependencies: { oxlint: "1.92.0" },
+  });
+
+  expect(checkCatalog(root)).toEqual([
+    "@fixture/lint: oxlint@1.94.0 is not the oxlint@1.93.0 that vite-plus@1.6.0 depends on. A pin that follows Vite+ moves with it.",
+    "@fixture/lint: the peer oxlint@1.92.0 is not the oxlint@1.93.0 that vite-plus@1.6.0 depends on. A pin that follows Vite+ moves with it.",
+  ]);
+});
+
+test("a catalog entry that follows Vite+ at another version than vite-plus depends on fails", () => {
+  const root = repository();
+  write(
+    root,
+    "pnpm-workspace.yaml",
+    workspace({ zod: "4.6.7", vite: "npm:@voidzero-dev/vite-plus-core@1.5.0" }),
+  );
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: the catalog's vite@npm:@voidzero-dev/vite-plus-core@1.5.0 is not the vite@npm:@voidzero-dev/vite-plus-core@1.6.0 that vite-plus@1.6.0 depends on. A pin that follows Vite+ moves with it.",
+  ]);
+});
+
+test("a catalog that pins another vite-plus than the installed one asks for an install", () => {
+  const root = repository();
+  write(root, "node_modules/vite-plus/package.json", installedVitePlus("1.5.0"));
+
+  expect(checkCatalog(root)).toEqual([
+    "node_modules: vite-plus@1.5.0 is installed, and the catalog pins 1.6.0. Run `pnpm install`.",
+  ]);
 });
