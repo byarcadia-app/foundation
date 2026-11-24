@@ -58,9 +58,11 @@ overrides:
 # Every unit that lists one of these takes its version from here, as `catalog:`; `pnpm pack` writes
 # the concrete version into the packed `package.json`.
 #
-# One Vite+ bump is one change across five pins: the `vite` and `vite-plus` entries here, and
-# anti-slop's `@oxlint/plugins`, `oxlint` dev dependency and `oxlint` peer, which match the exact
-# oxlint the new vite-plus depends on.
+# One Vite+ bump is one change across seven pins: the `vite` and `vite-plus` entries here,
+# anti-slop's `@oxlint/plugins`, and the `oxlint` dev dependency and `oxlint` peer of anti-slop and
+# of oxlint-config (ADR 0008). Each is the exact version the new vite-plus depends on.
+#
+# `pnpm catalog-check` fails any pin of a vite-plus dependency that differs from the installed one's.
 #
 # A dependency that brings an optional peer of vite-plus-core, as uniwind brings jiti, can split
 # vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus

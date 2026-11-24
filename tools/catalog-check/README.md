@@ -30,5 +30,10 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 - No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
   `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 - Every version in a manifest is exact, `workspace:` or `catalog:`.
+- A pin that follows Vite+ is the version the installed `vite-plus` depends on. A pin follows Vite+
+  when it names one of the `dependencies` of `node_modules/vite-plus/package.json`: a catalog entry,
+  or a dependency, dev dependency or peer of a manifest. It drops the `=` that vite-plus writes
+  before an exact version. A catalog `vite-plus` other than the installed one fails first, and asks
+  for `pnpm install`.
 - Every entry of `minimumReleaseAgeExclude`, `trustPolicyExclude` and `overrides` in
   `pnpm-workspace.yaml` has a comment above it, or above its key when it is the key's first.

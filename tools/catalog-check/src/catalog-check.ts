@@ -1,4 +1,4 @@
-import { manifestOf, unitManifests } from "./manifests.ts";
+import { installedVitePlus, manifestOf, unitManifests } from "./manifests.ts";
 import { satisfies } from "./ranges.ts";
 import { catalog, catalogBlocks, dependabotIgnores, uncommentedEntries } from "./workspace.ts";
 
@@ -136,6 +136,60 @@ function versionsArePinned(root: string): string[] {
   );
 }
 
+/** A pin of the repository: where it is, what it says, and the dependency it pins. */
+type Pin = { where: string; dependency: string; version: string };
+
+function pinsOf(root: string): Pin[] {
+  const inCatalog = [...catalog(root)].map(([dependency, version]) => ({
+    where: "pnpm-workspace.yaml: the catalog's",
+    dependency,
+    version,
+  }));
+  const inManifests = [manifestOf(root), ...unitManifests(root)].flatMap(
+    ({ name, versions, peers }) => [
+      ...Object.entries(versions).map(([dependency, version]) => ({
+        where: `${name}:`,
+        dependency,
+        version,
+      })),
+      ...Object.entries(peers).map(([dependency, version]) => ({
+        where: `${name}: the peer`,
+        dependency,
+        version,
+      })),
+    ],
+  );
+  return [...inCatalog, ...inManifests];
+}
+
+/**
+ * A pin follows Vite+ when it names a dependency of the installed vite-plus: it must be the version
+ * vite-plus depends on, whose leading `=` it drops. `catalog:` and `workspace:` pin nothing here.
+ */
+function pinsFollowVitePlus(root: string): string[] {
+  const vitePlus = installedVitePlus(root);
+  const catalogued = catalog(root).get("vite-plus");
+  if (catalogued !== vitePlus.version) {
+    return [
+      `node_modules: vite-plus@${vitePlus.version} is installed, and the catalog pins ${catalogued ?? "none"}. Run \`pnpm install\`.`,
+    ];
+  }
+  const follows = new Map(
+    Object.entries(vitePlus.dependencies).map(([name, version]) => [
+      name,
+      version.replace(/^=/, ""),
+    ]),
+  );
+  return pinsOf(root).flatMap(({ where, dependency, version }) => {
+    const expected = follows.get(dependency);
+    return expected === undefined || expected === version || /^(?:catalog|workspace):/.test(version)
+      ? []
+      : [
+          `${where} ${dependency}@${version} is not the ${dependency}@${expected} that vite-plus@${vitePlus.version} depends on. A pin that follows Vite+ moves with it.`,
+        ];
+  });
+}
+
 function workspaceEntriesCarryReasons(root: string): string[] {
   return uncommentedEntries(root).map(
     (entry) =>
@@ -153,6 +207,7 @@ export function checkCatalog(root: string): string[] {
     ...peerRangesTakeCatalogVersions(root),
     ...packagesDependOnAppOwned(root),
     ...versionsArePinned(root),
+    ...pinsFollowVitePlus(root),
     ...workspaceEntriesCarryReasons(root),
   ];
 }
