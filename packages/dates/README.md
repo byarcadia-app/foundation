@@ -4,6 +4,8 @@ Calendar days, weeks and months for Expo apps, in the device's time zone, and th
 app's language. Days count from local midnight, so a change to or from daylight saving time moves no
 date. The labels come from `Intl.DateTimeFormat` in the language the app passes, and
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
+`timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
+`durationChangeLabel` write a span of seconds and its change in en, de and pl.
 
 ## Install
 
@@ -16,7 +18,9 @@ pnpm add @byarcadia-app/dates
 The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
+read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
+`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
+pl, and the Polish plural rule, itself.
 
 ## Setup
 
@@ -104,6 +108,54 @@ entries reads it:
 - `now` defaults to the time of the call. A label rendered once does not move past midnight by
   itself.
 
+## Time of day
+
+`timeLabel(language, date, { timeZone, hour12? })` reads the wall clock of an instant in an IANA
+time zone, rounded to the nearest minute:
+
+| `date`, in `Europe/Warsaw` | `hour12: false` | `hour12: true` |
+| -------------------------- | --------------- | -------------- |
+| 06:46:29                   | `06:46`         | `6:46 AM`      |
+| 06:46:30                   | `06:47`         | `6:47 AM`      |
+
+- `timeZone` is the zone of the place the time belongs to, such as `Europe/Warsaw`. The device's
+  own zone plays no part: a place abroad reads its own clock.
+- A change of offset in that zone moves the label with the wall clock. When the clocks go forward,
+  a time that rounds into the skipped hour reads after it: 01:59:30 reads `03:00`. When they go
+  back, the repeated hour reads twice.
+- `hour12` left out, the hour cycle is the one `Intl` resolves for the device's own locale, read
+  from `resolvedOptions().hour12`, not the one of `language`: an English app on a device whose
+  locale resolves a 24-hour clock reads `06:47`. An app that reads the setting another way passes
+  it.
+- A 24-hour time takes two digits for the hour, `06:47`, and midnight reads `00:00`. The words of a
+  12-hour time, `AM` and `PM`, come from `Intl` in `language`.
+
+## Durations
+
+`durationLabel(language, seconds, style?)` writes a span of time in hours and minutes, rounded to
+the nearest minute. `durationChangeLabel(language, seconds, style)` writes how much a span changed,
+signed and rounded to the nearest second:
+
+| export                                          | `en`                         | `de`                          | `pl`                       |
+| ----------------------------------------------- | ---------------------------- | ----------------------------- | -------------------------- |
+| `durationLabel(language, 33120)`                | `9 h 12 m`                   | `9 Std. 12 Min.`              | `9 godz. 12 min`           |
+| `durationLabel(language, 33120, "spoken")`      | `9 hours 12 minutes`         | `9 Stunden 12 Minuten`        | `9 godzin 12 minut`        |
+| `durationChangeLabel(language, -165, "long")`   | `−2 min 45 s`                | `−2 Min. 45 Sek.`             | `−2 min 45 sek.`           |
+| `durationChangeLabel(language, -165, "short")`  | `−2m 45s`                    | `−2 min 45 s`                 | `−2 min 45 s`              |
+| `durationChangeLabel(language, -165, "spoken")` | `minus 2 minutes 45 seconds` | `minus 2 Minuten 45 Sekunden` | `minus 2 minuty 45 sekund` |
+
+- `durationLabel` always shows the hours, and the minutes in two digits: `0 h 05 m`, `24 h 00 m`.
+  `style` defaults to `"written"`.
+- `durationChangeLabel` leads with its largest unit, and each unit after it takes two digits:
+  `−45 s`, `−2 min 05 s`, `+1 h 02 min 45 s`. A shorter span reads `−` (U+2212), a longer one `+`,
+  and no change `0 s`, with no sign. A half second rounds away from zero.
+- `long` fits a line with room and `short` one without, such as a widget.
+- `spoken` names each unit in words, for a screen reader's `accessibilityLabel`, and leaves out a
+  unit it does not count: `24 hours`, `minus 45 seconds`. It takes each language's plural forms:
+  `1 minuta`, `2 minuty`, `5 minut`, `22 minuty`, `12 minut`.
+- `language` reads by its primary subtag, `pl-PL` as `pl`. A language other than en, de and pl
+  reads in English.
+
 ## Month segment
 
 `monthSegment(date)` writes the month as `YYYY-MM`, such as `2026-11`, for a route segment or a key.
@@ -120,12 +172,17 @@ The Package reports nothing and shows nothing.
 - A label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as ECMA-402
   specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
+- `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
+- `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
+  `durationChangeLabel` for a non-finite one. Its message names the value.
 
 ## Testing
 
 The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
 Pass a language and a `Date`; a label can read slightly differently on Node than on a device (see
-[Peers](#peers)).
+[Peers](#peers)). A test of `timeLabel` passes `hour12`, so the machine's locale does not decide the
+hour cycle, and ICU writes the space before `AM` as a space or a narrow no-break space, by its
+version.
 
 ## Agent skill
 
@@ -146,6 +203,8 @@ The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
 words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
+`timeLabel`, `durationLabel` and `durationChangeLabel` come from no app: Daylight Arc's sun times
+([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61)) ask for them.
 
 ## License
 

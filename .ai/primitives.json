@@ -417,7 +417,7 @@
       "id": "dates-package",
       "name": "dates Package",
       "group": "dates",
-      "summary": "Calendar days, weeks and months and their Intl labels for Expo apps: the entry point, manifest, build and test config",
+      "summary": "Calendar days, times of day, durations and their labels for Expo apps: the entry point, manifest, build and test config",
       "code": ["packages/dates"],
       "docs": [
         "packages/dates/README.md#install",
@@ -441,6 +441,22 @@
       "summary": "Names a date or a month through Intl in the app's language, and a recent day as today, yesterday or its weekday",
       "code": ["packages/dates/src/labels.ts", "packages/dates/src/relative-day-label.ts"],
       "docs": ["packages/dates/README.md#labels", "packages/dates/README.md#relativedaylabel"]
+    },
+    {
+      "id": "dates-time-label",
+      "name": "The time of day",
+      "group": "dates",
+      "summary": "Reads the wall clock of an instant in an IANA time zone, rounded to the minute, on the device's hour cycle",
+      "code": ["packages/dates/src/time-label.ts"],
+      "docs": ["packages/dates/README.md#time-of-day"]
+    },
+    {
+      "id": "dates-duration-labels",
+      "name": "The duration labels",
+      "group": "dates",
+      "summary": "Writes and speaks a span of seconds and its signed change in en, de and pl, with their plural forms",
+      "code": ["packages/dates/src/duration-label.ts", "packages/dates/src/unit-words.ts"],
+      "docs": ["packages/dates/README.md#durations"]
     },
     {
       "id": "dates-month-segment",

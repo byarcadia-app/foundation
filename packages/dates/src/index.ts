@@ -14,6 +14,10 @@ export {
   monthYearLabel,
   sentenceCase,
 } from "./labels.ts";
+export { durationChangeLabel, durationLabel } from "./duration-label.ts";
+export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration-label.ts";
 export { monthOfSegment, monthSegment } from "./month-segment.ts";
 export { relativeDayLabel } from "./relative-day-label.ts";
 export type { RelativeDayLabels } from "./relative-day-label.ts";
+export { timeLabel } from "./time-label.ts";
+export type { TimeLabelOptions } from "./time-label.ts";

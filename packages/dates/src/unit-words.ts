@@ -1,0 +1,99 @@
+export type Unit = "hour" | "minute" | "second";
+
+/** CLDR's integer plural categories. English and German spell `few` and `many` alike. */
+type PluralCategory = "one" | "few" | "many";
+
+/** How one language writes and speaks the units of a duration. */
+export type UnitWords = {
+  /** After an hour and a minute count in `durationLabel`: `9 h 12 m`. */
+  written: Record<"hour" | "minute", string>;
+  /** After each count of a long change: `2 min 45 s`. */
+  long: Record<Unit, string>;
+  /** After each count of a short change, and whether a space parts them: `2m 45s`, `2 min 45 s`. */
+  short: { units: Record<Unit, string>; spaced: boolean };
+  /** Each unit in words, by plural category. */
+  spoken: Record<Unit, Record<PluralCategory, string>>;
+  minus: string;
+  plus: string;
+  pluralCategory: (count: number) => PluralCategory;
+};
+
+function oneOrMany(count: number): PluralCategory {
+  return count === 1 ? "one" : "many";
+}
+
+// CLDR's Polish integer rule: one for 1, few for 2–4 outside 12–14, many for the rest, 0 included.
+function polishPluralCategory(count: number): PluralCategory {
+  const lastDigit = count % 10;
+  const lastTwo = count % 100;
+
+  if (count === 1) {
+    return "one";
+  }
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) {
+    return "few";
+  }
+
+  return "many";
+}
+
+const english: UnitWords = {
+  written: { hour: "h", minute: "m" },
+  long: { hour: "h", minute: "min", second: "s" },
+  short: { units: { hour: "h", minute: "m", second: "s" }, spaced: false },
+  spoken: {
+    hour: { one: "hour", few: "hours", many: "hours" },
+    minute: { one: "minute", few: "minutes", many: "minutes" },
+    second: { one: "second", few: "seconds", many: "seconds" },
+  },
+  minus: "minus",
+  plus: "plus",
+  pluralCategory: oneOrMany,
+};
+
+const german: UnitWords = {
+  written: { hour: "Std.", minute: "Min." },
+  long: { hour: "Std.", minute: "Min.", second: "Sek." },
+  short: { units: { hour: "h", minute: "min", second: "s" }, spaced: true },
+  spoken: {
+    hour: { one: "Stunde", few: "Stunden", many: "Stunden" },
+    minute: { one: "Minute", few: "Minuten", many: "Minuten" },
+    second: { one: "Sekunde", few: "Sekunden", many: "Sekunden" },
+  },
+  minus: "minus",
+  plus: "plus",
+  pluralCategory: oneOrMany,
+};
+
+const polish: UnitWords = {
+  written: { hour: "godz.", minute: "min" },
+  long: { hour: "godz.", minute: "min", second: "sek." },
+  short: { units: { hour: "h", minute: "min", second: "s" }, spaced: true },
+  spoken: {
+    hour: { one: "godzina", few: "godziny", many: "godzin" },
+    minute: { one: "minuta", few: "minuty", many: "minut" },
+    second: { one: "sekunda", few: "sekundy", many: "sekund" },
+  },
+  minus: "minus",
+  plus: "plus",
+  pluralCategory: polishPluralCategory,
+};
+
+/** The words of `language` by its primary subtag, `pl-PL` as `pl`; English for any other. */
+export function unitWords(language: string): UnitWords {
+  const primary = language.toLowerCase().split(/[-_]/u)[0];
+
+  if (primary === "de") {
+    return german;
+  }
+  if (primary === "pl") {
+    return polish;
+  }
+
+  return english;
+}
+
+/** A count with its unit in words: `1 minuta`, `2 minuty`, `5 minut`. */
+export function spokenCount(words: UnitWords, unit: Unit, count: number): string {
+  return `${count} ${words.spoken[unit][words.pluralCategory(count)]}`;
+}

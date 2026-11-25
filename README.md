@@ -12,7 +12,7 @@ linted or tested. Each one is versioned on its own.
 | [`biometrics`](packages/biometrics/README.md)           | biometric unlock and an app lock             |
 | [`data-export`](packages/data-export/README.md)         | the file a person exports and imports back   |
 | [`database`](packages/database/README.md)               | Drizzle on expo-sqlite, a migration gate     |
-| [`dates`](packages/dates/README.md)                     | local calendar days and their labels         |
+| [`dates`](packages/dates/README.md)                     | calendar days, times of day and durations    |
 | [`error-reporting`](packages/error-reporting/README.md) | Sentry with privacy defaults                 |
 | [`i18n`](packages/i18n/README.md)                       | i18next options and plural rules             |
 | [`payments`](packages/payments/README.md)               | RevenueCat purchases and paywalls            |
