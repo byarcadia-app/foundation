@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-dates
-description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, labels come from Intl.DateTimeFormat in i18next's active language, and relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date or a month on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, date and time labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
 ---
 
 # @byarcadia-app/dates
@@ -15,10 +15,12 @@ README.
 - A date or a month shown on screen in the language the app shows, not the phone's.
 - A list of entries that reads a recent day as today, yesterday or its weekday.
 - A month carried in a route or a key as `YYYY-MM`.
+- A time of day of a place, in that place's time zone, rounded to the minute.
+- A span of seconds, or its change, on screen or read by a screen reader.
 
-Call `Intl.DateTimeFormat` directly for a time of day or a format the labels below do not cover,
-with the same `i18n.language`. A date in a time zone other than the device's is out of the
-Package's reach.
+Call `Intl.DateTimeFormat` directly for a format the labels below do not cover, with the same
+`i18n.language`. The calendar functions read the device's time zone; only `timeLabel` takes
+another.
 
 ## Set it up in an Expo Router app
 
@@ -26,15 +28,16 @@ Take these steps in order; the Setup section below holds the code they put in th
 
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/dates`, `i18next` and `react-i18next`;
-   - the app's own date helpers: each `toLocaleDateString`, `Intl.DateTimeFormat`,
-     `toDateString()` comparison, and each `86_400_000` or `24 * 60 * 60 * 1000`;
+   - the app's own date helpers: each `toLocaleDateString`, `toLocaleTimeString`,
+     `Intl.DateTimeFormat`, `toDateString()` comparison, each `86_400_000` or `24 * 60 * 60 * 1000`,
+     and each hand-built `h`, `min` or `s` label;
    - the app's translation bundles, for words for today and yesterday.
 2. Install with pnpm, as the Install section below shows.
 3. Before showing `relativeDayLabel`, add the words for today and yesterday to each language's
    bundle, and ask the owner for the copy.
 4. Replace each hand-written helper with its function below: a comparison by `toDateString()` or by
    24 hours with `isSameDay`, a hand-built label with the label that reads the same. Pass
-   `i18n.language` as `language`.
+   `i18n.language` as `language`, and a duration's `"spoken"` label as its `accessibilityLabel`.
 5. Run the app's type check and tests, then the app. A test that expects a label holds Node's text,
    which can read slightly differently from a device's.
 
@@ -55,7 +58,9 @@ pnpm add @byarcadia-app/dates
 The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
-read slightly differently on Android, on iOS and on Node, where tests run.
+read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
+`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
+pl, and the Polish plural rule, itself.
 
 <!-- /README.md#peers -->
 
@@ -161,6 +166,62 @@ entries reads it:
 
 <!-- /README.md#relativedaylabel -->
 
+<!-- README.md#time-of-day -->
+
+## Time of day
+
+`timeLabel(language, date, { timeZone, hour12? })` reads the wall clock of an instant in an IANA
+time zone, rounded to the nearest minute:
+
+| `date`, in `Europe/Warsaw` | `hour12: false` | `hour12: true` |
+| -------------------------- | --------------- | -------------- |
+| 06:46:29                   | `06:46`         | `6:46 AM`      |
+| 06:46:30                   | `06:47`         | `6:47 AM`      |
+
+- `timeZone` is the zone of the place the time belongs to, such as `Europe/Warsaw`. The device's
+  own zone plays no part: a place abroad reads its own clock.
+- A change of offset in that zone moves the label with the wall clock. When the clocks go forward,
+  a time that rounds into the skipped hour reads after it: 01:59:30 reads `03:00`. When they go
+  back, the repeated hour reads twice.
+- `hour12` left out, the hour cycle is the one `Intl` resolves for the device's own locale, read
+  from `resolvedOptions().hour12`, not the one of `language`: an English app on a device whose
+  locale resolves a 24-hour clock reads `06:47`. An app that reads the setting another way passes
+  it.
+- A 24-hour time takes two digits for the hour, `06:47`, and midnight reads `00:00`. The words of a
+  12-hour time, `AM` and `PM`, come from `Intl` in `language`.
+
+<!-- /README.md#time-of-day -->
+
+<!-- README.md#durations -->
+
+## Durations
+
+`durationLabel(language, seconds, style?)` writes a span of time in hours and minutes, rounded to
+the nearest minute. `durationChangeLabel(language, seconds, style)` writes how much a span changed,
+signed and rounded to the nearest second:
+
+| export                                          | `en`                         | `de`                          | `pl`                       |
+| ----------------------------------------------- | ---------------------------- | ----------------------------- | -------------------------- |
+| `durationLabel(language, 33120)`                | `9 h 12 m`                   | `9 Std. 12 Min.`              | `9 godz. 12 min`           |
+| `durationLabel(language, 33120, "spoken")`      | `9 hours 12 minutes`         | `9 Stunden 12 Minuten`        | `9 godzin 12 minut`        |
+| `durationChangeLabel(language, -165, "long")`   | `−2 min 45 s`                | `−2 Min. 45 Sek.`             | `−2 min 45 sek.`           |
+| `durationChangeLabel(language, -165, "short")`  | `−2m 45s`                    | `−2 min 45 s`                 | `−2 min 45 s`              |
+| `durationChangeLabel(language, -165, "spoken")` | `minus 2 minutes 45 seconds` | `minus 2 Minuten 45 Sekunden` | `minus 2 minuty 45 sekund` |
+
+- `durationLabel` always shows the hours, and the minutes in two digits: `0 h 05 m`, `24 h 00 m`.
+  `style` defaults to `"written"`.
+- `durationChangeLabel` leads with its largest unit, and each unit after it takes two digits:
+  `−45 s`, `−2 min 05 s`, `+1 h 02 min 45 s`. A shorter span reads `−` (U+2212), a longer one `+`,
+  and no change `0 s`, with no sign. A half second rounds away from zero.
+- `long` fits a line with room and `short` one without, such as a widget.
+- `spoken` names each unit in words, for a screen reader's `accessibilityLabel`, and leaves out a
+  unit it does not count: `24 hours`, `minus 45 seconds`. It takes each language's plural forms:
+  `1 minuta`, `2 minuty`, `5 minut`, `22 minuty`, `12 minut`.
+- `language` reads by its primary subtag, `pl-PL` as `pl`. A language other than en, de and pl
+  reads in English.
+
+<!-- /README.md#durations -->
+
 <!-- README.md#month-segment -->
 
 ## Month segment
@@ -180,9 +241,13 @@ The Package reports nothing and shows nothing.
 
 - `monthOfSegment` returns `null` for a segment it cannot read. A route that takes a month handles
   it, such as by redirecting to the current month.
-- A label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as ECMA-402
-  specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
+- A date or time label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as
+  ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
+  labels read any language tag, a malformed one in English. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
+- `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
+- `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
+  `durationChangeLabel` for a non-finite one. Its message names the value.
 
 <!-- /README.md#errors -->
 

@@ -34,6 +34,24 @@ export declare function monthLabel(language: string, date: Date, now?: Date): st
 export declare function monthYearLabel(language: string, date: Date): string;
 /** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
 export declare function sentenceCase(label: string, language: string): string;
+/** `written` for the screen, `9 h 12 m`; `spoken` for a screen reader, `9 hours 12 minutes`. */
+type DurationLabelStyle = "written" | "spoken";
+/**
+ * `long`, `−2 min 45 s`, where the line has room; `short`, `−2m 45s`, where it has none; `spoken`,
+ * `minus 2 minutes 45 seconds`, for a screen reader.
+ */
+type DurationChangeLabelStyle = "long" | "short" | "spoken";
+/**
+ * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
+ * `9 godz. 12 min`. The hours always show and the minutes take two digits: `0 h 05 m`, `24 h 00 m`.
+ */
+export declare function durationLabel(language: string, seconds: number, style?: DurationLabelStyle): string;
+/**
+ * How much a duration changed, signed and rounded to the nearest second: `−2 min 45 s`, `−2m 45s`,
+ * `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two digits, and no change
+ * reads `0 s` with no sign.
+ */
+export declare function durationChangeLabel(language: string, seconds: number, style: DurationChangeLabelStyle): string;
 /** The month as `YYYY-MM`, for a route segment or a key. */
 export declare function monthSegment(date: Date): string;
 /** A `YYYY-MM` segment read back as its month's first day at midnight, or `null` for anything else. */
@@ -49,4 +67,16 @@ interface RelativeDayLabels {
  * as today.
  */
 export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, now?: Date): string;
-export type { RelativeDayLabels };
+/** The zone to read the clock in, and the hour cycle when the app overrides the device's. */
+type TimeLabelOptions = {
+  /** An IANA time zone, such as `Europe/Warsaw`. */
+  timeZone: string;
+  /** `true` for a 12-hour clock, `false` for 24-hour. The device's locale decides when it is left out. */
+  hour12?: boolean;
+};
+/**
+ * The wall-clock time of `date` in `options.timeZone`, rounded to the nearest minute: `06:47`,
+ * `6:47 AM`. 06:46:29 reads 06:46 and 06:46:30 reads 06:47.
+ */
+export declare function timeLabel(language: string, date: Date, options: TimeLabelOptions): string;
+export type { DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, TimeLabelOptions };
