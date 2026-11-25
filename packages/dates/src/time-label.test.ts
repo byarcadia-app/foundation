@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { timeLabel } from "#src/index.ts";
-import type { TimeLabelOptions } from "#src/index.ts";
+import { timeLabel } from "./index.ts";
+import type { TimeLabelOptions } from "./index.ts";
 
 // 06:46:29 and 06:46:30 on 23 November 2026 in New York, UTC−5.
 const beforeHalf = new Date("2026-11-23T11:46:29Z");

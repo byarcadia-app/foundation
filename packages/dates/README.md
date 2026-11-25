@@ -2,7 +2,7 @@
 
 Calendar days, weeks and months for Expo apps, in the device's time zone, and their labels in the
 app's language. Days count from local midnight, so a change to or from daylight saving time moves no
-date. The labels come from `Intl.DateTimeFormat` in the language the app passes, and
+date. The date and time labels come from `Intl.DateTimeFormat` in the language the app passes, and
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
 `timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
 `durationChangeLabel` write a span of seconds and its change in en, de and pl.
@@ -169,8 +169,9 @@ The Package reports nothing and shows nothing.
 
 - `monthOfSegment` returns `null` for a segment it cannot read. A route that takes a month handles
   it, such as by redirecting to the current month.
-- A label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as ECMA-402
-  specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
+- A date or time label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as
+  ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
+  labels read any language tag, a malformed one in English. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
 - `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
 - `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
@@ -179,8 +180,8 @@ The Package reports nothing and shows nothing.
 ## Testing
 
 The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
-Pass a language and a `Date`; a label can read slightly differently on Node than on a device (see
-[Peers](#peers)). A test of `timeLabel` passes `hour12`, so the machine's locale does not decide the
+Pass a language and a `Date`, or a number of seconds; a date or time label can read slightly
+differently on Node than on a device (see [Peers](#peers)). A test of `timeLabel` passes `hour12`, so the machine's locale does not decide the
 hour cycle, and ICU writes the space before `AM` as a space or a narrow no-break space, by its
 version.
 
@@ -203,8 +204,11 @@ The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
 words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
-`timeLabel`, `durationLabel` and `durationChangeLabel` come from no app: Daylight Arc's sun times
-([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61)) ask for them.
+`timeLabel`, `durationLabel` and `durationChangeLabel` come from no app, against
+[ADR 0006](../../docs/adr/0006-apps-reuse-code-through-packages.md), which extracts only what
+Grateful Me's production build runs: Daylight Arc's sun times
+([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61)) ask for them,
+and a second app would otherwise write them again.
 
 ## License
 

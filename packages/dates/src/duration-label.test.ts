@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { durationChangeLabel, durationLabel } from "#src/index.ts";
+import { durationChangeLabel, durationLabel } from "./index.ts";
 
 const nineTwelve = 9 * 3600 + 12 * 60;
 const minusTwoFortyFive = -(2 * 60 + 45);

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-dates
-description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, date and time labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
 ---
 
 # @byarcadia-app/dates
@@ -241,8 +241,9 @@ The Package reports nothing and shows nothing.
 
 - `monthOfSegment` returns `null` for a segment it cannot read. A route that takes a month handles
   it, such as by redirecting to the current month.
-- A label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as ECMA-402
-  specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. `monthSegment` of an
+- A date or time label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as
+  ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
+  labels read any language tag, a malformed one in English. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
 - `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
 - `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
