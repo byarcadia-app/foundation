@@ -1,4 +1,45 @@
 import * as z from "zod/mini";
+/** The permission as iOS reports it: granted, and whether iOS would still show its dialog. */
+type ReminderPermission = {
+  granted: boolean;
+  canAskAgain: boolean;
+};
+/** The two trigger types a reminder uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
+type ReminderTriggerTypes = {
+  readonly DAILY: string;
+  readonly WEEKLY: string;
+};
+/** A daily trigger, or a weekly one whose `weekday` runs from 1 for Sunday to 7 for Saturday. */
+type ReminderTrigger<Types extends ReminderTriggerTypes> = {
+  type: Types["DAILY"];
+  hour: number;
+  minute: number;
+} | {
+  type: Types["WEEKLY"];
+  weekday: number;
+  hour: number;
+  minute: number;
+};
+/** One reminder the Package schedules, named under the app's prefix. */
+type ReminderRequest<Content, Types extends ReminderTriggerTypes> = {
+  identifier: string;
+  content: Content;
+  trigger: ReminderTrigger<Types>;
+};
+/**
+ * The calls the Package makes on the app's expo-notifications module, which the app passes in
+ * whole. `Content` is the module's content input, so `content` is typed as the SDK types it.
+ */
+type ReminderNotifications<Content, Types extends ReminderTriggerTypes> = {
+  SchedulableTriggerInputTypes: Types;
+  getPermissionsAsync: () => Promise<ReminderPermission>;
+  requestPermissionsAsync: () => Promise<ReminderPermission>;
+  getAllScheduledNotificationsAsync: () => Promise<readonly {
+    identifier: string;
+  }[]>;
+  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
+  scheduleNotificationAsync: (request: ReminderRequest<Content, NoInfer<Types>>) => Promise<string>;
+};
 /** The trigger type a trial notice uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
 type TrialNoticeTriggerTypes = {
   readonly DATE: string;
@@ -44,47 +85,6 @@ type DatedReminder<Content> = {
   date: Date;
   /** Passed to the SDK as it is: a `data.url` equal to the tap's `href` makes a tap open it. */
   content: Content;
-};
-/** The permission as iOS reports it: granted, and whether iOS would still show its dialog. */
-type ReminderPermission = {
-  granted: boolean;
-  canAskAgain: boolean;
-};
-/** The two trigger types a reminder uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
-type ReminderTriggerTypes = {
-  readonly DAILY: string;
-  readonly WEEKLY: string;
-};
-/** A daily trigger, or a weekly one whose `weekday` runs from 1 for Sunday to 7 for Saturday. */
-type ReminderTrigger<Types extends ReminderTriggerTypes> = {
-  type: Types["DAILY"];
-  hour: number;
-  minute: number;
-} | {
-  type: Types["WEEKLY"];
-  weekday: number;
-  hour: number;
-  minute: number;
-};
-/** One reminder the Package schedules, named under the app's prefix. */
-type ReminderRequest<Content, Types extends ReminderTriggerTypes> = {
-  identifier: string;
-  content: Content;
-  trigger: ReminderTrigger<Types>;
-};
-/**
- * The calls the Package makes on the app's expo-notifications module, which the app passes in
- * whole. `Content` is the module's content input, so `content` is typed as the SDK types it.
- */
-type ReminderNotifications<Content, Types extends ReminderTriggerTypes> = {
-  SchedulableTriggerInputTypes: Types;
-  getPermissionsAsync: () => Promise<ReminderPermission>;
-  requestPermissionsAsync: () => Promise<ReminderPermission>;
-  getAllScheduledNotificationsAsync: () => Promise<readonly {
-    identifier: string;
-  }[]>;
-  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
-  scheduleNotificationAsync: (request: ReminderRequest<Content, NoInfer<Types>>) => Promise<string>;
 };
 /** The four rhythms. `notNow` is an answer too: the person declined, and nothing is scheduled. */
 export declare const REMINDER_CADENCES: readonly ["daily", "selectedDays", "weekly", "notNow"];

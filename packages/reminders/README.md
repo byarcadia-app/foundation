@@ -421,9 +421,8 @@ table below, and `SchedulableTriggerInputTypes` with `DAILY: "daily"` and `WEEKL
 | `scheduleNotificationAsync`         | `{ identifier, content, trigger }`, one per reminder |
 
 The module also carries the date trigger of the dated window and the trial notice, as
-expo-notifications does:
-`SchedulableTriggerInputTypes` has `DATE: "date"` too, and `scheduleNotificationAsync` takes a
-`{ type: DATE, date }` trigger.
+expo-notifications does: `SchedulableTriggerInputTypes` has `DATE: "date"` too, and
+`scheduleNotificationAsync` takes a `{ type: DATE, date }` trigger.
 
 `createNotificationTap` takes a `NotificationTapNotifications`: `DEFAULT_ACTION_IDENTIFIER`, `useLastNotificationResponse`, a hook
 that returns `undefined`, `null` or the last tap's response, and `clearLastNotificationResponse`.
@@ -451,7 +450,10 @@ The code comes from Grateful Me at
 `utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
 
 The dated window has no Grateful Me source: it is written here for Daylight Arc's golden hour
-reminder, [#370](https://github.com/byarcadia-app/foundation/issues/370).
+reminder, [#370](https://github.com/byarcadia-app/foundation/issues/370). This departs from
+[ADR 0006](../../docs/adr/0006-apps-reuse-code-through-packages.md), which takes a layer from
+Grateful Me's production build. The window extends the reminders layer, which qualifies, so that a
+Consumer App never writes to expo-notifications beside the Package's queue and id space.
 
 ## License
 

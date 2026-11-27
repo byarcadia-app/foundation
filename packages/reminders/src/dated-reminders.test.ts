@@ -148,11 +148,11 @@ describe("applyDatedReminders", () => {
     ["no permission", [golden(1, 14)], false],
   ])(
     "schedules nothing for %s, cancels the window before and resolves 0",
-    async (_, window, granted) => {
+    async (_, reminders, granted) => {
       const { applyDatedReminders, notifications } = createAppReminders();
       await applyDatedReminders(days(3), true);
 
-      const count = await applyDatedReminders(window, granted);
+      const count = await applyDatedReminders(reminders, granted);
 
       expect(count).toBe(0);
       expect(notifications.scheduled).toEqual([]);

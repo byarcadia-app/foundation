@@ -1,3 +1,4 @@
+import type { ReminderNotifications, ReminderTriggerTypes } from "./notifications.ts";
 import type {
   TrialNoticeContent,
   TrialNoticeNotifications,
@@ -18,9 +19,8 @@ export type DatedReminder<Content> = {
 type DatedNotifications<
   Content extends TrialNoticeContent,
   Types extends TrialNoticeTriggerTypes,
-> = TrialNoticeNotifications<Content, Types> & {
-  getAllScheduledNotificationsAsync: () => Promise<readonly { identifier: string }[]>;
-};
+> = TrialNoticeNotifications<Content, Types> &
+  Pick<ReminderNotifications<Content, ReminderTriggerTypes>, "getAllScheduledNotificationsAsync">;
 
 /** Where the window's ids live, and which other ids the Package holds: the rhythm's and the notice's. */
 type DatedIds = { datedPrefix: string; isHeld: (identifier: string) => boolean };
@@ -55,13 +55,13 @@ export async function replaceDatedReminders<
   const held = scheduled.filter(({ identifier }) => isHeld(identifier)).length;
   const now = Date.now();
   // A date that is not one compares false, so it is dropped.
-  const window = reminders
+  const ahead = reminders
     .filter(({ date }) => date.getTime() > now)
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, Math.max(0, IOS_SCHEDULED_LIMIT - held));
 
   await Promise.all(
-    window.map(({ date, content }, index) =>
+    ahead.map(({ date, content }, index) =>
       notifications.scheduleNotificationAsync({
         identifier: `${datedPrefix}${index}`,
         content,
@@ -69,5 +69,5 @@ export async function replaceDatedReminders<
       }),
     ),
   );
-  return window.length;
+  return ahead.length;
 }
