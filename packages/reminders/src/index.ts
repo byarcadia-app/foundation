@@ -18,6 +18,8 @@ export type { RemindersOnError, RemindersOperation } from "./report-error.ts";
 
 export type { ReminderPermissionState } from "./use-reminder-permission.ts";
 
+export type { DatedReminder } from "./dated-reminders.ts";
+
 export {
   REMINDER_CADENCES,
   reminderTimeFromDate,

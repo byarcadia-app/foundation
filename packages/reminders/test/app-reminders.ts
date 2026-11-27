@@ -24,7 +24,7 @@ export function createMemoryStorage(stored: ReminderSetting | null = null): Memo
   return storage;
 }
 
-type AppReminders = Reminders & {
+type AppReminders = Reminders<FakeContent> & {
   notifications: FakeNotifications;
   storage: MemoryStorage;
 };

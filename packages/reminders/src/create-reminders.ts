@@ -1,3 +1,5 @@
+import { replaceDatedReminders } from "./dated-reminders.ts";
+import type { DatedReminder } from "./dated-reminders.ts";
 import type {
   ReminderNotifications,
   ReminderPermission,
@@ -28,8 +30,9 @@ export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: ReminderNotifications<Content, Types>;
   /**
-   * The app's one prefix. The rhythm's ids are `<idPrefix>rhythm-<n>` and the trial notice's is
-   * `<idPrefix>trial-end`; each cancel reaches only its own.
+   * The app's one prefix. The rhythm's ids are `<idPrefix>rhythm-<n>`, the dated window's
+   * `<idPrefix>dated-<n>` and the trial notice's `<idPrefix>trial-end`; each cancel reaches only its
+   * own.
    */
   idPrefix: string;
   /** What the notification on `weekday` shows, read each time a rhythm is scheduled. */
@@ -45,22 +48,31 @@ export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   onError?: RemindersOnError;
 };
 
-export type Reminders = {
+/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
+export type Reminders<Content = never> = {
   /** What iOS reports; never shows its dialog. */
   readReminderPermission: () => Promise<ReminderPermission>;
   hasReminderPermission: () => Promise<boolean>;
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
-  /** Stores the rhythm, cancels every reminder, and schedules the rhythm with the permission. */
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
   applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
   /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
   rescheduleStoredReminder: () => Promise<void>;
+  /**
+   * The one writer of the dated window. Each call states the whole window: it cancels every dated
+   * reminder, then schedules one per date still ahead with the permission, and resolves how many.
+   */
+  applyDatedReminders: (
+    reminders: readonly DatedReminder<Content>[] | null,
+    isPermissionGranted: boolean,
+  ) => Promise<number>;
   /** The permission, read on mount and on every return to the foreground. */
   useReminderPermission: () => ReminderPermissionState;
 };
 
 /** What `createReminders` returns when the config has `trialNotice`. */
-export type RemindersWithTrialNotice<Content> = Reminders & {
+export type RemindersWithTrialNotice<Content> = Reminders<Content> & {
   /**
    * The one writer of the trial notice. Each call states the whole truth, so it cancels the notice
    * first and schedules one only for a date still ahead and with the permission.
@@ -85,7 +97,7 @@ export function createReminders<
     notifications: TrialNoticeNotifications<Content, Types>;
     trialNotice?: undefined;
   },
-): Reminders;
+): Reminders<Content>;
 export function createReminders<
   Content extends TrialNoticeContent,
   Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
@@ -93,15 +105,16 @@ export function createReminders<
   config: RemindersConfig<Content, Types> & {
     notifications: TrialNoticeNotifications<Content, Types>;
   },
-): Reminders | RemindersWithTrialNotice<Content> {
+): Reminders<Content> | RemindersWithTrialNotice<Content> {
   const { notifications } = config;
   if (config.idPrefix === "") {
     throw new Error(
       "createReminders needs a non-empty idPrefix: every identifier starts with an empty one, so the cancel would reach all of the app's notifications.",
     );
   }
-  // The two id spaces never overlap, so the rhythm's cancel cannot reach the notice.
+  // The three id spaces never overlap, so no cancel reaches another's ids.
   const rhythmPrefix = `${config.idPrefix}rhythm-`;
+  const datedPrefix = `${config.idPrefix}dated-`;
   const noticeId = `${config.idPrefix}trial-end`;
 
   // Never cached: iOS answers from its own record, and a copy goes stale once Settings changes it.
@@ -129,7 +142,7 @@ export function createReminders<
   };
 
   // Only names under the rhythm's prefix: cancelling all would take the app's other notifications,
-  // and the trial notice, with them.
+  // the dated window and the trial notice with them.
   const cancelReminders = async () => {
     const scheduled = await notifications.getAllScheduledNotificationsAsync();
     await Promise.all(
@@ -160,7 +173,7 @@ export function createReminders<
   };
 
   // Two overlapping cancel-then-schedule runs interleave, and can leave both rhythms scheduled or
-  // neither; each call, the notice's too, waits for the one before it.
+  // neither; each call, the window's and the notice's too, waits for the one before it.
   const enqueue = createQueue();
 
   const applyReminder: Reminders["applyReminder"] = (setting, isPermissionGranted) =>
@@ -177,12 +190,28 @@ export function createReminders<
       await replaceReminders(stored, await hasReminderPermission());
     });
 
-  const reminders: Reminders = {
+  const applyDatedReminders: Reminders<Content>["applyDatedReminders"] = (
+    dated,
+    isPermissionGranted,
+  ) =>
+    enqueue(() =>
+      replaceDatedReminders(
+        notifications,
+        {
+          datedPrefix,
+          isHeld: (identifier) => identifier.startsWith(rhythmPrefix) || identifier === noticeId,
+        },
+        { reminders: dated, isPermissionGranted },
+      ),
+    );
+
+  const reminders: Reminders<Content> = {
     readReminderPermission,
     hasReminderPermission,
     requestReminderPermission,
     applyReminder,
     rescheduleStoredReminder,
+    applyDatedReminders,
     useReminderPermission: createUseReminderPermission(readReminderPermission, config.onError),
   };
 

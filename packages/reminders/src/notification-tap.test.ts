@@ -110,6 +110,25 @@ describe("useNotificationTap", () => {
     expect(events).toEqual(["tap reminder:rhythm-0"]);
   });
 
+  it("counts a tap on a dated reminder as on the rhythm's, and opens the href its data carries", () => {
+    const { notifications, events, useNotificationTap } = createAppNotificationTap();
+    renderHook(() => useNotificationTap());
+
+    act(() => {
+      notifications.tap(tapResponse("reminder:dated-0"));
+    });
+    act(() => {
+      notifications.tap(tapResponse("reminder:dated-1", { data: { url: TRIAL_HREF } }));
+    });
+
+    expect(events).toEqual([
+      "tap reminder:dated-0",
+      "tap reminder:dated-1",
+      "clear",
+      `navigate ${TRIAL_HREF}`,
+    ]);
+  });
+
   it("ignores an action that is not the default one: no count, no navigation", () => {
     const { notifications, events, useNotificationTap } = createAppNotificationTap();
     renderHook(() => useNotificationTap());
