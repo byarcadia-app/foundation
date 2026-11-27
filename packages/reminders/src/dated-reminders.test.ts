@@ -205,13 +205,17 @@ describe("the limit of 64", () => {
     expect(notifications.scheduled).toHaveLength(64);
   });
 
-  it("counts neither its own window before nor the app's ids outside the prefix", async () => {
+  it("counts neither its own window before nor an id the Package does not hold", async () => {
     const { applyDatedReminders, notifications } = createAppReminders();
-    await notifications.scheduleNotificationAsync({
-      identifier: "app:own",
-      content: { body: "The app's own" },
-      trigger: { type: "date", date: at(1, 9) },
-    });
+    await Promise.all(
+      ["app:own", `${REMINDER_PREFIX}own`].map((identifier) =>
+        notifications.scheduleNotificationAsync({
+          identifier,
+          content: { body: "The app's own" },
+          trigger: { type: "date", date: at(1, 9) },
+        }),
+      ),
+    );
     await applyDatedReminders(days(64), true);
 
     expect(await applyDatedReminders(days(70), true)).toBe(64);

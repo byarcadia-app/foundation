@@ -102,16 +102,16 @@ rescheduleStoredReminder().catch(report);
 
 It returns:
 
-| function                                      | what it does                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog            |
-| `hasReminderPermission()`                     | `granted` alone                                                                 |
-| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer             |
-| `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels every reminder, and schedules it with the permission |
-| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn    |
-| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled              |
-| `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                     |
-| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground  |
+| function                                      | what it does                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog                    |
+| `hasReminderPermission()`                     | `granted` alone                                                                         |
+| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer                     |
+| `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission |
+| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn            |
+| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled                      |
+| `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                             |
+| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground          |
 
 ## Rhythms
 
@@ -204,9 +204,9 @@ So a new rhythm cancels neither the dated window nor the notice, and neither of 
 rhythm. Any other id the app schedules, outside `idPrefix`, is never reached.
 
 `applyReminder`, `rescheduleStoredReminder`, `applyDatedReminders` and `applyTrialNotice` share one
-serial queue: each step waits for the one before it. A step that rejects, such as a native failure, rejects to its own
-caller and the queue runs on. The queue has no timeout, so a step whose SDK call never settles holds
-every step after it.
+serial queue: each step waits for the one before it. A step that rejects, such as a native failure,
+rejects to its own caller and the queue runs on. The queue has no timeout, so a step whose SDK call
+never settles holds every step after it.
 
 ### Dated reminders
 
@@ -243,18 +243,18 @@ Each call states the whole window, and resolves how many reminders it scheduled:
 2. With the permission granted, it drops each reminder whose `date` is not ahead, or is not a
    date, and sorts the rest by `date`.
 3. It schedules them as `<idPrefix>dated-<n>`, from `0` for the soonest, up to 64 less what the
-   Package already holds under `idPrefix`: the rhythm's triggers and the trial notice. The rest is
-   dropped from the end.
+   Package already holds: the rhythm's triggers and the trial notice. The rest is dropped from the
+   end.
 
 - iOS keeps an app's 64 soonest notifications and drops the others. The app's own notifications
-  outside `idPrefix` count there too, and the Package does not count them: keep them few.
+  count there too, and the Package does not count them: keep them few.
 - `content` reaches the SDK as it is. A tap opens the app only; a `data.url` equal to the tap's
   `href` opens that screen, as the trial notice does.
 - The Package stores no window. The app keeps what it computes from, such as the person's setting,
   and calls `applyDatedReminders` again on every launch and every change. On a launch, call it after
-  `rescheduleStoredReminder()`, so its count sees the rhythm.
-- A rhythm applied after the window takes slots the window already holds. iOS then drops the
-  window's furthest days, and the next call of the window counts again.
+  `rescheduleStoredReminder()` and `applyTrialNotice`, so its count sees the rhythm and the notice.
+- A rhythm or a trial notice applied after the window takes slots the window already holds. iOS
+  then drops the window's furthest days, and the next call of the window counts again.
 
 ## Trial notice
 
@@ -449,6 +449,9 @@ The code comes from Grateful Me at
 `storage.ts` and `hooks/use-reminder-permission.ts`; the trial notice and the tap from
 [`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
 `utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
+
+The dated window has no Grateful Me source: it is written here for Daylight Arc's golden hour
+reminder, [#370](https://github.com/byarcadia-app/foundation/issues/370).
 
 ## License
 

@@ -22,27 +22,29 @@ type DatedNotifications<
   getAllScheduledNotificationsAsync: () => Promise<readonly { identifier: string }[]>;
 };
 
+/** Where the window's ids live, and which other ids the Package holds: the rhythm's and the notice's. */
+type DatedIds = { datedPrefix: string; isHeld: (identifier: string) => boolean };
+
 /**
  * Cancels every id under `datedPrefix`, then schedules one date trigger per reminder still ahead,
- * in date order, up to the limit less what the Package already holds under `idPrefix`. Resolves how
- * many it scheduled. Runs inside the queue.
+ * in date order, up to the limit less what the Package already holds. Resolves how many it
+ * scheduled. Runs inside the queue.
  */
 export async function replaceDatedReminders<
   Content extends TrialNoticeContent,
   Types extends TrialNoticeTriggerTypes,
 >(
   notifications: DatedNotifications<Content, Types>,
-  { idPrefix, datedPrefix }: { idPrefix: string; datedPrefix: string },
+  { datedPrefix, isHeld }: DatedIds,
   {
     reminders,
     isPermissionGranted,
   }: { reminders: readonly DatedReminder<Content>[] | null; isPermissionGranted: boolean },
 ): Promise<number> {
   const scheduled = await notifications.getAllScheduledNotificationsAsync();
-  const isDated = (identifier: string) => identifier.startsWith(datedPrefix);
   await Promise.all(
     scheduled
-      .filter(({ identifier }) => isDated(identifier))
+      .filter(({ identifier }) => identifier.startsWith(datedPrefix))
       .map(({ identifier }) => notifications.cancelScheduledNotificationAsync(identifier)),
   );
 
@@ -50,10 +52,7 @@ export async function replaceDatedReminders<
     return 0;
   }
 
-  // The rhythm and the trial notice count against the same limit; the app's own ids are its own.
-  const held = scheduled.filter(
-    ({ identifier }) => identifier.startsWith(idPrefix) && !isDated(identifier),
-  ).length;
+  const held = scheduled.filter(({ identifier }) => isHeld(identifier)).length;
   const now = Date.now();
   // A date that is not one compares false, so it is dropped.
   const window = reminders

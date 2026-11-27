@@ -55,7 +55,7 @@ export type Reminders<Content = never> = {
   hasReminderPermission: () => Promise<boolean>;
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
-  /** Stores the rhythm, cancels every reminder, and schedules the rhythm with the permission. */
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
   applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
   /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
   rescheduleStoredReminder: () => Promise<void>;
@@ -197,7 +197,10 @@ export function createReminders<
     enqueue(() =>
       replaceDatedReminders(
         notifications,
-        { idPrefix: config.idPrefix, datedPrefix },
+        {
+          datedPrefix,
+          isHeld: (identifier) => identifier.startsWith(rhythmPrefix) || identifier === noticeId,
+        },
         { reminders: dated, isPermissionGranted },
       ),
     );
