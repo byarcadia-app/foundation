@@ -1,4 +1,50 @@
 import * as z from "zod/mini";
+/** The trigger type a trial notice uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
+type TrialNoticeTriggerTypes = {
+  readonly DATE: string;
+};
+/** The one notice the Package schedules, on a date. */
+type TrialNoticeRequest<Content, Types extends TrialNoticeTriggerTypes> = {
+  identifier: string;
+  content: Content;
+  trigger: {
+    type: Types["DATE"];
+    date: Date;
+  };
+};
+/** What a notice's content carries for the Package: the `data` its `url` goes into. */
+type TrialNoticeContent = {
+  data?: {
+    url?: unknown;
+  };
+};
+/**
+ * The calls the Package makes on the app's expo-notifications module for the trial notice. `Content`
+ * is the module's content input, which carries the `data` the tap reads the href from.
+ */
+type TrialNoticeNotifications<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
+  SchedulableTriggerInputTypes: Types;
+  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
+  scheduleNotificationAsync: (request: TrialNoticeRequest<Content, NoInfer<Types>>) => Promise<string>;
+};
+/** What the app says about its trial notice in the config of `createReminders`. */
+type TrialNoticeSetting = {
+  /** Where a tap on the notice lands; the notice carries it as `data.url`. */
+  href: string;
+};
+type ApplyTrialNotice<Content> = {
+  /** The end of the trial, as a `Date` or the ISO string a store reports; `null` is no trial. */
+  trialEndsAt: Date | string | null;
+  isPermissionGranted: boolean;
+  /** What the notice shows; the Package adds the href to its `data`. */
+  content: NoInfer<Content>;
+};
+/** One notification of the dated window: when it fires, and what it shows. */
+type DatedReminder<Content> = {
+  date: Date;
+  /** Passed to the SDK as it is: a `data.url` equal to the tap's `href` makes a tap open it. */
+  content: Content;
+};
 /** The permission as iOS reports it: granted, and whether iOS would still show its dialog. */
 type ReminderPermission = {
   granted: boolean;
@@ -89,46 +135,6 @@ type RemindersOperation = "readPermission" | "tap";
 type RemindersOnError = (cause: unknown, context: {
   operation: RemindersOperation;
 }) => void;
-/** The trigger type a trial notice uses, from expo-notifications' `SchedulableTriggerInputTypes`. */
-type TrialNoticeTriggerTypes = {
-  readonly DATE: string;
-};
-/** The one notice the Package schedules, on a date. */
-type TrialNoticeRequest<Content, Types extends TrialNoticeTriggerTypes> = {
-  identifier: string;
-  content: Content;
-  trigger: {
-    type: Types["DATE"];
-    date: Date;
-  };
-};
-/** What a notice's content carries for the Package: the `data` its `url` goes into. */
-type TrialNoticeContent = {
-  data?: {
-    url?: unknown;
-  };
-};
-/**
- * The calls the Package makes on the app's expo-notifications module for the trial notice. `Content`
- * is the module's content input, which carries the `data` the tap reads the href from.
- */
-type TrialNoticeNotifications<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
-  SchedulableTriggerInputTypes: Types;
-  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
-  scheduleNotificationAsync: (request: TrialNoticeRequest<Content, NoInfer<Types>>) => Promise<string>;
-};
-/** What the app says about its trial notice in the config of `createReminders`. */
-type TrialNoticeSetting = {
-  /** Where a tap on the notice lands; the notice carries it as `data.url`. */
-  href: string;
-};
-type ApplyTrialNotice<Content> = {
-  /** The end of the trial, as a `Date` or the ISO string a store reports; `null` is no trial. */
-  trialEndsAt: Date | string | null;
-  isPermissionGranted: boolean;
-  /** What the notice shows; the Package adds the href to its `data`. */
-  content: NoInfer<Content>;
-};
 type ReminderPermissionState = {
   /** `null` until the first read answers. */
   permission: ReminderPermission | null;
@@ -144,8 +150,9 @@ type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: ReminderNotifications<Content, Types>;
   /**
-   * The app's one prefix. The rhythm's ids are `<idPrefix>rhythm-<n>` and the trial notice's is
-   * `<idPrefix>trial-end`; each cancel reaches only its own.
+   * The app's one prefix. The rhythm's ids are `<idPrefix>rhythm-<n>`, the dated window's
+   * `<idPrefix>dated-<n>` and the trial notice's `<idPrefix>trial-end`; each cancel reaches only its
+   * own.
    */
   idPrefix: string;
   /** What the notification on `weekday` shows, read each time a rhythm is scheduled. */
@@ -160,7 +167,8 @@ type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
    */
   onError?: RemindersOnError;
 };
-type Reminders = {
+/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
+type Reminders<Content = never> = {
   /** What iOS reports; never shows its dialog. */
   readReminderPermission: () => Promise<ReminderPermission>;
   hasReminderPermission: () => Promise<boolean>;
@@ -170,11 +178,16 @@ type Reminders = {
   applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
   /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
   rescheduleStoredReminder: () => Promise<void>;
+  /**
+   * The one writer of the dated window. Each call states the whole window: it cancels every dated
+   * reminder, then schedules one per date still ahead with the permission, and resolves how many.
+   */
+  applyDatedReminders: (reminders: readonly DatedReminder<Content>[] | null, isPermissionGranted: boolean) => Promise<number>;
   /** The permission, read on mount and on every return to the foreground. */
   useReminderPermission: () => ReminderPermissionState;
 };
 /** What `createReminders` returns when the config has `trialNotice`. */
-type RemindersWithTrialNotice<Content> = Reminders & {
+type RemindersWithTrialNotice<Content> = Reminders<Content> & {
   /**
    * The one writer of the trial notice. Each call states the whole truth, so it cancels the notice
    * first and schedules one only for a date still ahead and with the permission.
@@ -188,7 +201,7 @@ export declare function createReminders<Content extends TrialNoticeContent, Type
 export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: RemindersConfig<Content, Types> & {
   notifications: TrialNoticeNotifications<Content, Types>;
   trialNotice?: undefined;
-}): Reminders;
+}): Reminders<Content>;
 /**
  * A stored rhythm, for the app's storage registry. Its input type is the setting too, so a write
  * through `@byarcadia-app/storage` takes a `ReminderSetting` and nothing else.
@@ -234,4 +247,4 @@ type NotificationTapConfig<Href extends string> = {
   onError?: RemindersOnError;
 };
 export declare function createNotificationTap<Href extends string>(config: NotificationTapConfig<Href>): () => void;
-export type { ApplyTrialNotice, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };
+export type { ApplyTrialNotice, DatedReminder, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };

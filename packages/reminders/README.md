@@ -3,9 +3,10 @@
 Local reminders for Expo apps, on the app's own
 [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/). The person picks a
 rhythm and a time; `createReminders` stores it, schedules it, puts it back on every launch, and
-reads the notification permission without ever asking for it unprompted. With `trialNotice` in its
-config, the same factory schedules the notice that a free trial is about to end, and
-`createNotificationTap` handles a tap on a notification.
+reads the notification permission without ever asking for it unprompted. The same factory schedules
+a window of dated reminders, each with its own date and content, and with `trialNotice` in its
+config the notice that a free trial is about to end. `createNotificationTap` handles a tap on a
+notification.
 
 ## Install
 
@@ -108,6 +109,7 @@ It returns:
 | `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer             |
 | `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels every reminder, and schedules it with the permission |
 | `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn    |
+| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled              |
 | `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                     |
 | `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground  |
 
@@ -192,18 +194,67 @@ dialog, and with no stored rhythm it touches nothing.
 
 The app declares `idPrefix` once. The Package splits the id space under it:
 
-| notification | identifier             | its cancel reaches                 |
-| ------------ | ---------------------- | ---------------------------------- |
-| the rhythm   | `<idPrefix>rhythm-<n>` | only ids under `<idPrefix>rhythm-` |
-| trial notice | `<idPrefix>trial-end`  | only its own id                    |
+| notification     | identifier             | its cancel reaches                 |
+| ---------------- | ---------------------- | ---------------------------------- |
+| the rhythm       | `<idPrefix>rhythm-<n>` | only ids under `<idPrefix>rhythm-` |
+| the dated window | `<idPrefix>dated-<n>`  | only ids under `<idPrefix>dated-`  |
+| trial notice     | `<idPrefix>trial-end`  | only its own id                    |
 
-So a new rhythm never cancels the notice, and the notice never cancels a reminder. Any other id the
-app schedules, outside `idPrefix`, is never reached.
+So a new rhythm cancels neither the dated window nor the notice, and neither of those cancels a
+rhythm. Any other id the app schedules, outside `idPrefix`, is never reached.
 
-`applyReminder`, `rescheduleStoredReminder` and `applyTrialNotice` share one serial queue: each step
-waits for the one before it. A step that rejects, such as a native failure, rejects to its own
+`applyReminder`, `rescheduleStoredReminder`, `applyDatedReminders` and `applyTrialNotice` share one
+serial queue: each step waits for the one before it. A step that rejects, such as a native failure, rejects to its own
 caller and the queue runs on. The queue has no timeout, so a step whose SDK call never settles holds
 every step after it.
+
+### Dated reminders
+
+A rhythm repeats one time with one content per weekday. A reminder whose time or text changes from
+day to day, such as one before each day's golden hour, is a window of dated reminders instead. The
+app computes the next days, and `applyDatedReminders` schedules one date trigger for each:
+
+```ts
+// src/utils/golden-hour-reminder.ts
+import i18n from "@/utils/i18n";
+import { applyDatedReminders } from "@/utils/reminders";
+import type { GoldenHour } from "@/utils/sun"; // the app's own computation
+
+export function applyGoldenHourWindow(days: GoldenHour[], isPermissionGranted: boolean) {
+  return applyDatedReminders(
+    days.map((day) => ({
+      date: day.remindAt,
+      content: { title: i18n.t("goldenHour.title"), body: `${day.place}, ${day.range}` },
+    })),
+    isPermissionGranted,
+  );
+}
+```
+
+| argument              | type                          |                                          |
+| --------------------- | ----------------------------- | ---------------------------------------- |
+| `reminders`           | `{ date, content }[] \| null` | the whole window; `null` or `[]` is none |
+| `isPermissionGranted` | `boolean`                     | the permission the app holds             |
+
+Each call states the whole window, and resolves how many reminders it scheduled:
+
+1. It cancels every scheduled notification whose identifier starts with `<idPrefix>dated-`, and
+   only those.
+2. With the permission granted, it drops each reminder whose `date` is not ahead, or is not a
+   date, and sorts the rest by `date`.
+3. It schedules them as `<idPrefix>dated-<n>`, from `0` for the soonest, up to 64 less what the
+   Package already holds under `idPrefix`: the rhythm's triggers and the trial notice. The rest is
+   dropped from the end.
+
+- iOS keeps an app's 64 soonest notifications and drops the others. The app's own notifications
+  outside `idPrefix` count there too, and the Package does not count them: keep them few.
+- `content` reaches the SDK as it is. A tap opens the app only; a `data.url` equal to the tap's
+  `href` opens that screen, as the trial notice does.
+- The Package stores no window. The app keeps what it computes from, such as the person's setting,
+  and calls `applyDatedReminders` again on every launch and every change. On a launch, call it after
+  `rescheduleStoredReminder()`, so its count sees the rhythm.
+- A rhythm applied after the window takes slots the window already holds. iOS then drops the
+  window's furthest days, and the next call of the window counts again.
 
 ## Trial notice
 
@@ -299,6 +350,8 @@ export const useNotificationTap = createNotificationTap({
       track("notification_opened", { kind: "trial" });
     } else if (identifier.startsWith(`${REMINDER_ID_PREFIX}rhythm-`)) {
       track("notification_opened", { kind: "reminder" });
+    } else if (identifier.startsWith(`${REMINDER_ID_PREFIX}dated-`)) {
+      track("notification_opened", { kind: "dated" });
     }
   },
 });
@@ -367,7 +420,8 @@ table below, and `SchedulableTriggerInputTypes` with `DAILY: "daily"` and `WEEKL
 | `cancelScheduledNotificationAsync`  | an identifier under `idPrefix`                       |
 | `scheduleNotificationAsync`         | `{ identifier, content, trigger }`, one per reminder |
 
-The module also carries the trial notice's date trigger, as expo-notifications does:
+The module also carries the date trigger of the dated window and the trial notice, as
+expo-notifications does:
 `SchedulableTriggerInputTypes` has `DATE: "date"` too, and `scheduleNotificationAsync` takes a
 `{ type: DATE, date }` trigger.
 

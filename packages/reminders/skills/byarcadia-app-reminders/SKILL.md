@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-reminders
-description: Set up, use and upgrade @byarcadia-app/reminders, local reminders for a byArcadia Expo Router app on its own expo-notifications. The app passes the module in; createReminders stores the person's rhythm, schedules it under the app's id prefix, puts it back on every launch and reads the permission, and with trialNotice in its config also schedules the trial-end notice; createNotificationTap handles a tap on a notification. Use when the app adds a daily or weekly reminder, a reminder setting or onboarding step, a notification permission prompt or a Settings notice, a trial-end notice, or a screen a notification opens; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/reminders, local reminders for a byArcadia Expo Router app on its own expo-notifications. The app passes the module in; createReminders stores the person's rhythm, schedules it under the app's id prefix, puts it back on every launch and reads the permission, schedules a window of dated reminders each with its own date and content, and with trialNotice in its config also schedules the trial-end notice; createNotificationTap handles a tap on a notification. Use when the app adds a daily or weekly reminder, a reminder whose time or text changes each day, a reminder setting or onboarding step, a notification permission prompt or a Settings notice, a trial-end notice, or a screen a notification opens; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes.
 ---
 
 # @byarcadia-app/reminders
@@ -16,12 +16,14 @@ README.
   the permission in Settings.
 - The permission dialog shows on a tap only, and a refusal leads to Settings rather than a dialog
   iOS will not show.
+- The reminder's time or text changes from day to day, such as one before each day's golden hour:
+  the app computes the next days and states the whole window (`applyDatedReminders`).
 - The app sells a free trial and warns the person a day before it ends (`trialNotice`).
 - A tap on a notification opens one screen the app allows, once and behind the first-run gate
   (`createNotificationTap`).
 
-Call expo-notifications directly for anything else: a one-off notification on a date, push
-notifications, categories and actions, and the badge. Give each notification the app schedules
+Call expo-notifications directly for anything else: push notifications, categories and actions,
+and the badge. Give each notification the app schedules
 itself an identifier outside `idPrefix`, so the Package's cancels never reach it.
 
 ## Set it up in an Expo Router app
@@ -163,6 +165,7 @@ It returns:
 | `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer             |
 | `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels every reminder, and schedules it with the permission |
 | `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn    |
+| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled              |
 | `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                     |
 | `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground  |
 
@@ -275,20 +278,82 @@ dialog, and with no stored rhythm it touches nothing.
 
 The app declares `idPrefix` once. The Package splits the id space under it:
 
-| notification | identifier             | its cancel reaches                 |
-| ------------ | ---------------------- | ---------------------------------- |
-| the rhythm   | `<idPrefix>rhythm-<n>` | only ids under `<idPrefix>rhythm-` |
-| trial notice | `<idPrefix>trial-end`  | only its own id                    |
+| notification     | identifier             | its cancel reaches                 |
+| ---------------- | ---------------------- | ---------------------------------- |
+| the rhythm       | `<idPrefix>rhythm-<n>` | only ids under `<idPrefix>rhythm-` |
+| the dated window | `<idPrefix>dated-<n>`  | only ids under `<idPrefix>dated-`  |
+| trial notice     | `<idPrefix>trial-end`  | only its own id                    |
 
-So a new rhythm never cancels the notice, and the notice never cancels a reminder. Any other id the
-app schedules, outside `idPrefix`, is never reached.
+So a new rhythm cancels neither the dated window nor the notice, and neither of those cancels a
+rhythm. Any other id the app schedules, outside `idPrefix`, is never reached.
 
-`applyReminder`, `rescheduleStoredReminder` and `applyTrialNotice` share one serial queue: each step
-waits for the one before it. A step that rejects, such as a native failure, rejects to its own
+`applyReminder`, `rescheduleStoredReminder`, `applyDatedReminders` and `applyTrialNotice` share one
+serial queue: each step waits for the one before it. A step that rejects, such as a native failure, rejects to its own
 caller and the queue runs on. The queue has no timeout, so a step whose SDK call never settles holds
 every step after it.
 
+### Dated reminders
+
+A rhythm repeats one time with one content per weekday. A reminder whose time or text changes from
+day to day, such as one before each day's golden hour, is a window of dated reminders instead. The
+app computes the next days, and `applyDatedReminders` schedules one date trigger for each:
+
+```ts
+// src/utils/golden-hour-reminder.ts
+import i18n from "@/utils/i18n";
+import { applyDatedReminders } from "@/utils/reminders";
+import type { GoldenHour } from "@/utils/sun"; // the app's own computation
+
+export function applyGoldenHourWindow(days: GoldenHour[], isPermissionGranted: boolean) {
+  return applyDatedReminders(
+    days.map((day) => ({
+      date: day.remindAt,
+      content: { title: i18n.t("goldenHour.title"), body: `${day.place}, ${day.range}` },
+    })),
+    isPermissionGranted,
+  );
+}
+```
+
+| argument              | type                          |                                          |
+| --------------------- | ----------------------------- | ---------------------------------------- |
+| `reminders`           | `{ date, content }[] \| null` | the whole window; `null` or `[]` is none |
+| `isPermissionGranted` | `boolean`                     | the permission the app holds             |
+
+Each call states the whole window, and resolves how many reminders it scheduled:
+
+1. It cancels every scheduled notification whose identifier starts with `<idPrefix>dated-`, and
+   only those.
+2. With the permission granted, it drops each reminder whose `date` is not ahead, or is not a
+   date, and sorts the rest by `date`.
+3. It schedules them as `<idPrefix>dated-<n>`, from `0` for the soonest, up to 64 less what the
+   Package already holds under `idPrefix`: the rhythm's triggers and the trial notice. The rest is
+   dropped from the end.
+
+- iOS keeps an app's 64 soonest notifications and drops the others. The app's own notifications
+  outside `idPrefix` count there too, and the Package does not count them: keep them few.
+- `content` reaches the SDK as it is. A tap opens the app only; a `data.url` equal to the tap's
+  `href` opens that screen, as the trial notice does.
+- The Package stores no window. The app keeps what it computes from, such as the person's setting,
+  and calls `applyDatedReminders` again on every launch and every change. On a launch, call it after
+  `rescheduleStoredReminder()`, so its count sees the rhythm.
+- A rhythm applied after the window takes slots the window already holds. iOS then drops the
+  window's furthest days, and the next call of the window counts again.
+
 <!-- /README.md#scheduling -->
+
+## Wire a dated reminder
+
+Do this when the reminder's time or text changes from day to day. "Dated reminders" in the
+Scheduling section above holds the code.
+
+1. Read how the app computes each day's date and copy, and where it keeps the person's setting for
+   the reminder. The Package stores no window.
+2. Write one function that turns the next days into `{ date, content }` entries and calls
+   `applyDatedReminders` with the permission the app holds.
+3. Call it on launch after `rescheduleStoredReminder()`, on every change of the setting or of what
+   the dates depend on, such as a place, and on a grant made in Settings. Report its rejection.
+4. Run the app on a device with a first date a minute ahead: it fires, with its own text.
 
 ## Wire the trial notice and the tap
 
@@ -304,7 +369,8 @@ Do this when the app sells a free trial, or opens a screen from a notification.
 4. Mount the tap hook in the layout a cold start from a tap reaches, one that renders after the
    first-run gate opens. `navigate` calls the router, `isGateOpen` reads the gate, and `onTap`
    calls the app's tracking by the ids it picks, if it has any: `<idPrefix>trial-end` for the
-   notice and ids under `<idPrefix>rhythm-` for the rhythm.
+   notice, ids under `<idPrefix>rhythm-` for the rhythm and under `<idPrefix>dated-` for the dated
+   window.
 5. Run the app on a device with a trial a day and a few minutes ahead: the notice arrives, and a
    tap opens `href` once.
 
@@ -408,6 +474,8 @@ export const useNotificationTap = createNotificationTap({
       track("notification_opened", { kind: "trial" });
     } else if (identifier.startsWith(`${REMINDER_ID_PREFIX}rhythm-`)) {
       track("notification_opened", { kind: "reminder" });
+    } else if (identifier.startsWith(`${REMINDER_ID_PREFIX}dated-`)) {
+      track("notification_opened", { kind: "dated" });
     }
   },
 });

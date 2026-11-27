@@ -1,5 +1,5 @@
 import { createReminders } from "#src/index.ts";
-import type { RemindersWithTrialNotice } from "#src/index.ts";
+import type { RemindersWithTrialNotice, Weekday } from "#src/index.ts";
 
 import { createMemoryStorage, REMINDER_PREFIX } from "./app-reminders.ts";
 import type { MemoryStorage } from "./app-reminders.ts";
@@ -19,11 +19,16 @@ type AppReminders = RemindersWithTrialNotice<FakeContent> & {
 export function createAppTrialReminders({
   notifications = createFakeNotifications(GRANTED),
   storage = createMemoryStorage(),
-}: { notifications?: FakeNotifications; storage?: MemoryStorage } = {}): AppReminders {
+  content = () => ({ body: "Time to write" }),
+}: {
+  notifications?: FakeNotifications;
+  storage?: MemoryStorage;
+  content?: (weekday: Weekday) => FakeContent;
+} = {}): AppReminders {
   const reminders = createReminders({
     notifications,
     idPrefix: REMINDER_PREFIX,
-    content: () => ({ body: "Time to write" }),
+    content,
     storage,
     trialNotice: { href: TRIAL_HREF },
   });

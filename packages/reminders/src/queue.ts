@@ -3,10 +3,10 @@
  * caller and the queue runs on. A step whose call never settles holds every step after it, since
  * the queue has no timeout.
  */
-export function createQueue(): (step: () => Promise<void>) => Promise<void> {
-  let pending: Promise<void> = Promise.resolve();
+export function createQueue(): <Result>(step: () => Promise<Result>) => Promise<Result> {
+  let pending: Promise<unknown> = Promise.resolve();
 
-  return (step) => {
+  return <Result>(step: () => Promise<Result>): Promise<Result> => {
     const run = pending.then(step);
     pending = run.catch(() => undefined);
     return run;
