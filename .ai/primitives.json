@@ -728,12 +728,13 @@
     },
     {
       "id": "ui-icon-button",
-      "name": "IconButton, GlassChromeDisc and useLiquidGlass",
+      "name": "IconButton, CapsuleButton, GlassChromeDisc and useLiquidGlass",
       "group": "ui",
-      "summary": "An icon-only button on Liquid Glass, or HeroUI's Button where glass cannot render; the bare disc; whether glass renders",
+      "summary": "An icon-only button or a text capsule on Liquid Glass, else HeroUI's Button; the bare disc; whether glass renders",
       "code": ["packages/ui/src/icon-button.tsx", "packages/ui/src/use-liquid-glass.ts"],
       "docs": [
         "packages/ui/README.md#iconbutton",
+        "packages/ui/README.md#capsulebutton",
         "packages/ui/README.md#glasschromedisc-and-useliquidglass"
       ]
     },
