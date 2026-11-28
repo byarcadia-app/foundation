@@ -1,5 +1,29 @@
 # @byarcadia-app/anti-slop
 
+## 0.9.0
+
+### Minor Changes
+
+- d875e2c: A new rule, `no-raw-color`, keeps an app's colours on its theme. It reports a hex or a colour
+  function, such as `rgb()` or `oklch()`, in any string or template outside the app's palette file. Its
+  one option, `palette`, is that file's path from the app's root, and the message names it. Without
+  it, the rule reports every file. The change breaks no app: like every rule here, it stays off until
+  the app lists it:
+
+  ```json
+  { "anti-slop/no-raw-color": ["error", { "palette": "src/theme/palette.ts" }] }
+  ```
+
+### Patch Changes
+
+- b09ae6e: `CapsuleButton` is a text button in a 36 pt capsule on iOS 26 Liquid Glass, for chrome that carries
+  a word, such as a "Now" that brings a view back to the present. It takes the gates `IconButton`
+  takes, both of expo-glass-effect's and Reduce Transparency, and is HeroUI's `Button` where glass
+  cannot render. `default` is untinted glass behind a hairline with the label in the accent colour;
+  `accent` tints the glass. A 4 pt `hitSlop` takes the tap target to 44 pt where the parent leaves
+  room for it. anti-slop's `no-glass-view-outside-icon-button` names `CapsuleButton` in its message.
+  Nothing breaks.
+
 ## 0.8.0
 
 ### Minor Changes
