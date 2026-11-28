@@ -115,6 +115,12 @@ new RuleTester().run("no-raw-color", noRawColorRule, {
       options,
     },
     {
+      name: "an SVG gradient reference whose id reads as hex",
+      code: '<Path fill="url(#fade)" />;',
+      filename: otherFile,
+      options,
+    },
+    {
       name: "a subpath import",
       code: 'import { scrim } from "#add/scrim";',
       filename: otherFile,

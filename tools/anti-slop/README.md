@@ -122,7 +122,8 @@ Where the rules stop:
   `oklab()` and `oklch()`, in lower case with the bracket right after the name. One whose first
   argument is `var()`, such as `rgba(var(--color-accent), 0.5)`, passes: it reads a token. A string
   gets one report, for its first colour.
-- A named colour such as `"white"`, a number, JSX text between tags and a comment pass. CSS, such
+- A named colour such as `"white"`, a number, JSX text between tags, a comment and an SVG
+  reference such as `url(#fade)` pass. CSS, such
   as the theme in `global.css`, is outside oxlint.
 - `no-raw-color` resolves `palette` as `no-database-open-outside-client` resolves `owner`:
   `"anti-slop/no-raw-color": ["error", { "palette": "src/theme/palette.ts" }]`. Without `palette`

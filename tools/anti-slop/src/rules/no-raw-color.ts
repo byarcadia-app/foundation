@@ -7,9 +7,9 @@ import { loadedModule } from "#src/shared/module-source.ts";
 import { isStringLiteral } from "#src/shared/syntax.ts";
 
 // A hex of 3, 4, 6 or 8 digits, or a lower-case colour function that opens on no `var()`. A letter
-// or digit beside it makes it part of a word, as in `/page#add`, and `&` before it an entity.
+// or digit beside it makes it part of a word, as in `/page#add`; `&#` is an entity, `url(#` an id.
 const RAW_COLOR =
-  /(?<![\dA-Za-z&#])(?:#(?<hex>[\dA-Fa-f]{8}|[\dA-Fa-f]{6}|[\dA-Fa-f]{3,4})(?![\dA-Za-z])|(?<fn>rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?!\s*var\())/;
+  /(?<![\dA-Za-z&#])(?:(?<!url\()#(?<hex>[\dA-Fa-f]{8}|[\dA-Fa-f]{6}|[\dA-Fa-f]{3,4})(?![\dA-Za-z])|(?<fn>rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?!\s*var\())/;
 
 type PaletteOption = {
   palette?: string;
