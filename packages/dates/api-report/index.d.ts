@@ -81,6 +81,12 @@ type TimeLabelOptions = {
   hour12?: boolean;
 };
 /**
+ * The device's hour cycle, the one `timeLabel` reads when the app passes no `hour12`: `"h12"` or
+ * `"h23"`. An engine that reports no `hour12` reads as `"h23"`, where `timeLabel` follows its
+ * `language`.
+ */
+export declare function deviceHourCycle(): "h12" | "h23";
+/**
  * The wall-clock time of `date` in `options.timeZone`, rounded to the nearest minute: `06:47`,
  * `6:47 AM`. 06:46:29 reads 06:46 and 06:46:30 reads 06:47.
  */

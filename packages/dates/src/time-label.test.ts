@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { timeLabel } from "./index.ts";
+import { deviceHourCycle, timeLabel } from "./index.ts";
 import type { TimeLabelOptions } from "./index.ts";
 
 // 06:46:29 and 06:46:30 on 23 November 2026 in New York, UTC−5.
@@ -83,5 +83,34 @@ describe("timeLabel", () => {
   it("throws a RangeError for an invalid date or time zone", () => {
     expect(() => timeLabel("en", new Date(""), { timeZone: newYork })).toThrow(RangeError);
     expect(() => timeLabel("en", atHalf, { timeZone: "Mars/Olympus" })).toThrow(RangeError);
+  });
+});
+
+describe("deviceHourCycle", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("reads the hour cycle timeLabel follows when the app passes none", () => {
+    const resolvedOptions = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions");
+    const device = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions();
+
+    resolvedOptions.mockReturnValue({ ...device, hour12: false });
+    expect(deviceHourCycle()).toBe("h23");
+    expect(timeLabel("en", atHalf, { timeZone: newYork })).toBe("06:47");
+
+    resolvedOptions.mockReturnValue({ ...device, hour12: true });
+    expect(deviceHourCycle()).toBe("h12");
+    expect(spaced("en", atHalf, { timeZone: newYork })).toBe("6:47 AM");
+  });
+
+  it("reads a 24-hour clock when the engine reports no hour12", () => {
+    const resolvedOptions = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions");
+    const { hour12: _hour12, ...withoutHour12 } = new Intl.DateTimeFormat(undefined, {
+      hour: "numeric",
+    }).resolvedOptions();
+
+    resolvedOptions.mockReturnValue(withoutHour12);
+    expect(deviceHourCycle()).toBe("h23");
   });
 });
