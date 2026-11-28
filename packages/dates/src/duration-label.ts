@@ -82,8 +82,8 @@ function changeParts(magnitude: number): Part[] {
 
 /**
  * How much a duration changed, signed and rounded to the nearest second: `−2 min 45 s`, `−2m 45s`,
- * `+1 h 02 min 45 s`. The largest unit leads, each one after takes two digits, no change reads
- * `0 s`. A no-break space (U+00A0) joins a count to its unit.
+ * `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two digits, and no change
+ * reads `0 s` with no sign. A no-break space joins a count to its unit.
  */
 export function durationChangeLabel(
   language: string,
