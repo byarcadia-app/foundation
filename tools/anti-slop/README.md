@@ -119,8 +119,11 @@ Where the rules stop:
   class such as `bg-[#3c4f76]`, an SVG `fill` and a shadow alike. A hex is `#` and 3, 4, 6 or 8 hex
   digits with no letter or digit touching them, so a string such as `"Order #1234"` reads as one.
   The colour functions are `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`,
-  `oklab()` and `oklch()`. A named colour such as `"white"`, a number and a comment pass, and CSS,
-  such as the theme in `global.css`, is outside oxlint.
+  `oklab()` and `oklch()`, in lower case with the bracket right after the name. One whose first
+  argument is `var()`, such as `rgba(var(--color-accent), 0.5)`, passes: it reads a token. A string
+  gets one report, for its first colour.
+- A named colour such as `"white"`, a number, JSX text between tags and a comment pass. CSS, such
+  as the theme in `global.css`, is outside oxlint.
 - `no-raw-color` resolves `palette` as `no-database-open-outside-client` resolves `owner`:
   `"anti-slop/no-raw-color": ["error", { "palette": "src/theme/palette.ts" }]`. Without `palette`
   it reports every file. A file that is not app code, such as `app.config.ts` or a test, turns it

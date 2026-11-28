@@ -97,6 +97,24 @@ new RuleTester().run("no-raw-color", noRawColorRule, {
       options,
     },
     {
+      name: "a word before a bracket",
+      code: 'const label = "Lab (beta)";',
+      filename: otherFile,
+      options,
+    },
+    {
+      name: "a colour function over a theme token",
+      code: 'const style = { color: "rgb(var(--color-accent))" };',
+      filename: otherFile,
+      options,
+    },
+    {
+      name: "a token with alpha in an arbitrary class value",
+      code: '<View className="bg-[rgba(var(--color-accent),0.5)]" />;',
+      filename: otherFile,
+      options,
+    },
+    {
       name: "a subpath import",
       code: 'import { scrim } from "#add/scrim";',
       filename: otherFile,
@@ -152,11 +170,18 @@ new RuleTester().run("no-raw-color", noRawColorRule, {
       errors: errors("#00000080"),
     },
     {
-      name: "an rgba() with spaces before the bracket and in upper case",
-      code: 'const style = { color: "RGBA (0, 0, 0, 0.5)" };',
+      name: "an rgba()",
+      code: 'const style = { color: "rgba(0, 0, 0, 0.5)" };',
       filename: otherFile,
       options,
-      errors: errors("RGBA()"),
+      errors: errors("rgba()"),
+    },
+    {
+      name: "an rgb() whose alpha alone is a token",
+      code: 'const style = { color: "rgb(0 0 0 / var(--opacity-scrim))" };',
+      filename: otherFile,
+      options,
+      errors: errors("rgb()"),
     },
     {
       name: "an hsl()",

@@ -6,10 +6,10 @@ import type { ESTree, Rule } from "@oxlint/plugins";
 import { loadedModule } from "#src/shared/module-source.ts";
 import { isStringLiteral } from "#src/shared/syntax.ts";
 
-// A colour token anywhere in a string: a hex of 3, 4, 6 or 8 digits, or a colour function. A
-// letter or digit on either side makes it part of a word, as in `/page#add` or `toRgb(`.
+// A hex of 3, 4, 6 or 8 digits, or a lower-case colour function that opens on no `var()`. A letter
+// or digit beside it makes it part of a word, as in `/page#add`, and `&` before it an entity.
 const RAW_COLOR =
-  /(?<![\da-z&#])(?:#(?<hex>[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\da-z])|(?<fn>rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\()/i;
+  /(?<![\dA-Za-z&#])(?:#(?<hex>[\dA-Fa-f]{8}|[\dA-Fa-f]{6}|[\dA-Fa-f]{3,4})(?![\dA-Za-z])|(?<fn>rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?!\s*var\())/;
 
 type PaletteOption = {
   palette?: string;
@@ -24,7 +24,8 @@ function isPaletteOption(value: unknown): value is PaletteOption {
   );
 }
 
-function rawColor(text: string): string | null {
+// The colour as the message names it: the hex as written, or the function as `rgb()`.
+function firstRawColor(text: string): string | null {
   const groups = RAW_COLOR.exec(text)?.groups;
   if (groups === undefined) {
     return null;
@@ -60,8 +61,8 @@ export const noRawColorRule: Rule = defineRule({
   createOnce(context) {
     let palette: string | undefined;
 
-    function check(node: ESTree.Node, text: string) {
-      const color = rawColor(text);
+    function reportRawColor(node: ESTree.Node, text: string) {
+      const color = firstRawColor(text);
       if (color === null) {
         return;
       }
@@ -81,16 +82,20 @@ export const noRawColorRule: Rule = defineRule({
 
         return palette === undefined || resolve(context.cwd, palette) !== context.filename;
       },
+      // A module path is no colour, though a subpath import such as `#add/scrim` reads as one.
       Literal(node) {
         if (!isStringLiteral(node) || loadedModule(node.parent) === node.value) {
           return;
         }
 
-        check(node, node.value);
+        reportRawColor(node, node.value);
       },
       // A space stands for each expression, so no colour token spans one.
       TemplateLiteral(node) {
-        check(node, node.quasis.map((quasi) => quasi.value.cooked ?? quasi.value.raw).join(" "));
+        reportRawColor(
+          node,
+          node.quasis.map((quasi) => quasi.value.cooked ?? quasi.value.raw).join(" "),
+        );
       },
     };
   },
