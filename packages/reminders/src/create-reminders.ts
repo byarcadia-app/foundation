@@ -8,7 +8,8 @@ import type {
 import { createQueue } from "./queue.ts";
 import type { ReminderSetting, Weekday } from "./reminder.ts";
 import type { RemindersOnError } from "./report-error.ts";
-import { reminderRequests } from "./schedule.ts";
+import { createRhythm } from "./rhythm.ts";
+import type { Rhythm } from "./rhythm.ts";
 import { replaceTrialNotice } from "./trial-notice.ts";
 import type {
   ApplyTrialNotice,
@@ -26,6 +27,7 @@ export type ReminderStorage = {
   write: (setting: ReminderSetting | null) => void;
 };
 
+/** The config of an app with a rhythm. An app with only the dated window passes `DatedOnlyRemindersConfig`. */
 export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: ReminderNotifications<Content, Types>;
@@ -48,17 +50,25 @@ export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   onError?: RemindersOnError;
 };
 
-/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
-export type Reminders<Content = never> = {
+/** The config of an app with only the dated window: no rhythm, so no `content` and no `storage`. */
+export type DatedOnlyRemindersConfig<Content, Types extends ReminderTriggerTypes> = Omit<
+  RemindersConfig<Content, Types>,
+  "content" | "storage"
+> & {
+  content?: undefined;
+  storage?: undefined;
+};
+
+/**
+ * What `createReminders` returns for a config with no rhythm. `Content` is the SDK's content input;
+ * without it, `applyDatedReminders` takes no reminder.
+ */
+export type DatedOnlyReminders<Content = never> = {
   /** What iOS reports; never shows its dialog. */
   readReminderPermission: () => Promise<ReminderPermission>;
   hasReminderPermission: () => Promise<boolean>;
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
-  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
-  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
-  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
-  rescheduleStoredReminder: () => Promise<void>;
   /**
    * The one writer of the dated window. Each call states the whole window: it cancels every dated
    * reminder, then schedules one per date still ahead with the permission, and resolves how many.
@@ -71,6 +81,14 @@ export type Reminders<Content = never> = {
   useReminderPermission: () => ReminderPermissionState;
 };
 
+/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
+export type Reminders<Content = never> = DatedOnlyReminders<Content> & {
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
+  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
+  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
+  rescheduleStoredReminder: () => Promise<void>;
+};
+
 /** What `createReminders` returns when the config has `trialNotice`. */
 export type RemindersWithTrialNotice<Content> = Reminders<Content> & {
   /**
@@ -80,32 +98,59 @@ export type RemindersWithTrialNotice<Content> = Reminders<Content> & {
   applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
 };
 
+/** What `createReminders` returns when the config has `trialNotice` and no rhythm. */
+export type DatedOnlyRemindersWithTrialNotice<Content> = DatedOnlyReminders<Content> &
+  Pick<RemindersWithTrialNotice<Content>, "applyTrialNotice">;
+
+/** The module's calls for the trial notice and the dated window, which every config needs. */
+type DateTriggerModule<
+  Content extends TrialNoticeContent,
+  Types extends TrialNoticeTriggerTypes,
+> = {
+  notifications: TrialNoticeNotifications<Content, Types>;
+};
+
+// A call that matches no overload is typed by the first and reported against the last, so both are
+// a rhythm's: a mistyped rhythm keeps its writers and its error names the rhythm's config.
 export function createReminders<
   Content extends TrialNoticeContent,
   Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
 >(
-  config: RemindersConfig<Content, Types> & {
-    notifications: TrialNoticeNotifications<Content, Types>;
-    trialNotice: TrialNoticeSetting;
-  },
+  config: RemindersConfig<Content, Types> &
+    DateTriggerModule<Content, Types> & { trialNotice: TrialNoticeSetting },
 ): RemindersWithTrialNotice<Content>;
 export function createReminders<
   Content extends TrialNoticeContent,
   Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
 >(
-  config: RemindersConfig<Content, Types> & {
-    notifications: TrialNoticeNotifications<Content, Types>;
-    trialNotice?: undefined;
-  },
+  config: DatedOnlyRemindersConfig<Content, Types> &
+    DateTriggerModule<Content, Types> & { trialNotice: TrialNoticeSetting },
+): DatedOnlyRemindersWithTrialNotice<Content>;
+export function createReminders<
+  Content extends TrialNoticeContent,
+  Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
+>(
+  config: DatedOnlyRemindersConfig<Content, Types> &
+    DateTriggerModule<Content, Types> & { trialNotice?: undefined },
+): DatedOnlyReminders<Content>;
+export function createReminders<
+  Content extends TrialNoticeContent,
+  Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
+>(
+  config: RemindersConfig<Content, Types> &
+    DateTriggerModule<Content, Types> & { trialNotice?: undefined },
 ): Reminders<Content>;
 export function createReminders<
   Content extends TrialNoticeContent,
   Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes,
 >(
-  config: RemindersConfig<Content, Types> & {
-    notifications: TrialNoticeNotifications<Content, Types>;
-  },
-): Reminders<Content> | RemindersWithTrialNotice<Content> {
+  config: (RemindersConfig<Content, Types> | DatedOnlyRemindersConfig<Content, Types>) &
+    DateTriggerModule<Content, Types>,
+):
+  | DatedOnlyReminders<Content>
+  | DatedOnlyRemindersWithTrialNotice<Content>
+  | Reminders<Content>
+  | RemindersWithTrialNotice<Content> {
   const { notifications } = config;
   if (config.idPrefix === "") {
     throw new Error(
@@ -118,17 +163,17 @@ export function createReminders<
   const noticeId = `${config.idPrefix}trial-end`;
 
   // Never cached: iOS answers from its own record, and a copy goes stale once Settings changes it.
-  const readReminderPermission: Reminders["readReminderPermission"] = async () => {
+  const readReminderPermission: DatedOnlyReminders["readReminderPermission"] = async () => {
     const { granted, canAskAgain } = await notifications.getPermissionsAsync();
     return { granted, canAskAgain };
   };
 
-  const hasReminderPermission: Reminders["hasReminderPermission"] = async () => {
+  const hasReminderPermission: DatedOnlyReminders["hasReminderPermission"] = async () => {
     const { granted } = await readReminderPermission();
     return granted;
   };
 
-  const requestReminderPermission: Reminders["requestReminderPermission"] = async () => {
+  const requestReminderPermission: DatedOnlyReminders["requestReminderPermission"] = async () => {
     const current = await readReminderPermission();
     if (current.granted) {
       return true;
@@ -141,56 +186,21 @@ export function createReminders<
     return requested.granted;
   };
 
-  // Only names under the rhythm's prefix: cancelling all would take the app's other notifications,
-  // the dated window and the trial notice with them.
-  const cancelReminders = async () => {
-    const scheduled = await notifications.getAllScheduledNotificationsAsync();
-    await Promise.all(
-      scheduled
-        .filter(({ identifier }) => identifier.startsWith(rhythmPrefix))
-        .map(({ identifier }) => notifications.cancelScheduledNotificationAsync(identifier)),
-    );
-  };
-
-  const replaceReminders = async (
-    setting: ReminderSetting | null,
-    isPermissionGranted: boolean,
-  ) => {
-    // Stored before the permission counts: a denial must not erase the person's answer, which the
-    // launch and a later grant schedule again.
-    config.storage.write(setting);
-    // Each call states the whole rhythm, so whatever is scheduled is stale.
-    await cancelReminders();
-    if (!setting || !isPermissionGranted) {
-      return;
-    }
-    const requests = reminderRequests(
-      setting,
-      { idPrefix: rhythmPrefix, content: config.content },
-      notifications.SchedulableTriggerInputTypes,
-    );
-    await Promise.all(requests.map((request) => notifications.scheduleNotificationAsync(request)));
-  };
-
   // Two overlapping cancel-then-schedule runs interleave, and can leave both rhythms scheduled or
   // neither; each call, the window's and the notice's too, waits for the one before it.
   const enqueue = createQueue();
 
-  const applyReminder: Reminders["applyReminder"] = (setting, isPermissionGranted) =>
-    enqueue(() => replaceReminders(setting, isPermissionGranted));
+  // A config with no rhythm gets no rhythm's writers: the type has none, and neither has the object.
+  const rhythm: Rhythm | undefined =
+    config.storage === undefined
+      ? undefined
+      : createRhythm(
+          notifications,
+          { rhythmPrefix, content: config.content, storage: config.storage },
+          { enqueue, hasReminderPermission },
+        );
 
-  // iOS drops scheduled notifications on a restore, a reinstall or past its limit of 64. The step
-  // reads the rhythm and the permission in its own turn, so it sees every write queued before it.
-  const rescheduleStoredReminder: Reminders["rescheduleStoredReminder"] = () =>
-    enqueue(async () => {
-      const stored = config.storage.read();
-      if (!stored) {
-        return;
-      }
-      await replaceReminders(stored, await hasReminderPermission());
-    });
-
-  const applyDatedReminders: Reminders<Content>["applyDatedReminders"] = (
+  const applyDatedReminders: DatedOnlyReminders<Content>["applyDatedReminders"] = (
     dated,
     isPermissionGranted,
   ) =>
@@ -205,12 +215,11 @@ export function createReminders<
       ),
     );
 
-  const reminders: Reminders<Content> = {
+  const reminders: DatedOnlyReminders<Content> = {
     readReminderPermission,
     hasReminderPermission,
     requestReminderPermission,
-    applyReminder,
-    rescheduleStoredReminder,
+    ...rhythm,
     applyDatedReminders,
     useReminderPermission: createUseReminderPermission(readReminderPermission, config.onError),
   };

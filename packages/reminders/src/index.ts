@@ -1,5 +1,8 @@
 export { createReminders } from "./create-reminders.ts";
 export type {
+  DatedOnlyReminders,
+  DatedOnlyRemindersConfig,
+  DatedOnlyRemindersWithTrialNotice,
   Reminders,
   RemindersConfig,
   RemindersWithTrialNotice,

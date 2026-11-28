@@ -146,6 +146,7 @@ type ReminderStorage = {
   read: () => ReminderSetting | null;
   write: (setting: ReminderSetting | null) => void;
 };
+/** The config of an app with a rhythm. An app with only the dated window passes `DatedOnlyRemindersConfig`. */
 type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
   /** The app's module: `import * as Notifications from "expo-notifications"`. */
   notifications: ReminderNotifications<Content, Types>;
@@ -167,17 +168,21 @@ type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
    */
   onError?: RemindersOnError;
 };
-/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
-type Reminders<Content = never> = {
+/** The config of an app with only the dated window: no rhythm, so no `content` and no `storage`. */
+type DatedOnlyRemindersConfig<Content, Types extends ReminderTriggerTypes> = Omit<RemindersConfig<Content, Types>, "content" | "storage"> & {
+  content?: undefined;
+  storage?: undefined;
+};
+/**
+ * What `createReminders` returns for a config with no rhythm. `Content` is the SDK's content input;
+ * without it, `applyDatedReminders` takes no reminder.
+ */
+type DatedOnlyReminders<Content = never> = {
   /** What iOS reports; never shows its dialog. */
   readReminderPermission: () => Promise<ReminderPermission>;
   hasReminderPermission: () => Promise<boolean>;
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
-  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
-  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
-  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
-  rescheduleStoredReminder: () => Promise<void>;
   /**
    * The one writer of the dated window. Each call states the whole window: it cancels every dated
    * reminder, then schedules one per date still ahead with the permission, and resolves how many.
@@ -185,6 +190,13 @@ type Reminders<Content = never> = {
   applyDatedReminders: (reminders: readonly DatedReminder<Content>[] | null, isPermissionGranted: boolean) => Promise<number>;
   /** The permission, read on mount and on every return to the foreground. */
   useReminderPermission: () => ReminderPermissionState;
+};
+/** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
+type Reminders<Content = never> = DatedOnlyReminders<Content> & {
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
+  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
+  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
+  rescheduleStoredReminder: () => Promise<void>;
 };
 /** What `createReminders` returns when the config has `trialNotice`. */
 type RemindersWithTrialNotice<Content> = Reminders<Content> & {
@@ -194,12 +206,22 @@ type RemindersWithTrialNotice<Content> = Reminders<Content> & {
    */
   applyTrialNotice: (call: ApplyTrialNotice<Content>) => Promise<void>;
 };
-export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: RemindersConfig<Content, Types> & {
+/** What `createReminders` returns when the config has `trialNotice` and no rhythm. */
+type DatedOnlyRemindersWithTrialNotice<Content> = DatedOnlyReminders<Content> & Pick<RemindersWithTrialNotice<Content>, "applyTrialNotice">;
+/** The module's calls for the trial notice and the dated window, which every config needs. */
+type DateTriggerModule<Content extends TrialNoticeContent, Types extends TrialNoticeTriggerTypes> = {
   notifications: TrialNoticeNotifications<Content, Types>;
+};
+export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: RemindersConfig<Content, Types> & DateTriggerModule<Content, Types> & {
   trialNotice: TrialNoticeSetting;
 }): RemindersWithTrialNotice<Content>;
-export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: RemindersConfig<Content, Types> & {
-  notifications: TrialNoticeNotifications<Content, Types>;
+export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: DatedOnlyRemindersConfig<Content, Types> & DateTriggerModule<Content, Types> & {
+  trialNotice: TrialNoticeSetting;
+}): DatedOnlyRemindersWithTrialNotice<Content>;
+export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: DatedOnlyRemindersConfig<Content, Types> & DateTriggerModule<Content, Types> & {
+  trialNotice?: undefined;
+}): DatedOnlyReminders<Content>;
+export declare function createReminders<Content extends TrialNoticeContent, Types extends ReminderTriggerTypes & TrialNoticeTriggerTypes>(config: RemindersConfig<Content, Types> & DateTriggerModule<Content, Types> & {
   trialNotice?: undefined;
 }): Reminders<Content>;
 /**
@@ -247,4 +269,4 @@ type NotificationTapConfig<Href extends string> = {
   onError?: RemindersOnError;
 };
 export declare function createNotificationTap<Href extends string>(config: NotificationTapConfig<Href>): () => void;
-export type { ApplyTrialNotice, DatedReminder, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };
+export type { ApplyTrialNotice, DatedOnlyReminders, DatedOnlyRemindersConfig, DatedOnlyRemindersWithTrialNotice, DatedReminder, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };
