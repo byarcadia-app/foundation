@@ -22,8 +22,10 @@ export type {
 } from "./haptics/create-haptics.ts";
 export { createRedirectSystemPath, FirstRunGate } from "./first-run.tsx";
 export type { FirstRunGateProps, RedirectSystemPathConfig, SystemPathEvent } from "./first-run.tsx";
-export { GlassChromeDisc, IconButton } from "./icon-button.tsx";
+export { CapsuleButton, GlassChromeDisc, IconButton } from "./icon-button.tsx";
 export type {
+  CapsuleButtonProps,
+  CapsuleButtonVariant,
   GlassChromeDiscProps,
   IconButtonProps,
   IconButtonSize,

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button on iOS 26 Liquid Glass with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button and CapsuleButton a text capsule on iOS 26 Liquid Glass, each with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a glass chip such as "Now", a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
 ---
 
 # @byarcadia-app/ui
@@ -15,6 +15,8 @@ This skill ships inside the Package, so it describes the version installed in
   content: it goes in `footer`.
 - A close, back or floating action button: `IconButton`. Never `GlassView` from
   `expo-glass-effect` in a screen, and never an icon-only HeroUI `Button` built by hand.
+- A word in the chrome, such as "Now": `CapsuleButton`. Never a HeroUI `Button` in a capsule built
+  by hand where the chrome is glass.
 - Chrome of the app's own that must own its outer node, such as a menu trigger: `GlassChromeDisc`
   inside it, or a branch on `useLiquidGlass()`.
 - An SF Symbol anywhere: `IconSymbol`, with a HeroUI theme colour. Never `SymbolView` with a raw
@@ -237,6 +239,40 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
   scale animation.
 
+### CapsuleButton
+
+`<CapsuleButton label />` is a text button in a capsule on iOS 26 Liquid Glass, for chrome that
+carries a word, such as a "Now" that brings a view back to the present.
+
+```tsx
+<CapsuleButton label={t("today.now")} onPress={goNow} />
+```
+
+| prop                 | default     | what it does                                         |
+| -------------------- | ----------- | ---------------------------------------------------- |
+| `label`              | required    | the button's whole content, and what VoiceOver reads |
+| `variant`            | `"default"` | `default` or `accent`, below                         |
+| `accessibilityLabel` |             | what VoiceOver reads in place of `label`             |
+| `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic |
+| `onPress`            |             | called after the `light` haptic                      |
+| `className`          |             | on the pressable, or on HeroUI's `Button`            |
+| `testID`             |             | on the pressable                                     |
+
+It takes the same gates as `IconButton`: both of expo-glass-effect's gates and Reduce Transparency
+off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
+
+| variant   | on glass                                                 | the fallback                |
+| --------- | -------------------------------------------------------- | --------------------------- |
+| `default` | untinted, with a hairline; the label in `accent`         | `tertiary`, with a hairline |
+| `accent`  | tinted with the accent; the label in `accent-foreground` | `primary`                   |
+
+- The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt. A
+  touch area never reaches past its view's parent, so the target is 44 pt only where the parent
+  leaves 4 pt around the capsule, such as a row at least 44 pt high. On glass the pressable wraps
+  the glass view for the same reason.
+- The label is 15 pt semibold. It takes no icon: a symbol alone is an `IconButton`.
+- There is no `plain` variant: a word with no surface behind it is a link, not chrome.
+
 ### GlassChromeDisc and useLiquidGlass
 
 `<GlassChromeDisc size />` is the glass disc alone, for chrome that must own its outer node, such as
@@ -296,7 +332,8 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 
 - A disabled button takes no press, so it plays no haptic.
 - The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
-- `IconButton` plays its own haptic, by size; it never wraps `Button`.
+- `IconButton` plays its own haptic, by size, and `CapsuleButton` the `light` one; neither wraps
+  `Button`.
 - `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
   nothing calls.
 
@@ -788,7 +825,8 @@ changes:
 Reduce Motion and Reduce Transparency, live. React Native answers each setting asynchronously, and
 Reanimated reads Reduce Motion once, at launch. The two hooks start from the best value at hand and
 follow every change after it, and `ReduceMotionBridge` carries a change to Reanimated's animations.
-`IconButton` and `useLiquidGlass` follow Reduce Transparency through `useReduceTransparency`.
+`IconButton`, `CapsuleButton` and `useLiquidGlass` follow Reduce Transparency through
+`useReduceTransparency`.
 
 The app renders `ReduceMotionBridge` once, in its root layout, and hands `useReduceMotion()` to HeroUI
 Native's provider:
