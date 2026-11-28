@@ -186,9 +186,10 @@ off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
 | `default` | untinted, with a hairline; the label in `accent`         | `tertiary`, with a hairline |
 | `accent`  | tinted with the accent; the label in `accent-foreground` | `primary`                   |
 
-- The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt, so
-  it sits in a row of text without growing it. A touch area never reaches past its view's parent,
-  so on glass the pressable wraps the glass view.
+- The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt. A
+  touch area never reaches past its view's parent, so the target is 44 pt only where the parent
+  leaves 4 pt around the capsule, such as a row at least 44 pt high. On glass the pressable wraps
+  the glass view for the same reason.
 - The label is 15 pt semibold. It takes no icon: a symbol alone is an `IconButton`.
 - There is no `plain` variant: a word with no surface behind it is a link, not chrome.
 

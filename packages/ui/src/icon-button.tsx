@@ -185,9 +185,9 @@ export function IconButton({
 export type CapsuleButtonVariant = "default" | "accent";
 
 /**
- * A 36 pt capsule. The 4 pt `hitSlop` on each edge takes the tap target to Apple's 44 pt, so the
- * capsule sits in a row of text without growing it. A touch area never reaches past its view's
- * parent, so on glass the `Pressable` wraps the glass view, never sits inside it.
+ * A 36 pt capsule. The 4 pt `hitSlop` on each edge takes the tap target to Apple's 44 pt where the
+ * parent leaves 4 pt around it: a touch area never reaches past its view's parent. So on glass the
+ * `Pressable` wraps the glass view, never sits inside it.
  */
 const CAPSULE = { height: 36, paddingHorizontal: 16, hitSlop: 4 } as const;
 
