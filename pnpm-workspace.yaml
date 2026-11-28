@@ -86,26 +86,26 @@ catalog:
   react-native-screens: 4.30.1
   "@types/react": 19.3.0
   "@types/react-dom": 19.3.0
-  expo: 58.0.25
+  expo: 58.0.26
   expo-blur: 58.0.6
-  expo-router: 58.0.31
-  expo-sqlite: 58.0.17
-  "@sentry/react-native": 8.28.0
+  expo-router: 58.0.32
+  expo-sqlite: 58.0.18
+  "@sentry/react-native": 8.28.1
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@tanstack/react-query": 5.107.1
+  "@tanstack/react-query": 5.108.2
   drizzle-orm: 0.45.4
-  heroui-native: 1.0.11
-  i18next: 27.1.3
-  posthog-react-native: 4.87.0
+  heroui-native: 1.1.1
+  i18next: 27.2.2
+  posthog-react-native: 4.87.1
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.0
-  uniwind: 1.13.2
+  uniwind: 1.14.0
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
   # release's Metro bundle install: the newest the peer range takes.
   "@gorhom/bottom-sheet": 5.2.14
-  tailwind-merge: 3.7.0
+  tailwind-merge: 3.7.1
   tailwind-variants: 3.3.1
 
 # The core's version is not one vitest's `vite` peer range names.

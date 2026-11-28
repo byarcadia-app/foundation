@@ -31,11 +31,11 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "oxlint": "1.93.0",
+    "oxlint": "1.94.0",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "oxlint": "1.93.0"
+    "oxlint": "1.94.0"
   },
   "peerDependenciesMeta": {
     "oxlint": {
