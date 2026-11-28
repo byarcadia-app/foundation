@@ -4,9 +4,9 @@ Local reminders for Expo apps, on the app's own
 [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/). The person picks a
 rhythm and a time; `createReminders` stores it, schedules it, puts it back on every launch, and
 reads the notification permission without ever asking for it unprompted. The same factory schedules
-a window of dated reminders, each with its own date and content, and with `trialNotice` in its
-config the notice that a free trial is about to end. `createNotificationTap` handles a tap on a
-notification.
+a window of dated reminders, each with its own date and content, with or without a rhythm, and with
+`trialNotice` in its config the notice that a free trial is about to end. `createNotificationTap`
+handles a tap on a notification.
 
 ## Install
 
@@ -82,36 +82,39 @@ rescheduleStoredReminder().catch(report);
 
 ## createReminders
 
-| field           | type                                                |                                                                     |
-| --------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| `notifications` | `ReminderNotifications`                             | the app's `import * as Notifications from "expo-notifications"`     |
-| `idPrefix`      | `string`                                            | the app's one prefix; its ids are in "Ids and the queue"            |
-| `content`       | `(weekday) => content`                              | what the notification on that weekday shows, typed as the SDK types |
-| `storage`       | `{ read: () => setting; write: (setting) => void }` | where the rhythm lives; `null` is no rhythm                         |
-| `trialNotice`   | `{ href: string }`                                  | optional; adds `applyTrialNotice`; `href` is where a tap lands      |
-| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits                           |
+| field           | type                                                |                                                                 |
+| --------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| `notifications` | `ReminderNotifications`                             | the app's `import * as Notifications from "expo-notifications"` |
+| `idPrefix`      | `string`                                            | the app's one prefix; its ids are in "Ids and the queue"        |
+| `content`       | `(weekday) => content`                              | the rhythm's: what the notification on that weekday shows       |
+| `storage`       | `{ read: () => setting; write: (setting) => void }` | the rhythm's: where it lives; `null` is no rhythm               |
+| `trialNotice`   | `{ href: string }`                                  | optional; adds `applyTrialNotice`; `href` is where a tap lands  |
+| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits                       |
 
 - `createReminders` throws on an empty `idPrefix`: every identifier starts with one, so a cancel
   would reach all of the app's notifications. A notification the app schedules itself takes a
   prefix of its own.
-- `content` is read each time a rhythm is scheduled, never cached. When what it returns depends on
-  the app's state, apply the rhythm again once that state changes.
+- `content` and `storage` come together or not at all. An app with only the dated window leaves
+  both out, and its object has no `applyReminder` and no `rescheduleStoredReminder`; see "Dated
+  reminders". Passing one without the other is a type error.
+- `content` is typed as the SDK types it, and read each time a rhythm is scheduled, never cached.
+  When what it returns depends on the app's state, apply the rhythm again once that state changes.
 - `reminderSettingSchema` parses a stored rhythm, for the app's storage registry; its input type is
   `ReminderSetting` too. A value it rejects reads as the entry's default, so a corrupt store means
   no reminder rather than an error.
 
 It returns:
 
-| function                                      | what it does                                                                            |
-| --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog                    |
-| `hasReminderPermission()`                     | `granted` alone                                                                         |
-| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer                     |
-| `applyReminder(setting, isPermissionGranted)` | stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission |
-| `rescheduleStoredReminder()`                  | schedules the stored rhythm again, with the permission it reads, in its turn            |
-| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled                      |
-| `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                             |
-| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground          |
+| function                                      | what it does                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog                          |
+| `hasReminderPermission()`                     | `granted` alone                                                                               |
+| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer                           |
+| `applyReminder(setting, isPermissionGranted)` | only with a rhythm: stores it, cancels its reminders, and schedules it with the permission    |
+| `rescheduleStoredReminder()`                  | only with a rhythm: schedules the stored one again, with the permission it reads, in its turn |
+| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled                            |
+| `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                                   |
+| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground                |
 
 ## Rhythms
 
@@ -255,6 +258,31 @@ Each call states the whole window, and resolves how many reminders it scheduled:
   `rescheduleStoredReminder()` and `applyTrialNotice`, so its count sees the rhythm and the notice.
 - A rhythm or a trial notice applied after the window takes slots the window already holds. iOS
   then drops the window's furthest days, and the next call of the window counts again.
+
+#### An app with no rhythm
+
+An app whose only reminder is the dated window states no rhythm: its config has no `content` and
+no `storage`.
+
+```ts
+// src/utils/reminders.ts
+import { createReminders } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+
+import { captureException } from "@/utils/error-reporting";
+
+export const { applyDatedReminders, requestReminderPermission, useReminderPermission } =
+  createReminders({
+    notifications: Notifications,
+    idPrefix: "reminder:",
+    onError: captureException,
+  });
+```
+
+- The object has no `applyReminder` and no `rescheduleStoredReminder`, and its type is
+  `DatedOnlyReminders<Content>`; with `trialNotice`, `DatedOnlyRemindersWithTrialNotice<Content>`.
+- The window still counts as held any trigger under `<idPrefix>rhythm-`, such as one an earlier
+  version of the app scheduled, and nothing cancels it.
 
 ## Trial notice
 
