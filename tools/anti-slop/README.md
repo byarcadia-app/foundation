@@ -82,6 +82,7 @@ from `./rules/`.
 | `no-inline-focus-effect-callback`             | first-party | an inline callback passed to `useFocusEffect`                                                                         | error                                                                              |
 | `no-padding-in-class-and-style`               | first-party | the same padding edge set in a class and in `style`                                                                   | error                                                                              |
 | `no-pressable-around-chip`                    | first-party | a touchable wrapped around HeroUI's `Chip`                                                                            | error                                                                              |
+| `no-raw-color`                                | first-party | a hex, or `rgb()` and its kin, in a string outside the file `{ "palette": "src/theme/palette.ts" }` names             | error: no Package writes a raw colour                                              |
 | `no-shared-value-property-access`             | first-party | `.value` on a shared value                                                                                            | error                                                                              |
 | `no-use-translation-return-type`              | first-party | `ReturnType<typeof useTranslation>`                                                                                   | error                                                                              |
 
@@ -114,6 +115,20 @@ Where the rules stop:
   `require`, `import()` and `export *` of the root entry reach every export, so each is reported.
   `deserializeDatabase*` passes: it opens an in-memory database. `withExclusiveTransactionAsync`
   opens a second connection from the owner's own, which no import shows.
+- `no-raw-color` reads every string and template outside `palette`, so it reports a colour in a
+  class such as `bg-[#3c4f76]`, an SVG `fill` and a shadow alike. A hex is `#` and 3, 4, 6 or 8 hex
+  digits with no letter or digit touching them, so a string such as `"Order #1234"` reads as one.
+  The colour functions are `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`,
+  `oklab()` and `oklch()`, in lower case with the bracket right after the name. One whose first
+  argument is `var()`, such as `rgba(var(--color-accent), 0.5)`, passes: it reads a token. A string
+  gets one report, for its first colour.
+- A named colour such as `"white"`, a number, JSX text between tags, a comment and an SVG
+  reference such as `url(#fade)` pass. CSS, such
+  as the theme in `global.css`, is outside oxlint.
+- `no-raw-color` resolves `palette` as `no-database-open-outside-client` resolves `owner`:
+  `"anti-slop/no-raw-color": ["error", { "palette": "src/theme/palette.ts" }]`. Without `palette`
+  it reports every file. A file that is not app code, such as `app.config.ts` or a test, turns it
+  off through `overrides`.
 - `max-ternary-depth` counts a chain through a ternary's test and both branches, and through
   parentheses, `as`, `satisfies`, `!` and `<T>`. A ternary inside a call, a function or JSX starts
   its own count.
