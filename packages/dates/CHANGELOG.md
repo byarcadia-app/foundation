@@ -1,5 +1,19 @@
 # @byarcadia-app/dates
 
+## 0.3.0
+
+### Minor Changes
+
+- f19a194: `weekdayDayMonthYearLabel(language, date)` names a day with its short weekday, day, month and year:
+  `Mon, June 21, 2027` in en, `Mo., 21. Juni 2027` in de, `pon., 21 czerwca 2027` in pl. The language
+  sets the order, so `en-GB` reads `Mon, 21 June 2027`. Nothing breaks.
+
+### Patch Changes
+
+- 1b782d7: `durationLabel` and `durationChangeLabel` join each count to its unit with a no-break space
+  (U+00A0) in the `written`, `long` and `short` styles, so a line wraps between the parts, after
+  `1 h`, and never between a count and its unit. The `spoken` style is unchanged.
+
 ## 0.2.0
 
 ### Minor Changes

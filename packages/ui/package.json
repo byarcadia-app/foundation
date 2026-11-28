@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/ui",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "The layer byArcadia's iOS apps build on HeroUI Native: a screen scaffold that owns the insets and the keyboard, a Liquid Glass icon button, theme-tinted SF Symbols, a button with a haptic, a back header, and the app's haptics, colour scheme and accessibility settings.",
   "keywords": [
     "heroui-native",
