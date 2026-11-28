@@ -2,26 +2,31 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { durationChangeLabel, durationLabel } from "./index.ts";
 
+// `~` stands for a no-break space (U+00A0), which a plain space would hide in a string literal.
+function j(text: string): string {
+  return text.replaceAll("~", "\u00A0");
+}
+
 const nineTwelve = 9 * 3600 + 12 * 60;
 const minusTwoFortyFive = -(2 * 60 + 45);
 
 describe("durationLabel", () => {
   it("writes hours and minutes in en, de and pl", () => {
-    expect(durationLabel("en", nineTwelve)).toBe("9 h 12 m");
-    expect(durationLabel("de", nineTwelve)).toBe("9 Std. 12 Min.");
-    expect(durationLabel("pl", nineTwelve)).toBe("9 godz. 12 min");
+    expect(durationLabel("en", nineTwelve)).toBe(j("9~h 12~m"));
+    expect(durationLabel("de", nineTwelve)).toBe(j("9~Std. 12~Min."));
+    expect(durationLabel("pl", nineTwelve)).toBe(j("9~godz. 12~min"));
   });
 
   it("always shows the hours and two digits of minutes", () => {
-    expect(durationLabel("en", 5 * 60)).toBe("0 h 05 m");
-    expect(durationLabel("en", 0)).toBe("0 h 00 m");
-    expect(durationLabel("en", 24 * 3600)).toBe("24 h 00 m");
+    expect(durationLabel("en", 5 * 60)).toBe(j("0~h 05~m"));
+    expect(durationLabel("en", 0)).toBe(j("0~h 00~m"));
+    expect(durationLabel("en", 24 * 3600)).toBe(j("24~h 00~m"));
   });
 
   it("rounds to the nearest minute", () => {
-    expect(durationLabel("en", nineTwelve + 29)).toBe("9 h 12 m");
-    expect(durationLabel("en", nineTwelve + 30)).toBe("9 h 13 m");
-    expect(durationLabel("en", 59 * 60 + 30)).toBe("1 h 00 m");
+    expect(durationLabel("en", nineTwelve + 29)).toBe(j("9~h 12~m"));
+    expect(durationLabel("en", nineTwelve + 30)).toBe(j("9~h 13~m"));
+    expect(durationLabel("en", 59 * 60 + 30)).toBe(j("1~h 00~m"));
   });
 
   it("speaks the units in words, with each language's plural forms", () => {
@@ -42,9 +47,18 @@ describe("durationLabel", () => {
   });
 
   it("reads a region's language as the language, and any other in English", () => {
-    expect(durationLabel("pl-PL", nineTwelve)).toBe("9 godz. 12 min");
-    expect(durationLabel("de_AT", nineTwelve)).toBe("9 Std. 12 Min.");
-    expect(durationLabel("fr", nineTwelve)).toBe("9 h 12 m");
+    expect(durationLabel("pl-PL", nineTwelve)).toBe(j("9~godz. 12~min"));
+    expect(durationLabel("de_AT", nineTwelve)).toBe(j("9~Std. 12~Min."));
+    expect(durationLabel("fr", nineTwelve)).toBe(j("9~h 12~m"));
+  });
+
+  it("never parts a count and its unit, and wraps only between the parts", () => {
+    for (const language of ["en", "de", "pl"]) {
+      const label = durationLabel(language, nineTwelve);
+
+      expect(label).not.toMatch(/\d [^\d]/);
+      expect(label.split(" ")).toHaveLength(2);
+    }
   });
 
   it("throws a RangeError for a negative or non-finite duration", () => {
@@ -56,31 +70,33 @@ describe("durationLabel", () => {
 
 describe("durationChangeLabel", () => {
   it("writes a long change in en, de and pl", () => {
-    expect(durationChangeLabel("en", minusTwoFortyFive, "long")).toBe("−2 min 45 s");
-    expect(durationChangeLabel("de", minusTwoFortyFive, "long")).toBe("−2 Min. 45 Sek.");
-    expect(durationChangeLabel("pl", minusTwoFortyFive, "long")).toBe("−2 min 45 sek.");
+    expect(durationChangeLabel("en", minusTwoFortyFive, "long")).toBe(j("−2~min 45~s"));
+    expect(durationChangeLabel("de", minusTwoFortyFive, "long")).toBe(j("−2~Min. 45~Sek."));
+    expect(durationChangeLabel("pl", minusTwoFortyFive, "long")).toBe(j("−2~min 45~sek."));
   });
 
   it("writes a short change in en, de and pl", () => {
     expect(durationChangeLabel("en", minusTwoFortyFive, "short")).toBe("−2m 45s");
-    expect(durationChangeLabel("de", minusTwoFortyFive, "short")).toBe("−2 min 45 s");
-    expect(durationChangeLabel("pl", minusTwoFortyFive, "short")).toBe("−2 min 45 s");
+    expect(durationChangeLabel("de", minusTwoFortyFive, "short")).toBe(j("−2~min 45~s"));
+    expect(durationChangeLabel("pl", minusTwoFortyFive, "short")).toBe(j("−2~min 45~s"));
   });
 
   it("signs a longer duration with a plus and no change with none", () => {
-    expect(durationChangeLabel("en", 165, "long")).toBe("+2 min 45 s");
-    expect(durationChangeLabel("en", 0, "long")).toBe("0 s");
+    expect(durationChangeLabel("en", 165, "long")).toBe(j("+2~min 45~s"));
+    expect(durationChangeLabel("en", 0, "long")).toBe(j("0~s"));
     expect(durationChangeLabel("en", 0, "short")).toBe("0s");
     expect(durationChangeLabel("en", -0.4, "short")).toBe("0s");
   });
 
   it("leads with the largest unit and gives each one after it two digits", () => {
-    expect(durationChangeLabel("en", -45, "long")).toBe("−45 s");
+    expect(durationChangeLabel("en", -45, "long")).toBe(j("−45~s"));
     expect(durationChangeLabel("en", -125, "short")).toBe("−2m 05s");
-    expect(durationChangeLabel("en", 120, "long")).toBe("+2 min 00 s");
-    expect(durationChangeLabel("en", 3600 + 2 * 60 + 45, "long")).toBe("+1 h 02 min 45 s");
-    expect(durationChangeLabel("de", 3600 + 2 * 60 + 45, "long")).toBe("+1 Std. 02 Min. 45 Sek.");
-    expect(durationChangeLabel("pl", 3600, "short")).toBe("+1 h 00 min 00 s");
+    expect(durationChangeLabel("en", 120, "long")).toBe(j("+2~min 00~s"));
+    expect(durationChangeLabel("en", 3600 + 2 * 60 + 45, "long")).toBe(j("+1~h 02~min 45~s"));
+    expect(durationChangeLabel("de", 3600 + 2 * 60 + 45, "long")).toBe(
+      j("+1~Std. 02~Min. 45~Sek."),
+    );
+    expect(durationChangeLabel("pl", 3600, "short")).toBe(j("+1~h 00~min 00~s"));
   });
 
   it("rounds to the nearest second, away from zero at a half", () => {
@@ -97,6 +113,17 @@ describe("durationChangeLabel", () => {
     expect(durationChangeLabel("pl", 60 + 23, "spoken")).toBe("plus 1 minuta 23 sekundy");
     expect(durationChangeLabel("pl", 3600 + 13, "spoken")).toBe("plus 1 godzina 13 sekund");
     expect(durationChangeLabel("pl", 0, "spoken")).toBe("0 sekund");
+  });
+
+  it("never parts a count and its unit, and wraps only between the parts", () => {
+    for (const language of ["en", "de", "pl"]) {
+      for (const style of ["long", "short"] as const) {
+        const label = durationChangeLabel(language, -(3600 + 2 * 60 + 45), style);
+
+        expect(label).not.toMatch(/\d [^\d]/);
+        expect(label.split(" ")).toHaveLength(3);
+      }
+    }
   });
 
   it("throws a RangeError for a non-finite change", () => {
