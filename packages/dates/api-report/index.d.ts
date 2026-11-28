@@ -44,12 +44,13 @@ type DurationChangeLabelStyle = "long" | "short" | "spoken";
 /**
  * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
  * `9 godz. 12 min`. The hours always show and the minutes take two digits: `0 h 05 m`, `24 h 00 m`.
+ * A no-break space (U+00A0) joins each count to its unit, so a line wraps only between the parts.
  */
 export declare function durationLabel(language: string, seconds: number, style?: DurationLabelStyle): string;
 /**
  * How much a duration changed, signed and rounded to the nearest second: `−2 min 45 s`, `−2m 45s`,
  * `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two digits, and no change
- * reads `0 s` with no sign.
+ * reads `0 s` with no sign. A no-break space joins a count to its unit.
  */
 export declare function durationChangeLabel(language: string, seconds: number, style: DurationChangeLabelStyle): string;
 /** The month as `YYYY-MM`, for a route segment or a key. */

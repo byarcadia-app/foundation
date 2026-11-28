@@ -214,6 +214,8 @@ signed and rounded to the nearest second:
   `−45 s`, `−2 min 05 s`, `+1 h 02 min 45 s`. A shorter span reads `−` (U+2212), a longer one `+`,
   and no change `0 s`, with no sign. A half second rounds away from zero.
 - `long` fits a line with room and `short` one without, such as a widget.
+- A no-break space (U+00A0) joins each count to its unit in `written`, `long` and `short`, so a line
+  wraps between the parts, after `1 h`, and never leaves a unit alone. `spoken` uses plain spaces.
 - `spoken` names each unit in words, for a screen reader's `accessibilityLabel`, and leaves out a
   unit it does not count: `24 hours`, `minus 45 seconds`. It takes each language's plural forms:
   `1 minuta`, `2 minuty`, `5 minut`, `22 minuty`, `12 minut`.
