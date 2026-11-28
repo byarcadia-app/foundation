@@ -193,6 +193,9 @@ time zone, rounded to the nearest minute:
   it.
 - A 24-hour time takes two digits for the hour, `06:47`, and midnight reads `00:00`. The words of a
   12-hour time, `AM` and `PM`, come from `Intl` in `language`.
+- `deviceHourCycle()` returns that device hour cycle, `"h12"` or `"h23"`. An app hands it to a
+  widget that runs its layout alone and cannot import the Package, so both format the same clock. An
+  engine that reports no `hour12` reads as `"h23"`.
 
 <!-- /README.md#time-of-day -->
 
