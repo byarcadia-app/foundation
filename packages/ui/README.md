@@ -2,9 +2,9 @@
 
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): a screen
 scaffold that owns the safe-area insets, the keyboard and a footer that rides it, an icon-only
-button on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the theme, HeroUI's
-button with a haptic on each press, a back header, the native [notice and confirm alerts](#alerts),
-a [guarded write](#useguardedwrite), and the [first-run gate](#first-run) with its deep-link guard
+button and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from
+the theme, HeroUI's button with a haptic on each press, a back header, the native
+[notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the [first-run gate](#first-run) with its deep-link guard
 and [`goBackOrHome`](#gobackorhome). `UiProvider` takes the app's haptics, its
 `expo-glass-effect` and `expo-symbols` modules, its expo-router `router`, the words of its alert
 buttons and an optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
@@ -158,6 +158,38 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
   scale animation.
 
+### CapsuleButton
+
+`<CapsuleButton label />` is a text button in a capsule on iOS 26 Liquid Glass, for chrome that
+carries a word, such as a "Now" that brings a view back to the present.
+
+```tsx
+<CapsuleButton label={t("today.now")} onPress={goNow} />
+```
+
+| prop                 | default     | what it does                                         |
+| -------------------- | ----------- | ---------------------------------------------------- |
+| `label`              | required    | the button's whole content, and what VoiceOver reads |
+| `variant`            | `"default"` | `default` or `accent`, below                         |
+| `accessibilityLabel` |             | what VoiceOver reads in place of `label`             |
+| `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic |
+| `onPress`            |             | called after the `light` haptic                      |
+| `className`          |             | on the glass view, or on HeroUI's `Button`           |
+| `testID`             |             | on the pressable                                     |
+
+It takes the same gates as `IconButton`: both of expo-glass-effect's gates and Reduce Transparency
+off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
+
+| variant   | on glass                                                 | the fallback                |
+| --------- | -------------------------------------------------------- | --------------------------- |
+| `default` | untinted, with a hairline; the label in `accent`         | `tertiary`, with a hairline |
+| `accent`  | tinted with the accent; the label in `accent-foreground` | `primary`                   |
+
+- The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt, so
+  it sits in a row of text without growing it.
+- The label is 15 pt semibold. It takes no icon: a symbol alone is an `IconButton`.
+- There is no `plain` variant: a word with no surface behind it is a link, not chrome.
+
 ### GlassChromeDisc and useLiquidGlass
 
 `<GlassChromeDisc size />` is the glass disc alone, for chrome that must own its outer node, such as
@@ -209,7 +241,8 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 
 - A disabled button takes no press, so it plays no haptic.
 - The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
-- `IconButton` plays its own haptic, by size; it never wraps `Button`.
+- `IconButton` plays its own haptic, by size, and `CapsuleButton` the `light` one; neither wraps
+  `Button`.
 - `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
   nothing calls.
 
@@ -665,7 +698,8 @@ changes:
 Reduce Motion and Reduce Transparency, live. React Native answers each setting asynchronously, and
 Reanimated reads Reduce Motion once, at launch. The two hooks start from the best value at hand and
 follow every change after it, and `ReduceMotionBridge` carries a change to Reanimated's animations.
-`IconButton` and `useLiquidGlass` follow Reduce Transparency through `useReduceTransparency`.
+`IconButton`, `CapsuleButton` and `useLiquidGlass` follow Reduce Transparency through
+`useReduceTransparency`.
 
 The app renders `ReduceMotionBridge` once, in its root layout, and hands `useReduceMotion()` to HeroUI
 Native's provider:

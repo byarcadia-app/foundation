@@ -231,3 +231,148 @@ describe("GlassChromeDisc", () => {
     expect(document.querySelector(".bg-surface.border-border")).not.toBeNull();
   });
 });
+
+describe("CapsuleButton", () => {
+  test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
+    const { ui } = await launchApp();
+
+    expect(() => render(<ui.CapsuleButton label="Now" />)).toThrow(
+      /CapsuleButton is used outside UiProvider/,
+    );
+  });
+
+  test.each(["light", "dark"] as const)(
+    "with both glass gates true it renders a 36 pt glass capsule in the %s scheme Uniwind paints",
+    async (theme) => {
+      const app = await launchApp({ theme });
+
+      await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
+
+      expect(app.glassEffect.rendered.at(-1)).toMatchObject({
+        colorScheme: theme,
+        glassEffectStyle: "regular",
+        isInteractive: true,
+        style: { height: 36, borderRadius: 18 },
+      });
+      expect(app.renderedButtons).toEqual([]);
+    },
+  );
+
+  test("the default glass carries a hairline and an accent label, the accent glass the accent's tint", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <>
+        <app.ui.CapsuleButton label="Now" />
+        <app.ui.CapsuleButton label="Today" variant="accent" />
+      </>,
+    );
+
+    const [plain, accent] = app.glassEffect.rendered.slice(-2);
+    expect(plain).not.toHaveProperty("tintColor");
+    expect(plain?.style).toMatchObject({ borderWidth: 1, borderColor: app.themeValue("border") });
+    expect(accent).toMatchObject({ tintColor: app.themeValue("accent") });
+    expect(accent?.style).toMatchObject({ borderWidth: 0 });
+    expect(screen.getByText("Now").className).toContain("text-accent");
+    expect(screen.getByText("Today").className).toContain("text-accent-foreground");
+  });
+
+  test("the glass capsule widens its tap target to 44 pt", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
+
+    expect(screen.getByRole("button", { name: "Now" }).dataset.hitSlop).toBe("4");
+  });
+
+  test.each([
+    ["the API gate is false", { isApiAvailable: false }],
+    ["the component gate is false", { isComponentAvailable: false }],
+    ["Reduce Transparency is on", { isReduceTransparencyEnabled: true }],
+  ] as const)(
+    "renders HeroUI's tertiary Button behind a hairline when %s",
+    async (_case, launch) => {
+      const app = await launchApp(launch);
+
+      await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
+
+      expect(screen.queryByTestId("glass-view")).toBeNull();
+      const button = app.renderedButtons.at(-1);
+      expect(button).toMatchObject({ variant: "tertiary", size: "sm", hitSlop: 4 });
+      expect(button?.className).toContain("border border-border");
+      expect(screen.getByText("Now").className).toContain("text-accent");
+    },
+  );
+
+  test("the accent variant falls back to HeroUI's primary Button with no hairline", async () => {
+    const app = await launchApp({ isComponentAvailable: false });
+
+    await app.renderInApp(<app.ui.CapsuleButton label="Today" variant="accent" />);
+
+    const button = app.renderedButtons.at(-1);
+    expect(button?.variant).toBe("primary");
+    expect(button?.className).not.toContain("border");
+    expect(screen.getByText("Today").className).toContain("text-accent-foreground");
+  });
+
+  test("Reduce Transparency turned on while mounted moves the capsule to the fallback", async () => {
+    const app = await launchApp();
+    await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
+
+    act(() => {
+      app.setSystemSetting("reduceTransparencyChanged", true);
+    });
+
+    expect(screen.queryByTestId("glass-view")).toBeNull();
+    expect(app.renderedButtons.at(-1)?.variant).toBe("tertiary");
+  });
+
+  describe.each([
+    ["on glass", {}],
+    ["on the fallback", { isComponentAvailable: false }],
+  ] as const)("a press %s", (_path, launch) => {
+    test("plays the light haptic once and calls onPress", async () => {
+      const app = await launchApp(launch);
+      const presses: string[] = [];
+      await app.renderInApp(
+        <app.ui.CapsuleButton label="Now" onPress={() => presses.push("pressed")} />,
+      );
+
+      press("Now");
+
+      expect(app.haptics.played).toEqual(["light"]);
+      expect(presses).toEqual(["pressed"]);
+    });
+
+    test("plays no haptic and calls nothing while disabled", async () => {
+      const app = await launchApp(launch);
+      const presses: string[] = [];
+      await app.renderInApp(
+        <app.ui.CapsuleButton label="Now" isDisabled onPress={() => presses.push("pressed")} />,
+      );
+
+      press("Now");
+
+      expect(app.haptics.played).toEqual([]);
+      expect(presses).toEqual([]);
+    });
+
+    test("an accessibilityLabel replaces the label for VoiceOver", async () => {
+      const app = await launchApp(launch);
+
+      await app.renderInApp(
+        <app.ui.CapsuleButton label="Now" accessibilityLabel="Back to the present" />,
+      );
+
+      expect(screen.getByRole("button", { name: "Back to the present" })).toBeDefined();
+    });
+  });
+
+  test("the glass capsule is not interactive while disabled", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(<app.ui.CapsuleButton label="Now" isDisabled />);
+
+    expect(app.glassEffect.rendered.at(-1)?.isInteractive).toBe(false);
+  });
+});

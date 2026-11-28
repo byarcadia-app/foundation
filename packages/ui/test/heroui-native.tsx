@@ -4,6 +4,8 @@ import type { ReactElement, ReactNode } from "react";
 export type RenderedButton = {
   variant?: string;
   isIconOnly?: boolean;
+  size?: string;
+  hitSlop?: number;
   isDisabled?: boolean;
   className?: string;
   accessibilityLabel?: string;
@@ -42,8 +44,14 @@ export function themeValue(color: ThemeColor): string {
 }
 
 /** HeroUI's `Button.Label`: the text that names the button. */
-function ButtonLabel({ children }: { children?: ReactNode }): ReactElement {
-  return <span>{children}</span>;
+function ButtonLabel({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}): ReactElement {
+  return <span className={className}>{children}</span>;
 }
 
 export const Button: typeof ButtonRoot & { Label: typeof ButtonLabel } = Object.assign(ButtonRoot, {

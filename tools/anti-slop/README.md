@@ -93,9 +93,9 @@ Where the rules stop:
 - `no-glass-view-outside-icon-button` holds Liquid Glass to `ui`. `GlassView` crashes on render on
   iOS 26 betas that ship without the glass API
   ([expo/expo#40911](https://github.com/expo/expo/issues/40911)), and below iOS 26 it draws a
-  transparent view. `ui`'s `IconButton` and `GlassChromeDisc` check both gates and draw a fallback,
-  so an app renders them and hands `import * as GlassEffect from "expo-glass-effect"` to
-  `UiProvider` whole. The rule reports `GlassView` imported by name, read off a namespace or a
+  transparent view. `ui`'s `IconButton`, `CapsuleButton` and `GlassChromeDisc` check both gates
+  and draw a fallback, so an app renders them and hands
+  `import * as GlassEffect from "expo-glass-effect"` to `UiProvider` whole. The rule reports `GlassView` imported by name, read off a namespace or a
   `require`, destructured, rendered as `<GlassEffect.GlassView>`, and re-exported, `export *`
   included. The module bound whole to a name passes until the file reads `GlassView` off it, and
   so does `export * as`. `isLiquidGlassAvailable` passes: `ui`'s `useLiquidGlass` answers the same

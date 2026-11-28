@@ -1,7 +1,7 @@
-// The fallback where glass cannot render is HeroUI's `Button`; `IconButton` plays its own haptic.
+// The fallback where glass cannot render is HeroUI's `Button`; each button here plays its own haptic.
 import { Button, cn, useThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useUniwind } from "uniwind";
 
 import { IconSymbol } from "./icon-symbol.tsx";
@@ -174,6 +174,115 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       testID={testID}>
       {symbol}
+    </Button>
+  );
+}
+
+/**
+ * `default` is untinted glass behind a hairline with the label in the accent colour; `accent` tints
+ * the glass with the accent and fills the fallback with it.
+ */
+export type CapsuleButtonVariant = "default" | "accent";
+
+/**
+ * A 36 pt capsule. The 4 pt `hitSlop` on each edge takes the tap target to Apple's 44 pt, so the
+ * capsule sits in a row of text without growing it.
+ */
+const CAPSULE = { height: 36, paddingHorizontal: 16, hitSlop: 4 } as const;
+
+const CAPSULE_LABEL_CLASS: Record<CapsuleButtonVariant, string> = {
+  default: "text-[15px] font-semibold text-accent",
+  accent: "text-[15px] font-semibold text-accent-foreground",
+};
+
+const CAPSULE_BUTTON_VARIANT: Record<CapsuleButtonVariant, "tertiary" | "primary"> = {
+  default: "tertiary",
+  accent: "primary",
+};
+
+export type CapsuleButtonProps = {
+  /** The button's whole content, and what VoiceOver reads unless `accessibilityLabel` is given. */
+  label: string;
+  variant?: CapsuleButtonVariant;
+  isDisabled?: boolean;
+  /** Overrides `label` for VoiceOver. */
+  accessibilityLabel?: string;
+  onPress?: () => void;
+  className?: string;
+  testID?: string;
+};
+
+/**
+ * A text button in a capsule on iOS 26 Liquid Glass, for chrome such as a "Now" that brings a view
+ * back to the present. Where glass cannot render it is HeroUI's `Button`, as `IconButton` is.
+ */
+export function CapsuleButton({
+  label,
+  variant = "default",
+  isDisabled = false,
+  accessibilityLabel,
+  onPress,
+  className,
+  testID,
+}: CapsuleButtonProps): ReactNode {
+  const { haptics } = useUi("CapsuleButton");
+  const glass = useLiquidGlassView("CapsuleButton");
+  const accentColor = useThemeColor("accent");
+  const borderColor = useThemeColor("border");
+  const colorScheme = usePaintedScheme();
+
+  const hasHairline = variant === "default";
+  const labelClassName = CAPSULE_LABEL_CLASS[variant];
+  const a11yLabel = accessibilityLabel === undefined ? {} : { accessibilityLabel };
+
+  const handlePress = () => {
+    haptics.light();
+    onPress?.();
+  };
+
+  if (glass.renders) {
+    return (
+      <glass.View
+        {...(className === undefined ? {} : { className })}
+        style={{
+          height: CAPSULE.height,
+          borderRadius: CAPSULE.height / 2,
+          borderWidth: hasHairline ? 1 : 0,
+          borderColor,
+        }}
+        glassEffectStyle="regular"
+        colorScheme={colorScheme}
+        isInteractive={!isDisabled}
+        {...(variant === "accent" ? { tintColor: accentColor } : {})}>
+        <Pressable
+          className="flex-1 items-center justify-center"
+          style={{ paddingHorizontal: CAPSULE.paddingHorizontal }}
+          hitSlop={CAPSULE.hitSlop}
+          disabled={isDisabled}
+          onPress={handlePress}
+          accessibilityRole="button"
+          {...a11yLabel}
+          accessibilityState={{ disabled: isDisabled }}
+          testID={testID}>
+          <Text className={labelClassName}>{label}</Text>
+        </Pressable>
+      </glass.View>
+    );
+  }
+
+  return (
+    <Button
+      variant={CAPSULE_BUTTON_VARIANT[variant]}
+      size="sm"
+      hitSlop={CAPSULE.hitSlop}
+      className={
+        cn("h-9 rounded-full px-4", hasHairline && "border border-border", className) ?? ""
+      }
+      isDisabled={isDisabled}
+      onPress={handlePress}
+      {...a11yLabel}
+      testID={testID}>
+      <Button.Label className={labelClassName}>{label}</Button.Label>
     </Button>
   );
 }

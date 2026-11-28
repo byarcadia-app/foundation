@@ -163,6 +163,27 @@ type IconButtonProps = {
  * so where glass cannot render the button is HeroUI's `Button`.
  */
 export declare function IconButton({ icon, iconWeight, size, variant, isDisabled, accessibilityLabel, onPress, className, testID }: IconButtonProps): ReactNode;
+/**
+ * `default` is untinted glass behind a hairline with the label in the accent colour; `accent` tints
+ * the glass with the accent and fills the fallback with it.
+ */
+type CapsuleButtonVariant = "default" | "accent";
+type CapsuleButtonProps = {
+  /** The button's whole content, and what VoiceOver reads unless `accessibilityLabel` is given. */
+  label: string;
+  variant?: CapsuleButtonVariant;
+  isDisabled?: boolean;
+  /** Overrides `label` for VoiceOver. */
+  accessibilityLabel?: string;
+  onPress?: () => void;
+  className?: string;
+  testID?: string;
+};
+/**
+ * A text button in a capsule on iOS 26 Liquid Glass, for chrome such as a "Now" that brings a view
+ * back to the present. Where glass cannot render it is HeroUI's `Button`, as `IconButton` is.
+ */
+export declare function CapsuleButton({ label, variant, isDisabled, accessibilityLabel, onPress, className, testID }: CapsuleButtonProps): ReactNode;
 type BackHeaderProps = {
   /** An SF Symbol name; `xmark` with the `default` variant closes a surface instead. */
   icon?: string;
@@ -401,4 +422,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, BackHeaderProps, ButtonProps, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, BackHeaderProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

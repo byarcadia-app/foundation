@@ -226,6 +226,7 @@ type PressableProps = Omit<ViewProps, "ref"> & {
   accessibilityRole?: "button";
   accessibilityLabel?: string;
   accessibilityState?: { disabled?: boolean };
+  hitSlop?: number;
 };
 
 /** A `Pressable` as iOS runs it: a disabled one takes no press, and its label names the button. */
@@ -235,6 +236,7 @@ export function Pressable({
   disabled = false,
   onPress,
   accessibilityLabel,
+  hitSlop,
   testID,
 }: PressableProps): ReactElement {
   return (
@@ -242,6 +244,7 @@ export function Pressable({
       type="button"
       className={className}
       aria-label={accessibilityLabel}
+      data-hit-slop={hitSlop}
       aria-disabled={disabled}
       data-testid={testID}
       onClick={() => {
@@ -252,4 +255,15 @@ export function Pressable({
       {children}
     </button>
   );
+}
+
+/** A `Text`, drawn as a `span` that keeps its class. */
+export function Text({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}): ReactElement {
+  return <span className={className}>{children}</span>;
 }
