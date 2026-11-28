@@ -1,5 +1,11 @@
 # @byarcadia-app/dates
 
+## 0.4.0
+
+### Minor Changes
+
+- 20acd5c: Export `deviceHourCycle()`, the phone's hour cycle as `timeLabel` resolves it, `"h12"` or `"h23"`, so an app can hand the same clock to a widget that cannot import the Package.
+
 ## 0.3.0
 
 ### Minor Changes
