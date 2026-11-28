@@ -26,6 +26,11 @@ export declare function dayMonthLabel(language: string, date: Date): string;
 /** The day, the month and the year: `November 1, 2026`, `1 listopada 2026`. */
 export declare function dayMonthYearLabel(language: string, date: Date): string;
 /**
+ * The short weekday, the day, the month and the year: `Mon, June 21, 2027`, `pon., 21 czerwca 2027`.
+ * The order follows the language, so `en-GB` reads `Mon, 21 June 2027`.
+ */
+export declare function weekdayDayMonthYearLabel(language: string, date: Date): string;
+/**
  * The month alone inside the year of `now`, with the year outside it: `January`, `November 2025`.
  * Two months a year apart never read as one.
  */

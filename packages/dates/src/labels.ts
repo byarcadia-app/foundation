@@ -25,6 +25,19 @@ export function dayMonthYearLabel(language: string, date: Date): string {
 }
 
 /**
+ * The short weekday, the day, the month and the year: `Mon, June 21, 2027`, `pon., 21 czerwca 2027`.
+ * The order follows the language, so `en-GB` reads `Mon, 21 June 2027`.
+ */
+export function weekdayDayMonthYearLabel(language: string, date: Date): string {
+  return new Intl.DateTimeFormat(language, {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+/**
  * The month alone inside the year of `now`, with the year outside it: `January`, `November 2025`.
  * Two months a year apart never read as one.
  */

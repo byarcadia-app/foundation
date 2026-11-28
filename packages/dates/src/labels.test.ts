@@ -7,6 +7,7 @@ import {
   monthLabel,
   monthYearLabel,
   sentenceCase,
+  weekdayDayMonthYearLabel,
 } from "#src/index.ts";
 
 const sunday = new Date(2026, 10, 1, 9, 0);
@@ -29,6 +30,27 @@ describe("dayMonthYearLabel", () => {
   it("names the day, the month and the year", () => {
     expect(dayMonthYearLabel("en", sunday)).toBe("November 1, 2026");
     expect(dayMonthYearLabel("pl", sunday)).toBe("1 listopada 2026");
+  });
+});
+
+describe("weekdayDayMonthYearLabel", () => {
+  const monday = new Date(2027, 5, 21, 9, 0);
+
+  it("names the short weekday, the day, the month and the year in en, de and pl", () => {
+    expect(weekdayDayMonthYearLabel("en", monday)).toBe("Mon, June 21, 2027");
+    expect(weekdayDayMonthYearLabel("de", monday)).toBe("Mo., 21. Juni 2027");
+    expect(weekdayDayMonthYearLabel("pl", monday)).toBe("pon., 21 czerwca 2027");
+  });
+
+  it("follows the order of the language's region", () => {
+    expect(weekdayDayMonthYearLabel("en-GB", monday)).toBe("Mon, 21 June 2027");
+  });
+
+  it("reads the year of the date, and the day in the device's zone", () => {
+    expect(weekdayDayMonthYearLabel("en", new Date(2026, 10, 1, 23, 59))).toBe(
+      "Sun, November 1, 2026",
+    );
+    expect(weekdayDayMonthYearLabel("pl", new Date(2026, 11, 31))).toBe("czw., 31 grudnia 2026");
   });
 });
 

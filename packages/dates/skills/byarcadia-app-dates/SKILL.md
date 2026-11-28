@@ -121,16 +121,19 @@ export function EntryDate({ date }: { date: Date }) {
 
 ## Labels
 
-| export                              | `en`                 | `pl`                     |
-| ----------------------------------- | -------------------- | ------------------------ |
-| `fullDateLabel(language, date)`     | `Sunday, November 1` | `niedziela, 1 listopada` |
-| `dayMonthLabel(language, date)`     | `November 1`         | `1 listopada`            |
-| `dayMonthYearLabel(language, date)` | `November 1, 2026`   | `1 listopada 2026`       |
-| `monthLabel(language, date, now?)`  | `November`           | `listopad`               |
-| `monthYearLabel(language, date)`    | `November 2026`      | `listopad 2026`          |
+| export                                     | `en`                 | `pl`                     |
+| ------------------------------------------ | -------------------- | ------------------------ |
+| `fullDateLabel(language, date)`            | `Sunday, November 1` | `niedziela, 1 listopada` |
+| `dayMonthLabel(language, date)`            | `November 1`         | `1 listopada`            |
+| `dayMonthYearLabel(language, date)`        | `November 1, 2026`   | `1 listopada 2026`       |
+| `weekdayDayMonthYearLabel(language, date)` | `Mon, June 21, 2027` | `pon., 21 czerwca 2027`  |
+| `monthLabel(language, date, now?)`         | `November`           | `listopad`               |
+| `monthYearLabel(language, date)`           | `November 2026`      | `listopad 2026`          |
 
 - `language` is i18next's active language, `i18n.language`, not the device's: an app shown in
   Polish on an English phone names its months in Polish.
+- `weekdayDayMonthYearLabel` writes the short weekday and always the year, for a day picked away from
+  today. The language sets the order: `de` reads `Mo., 21. Juni 2027`, `en-GB` `Mon, 21 June 2027`.
 - `monthLabel` adds the year outside the year of `now`, `November 2025`, so two months a year apart
   never read as one. `monthYearLabel` always adds it, for a label read away from the moment it was
   made, such as a shared image. `now` defaults to the time of the call.
