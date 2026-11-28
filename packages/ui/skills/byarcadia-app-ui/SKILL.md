@@ -255,7 +255,7 @@ carries a word, such as a "Now" that brings a view back to the present.
 | `accessibilityLabel` |             | what VoiceOver reads in place of `label`             |
 | `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic |
 | `onPress`            |             | called after the `light` haptic                      |
-| `className`          |             | on the glass view, or on HeroUI's `Button`           |
+| `className`          |             | on the pressable, or on HeroUI's `Button`            |
 | `testID`             |             | on the pressable                                     |
 
 It takes the same gates as `IconButton`: both of expo-glass-effect's gates and Reduce Transparency
@@ -267,7 +267,8 @@ off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
 | `accent`  | tinted with the accent; the label in `accent-foreground` | `primary`                   |
 
 - The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt, so
-  it sits in a row of text without growing it.
+  it sits in a row of text without growing it. A touch area never reaches past its view's parent,
+  so on glass the pressable wraps the glass view.
 - The label is 15 pt semibold. It takes no icon: a symbol alone is an `IconButton`.
 - There is no `plain` variant: a word with no surface behind it is a link, not chrome.
 

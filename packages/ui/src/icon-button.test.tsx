@@ -268,21 +268,27 @@ describe("CapsuleButton", () => {
       </>,
     );
 
-    const [plain, accent] = app.glassEffect.rendered.slice(-2);
-    expect(plain).not.toHaveProperty("tintColor");
-    expect(plain?.style).toMatchObject({ borderWidth: 1, borderColor: app.themeValue("border") });
+    const [untinted, accent] = app.glassEffect.rendered.slice(-2);
+    expect(untinted).not.toHaveProperty("tintColor");
+    expect(untinted?.style).toMatchObject({
+      borderWidth: 1,
+      borderColor: app.themeValue("border"),
+    });
     expect(accent).toMatchObject({ tintColor: app.themeValue("accent") });
     expect(accent?.style).toMatchObject({ borderWidth: 0 });
     expect(screen.getByText("Now").className).toContain("text-accent");
     expect(screen.getByText("Today").className).toContain("text-accent-foreground");
   });
 
-  test("the glass capsule widens its tap target to 44 pt", async () => {
+  test("the glass capsule widens its tap target to 44 pt from outside the glass view", async () => {
     const app = await launchApp();
 
     await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
 
-    expect(screen.getByRole("button", { name: "Now" }).dataset.hitSlop).toBe("4");
+    // A touch area never reaches past its parent: inside the glass the slop would stop at 36 pt.
+    const button = screen.getByRole("button", { name: "Now" });
+    expect(button.dataset.hitSlop).toBe("4");
+    expect(button.contains(screen.getByTestId("glass-view"))).toBe(true);
   });
 
   test.each([

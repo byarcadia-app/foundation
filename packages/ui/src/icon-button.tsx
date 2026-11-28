@@ -186,18 +186,14 @@ export type CapsuleButtonVariant = "default" | "accent";
 
 /**
  * A 36 pt capsule. The 4 pt `hitSlop` on each edge takes the tap target to Apple's 44 pt, so the
- * capsule sits in a row of text without growing it.
+ * capsule sits in a row of text without growing it. A touch area never reaches past its view's
+ * parent, so on glass the `Pressable` wraps the glass view, never sits inside it.
  */
 const CAPSULE = { height: 36, paddingHorizontal: 16, hitSlop: 4 } as const;
 
-const CAPSULE_LABEL_CLASS: Record<CapsuleButtonVariant, string> = {
-  default: "text-[15px] font-semibold text-accent",
-  accent: "text-[15px] font-semibold text-accent-foreground",
-};
-
-const CAPSULE_BUTTON_VARIANT: Record<CapsuleButtonVariant, "tertiary" | "primary"> = {
-  default: "tertiary",
-  accent: "primary",
+const CAPSULE_LABEL_COLOR: Record<CapsuleButtonVariant, string> = {
+  default: "text-accent",
+  accent: "text-accent-foreground",
 };
 
 export type CapsuleButtonProps = {
@@ -232,8 +228,8 @@ export function CapsuleButton({
   const colorScheme = usePaintedScheme();
 
   const hasHairline = variant === "default";
-  const labelClassName = CAPSULE_LABEL_CLASS[variant];
-  const a11yLabel = accessibilityLabel === undefined ? {} : { accessibilityLabel };
+  const labelClassName = cn("text-[15px] font-semibold", CAPSULE_LABEL_COLOR[variant]) ?? "";
+  const spokenLabel = accessibilityLabel === undefined ? {} : { accessibilityLabel };
 
   const handlePress = () => {
     haptics.light();
@@ -242,37 +238,38 @@ export function CapsuleButton({
 
   if (glass.renders) {
     return (
-      <glass.View
+      <Pressable
         {...(className === undefined ? {} : { className })}
-        style={{
-          height: CAPSULE.height,
-          borderRadius: CAPSULE.height / 2,
-          borderWidth: hasHairline ? 1 : 0,
-          borderColor,
-        }}
-        glassEffectStyle="regular"
-        colorScheme={colorScheme}
-        isInteractive={!isDisabled}
-        {...(variant === "accent" ? { tintColor: accentColor } : {})}>
-        <Pressable
-          className="flex-1 items-center justify-center"
-          style={{ paddingHorizontal: CAPSULE.paddingHorizontal }}
-          hitSlop={CAPSULE.hitSlop}
-          disabled={isDisabled}
-          onPress={handlePress}
-          accessibilityRole="button"
-          {...a11yLabel}
-          accessibilityState={{ disabled: isDisabled }}
-          testID={testID}>
+        hitSlop={CAPSULE.hitSlop}
+        disabled={isDisabled}
+        onPress={handlePress}
+        accessibilityRole="button"
+        {...spokenLabel}
+        accessibilityState={{ disabled: isDisabled }}
+        testID={testID}>
+        <glass.View
+          style={{
+            height: CAPSULE.height,
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: CAPSULE.paddingHorizontal,
+            borderRadius: CAPSULE.height / 2,
+            borderWidth: hasHairline ? 1 : 0,
+            borderColor,
+          }}
+          glassEffectStyle="regular"
+          colorScheme={colorScheme}
+          isInteractive={!isDisabled}
+          {...(variant === "accent" ? { tintColor: accentColor } : {})}>
           <Text className={labelClassName}>{label}</Text>
-        </Pressable>
-      </glass.View>
+        </glass.View>
+      </Pressable>
     );
   }
 
   return (
     <Button
-      variant={CAPSULE_BUTTON_VARIANT[variant]}
+      variant={BUTTON_VARIANT[variant]}
       size="sm"
       hitSlop={CAPSULE.hitSlop}
       className={
@@ -280,7 +277,7 @@ export function CapsuleButton({
       }
       isDisabled={isDisabled}
       onPress={handlePress}
-      {...a11yLabel}
+      {...spokenLabel}
       testID={testID}>
       <Button.Label className={labelClassName}>{label}</Button.Label>
     </Button>

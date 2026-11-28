@@ -95,11 +95,12 @@ Where the rules stop:
   ([expo/expo#40911](https://github.com/expo/expo/issues/40911)), and below iOS 26 it draws a
   transparent view. `ui`'s `IconButton`, `CapsuleButton` and `GlassChromeDisc` check both gates
   and draw a fallback, so an app renders them and hands
-  `import * as GlassEffect from "expo-glass-effect"` to `UiProvider` whole. The rule reports `GlassView` imported by name, read off a namespace or a
-  `require`, destructured, rendered as `<GlassEffect.GlassView>`, and re-exported, `export *`
-  included. The module bound whole to a name passes until the file reads `GlassView` off it, and
-  so does `export * as`. `isLiquidGlassAvailable` passes: `ui`'s `useLiquidGlass` answers the same
-  question with Reduce Transparency included.
+  `import * as GlassEffect from "expo-glass-effect"` to `UiProvider` whole. The rule reports
+  `GlassView` imported by name, read off a namespace or a `require`, destructured, rendered as
+  `<GlassEffect.GlassView>`, and re-exported, `export *` included. The module bound whole to a
+  name passes until the file reads `GlassView` off it, and so does `export * as`.
+  `isLiquidGlassAvailable` passes: `ui`'s `useLiquidGlass` answers the same question with Reduce
+  Transparency included.
 - `no-glass-view-outside-icon-button` sees a module through `import`, `require` and `await import()`
   alone, and a rest element destructured from it counts as the export. A namespace copied to
   another name, a destructuring assignment such as `({ GlassView } = GlassEffect)`, a `require`

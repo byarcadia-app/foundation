@@ -4,10 +4,11 @@ The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/
 scaffold that owns the safe-area insets, the keyboard and a footer that rides it, an icon-only
 button and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from
 the theme, HeroUI's button with a haptic on each press, a back header, the native
-[notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the [first-run gate](#first-run) with its deep-link guard
-and [`goBackOrHome`](#gobackorhome). `UiProvider` takes the app's haptics, its
-`expo-glass-effect` and `expo-symbols` modules, its expo-router `router`, the words of its alert
-buttons and an optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
+[notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the
+[first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome).
+`UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, its
+expo-router `router`, the words of its alert buttons and an optional `onError`, and each component
+reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
 also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
 [accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
 
@@ -174,7 +175,7 @@ carries a word, such as a "Now" that brings a view back to the present.
 | `accessibilityLabel` |             | what VoiceOver reads in place of `label`             |
 | `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic |
 | `onPress`            |             | called after the `light` haptic                      |
-| `className`          |             | on the glass view, or on HeroUI's `Button`           |
+| `className`          |             | on the pressable, or on HeroUI's `Button`            |
 | `testID`             |             | on the pressable                                     |
 
 It takes the same gates as `IconButton`: both of expo-glass-effect's gates and Reduce Transparency
@@ -186,7 +187,8 @@ off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
 | `accent`  | tinted with the accent; the label in `accent-foreground` | `primary`                   |
 
 - The capsule is 36 pt high, and a 4 pt `hitSlop` on each edge takes the tap target to 44 pt, so
-  it sits in a row of text without growing it.
+  it sits in a row of text without growing it. A touch area never reaches past its view's parent,
+  so on glass the pressable wraps the glass view.
 - The label is 15 pt semibold. It takes no icon: a symbol alone is an `IconButton`.
 - There is no `plain` variant: a word with no surface behind it is a link, not chrome.
 
@@ -805,8 +807,8 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 
 | peer                               | the Package calls                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `heroui-native`                    | `Button`, `Button.Label`, `cn` and `useThemeColor`                                                                                                                                                                                                                                                                              |
-| `react-native`                     | `Alert.alert`, `View`, `Pressable`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                        |
+| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `cn` and `useThemeColor`                                                                                                                                                                                                                                            |
+| `react-native`                     | `Alert.alert`, `View`, `Pressable` with `hitSlop`, `Text`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                 |
 | `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                         |
 | `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
 | `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                 |
@@ -860,7 +862,8 @@ Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provid
 write, the alerts and the first-run gate come from the same commit as the first:
 `src/shared-hooks/use-guarded-write.ts`, `src/utils/alerts.ts`, `src/app/index.tsx`,
 `src/app/+native-intent.tsx` and `src/modules/onboarding/utils/system-path.ts`. Grateful Me keeps its
-own copy.
+own copy. `CapsuleButton` is new to Foundation, built on the rules of Grateful Me's
+`icon-button.tsx`.
 
 ## License
 
