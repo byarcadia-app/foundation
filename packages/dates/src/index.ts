@@ -13,6 +13,7 @@ export {
   monthLabel,
   monthYearLabel,
   sentenceCase,
+  weekdayDayMonthYearLabel,
 } from "./labels.ts";
 export { durationChangeLabel, durationLabel } from "./duration-label.ts";
 export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration-label.ts";
