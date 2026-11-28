@@ -46,7 +46,7 @@ describe("weekdayDayMonthYearLabel", () => {
     expect(weekdayDayMonthYearLabel("en-GB", monday)).toBe("Mon, 21 June 2027");
   });
 
-  it("reads the year of the date, and the day in the device's zone", () => {
+  it("reads the year of the date, also at the end of the day and of the year", () => {
     expect(weekdayDayMonthYearLabel("en", new Date(2026, 10, 1, 23, 59))).toBe(
       "Sun, November 1, 2026",
     );

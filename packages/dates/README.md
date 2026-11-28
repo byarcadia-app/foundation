@@ -81,7 +81,8 @@ export function EntryDate({ date }: { date: Date }) {
 - `language` is i18next's active language, `i18n.language`, not the device's: an app shown in
   Polish on an English phone names its months in Polish.
 - `weekdayDayMonthYearLabel` writes the short weekday and always the year, for a day picked away from
-  today. The language sets the order: `de` reads `Mo., 21. Juni 2027`, `en-GB` `Mon, 21 June 2027`.
+  today, and stands alone: a Polish weekday in it stays in the nominative. The language sets the
+  order: `de` reads `Mo., 21. Juni 2027`, `en-GB` `Mon, 21 June 2027`.
 - `monthLabel` adds the year outside the year of `now`, `November 2025`, so two months a year apart
   never read as one. `monthYearLabel` always adds it, for a label read away from the moment it was
   made, such as a shared image. `now` defaults to the time of the call.
