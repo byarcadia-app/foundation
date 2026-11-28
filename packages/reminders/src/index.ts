@@ -6,8 +6,8 @@ export type {
   Reminders,
   RemindersConfig,
   RemindersWithTrialNotice,
-  ReminderStorage,
 } from "./create-reminders.ts";
+export type { ReminderStorage } from "./rhythm.ts";
 
 export type {
   ReminderNotifications,

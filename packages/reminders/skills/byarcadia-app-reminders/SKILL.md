@@ -53,7 +53,7 @@ Take these steps in order; the Setup section below holds the code they put in th
 An app whose only reminder is a dated window, such as a golden hour reminder, has no rhythm: it
 skips steps 3 and 6, passes no `content` and no `storage`, and sets only the handler in step 5. Its
 screens call `applyDatedReminders` on every launch and every change, as "Dated reminders" below
-shows.
+shows, and the check in step 8 is a dated reminder a minute ahead.
 
 <!-- README.md#install -->
 
@@ -158,8 +158,8 @@ rescheduleStoredReminder().catch(report);
 - `content` and `storage` come together or not at all. An app with only the dated window leaves
   both out, and its object has no `applyReminder` and no `rescheduleStoredReminder`; see "Dated
   reminders". Passing one without the other is a type error.
-- `content` is typed as the SDK types it, and read each time a rhythm is scheduled, never cached. When what it returns depends on
-  the app's state, apply the rhythm again once that state changes.
+- `content` is typed as the SDK types it, and read each time a rhythm is scheduled, never cached.
+  When what it returns depends on the app's state, apply the rhythm again once that state changes.
 - `reminderSettingSchema` parses a stored rhythm, for the app's storage registry; its input type is
   `ReminderSetting` too. A value it rejects reads as the entry's default, so a corrupt store means
   no reminder rather than an error.

@@ -1,7 +1,20 @@
-import type { ReminderStorage, Reminders } from "./create-reminders.ts";
 import type { ReminderNotifications, ReminderTriggerTypes } from "./notifications.ts";
 import type { ReminderSetting, Weekday } from "./reminder.ts";
 import { reminderRequests } from "./schedule.ts";
+
+/** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
+export type ReminderStorage = {
+  read: () => ReminderSetting | null;
+  write: (setting: ReminderSetting | null) => void;
+};
+
+/** The rhythm's two writers, which exist only when the app has a rhythm. */
+export type Rhythm = {
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
+  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
+  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
+  rescheduleStoredReminder: () => Promise<void>;
+};
 
 /** What the app says about its rhythm, and where the rhythm's ids live. */
 type RhythmSetting<Content> = {
@@ -15,9 +28,6 @@ type RhythmContext = {
   enqueue: <Result>(step: () => Promise<Result>) => Promise<Result>;
   hasReminderPermission: () => Promise<boolean>;
 };
-
-/** The rhythm's two writers, which exist only when the app has a rhythm. */
-export type Rhythm = Pick<Reminders, "applyReminder" | "rescheduleStoredReminder">;
 
 export function createRhythm<Content, Types extends ReminderTriggerTypes>(
   notifications: ReminderNotifications<Content, Types>,

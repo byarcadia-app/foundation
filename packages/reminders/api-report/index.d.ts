@@ -135,16 +135,23 @@ type RemindersOperation = "readPermission" | "tap";
 type RemindersOnError = (cause: unknown, context: {
   operation: RemindersOperation;
 }) => void;
+/** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
+type ReminderStorage = {
+  read: () => ReminderSetting | null;
+  write: (setting: ReminderSetting | null) => void;
+};
+/** The rhythm's two writers, which exist only when the app has a rhythm. */
+type Rhythm = {
+  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
+  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
+  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
+  rescheduleStoredReminder: () => Promise<void>;
+};
 type ReminderPermissionState = {
   /** `null` until the first read answers. */
   permission: ReminderPermission | null;
   /** Reads again, as after the app's own request, and returns what it read. */
   refresh: () => Promise<ReminderPermission>;
-};
-/** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
-type ReminderStorage = {
-  read: () => ReminderSetting | null;
-  write: (setting: ReminderSetting | null) => void;
 };
 /** The config of an app with a rhythm. An app with only the dated window passes `DatedOnlyRemindersConfig`. */
 type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
@@ -192,12 +199,7 @@ type DatedOnlyReminders<Content = never> = {
   useReminderPermission: () => ReminderPermissionState;
 };
 /** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
-type Reminders<Content = never> = DatedOnlyReminders<Content> & {
-  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
-  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
-  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
-  rescheduleStoredReminder: () => Promise<void>;
-};
+type Reminders<Content = never> = DatedOnlyReminders<Content> & Rhythm;
 /** What `createReminders` returns when the config has `trialNotice`. */
 type RemindersWithTrialNotice<Content> = Reminders<Content> & {
   /**

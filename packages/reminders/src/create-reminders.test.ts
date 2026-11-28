@@ -94,6 +94,7 @@ describe("createReminders with no rhythm", () => {
   });
 
   it("refuses half a rhythm: content without storage, or storage without content", () => {
+    // The check is each helper's `@ts-expect-error`, which fails the type check once the call compiles.
     expectTypeOf(createHalfRhythm).parameter(0).toEqualTypeOf<ExpoNotifications>();
     expectTypeOf(createRhythmWithoutContent).parameter(0).toEqualTypeOf<ExpoNotifications>();
   });

@@ -6,10 +6,10 @@ import type {
   ReminderTriggerTypes,
 } from "./notifications.ts";
 import { createQueue } from "./queue.ts";
-import type { ReminderSetting, Weekday } from "./reminder.ts";
+import type { Weekday } from "./reminder.ts";
 import type { RemindersOnError } from "./report-error.ts";
 import { createRhythm } from "./rhythm.ts";
-import type { Rhythm } from "./rhythm.ts";
+import type { ReminderStorage, Rhythm } from "./rhythm.ts";
 import { replaceTrialNotice } from "./trial-notice.ts";
 import type {
   ApplyTrialNotice,
@@ -20,12 +20,6 @@ import type {
 } from "./trial-notice.ts";
 import { createUseReminderPermission } from "./use-reminder-permission.ts";
 import type { ReminderPermissionState } from "./use-reminder-permission.ts";
-
-/** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
-export type ReminderStorage = {
-  read: () => ReminderSetting | null;
-  write: (setting: ReminderSetting | null) => void;
-};
 
 /** The config of an app with a rhythm. An app with only the dated window passes `DatedOnlyRemindersConfig`. */
 export type RemindersConfig<Content, Types extends ReminderTriggerTypes> = {
@@ -82,12 +76,7 @@ export type DatedOnlyReminders<Content = never> = {
 };
 
 /** `Content` is the SDK's content input; without it, `applyDatedReminders` takes no reminder. */
-export type Reminders<Content = never> = DatedOnlyReminders<Content> & {
-  /** Stores the rhythm, cancels the rhythm's reminders, and schedules it with the permission. */
-  applyReminder: (setting: ReminderSetting | null, isPermissionGranted: boolean) => Promise<void>;
-  /** Schedules the stored rhythm again, with the permission it reads; for each launch. */
-  rescheduleStoredReminder: () => Promise<void>;
-};
+export type Reminders<Content = never> = DatedOnlyReminders<Content> & Rhythm;
 
 /** What `createReminders` returns when the config has `trialNotice`. */
 export type RemindersWithTrialNotice<Content> = Reminders<Content> & {
@@ -190,7 +179,6 @@ export function createReminders<
   // neither; each call, the window's and the notice's too, waits for the one before it.
   const enqueue = createQueue();
 
-  // A config with no rhythm gets no rhythm's writers: the type has none, and neither has the object.
   const rhythm: Rhythm | undefined =
     config.storage === undefined
       ? undefined
