@@ -13,9 +13,9 @@ function deviceHour12(): boolean | undefined {
 }
 
 /**
- * The hour cycle of the device's own locale, the one `timeLabel` reads when the app passes no
- * `hour12`: `"h12"` for a 12-hour clock, `"h23"` for a 24-hour one. An app hands it to a widget that
- * cannot import the Package. An engine that reports no `hour12` reads as `"h23"`.
+ * The device's hour cycle, the one `timeLabel` reads when the app passes no `hour12`: `"h12"` or
+ * `"h23"`. An engine that reports no `hour12` reads as `"h23"`, where `timeLabel` follows its
+ * `language`.
  */
 export function deviceHourCycle(): "h12" | "h23" {
   return deviceHour12() === true ? "h12" : "h23";
