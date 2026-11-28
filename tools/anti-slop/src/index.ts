@@ -29,6 +29,7 @@ import { noHardcodedJsxTextRule } from "./rules/no-hardcoded-jsx-text.ts";
 import { noInlineFocusEffectCallbackRule } from "./rules/no-inline-focus-effect-callback.ts";
 import { noPaddingInClassAndStyleRule } from "./rules/no-padding-in-class-and-style.ts";
 import { noPressableAroundChipRule } from "./rules/no-pressable-around-chip.ts";
+import { noRawColorRule } from "./rules/no-raw-color.ts";
 import { noSharedValuePropertyAccessRule } from "./rules/no-shared-value-property-access.ts";
 import { noUseTranslationReturnTypeRule } from "./rules/no-use-translation-return-type.ts";
 
@@ -69,6 +70,7 @@ const plugin: Plugin = definePlugin({
     "no-inline-focus-effect-callback": noInlineFocusEffectCallbackRule,
     "no-padding-in-class-and-style": noPaddingInClassAndStyleRule,
     "no-pressable-around-chip": noPressableAroundChipRule,
+    "no-raw-color": noRawColorRule,
     "no-shared-value-property-access": noSharedValuePropertyAccessRule,
     "no-use-translation-return-type": noUseTranslationReturnTypeRule,
   },

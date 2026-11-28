@@ -102,6 +102,7 @@ export default defineConfig({
       "anti-slop/no-inline-focus-effect-callback": "error",
       "anti-slop/no-padding-in-class-and-style": "error",
       "anti-slop/no-pressable-around-chip": "error",
+      "anti-slop/no-raw-color": "error",
       "anti-slop/no-shared-value-property-access": "error",
       "anti-slop/no-use-translation-return-type": "error",
 
