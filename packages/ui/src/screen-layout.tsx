@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
 import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
+import { HeaderScrollContext } from "./header-scroll.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
@@ -154,6 +155,9 @@ export function ScreenLayout({
     () => contentHeight.get() - viewportHeight.get() - scrollY.get(),
   );
   const hasScrollFade = hasFooter && scrolls === true;
+  // A floating header reads the offset through context, as a `ScrollHeader` does.
+  const readsScroll =
+    scrollOffset !== undefined || keyboardBlock !== undefined || hasScrollFade || isHeaderFloating;
 
   // The scroll view renders Reanimated's and spreads the rest of its props onto it, so a worklet lands.
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -182,11 +186,7 @@ export function ScreenLayout({
           className="flex-1"
           contentContainerClassName={cn("grow", contentClasses) ?? ""}
           contentContainerStyle={headerReserve}
-          onScroll={
-            scrollOffset !== undefined || keyboardBlock !== undefined || hasScrollFade
-              ? onScroll
-              : undefined
-          }
+          onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={
             hasScrollFade
               ? (_width: number, height: number) => {
@@ -224,7 +224,7 @@ export function ScreenLayout({
           className={cn("absolute inset-x-0 top-0", HEADER_INSET) ?? ""}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
-          {header}
+          <HeaderScrollContext value={scrollY}>{header}</HeaderScrollContext>
         </View>
       ) : null}
 

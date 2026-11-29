@@ -17,7 +17,7 @@ export default defineProject({
   },
   resolve: {
     alias: [
-      // HeroUI, React Native, its keyboard and safe-area libraries, Reanimated and Uniwind load
+      // HeroUI, React Native, its keyboard and safe-area libraries, Reanimated, Worklets and Uniwind load
       // native code or Flow source Node cannot run: the tests swap each for a stand-in under `test/`.
       { find: /^heroui-native$/, replacement: fromHere("./test/heroui-native.tsx") },
       { find: /^react-native$/, replacement: fromHere("./test/react-native.tsx") },
@@ -30,6 +30,7 @@ export default defineProject({
         find: /^react-native-safe-area-context$/,
         replacement: fromHere("./test/safe-area-context.ts"),
       },
+      { find: /^react-native-worklets$/, replacement: fromHere("./test/worklets.ts") },
       { find: /^uniwind$/, replacement: fromHere("./test/uniwind.ts") },
     ],
   },

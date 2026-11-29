@@ -6,6 +6,7 @@ import { vi } from "vite-plus/test";
 
 import {
   alertLabels,
+  createFakeBlur,
   createFakeErrors,
   createFakeGlassEffect,
   createFakeHaptics,
@@ -20,6 +21,8 @@ type Launch = GlassGates & {
   theme?: "light" | "dark";
   /** The device's safe-area insets; none by default. */
   insets?: Partial<EdgeInsets>;
+  /** Whether the app hands its expo-blur to `UiProvider`; it does by default. */
+  hasBlur?: boolean;
 };
 
 /**
@@ -30,6 +33,7 @@ export async function launchApp({
   isReduceTransparencyEnabled = false,
   theme = "light",
   insets = {},
+  hasBlur = true,
   ...gates
 }: Launch = {}) {
   vi.resetModules();
@@ -46,6 +50,7 @@ export async function launchApp({
   const ui = await import("#src/index.ts");
   const glassEffect = createFakeGlassEffect(gates);
   const symbols = createFakeSymbols();
+  const blur = createFakeBlur();
   const haptics = createFakeHaptics();
   const router = createFakeRouter();
   const errors = createFakeErrors();
@@ -58,6 +63,7 @@ export async function launchApp({
           haptics={haptics}
           glassEffect={glassEffect}
           symbols={symbols}
+          {...(hasBlur ? { blur } : {})}
           router={router}
           labels={alertLabels}
           onError={errors.onError}>
@@ -75,6 +81,7 @@ export async function launchApp({
     ui,
     glassEffect,
     symbols,
+    blur,
     haptics,
     router,
     errors,

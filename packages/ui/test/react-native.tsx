@@ -187,6 +187,8 @@ type ViewProps = {
   testID?: string;
   style?: StyleInput;
   onLayout?: (event: LayoutEvent) => void;
+  /** iOS's: VoiceOver skips the view and everything in it. */
+  accessibilityElementsHidden?: boolean;
   /** Takes any ref: a screen's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
   ref?: Ref<unknown>;
 };
@@ -203,6 +205,7 @@ export function View({
   testID,
   style,
   onLayout,
+  accessibilityElementsHidden,
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
@@ -213,6 +216,7 @@ export function View({
         host.attach(node);
       }}
       className={className}
+      aria-hidden={accessibilityElementsHidden}
       data-pointer-events={pointerEvents}
       data-testid={testID}>
       {children}
@@ -257,13 +261,19 @@ export function Pressable({
   );
 }
 
-/** A `Text`, drawn as a `span` that keeps its class. */
+/** A `Text`, drawn as a `span` that keeps its class and its line limit. */
 export function Text({
   children,
   className,
+  numberOfLines,
 }: {
   children?: ReactNode;
   className?: string;
+  numberOfLines?: number;
 }): ReactElement {
-  return <span className={className}>{children}</span>;
+  return (
+    <span className={className} data-number-of-lines={numberOfLines}>
+      {children}
+    </span>
+  );
 }

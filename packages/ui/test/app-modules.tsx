@@ -3,6 +3,8 @@ import type { ReactElement } from "react";
 
 import type {
   AlertLabels,
+  BlurModule,
+  BlurViewProps,
   GlassEffectModule,
   GlassViewProps,
   Haptics,
@@ -54,6 +56,23 @@ export function createFakeSymbols(): FakeSymbols {
     SymbolView: (props): ReactElement => {
       rendered.push(props);
       return <span data-symbol={props.name} />;
+    },
+  };
+}
+
+export type FakeBlur = BlurModule & {
+  /** The props of every `BlurView` rendered, in order. */
+  rendered: BlurViewProps[];
+};
+
+/** The app's expo-blur. */
+export function createFakeBlur(): FakeBlur {
+  const rendered: BlurViewProps[] = [];
+  return {
+    rendered,
+    BlurView: (props): ReactElement => {
+      rendered.push(props);
+      return <div data-testid="blur-view" />;
     },
   };
 }

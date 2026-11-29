@@ -1,5 +1,5 @@
 import { SharedValue } from "react-native-reanimated";
-import { ReactElement, ReactNode, RefObject } from "react";
+import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
 import { ColorValue, GestureResponderEvent, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
@@ -40,6 +40,21 @@ type GlassEffectModule = {
   GlassView: (props: GlassViewProps) => ReactNode;
   isGlassEffectAPIAvailable: () => boolean;
   isLiquidGlassAvailable: () => boolean;
+};
+/** A blur's tint, from expo-blur's `BlurTint`. The Package passes `light` or `dark` alone. */
+type BlurTint = "light" | "dark" | "default" | "extraLight" | "regular" | "prominent" | "systemUltraThinMaterial" | "systemThinMaterial" | "systemMaterial" | "systemThickMaterial" | "systemChromeMaterial" | "systemUltraThinMaterialLight" | "systemThinMaterialLight" | "systemMaterialLight" | "systemThickMaterialLight" | "systemChromeMaterialLight" | "systemUltraThinMaterialDark" | "systemThinMaterialDark" | "systemMaterialDark" | "systemThickMaterialDark" | "systemChromeMaterialDark";
+/**
+ * The props of expo-blur's `BlurView` that the Package passes, as wide as the SDK takes each: the
+ * class's props are read back, so a narrower type would not fit the SDK.
+ */
+type BlurViewProps = ViewProps & {
+  intensity?: number;
+  tint?: BlurTint;
+};
+/** The calls the Package makes on the app's expo-blur module, which the app passes in whole. */
+type BlurModule = {
+  /** A class in expo-blur, so a component type rather than a function. */
+  BlurView: ComponentType<BlurViewProps>;
 };
 /** An SF Symbol's weight, from expo-symbols' `SymbolWeight`. */
 type SymbolWeight = "unspecified" | "ultraLight" | "thin" | "light" | "regular" | "medium" | "semibold" | "bold" | "heavy" | "black";
@@ -134,7 +149,7 @@ export declare function useAlerts(): Alerts;
 type IconButtonSize = "icon" | "fab";
 /**
  * `accent` tints the glass and fills the fallback with the accent colour. `plain` is a bare glyph
- * with no glass, legible only on the background, never over content.
+ * with no glass, legible only on the background or on a `ScrollHeader`'s band, never over content.
  */
 type IconButtonVariant = "default" | "accent" | "plain";
 type GlassChromeDiscProps = {
@@ -392,6 +407,23 @@ export declare function screenContentClasses(padding: ScreenPadding, { flowHeade
  * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
  */
 export declare function ScreenLayout({ children, padding, scrolls, header, headerMode, scrollOffset, keyboardBlock, footer, fab, background, className, contentContainerClassName, footerClassName, testID }: ScreenLayoutProps): ReactNode;
+type ScrollHeaderProps = {
+  /** The row: a `BackHeader`, or the screen's own row of buttons. */
+  children?: ReactNode;
+} & ({
+  /** Centred on the frame, on one line, arriving with the band. */
+  title: string;
+  /** Makes the title a button, such as one that opens a picker. */
+  onTitlePress?: () => void;
+} | {
+  title?: never;
+  onTitlePress?: never;
+});
+/**
+ * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
+ * ended by a hairline, and a title that arrives with it over the row.
+ */
+export declare function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -399,6 +431,8 @@ type UiProviderProps = {
   glassEffect: GlassEffectModule;
   /** The app's module: `import * as Symbols from "expo-symbols"`. */
   symbols: SymbolsModule;
+  /** The app's module, `import * as Blur from "expo-blur"`, for `ScrollHeader`'s band alone. */
+  blur?: BlurModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
   /** The app's words for the alert buttons, such as its translations of "Done". */
@@ -411,7 +445,7 @@ type UiProviderProps = {
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, router, labels, onError, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, labels, onError, children }: UiProviderProps): ReactElement;
 /**
  * One write in flight per hook instance, not per screen, and one door for what a failed one reports
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
@@ -422,4 +456,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, BackHeaderProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScrollHeaderProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

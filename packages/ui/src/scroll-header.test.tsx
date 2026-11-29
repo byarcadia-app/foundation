@@ -1,0 +1,230 @@
+import { act, screen } from "@testing-library/react";
+import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+
+import { launchApp } from "#test/session.tsx";
+
+import type { ScrollHeaderProps } from "./index.ts";
+
+type App = Awaited<ReturnType<typeof launchApp>>;
+type Launch = Parameters<typeof launchApp>[0];
+
+const band = (): Element => screen.getByTestId("scroll-header-band");
+const title = (): Element => screen.getByTestId("scroll-header-title");
+const scrollView = (): Element => screen.getByTestId("scroll-view");
+
+/** A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. */
+async function renderHeader(
+  props: Omit<ScrollHeaderProps, "children"> = { title: "Kraków" },
+  launch: Launch = {},
+): Promise<App> {
+  const app = await launchApp(launch);
+  await app.renderInApp(
+    <app.ui.ScreenLayout
+      padding="standalone"
+      headerMode="floating"
+      header={
+        <app.ui.ScrollHeader {...props}>
+          <app.ui.IconButton icon="gearshape" variant="plain" accessibilityLabel="Settings" />
+        </app.ui.ScrollHeader>
+      }>
+      <span />
+    </app.ui.ScreenLayout>,
+  );
+  return app;
+}
+
+describe("ScrollHeader's band", () => {
+  test("is clear at rest and reaches full opacity over the first 24 pt of scroll", async () => {
+    const app = await renderHeader();
+
+    expect(app.styleOf(band()).opacity).toBe(0);
+
+    app.scrollContent(scrollView(), 12);
+
+    expect(app.styleOf(band()).opacity).toBe(0.5);
+
+    app.scrollContent(scrollView(), 24);
+
+    expect(app.styleOf(band()).opacity).toBe(1);
+
+    app.scrollContent(scrollView(), 400);
+
+    expect(app.styleOf(band()).opacity).toBe(1);
+  });
+
+  test("fades a static blur of intensity 24, tinted with the scheme Uniwind paints", async () => {
+    const app = await renderHeader(undefined, { theme: "dark" });
+
+    app.scrollContent(scrollView(), 12);
+    app.scrollContent(scrollView(), 24);
+
+    expect(app.blur.rendered.length).toBeGreaterThan(0);
+    for (const props of app.blur.rendered) {
+      expect(props).toMatchObject({ intensity: 24, tint: "dark" });
+    }
+  });
+
+  test("takes the light tint under a light theme", async () => {
+    const app = await renderHeader(undefined, { theme: "light" });
+
+    expect(app.blur.rendered.at(-1)?.tint).toBe("light");
+  });
+
+  test("ends in a hairline, and takes no touch", async () => {
+    await renderHeader();
+
+    expect(screen.getByTestId("scroll-header-hairline").className).toBe(
+      "absolute inset-x-0 bottom-0 h-px bg-border",
+    );
+    expect(band().getAttribute("data-pointer-events")).toBe("none");
+  });
+
+  test("climbs out of the top inset to reach the top of the screen", async () => {
+    const app = await renderHeader(undefined, { insets: { top: 59 } });
+
+    expect(app.styleOf(band())).toMatchObject({ position: "absolute", top: -59, bottom: 0 });
+  });
+
+  test("is a solid background under Reduce Transparency, and follows the setting live", async () => {
+    const app = await renderHeader(undefined, { isReduceTransparencyEnabled: true });
+
+    expect(screen.queryByTestId("blur-view")).toBeNull();
+    expect(screen.getByTestId("scroll-header-solid").className).toBe("flex-1 bg-background");
+
+    act(() => {
+      app.setSystemSetting("reduceTransparencyChanged", false);
+    });
+
+    expect(screen.getByTestId("blur-view")).toBeDefined();
+    expect(screen.queryByTestId("scroll-header-solid")).toBeNull();
+  });
+
+  test("renders the row it holds", async () => {
+    await renderHeader();
+
+    expect(screen.getByRole("button", { name: "Settings" })).toBeDefined();
+  });
+});
+
+describe("ScrollHeader's title", () => {
+  test("arrives over 56 pt of scroll, rising 8 pt", async () => {
+    const app = await renderHeader();
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 0, transform: [{ translateY: 8 }] });
+
+    app.scrollContent(scrollView(), 28);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 0.5, transform: [{ translateY: 4 }] });
+
+    app.scrollContent(scrollView(), 56);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 1, transform: [{ translateY: 0 }] });
+  });
+
+  test("keeps the fade and drops the rise under Reduce Motion", async () => {
+    const app = await renderHeader();
+
+    act(() => {
+      app.setSystemSetting("reduceMotionChanged", true);
+    });
+    app.scrollContent(scrollView(), 14);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 0.25, transform: [{ translateY: 0 }] });
+  });
+
+  test("is HeroUI's body-sm in muted and semibold, one line, 60 pt clear of each edge", async () => {
+    await renderHeader();
+
+    const label = screen.getByText("Kraków");
+    expect(label.dataset).toMatchObject({
+      type: "body-sm",
+      color: "muted",
+      weight: "semibold",
+      numberOfLines: "1",
+    });
+    expect(title().className).toContain("inset-x-15");
+  });
+
+  test("takes no tap and is hidden from VoiceOver until 28 pt of scroll, and again below it", async () => {
+    const app = await renderHeader({ title: "Kraków", onTitlePress: () => {} });
+
+    expect(title().getAttribute("data-pointer-events")).toBe("none");
+    expect(title().getAttribute("aria-hidden")).toBe("true");
+
+    app.scrollContent(scrollView(), 27);
+
+    expect(title().getAttribute("data-pointer-events")).toBe("none");
+
+    app.scrollContent(scrollView(), 28);
+
+    expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+    expect(title().getAttribute("aria-hidden")).toBe("false");
+
+    app.scrollContent(scrollView(), 10);
+
+    expect(title().getAttribute("data-pointer-events")).toBe("none");
+    expect(title().getAttribute("aria-hidden")).toBe("true");
+  });
+
+  test("with onTitlePress is a button that plays a light haptic before the app's press", async () => {
+    const order: string[] = [];
+    const app = await renderHeader({
+      title: "Kraków",
+      onTitlePress: () => {
+        order.push(`press after ${app.haptics.played.join(",")}`);
+      },
+    });
+
+    act(() => {
+      screen.getByText("Kraków").closest("button")?.click();
+    });
+
+    expect(order).toEqual(["press after light"]);
+  });
+
+  test("without onTitlePress is text, not a button", async () => {
+    await renderHeader({ title: "Kraków" });
+
+    expect(screen.getByText("Kraków").closest("button")).toBeNull();
+  });
+
+  test("renders nothing without a title", async () => {
+    await renderHeader({});
+
+    expect(screen.queryByTestId("scroll-header-title")).toBeNull();
+  });
+
+  test("takes onTitlePress only beside a title", () => {
+    expectTypeOf<{ title: string; onTitlePress: () => void }>().toExtend<ScrollHeaderProps>();
+    expectTypeOf<{ onTitlePress: () => void }>().not.toExtend<ScrollHeaderProps>();
+  });
+});
+
+describe("ScrollHeader's setup errors", () => {
+  test("throws outside a floating ScreenLayout header", async () => {
+    const app = await launchApp();
+
+    await expect(
+      app.renderInApp(
+        <app.ui.ScreenLayout padding="standalone" header={<app.ui.ScrollHeader title="Kraków" />}>
+          <span />
+        </app.ui.ScreenLayout>,
+      ),
+    ).rejects.toThrow(/ScrollHeader is used outside a floating ScreenLayout header/);
+  });
+
+  test("throws when UiProvider has no blur", async () => {
+    const app = await launchApp({ hasBlur: false });
+
+    await expect(
+      app.renderInApp(
+        <app.ui.ScreenLayout
+          padding="standalone"
+          headerMode="floating"
+          header={<app.ui.ScrollHeader title="Kraków" />}>
+          <span />
+        </app.ui.ScreenLayout>,
+      ),
+    ).rejects.toThrow(/ScrollHeader needs the app's expo-blur/);
+  });
+});

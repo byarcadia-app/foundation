@@ -35,6 +35,8 @@ export { IconSymbol } from "./icon-symbol.tsx";
 export type { IconSymbolProps } from "./icon-symbol.tsx";
 export type {
   AlertLabels,
+  BlurModule,
+  BlurViewProps,
   GlassEffectModule,
   GlassViewProps,
   SymbolsModule,
@@ -46,6 +48,8 @@ export type {
 } from "./ui-modules.ts";
 export { goBackOrHome, useGoBackOrHome } from "./navigation.ts";
 export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";
+export { ScrollHeader } from "./scroll-header.tsx";
+export type { ScrollHeaderProps } from "./scroll-header.tsx";
 export type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 export { UiProvider } from "./ui-provider.tsx";
 export type { UiProviderProps } from "./ui-provider.tsx";

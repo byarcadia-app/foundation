@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { ColorValue, ViewProps } from "react-native";
 
 /**
@@ -21,6 +21,45 @@ export type GlassEffectModule = {
   GlassView: (props: GlassViewProps) => ReactNode;
   isGlassEffectAPIAvailable: () => boolean;
   isLiquidGlassAvailable: () => boolean;
+};
+
+/** A blur's tint, from expo-blur's `BlurTint`. The Package passes `light` or `dark` alone. */
+type BlurTint =
+  | "light"
+  | "dark"
+  | "default"
+  | "extraLight"
+  | "regular"
+  | "prominent"
+  | "systemUltraThinMaterial"
+  | "systemThinMaterial"
+  | "systemMaterial"
+  | "systemThickMaterial"
+  | "systemChromeMaterial"
+  | "systemUltraThinMaterialLight"
+  | "systemThinMaterialLight"
+  | "systemMaterialLight"
+  | "systemThickMaterialLight"
+  | "systemChromeMaterialLight"
+  | "systemUltraThinMaterialDark"
+  | "systemThinMaterialDark"
+  | "systemMaterialDark"
+  | "systemThickMaterialDark"
+  | "systemChromeMaterialDark";
+
+/**
+ * The props of expo-blur's `BlurView` that the Package passes, as wide as the SDK takes each: the
+ * class's props are read back, so a narrower type would not fit the SDK.
+ */
+export type BlurViewProps = ViewProps & {
+  intensity?: number;
+  tint?: BlurTint;
+};
+
+/** The calls the Package makes on the app's expo-blur module, which the app passes in whole. */
+export type BlurModule = {
+  /** A class in expo-blur, so a component type rather than a function. */
+  BlurView: ComponentType<BlurViewProps>;
 };
 
 /** An SF Symbol's weight, from expo-symbols' `SymbolWeight`. */
