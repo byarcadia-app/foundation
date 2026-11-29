@@ -86,6 +86,16 @@ type DatedReminder<Content> = {
   /** Passed to the SDK as it is: a `data.url` equal to the tap's `href` makes a tap open it. */
   content: Content;
 };
+/**
+ * What the app computes the window from, read inside the call's own turn of the queue: the whole
+ * window, or `null` for none. It returns the reminders, not a promise, so an async compute fails the
+ * type check: its wait would hold every queued step behind it.
+ */
+type DatedWindow<Content> = (permission: {
+  isPermissionGranted: boolean;
+}) => readonly DatedReminder<Content>[] | null;
+/** The one writer of the dated window; `"replaced"` is a call a newer one replaced before its turn. */
+type ApplyDatedReminders<Content> = (compute: DatedWindow<Content>) => Promise<number | "replaced">;
 /** The four rhythms. `notNow` is an answer too: the person declined, and nothing is scheduled. */
 export declare const REMINDER_CADENCES: readonly ["daily", "selectedDays", "weekly", "notNow"];
 type ReminderCadence = (typeof REMINDER_CADENCES)[number];
@@ -191,10 +201,11 @@ type DatedOnlyReminders<Content = never> = {
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
   /**
-   * The one writer of the dated window. Each call states the whole window: it cancels every dated
-   * reminder, then schedules one per date still ahead with the permission, and resolves how many.
+   * The one writer of the dated window: in its turn it reads the permission, calls `compute` with
+   * it and rewrites the window, resolving how many it scheduled. A call a newer one replaced before
+   * its turn writes nothing and resolves `"replaced"`.
    */
-  applyDatedReminders: (reminders: readonly DatedReminder<Content>[] | null, isPermissionGranted: boolean) => Promise<number>;
+  applyDatedReminders: ApplyDatedReminders<Content>;
   /** The permission, read on mount and on every return to the foreground. */
   useReminderPermission: () => ReminderPermissionState;
 };
@@ -271,4 +282,4 @@ type NotificationTapConfig<Href extends string> = {
   onError?: RemindersOnError;
 };
 export declare function createNotificationTap<Href extends string>(config: NotificationTapConfig<Href>): () => void;
-export type { ApplyTrialNotice, DatedOnlyReminders, DatedOnlyRemindersConfig, DatedOnlyRemindersWithTrialNotice, DatedReminder, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };
+export type { ApplyTrialNotice, DatedOnlyReminders, DatedOnlyRemindersConfig, DatedOnlyRemindersWithTrialNotice, DatedReminder, DatedWindow, NotificationTapConfig, NotificationTapNotifications, NotificationTapResponse, ReminderCadence, ReminderNotifications, ReminderPermission, ReminderPermissionState, ReminderRequest, ReminderSetting, ReminderStorage, ReminderTime, ReminderTrigger, ReminderTriggerTypes, Reminders, RemindersConfig, RemindersOnError, RemindersOperation, RemindersWithTrialNotice, TrialNoticeContent, TrialNoticeNotifications, TrialNoticeRequest, TrialNoticeSetting, TrialNoticeTriggerTypes, Weekday };

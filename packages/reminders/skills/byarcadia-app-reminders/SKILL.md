@@ -173,7 +173,7 @@ It returns:
 | `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer                           |
 | `applyReminder(setting, isPermissionGranted)` | only with a rhythm: stores it, cancels its reminders, and schedules it with the permission    |
 | `rescheduleStoredReminder()`                  | only with a rhythm: schedules the stored one again, with the permission it reads, in its turn |
-| `applyDatedReminders(reminders, granted)`     | the one writer of the dated window; resolves how many it scheduled                            |
+| `applyDatedReminders(compute)`                | the one writer of the dated window: computes it with the permission it reads, in its turn     |
 | `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                                   |
 | `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground                |
 
@@ -309,35 +309,51 @@ app computes the next days, and `applyDatedReminders` schedules one date trigger
 ```ts
 // src/utils/golden-hour-reminder.ts
 import i18n from "@/utils/i18n";
+import { storeGoldenHourSwitch } from "@/utils/reminder-state"; // the app's own setting
 import { applyDatedReminders } from "@/utils/reminders";
 import type { GoldenHour } from "@/utils/sun"; // the app's own computation
 
-export function applyGoldenHourWindow(days: GoldenHour[], isPermissionGranted: boolean) {
-  return applyDatedReminders(
-    days.map((day) => ({
+export function applyGoldenHourWindow(days: GoldenHour[]) {
+  return applyDatedReminders(({ isPermissionGranted }) => {
+    if (!isPermissionGranted) {
+      storeGoldenHourSwitch(false);
+      return null;
+    }
+    return days.map((day) => ({
       date: day.remindAt,
       content: { title: i18n.t("goldenHour.title"), body: `${day.place}, ${day.range}` },
-    })),
-    isPermissionGranted,
-  );
+    }));
+  });
 }
 ```
 
-| argument              | type                          |                                          |
-| --------------------- | ----------------------------- | ---------------------------------------- |
-| `reminders`           | `{ date, content }[] \| null` | the whole window; `null` or `[]` is none |
-| `isPermissionGranted` | `boolean`                     | the permission the app holds             |
+| argument  | type                                                       |                                                              |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `compute` | `({ isPermissionGranted }) => { date, content }[] \| null` | the whole window, in the call's turn; `null` or `[]` is none |
 
 Each call states the whole window, and resolves how many reminders it scheduled:
 
-1. It cancels every scheduled notification whose identifier starts with `<idPrefix>dated-`, and
+1. In its turn of the queue, it reads the permission and calls `compute` with it. No read made
+   outside the queue can land after a newer call's.
+2. It cancels every scheduled notification whose identifier starts with `<idPrefix>dated-`, and
    only those.
-2. With the permission granted, it drops each reminder whose `date` is not ahead, or is not a
+3. With the permission granted, it drops each reminder whose `date` is not ahead, or is not a
    date, and sorts the rest by `date`.
-3. It schedules them as `<idPrefix>dated-<n>`, from `0` for the soonest, up to 64 less what the
+4. It schedules them as `<idPrefix>dated-<n>`, from `0` for the soonest, up to 64 less what the
    Package already holds: the rhythm's triggers and the trial notice. The rest is dropped from the
    end.
 
+Only the latest window is written, so the app needs no guard of its own against an older call. A
+call whose turn has not started when a newer call of the window arrives reads no permission, calls
+no `compute`, writes nothing and resolves `"replaced"`. A rhythm or a trial notice neither replaces
+a window nor is replaced by one.
+
+- `compute` runs on a refusal too, so the app can act on it, such as storing its switch as off.
+- `compute` returns the window, not a promise: an async one fails the type check, because its wait
+  would hold every step of the queue. Await what it needs before the call. `DatedWindow<Content>`
+  types it outside the call.
+- A `compute` that throws rejects the call before anything is cancelled, so the window before
+  stays, and the queue runs on.
 - iOS keeps an app's 64 soonest notifications and drops the others. The app's own notifications
   count there too, and the Package does not count them: keep them few.
 - `content` reaches the SDK as it is. A tap opens the app only; a `data.url` equal to the tap's
@@ -382,8 +398,10 @@ Scheduling section above holds the code.
 
 1. Read how the app computes each day's date and copy, and where it keeps the person's setting for
    the reminder. The Package stores no window.
-2. Write one function that turns the next days into `{ date, content }` entries and calls
-   `applyDatedReminders` with the permission the app holds.
+2. Write one function that calls `applyDatedReminders` with a `compute` that turns the next days
+   into `{ date, content }` entries. A rule on a refusal, such as storing the switch as off, goes
+   inside `compute`. Remove any guard of the app's own against an older call, such as a run counter:
+   a replaced call resolves `"replaced"` and writes nothing.
 3. Call it on launch after `rescheduleStoredReminder()`, on every change of the setting or of what
    the dates depend on, such as a place, and on a grant made in Settings. Report its rejection.
 4. Run the app on a device with a first date a minute ahead: it fires, with its own text.
