@@ -1,14 +1,15 @@
 # @byarcadia-app/ui
 
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): a screen
-scaffold that owns the safe-area insets, the keyboard and a footer that rides it, an icon-only
-button and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from
-the theme, HeroUI's button with a haptic on each press, a back header, the native
+scaffold that owns the safe-area insets, the keyboard and a footer that rides it, a floating
+header whose [blur band](#scrollheader) fades in as content scrolls under it, an icon-only button
+and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the
+theme, HeroUI's button with a haptic on each press, a back header, the native
 [notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the
 [first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome).
-`UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, its
-expo-router `router`, the words of its alert buttons and an optional `onError`, and each component
-reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
+`UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, an
+optional `expo-blur` module, its expo-router `router`, the words of its alert buttons and an
+optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
 also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
 [accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
 
@@ -17,6 +18,12 @@ also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and
 ```bash
 pnpm add @byarcadia-app/ui
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
+```
+
+An app with a [`ScrollHeader`](#scrollheader) also installs `expo-blur`:
+
+```bash
+pnpm expo install expo-blur
 ```
 
 ## Peers
@@ -29,15 +36,19 @@ pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keybo
 | `react-native-keyboard-controller` | ^1.21.0 |
 | `react-native-reanimated`          | ^4.0.0  |
 | `react-native-safe-area-context`   | ^5.0.0  |
+| `react-native-worklets`            | >=0.5.0 |
 | `uniwind`                          | ^1.0.0  |
+
+Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
+installs it.
 
 ## Setup
 
 The app installs HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, then the Package,
-`react-native-keyboard-controller` and the three Expo SDK modules it hands over. The Package never
-imports `expo-glass-effect`, `expo-haptics` or `expo-symbols`: each SDK's peer is all of `expo`, so
-their versions follow the app's Expo SDK
+`react-native-keyboard-controller` and the three Expo SDK modules it hands over, and `expo-blur`
+for a `ScrollHeader`. The Package never imports `expo-glass-effect`, `expo-haptics`, `expo-symbols`
+or `expo-blur`: each SDK's peer is all of `expo`, so their versions follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 The app installs Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
@@ -64,6 +75,7 @@ once, inside `HeroUINativeProvider`, which renders inside keyboard-controller's 
 ```tsx
 // src/app/_layout.tsx
 import { UiProvider } from "@byarcadia-app/ui";
+import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
 import { router, Stack } from "expo-router";
 import * as Symbols from "expo-symbols";
@@ -82,6 +94,7 @@ export default function RootLayout() {
           haptics={haptics}
           glassEffect={GlassEffect}
           symbols={Symbols}
+          blur={Blur}
           router={router}
           labels={{
             done: t("common.done"),
@@ -103,7 +116,8 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 
 `labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
 optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
-the app passes one straight to the other; `useGuardedWrite` is what calls it.
+the app passes one straight to the other; `useGuardedWrite` is what calls it. `blur` is optional:
+only [`ScrollHeader`](#scrollheader) reads it, and an app without one installs no `expo-blur`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
@@ -153,7 +167,9 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
   `className` onto `style` alone.
 - `opacity: 0` on the glass or any ancestor kills the effect: animate a transform, never opacity.
 - HeroUI's own `GlassView` is an `expo-blur` layer, not Liquid Glass.
-- `plain` is legible only on the background, never over an image or scrolling content.
+- `plain` is legible only on the background or on a [`ScrollHeader`](#scrollheader)'s band, which
+  backs the glyph once content scrolls under it. It never stands over an image, or over scrolling
+  content with no band behind it.
 - `ghost` is the fallback's one transparent variant: HeroUI's `button.css` is unlayered, so a
   `bg-transparent` class would lose to `tertiary` in silence.
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
@@ -473,15 +489,71 @@ becomes a 16 pt gap, and the footer takes the inset:
 ```
 
 `headerMode="floating"` lays the header over the content, which reserves the header's measured
-height and passes under it as it scrolls. It suits content meant to run under the chrome, with a
-glass chevron there, never a `plain` one. `scrollOffset` takes the content's offset, for a header
-that reacts to it.
+height and passes under it as it scrolls. It suits content meant to run under the chrome. Its
+header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, or a row of glass
+buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
+content's offset, for a header of the app's own that reacts to it.
 
 The props type refuses `headerMode="floating"` with `scrolls="child"`. The scaffold reserves the
 header's height on the content it renders, and under `"child"` the scroll view is the child's:
 the reserve would land outside it, so the content would never pass under the header, and the
 child's own top inset would clear the status bar a second time. A screen whose content is itself
 the scroll view takes a `flow` header.
+
+### ScrollHeader
+
+`<ScrollHeader title onTitlePress>` is the header of a floating `ScreenLayout`. It is a blur band
+that fades in as content scrolls under it, with a hairline at its foot, and a title that arrives
+with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
+`IconButton` may stand in that row, on the band.
+
+```tsx
+<ScreenLayout
+  padding="tabbed"
+  headerMode="floating"
+  header={
+    <ScrollHeader title={place.name} onTitlePress={openPlaces}>
+      <View className="flex-row justify-end px-2 pb-2">
+        <IconButton
+          icon="gearshape"
+          variant="plain"
+          accessibilityLabel={t("settings")}
+          onPress={openSettings}
+        />
+      </View>
+    </ScrollHeader>
+  }>
+  <Today />
+</ScreenLayout>
+```
+
+| prop           | default | what it does                                             |
+| -------------- | ------- | -------------------------------------------------------- |
+| `children`     |         | the row, under the title                                 |
+| `title`        |         | centred on the frame, on one line; arrives with the band |
+| `onTitlePress` |         | makes the title a button; called after a `light` haptic  |
+
+- The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
+  no `scrollOffset` for it.
+- The band reaches full opacity over the first 24 pt of scroll. Content reaches a glyph in the row
+  after about 8 pt, so a `plain` glyph stands on the band almost at once, and on the background
+  before that.
+- The title arrives over 56 pt of scroll: its opacity from 0 to 1, as it rises 8 pt. Under Reduce
+  Motion it keeps the fade and drops the rise.
+- The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
+  it is inert and hidden, and it turns so again as the content scrolls back.
+- The title is 14 pt semibold in `muted`, on one line with an ellipsis. It stays 60 pt clear of each
+  edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
+  44 pt.
+- The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
+  SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
+  intensity redraws the blur every frame.
+- Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
+- The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
+  with.
+- The reveal distances, the intensity and the hairline are fixed: a screen sets none of them.
+- Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
+  render ([Errors](#errors)).
 
 ### The keyboard
 
@@ -790,13 +862,17 @@ operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the f
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
 from `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
-root layout.` It is a setup error for the developer, never shown to the person.
+root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
+throws two more on its first render: outside a floating `ScreenLayout` header,
+`ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
+`ScrollHeader needs the app's expo-blur.`
 
 ## Testing
 
 The Package ships no `./testing` entry: the app's modules reach it only through `UiProvider`, so a
 test passes fakes of them there. A fake `expo-glass-effect` answers both gates and renders
-`GlassView` as a plain view; a fake `expo-symbols` renders `SymbolView` as one. A fake
+`GlassView` as a plain view; a fake `expo-symbols` renders `SymbolView` as one, and a fake
+`expo-blur` its `BlurView`, for a screen with a `ScrollHeader`. A fake
 `expo-haptics` holds `ImpactFeedbackStyle` with `Light`, `Medium` and `Heavy`, and
 `NotificationFeedbackType` with `Success`, `Warning` and `Error`, spelled as the SDK spells them,
 and the three calls `impactAsync`, `notificationAsync` and `selectionAsync`. The colour scheme
@@ -806,14 +882,15 @@ peers ship native code or plain JavaScript the app's tests swap whole; a stand-i
 what the Package calls. `react-native-keyboard-controller` and `react-native-safe-area-context`
 each ship their own mock, under `jest/`, which the app's tests can take as their stand-in:
 
-| peer                               | the Package calls                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `cn` and `useThemeColor`                                                                                                                                                                                                                                            |
-| `react-native`                     | `Alert.alert`, `View`, `Pressable` with `hitSlop`, `Text`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                 |
-| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                         |
-| `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
-| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                 |
-| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                             |
+| peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `cn` and `useThemeColor`                                                                                                                                                                                                                                                                   |
+| `react-native`                     | `Alert.alert`, `View`, `Pressable` with `hitSlop`, `Text`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                        |
+| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                |
+| `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
+| `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                      |
+| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                        |
+| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                    |
 
 keyboard-controller's mock renders `KeyboardAwareScrollView` as the Jest `ScrollView` of
 `@react-native/jest-preset`. That `ScrollView`'s `getNativeScrollRef()` returns `undefined`. The
@@ -864,7 +941,11 @@ write, the alerts and the first-run gate come from the same commit as the first:
 `src/shared-hooks/use-guarded-write.ts`, `src/utils/alerts.ts`, `src/app/index.tsx`,
 `src/app/+native-intent.tsx` and `src/modules/onboarding/utils/system-path.ts`. Grateful Me keeps its
 own copy. `CapsuleButton` is new to Foundation, built on the rules of Grateful Me's
-`icon-button.tsx`.
+`icon-button.tsx`. `ScrollHeader` comes from Grateful Me's
+`src/modules/posts/components/post-scroll-header.tsx` at
+[`a97c2ec6`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/a97c2ec6a9a772ee340fb8c04be76f845f9e8d9d).
+In the Package the band reaches full opacity over 24 pt, the title takes a tap from half its way in,
+and the offset comes from `ScreenLayout`.
 
 ## License
 

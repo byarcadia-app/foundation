@@ -2,19 +2,19 @@
 import { Button, cn, useThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useUniwind } from "uniwind";
 
 import { IconSymbol } from "./icon-symbol.tsx";
 import type { SymbolWeight } from "./ui-modules.ts";
 import { useUi } from "./ui-provider.tsx";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
+import { usePaintedScheme } from "./use-painted-scheme.ts";
 
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 export type IconButtonSize = "icon" | "fab";
 
 /**
  * `accent` tints the glass and fills the fallback with the accent colour. `plain` is a bare glyph
- * with no glass, legible only on the background, never over content.
+ * with no glass, legible only on the background or on a `ScrollHeader`'s band, never over content.
  */
 export type IconButtonVariant = "default" | "accent" | "plain";
 
@@ -39,12 +39,6 @@ const BUTTON_VARIANT: Record<IconButtonVariant, "tertiary" | "primary" | "ghost"
   accent: "primary",
   plain: "ghost",
 };
-
-/** The colour scheme Uniwind paints, which the glass takes: `auto` would follow iOS instead. */
-function usePaintedScheme(): "light" | "dark" {
-  const { theme } = useUniwind();
-  return theme === "dark" ? "dark" : "light";
-}
 
 export type GlassChromeDiscProps = {
   size?: IconButtonSize;

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
 import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
+import { HeaderScrollContext } from "./header-scroll.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
@@ -183,7 +184,10 @@ export function ScreenLayout({
           contentContainerClassName={cn("grow", contentClasses) ?? ""}
           contentContainerStyle={headerReserve}
           onScroll={
-            scrollOffset !== undefined || keyboardBlock !== undefined || hasScrollFade
+            scrollOffset !== undefined ||
+            keyboardBlock !== undefined ||
+            hasScrollFade ||
+            isHeaderFloating
               ? onScroll
               : undefined
           }
@@ -224,7 +228,7 @@ export function ScreenLayout({
           className={cn("absolute inset-x-0 top-0", HEADER_INSET) ?? ""}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
-          {header}
+          <HeaderScrollContext value={scrollY}>{header}</HeaderScrollContext>
         </View>
       ) : null}
 

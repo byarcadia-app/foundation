@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; IconButton is an icon-only button and CapsuleButton a text capsule on iOS 26 Liquid Glass, each with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA or a safe-area inset, a close, back or floating action button, a glass chip such as "Now", a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, an optional expo-blur, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; ScrollHeader is a floating header's blur band, which fades in as content scrolls under it, with a title that arrives with it; IconButton is an icon-only button and CapsuleButton a text capsule on iOS 26 Liquid Glass, each with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs or shows a title as content scrolls under it, a close, back or floating action button, a glass chip such as "Now", a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
 ---
 
 # @byarcadia-app/ui
@@ -13,8 +13,12 @@ This skill ships inside the Package, so it describes the version installed in
 - A screen: `ScreenLayout` with the `padding` of its shape. Never a `SafeAreaView`,
   `useSafeAreaInsets` or a `*-safe-*` class in a screen, and never a CTA as the last child of the
   content: it goes in `footer`.
+- A header over content that scrolls under it: `ScrollHeader` as the `header` of a `ScreenLayout`
+  with `headerMode="floating"`. Never a `BlurView` from `expo-blur` built by hand, and never a
+  blur whose `intensity` animates.
 - A close, back or floating action button: `IconButton`. Never `GlassView` from
-  `expo-glass-effect` in a screen, and never an icon-only HeroUI `Button` built by hand.
+  `expo-glass-effect` in a screen, and never an icon-only HeroUI `Button` built by hand. A `plain`
+  one stands on the background or on a `ScrollHeader`'s band, never over content with no band.
 - A word in the chrome, such as "Now": `CapsuleButton`. Never a HeroUI `Button` in a capsule built
   by hand where the chrome is glass.
 - Chrome of the app's own that must own its outer node, such as a menu trigger: `GlassChromeDisc`
@@ -52,23 +56,27 @@ Take these steps in order; the Setup section below holds the code they put in th
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and the providers it renders;
    - the CSS entry Uniwind compiles, `cssEntryFile` in `metro.config.js`;
-   - `package.json`, for `heroui-native`, `uniwind`, `react-native-reanimated`, `expo-glass-effect`,
-     `expo-haptics`, `expo-symbols` and `react-native-keyboard-controller`;
-   - each use of `GlassView`, `SymbolView`, `expo-haptics`, `Uniwind.setTheme`, `AccessibilityInfo`
-     and an icon-only HeroUI `Button`;
+   - `package.json`, for `heroui-native`, `uniwind`, `react-native-reanimated`,
+     `react-native-worklets`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`, `expo-blur` and
+     `react-native-keyboard-controller`;
+   - each use of `GlassView`, `SymbolView`, `BlurView`, `expo-haptics`, `Uniwind.setTheme`,
+     `AccessibilityInfo` and an icon-only HeroUI `Button`;
    - each screen's root, its safe-area insets and its keyboard handling.
 2. Install with pnpm, and the three Expo SDK modules and keyboard-controller with
-   `pnpm expo install`, as Setup shows, then prebuild and rebuild the development build.
+   `pnpm expo install`, as Setup shows, and `expo-blur` too where a screen takes a `ScrollHeader`.
+   Then prebuild and rebuild the development build.
 3. Import `@byarcadia-app/ui/styles` in the CSS entry, after `heroui-native/styles`.
 4. Create the app's `haptics` once, with `createHaptics`, as Haptics shows.
 5. Render `UiProvider` once, inside `HeroUINativeProvider`, with the app's `haptics`, its two modules
-   imported whole, expo-router's `router`, the translated `labels` of the alert buttons and, if the
-   app reports errors, its `onError`. `HeroUINativeProvider` renders inside
+   imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
+   expo-router's `router`, the translated `labels` of the alert buttons and, if the app reports
+   errors, its `onError`. `HeroUINativeProvider` renders inside
    keyboard-controller's `KeyboardProvider`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
    translated label of its button. Give each screen a `ScreenLayout` with the `padding` of its
-   shape, and move its CTA into `footer`.
+   shape, and move its CTA into `footer`. Replace each hand-built blur band over a floating header
+   with `ScrollHeader`, and drop the `scrollOffset` that fed it.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
    root layout, and render `ReduceMotionBridge` there, as Color scheme and Accessibility show.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
@@ -87,6 +95,12 @@ pnpm add @byarcadia-app/ui
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
+An app with a [`ScrollHeader`](#scrollheader) also installs `expo-blur`:
+
+```bash
+pnpm expo install expo-blur
+```
+
 <!-- /README.md#install -->
 
 <!-- README.md#peers -->
@@ -101,7 +115,11 @@ pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keybo
 | `react-native-keyboard-controller` | ^1.21.0 |
 | `react-native-reanimated`          | ^4.0.0  |
 | `react-native-safe-area-context`   | ^5.0.0  |
+| `react-native-worklets`            | >=0.5.0 |
 | `uniwind`                          | ^1.0.0  |
+
+Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
+installs it.
 
 <!-- /README.md#peers -->
 
@@ -111,9 +129,9 @@ pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keybo
 
 The app installs HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, then the Package,
-`react-native-keyboard-controller` and the three Expo SDK modules it hands over. The Package never
-imports `expo-glass-effect`, `expo-haptics` or `expo-symbols`: each SDK's peer is all of `expo`, so
-their versions follow the app's Expo SDK
+`react-native-keyboard-controller` and the three Expo SDK modules it hands over, and `expo-blur`
+for a `ScrollHeader`. The Package never imports `expo-glass-effect`, `expo-haptics`, `expo-symbols`
+or `expo-blur`: each SDK's peer is all of `expo`, so their versions follow the app's Expo SDK
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 The app installs Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
@@ -140,6 +158,7 @@ once, inside `HeroUINativeProvider`, which renders inside keyboard-controller's 
 ```tsx
 // src/app/_layout.tsx
 import { UiProvider } from "@byarcadia-app/ui";
+import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
 import { router, Stack } from "expo-router";
 import * as Symbols from "expo-symbols";
@@ -158,6 +177,7 @@ export default function RootLayout() {
           haptics={haptics}
           glassEffect={GlassEffect}
           symbols={Symbols}
+          blur={Blur}
           router={router}
           labels={{
             done: t("common.done"),
@@ -179,7 +199,8 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 
 `labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
 optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
-the app passes one straight to the other; `useGuardedWrite` is what calls it.
+the app passes one straight to the other; `useGuardedWrite` is what calls it. `blur` is optional:
+only [`ScrollHeader`](#scrollheader) reads it, and an app without one installs no `expo-blur`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
@@ -233,7 +254,9 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
   `className` onto `style` alone.
 - `opacity: 0` on the glass or any ancestor kills the effect: animate a transform, never opacity.
 - HeroUI's own `GlassView` is an `expo-blur` layer, not Liquid Glass.
-- `plain` is legible only on the background, never over an image or scrolling content.
+- `plain` is legible only on the background or on a [`ScrollHeader`](#scrollheader)'s band, which
+  backs the glyph once content scrolls under it. It never stands over an image, or over scrolling
+  content with no band behind it.
 - `ghost` is the fallback's one transparent variant: HeroUI's `button.css` is unlayered, so a
   `bg-transparent` class would lose to `tertiary` in silence.
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
@@ -585,15 +608,71 @@ becomes a 16 pt gap, and the footer takes the inset:
 ```
 
 `headerMode="floating"` lays the header over the content, which reserves the header's measured
-height and passes under it as it scrolls. It suits content meant to run under the chrome, with a
-glass chevron there, never a `plain` one. `scrollOffset` takes the content's offset, for a header
-that reacts to it.
+height and passes under it as it scrolls. It suits content meant to run under the chrome. Its
+header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, or a row of glass
+buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
+content's offset, for a header of the app's own that reacts to it.
 
 The props type refuses `headerMode="floating"` with `scrolls="child"`. The scaffold reserves the
 header's height on the content it renders, and under `"child"` the scroll view is the child's:
 the reserve would land outside it, so the content would never pass under the header, and the
 child's own top inset would clear the status bar a second time. A screen whose content is itself
 the scroll view takes a `flow` header.
+
+### ScrollHeader
+
+`<ScrollHeader title onTitlePress>` is the header of a floating `ScreenLayout`. It is a blur band
+that fades in as content scrolls under it, with a hairline at its foot, and a title that arrives
+with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
+`IconButton` may stand in that row, on the band.
+
+```tsx
+<ScreenLayout
+  padding="tabbed"
+  headerMode="floating"
+  header={
+    <ScrollHeader title={place.name} onTitlePress={openPlaces}>
+      <View className="flex-row justify-end px-2 pb-2">
+        <IconButton
+          icon="gearshape"
+          variant="plain"
+          accessibilityLabel={t("settings")}
+          onPress={openSettings}
+        />
+      </View>
+    </ScrollHeader>
+  }>
+  <Today />
+</ScreenLayout>
+```
+
+| prop           | default | what it does                                             |
+| -------------- | ------- | -------------------------------------------------------- |
+| `children`     |         | the row, under the title                                 |
+| `title`        |         | centred on the frame, on one line; arrives with the band |
+| `onTitlePress` |         | makes the title a button; called after a `light` haptic  |
+
+- The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
+  no `scrollOffset` for it.
+- The band reaches full opacity over the first 24 pt of scroll. Content reaches a glyph in the row
+  after about 8 pt, so a `plain` glyph stands on the band almost at once, and on the background
+  before that.
+- The title arrives over 56 pt of scroll: its opacity from 0 to 1, as it rises 8 pt. Under Reduce
+  Motion it keeps the fade and drops the rise.
+- The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
+  it is inert and hidden, and it turns so again as the content scrolls back.
+- The title is 14 pt semibold in `muted`, on one line with an ellipsis. It stays 60 pt clear of each
+  edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
+  44 pt.
+- The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
+  SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
+  intensity redraws the blur every frame.
+- Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
+- The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
+  with.
+- The reveal distances, the intensity and the hairline are fixed: a screen sets none of them.
+- Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
+  render ([Errors](#errors)).
 
 ### The keyboard
 
@@ -918,7 +997,10 @@ operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the f
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
 from `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
-root layout.` It is a setup error for the developer, never shown to the person.
+root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
+throws two more on its first render: outside a floating `ScreenLayout` header,
+`ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
+`ScrollHeader needs the app's expo-blur.`
 
 <!-- /README.md#errors -->
 

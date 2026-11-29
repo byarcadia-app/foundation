@@ -137,6 +137,22 @@ export function useAnimatedStyle<S>(style: () => S): S {
   return style();
 }
 
+/** Runs `react` after each frame whose `prepare` answers anew, with the answer before it. */
+export function useAnimatedReaction<T>(
+  prepare: () => T,
+  react: (prepared: T, previous: T | null) => void,
+): void {
+  useSyncExternalStore(subscribeToFrames, () => frame);
+  const previous = useRef<T | null>(null);
+  const prepared = prepare();
+  useEffect(() => {
+    if (prepared !== previous.current) {
+      react(prepared, previous.current);
+      previous.current = prepared;
+    }
+  });
+}
+
 /** Animations end at once. */
 export function withTiming<T>(target: T): T {
   return target;

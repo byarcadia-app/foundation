@@ -1,3 +1,4 @@
+import type * as ExpoBlur from "expo-blur";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
 import type {
@@ -9,7 +10,13 @@ import type {
 } from "#test/expo-modules.ts";
 
 import * as ui from "./index.ts";
-import type { GlassEffectModule, SymbolsModule, SymbolViewProps, UiRouter } from "./index.ts";
+import type {
+  BlurModule,
+  GlassEffectModule,
+  SymbolsModule,
+  SymbolViewProps,
+  UiRouter,
+} from "./index.ts";
 
 describe("the modules an app imports from ui", () => {
   test("ui exports the accessibility, color scheme and haptics modules", () => {
@@ -37,6 +44,10 @@ describe("the app's modules UiProvider takes", () => {
 
   test("expo-symbols' props fit the props the Package passes, an Android weight object included", () => {
     expectTypeOf<ExpoSymbolViewProps>().toExtend<SymbolViewProps>();
+  });
+
+  test("expo-blur's module fits, though its BlurView is a class", () => {
+    expectTypeOf<typeof ExpoBlur>().toExtend<BlurModule>();
   });
 
   test("expo-router's router fits, with typed routes or without", () => {

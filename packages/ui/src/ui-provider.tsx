@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import type { Haptics } from "./haptics/create-haptics.ts";
 import type {
   AlertLabels,
+  BlurModule,
   GlassEffectModule,
   GlassViewProps,
   SymbolsModule,
@@ -19,6 +20,8 @@ export type UiProviderProps = {
   glassEffect: GlassEffectModule;
   /** The app's module: `import * as Symbols from "expo-symbols"`. */
   symbols: SymbolsModule;
+  /** The app's module, `import * as Blur from "expo-blur"`, for `ScrollHeader`'s band alone. */
+  blur?: BlurModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
   /** The app's words for the alert buttons, such as its translations of "Done". */
@@ -47,6 +50,7 @@ type UiContextValue = {
   onError: UiErrorHandler | undefined;
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
+  BlurView: BlurModule["BlurView"] | undefined;
 };
 
 const UiContext = createContext<UiContextValue | null>(null);
@@ -65,6 +69,7 @@ export function UiProvider({
   haptics,
   glassEffect,
   symbols,
+  blur,
   router,
   labels,
   onError,
@@ -73,8 +78,16 @@ export function UiProvider({
   const [glass] = useState(() => resolveGlass(glassEffect));
 
   const value = useMemo(
-    () => ({ haptics, router, labels, onError, glass, SymbolView: symbols.SymbolView }),
-    [haptics, router, labels, onError, glass, symbols.SymbolView],
+    () => ({
+      haptics,
+      router,
+      labels,
+      onError,
+      glass,
+      SymbolView: symbols.SymbolView,
+      BlurView: blur?.BlurView,
+    }),
+    [haptics, router, labels, onError, glass, symbols.SymbolView, blur?.BlurView],
   );
 
   return <UiContext value={value}>{children}</UiContext>;
