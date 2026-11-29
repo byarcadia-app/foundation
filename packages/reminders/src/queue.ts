@@ -12,3 +12,9 @@ export function createQueue(): <Result>(step: () => Promise<Result>) => Promise<
     return run;
   };
 }
+
+/** A writer's shared parts: the factory's one queue, and the permission read without the dialog. */
+export type WriterContext = {
+  enqueue: <Result>(step: () => Promise<Result>) => Promise<Result>;
+  hasReminderPermission: () => Promise<boolean>;
+};

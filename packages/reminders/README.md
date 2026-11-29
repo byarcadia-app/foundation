@@ -257,14 +257,16 @@ Each call states the whole window, and resolves how many reminders it scheduled:
 Only the latest window is written, so the app needs no guard of its own against an older call. A
 call whose turn has not started when a newer call of the window arrives reads no permission, calls
 no `compute`, writes nothing and resolves `"replaced"`. A rhythm or a trial notice neither replaces
-a window nor is replaced by one.
+a window nor is replaced by one. A call whose turn has started runs to its end, and the newer one runs
+after it.
 
 - `compute` runs on a refusal too, so the app can act on it, such as storing its switch as off.
 - `compute` returns the window, not a promise: an async one fails the type check, because its wait
   would hold every step of the queue. Await what it needs before the call. `DatedWindow<Content>`
   types it outside the call.
 - A `compute` that throws rejects the call before anything is cancelled, so the window before
-  stays, and the queue runs on.
+  stays, and the queue runs on. The calls it replaced still resolve `"replaced"`: call again once
+  what `compute` reads is fixed.
 - iOS keeps an app's 64 soonest notifications and drops the others. The app's own notifications
   count there too, and the Package does not count them: keep them few.
 - `content` reaches the SDK as it is. A tap opens the app only; a `data.url` equal to the tap's

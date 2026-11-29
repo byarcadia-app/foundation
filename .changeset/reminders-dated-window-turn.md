@@ -5,12 +5,15 @@
 **Breaking:** `applyDatedReminders` takes one `compute` in place of the window and the permission.
 In its turn of the queue it reads the permission and calls `compute({ isPermissionGranted })`,
 which returns the window or `null`. A read made before the call can no longer land after a newer
-call's, so the app drops its own guard against an older call.
+call's, so the app drops its own guard against an older call, such as a run counter.
 
 ```diff
 - const isPermissionGranted = await hasReminderPermission();
+- if (run !== latestRun) {
+-   return;
+- }
 - await applyDatedReminders(window, isPermissionGranted);
-+ await applyDatedReminders(({ isPermissionGranted }) => window);
++ await applyDatedReminders(() => window);
 ```
 
 Of two calls close together, only the later one's window is written: a call whose turn has not

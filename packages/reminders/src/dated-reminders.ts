@@ -1,4 +1,5 @@
 import type { ReminderNotifications, ReminderTriggerTypes } from "./notifications.ts";
+import type { WriterContext } from "./queue.ts";
 import type {
   TrialNoticeContent,
   TrialNoticeNotifications,
@@ -39,19 +40,13 @@ export type ApplyDatedReminders<Content> = (
 /** Where the window's ids live, and which other ids the Package holds: the rhythm's and the notice's. */
 type DatedIds = { datedPrefix: string; isHeld: (identifier: string) => boolean };
 
-/** The factory's shared parts: its one queue, and the permission read without the dialog. */
-type DatedContext = {
-  enqueue: <Result>(step: () => Promise<Result>) => Promise<Result>;
-  hasReminderPermission: () => Promise<boolean>;
-};
-
 export function createApplyDatedReminders<
   Content extends TrialNoticeContent,
   Types extends TrialNoticeTriggerTypes,
 >(
   notifications: DatedNotifications<Content, Types>,
   ids: DatedIds,
-  { enqueue, hasReminderPermission }: DatedContext,
+  { enqueue, hasReminderPermission }: WriterContext,
 ): ApplyDatedReminders<Content> {
   // Each call states the whole window, so a step that a newer call follows in the queue would only
   // schedule a window the newer one cancels: it is skipped before it reads or writes anything.

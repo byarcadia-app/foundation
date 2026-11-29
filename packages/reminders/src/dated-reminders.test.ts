@@ -382,15 +382,31 @@ describe("the one queue", () => {
     ]);
   });
 
-  it("runs a window whose turn starts before the next call", async () => {
-    const { applyDatedReminders, notifications } = createAppReminders();
+  it("runs a window whose turn started before the next call, and then the next one", async () => {
+    const notifications = createFakeNotifications(GRANTED);
+    const read = notifications.getPermissionsAsync;
+    const held: { release?: () => void } = {};
+    const released = new Promise<void>((resolve) => {
+      held.release = resolve;
+    });
+    let reads = 0;
+    notifications.getPermissionsAsync = async () => {
+      reads += 1;
+      await released;
+      return read();
+    };
+    const { applyDatedReminders } = createAppReminders({ notifications });
+    const older = vi.fn(() => days(3));
 
-    const first = applyDatedReminders(() => days(3));
-    await Promise.resolve();
-    await Promise.resolve();
+    const first = applyDatedReminders(older);
+    await vi.waitFor(() => {
+      expect(reads).toBe(1);
+    });
     const second = applyDatedReminders(() => [golden(20, 9)]);
+    held.release?.();
 
     expect(await Promise.all([first, second])).toEqual([3, 1]);
+    expect(older).toHaveBeenCalledOnce();
     expect(notifications.scheduled.map(({ content }) => content.body)).toEqual([
       "Golden hour, day 20",
     ]);
