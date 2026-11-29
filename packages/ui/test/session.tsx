@@ -27,6 +27,8 @@ type Launch = GlassGates & {
   hasBlur?: boolean;
   /** The app's press, handed to `UiProvider`; none by default. */
   pressFeedback?: PressFeedback;
+  /** The app's `onError`, handed to `UiProvider`: the fake by default, or none. */
+  onError?: "fake" | "none" | ((cause: unknown, context: { operation: string }) => void);
 };
 
 /**
@@ -39,6 +41,7 @@ export async function launchApp({
   insets = {},
   hasBlur = true,
   pressFeedback,
+  onError = "fake",
   ...gates
 }: Launch = {}) {
   vi.resetModules();
@@ -72,7 +75,9 @@ export async function launchApp({
           {...(pressFeedback === undefined ? {} : { pressFeedback })}
           router={router}
           labels={alertLabels}
-          onError={errors.onError}>
+          {...(onError === "none"
+            ? {}
+            : { onError: onError === "fake" ? errors.onError : onError })}>
           {element}
         </ui.UiProvider>
         <router.Host />

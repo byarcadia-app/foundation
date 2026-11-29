@@ -1097,11 +1097,14 @@ warning on every development launch.
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`; without an
-`onError`, or above `UiProvider`, that rejection is dropped. A throw from any `onError` is
+`onError`, or above `UiProvider`, that rejection is dropped. A throw from `ScrollHeader`'s
+`onTitleArrivedChange` goes to `UiProvider`'s `onError` as `"titleArrivedChange"`, once the title
+has arrived; without an `onError` it is rethrown on a later task. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
-pass `onError` in production. An app whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
-operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze`, `useScreenScroll` and the functions
+pass `onError` in production. An app whose `Operation` union types `onError` lists
+`"reduceMotion"`, `"reduceTransparency"` and `"titleArrivedChange"` beside the operations of its
+guarded writes. `ScreenLayout`, `useKeyboardSqueeze`, `useScreenScroll` and the functions
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
 from `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the

@@ -14,7 +14,7 @@ import { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
 import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
 import { HeaderScrollContext } from "./header-scroll.ts";
 import { appPressProps } from "./press-feedback.ts";
-import { rethrowLater } from "./rethrow-later.ts";
+import { reportThrow } from "./rethrow-later.ts";
 import { useUi } from "./ui-provider.tsx";
 import { usePaintedScheme } from "./use-painted-scheme.ts";
 
@@ -33,6 +33,9 @@ const TITLE_RISE = 8;
 const BLUR_INTENSITY = 24;
 
 const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
+
+/** What `UiProvider`'s `onError` receives as `operation` when `onTitleArrivedChange` throws. */
+const TITLE_ARRIVED_OPERATION = "titleArrivedChange";
 
 export type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
@@ -67,7 +70,7 @@ export function ScrollHeader({
   onTitleArrivedChange,
   children,
 }: ScrollHeaderProps): ReactNode {
-  const { haptics, BlurView, pressScale } = useUi("ScrollHeader");
+  const { haptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
   const scroll = useContext(HeaderScrollContext);
   if (scroll === null) {
     throw new Error(
@@ -97,17 +100,18 @@ export function ScrollHeader({
   );
 
   // Only a crossing is told: the title starts out away, as the app's own large title starts shown.
-  // The header has settled by then, so a throw from the app's callback only leaves on a later task.
+  // The header has settled by then, so a throw from the app's callback goes to `onError` (ADR 0007).
   useEffect(() => {
-    if (hasTitleArrived !== toldArrived.current) {
-      toldArrived.current = hasTitleArrived;
-      try {
-        onTitleArrivedChange?.(hasTitleArrived);
-      } catch (thrown) {
-        rethrowLater(thrown);
-      }
+    if (hasTitleArrived === toldArrived.current) {
+      return;
     }
-  }, [hasTitleArrived, onTitleArrivedChange]);
+    toldArrived.current = hasTitleArrived;
+    try {
+      onTitleArrivedChange?.(hasTitleArrived);
+    } catch (thrown) {
+      reportThrow(onError, thrown, TITLE_ARRIVED_OPERATION);
+    }
+  }, [hasTitleArrived, onTitleArrivedChange, onError]);
 
   // The blur stays static under a fading parent: an animated `intensity` redraws it every frame.
   const bandStyle = useAnimatedStyle(() => ({

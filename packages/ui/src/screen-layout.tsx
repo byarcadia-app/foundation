@@ -44,14 +44,17 @@ const TOP_INSET = {
   sheet: "",
 } satisfies Record<ScreenPadding, string>;
 
-/** A header sits at the bare inset, and at a sheet's top edge. */
-const HEADER_INSET = {
-  tabbed: "pt-safe",
-  standalone: "pt-safe",
-  pager: "pt-safe",
-  step: "pt-safe",
-  sheet: "",
-} satisfies Record<ScreenPadding, string>;
+/**
+ * Whether a header sits at the bare top inset, `pt-safe`, which a floating band climbs out of by
+ * the inset's height; a sheet's header sits at its top edge.
+ */
+const HEADER_TAKES_INSET = {
+  tabbed: true,
+  standalone: true,
+  pager: true,
+  step: true,
+  sheet: false,
+} satisfies Record<ScreenPadding, boolean>;
 
 /**
  * `footed` is what is left once the `footer` takes the inset: a gap, not an inset. A tab screen's
@@ -136,7 +139,8 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const hasFooter = Boolean(footer);
   const isHeaderFloating = hasHeader && headerMode === "floating";
   const hasFlowHeader = hasHeader && !isHeaderFloating;
-  const headerInset = HEADER_INSET[padding];
+  const headerTakesInset = HEADER_TAKES_INSET[padding];
+  const headerInset = headerTakesInset ? "pt-safe" : "";
 
   const contentClasses = cn(
     "gap-6",
@@ -208,8 +212,8 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   });
 
   const headerScroll = useMemo(
-    () => ({ offset: scrollY, topInset: headerInset === "" ? 0 : top }),
-    [scrollY, headerInset, top],
+    () => ({ offset: scrollY, topInset: headerTakesInset ? top : 0 }),
+    [scrollY, headerTakesInset, top],
   );
   const childScroll = useMemo(() => ({ onScroll, headerReserve }), [onScroll, headerReserve]);
 

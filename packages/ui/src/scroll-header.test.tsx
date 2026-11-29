@@ -12,6 +12,15 @@ const band = (): Element => screen.getByTestId("scroll-header-band");
 const title = (): Element => screen.getByTestId("scroll-header-title");
 const scrollView = (): Element => screen.getByTestId("scroll-view");
 
+/** A tappable title whose app callback throws `failure` on each crossing. */
+const throwingArrival = (failure: Error) => ({
+  title: "Warsaw",
+  onTitlePress: () => {},
+  onTitleArrivedChange: () => {
+    throw failure;
+  },
+});
+
 /** A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. */
 async function renderHeader(
   props: Omit<ScrollHeaderProps, "children"> = { title: "Kraków" },
@@ -256,15 +265,25 @@ describe("ScrollHeader's title", () => {
     expect(told).toEqual([true, false]);
   });
 
-  test("rethrows a throw from onTitleArrivedChange on a later task, and the title still arrives", async () => {
+  test("reports a throw from onTitleArrivedChange to onError, and the title still arrives", async () => {
     const failure = new Error("the app's callback failed");
-    const app = await renderHeader({
-      title: "Warsaw",
-      onTitlePress: () => {},
-      onTitleArrivedChange: () => {
-        throw failure;
-      },
-    });
+    const app = await renderHeader(throwingArrival(failure));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      app.scrollContent(scrollView(), 28);
+
+      expect(app.errors.reported).toEqual([{ cause: failure, operation: "titleArrivedChange" }]);
+      expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+      expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("rethrows a throw from onTitleArrivedChange on a later task without onError", async () => {
+    const failure = new Error("the app's callback failed");
+    const app = await renderHeader(throwingArrival(failure), { onError: "none" });
     vi.useFakeTimers({ toFake: ["setTimeout"] });
 
     try {
@@ -273,6 +292,27 @@ describe("ScrollHeader's title", () => {
       }).not.toThrow();
       expect(title().getAttribute("data-pointer-events")).toBe("box-none");
       expect(() => vi.runOnlyPendingTimers()).toThrow(failure);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("rethrows a throw from onError itself on a later task", async () => {
+    const handlerFailure = new Error("onError failed");
+    const app = await renderHeader(
+      { ...throwingArrival(new Error("the app's callback failed")) },
+      {
+        onError: () => {
+          throw handlerFailure;
+        },
+      },
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      app.scrollContent(scrollView(), 28);
+
+      expect(() => vi.runOnlyPendingTimers()).toThrow(handlerFailure);
     } finally {
       vi.useRealTimers();
     }

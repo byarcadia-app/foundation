@@ -14,12 +14,14 @@ export type PressFeedback = {
 /** The app's `PressFeedback` in HeroUI's form: its scale animation as an object, for `ui` alone. */
 export type HeroScale = Exclude<PressableFeedbackScaleAnimation, boolean | "disabled">;
 
+/**
+ * `PressFeedback` read field by field, as `UiProvider` keys its memo: `easing` is present and may
+ * be `undefined`, which `exactOptionalPropertyTypes` keeps apart from an absent one.
+ */
+type PressFields = Omit<PressFeedback, "easing"> & { easing: PressFeedback["easing"] | undefined };
+
 /** The app's press as HeroUI's scale animation; HeroUI's default timing fills what it leaves. */
-export function toScaleAnimation({
-  scale,
-  duration,
-  easing,
-}: Omit<PressFeedback, "easing"> & { easing: PressFeedback["easing"] | undefined }): HeroScale {
+export function toScaleAnimation({ scale, duration, easing }: PressFields): HeroScale {
   return {
     value: scale,
     timingConfig: easing === undefined ? { duration } : { duration, easing },
