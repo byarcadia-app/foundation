@@ -1,5 +1,5 @@
 import { act, screen } from "@testing-library/react";
-import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { launchApp } from "#test/session.tsx";
 
@@ -254,6 +254,28 @@ describe("ScrollHeader's title", () => {
     app.scrollContent(scrollView(), 10);
 
     expect(told).toEqual([true, false]);
+  });
+
+  test("rethrows a throw from onTitleArrivedChange on a later task, and the title still arrives", async () => {
+    const failure = new Error("the app's callback failed");
+    const app = await renderHeader({
+      title: "Warsaw",
+      onTitlePress: () => {},
+      onTitleArrivedChange: () => {
+        throw failure;
+      },
+    });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      expect(() => {
+        app.scrollContent(scrollView(), 28);
+      }).not.toThrow();
+      expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+      expect(() => vi.runOnlyPendingTimers()).toThrow(failure);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("as a button presses at the app's pressFeedback", async () => {

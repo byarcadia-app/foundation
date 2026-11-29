@@ -1048,7 +1048,10 @@ own copy. `CapsuleButton` is new to Foundation, built on the rules of Grateful M
 `src/modules/posts/components/post-scroll-header.tsx` at
 [`a97c2ec6`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/a97c2ec6a9a772ee340fb8c04be76f845f9e8d9d).
 In the Package the band reaches full opacity over 24 pt, the title takes a tap from half its way in,
-and the offset comes from `ScreenLayout`.
+and the offset comes from `ScreenLayout`. New to Foundation, for Daylight Arc's page sheets and its
+press: the `sheet` shape, a floating header over `scrolls="child"` with `useScreenScroll`,
+`scrollRef`, `pressFeedback`, and `ScrollHeader`'s `titleAccessibilityLabel` and
+`onTitleArrivedChange`.
 
 ## License
 

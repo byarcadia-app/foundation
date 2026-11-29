@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { IconSymbol } from "./icon-symbol.tsx";
-import { pressAnimationProps } from "./press-feedback.ts";
+import { appPressProps } from "./press-feedback.ts";
 import type { SymbolWeight } from "./ui-modules.ts";
 import { useUi } from "./ui-provider.tsx";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
@@ -166,7 +166,7 @@ export function IconButton({
         cn(sizeClassName, "rounded-full", hasHairline && "border border-border", className) ?? ""
       }
       isDisabled={isDisabled}
-      {...pressAnimationProps(pressScale)}
+      {...appPressProps(pressScale)}
       onPress={handlePress}
       accessibilityLabel={accessibilityLabel}
       testID={testID}>
@@ -273,7 +273,7 @@ export function CapsuleButton({
         cn("h-9 rounded-full px-4", hasHairline && "border border-border", className) ?? ""
       }
       isDisabled={isDisabled}
-      {...pressAnimationProps(pressScale)}
+      {...appPressProps(pressScale)}
       onPress={handlePress}
       {...spokenLabel}
       testID={testID}>

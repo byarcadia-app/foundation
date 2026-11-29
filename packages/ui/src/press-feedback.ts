@@ -11,11 +11,15 @@ export type PressFeedback = {
   easing?: NonNullable<WithTimingConfig["easing"]>;
 };
 
-/** HeroUI's scale animation as an object: the one shape that carries a value. */
-export type ScaleConfig = Exclude<PressableFeedbackScaleAnimation, boolean | "disabled">;
+/** The app's `PressFeedback` in HeroUI's form: its scale animation as an object, for `ui` alone. */
+export type HeroScale = Exclude<PressableFeedbackScaleAnimation, boolean | "disabled">;
 
-/** The provider's press as HeroUI's scale animation; HeroUI's default timing fills what it leaves. */
-export function toScaleAnimation({ scale, duration, easing }: PressFeedback): ScaleConfig {
+/** The app's press as HeroUI's scale animation; HeroUI's default timing fills what it leaves. */
+export function toScaleAnimation({
+  scale,
+  duration,
+  easing,
+}: Omit<PressFeedback, "easing"> & { easing: PressFeedback["easing"] | undefined }): HeroScale {
   return {
     value: scale,
     timingConfig: easing === undefined ? { duration } : { duration, easing },
@@ -24,9 +28,9 @@ export function toScaleAnimation({ scale, duration, easing }: PressFeedback): Sc
   };
 }
 
-/** The `animation` prop a HeroUI pressable of the Package spreads: none without the app's press. */
-export function pressAnimationProps(scale: ScaleConfig | undefined): {
-  animation?: { scale: ScaleConfig };
+/** Sets the app's press on a HeroUI pressable that has no `animation` of its own: none without one. */
+export function appPressProps(scale: HeroScale | undefined): {
+  animation?: { scale: HeroScale };
 } {
   return scale === undefined ? {} : { animation: { scale } };
 }
@@ -37,9 +41,9 @@ type ButtonAnimation = ButtonRootProps["animation"];
  * The call site's `animation` with the provider's scale under it: a scale object merges over it
  * field by field, and an `animation` or `scale` that turns the press off keeps it off.
  */
-export function withPressFeedback(
+export function mergeAppPress(
   animation: ButtonAnimation,
-  scale: ScaleConfig | undefined,
+  scale: HeroScale | undefined,
 ): ButtonAnimation {
   if (scale === undefined) {
     return animation;

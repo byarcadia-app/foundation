@@ -4,7 +4,7 @@ import { withUniwind } from "uniwind";
 
 import type { Haptics } from "./haptics/create-haptics.ts";
 import { toScaleAnimation } from "./press-feedback.ts";
-import type { PressFeedback, ScaleConfig } from "./press-feedback.ts";
+import type { PressFeedback, HeroScale } from "./press-feedback.ts";
 import type {
   AlertLabels,
   BlurModule,
@@ -56,7 +56,7 @@ type UiContextValue = {
   SymbolView: SymbolsModule["SymbolView"];
   BlurView: BlurModule["BlurView"] | undefined;
   /** The app's `pressFeedback` as HeroUI's scale animation. */
-  pressScale: ScaleConfig | undefined;
+  pressScale: HeroScale | undefined;
 };
 
 const UiContext = createContext<UiContextValue | null>(null);
@@ -89,9 +89,7 @@ export function UiProvider({
     () =>
       scale === undefined || duration === undefined
         ? undefined
-        : toScaleAnimation(
-            easing === undefined ? { scale, duration } : { scale, duration, easing },
-          ),
+        : toScaleAnimation({ scale, duration, easing }),
     [scale, duration, easing],
   );
 

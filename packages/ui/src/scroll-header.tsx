@@ -13,7 +13,8 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
 import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
 import { HeaderScrollContext } from "./header-scroll.ts";
-import { pressAnimationProps } from "./press-feedback.ts";
+import { appPressProps } from "./press-feedback.ts";
+import { rethrowLater } from "./rethrow-later.ts";
 import { useUi } from "./ui-provider.tsx";
 import { usePaintedScheme } from "./use-painted-scheme.ts";
 
@@ -96,10 +97,15 @@ export function ScrollHeader({
   );
 
   // Only a crossing is told: the title starts out away, as the app's own large title starts shown.
+  // The header has settled by then, so a throw from the app's callback only leaves on a later task.
   useEffect(() => {
     if (hasTitleArrived !== toldArrived.current) {
       toldArrived.current = hasTitleArrived;
-      onTitleArrivedChange?.(hasTitleArrived);
+      try {
+        onTitleArrivedChange?.(hasTitleArrived);
+      } catch (thrown) {
+        rethrowLater(thrown);
+      }
     }
   }, [hasTitleArrived, onTitleArrivedChange]);
 
@@ -121,6 +127,13 @@ export function ScrollHeader({
 
   const spokenTitle =
     titleAccessibilityLabel === undefined ? {} : { accessibilityLabel: titleAccessibilityLabel };
+
+  // The label speaks on the button when there is one, else on the text.
+  const titleText = (spoken: { accessibilityLabel?: string }) => (
+    <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1} {...spoken}>
+      {title}
+    </Typography>
+  );
 
   return (
     <View pointerEvents="box-none">
@@ -153,24 +166,15 @@ export function ScrollHeader({
           style={titleStyle}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
-            <Typography
-              type="body-sm"
-              color="muted"
-              weight="semibold"
-              numberOfLines={1}
-              {...spokenTitle}>
-              {title}
-            </Typography>
+            titleText(spokenTitle)
           ) : (
             <PressableFeedback
               className="min-h-11 min-w-11 items-center justify-center"
-              {...pressAnimationProps(pressScale)}
+              {...appPressProps(pressScale)}
               onPress={handleTitlePress}
               accessibilityRole="button"
               {...spokenTitle}>
-              <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1}>
-                {title}
-              </Typography>
+              {titleText({})}
             </PressableFeedback>
           )}
         </Animated.View>

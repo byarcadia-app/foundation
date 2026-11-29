@@ -4,7 +4,7 @@ import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 
-import { withPressFeedback } from "./press-feedback.ts";
+import { mergeAppPress } from "./press-feedback.ts";
 import { useUi } from "./ui-provider.tsx";
 
 export type ButtonProps = ButtonRootProps & {
@@ -24,7 +24,7 @@ function HapticButton(props: ButtonProps): ReactNode {
     return <HeroButton {...props} onPress={onPress} />;
   }
 
-  const animation = withPressFeedback(props.animation, pressScale);
+  const animation = mergeAppPress(props.animation, pressScale);
   return (
     <HeroButton {...props} {...(animation === undefined ? {} : { animation })} onPress={onPress} />
   );
