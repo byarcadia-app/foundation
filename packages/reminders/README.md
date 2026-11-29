@@ -242,7 +242,7 @@ export function applyGoldenHourWindow(days: GoldenHour[]) {
 | --------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
 | `compute` | `({ isPermissionGranted }) => { date, content }[] \| null` | the whole window, in the call's turn; `null` or `[]` is none |
 
-Each call states the whole window, and resolves how many reminders it scheduled:
+Each call states the whole window, and resolves how many reminders it scheduled, or `"replaced"`:
 
 1. In its turn of the queue, it reads the permission and calls `compute` with it. No read made
    outside the queue can land after a newer call's.

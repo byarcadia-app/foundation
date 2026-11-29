@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "v
 import { createAppReminders, createMemoryStorage, REMINDER_PREFIX } from "#test/app-reminders.ts";
 import { createAppTrialReminders, TRIAL_ID } from "#test/app-trial-notice.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
-import { createFakeNotifications, DENIED, GRANTED } from "#test/fake-notifications.ts";
+import {
+  createFakeNotifications,
+  DENIED,
+  GRANTED,
+  recordWrites,
+} from "#test/fake-notifications.ts";
 import type { FakeContent, FakeNotifications } from "#test/fake-notifications.ts";
 
 import { createReminders } from "./index.ts";
@@ -33,22 +38,6 @@ const datedIds = (notifications: FakeNotifications) =>
 
 const ids = (notifications: FakeNotifications) =>
   notifications.scheduled.map(({ identifier }) => identifier);
-
-/** Every cancel and schedule the fake receives, in the order it receives them. */
-function recordWrites(notifications: FakeNotifications): string[] {
-  const calls: string[] = [];
-  const cancel = notifications.cancelScheduledNotificationAsync;
-  const schedule = notifications.scheduleNotificationAsync;
-  notifications.cancelScheduledNotificationAsync = async (identifier) => {
-    calls.push(`cancel ${identifier}`);
-    return cancel(identifier);
-  };
-  notifications.scheduleNotificationAsync = async (request) => {
-    calls.push(`schedule ${request.identifier}`);
-    return schedule(request);
-  };
-  return calls;
-}
 
 /** What an app writes at its root, over expo-notifications' own declarations. */
 function applyExpoWindow(notifications: ExpoNotifications) {

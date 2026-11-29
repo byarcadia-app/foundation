@@ -24,9 +24,9 @@ type DatedNotifications<
   Pick<ReminderNotifications<Content, ReminderTriggerTypes>, "getAllScheduledNotificationsAsync">;
 
 /**
- * What the app computes the window from, read inside the call's own turn of the queue: the whole
- * window, or `null` for none. It returns the reminders, not a promise, so an async compute fails the
- * type check: its wait would hold every queued step behind it.
+ * Computes the whole window, or `null` for none, from the permission read in the call's own turn. It
+ * returns the reminders, not a promise, so an async compute fails the type check: its wait would
+ * hold every queued step behind it.
  */
 export type DatedWindow<Content> = (permission: {
   isPermissionGranted: boolean;

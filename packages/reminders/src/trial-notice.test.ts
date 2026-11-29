@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "v
 import { createAppReminders, createMemoryStorage, REMINDER_PREFIX } from "#test/app-reminders.ts";
 import { createAppTrialReminders, TRIAL_HREF, TRIAL_ID } from "#test/app-trial-notice.ts";
 import type { ExpoNotifications } from "#test/expo-notifications.ts";
-import { createFakeNotifications, GRANTED } from "#test/fake-notifications.ts";
+import { createFakeNotifications, GRANTED, recordWrites } from "#test/fake-notifications.ts";
 
 import { createReminders } from "./index.ts";
 import type { Reminders } from "./index.ts";
@@ -230,17 +230,7 @@ describe("the id space", () => {
 describe("the one queue", () => {
   it("runs a notice, a rhythm and a notice with no trial in the order they were called", async () => {
     const notifications = createFakeNotifications(GRANTED);
-    const calls: string[] = [];
-    const cancel = notifications.cancelScheduledNotificationAsync;
-    const schedule = notifications.scheduleNotificationAsync;
-    notifications.cancelScheduledNotificationAsync = async (identifier) => {
-      calls.push(`cancel ${identifier}`);
-      return cancel(identifier);
-    };
-    notifications.scheduleNotificationAsync = async (request) => {
-      calls.push(`schedule ${request.identifier}`);
-      return schedule(request);
-    };
+    const calls = recordWrites(notifications);
     const { applyReminder, applyTrialNotice } = createAppTrialReminders({ notifications });
 
     await Promise.all([
