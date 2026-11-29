@@ -81,10 +81,13 @@ import { router, Stack } from "expo-router";
 import * as Symbols from "expo-symbols";
 import { HeroUINativeProvider } from "heroui-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { Easing } from "react-native-reanimated";
 
 import { captureException } from "@/utils/capture-exception";
 import { haptics } from "@/utils/haptics";
 import { t } from "@/utils/i18n";
+
+const PRESS = { scale: 0.97, duration: 160, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
 export default function RootLayout() {
   return (
@@ -101,7 +104,8 @@ export default function RootLayout() {
             cancel: t("common.cancel"),
             confirm: t("common.confirm"),
           }}
-          onError={captureException}>
+          onError={captureException}
+          pressFeedback={PRESS}>
           <Stack />
         </UiProvider>
       </HeroUINativeProvider>
@@ -121,6 +125,28 @@ only [`ScrollHeader`](#scrollheader) reads it, and an app without one installs n
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
+
+`pressFeedback` is optional and sets the press of every HeroUI pressable once, for the whole app.
+HeroUI's own config can only turn every animation off, and it reads the press per component, from
+each one's `animation` prop. `UiProvider` takes the app's value, and the Package hands it to
+[`Button`](#button), to the fallback and `plain` variant of [`IconButton`](#iconbutton), to
+`CapsuleButton`'s fallback and to a [`ScrollHeader`](#scrollheader) title that takes a tap.
+
+| field      | what it does                                                        |
+| ---------- | ------------------------------------------------------------------- |
+| `scale`    | the scale while pressed, such as `0.97`                             |
+| `duration` | the milliseconds to that scale and back                             |
+| `easing`   | a Reanimated easing; HeroUI's `Easing.out(Easing.ease)` when absent |
+
+- The press has the same depth at every width. HeroUI deepens a narrow press by `300 / width`, so
+  0.97 would reach 0.80 on a 44 pt button; with `pressFeedback` the Package turns that off.
+- Under Reduce Motion the scale jumps without animating, as HeroUI's does: Reanimated's
+  `ReduceMotion.System`, which [`ReduceMotionBridge`](#reducemotionbridge) keeps live.
+- Liquid Glass keeps its own native press: `IconButton` and `CapsuleButton` on glass take none.
+- Without `pressFeedback`, each pressable presses as HeroUI does by default: 0.985 over 300 ms,
+  deepened by width.
+- `UiProvider` reads the three fields, not the object, so an object written inline re-renders no
+  pressable.
 
 ## IconButton
 
@@ -173,7 +199,7 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
 - `ghost` is the fallback's one transparent variant: HeroUI's `button.css` is unlayered, so a
   `bg-transparent` class would lose to `tertiary` in silence.
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
-  scale animation.
+  scale animation. The fallback and `plain` press at the app's [`pressFeedback`](#setup).
 
 ### CapsuleButton
 
@@ -264,6 +290,10 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
   `Button`.
 - `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
   nothing calls.
+- It presses at the app's [`pressFeedback`](#setup). An `animation.scale` object on the call site
+  merges over it field by field, its `timingConfig` too; `highlight` and `ripple` pass as given.
+  `animation={false}`, `"disabled"`, `"disable-all"`, `scale: false` and `feedbackVariant="none"`
+  turn the press off.
 
 ## BackHeader
 
@@ -434,6 +464,8 @@ the slots around the content. A screen computes no inset of its own.
 | `header`                    |          | pinned above the content, outside the scroll area                     |
 | `headerMode`                | `"flow"` | `flow`: a row above the content; `floating`: over it                  |
 | `scrollOffset`              |          | a shared value that takes the content's vertical scroll offset        |
+| `scrollRef`                 |          | takes the scaffold's scroll view, to scroll to a point; below         |
+| `onContentSizeChange`       |          | called with the content's width and height on each change             |
 | `footer`                    |          | pinned below the content, outside the scroll area; rides the keyboard |
 | `keyboardBlock`             |          | a ref on the block kept whole above the lifted footer, below          |
 | `fab`                       |          | floating chrome at the bottom right, above every other slot           |
@@ -457,11 +489,16 @@ becomes a 16 pt gap, and the footer takes the inset:
 | `standalone` | a pushed or modal screen           | `px-4 pt-safe-offset-4 pb-safe-offset-8`  | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
 | `pager`      | the route that holds a pager       | `pt-safe-offset-4`                        | no bottom      | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
 | `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
+| `sheet`      | a page sheet                       | `px-4 pb-safe-offset-8`                   | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
 
 - `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
   the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
 - `step` has no top inset: the header above its pager took it.
 - A `flow` header sits at the bare top inset, `pt-safe`, and the content below it drops its own.
+- `sheet` has no top inset, and neither has its header, flow or floating: a page sheet starts below
+  the status bar, but the safe area inside it is still the window's, so `pt-safe` would put the
+  header about 59 pt below the sheet's top edge. Its bottom is `standalone`'s: the sheet reaches the
+  home indicator.
 
 ### Scrolling
 
@@ -494,11 +531,60 @@ header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, o
 buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
 content's offset, for a header of the app's own that reacts to it.
 
-The props type refuses `headerMode="floating"` with `scrolls="child"`. The scaffold reserves the
-header's height on the content it renders, and under `"child"` the scroll view is the child's:
-the reserve would land outside it, so the content would never pass under the header, and the
-child's own top inset would clear the status bar a second time. A screen whose content is itself
-the scroll view takes a `flow` header.
+Under `scrolls="child"` the scroll view is the child's, so the scaffold hands it what it would put
+on its own: `useScreenScroll()`, called in the child, returns `{ onScroll, headerReserve }`.
+`onScroll` is a Reanimated scroll handler, so the child is an `Animated.FlatList` or an
+`Animated.ScrollView`; it feeds `scrollOffset` and a floating header's band. `headerReserve` is the
+style that reserves a floating header's measured height, for the child's content container:
+`undefined` under a flow header, and until the header is measured, so the first frame keeps the
+shape's top inset. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+
+```tsx
+function Licences() {
+  const { onScroll, headerReserve } = useScreenScroll();
+  return (
+    <Animated.FlatList
+      data={licences}
+      renderItem={renderLicence}
+      onScroll={onScroll}
+      contentContainerClassName={screenContentClasses("sheet")}
+      contentContainerStyle={headerReserve}
+    />
+  );
+}
+
+<ScreenLayout padding="sheet" scrolls="child" headerMode="floating" header={<SheetBar />}>
+  <Licences />
+</ScreenLayout>;
+```
+
+`scrollRef` takes the scaffold's own scroll view, with `scrolls` `true` alone. Its one method,
+`scrollTo({ y, animated })`, lands the content's point `y`, measured from the top of the content
+container, at a floating header's lower edge, or at the top of the view under a flow header; it
+stops at the content's top. A screen that opens at a point waits for `onContentSizeChange` to
+report content that reaches past it, or the offset clamps:
+
+```tsx
+const scroll = useRef<ScreenScrollRef>(null);
+const termTop = useRef<number | null>(null);
+
+<ScreenLayout
+  padding="sheet"
+  headerMode="floating"
+  header={<SheetBar />}
+  scrollRef={scroll}
+  onContentSizeChange={(_width, height) => {
+    if (termTop.current !== null && height > termTop.current) {
+      scroll.current?.scrollTo({ y: termTop.current - 8, animated: false });
+    }
+  }}>
+  <Terms
+    onTermLayout={(y) => {
+      termTop.current = y;
+    }}
+  />
+</ScreenLayout>;
+```
 
 ### ScrollHeader
 
@@ -527,11 +613,13 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 </ScreenLayout>
 ```
 
-| prop           | default | what it does                                             |
-| -------------- | ------- | -------------------------------------------------------- |
-| `children`     |         | the row, under the title                                 |
-| `title`        |         | centred on the frame, on one line; arrives with the band |
-| `onTitlePress` |         | makes the title a button; called after a `light` haptic  |
+| prop                      | default | what it does                                                         |
+| ------------------------- | ------- | -------------------------------------------------------------------- |
+| `children`                |         | the row, under the title                                             |
+| `title`                   |         | centred on the frame, on one line; arrives with the band             |
+| `titleAccessibilityLabel` |         | what VoiceOver reads for the title in place of `title`; with `title` |
+| `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
+| `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
 
 - The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
   no `scrollOffset` for it.
@@ -543,6 +631,14 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   Motion it keeps the fade and drops the rise.
 - The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
   it is inert and hidden, and it turns so again as the content scrolls back.
+- `onTitleArrivedChange` hears each of those crossings, and only them: the title starts out away,
+  so the first call is `true`. A screen hides its own large title from VoiceOver while the band's
+  holds it, without copying the 28 pt threshold.
+- `titleAccessibilityLabel` lands on the title's button, or on its text without `onTitlePress`. A
+  title that carries a state or an action reads it the way the screen's own large title does, such
+  as "My location, Warsaw, change place" over a bare "Warsaw".
+- As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
+  [`pressFeedback`](#setup).
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
   ellipsis. Its `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's
   own headings take it, so the title has the face the app's HeroUI text has. It stays 60 pt clear of each
@@ -553,7 +649,9 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   intensity redraws the blur every frame.
 - Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
 - The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
-  with.
+  with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge.
+- Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
+  ([Scrolling](#scrolling)).
 - The reveal distances, the intensity and the hairline are fixed: a screen sets none of them.
 - Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
   render ([Errors](#errors)).
@@ -857,18 +955,23 @@ warning on every development launch.
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
 alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`; without an
-`onError`, or above `UiProvider`, that rejection is dropped. A throw from any `onError` is
+`onError`, or above `UiProvider`, that rejection is dropped. A throw from `ScrollHeader`'s
+`onTitleArrivedChange` goes to `UiProvider`'s `onError` as `"titleArrivedChange"`, once the title
+has arrived; without an `onError` it is rethrown on a later task. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
-pass `onError` in production. An app whose `Operation` union types `onError` lists `"reduceMotion"` and `"reduceTransparency"` beside the
-operations of its guarded writes. `ScreenLayout`, `useKeyboardSqueeze` and the functions
+pass `onError` in production. An app whose `Operation` union types `onError` lists
+`"reduceMotion"`, `"reduceTransparency"` and `"titleArrivedChange"` beside the operations of its
+guarded writes. `ScreenLayout`, `useKeyboardSqueeze`, `useScreenScroll` and the functions
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
 from `UiProvider`. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
 throws two more on its first render: outside a floating `ScreenLayout` header,
 `ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
-`ScrollHeader needs the app's expo-blur.`
+`ScrollHeader needs the app's expo-blur.` `useScreenScroll` throws anywhere but in the child of a
+`scrolls="child"` `ScreenLayout`: `useScreenScroll is used outside a ScreenLayout with
+scrolls="child".`
 
 ## Testing
 
@@ -948,7 +1051,10 @@ own copy. `CapsuleButton` is new to Foundation, built on the rules of Grateful M
 `src/modules/posts/components/post-scroll-header.tsx` at
 [`a97c2ec6`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/a97c2ec6a9a772ee340fb8c04be76f845f9e8d9d).
 In the Package the band reaches full opacity over 24 pt, the title takes a tap from half its way in,
-and the offset comes from `ScreenLayout`.
+and the offset comes from `ScreenLayout`. New to Foundation, for Daylight Arc's page sheets and its
+press: the `sheet` shape, a floating header over `scrolls="child"` with `useScreenScroll`,
+`scrollRef`, `pressFeedback`, and `ScrollHeader`'s `titleAccessibilityLabel` and
+`onTitleArrivedChange`.
 
 ## License
 

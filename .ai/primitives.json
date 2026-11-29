@@ -722,8 +722,12 @@
       "id": "ui-provider",
       "name": "UiProvider",
       "group": "ui",
-      "summary": "Takes the app's haptics, modules, router, alert labels and onError; reads both glass gates once; throws outside it",
-      "code": ["packages/ui/src/ui-provider.tsx", "packages/ui/src/ui-modules.ts"],
+      "summary": "Takes the app's haptics, modules, router, labels, onError and press; reads both glass gates once; throws outside it",
+      "code": [
+        "packages/ui/src/ui-provider.tsx",
+        "packages/ui/src/ui-modules.ts",
+        "packages/ui/src/press-feedback.ts"
+      ],
       "docs": ["packages/ui/README.md#setup", "packages/ui/README.md#errors"]
     },
     {
@@ -754,7 +758,7 @@
       "id": "ui-button",
       "name": "Button",
       "group": "ui",
-      "summary": "HeroUI's Button with the provider's light haptic on each press, and Button.Label beside it",
+      "summary": "HeroUI's Button with the provider's light haptic and press on each press, and Button.Label beside it",
       "code": ["packages/ui/src/button.tsx"],
       "docs": ["packages/ui/README.md#button"]
     },
@@ -829,12 +833,13 @@
     },
     {
       "id": "ui-screen-layout",
-      "name": "ScreenLayout, screenContentClasses and useKeyboardSqueeze",
+      "name": "ScreenLayout, screenContentClasses, useScreenScroll and useKeyboardSqueeze",
       "group": "ui",
-      "summary": "A screen's frame: insets per shape, a footer that rides the keyboard, a header, a FAB and a background",
+      "summary": "A screen's frame: insets per shape, a footer that rides the keyboard, a header, a FAB, a background, a scroll ref",
       "code": [
         "packages/ui/src/screen-layout.tsx",
         "packages/ui/src/screen-layout.types.ts",
+        "packages/ui/src/screen-scroll.ts",
         "packages/ui/src/footer-layer.tsx",
         "packages/ui/src/scroll-fade.tsx",
         "packages/ui/src/use-keyboard-block.ts",

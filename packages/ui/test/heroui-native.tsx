@@ -1,7 +1,10 @@
-import type { ThemeColor } from "heroui-native";
+import type { ButtonRootProps, PressableFeedbackProps, ThemeColor } from "heroui-native";
 import type { ReactElement, ReactNode } from "react";
 
 export type RenderedButton = {
+  /** HeroUI's own type: the stand-in keeps what it is given, and HeroUI reads it. */
+  animation?: ButtonRootProps["animation"];
+  feedbackVariant?: ButtonRootProps["feedbackVariant"];
   variant?: string;
   isIconOnly?: boolean;
   size?: string;
@@ -67,24 +70,58 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
+export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["animation"] };
+
+/** The props of every HeroUI `PressableFeedback` rendered, in order. */
+export const renderedPressableFeedbacks: RenderedPressableFeedback[] = [];
+
+type PressableFeedbackStandInProps = RenderedPressableFeedback & {
+  children?: ReactNode;
+  className?: string;
+  onPress?: () => void;
+  accessibilityRole?: "button";
+  accessibilityLabel?: string;
+};
+
+/** HeroUI's `PressableFeedback`: a button that keeps its press animation and its label. */
+export function PressableFeedback({
+  children,
+  className,
+  onPress,
+  accessibilityLabel,
+  ...props
+}: PressableFeedbackStandInProps): ReactElement {
+  renderedPressableFeedbacks.push(
+    props.animation === undefined ? {} : { animation: props.animation },
+  );
+  return (
+    <button type="button" className={className} aria-label={accessibilityLabel} onClick={onPress}>
+      {children}
+    </button>
+  );
+}
+
 type TypographyProps = {
   children?: ReactNode;
   type?: string;
   color?: string;
   weight?: string;
   numberOfLines?: number;
+  accessibilityLabel?: string;
 };
 
-/** HeroUI's `Typography`, drawn as a `span` that keeps its type, colour, weight and line limit. */
+/** HeroUI's `Typography`, drawn as a `span` that keeps its type, colour, weight, line limit and label. */
 export function Typography({
   children,
   type,
   color,
   weight,
   numberOfLines,
+  accessibilityLabel,
 }: TypographyProps): ReactElement {
   return (
     <span
+      aria-label={accessibilityLabel}
       data-type={type}
       data-color={color}
       data-weight={weight}

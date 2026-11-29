@@ -382,3 +382,56 @@ describe("CapsuleButton", () => {
     expect(app.glassEffect.rendered.at(-1)?.isInteractive).toBe(false);
   });
 });
+
+const pressFeedback = { scale: 0.97, duration: 160 };
+const appPress = {
+  scale: { value: 0.97, timingConfig: { duration: 160 }, ignoreScaleCoefficient: true },
+};
+
+describe("the app's pressFeedback", () => {
+  test.each([
+    ["IconButton's fallback", { isComponentAvailable: false }, "default"],
+    ["IconButton's plain variant", {}, "plain"],
+  ] as const)("presses %s at the app's value", async (_case, launch, variant) => {
+    const app = await launchApp({ ...launch, pressFeedback });
+
+    await app.renderInApp(
+      <app.ui.IconButton icon="gearshape" variant={variant} accessibilityLabel="Settings" />,
+    );
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual(appPress);
+  });
+
+  test("presses CapsuleButton's fallback at the app's value", async () => {
+    const app = await launchApp({ isComponentAvailable: false, pressFeedback });
+
+    await app.renderInApp(<app.ui.CapsuleButton label="Now" />);
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual(appPress);
+  });
+
+  test("leaves glass to its own native press, which renders no HeroUI Button", async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(
+      <>
+        <app.ui.IconButton icon="xmark" accessibilityLabel="Close" />
+        <app.ui.CapsuleButton label="Now" />
+      </>,
+    );
+
+    expect(app.renderedButtons).toEqual([]);
+    expect(app.glassEffect.rendered.length).toBeGreaterThan(0);
+    for (const props of app.glassEffect.rendered) {
+      expect(props.isInteractive).toBe(true);
+    }
+  });
+
+  test("without it the fallback presses as HeroUI does", async () => {
+    const app = await launchApp({ isComponentAvailable: false });
+
+    await app.renderInApp(<app.ui.IconButton icon="xmark" accessibilityLabel="Close" />);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("animation");
+  });
+});

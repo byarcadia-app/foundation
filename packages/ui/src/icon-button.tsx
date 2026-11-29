@@ -1,9 +1,11 @@
-// The fallback where glass cannot render is HeroUI's `Button`; each button here plays its own haptic.
+// The fallback where glass cannot render is HeroUI's `Button`, pressing at the provider's
+// `pressFeedback`; each button here plays its own haptic.
 import { Button, cn, useThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { IconSymbol } from "./icon-symbol.tsx";
+import { appPressProps } from "./press-feedback.ts";
 import type { SymbolWeight } from "./ui-modules.ts";
 import { useUi } from "./ui-provider.tsx";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
@@ -102,7 +104,7 @@ export function IconButton({
   className,
   testID,
 }: IconButtonProps): ReactNode {
-  const { haptics } = useUi("IconButton");
+  const { haptics, pressScale } = useUi("IconButton");
   const glass = useLiquidGlassView("IconButton");
   const accentColor = useThemeColor("accent");
   const borderColor = useThemeColor("border");
@@ -164,6 +166,7 @@ export function IconButton({
         cn(sizeClassName, "rounded-full", hasHairline && "border border-border", className) ?? ""
       }
       isDisabled={isDisabled}
+      {...appPressProps(pressScale)}
       onPress={handlePress}
       accessibilityLabel={accessibilityLabel}
       testID={testID}>
@@ -215,7 +218,7 @@ export function CapsuleButton({
   className,
   testID,
 }: CapsuleButtonProps): ReactNode {
-  const { haptics } = useUi("CapsuleButton");
+  const { haptics, pressScale } = useUi("CapsuleButton");
   const glass = useLiquidGlassView("CapsuleButton");
   const accentColor = useThemeColor("accent");
   const borderColor = useThemeColor("border");
@@ -270,6 +273,7 @@ export function CapsuleButton({
         cn("h-9 rounded-full px-4", hasHairline && "border border-border", className) ?? ""
       }
       isDisabled={isDisabled}
+      {...appPressProps(pressScale)}
       onPress={handlePress}
       {...spokenLabel}
       testID={testID}>

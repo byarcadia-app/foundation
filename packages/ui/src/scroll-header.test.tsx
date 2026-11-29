@@ -1,9 +1,9 @@
 import { act, screen } from "@testing-library/react";
-import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { launchApp } from "#test/session.tsx";
 
-import type { ScrollHeaderProps } from "./index.ts";
+import type { ScreenPadding, ScrollHeaderProps } from "./index.ts";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
 type Launch = Parameters<typeof launchApp>[0];
@@ -12,15 +12,25 @@ const band = (): Element => screen.getByTestId("scroll-header-band");
 const title = (): Element => screen.getByTestId("scroll-header-title");
 const scrollView = (): Element => screen.getByTestId("scroll-view");
 
+/** A tappable title whose app callback throws `failure` on each crossing. */
+const throwingArrival = (failure: Error) => ({
+  title: "Warsaw",
+  onTitlePress: () => {},
+  onTitleArrivedChange: () => {
+    throw failure;
+  },
+});
+
 /** A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. */
 async function renderHeader(
   props: Omit<ScrollHeaderProps, "children"> = { title: "Kraków" },
   launch: Launch = {},
+  padding: ScreenPadding = "standalone",
 ): Promise<App> {
   const app = await launchApp(launch);
   await app.renderInApp(
     <app.ui.ScreenLayout
-      padding="standalone"
+      padding={padding}
       headerMode="floating"
       header={
         <app.ui.ScrollHeader {...props}>
@@ -83,6 +93,12 @@ describe("ScrollHeader's band", () => {
     const app = await renderHeader(undefined, { insets: { top: 59 } });
 
     expect(app.styleOf(band())).toMatchObject({ position: "absolute", top: -59, bottom: 0 });
+  });
+
+  test("climbs nothing in a sheet, whose header takes no inset", async () => {
+    const app = await renderHeader(undefined, { insets: { top: 59 } }, "sheet");
+
+    expect(app.styleOf(band()).top).toBeCloseTo(0);
   });
 
   test("is a solid background under Reduce Transparency, and follows the setting live", async () => {
@@ -194,9 +210,129 @@ describe("ScrollHeader's title", () => {
     expect(screen.queryByTestId("scroll-header-title")).toBeNull();
   });
 
-  test("takes onTitlePress only beside a title", () => {
-    expectTypeOf<{ title: string; onTitlePress: () => void }>().toExtend<ScrollHeaderProps>();
+  test("takes onTitlePress, its label and its arrival only beside a title", () => {
+    expectTypeOf<{
+      title: string;
+      titleAccessibilityLabel: string;
+      onTitlePress: () => void;
+      onTitleArrivedChange: (hasArrived: boolean) => void;
+    }>().toExtend<ScrollHeaderProps>();
     expectTypeOf<{ onTitlePress: () => void }>().not.toExtend<ScrollHeaderProps>();
+    expectTypeOf<{ titleAccessibilityLabel: string }>().not.toExtend<ScrollHeaderProps>();
+    expectTypeOf<{
+      onTitleArrivedChange: (hasArrived: boolean) => void;
+    }>().not.toExtend<ScrollHeaderProps>();
+  });
+
+  test("as a button reads to VoiceOver as the app labels it", async () => {
+    const app = await renderHeader({
+      title: "Warsaw",
+      titleAccessibilityLabel: "My location, Warsaw, change place",
+      onTitlePress: () => {},
+    });
+    app.scrollContent(scrollView(), 28);
+
+    expect(
+      screen.getByRole("button", { name: "My location, Warsaw, change place" }).textContent,
+    ).toBe("Warsaw");
+  });
+
+  test("as text reads to VoiceOver as the app labels it", async () => {
+    await renderHeader({ title: "Warsaw", titleAccessibilityLabel: "My location, Warsaw" });
+
+    expect(screen.getByText("Warsaw").getAttribute("aria-label")).toBe("My location, Warsaw");
+  });
+
+  test("tells the app each time it takes over at 28 pt and each time it gives back", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeader({
+      title: "Warsaw",
+      onTitleArrivedChange: (hasArrived) => {
+        told.push(hasArrived);
+      },
+    });
+
+    expect(told).toEqual([]);
+
+    app.scrollContent(scrollView(), 27);
+    app.scrollContent(scrollView(), 28);
+    app.scrollContent(scrollView(), 200);
+
+    expect(told).toEqual([true]);
+
+    app.scrollContent(scrollView(), 10);
+
+    expect(told).toEqual([true, false]);
+  });
+
+  test("reports a throw from onTitleArrivedChange to onError, and the title still arrives", async () => {
+    const failure = new Error("the app's callback failed");
+    const app = await renderHeader(throwingArrival(failure));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      app.scrollContent(scrollView(), 28);
+
+      expect(app.errors.reported).toEqual([{ cause: failure, operation: "titleArrivedChange" }]);
+      expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+      expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("rethrows a throw from onTitleArrivedChange on a later task without onError", async () => {
+    const failure = new Error("the app's callback failed");
+    const app = await renderHeader(throwingArrival(failure), { onError: "none" });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      expect(() => {
+        app.scrollContent(scrollView(), 28);
+      }).not.toThrow();
+      expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+      expect(() => vi.runOnlyPendingTimers()).toThrow(failure);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("rethrows a throw from onError itself on a later task", async () => {
+    const handlerFailure = new Error("onError failed");
+    const app = await renderHeader(
+      { ...throwingArrival(new Error("the app's callback failed")) },
+      {
+        onError: () => {
+          throw handlerFailure;
+        },
+      },
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    try {
+      app.scrollContent(scrollView(), 28);
+
+      expect(() => vi.runOnlyPendingTimers()).toThrow(handlerFailure);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("as a button presses at the app's pressFeedback", async () => {
+    const app = await renderHeader(
+      { title: "Warsaw", onTitlePress: () => {} },
+      { pressFeedback: { scale: 0.97, duration: 160 } },
+    );
+
+    expect(app.renderedPressableFeedbacks.at(-1)?.animation).toEqual({
+      scale: { value: 0.97, timingConfig: { duration: 160 }, ignoreScaleCoefficient: true },
+    });
+  });
+
+  test("as a button presses as HeroUI does without the app's pressFeedback", async () => {
+    const app = await renderHeader({ title: "Warsaw", onTitlePress: () => {} });
+
+    expect(app.renderedPressableFeedbacks.at(-1)).toEqual({});
   });
 });
 
