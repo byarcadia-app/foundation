@@ -544,8 +544,8 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 - The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
   it is inert and hidden, and it turns so again as the content scrolls back.
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
-  ellipsis. Its weight reads the app's `--font-semibold`, so an app with a family per weight gets
-  its own semibold face, where a `font-semibold` class would set a weight alone. It stays 60 pt clear of each
+  ellipsis. Its `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's
+  own headings take it, so the title has the face the app's HeroUI text has. It stays 60 pt clear of each
   edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
   44 pt.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the

@@ -95,7 +95,6 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
     onTitlePress?.();
   };
 
-  // HeroUI's weight reads the app's `--font-semibold`; a `font-semibold` class sets a weight alone.
   const label = (
     <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1}>
       {title}
