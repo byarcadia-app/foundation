@@ -132,10 +132,16 @@ describe("ScrollHeader's title", () => {
     expect(app.styleOf(title())).toMatchObject({ opacity: 0.25, transform: [{ translateY: 0 }] });
   });
 
-  test("is one line, 60 pt clear of each edge", async () => {
+  test("is HeroUI's body-sm in muted and semibold, one line, 60 pt clear of each edge", async () => {
     await renderHeader();
 
-    expect(screen.getByText("Kraków").getAttribute("data-number-of-lines")).toBe("1");
+    const label = screen.getByText("Kraków");
+    expect(label.dataset).toMatchObject({
+      type: "body-sm",
+      color: "muted",
+      weight: "semibold",
+      numberOfLines: "1",
+    });
     expect(title().className).toContain("inset-x-15");
   });
 

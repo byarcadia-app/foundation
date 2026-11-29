@@ -1,6 +1,7 @@
+import { Typography } from "heroui-native";
 import { useContext, useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -17,8 +18,8 @@ import { useUi } from "./ui-provider.tsx";
 import { usePaintedScheme } from "./use-painted-scheme.ts";
 
 /**
- * The scroll over which the band reaches full opacity. Content reaches a glyph in the row after
- * about 8 pt, so a `plain` button stands on the band almost at once.
+ * The scroll over which the band reaches full opacity. Under `BackHeader`'s 8 pt foot, content
+ * meets a 44 pt target's lower edge at 8 pt, a third of the way, and its 18 pt glyph at 21 pt.
  */
 const BAND_DISTANCE = 24;
 /** The scroll that carries the title all the way in. */
@@ -94,10 +95,11 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
     onTitlePress?.();
   };
 
+  // HeroUI's weight reads the app's `--font-semibold`; a `font-semibold` class sets a weight alone.
   const label = (
-    <Text className="text-sm font-semibold text-muted" numberOfLines={1}>
+    <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1}>
       {title}
-    </Text>
+    </Typography>
   );
 
   return (

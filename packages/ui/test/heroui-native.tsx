@@ -66,3 +66,30 @@ export function useThemeColor(color: ThemeColor): string {
 export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
+
+type TypographyProps = {
+  children?: ReactNode;
+  type?: string;
+  color?: string;
+  weight?: string;
+  numberOfLines?: number;
+};
+
+/** HeroUI's `Typography`, drawn as a `span` that keeps its type, colour, weight and line limit. */
+export function Typography({
+  children,
+  type,
+  color,
+  weight,
+  numberOfLines,
+}: TypographyProps): ReactElement {
+  return (
+    <span
+      data-type={type}
+      data-color={color}
+      data-weight={weight}
+      data-number-of-lines={numberOfLines}>
+      {children}
+    </span>
+  );
+}

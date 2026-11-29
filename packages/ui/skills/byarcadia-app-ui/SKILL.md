@@ -654,14 +654,17 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 
 - The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
   no `scrollOffset` for it.
-- The band reaches full opacity over the first 24 pt of scroll. Content reaches a glyph in the row
-  after about 8 pt, so a `plain` glyph stands on the band almost at once, and on the background
-  before that.
+- The band reaches full opacity over the first 24 pt of scroll. Under a `BackHeader`, whose row
+  ends 8 pt below its 44 pt button, content meets the button's lower edge at 8 pt of scroll, with
+  the band a third in. It meets the 18 pt glyph at 21 pt, with the band nearly full. Before that the
+  glyph stands on the background. A row with less padding below its buttons meets content sooner.
 - The title arrives over 56 pt of scroll: its opacity from 0 to 1, as it rises 8 pt. Under Reduce
   Motion it keeps the fade and drops the rise.
 - The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
   it is inert and hidden, and it turns so again as the content scrolls back.
-- The title is 14 pt semibold in `muted`, on one line with an ellipsis. It stays 60 pt clear of each
+- The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
+  ellipsis. Its weight reads the app's `--font-semibold`, so an app with a family per weight gets
+  its own semibold face, where a `font-semibold` class would set a weight alone. It stays 60 pt clear of each
   edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
   44 pt.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
