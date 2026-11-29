@@ -1,4 +1,5 @@
 import type { ReminderNotifications, ReminderTriggerTypes } from "./notifications.ts";
+import type { WriterContext } from "./queue.ts";
 import type { ReminderSetting, Weekday } from "./reminder.ts";
 import { reminderRequests } from "./schedule.ts";
 
@@ -23,16 +24,10 @@ type RhythmSetting<Content> = {
   storage: ReminderStorage;
 };
 
-/** The factory's shared parts: its one queue, and the permission read without the dialog. */
-type RhythmContext = {
-  enqueue: <Result>(step: () => Promise<Result>) => Promise<Result>;
-  hasReminderPermission: () => Promise<boolean>;
-};
-
 export function createRhythm<Content, Types extends ReminderTriggerTypes>(
   notifications: ReminderNotifications<Content, Types>,
   { rhythmPrefix, content, storage }: RhythmSetting<Content>,
-  { enqueue, hasReminderPermission }: RhythmContext,
+  { enqueue, hasReminderPermission }: WriterContext,
 ): Rhythm {
   // Only names under the rhythm's prefix: cancelling all would take the app's other notifications,
   // the dated window and the trial notice with them.

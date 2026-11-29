@@ -67,3 +67,19 @@ export function createFakeNotifications(permission: ReminderPermission): FakeNot
 export const GRANTED: ReminderPermission = { granted: true, canAskAgain: false };
 export const UNDECIDED: ReminderPermission = { granted: false, canAskAgain: true };
 export const DENIED: ReminderPermission = { granted: false, canAskAgain: false };
+
+/** Every cancel and schedule the fake receives, in the order it receives them. */
+export function recordWrites(notifications: FakeNotifications): string[] {
+  const calls: string[] = [];
+  const cancel = notifications.cancelScheduledNotificationAsync;
+  const schedule = notifications.scheduleNotificationAsync;
+  notifications.cancelScheduledNotificationAsync = async (identifier) => {
+    calls.push(`cancel ${identifier}`);
+    return cancel(identifier);
+  };
+  notifications.scheduleNotificationAsync = async (request) => {
+    calls.push(`schedule ${request.identifier}`);
+    return schedule(request);
+  };
+  return calls;
+}

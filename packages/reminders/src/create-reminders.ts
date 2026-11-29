@@ -1,5 +1,5 @@
-import { replaceDatedReminders } from "./dated-reminders.ts";
-import type { DatedReminder } from "./dated-reminders.ts";
+import { createApplyDatedReminders } from "./dated-reminders.ts";
+import type { ApplyDatedReminders } from "./dated-reminders.ts";
 import type {
   ReminderNotifications,
   ReminderPermission,
@@ -64,13 +64,11 @@ export type DatedOnlyReminders<Content = never> = {
   /** Shows iOS's dialog while iOS can still ask; call it on the person's tap only. */
   requestReminderPermission: () => Promise<boolean>;
   /**
-   * The one writer of the dated window. Each call states the whole window: it cancels every dated
-   * reminder, then schedules one per date still ahead with the permission, and resolves how many.
+   * The one writer of the dated window: in its turn it reads the permission, calls `compute` with
+   * it and rewrites the window, resolving how many it scheduled. A call a newer one replaced before
+   * its turn writes nothing and resolves `"replaced"`.
    */
-  applyDatedReminders: (
-    reminders: readonly DatedReminder<Content>[] | null,
-    isPermissionGranted: boolean,
-  ) => Promise<number>;
+  applyDatedReminders: ApplyDatedReminders<Content>;
   /** The permission, read on mount and on every return to the foreground. */
   useReminderPermission: () => ReminderPermissionState;
 };
@@ -188,20 +186,14 @@ export function createReminders<
           { enqueue, hasReminderPermission },
         );
 
-  const applyDatedReminders: DatedOnlyReminders<Content>["applyDatedReminders"] = (
-    dated,
-    isPermissionGranted,
-  ) =>
-    enqueue(() =>
-      replaceDatedReminders(
-        notifications,
-        {
-          datedPrefix,
-          isHeld: (identifier) => identifier.startsWith(rhythmPrefix) || identifier === noticeId,
-        },
-        { reminders: dated, isPermissionGranted },
-      ),
-    );
+  const applyDatedReminders = createApplyDatedReminders(
+    notifications,
+    {
+      datedPrefix,
+      isHeld: (identifier) => identifier.startsWith(rhythmPrefix) || identifier === noticeId,
+    },
+    { enqueue, hasReminderPermission },
+  );
 
   const reminders: DatedOnlyReminders<Content> = {
     readReminderPermission,

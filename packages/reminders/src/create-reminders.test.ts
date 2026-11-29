@@ -104,10 +104,9 @@ describe("createReminders with no rhythm", () => {
     const reminders = createReminders({ notifications, idPrefix: "reminder:" });
     const date = new Date(Date.now() + 60 * 60 * 1000);
 
-    const scheduled = await reminders.applyDatedReminders(
-      [{ date, content: { body: "Golden hour" } }],
-      true,
-    );
+    const scheduled = await reminders.applyDatedReminders(() => [
+      { date, content: { body: "Golden hour" } },
+    ]);
 
     expect(reminders).not.toHaveProperty("applyReminder");
     expect(reminders).not.toHaveProperty("rescheduleStoredReminder");
