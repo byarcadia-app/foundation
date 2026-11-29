@@ -731,7 +731,11 @@
       "name": "IconButton, CapsuleButton, GlassChromeDisc and useLiquidGlass",
       "group": "ui",
       "summary": "An icon-only button or a text capsule on Liquid Glass, else HeroUI's Button; the bare disc; whether glass renders",
-      "code": ["packages/ui/src/icon-button.tsx", "packages/ui/src/use-liquid-glass.ts"],
+      "code": [
+        "packages/ui/src/icon-button.tsx",
+        "packages/ui/src/use-liquid-glass.ts",
+        "packages/ui/src/use-painted-scheme.ts"
+      ],
       "docs": [
         "packages/ui/README.md#iconbutton",
         "packages/ui/README.md#capsulebutton",
@@ -833,9 +837,18 @@
         "packages/ui/src/screen-layout.types.ts",
         "packages/ui/src/footer-layer.tsx",
         "packages/ui/src/scroll-fade.tsx",
-        "packages/ui/src/use-keyboard-block.ts"
+        "packages/ui/src/use-keyboard-block.ts",
+        "packages/ui/src/header-scroll.ts"
       ],
       "docs": ["packages/ui/README.md#screenlayout"]
+    },
+    {
+      "id": "ui-scroll-header",
+      "name": "ScrollHeader",
+      "group": "ui",
+      "summary": "A floating header's blur band that fades in as content scrolls under it, with a title that arrives with it",
+      "code": ["packages/ui/src/scroll-header.tsx"],
+      "docs": ["packages/ui/README.md#scrollheader"]
     },
     {
       "id": "ui-stylesheet",

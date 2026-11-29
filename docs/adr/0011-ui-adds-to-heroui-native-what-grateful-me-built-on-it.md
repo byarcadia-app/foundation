@@ -20,8 +20,8 @@ A Consumer App builds its screens from HeroUI Native (ADR 0006), and Grateful Me
 
 ## Consequences
 
-- `ui` declares `heroui-native` a peer although HeroUI's own peers reach `expo` through `expo-blur`: it renders HeroUI's components, which an app cannot hand over as a module. Its other peers are `uniwind`, `react-native-reanimated`, `react-native-safe-area-context` and `react-native-keyboard-controller`.
-- `ui` takes the app's `expo-glass-effect` and `expo-symbols` modules whole and its expo-router `router` through `UiProvider`, because those SDKs' own peer is all of `expo` (ADR 0007). The provider also takes the app's `Haptics`, and a component rendered outside it throws. A component's label, such as the back button's, is a prop of the component.
+- `ui` declares `heroui-native` a peer although HeroUI's own peers reach `expo` through `expo-blur`: it renders HeroUI's components, which an app cannot hand over as a module. Its other peers are `uniwind`, `react-native-reanimated`, `react-native-worklets`, `react-native-safe-area-context` and `react-native-keyboard-controller`. `react-native-worklets` is Reanimated 4's own peer, so an app on Reanimated 4 installs it already.
+- `ui` takes the app's `expo-glass-effect` and `expo-symbols` modules whole, an optional `expo-blur` module whole for `ScrollHeader`, and its expo-router `router` through `UiProvider`, because those SDKs' own peer is all of `expo` (ADR 0007). The provider also takes the app's `Haptics`, and a component rendered outside it throws. A component's label, such as the back button's, is a prop of the component.
 - Haptics, the colour scheme and the accessibility settings are modules of `ui` and release with it; an app that wants one installs `ui`.
 - `ui` ships a stylesheet the app imports beside `heroui-native/styles`; its `@source` points Uniwind at the Package's build, since Uniwind does not scan `node_modules`.
 - `ui` reads the safe-area insets Uniwind gets from `HeroUINativeProvider`, so the app mounts that provider and adds no inset wiring of its own.
