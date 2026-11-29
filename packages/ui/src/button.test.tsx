@@ -56,11 +56,99 @@ describe("Button", () => {
     });
   });
 
+  test("without the app's pressFeedback leaves HeroUI's own press", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(<app.ui.Button>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("animation");
+  });
+
   test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
     const { ui } = await launchApp();
 
     expect(() => render(<ui.Button>{label}</ui.Button>)).toThrow(
       /Button is used outside UiProvider/,
     );
+  });
+});
+
+/** A Board's press: 0.97 over 160 ms on the app's own curve. */
+const easing = (progress: number): number => progress;
+const pressFeedback = { scale: 0.97, duration: 160, easing };
+const appScale = {
+  value: 0.97,
+  timingConfig: { duration: 160, easing },
+  ignoreScaleCoefficient: true,
+};
+const highlight: { opacity: { value: [number, number] } } = { opacity: { value: [0, 0.2] } };
+
+describe("Button's press", () => {
+  test("presses at the app's pressFeedback, the same depth at every width", async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(<app.ui.Button>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual({ scale: appScale });
+  });
+
+  test("leaves HeroUI's easing where the app gives none", async () => {
+    const app = await launchApp({ pressFeedback: { scale: 0.97, duration: 160 } });
+
+    await app.renderInApp(<app.ui.Button>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual({
+      scale: { value: 0.97, timingConfig: { duration: 160 }, ignoreScaleCoefficient: true },
+    });
+  });
+
+  test("merges a call site's scale over the app's, field by field, and keeps its highlight", async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(
+      <app.ui.Button animation={{ scale: { timingConfig: { duration: 80 } }, highlight }}>
+        {label}
+      </app.ui.Button>,
+    );
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual({
+      scale: { ...appScale, timingConfig: { duration: 80, easing } },
+      highlight,
+    });
+  });
+
+  test("puts the app's scale beside a call site's highlight that sets no scale", async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(<app.ui.Button animation={{ highlight }}>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual({ scale: appScale, highlight });
+  });
+
+  test.each([false, "disabled", "disable-all"] as const)(
+    "keeps animation={%s} from the call site off",
+    async (animation) => {
+      const app = await launchApp({ pressFeedback });
+
+      await app.renderInApp(<app.ui.Button animation={animation}>{label}</app.ui.Button>);
+
+      expect(app.renderedButtons.at(-1)?.animation).toBe(animation);
+    },
+  );
+
+  test("keeps a call site's scale turned off", async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(<app.ui.Button animation={{ scale: false }}>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.animation).toEqual({ scale: false });
+  });
+
+  test('adds no press to feedbackVariant="none"', async () => {
+    const app = await launchApp({ pressFeedback });
+
+    await app.renderInApp(<app.ui.Button feedbackVariant="none">{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("animation");
   });
 });

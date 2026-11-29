@@ -1,19 +1,19 @@
-import { Typography } from "heroui-native";
-import { useContext, useState } from "react";
+import { PressableFeedback, Typography } from "heroui-native";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
   useAnimatedReaction,
   useAnimatedStyle,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
 import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
 import { HeaderScrollContext } from "./header-scroll.ts";
+import { pressAnimationProps } from "./press-feedback.ts";
 import { useUi } from "./ui-provider.tsx";
 import { usePaintedScheme } from "./use-painted-scheme.ts";
 
@@ -40,20 +40,35 @@ export type ScrollHeaderProps = {
   | {
       /** Centred on the frame, on one line, arriving with the band. */
       title: string;
+      /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
+      titleAccessibilityLabel?: string;
       /** Makes the title a button, such as one that opens a picker. */
       onTitlePress?: () => void;
+      /** Told each time the title takes over from the screen's own large title, or gives it back. */
+      onTitleArrivedChange?: (hasArrived: boolean) => void;
     }
-  | { title?: never; onTitlePress?: never }
+  | {
+      title?: never;
+      titleAccessibilityLabel?: never;
+      onTitlePress?: never;
+      onTitleArrivedChange?: never;
+    }
 );
 
 /**
  * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
  * ended by a hairline, and a title that arrives with it over the row.
  */
-export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProps): ReactNode {
-  const { haptics, BlurView } = useUi("ScrollHeader");
-  const offset = useContext(HeaderScrollContext);
-  if (offset === null) {
+export function ScrollHeader({
+  title,
+  titleAccessibilityLabel,
+  onTitlePress,
+  onTitleArrivedChange,
+  children,
+}: ScrollHeaderProps): ReactNode {
+  const { haptics, BlurView, pressScale } = useUi("ScrollHeader");
+  const scroll = useContext(HeaderScrollContext);
+  if (scroll === null) {
     throw new Error(
       'ScrollHeader is used outside a floating ScreenLayout header. Pass it as the header of a ScreenLayout with headerMode="floating".',
     );
@@ -64,11 +79,12 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
     );
   }
 
-  const { top } = useSafeAreaInsets();
+  const { offset, topInset } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
   const [hasTitleArrived, setHasTitleArrived] = useState(false);
+  const toldArrived = useRef(false);
 
   useAnimatedReaction(
     () => offset.get() >= TITLE_THRESHOLD,
@@ -78,6 +94,14 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
       }
     },
   );
+
+  // Only a crossing is told: the title starts out away, as the app's own large title starts shown.
+  useEffect(() => {
+    if (hasTitleArrived !== toldArrived.current) {
+      toldArrived.current = hasTitleArrived;
+      onTitleArrivedChange?.(hasTitleArrived);
+    }
+  }, [hasTitleArrived, onTitleArrivedChange]);
 
   // The blur stays static under a fading parent: an animated `intensity` redraws it every frame.
   const bandStyle = useAnimatedStyle(() => ({
@@ -95,19 +119,16 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
     onTitlePress?.();
   };
 
-  const label = (
-    <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1}>
-      {title}
-    </Typography>
-  );
+  const spokenTitle =
+    titleAccessibilityLabel === undefined ? {} : { accessibilityLabel: titleAccessibilityLabel };
 
   return (
     <View pointerEvents="box-none">
-      {/* The layout pads this node with the top inset, so the band climbs out of it by as much to
-          reach the top of the screen. */}
+      {/* The layout pads this node with its top inset, so the band climbs out of it by as much to
+          reach the top of the screen, or of the sheet, where the inset is none. */}
       <Animated.View
         pointerEvents="none"
-        style={[{ ...FILL, top: -top }, bandStyle]}
+        style={[{ ...FILL, top: -topInset }, bandStyle]}
         testID="scroll-header-band">
         {isTransparencyReduced ? (
           <View className="flex-1 bg-background" testID="scroll-header-solid" />
@@ -132,14 +153,25 @@ export function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProp
           style={titleStyle}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
-            label
+            <Typography
+              type="body-sm"
+              color="muted"
+              weight="semibold"
+              numberOfLines={1}
+              {...spokenTitle}>
+              {title}
+            </Typography>
           ) : (
-            <Pressable
+            <PressableFeedback
               className="min-h-11 min-w-11 items-center justify-center"
+              {...pressAnimationProps(pressScale)}
               onPress={handleTitlePress}
-              accessibilityRole="button">
-              {label}
-            </Pressable>
+              accessibilityRole="button"
+              {...spokenTitle}>
+              <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1}>
+                {title}
+              </Typography>
+            </PressableFeedback>
           )}
         </Animated.View>
       )}

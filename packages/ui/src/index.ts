@@ -47,10 +47,13 @@ export type {
   UiRouter,
 } from "./ui-modules.ts";
 export { goBackOrHome, useGoBackOrHome } from "./navigation.ts";
+export type { PressFeedback } from "./press-feedback.ts";
 export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";
+export { useScreenScroll } from "./screen-scroll.ts";
+export type { ScreenScroll } from "./screen-scroll.ts";
 export { ScrollHeader } from "./scroll-header.tsx";
 export type { ScrollHeaderProps } from "./scroll-header.tsx";
-export type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
+export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen-layout.types.ts";
 export { UiProvider } from "./ui-provider.tsx";
 export type { UiProviderProps } from "./ui-provider.tsx";
 export { useGuardedWrite } from "./use-guarded-write.ts";

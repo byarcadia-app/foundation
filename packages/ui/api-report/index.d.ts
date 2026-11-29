@@ -1,4 +1,4 @@
-import { SharedValue } from "react-native-reanimated";
+import { ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
 import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
 import { ColorValue, GestureResponderEvent, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
@@ -226,7 +226,7 @@ type ButtonProps = ButtonRootProps & {
   onPress?: (event: GestureResponderEvent) => void;
 };
 /**
- * HeroUI's `Button`, its props untouched, with the provider's light haptic on each press. A disabled
+ * HeroUI's `Button` with the provider's light haptic and `pressFeedback` on each press. A disabled
  * button takes no press, so it plays none. `IconButton` plays its own.
  */
 export declare const Button: ((props: ButtonProps) => ReactNode) & {
@@ -351,26 +351,47 @@ export declare function IconSymbol({ name, size, weight, color }: IconSymbolProp
 export declare function goBackOrHome(router: UiRouter, homeHref?: UiHref): void;
 /** `goBackOrHome` on the router `UiProvider` holds; it throws outside the provider. */
 export declare function useGoBackOrHome(homeHref?: UiHref): () => void;
+/** The press of every HeroUI pressable of the app, which HeroUI reads per component alone. */
+type PressFeedback = {
+  /** The scale while pressed, such as 0.97: the same depth at every width. */
+  scale: number;
+  /** Milliseconds to the scale and back. */
+  duration: number;
+  /** A Reanimated easing; HeroUI's `Easing.out(Easing.ease)` when absent. */
+  easing?: NonNullable<WithTimingConfig["easing"]>;
+};
 /** The shape of a screen, which picks its insets: the README's ScreenLayout section has the table. */
-type ScreenPadding = "tabbed" | "standalone" | "pager" | "step";
+type ScreenPadding = "tabbed" | "standalone" | "pager" | "step" | "sheet";
 /**
  * `flow` is a row above the content, which starts below it. `floating` lies over the content, which
  * reserves the header's measured height instead and runs under the chrome as it scrolls.
  */
 type ScreenHeaderMode = "flow" | "floating";
-/**
- * A floating header only where the scaffold renders the scroll view: under `"child"` it cannot
- * reserve the header's height inside the child's, so the content would never pass under it.
- */
+/** The scaffold's own scroll view, for a screen that opens scrolled to a point. */
+type ScreenScrollRef = {
+  /** Lands the content's point `y` under a floating header, or at the top under a flow one. */
+  scrollTo: (target: {
+    y: number;
+    animated?: boolean;
+  }) => void;
+};
 type ScreenScrolling = {
-  /** `false` for a screen that must not move, such as a pager or a centred empty state. */
-  scrolls?: boolean;
-  /** `flow` by default; `floating` only where the content passes under the chrome. */
+  /** The scaffold renders the scroll view: the default. */
+  scrolls?: true;
+  /** `flow` by default; `floating` where the content passes under the chrome. */
+  headerMode?: ScreenHeaderMode;
+  /** Takes the scaffold's scroll view, once it mounts. */
+  scrollRef?: RefObject<ScreenScrollRef | null>;
+  /** The content's size on each change, such as the moment the point to scroll to exists. */
+  onContentSizeChange?: (width: number, height: number) => void;
+} | {
+  /** For a screen that must not move, such as a pager or a centred empty state. */
+  scrolls: false;
   headerMode?: ScreenHeaderMode;
 } | {
-  /** The content is itself a scroll view and carries `screenContentClasses`. */
+  /** The content is itself a scroll view, with `screenContentClasses` and `useScreenScroll`. */
   scrolls: "child";
-  headerMode?: "flow";
+  headerMode?: ScreenHeaderMode;
 };
 type ScreenLayoutProps = ScreenScrolling & {
   children: ReactNode;
@@ -406,24 +427,41 @@ export declare function screenContentClasses(padding: ScreenPadding, { flowHeade
  * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
  * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
  */
-export declare function ScreenLayout({ children, padding, scrolls, header, headerMode, scrollOffset, keyboardBlock, footer, fab, background, className, contentContainerClassName, footerClassName, testID }: ScreenLayoutProps): ReactNode;
+export declare function ScreenLayout(props: ScreenLayoutProps): ReactNode;
+/** What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds. */
+type ScreenScroll = {
+  /** For the `onScroll` of an `Animated.ScrollView` or `Animated.FlatList`. */
+  onScroll: ScrollHandlerProcessed;
+  /** For its content container: a floating header's measured height, once measured. */
+  headerReserve: {
+    paddingTop: number;
+  } | undefined;
+};
+/** What a `scrolls="child"` `ScreenLayout` hands its scroll view; it throws anywhere else. */
+export declare function useScreenScroll(): ScreenScroll;
 type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
 } & ({
   /** Centred on the frame, on one line, arriving with the band. */
   title: string;
+  /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
+  titleAccessibilityLabel?: string;
   /** Makes the title a button, such as one that opens a picker. */
   onTitlePress?: () => void;
+  /** Told each time the title takes over from the screen's own large title, or gives it back. */
+  onTitleArrivedChange?: (hasArrived: boolean) => void;
 } | {
   title?: never;
+  titleAccessibilityLabel?: never;
   onTitlePress?: never;
+  onTitleArrivedChange?: never;
 });
 /**
  * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
  * ended by a hairline, and a title that arrives with it over the row.
  */
-export declare function ScrollHeader({ title, onTitlePress, children }: ScrollHeaderProps): ReactNode;
+export declare function ScrollHeader({ title, titleAccessibilityLabel, onTitlePress, onTitleArrivedChange, children }: ScrollHeaderProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -442,10 +480,12 @@ type UiProviderProps = {
    * `error-reporting`'s `captureException`, so the app passes it straight in.
    */
   onError?: UiErrorHandler;
+  /** The press of the Package's HeroUI pressables; HeroUI's own when absent, native on glass. */
+  pressFeedback?: PressFeedback;
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, labels, onError, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
 /**
  * One write in flight per hook instance, not per screen, and one door for what a failed one reports
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
@@ -456,4 +496,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScrollHeaderProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

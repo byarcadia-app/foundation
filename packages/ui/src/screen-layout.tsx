@@ -1,5 +1,5 @@
 import { cn } from "heroui-native";
-import { useRef, useState } from "react";
+import { useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
@@ -12,6 +12,7 @@ import { withUniwind } from "uniwind";
 import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
+import { ScreenScrollContext } from "./screen-scroll.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
 
@@ -28,18 +29,29 @@ const GUTTER = {
   standalone: "px-4",
   pager: "",
   step: "px-6",
+  sheet: "px-4",
 } satisfies Record<ScreenPadding, string>;
 
-/** Dropped under a flow `header`, which takes the inset; a `step` page sits under its pager's. */
+/**
+ * Dropped under a flow `header`, which takes the inset; a `step` page sits under its pager's. A
+ * page sheet starts below the status bar, so the window's inset would push its content down.
+ */
 const TOP_INSET = {
   tabbed: "pt-safe-offset-4",
   standalone: "pt-safe-offset-4",
   pager: "pt-safe-offset-4",
   step: "",
+  sheet: "",
 } satisfies Record<ScreenPadding, string>;
 
-/** A header sits at the bare inset. */
-const HEADER_INSET = "pt-safe";
+/** A header sits at the bare inset, and at a sheet's top edge. */
+const HEADER_INSET = {
+  tabbed: "pt-safe",
+  standalone: "pt-safe",
+  pager: "pt-safe",
+  step: "pt-safe",
+  sheet: "",
+} satisfies Record<ScreenPadding, string>;
 
 /**
  * `footed` is what is left once the `footer` takes the inset: a gap, not an inset. A tab screen's
@@ -50,6 +62,7 @@ const BOTTOM_INSET = {
   standalone: { bare: "pb-safe-offset-8", footed: "pb-4" },
   pager: { bare: "", footed: "" },
   step: { bare: "pb-safe-offset-8", footed: "pb-4" },
+  sheet: { bare: "pb-safe-offset-8", footed: "pb-4" },
 } satisfies Record<ScreenPadding, { bare: string; footed: string }>;
 
 /**
@@ -61,6 +74,7 @@ const FOOTER_PADDING = {
   standalone: "px-4 pt-4 pb-safe-or-4",
   pager: "px-6 pt-4 pb-safe-or-6",
   step: "px-6 pt-4 pb-safe-or-6",
+  sheet: "px-4 pt-4 pb-safe-or-4",
 } satisfies Record<ScreenPadding, string>;
 
 const FAB_INSET = {
@@ -68,6 +82,7 @@ const FAB_INSET = {
   standalone: "bottom-safe-offset-8",
   pager: "bottom-safe-offset-8",
   step: "bottom-safe-offset-8",
+  sheet: "bottom-safe-offset-8",
 } satisfies Record<ScreenPadding, string>;
 
 /** Between a focused input and the keyboard; over a lifted footer it clears the footer's fade. */
@@ -94,23 +109,26 @@ export function screenContentClasses(
  * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
  * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
  */
-export function ScreenLayout({
-  children,
-  padding,
-  scrolls = true,
-  header,
-  headerMode = "flow",
-  scrollOffset,
-  keyboardBlock,
-  footer,
-  fab,
-  background,
-  className,
-  contentContainerClassName,
-  footerClassName,
-  testID,
-}: ScreenLayoutProps): ReactNode {
-  const { bottom } = useSafeAreaInsets();
+export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
+  const {
+    children,
+    padding,
+    scrolls = true,
+    header,
+    headerMode = "flow",
+    scrollOffset,
+    keyboardBlock,
+    footer,
+    fab,
+    background,
+    className,
+    contentContainerClassName,
+    footerClassName,
+    testID,
+  } = props;
+  const ownScroll = props.scrolls === false || props.scrolls === "child" ? undefined : props;
+
+  const { top, bottom } = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -118,6 +136,7 @@ export function ScreenLayout({
   const hasFooter = Boolean(footer);
   const isHeaderFloating = hasHeader && headerMode === "floating";
   const hasFlowHeader = hasHeader && !isHeaderFloating;
+  const headerInset = HEADER_INSET[padding];
 
   const contentClasses = cn(
     "gap-6",
@@ -132,8 +151,11 @@ export function ScreenLayout({
    * A floating header takes no room, so the content reserves its measured height over the top inset.
    * Withheld until measured: a zero would override the inset and put the first frame under the bar.
    */
-  const headerReserve =
-    isHeaderFloating && headerHeight > 0 ? { paddingTop: headerHeight } : undefined;
+  const reservedHeight = isHeaderFloating ? headerHeight : 0;
+  const headerReserve = useMemo(
+    () => (reservedHeight > 0 ? { paddingTop: reservedHeight } : undefined),
+    [reservedHeight],
+  );
 
   /** The footer's own inset collapses while lifted, so only the rest still covers the input. */
   const liftedFooterHeight = Math.max(footerHeight - bottom, 0);
@@ -147,7 +169,7 @@ export function ScreenLayout({
     setHeaderHeight(event.nativeEvent.layout.height);
   };
 
-  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
   const scrollY = useSharedValue(0);
   const contentHeight = useSharedValue(0);
   const viewportHeight = useSharedValue(0);
@@ -165,33 +187,55 @@ export function ScreenLayout({
     scrollOffset?.set(event.contentOffset.y);
   });
 
+  useImperativeHandle(
+    ownScroll?.scrollRef,
+    () => ({
+      scrollTo: ({ y, animated }) => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(y - reservedHeight, 0),
+          ...(animated === undefined ? {} : { animated }),
+        });
+      },
+    }),
+    [reservedHeight],
+  );
+
   const squeeze = useKeyboardBlock(keyboardBlock, {
-    scrollRef,
+    scrollRef: scrollViewRef,
     scrollY,
-    topCover: isHeaderFloating ? headerHeight : 0,
+    topCover: reservedHeight,
     bottomCover: keyboardCover,
   });
+
+  const headerScroll = useMemo(
+    () => ({ offset: scrollY, topInset: headerInset === "" ? 0 : top }),
+    [scrollY, headerInset, top],
+  );
+  const childScroll = useMemo(() => ({ onScroll, headerReserve }), [onScroll, headerReserve]);
+
+  const onContentSizeChange = (width: number, height: number) => {
+    contentHeight.set(height);
+    ownScroll?.onContentSizeChange?.(width, height);
+  };
 
   return (
     <View className={cn("flex-1 bg-background", className) ?? ""} testID={testID}>
       {/* First, so it lies under every other slot. */}
       {background}
 
-      {hasFlowHeader ? <View className={HEADER_INSET}>{header}</View> : null}
+      {hasFlowHeader ? <View className={headerInset}>{header}</View> : null}
 
       {scrolls === true ? (
         <StyledKeyboardAwareScrollView
-          ref={scrollRef}
+          ref={scrollViewRef}
           bottomOffset={keyboardCover}
           className="flex-1"
           contentContainerClassName={cn("grow", contentClasses) ?? ""}
           contentContainerStyle={headerReserve}
           onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={
-            hasScrollFade
-              ? (_width: number, height: number) => {
-                  contentHeight.set(height);
-                }
+            hasScrollFade || ownScroll?.onContentSizeChange !== undefined
+              ? onContentSizeChange
               : undefined
           }
           onLayout={
@@ -208,12 +252,13 @@ export function ScreenLayout({
           showsVerticalScrollIndicator={false}>
           <KeyboardSqueezeContext value={squeeze}>{children}</KeyboardSqueezeContext>
         </StyledKeyboardAwareScrollView>
+      ) : scrolls === "child" ? (
+        // The child is the scroll view, so the reserve goes inside it, through `useScreenScroll`.
+        <View className={cn("flex-1", contentContainerClassName) ?? ""}>
+          <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
+        </View>
       ) : (
-        <View
-          className={
-            cn("flex-1", scrolls === "child" ? contentContainerClassName : contentClasses) ?? ""
-          }
-          style={headerReserve}>
+        <View className={cn("flex-1", contentClasses) ?? ""} style={headerReserve}>
           {children}
         </View>
       )}
@@ -221,10 +266,10 @@ export function ScreenLayout({
       {/* Over the content, and `box-none` so a drag between the chrome's nodes still scrolls. */}
       {isHeaderFloating ? (
         <View
-          className={cn("absolute inset-x-0 top-0", HEADER_INSET) ?? ""}
+          className={cn("absolute inset-x-0 top-0", headerInset) ?? ""}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
-          <HeaderScrollContext value={scrollY}>{header}</HeaderScrollContext>
+          <HeaderScrollContext value={headerScroll}>{header}</HeaderScrollContext>
         </View>
       ) : null}
 

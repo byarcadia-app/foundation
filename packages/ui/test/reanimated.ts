@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 import { View } from "./react-native.tsx";
@@ -121,6 +122,40 @@ export function useSharedValue<T>(initial: T): SharedValue<T> {
 
 export function useDerivedValue<T>(derive: () => T): { get: () => T } {
   return { get: derive };
+}
+
+/**
+ * The scroll event a scroll view hands the handler of `useAnimatedScrollHandler` as the person
+ * drags it to `y`. React Native types it as a synthetic event, and Reanimated calls the worklet
+ * with the native event unwrapped, so it carries both: the stand-in's handler is the worklet.
+ */
+export function scrollEventAt(y: number): NativeSyntheticEvent<NativeScrollEvent> {
+  const native: NativeScrollEvent = {
+    contentOffset: { x: 0, y },
+    contentInset: { top: 0, left: 0, bottom: 0, right: 0 },
+    contentSize: { width: 393, height: 2000 },
+    layoutMeasurement: { width: 393, height: 852 },
+    zoomScale: 1,
+  };
+  return {
+    ...native,
+    bubbles: false,
+    cancelable: false,
+    currentTarget: 0,
+    defaultPrevented: false,
+    dispatchConfig: { registrationName: "onScroll" },
+    eventPhase: 0,
+    preventDefault: () => {},
+    isDefaultPrevented: () => false,
+    stopPropagation: () => {},
+    isPropagationStopped: () => false,
+    isTrusted: true,
+    nativeEvent: native,
+    persist: () => {},
+    target: 0,
+    timeStamp: 0,
+    type: "scroll",
+  };
 }
 
 /** The handler itself, called with the native event as a worklet gets it: no `nativeEvent` wrap. */

@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
 
+import type { PressFeedback } from "#src/index.ts";
+
 import {
   alertLabels,
   createFakeBlur,
@@ -23,6 +25,8 @@ type Launch = GlassGates & {
   insets?: Partial<EdgeInsets>;
   /** Whether the app hands its expo-blur to `UiProvider`; it does by default. */
   hasBlur?: boolean;
+  /** The app's press, handed to `UiProvider`; none by default. */
+  pressFeedback?: PressFeedback;
 };
 
 /**
@@ -34,6 +38,7 @@ export async function launchApp({
   theme = "light",
   insets = {},
   hasBlur = true,
+  pressFeedback,
   ...gates
 }: Launch = {}) {
   vi.resetModules();
@@ -64,6 +69,7 @@ export async function launchApp({
           glassEffect={glassEffect}
           symbols={symbols}
           {...(hasBlur ? { blur } : {})}
+          {...(pressFeedback === undefined ? {} : { pressFeedback })}
           router={router}
           labels={alertLabels}
           onError={errors.onError}>
@@ -88,6 +94,7 @@ export async function launchApp({
     shownAlerts: reactNative.shownAlerts,
     renderInApp,
     renderedButtons: heroui.renderedButtons,
+    renderedPressableFeedbacks: heroui.renderedPressableFeedbacks,
     renderedScrollViews: keyboard.renderedScrollViews,
     renderedStickyViews: keyboard.renderedStickyViews,
     themeValue: heroui.themeValue,

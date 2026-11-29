@@ -3,7 +3,7 @@ import type { ViewInstance } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 /** The shape of a screen, which picks its insets: the README's ScreenLayout section has the table. */
-export type ScreenPadding = "tabbed" | "standalone" | "pager" | "step";
+export type ScreenPadding = "tabbed" | "standalone" | "pager" | "step" | "sheet";
 
 /**
  * `flow` is a row above the content, which starts below it. `floating` lies over the content, which
@@ -11,21 +11,32 @@ export type ScreenPadding = "tabbed" | "standalone" | "pager" | "step";
  */
 type ScreenHeaderMode = "flow" | "floating";
 
-/**
- * A floating header only where the scaffold renders the scroll view: under `"child"` it cannot
- * reserve the header's height inside the child's, so the content would never pass under it.
- */
+/** The scaffold's own scroll view, for a screen that opens scrolled to a point. */
+export type ScreenScrollRef = {
+  /** Lands the content's point `y` under a floating header, or at the top under a flow one. */
+  scrollTo: (target: { y: number; animated?: boolean }) => void;
+};
+
 type ScreenScrolling =
   | {
-      /** `false` for a screen that must not move, such as a pager or a centred empty state. */
-      scrolls?: boolean;
-      /** `flow` by default; `floating` only where the content passes under the chrome. */
+      /** The scaffold renders the scroll view: the default. */
+      scrolls?: true;
+      /** `flow` by default; `floating` where the content passes under the chrome. */
+      headerMode?: ScreenHeaderMode;
+      /** Takes the scaffold's scroll view, once it mounts. */
+      scrollRef?: RefObject<ScreenScrollRef | null>;
+      /** The content's size on each change, such as the moment the point to scroll to exists. */
+      onContentSizeChange?: (width: number, height: number) => void;
+    }
+  | {
+      /** For a screen that must not move, such as a pager or a centred empty state. */
+      scrolls: false;
       headerMode?: ScreenHeaderMode;
     }
   | {
-      /** The content is itself a scroll view and carries `screenContentClasses`. */
+      /** The content is itself a scroll view, with `screenContentClasses` and `useScreenScroll`. */
       scrolls: "child";
-      headerMode?: "flow";
+      headerMode?: ScreenHeaderMode;
     };
 
 export type ScreenLayoutProps = ScreenScrolling & {

@@ -3,6 +3,8 @@ import type { ReactElement, ReactNode } from "react";
 import { withUniwind } from "uniwind";
 
 import type { Haptics } from "./haptics/create-haptics.ts";
+import { toScaleAnimation } from "./press-feedback.ts";
+import type { PressFeedback, ScaleConfig } from "./press-feedback.ts";
 import type {
   AlertLabels,
   BlurModule,
@@ -31,6 +33,8 @@ export type UiProviderProps = {
    * `error-reporting`'s `captureException`, so the app passes it straight in.
    */
   onError?: UiErrorHandler;
+  /** The press of the Package's HeroUI pressables; HeroUI's own when absent, native on glass. */
+  pressFeedback?: PressFeedback;
   children?: ReactNode;
 };
 
@@ -51,6 +55,8 @@ type UiContextValue = {
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
   BlurView: BlurModule["BlurView"] | undefined;
+  /** The app's `pressFeedback` as HeroUI's scale animation. */
+  pressScale: ScaleConfig | undefined;
 };
 
 const UiContext = createContext<UiContextValue | null>(null);
@@ -73,9 +79,21 @@ export function UiProvider({
   router,
   labels,
   onError,
+  pressFeedback,
   children,
 }: UiProviderProps): ReactElement {
   const [glass] = useState(() => resolveGlass(glassEffect));
+  // Keyed on the fields, so an app that writes the object inline renders no pressable anew.
+  const { scale, duration, easing } = pressFeedback ?? {};
+  const pressScale = useMemo(
+    () =>
+      scale === undefined || duration === undefined
+        ? undefined
+        : toScaleAnimation(
+            easing === undefined ? { scale, duration } : { scale, duration, easing },
+          ),
+    [scale, duration, easing],
+  );
 
   const value = useMemo(
     () => ({
@@ -86,8 +104,9 @@ export function UiProvider({
       glass,
       SymbolView: symbols.SymbolView,
       BlurView: blur?.BlurView,
+      pressScale,
     }),
-    [haptics, router, labels, onError, glass, symbols.SymbolView, blur?.BlurView],
+    [haptics, router, labels, onError, glass, symbols.SymbolView, blur?.BlurView, pressScale],
   );
 
   return <UiContext value={value}>{children}</UiContext>;

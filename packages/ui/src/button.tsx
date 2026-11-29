@@ -1,9 +1,10 @@
-// The `Button` the rule sends an app to: HeroUI's, wrapped with the haptic.
+// The `Button` the rule sends an app to: HeroUI's, wrapped with the haptic and the app's press.
 import { Button as HeroButton } from "heroui-native";
 import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 
+import { withPressFeedback } from "./press-feedback.ts";
 import { useUi } from "./ui-provider.tsx";
 
 export type ButtonProps = ButtonRootProps & {
@@ -12,21 +13,25 @@ export type ButtonProps = ButtonRootProps & {
 };
 
 function HapticButton(props: ButtonProps): ReactNode {
-  const { haptics } = useUi("Button");
+  const { haptics, pressScale } = useUi("Button");
 
+  const onPress = (event: GestureResponderEvent) => {
+    haptics.light();
+    props.onPress?.(event);
+  };
+
+  if (props.feedbackVariant === "none") {
+    return <HeroButton {...props} onPress={onPress} />;
+  }
+
+  const animation = withPressFeedback(props.animation, pressScale);
   return (
-    <HeroButton
-      {...props}
-      onPress={(event: GestureResponderEvent) => {
-        haptics.light();
-        props.onPress?.(event);
-      }}
-    />
+    <HeroButton {...props} {...(animation === undefined ? {} : { animation })} onPress={onPress} />
   );
 }
 
 /**
- * HeroUI's `Button`, its props untouched, with the provider's light haptic on each press. A disabled
+ * HeroUI's `Button` with the provider's light haptic and `pressFeedback` on each press. A disabled
  * button takes no press, so it plays none. `IconButton` plays its own.
  */
 export const Button: ((props: ButtonProps) => ReactNode) & { Label: typeof HeroButton.Label } =
