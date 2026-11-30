@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/reminders",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Local reminders for Expo apps: a weekly rhythm, its permission and its schedule, on the app's expo-notifications.",
   "keywords": [
     "expo-notifications",
