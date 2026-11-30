@@ -43,6 +43,19 @@ describe("upcomingDayLabel", () => {
       expect(upcomingDayLabel("en", new Date(2026, 10, 29), labels, { now })).toBe("today");
     });
 
+    it("lets a throw from labels.date reach the caller", () => {
+      const labels = {
+        ...english,
+        date: (): string => {
+          throw new Error("no copy");
+        },
+      };
+
+      expect(() => upcomingDayLabel("en", new Date(2026, 11, 3), labels, { now })).toThrow(
+        "no copy",
+      );
+    });
+
     it("counts a day of 25 hours as one day", () => {
       // Europe/Warsaw moves its clocks back on 25 October 2026.
       const autumn = new Date(2026, 9, 25, 0, 30);
@@ -96,6 +109,9 @@ describe("upcomingDayLabel", () => {
       // 00:30 EDT and 23:30 EST on 1 November: 24 hours apart, one day.
       const autumnNow = new Date(Date.UTC(2026, 10, 1, 4, 30));
       const autumnDate = new Date(Date.UTC(2026, 10, 2, 4, 30));
+      // 00:30 EST and 23:30 EDT on 8 March: 22 hours apart, one day.
+      const shortNow = new Date(Date.UTC(2026, 2, 8, 5, 30));
+      const shortDate = new Date(Date.UTC(2026, 2, 9, 3, 30));
       // 23:30 EST on 7 March and 00:10 EDT on 9 March: under 24 hours apart, two days.
       const springNow = new Date(Date.UTC(2026, 2, 8, 4, 30));
       const springDate = new Date(Date.UTC(2026, 2, 9, 4, 10));
@@ -103,6 +119,9 @@ describe("upcomingDayLabel", () => {
       expect(
         upcomingDayLabel("en", autumnDate, english, { now: autumnNow, timeZone: newYork }),
       ).toBe("today");
+      expect(upcomingDayLabel("en", shortDate, english, { now: shortNow, timeZone: newYork })).toBe(
+        "today",
+      );
       expect(
         upcomingDayLabel("en", springDate, english, { now: springNow, timeZone: newYork }),
       ).toBe("March 9");

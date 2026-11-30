@@ -45,8 +45,8 @@ export function upcomingDayLabel(
   { timeZone, now = new Date() }: UpcomingDayLabelOptions = {},
 ): string {
   const day = zonedDay(date, timeZone);
-  const today = zonedDay(now, timeZone);
-  const days = day.dayNumber - today.dayNumber;
+  const nowDay = zonedDay(now, timeZone);
+  const days = day.dayNumber - nowDay.dayNumber;
 
   if (days <= 0) {
     return labels.today;
@@ -55,12 +55,13 @@ export function upcomingDayLabel(
     return labels.tomorrow;
   }
 
-  const year: Intl.DateTimeFormatOptions = day.year === today.year ? {} : { year: "numeric" };
+  const yearOption: Intl.DateTimeFormatOptions =
+    day.year === nowDay.year ? {} : { year: "numeric" };
   const dateLabel = new Intl.DateTimeFormat(language, {
     day: "numeric",
     month: "long",
     timeZone,
-    ...year,
+    ...yearOption,
   }).format(date);
 
   return labels.date === undefined ? dateLabel : labels.date(dateLabel);
