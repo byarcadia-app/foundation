@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-dates
-description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, date and time labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, date and time labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, upcomingDayLabel reads a day ahead as today, tomorrow or its date in a time zone the app chooses, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
 ---
 
 # @byarcadia-app/dates
@@ -14,13 +14,15 @@ README.
 - Two moments compared by calendar day or month, not by 24 hours.
 - A date or a month shown on screen in the language the app shows, not the phone's.
 - A list of entries that reads a recent day as today, yesterday or its weekday.
+- A schedule, such as the next reminder, that reads a day ahead as today, tomorrow or its date, in
+  the place's time zone.
 - A month carried in a route or a key as `YYYY-MM`.
 - A time of day of a place, in that place's time zone, rounded to the minute.
 - A span of seconds, or its change, on screen or read by a screen reader.
 
 Call `Intl.DateTimeFormat` directly for a format the labels below do not cover, with the same
-`i18n.language`. The calendar functions read the device's time zone; only `timeLabel` takes
-another.
+`i18n.language`. The calendar functions read the device's time zone; only `timeLabel` and
+`upcomingDayLabel` take another.
 
 ## Set it up in an Expo Router app
 
@@ -31,10 +33,10 @@ Take these steps in order; the Setup section below holds the code they put in th
    - the app's own date helpers: each `toLocaleDateString`, `toLocaleTimeString`,
      `Intl.DateTimeFormat`, `toDateString()` comparison, each `86_400_000` or `24 * 60 * 60 * 1000`,
      and each hand-built `h`, `min` or `s` label;
-   - the app's translation bundles, for words for today and yesterday.
+   - the app's translation bundles, for words for today, yesterday and tomorrow.
 2. Install with pnpm, as the Install section below shows.
-3. Before showing `relativeDayLabel`, add the words for today and yesterday to each language's
-   bundle, and ask the owner for the copy.
+3. Before showing `relativeDayLabel` or `upcomingDayLabel`, add the words it takes to each
+   language's bundle, and ask the owner for the copy.
 4. Replace each hand-written helper with its function below: a comparison by `toDateString()` or by
    24 hours with `isSameDay`, a hand-built label with the label that reads the same. Pass
    `i18n.language` as `language`, and a duration's `"spoken"` label as its `accessibilityLabel`.
@@ -170,6 +172,53 @@ entries reads it:
 
 <!-- /README.md#relativedaylabel -->
 
+<!-- README.md#upcomingdaylabel -->
+
+## upcomingDayLabel
+
+`upcomingDayLabel(language, date, labels, { timeZone?, now? })` says when a day ahead comes, the
+way a schedule reads it, such as the next reminder:
+
+| `date` falls on                     | label                                               |
+| ----------------------------------- | --------------------------------------------------- |
+| the day of `now`, or an earlier one | `labels.today`                                      |
+| the day after                       | `labels.tomorrow`                                   |
+| 2 days ahead or more, the same year | the day and the month: `December 3`, `3 grudnia`    |
+| a later year                        | with the year: `January 2, 2027`, `2 stycznia 2027` |
+
+- `labels` holds the app's own words, `{ today, tomorrow }`, translated. `labels.date`, when the
+  app passes it, wraps the date alone, for the preposition a language puts before a date and not
+  before today or tomorrow: `date: (date) => t("reminder.onDate", { date })` reads `on December 3`.
+- `timeZone` is an IANA time zone, such as `Asia/Tokyo`. The days count from midnight in that zone,
+  the date and the current year read in it, and the device's own zone plays no part: a person in
+  Warsaw looking at a reminder for Tokyo sees Tokyo's today. Left out, the zone is the device's.
+- A day that changes the clock in that zone lasts 23 or 25 hours and still counts as one.
+- The label names no weekday: Polish declines one after a preposition, `w środę`, and `Intl` names
+  it only in the nominative.
+- The time of day stays in the app's own string, as a slot of its own, from `timeLabel` in the same
+  zone:
+
+```tsx
+const day = upcomingDayLabel(
+  i18n.language,
+  next,
+  {
+    today: t("reminder.today"),
+    tomorrow: t("reminder.tomorrow"),
+    date: (date) => t("reminder.onDate", { date }),
+  },
+  { timeZone: place.timeZone },
+);
+
+t("reminder.next", { day, time: timeLabel(i18n.language, next, { timeZone: place.timeZone }) });
+// "{{day}} at {{time}}": "tomorrow at 14:06", "on December 3 at 14:06"
+```
+
+- `now` defaults to the time of the call. A label rendered once does not move past midnight by
+  itself.
+
+<!-- /README.md#upcomingdaylabel -->
+
 <!-- README.md#time-of-day -->
 
 ## Time of day
@@ -255,7 +304,8 @@ The Package reports nothing and shows nothing.
   ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
   labels read any language tag, a malformed one in English. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
-- `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
+- `timeLabel` and `upcomingDayLabel` throw a `RangeError` for a time zone `Intl` does not know,
+  such as `Mars/Olympus`.
 - `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
   `durationChangeLabel` for a non-finite one. Its message names the value.
 

@@ -4,6 +4,7 @@ Calendar days, weeks and months for Expo apps, in the device's time zone, and th
 app's language. Days count from local midnight, so a change to or from daylight saving time moves no
 date. The date and time labels come from `Intl.DateTimeFormat` in the language the app passes, and
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
+`upcomingDayLabel` reads a day ahead as today, tomorrow or its date, in a time zone the app chooses.
 `timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
 `durationChangeLabel` write a span of seconds and its change in en, de and pl.
 
@@ -112,6 +113,49 @@ entries reads it:
 - `now` defaults to the time of the call. A label rendered once does not move past midnight by
   itself.
 
+## upcomingDayLabel
+
+`upcomingDayLabel(language, date, labels, { timeZone?, now? })` says when a day ahead comes, the
+way a schedule reads it, such as the next reminder:
+
+| `date` falls on                     | label                                               |
+| ----------------------------------- | --------------------------------------------------- |
+| the day of `now`, or an earlier one | `labels.today`                                      |
+| the day after                       | `labels.tomorrow`                                   |
+| 2 days ahead or more, the same year | the day and the month: `December 3`, `3 grudnia`    |
+| a later year                        | with the year: `January 2, 2027`, `2 stycznia 2027` |
+
+- `labels` holds the app's own words, `{ today, tomorrow }`, translated. `labels.date`, when the
+  app passes it, wraps the date alone, for the preposition a language puts before a date and not
+  before today or tomorrow: `date: (date) => t("reminder.onDate", { date })` reads `on December 3`.
+- `timeZone` is an IANA time zone, such as `Asia/Tokyo`. The days count from midnight in that zone,
+  the date and the current year read in it, and the device's own zone plays no part: a person in
+  Warsaw looking at a reminder for Tokyo sees Tokyo's today. Left out, the zone is the device's.
+- A day that changes the clock in that zone lasts 23 or 25 hours and still counts as one.
+- The label names no weekday: Polish declines one after a preposition, `w środę`, and `Intl` names
+  it only in the nominative.
+- The time of day stays in the app's own string, as a slot of its own, from `timeLabel` in the same
+  zone:
+
+```tsx
+const day = upcomingDayLabel(
+  i18n.language,
+  next,
+  {
+    today: t("reminder.today"),
+    tomorrow: t("reminder.tomorrow"),
+    date: (date) => t("reminder.onDate", { date }),
+  },
+  { timeZone: place.timeZone },
+);
+
+t("reminder.next", { day, time: timeLabel(i18n.language, next, { timeZone: place.timeZone }) });
+// "{{day}} at {{time}}": "tomorrow at 14:06", "on December 3 at 14:06"
+```
+
+- `now` defaults to the time of the call. A label rendered once does not move past midnight by
+  itself.
+
 ## Time of day
 
 `timeLabel(language, date, { timeZone, hour12? })` reads the wall clock of an instant in an IANA
@@ -183,7 +227,8 @@ The Package reports nothing and shows nothing.
   ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
   labels read any language tag, a malformed one in English. `monthSegment` of an
   invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
-- `timeLabel` throws a `RangeError` for a time zone `Intl` does not know, such as `Mars/Olympus`.
+- `timeLabel` and `upcomingDayLabel` throw a `RangeError` for a time zone `Intl` does not know,
+  such as `Mars/Olympus`.
 - `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
   `durationChangeLabel` for a non-finite one. Its message names the value.
 
