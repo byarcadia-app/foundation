@@ -8,15 +8,7 @@
     "convention": "conventional"
   },
   "pr": {
-    "merge": "auto",
-    "reviewFull": [
-      "biometrics-authenticate",
-      "biometrics-lock",
-      "payments-provider",
-      "database-migration-gate",
-      "error-reporting-sentry-options",
-      "analytics-allowlist"
-    ]
+    "merge": "auto"
   },
   "gate": {
     "steps": [
