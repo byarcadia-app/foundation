@@ -91,4 +91,28 @@ export declare function deviceHourCycle(): "h12" | "h23";
  * `6:47 AM`. 06:46:29 reads 06:46 and 06:46:30 reads 06:47.
  */
 export declare function timeLabel(language: string, date: Date, options: TimeLabelOptions): string;
-export type { DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, TimeLabelOptions };
+/** The words for the days a label names ahead, already translated into the app's language. */
+interface UpcomingDayLabels {
+  today: string;
+  tomorrow: string;
+  /**
+   * Wraps the date of a later day, such as `(date) => t("reminder.onDate", { date })` for
+   * `on December 3`: a language puts a preposition before a date and none before today or tomorrow.
+   * The date stands alone when it is left out.
+   */
+  date?: (dateLabel: string) => string;
+}
+/** The zone to count the days in, and the moment to count from. */
+type UpcomingDayLabelOptions = {
+  /** An IANA time zone, such as `Asia/Tokyo`. The device's zone when it is left out. */
+  timeZone?: string;
+  /** The time of the call when it is left out. */
+  now?: Date;
+};
+/**
+ * When a day ahead comes, the way a schedule reads it: today, tomorrow, then the day and month,
+ * with the year outside the current one. Days count, and the date reads, in `timeZone`.
+ * An earlier day reads as today.
+ */
+export declare function upcomingDayLabel(language: string, date: Date, labels: UpcomingDayLabels, { timeZone, now }?: UpcomingDayLabelOptions): string;
+export type { DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
