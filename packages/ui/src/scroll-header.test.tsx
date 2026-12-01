@@ -1,4 +1,6 @@
 import { act, screen } from "@testing-library/react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { launchApp } from "#test/session.tsx";
@@ -20,6 +22,49 @@ const throwingArrival = (failure: Error) => ({
     throw failure;
   },
 });
+
+/** The title and its arrival offset, as a screen holding them in state sets them. */
+type HeldTitle = { title?: string; titleArrivalOffset?: number };
+
+/** A floating sheet whose `ScrollHeader` takes its title and offset from state the test sets. */
+async function renderHeldTitle(
+  initial: HeldTitle,
+  onTitleArrivedChange: (hasArrived: boolean) => void,
+): Promise<App & { set: (next: HeldTitle) => void }> {
+  const app = await launchApp();
+  let setHeld: ((next: HeldTitle) => void) | undefined;
+
+  function HeldHeader(): ReactNode {
+    const [held, setState] = useState(initial);
+    setHeld = setState;
+    const header =
+      held.title === undefined ? (
+        <app.ui.ScrollHeader />
+      ) : (
+        <app.ui.ScrollHeader
+          title={held.title}
+          {...(held.titleArrivalOffset === undefined
+            ? {}
+            : { titleArrivalOffset: held.titleArrivalOffset })}
+          onTitleArrivedChange={onTitleArrivedChange}
+        />
+      );
+    return (
+      <app.ui.ScreenLayout padding="sheet" headerMode="floating" header={header}>
+        <span />
+      </app.ui.ScreenLayout>
+    );
+  }
+
+  await app.renderInApp(<HeldHeader />);
+  return Object.assign(app, {
+    set: (next: HeldTitle) => {
+      act(() => {
+        setHeld?.(next);
+      });
+    },
+  });
+}
 
 /** A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. */
 async function renderHeader(
@@ -148,6 +193,61 @@ describe("ScrollHeader's title", () => {
     expect(app.styleOf(title())).toMatchObject({ opacity: 0.25, transform: [{ translateY: 0 }] });
   });
 
+  test("starts arriving at titleArrivalOffset and arrives over the 56 pt after it", async () => {
+    const app = await renderHeader({ title: "About", titleArrivalOffset: 100 });
+
+    app.scrollContent(scrollView(), 60);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 0, transform: [{ translateY: 8 }] });
+
+    app.scrollContent(scrollView(), 128);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 0.5, transform: [{ translateY: 4 }] });
+
+    app.scrollContent(scrollView(), 156);
+
+    expect(app.styleOf(title())).toMatchObject({ opacity: 1, transform: [{ translateY: 0 }] });
+  });
+
+  test("leaves the band's 24 pt fade to the scroll alone, whatever titleArrivalOffset is", async () => {
+    const app = await renderHeader({ title: "About", titleArrivalOffset: 100 });
+
+    app.scrollContent(scrollView(), 12);
+
+    expect(app.styleOf(band()).opacity).toBe(0.5);
+
+    app.scrollContent(scrollView(), 24);
+
+    expect(app.styleOf(band()).opacity).toBe(1);
+  });
+
+  test("takes a tap and VoiceOver reads it from 28 pt past titleArrivalOffset", async () => {
+    const app = await renderHeader({
+      title: "About",
+      titleArrivalOffset: 100,
+      onTitlePress: () => {},
+    });
+
+    app.scrollContent(scrollView(), 127);
+
+    expect(title().getAttribute("data-pointer-events")).toBe("none");
+    expect(title().getAttribute("aria-hidden")).toBe("true");
+
+    app.scrollContent(scrollView(), 128);
+
+    expect(title().getAttribute("data-pointer-events")).toBe("box-none");
+    expect(title().getAttribute("aria-hidden")).toBe("false");
+  });
+
+  test.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws on a titleArrivalOffset of %s, which no measure gives",
+    async (titleArrivalOffset) => {
+      await expect(renderHeader({ title: "About", titleArrivalOffset })).rejects.toThrow(
+        `ScrollHeader's titleArrivalOffset is ${String(titleArrivalOffset)}`,
+      );
+    },
+  );
+
   test("is HeroUI's body-sm in muted and semibold, one line, 60 pt clear of each edge", async () => {
     await renderHeader();
 
@@ -159,6 +259,29 @@ describe("ScrollHeader's title", () => {
       numberOfLines: "1",
     });
     expect(title().className).toContain("inset-x-15");
+  });
+
+  test("grows with Dynamic Type up to 1.3 times, as an iOS inline navigation title", async () => {
+    await renderHeader({ title: "Kraków", onTitlePress: () => {} });
+
+    expect(screen.getByText("Kraków").dataset.maxFontSizeMultiplier).toBe("1.3");
+  });
+
+  test("as text is a heading once it has arrived, as a navigation title is", async () => {
+    const app = await renderHeader({ title: "About" });
+
+    expect(screen.queryByRole("heading")).toBeNull();
+
+    app.scrollContent(scrollView(), 28);
+
+    expect(screen.getByRole("heading", { name: "About" })).toBeDefined();
+  });
+
+  test("as a button is no heading", async () => {
+    await renderHeader({ title: "Warsaw", onTitlePress: () => {} });
+
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText("Warsaw").closest("button")).not.toBeNull();
   });
 
   test("takes no tap and is hidden from VoiceOver until 28 pt of scroll, and again below it", async () => {
@@ -216,8 +339,10 @@ describe("ScrollHeader's title", () => {
       titleAccessibilityLabel: string;
       onTitlePress: () => void;
       onTitleArrivedChange: (hasArrived: boolean) => void;
+      titleArrivalOffset: number;
     }>().toExtend<ScrollHeaderProps>();
     expectTypeOf<{ onTitlePress: () => void }>().not.toExtend<ScrollHeaderProps>();
+    expectTypeOf<{ titleArrivalOffset: number }>().not.toExtend<ScrollHeaderProps>();
     expectTypeOf<{ titleAccessibilityLabel: string }>().not.toExtend<ScrollHeaderProps>();
     expectTypeOf<{
       onTitleArrivedChange: (hasArrived: boolean) => void;
@@ -263,6 +388,77 @@ describe("ScrollHeader's title", () => {
     app.scrollContent(scrollView(), 10);
 
     expect(told).toEqual([true, false]);
+  });
+
+  test("tells the app at 28 pt past titleArrivalOffset", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeader({
+      title: "About",
+      titleArrivalOffset: 100,
+      onTitleArrivedChange: (hasArrived) => {
+        told.push(hasArrived);
+      },
+    });
+
+    app.scrollContent(scrollView(), 127);
+
+    expect(told).toEqual([]);
+
+    app.scrollContent(scrollView(), 128);
+
+    expect(told).toEqual([true]);
+  });
+
+  test("tells the app when a new titleArrivalOffset moves the threshold across the scroll", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeldTitle({ title: "About" }, (hasArrived) => {
+      told.push(hasArrived);
+    });
+
+    app.scrollContent(scrollView(), 60);
+
+    expect(told).toEqual([true]);
+
+    app.set({ title: "About", titleArrivalOffset: 100 });
+
+    expect(told).toEqual([true, false]);
+
+    app.set({ title: "About", titleArrivalOffset: 20 });
+
+    expect(told).toEqual([true, false, true]);
+  });
+
+  test("tells the app false as the title is removed, and true as it returns past the threshold", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeldTitle({ title: "Places" }, (hasArrived) => {
+      told.push(hasArrived);
+    });
+
+    app.scrollContent(scrollView(), 60);
+    app.set({});
+
+    expect(told).toEqual([true, false]);
+
+    app.set({ title: "Places" });
+
+    expect(told).toEqual([true, false, true]);
+  });
+
+  test("tells the app nothing as the title is removed and returns below the threshold", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeldTitle({ title: "Places" }, (hasArrived) => {
+      told.push(hasArrived);
+    });
+
+    app.scrollContent(scrollView(), 10);
+    app.set({});
+    app.set({ title: "Places" });
+
+    expect(told).toEqual([]);
+
+    app.scrollContent(scrollView(), 28);
+
+    expect(told).toEqual([true]);
   });
 
   test("reports a throw from onTitleArrivedChange to onError, and the title still arrives", async () => {

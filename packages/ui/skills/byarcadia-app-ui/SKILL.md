@@ -746,6 +746,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 | `titleAccessibilityLabel` |         | what VoiceOver reads for the title in place of `title`; with `title` |
 | `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
 | `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
+| `titleArrivalOffset`      | `0`     | the scroll at which the title starts to arrive; with `title`         |
 
 - The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
   no `scrollOffset` for it.
@@ -753,20 +754,33 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   ends 8 pt below its 44 pt button, content meets the button's lower edge at 8 pt of scroll, with
   the band a third in. It meets the 18 pt glyph at 21 pt, with the band nearly full. Before that the
   glyph stands on the background. A row with less padding below its buttons meets content sooner.
-- The title arrives over 56 pt of scroll: its opacity from 0 to 1, as it rises 8 pt. Under Reduce
-  Motion it keeps the fade and drops the rise.
-- The title takes a tap, and VoiceOver reads it, from 28 pt of scroll, half its way in. Below that
-  it is inert and hidden, and it turns so again as the content scrolls back.
-- `onTitleArrivedChange` hears each of those crossings, and only them: the title starts out away,
-  so the first call is `true`. A screen hides its own large title from VoiceOver while the band's
-  holds it, without copying the 28 pt threshold.
+- The title arrives over the 56 pt of scroll after `titleArrivalOffset`: its opacity from 0 to 1,
+  as it rises 8 pt. Under Reduce Motion it keeps the fade and drops the rise. The band's own fade
+  takes no offset.
+- `titleArrivalOffset` is where the screen's own large title is under the band, as an iOS large
+  title hands over to the inline one: the large title's bottom edge, measured from the top of the
+  content under the band. The content starts at the band's foot, so a point that far down the
+  content meets it at that scroll. The screen measures it with `onLayout`, against the content's
+  top rather than the padded container's, and leaves it at `0` until it knows it. At `0` the title
+  arrives from the first point of scroll, as for a screen whose large title is its first line.
+- The title takes a tap, and VoiceOver reads it, from 28 pt past `titleArrivalOffset`, half its
+  way in. Below that it is inert and hidden, and it turns so again as the content scrolls back.
+- `onTitleArrivedChange` hears each time the title takes over or gives back, and only then: the
+  title starts out away, so the first call is `true`. A crossing of the threshold, a new
+  `titleArrivalOffset` that moves the threshold across the scroll, and a title that returns past
+  it are each a takeover. A title that is removed while it holds the large title gives it back,
+  and the last `onTitleArrivedChange` given hears `false`. A screen hides its own large title from
+  VoiceOver while the band's holds it, without copying the threshold.
+- As text the title is a heading, as an iOS navigation title is, so the Headings rotor finds it
+  while the screen's large title is hidden. As a button it is a button, not a heading.
 - `titleAccessibilityLabel` lands on the title's button, or on its text without `onTitlePress`. A
   title that carries a state or an action reads it the way the screen's own large title does, such
   as "My location, Warsaw, change place" over a bare "Warsaw".
 - As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
   [`pressFeedback`](#setup).
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
-  ellipsis. Its `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's
+  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
+  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's
   own headings take it, so the title has the face the app's HeroUI text has. It stays 60 pt clear of each
   edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
   44 pt.
@@ -778,9 +792,11 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge.
 - Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
   ([Scrolling](#scrolling)).
-- The reveal distances, the intensity and the hairline are fixed: a screen sets none of them.
+- The reveal distances, the title's font scale cap, the intensity and the hairline are fixed: a
+  screen sets none of them, only where the title starts to arrive.
 - Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
-  render ([Errors](#errors)).
+  render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
+  render that passes it ([Errors](#errors)).
 
 ### The keyboard
 
@@ -1111,7 +1127,9 @@ from `UiProvider`. Any other component or hook used outside it throws on its fir
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
 throws two more on its first render: outside a floating `ScreenLayout` header,
 `ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
-`ScrollHeader needs the app's expo-blur.` `useScreenScroll` throws anywhere but in the child of a
+`ScrollHeader needs the app's expo-blur.` On any render, a `titleArrivalOffset` that is negative,
+`NaN` or infinite throws `ScrollHeader's titleArrivalOffset is -1.`, with the value it got.
+`useScreenScroll` throws anywhere but in the child of a
 `scrolls="child"` `ScreenLayout`: `useScreenScroll is used outside a ScreenLayout with
 scrolls="child".`
 
