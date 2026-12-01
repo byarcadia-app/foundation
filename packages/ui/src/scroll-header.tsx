@@ -23,10 +23,15 @@ import { usePaintedScheme } from "./use-painted-scheme.ts";
  * meets a 44 pt target's lower edge at 8 pt, a third of the way, and its 18 pt glyph at 21 pt.
  */
 const BAND_DISTANCE = 24;
-/** The scroll that carries the title all the way in. */
+/** The scroll past `titleArrivalOffset` that carries the title all the way in. */
 const TITLE_DISTANCE = 56;
-/** From here the title takes a tap and VoiceOver reads it: half of its way in. */
+/** The scroll past `titleArrivalOffset` from which the title takes a tap and reaches VoiceOver. */
 const TITLE_THRESHOLD = TITLE_DISTANCE / 2;
+/**
+ * How far Dynamic Type grows the title, as far as an iOS inline navigation title, so it keeps clear
+ * of the row's buttons.
+ */
+const TITLE_MAX_FONT_SCALE = 1.3;
 /** How far the title rises as it arrives. */
 const TITLE_RISE = 8;
 /** Read-through, not a veil: the content under the band stays legible as shapes. */
@@ -37,27 +42,24 @@ const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as c
 /** What `UiProvider`'s `onError` receives as `operation` when `onTitleArrivedChange` throws. */
 const TITLE_ARRIVED_OPERATION = "titleArrivedChange";
 
+/** The title and what goes with it: a header takes the title with them, or none of them. */
+type ScrollHeaderTitleProps = {
+  /** Centred on the frame, on one line, arriving with the band. */
+  title: string;
+  /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
+  titleAccessibilityLabel?: string;
+  /** Makes the title a button, such as one that opens a picker. */
+  onTitlePress?: () => void;
+  /** Told each time the title takes over from the screen's own large title, or gives it back. */
+  onTitleArrivedChange?: (hasArrived: boolean) => void;
+  /** Where the title starts to arrive, such as the large title's bottom edge; 0 by default. */
+  titleArrivalOffset?: number;
+};
+
 export type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
-} & (
-  | {
-      /** Centred on the frame, on one line, arriving with the band. */
-      title: string;
-      /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
-      titleAccessibilityLabel?: string;
-      /** Makes the title a button, such as one that opens a picker. */
-      onTitlePress?: () => void;
-      /** Told each time the title takes over from the screen's own large title, or gives it back. */
-      onTitleArrivedChange?: (hasArrived: boolean) => void;
-    }
-  | {
-      title?: never;
-      titleAccessibilityLabel?: never;
-      onTitlePress?: never;
-      onTitleArrivedChange?: never;
-    }
-);
+} & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never });
 
 /**
  * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
@@ -68,6 +70,7 @@ export function ScrollHeader({
   titleAccessibilityLabel,
   onTitlePress,
   onTitleArrivedChange,
+  titleArrivalOffset = 0,
   children,
 }: ScrollHeaderProps): ReactNode {
   const { haptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
@@ -83,15 +86,22 @@ export function ScrollHeader({
     );
   }
 
+  if (!Number.isFinite(titleArrivalOffset) || titleArrivalOffset < 0) {
+    throw new Error(
+      `ScrollHeader's titleArrivalOffset is ${String(titleArrivalOffset)}. Pass the scroll at which the title starts to arrive: a finite number of points, 0 or more.`,
+    );
+  }
+
   const { offset, topInset } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
   const [hasTitleArrived, setHasTitleArrived] = useState(false);
   const toldArrived = useRef(false);
+  const arrivalListener = useRef(onTitleArrivedChange);
 
   useAnimatedReaction(
-    () => offset.get() >= TITLE_THRESHOLD,
+    () => offset.get() >= titleArrivalOffset + TITLE_THRESHOLD,
     (hasArrived, hadArrived) => {
       if (hasArrived !== hadArrived) {
         scheduleOnRN(setHasTitleArrived, hasArrived);
@@ -99,19 +109,25 @@ export function ScrollHeader({
     },
   );
 
-  // Only a crossing is told: the title starts out away, as the app's own large title starts shown.
-  // The header has settled by then, so a throw from the app's callback goes to `onError` (ADR 0007).
+  // Only a change is told, and the title starts away. `onTitleArrivedChange` leaves the props with
+  // the title, so a removed title tells the callback it had. The header has settled by then, so a
+  // throw from the app's callback goes to `onError` (ADR 0007).
+  const hasTitle = title !== undefined;
+  const isTitleHeld = hasTitle && hasTitleArrived;
   useEffect(() => {
-    if (hasTitleArrived === toldArrived.current) {
+    if (hasTitle) {
+      arrivalListener.current = onTitleArrivedChange;
+    }
+    if (isTitleHeld === toldArrived.current) {
       return;
     }
-    toldArrived.current = hasTitleArrived;
+    toldArrived.current = isTitleHeld;
     try {
-      onTitleArrivedChange?.(hasTitleArrived);
+      arrivalListener.current?.(isTitleHeld);
     } catch (thrown) {
       reportThrow(onError, thrown, TITLE_ARRIVED_OPERATION);
     }
-  }, [hasTitleArrived, onTitleArrivedChange, onError]);
+  }, [hasTitle, isTitleHeld, onTitleArrivedChange, onError]);
 
   // The blur stays static under a fading parent: an animated `intensity` redraws it every frame.
   const bandStyle = useAnimatedStyle(() => ({
@@ -119,7 +135,12 @@ export function ScrollHeader({
   }));
 
   const titleStyle = useAnimatedStyle(() => {
-    const arrived = interpolate(offset.get(), [0, TITLE_DISTANCE], [0, 1], Extrapolation.CLAMP);
+    const arrived = interpolate(
+      offset.get(),
+      [titleArrivalOffset, titleArrivalOffset + TITLE_DISTANCE],
+      [0, 1],
+      Extrapolation.CLAMP,
+    );
     const rise = isMotionReduced ? 0 : (1 - arrived) * TITLE_RISE;
     return { opacity: arrived, transform: [{ translateY: rise }] };
   });
@@ -132,9 +153,15 @@ export function ScrollHeader({
   const spokenTitle =
     titleAccessibilityLabel === undefined ? {} : { accessibilityLabel: titleAccessibilityLabel };
 
-  // The label speaks on the button when there is one, else on the text.
-  const titleText = (spoken: { accessibilityLabel?: string }) => (
-    <Typography type="body-sm" color="muted" weight="semibold" numberOfLines={1} {...spoken}>
+  // The label speaks on the button when there is one, else on the text, which is then the heading.
+  const titleText = (spoken: { accessibilityLabel?: string; accessibilityRole?: "header" }) => (
+    <Typography
+      type="body-sm"
+      color="muted"
+      weight="semibold"
+      numberOfLines={1}
+      maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+      {...spoken}>
       {title}
     </Typography>
   );
@@ -170,7 +197,7 @@ export function ScrollHeader({
           style={titleStyle}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
-            titleText(spokenTitle)
+            titleText({ ...spokenTitle, accessibilityRole: "header" })
           ) : (
             <PressableFeedback
               className="min-h-11 min-w-11 items-center justify-center"

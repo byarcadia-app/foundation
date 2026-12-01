@@ -107,25 +107,34 @@ type TypographyProps = {
   color?: string;
   weight?: string;
   numberOfLines?: number;
+  maxFontSizeMultiplier?: number;
+  accessibilityRole?: "header";
   accessibilityLabel?: string;
 };
 
-/** HeroUI's `Typography`, drawn as a `span` that keeps its type, colour, weight, line limit and label. */
+/**
+ * HeroUI's `Typography`, drawn as a `span` that keeps its type, colour, weight, line limit, font
+ * scale cap, label and header role.
+ */
 export function Typography({
   children,
   type,
   color,
   weight,
   numberOfLines,
+  maxFontSizeMultiplier,
+  accessibilityRole,
   accessibilityLabel,
 }: TypographyProps): ReactElement {
   return (
     <span
+      role={accessibilityRole === "header" ? "heading" : undefined}
       aria-label={accessibilityLabel}
       data-type={type}
       data-color={color}
       data-weight={weight}
-      data-number-of-lines={numberOfLines}>
+      data-number-of-lines={numberOfLines}
+      data-max-font-size-multiplier={maxFontSizeMultiplier}>
       {children}
     </span>
   );

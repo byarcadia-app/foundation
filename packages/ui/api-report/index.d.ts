@@ -439,10 +439,8 @@ type ScreenScroll = {
 };
 /** What a `scrolls="child"` `ScreenLayout` hands its scroll view; it throws anywhere else. */
 export declare function useScreenScroll(): ScreenScroll;
-type ScrollHeaderProps = {
-  /** The row: a `BackHeader`, or the screen's own row of buttons. */
-  children?: ReactNode;
-} & ({
+/** The title and what goes with it: a header takes the title with them, or none of them. */
+type ScrollHeaderTitleProps = {
   /** Centred on the frame, on one line, arriving with the band. */
   title: string;
   /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
@@ -451,17 +449,18 @@ type ScrollHeaderProps = {
   onTitlePress?: () => void;
   /** Told each time the title takes over from the screen's own large title, or gives it back. */
   onTitleArrivedChange?: (hasArrived: boolean) => void;
-} | {
-  title?: never;
-  titleAccessibilityLabel?: never;
-  onTitlePress?: never;
-  onTitleArrivedChange?: never;
-});
+  /** Where the title starts to arrive, such as the large title's bottom edge; 0 by default. */
+  titleArrivalOffset?: number;
+};
+type ScrollHeaderProps = {
+  /** The row: a `BackHeader`, or the screen's own row of buttons. */
+  children?: ReactNode;
+} & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never; });
 /**
  * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
  * ended by a hairline, and a title that arrives with it over the row.
  */
-export declare function ScrollHeader({ title, titleAccessibilityLabel, onTitlePress, onTitleArrivedChange, children }: ScrollHeaderProps): ReactNode;
+export declare function ScrollHeader({ title, titleAccessibilityLabel, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
