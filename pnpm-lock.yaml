@@ -270,8 +270,8 @@ importers:
         specifier: 24.19.2
         version: 24.19.2
       dw-sdlc:
-        specifier: 0.24.0
-        version: 0.24.0
+        specifier: 0.29.0
+        version: 0.29.0
       heroui-native:
         specifier: 'catalog:'
         version: 1.0.11(2b90e4ce72411c4b8c799d41f70bc547)
@@ -3708,8 +3708,8 @@ packages:
       sqlite3:
         optional: true
 
-  dw-sdlc@0.24.0:
-    resolution: {integrity: sha512-WfwQyVoqrzfX18w5w0mr/lIU7WRPchGJcLjGcYkGDNijQ+wEkdVCFDQwCPOX1r6r/nzEkqylW9nHAekfhMqAWg==}
+  dw-sdlc@0.29.0:
+    resolution: {integrity: sha512-0EvJykNbSgmPgpRPnB9UTBf+IeZfQff+i7QkWHLb3TsOCxOs4Dna+4pZ0wAO6DCIFwI6FCcqfYOnacrVcvogoA==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -8088,7 +8088,7 @@ snapshots:
     optionalDependencies:
       expo-sqlite: 58.0.17(c1dfb57f31aa003aab45e67d147031dd)
 
-  dw-sdlc@0.24.0: {}
+  dw-sdlc@0.29.0: {}
 
   ee-first@1.1.1: {}
 
