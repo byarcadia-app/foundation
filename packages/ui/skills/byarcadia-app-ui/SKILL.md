@@ -769,8 +769,8 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   title starts out away, so the first call is `true`. A crossing of the threshold, a new
   `titleArrivalOffset` that moves the threshold across the scroll, and a title that returns past
   it are each a takeover. A title that is removed while it holds the large title gives it back,
-  and the last `onTitleArrivedChange` given hears `false`. A screen hides its own large title from
-  VoiceOver while the band's holds it, without copying the threshold.
+  and the `onTitleArrivedChange` it came with hears `false`. A screen hides its own large title
+  from VoiceOver while the band's holds it, without copying the threshold.
 - As text the title is a heading, as an iOS navigation title is, so the Headings rotor finds it
   while the screen's large title is hidden. As a button it is a button, not a heading.
 - `titleAccessibilityLabel` lands on the title's button, or on its text without `onTitlePress`. A
@@ -780,10 +780,10 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   [`pressFeedback`](#setup).
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
   ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
-  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's
-  own headings take it, so the title has the face the app's HeroUI text has. It stays 60 pt clear of each
-  edge, past a 44 pt button and the 8 pt on either side of it. As a button its target is at least
-  44 pt.
+  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's
+  `font-semibold`, a weight on the active family, as HeroUI's own headings take it, so the title
+  has the face the app's HeroUI text has. It stays 60 pt clear of each edge, past a 44 pt button
+  and the 8 pt on either side of it. As a button its target is at least 44 pt.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
   SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.
@@ -1127,9 +1127,10 @@ from `UiProvider`. Any other component or hook used outside it throws on its fir
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
 throws two more on its first render: outside a floating `ScreenLayout` header,
 `ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
-`ScrollHeader needs the app's expo-blur.` On any render, a `titleArrivalOffset` that is negative,
-`NaN` or infinite throws `ScrollHeader's titleArrivalOffset is -1.`, with the value it got.
-`useScreenScroll` throws anywhere but in the child of a
+`ScrollHeader needs the app's expo-blur.` It throws a third on any render whose
+`titleArrivalOffset` is negative, `NaN` or infinite, a setup error too, naming the value it got:
+`ScrollHeader's titleArrivalOffset is -1. Pass the scroll at which the title starts to arrive: a
+finite number of points, 0 or more.` `useScreenScroll` throws anywhere but in the child of a
 `scrolls="child"` `ScreenLayout`: `useScreenScroll is used outside a ScreenLayout with
 scrolls="child".`
 

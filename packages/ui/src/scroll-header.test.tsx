@@ -23,69 +23,45 @@ const throwingArrival = (failure: Error) => ({
   },
 });
 
-/** The title and its arrival offset, as a screen holding them in state sets them. */
-type HeldTitle = { title?: string; titleArrivalOffset?: number };
+type HeaderProps = Omit<ScrollHeaderProps, "children">;
 
-/** A floating sheet whose `ScrollHeader` takes its title and offset from state the test sets. */
-async function renderHeldTitle(
-  initial: HeldTitle,
-  onTitleArrivedChange: (hasArrived: boolean) => void,
-): Promise<App & { set: (next: HeldTitle) => void }> {
-  const app = await launchApp();
-  let setHeld: ((next: HeldTitle) => void) | undefined;
+/**
+ * A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. The
+ * screen holds the header's props in state, which `setHeader` replaces as a screen's render would.
+ */
+async function renderHeader(
+  props: HeaderProps = { title: "Kraków" },
+  launch: Launch = {},
+  padding: ScreenPadding = "standalone",
+): Promise<App & { setHeader: (next: HeaderProps) => void }> {
+  const app = await launchApp(launch);
+  let replaceProps: ((next: HeaderProps) => void) | undefined;
 
-  function HeldHeader(): ReactNode {
-    const [held, setState] = useState(initial);
-    setHeld = setState;
-    const header =
-      held.title === undefined ? (
-        <app.ui.ScrollHeader />
-      ) : (
-        <app.ui.ScrollHeader
-          title={held.title}
-          {...(held.titleArrivalOffset === undefined
-            ? {}
-            : { titleArrivalOffset: held.titleArrivalOffset })}
-          onTitleArrivedChange={onTitleArrivedChange}
-        />
-      );
+  function Screen(): ReactNode {
+    const [headerProps, setHeaderProps] = useState(props);
+    replaceProps = setHeaderProps;
     return (
-      <app.ui.ScreenLayout padding="sheet" headerMode="floating" header={header}>
+      <app.ui.ScreenLayout
+        padding={padding}
+        headerMode="floating"
+        header={
+          <app.ui.ScrollHeader {...headerProps}>
+            <app.ui.IconButton icon="gearshape" variant="plain" accessibilityLabel="Settings" />
+          </app.ui.ScrollHeader>
+        }>
         <span />
       </app.ui.ScreenLayout>
     );
   }
 
-  await app.renderInApp(<HeldHeader />);
+  await app.renderInApp(<Screen />);
   return Object.assign(app, {
-    set: (next: HeldTitle) => {
+    setHeader: (next: HeaderProps) => {
       act(() => {
-        setHeld?.(next);
+        replaceProps?.(next);
       });
     },
   });
-}
-
-/** A floating screen whose header is a `ScrollHeader` over a plain gear, rendered in the app. */
-async function renderHeader(
-  props: Omit<ScrollHeaderProps, "children"> = { title: "Kraków" },
-  launch: Launch = {},
-  padding: ScreenPadding = "standalone",
-): Promise<App> {
-  const app = await launchApp(launch);
-  await app.renderInApp(
-    <app.ui.ScreenLayout
-      padding={padding}
-      headerMode="floating"
-      header={
-        <app.ui.ScrollHeader {...props}>
-          <app.ui.IconButton icon="gearshape" variant="plain" accessibilityLabel="Settings" />
-        </app.ui.ScrollHeader>
-      }>
-      <span />
-    </app.ui.ScreenLayout>,
-  );
-  return app;
 }
 
 describe("ScrollHeader's band", () => {
@@ -411,54 +387,72 @@ describe("ScrollHeader's title", () => {
 
   test("tells the app when a new titleArrivalOffset moves the threshold across the scroll", async () => {
     const told: boolean[] = [];
-    const app = await renderHeldTitle({ title: "About" }, (hasArrived) => {
+    const tell = (hasArrived: boolean) => {
       told.push(hasArrived);
-    });
+    };
+    const app = await renderHeader({ title: "About", onTitleArrivedChange: tell });
 
     app.scrollContent(scrollView(), 60);
 
     expect(told).toEqual([true]);
 
-    app.set({ title: "About", titleArrivalOffset: 100 });
+    app.setHeader({ title: "About", titleArrivalOffset: 100, onTitleArrivedChange: tell });
 
     expect(told).toEqual([true, false]);
 
-    app.set({ title: "About", titleArrivalOffset: 20 });
+    app.setHeader({ title: "About", titleArrivalOffset: 20, onTitleArrivedChange: tell });
 
     expect(told).toEqual([true, false, true]);
   });
 
   test("tells the app false as the title is removed, and true as it returns past the threshold", async () => {
     const told: boolean[] = [];
-    const app = await renderHeldTitle({ title: "Places" }, (hasArrived) => {
+    const tell = (hasArrived: boolean) => {
       told.push(hasArrived);
-    });
+    };
+    const app = await renderHeader({ title: "Places", onTitleArrivedChange: tell });
 
     app.scrollContent(scrollView(), 60);
-    app.set({});
+    app.setHeader({});
 
     expect(told).toEqual([true, false]);
 
-    app.set({ title: "Places" });
+    app.setHeader({ title: "Places", onTitleArrivedChange: tell });
 
     expect(told).toEqual([true, false, true]);
   });
 
   test("tells the app nothing as the title is removed and returns below the threshold", async () => {
     const told: boolean[] = [];
-    const app = await renderHeldTitle({ title: "Places" }, (hasArrived) => {
+    const tell = (hasArrived: boolean) => {
       told.push(hasArrived);
-    });
+    };
+    const app = await renderHeader({ title: "Places", onTitleArrivedChange: tell });
 
     app.scrollContent(scrollView(), 10);
-    app.set({});
-    app.set({ title: "Places" });
+    app.setHeader({});
+    app.setHeader({ title: "Places", onTitleArrivedChange: tell });
 
     expect(told).toEqual([]);
 
     app.scrollContent(scrollView(), 28);
 
     expect(told).toEqual([true]);
+  });
+
+  test("tells nothing more to a callback the screen takes away while the title stays", async () => {
+    const told: boolean[] = [];
+    const app = await renderHeader({
+      title: "Places",
+      onTitleArrivedChange: (hasArrived) => {
+        told.push(hasArrived);
+      },
+    });
+
+    app.setHeader({ title: "Places" });
+    app.scrollContent(scrollView(), 60);
+
+    expect(told).toEqual([]);
   });
 
   test("reports a throw from onTitleArrivedChange to onError, and the title still arrives", async () => {

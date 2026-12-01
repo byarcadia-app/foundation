@@ -106,12 +106,13 @@ export function ScrollHeader({
     },
   );
 
-  // Only a change is told, from a start away. A removed title gives the large title back, told to
-  // the last callback given, since its own leaves with it. The header has settled by then, so a
+  // Only a change is told, and the title starts away. `onTitleArrivedChange` leaves the props with
+  // the title, so a removed title tells the callback it had. The header has settled by then, so a
   // throw from the app's callback goes to `onError` (ADR 0007).
-  const isTitleHeld = title !== undefined && hasTitleArrived;
+  const hasTitle = title !== undefined;
+  const isTitleHeld = hasTitle && hasTitleArrived;
   useEffect(() => {
-    if (onTitleArrivedChange !== undefined) {
+    if (hasTitle) {
       arrivalListener.current = onTitleArrivedChange;
     }
     if (isTitleHeld === toldArrived.current) {
@@ -123,7 +124,7 @@ export function ScrollHeader({
     } catch (thrown) {
       reportThrow(onError, thrown, TITLE_ARRIVED_OPERATION);
     }
-  }, [isTitleHeld, onTitleArrivedChange, onError]);
+  }, [hasTitle, isTitleHeld, onTitleArrivedChange, onError]);
 
   // The blur stays static under a fading parent: an animated `intensity` redraws it every frame.
   const bandStyle = useAnimatedStyle(() => ({
