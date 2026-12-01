@@ -449,7 +449,7 @@ type ScrollHeaderTitleProps = {
   onTitlePress?: () => void;
   /** Told each time the title takes over from the screen's own large title, or gives it back. */
   onTitleArrivedChange?: (hasArrived: boolean) => void;
-  /** The scroll at which the title starts to arrive, such as the large title's bottom edge; 0 by default. */
+  /** Where the title starts to arrive, such as the large title's bottom edge; 0 by default. */
   titleArrivalOffset?: number;
 };
 type ScrollHeaderProps = {

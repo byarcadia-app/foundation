@@ -25,9 +25,12 @@ import { usePaintedScheme } from "./use-painted-scheme.ts";
 const BAND_DISTANCE = 24;
 /** The scroll past `titleArrivalOffset` that carries the title all the way in. */
 const TITLE_DISTANCE = 56;
-/** From here past `titleArrivalOffset` the title takes a tap and VoiceOver reads it: half of its way in. */
+/** The scroll past `titleArrivalOffset` from which the title takes a tap and reaches VoiceOver. */
 const TITLE_THRESHOLD = TITLE_DISTANCE / 2;
-/** How far Dynamic Type grows the title, as far as an iOS inline navigation title, so it keeps clear of the row's buttons. */
+/**
+ * How far Dynamic Type grows the title, as far as an iOS inline navigation title, so it keeps clear
+ * of the row's buttons.
+ */
 const TITLE_MAX_FONT_SCALE = 1.3;
 /** How far the title rises as it arrives. */
 const TITLE_RISE = 8;
@@ -49,7 +52,7 @@ type ScrollHeaderTitleProps = {
   onTitlePress?: () => void;
   /** Told each time the title takes over from the screen's own large title, or gives it back. */
   onTitleArrivedChange?: (hasArrived: boolean) => void;
-  /** The scroll at which the title starts to arrive, such as the large title's bottom edge; 0 by default. */
+  /** Where the title starts to arrive, such as the large title's bottom edge; 0 by default. */
   titleArrivalOffset?: number;
 };
 
