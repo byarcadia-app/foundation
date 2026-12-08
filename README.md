@@ -55,6 +55,15 @@ Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its READM
     config/        env and app constants
   ```
 
+  `infra/` creates an SDK's client, and `providers/` wraps the app with it only when React needs
+  it. Sentry and PostHog need no wrapper with the Packages; the READMEs of
+  [`error-reporting`](packages/error-reporting/README.md#no-sentrywrap) and
+  [`analytics`](packages/analytics/README.md#no-posthogprovider) say why.
+
+- The app keeps one agent doc for `src/`, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it:
+  what each Layer holds, where a new file goes and which doc to read. A module gets a file of its
+  own only for a trap its code cannot show.
+
 - With `experiments.typedRoutes` on, run `expo customize tsconfig.json` before the type check in a
   fresh clone or in CI: Expo Router types `Href` from `.expo/types/router.d.ts`, which `expo start`
   writes, and this command writes it without Metro.

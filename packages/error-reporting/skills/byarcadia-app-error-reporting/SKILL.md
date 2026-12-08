@@ -31,8 +31,8 @@ An app with a layout of its own keeps it: put each file where the app keeps that
 never move one the app has.
 
 1. Read the app first:
-   - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, its imports in order, and its
-     `ErrorBoundary` export;
+   - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, its imports in order, its
+     `ErrorBoundary` export, and a `Sentry.wrap` around its default export;
    - `package.json`, for `@byarcadia-app/error-reporting`, `@sentry/react-native` and
      `expo.install.exclude`;
    - `app.json` or `app.config.ts`, for the `@sentry/react-native/expo` plugin, and
@@ -47,6 +47,10 @@ never move one the app has.
    imports run before its own body, so a call in the root layout's body runs after the side effects
    of every module it imports. Put the call in its own module, `src/infra/error-reporting/sentry.ts`, and import
    that first in the root layout: a throw in a later import's side effects then finds Sentry ready.
+   Wrap nothing in `Sentry.wrap`; [No Sentry.wrap](#no-sentrywrap) says why. A wrap the app already
+   has stays where it is: name it to the owner, with what it adds there, such as touch breadcrumbs,
+   which reach Sentry only once the app lists `touch`, or the app start span, once it turns tracing
+   on, and remove it only when the owner asks.
 4. Declare the app's `Operation` union and create the reporter, in `src/infra/error-reporting/index.ts`,
    as [The Operation union](#the-operation-union) says.
 5. Leave `keptBreadcrumbCategories` at `["expo.updates"]` unless the owner names another category,
@@ -159,6 +163,21 @@ in its `package.json`, so Expo's version check leaves Sentry alone:
 ```
 
 SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK needs no entry.
+
+### No Sentry.wrap
+
+The app does not wrap its root in `Sentry.wrap`. The wrapper holds no error boundary, and what it
+does add serves nothing this setup sends:
+
+- Its touch boundary records each touch as a breadcrumb, labelled with the `accessibilityLabel`,
+  the `testID` or up to 64 characters of the text of what was touched. Its category, `touch`, is
+  not in `keptBreadcrumbCategories`, so the breadcrumb filter drops each one.
+- Its profiler serves tracing: the app start span and the render spans. `createSentryOptions` sets
+  neither `tracesSampleRate` nor `tracesSampler`, so tracing stays off.
+- Its feedback provider draws Sentry's feedback form, which the app does not show.
+
+`createErrorBoundary` catches the render errors, as [createErrorBoundary](#createerrorboundary)
+shows.
 
 <!-- /README.md#setup -->
 

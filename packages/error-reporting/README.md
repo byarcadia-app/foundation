@@ -93,6 +93,21 @@ in its `package.json`, so Expo's version check leaves Sentry alone:
 
 SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK needs no entry.
 
+### No Sentry.wrap
+
+The app does not wrap its root in `Sentry.wrap`. The wrapper holds no error boundary, and what it
+does add serves nothing this setup sends:
+
+- Its touch boundary records each touch as a breadcrumb, labelled with the `accessibilityLabel`,
+  the `testID` or up to 64 characters of the text of what was touched. Its category, `touch`, is
+  not in `keptBreadcrumbCategories`, so the breadcrumb filter drops each one.
+- Its profiler serves tracing: the app start span and the render spans. `createSentryOptions` sets
+  neither `tracesSampleRate` nor `tracesSampler`, so tracing stays off.
+- Its feedback provider draws Sentry's feedback form, which the app does not show.
+
+`createErrorBoundary` catches the render errors, as [createErrorBoundary](#createerrorboundary)
+shows.
+
 ## createSentryOptions
 
 | parameter                  | type                  |                                                   |
