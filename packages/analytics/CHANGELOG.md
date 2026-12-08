@@ -1,5 +1,11 @@
 # @byarcadia-app/analytics
 
+## 0.2.1
+
+### Patch Changes
+
+- 2a02e71: The README and the agent skill show their examples in the Layers of a Consumer App's `src/` (ADR 0012): the analytics client lives in `src/infra/analytics/index.ts` and its switch in `src/infra/storage/index.ts`. The skill keeps the layout an app already has and never moves its files. No API changes.
+
 ## 0.2.0
 
 ### Minor Changes
