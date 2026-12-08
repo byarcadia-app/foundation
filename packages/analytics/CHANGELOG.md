@@ -1,5 +1,11 @@
 # @byarcadia-app/analytics
 
+## 0.2.2
+
+### Patch Changes
+
+- 07dfbde: The README and the agent skill say why the app mounts no `PostHogProvider`, and the skill names a provider the app already has to the owner rather than remove it. No API changes.
+
 ## 0.2.1
 
 ### Patch Changes
