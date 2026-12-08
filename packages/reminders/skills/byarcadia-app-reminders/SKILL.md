@@ -124,6 +124,19 @@ export const {
 });
 ```
 
+The module's entry exports what the screens and the root layout call:
+
+```ts
+// src/modules/reminders/index.ts
+export {
+  applyReminder,
+  requestReminderPermission,
+  rescheduleStoredReminder,
+  useReminderPermission,
+  useStoredReminder,
+} from "./reminders";
+```
+
 ```tsx
 // src/app/_layout.tsx
 import * as Notifications from "expo-notifications";

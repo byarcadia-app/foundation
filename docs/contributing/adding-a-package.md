@@ -78,10 +78,9 @@ Its sections follow, in this order:
 A README keeps a section it has nothing to say for, with one line that says so.
 
 An example in a README or a skill names its file by its path in the Layers of a Consumer App, such
-as `// src/infra/storage/index.ts`, and imports what another example names, through the `@/` alias:
-`@/infra/storage`, never `@/utils/storage`
-([ADR 0012](../adr/0012-consumer-apps-lay-out-src-in-layers.md)). The `## Source` section keeps the
-Source App's own paths.
+as `// src/infra/storage/index.ts`, and imports what another example names or what the Layers hold
+([ADR 0012](../adr/0012-consumer-apps-lay-out-src-in-layers.md)). The ADR's Consequences say how an
+import is written. The `## Source` section keeps the Source App's own paths.
 
 ## The versions a Package is tested on
 

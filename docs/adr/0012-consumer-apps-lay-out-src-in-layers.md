@@ -18,7 +18,7 @@ src/
   config/        env and app constants
 ```
 
-A Layer imports only from the Layers below it: `app` > `providers` > `modules` > `shared` > `infra` > `config`, `localization`. `localization` and `config` import nothing from the Layers above them. `db` sits under `modules`; it may import `infra` and the product logic its queries need. `infra` never imports `modules`.
+A Layer imports only from the Layers below it: `app` > `providers` > `modules` > `shared` > `infra` > `config`, `localization`. `localization` and `config` import nothing from the Layers above them, and `infra` never imports `modules`. `db` sits under `modules` and imports `infra`, `config` and `localization`; the one import that goes up is the product logic a query needs from a module, such as a type or a rule the module owns. `shared` and `db` import nothing from each other.
 
 Code goes where the code that imports it is, never where its file name points:
 
