@@ -1,6 +1,5 @@
 import type PostHog from "posthog-react-native";
-import { PostHogPersistedProperty } from "posthog-react-native";
-import type { PostHogOptions } from "posthog-react-native";
+import type { PostHogOptions, PostHogPersistedProperty } from "posthog-react-native";
 import { useEffect } from "react";
 
 import { createBeforeSend, OPTED_OUT_EVENT, screenNameOf } from "./before-send.ts";
@@ -30,6 +29,16 @@ export type AnalyticsConfig<Events extends EventRegistry, Person extends PropReg
   /** Builds the app's client from these options, or returns `null` without a key. */
   createClient: (options: PostHogOptions) => AnalyticsClient | null;
 };
+
+/**
+ * What a reset keeps: the build and version, so the lifecycle events do not fire as a fresh install,
+ * and the described person, which a wipe of the app's data does not change.
+ */
+const KEPT_ON_RESET = ["installed_app_build", "installed_app_version", "props"] satisfies [
+  `${PostHogPersistedProperty.InstalledAppBuild}`,
+  `${PostHogPersistedProperty.InstalledAppVersion}`,
+  `${PostHogPersistedProperty.Props}`,
+];
 
 /** The values of `properties` that are set; JSON, and so PostHog, has no `undefined`. */
 function definedValues(
@@ -88,7 +97,8 @@ export function createAnalytics<
   };
 
   const capture = (event: string, props?: Readonly<Record<string, PropValue>>) => {
-    if (__DEV__) {
+    // A Consumer App's Node test has no `__DEV__`, the global React Native sets.
+    if (typeof __DEV__ !== "undefined" && __DEV__) {
       console.info(`[analytics] ${event}`, props ?? {});
     }
 
@@ -155,13 +165,10 @@ export function createAnalytics<
       // Offline, the queue leaves under the new id rather than holding the reset back.
     }
 
-    // Kept: the build and version, so the lifecycle events do not fire as a fresh install, and the
-    // described person, which a wipe of the app's data does not change.
-    client.reset([
-      PostHogPersistedProperty.InstalledAppBuild,
-      PostHogPersistedProperty.InstalledAppVersion,
-      PostHogPersistedProperty.Props,
-    ]);
+    // SAFETY: `satisfies` holds each value to its enum member, which is that string at run time. The
+    // enum itself is never imported: that loads React Native, which a Consumer App's Node test cannot.
+    // oxlint-disable-next-line typescript/no-unsafe-enum-assignment, typescript/no-unsafe-type-assertion
+    client.reset(KEPT_ON_RESET as PostHogPersistedProperty[]);
 
     // A reset clears the opt-out with the rest.
     if (!config.storage.read()) {

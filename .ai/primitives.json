@@ -260,7 +260,8 @@
       "docs": [
         "packages/analytics/README.md#createanalytics",
         "packages/analytics/README.md#tracking",
-        "packages/analytics/README.md#the-switch"
+        "packages/analytics/README.md#the-switch",
+        "packages/analytics/README.md#testing"
       ]
     },
     {

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-analytics
-description: Set up, use and upgrade @byarcadia-app/analytics, typed PostHog analytics for a byArcadia Expo Router app. The app builds its PostHog client in createClient, declares each event and its props in one registry, and stores the analytics switch; createAnalytics returns a typed track, describePerson, screen tracking and the switch's turns, and its before_send allowlist drops whatever the registry lacks. Use when the app adds analytics, a tracked event or prop, screen tracking or a settings switch for analytics; when an event or prop never reaches PostHog; when it wires another Package's onTrackEvent to analytics; or when it bumps @byarcadia-app/analytics to a version with breaking changes.
+description: Set up, use and upgrade @byarcadia-app/analytics, typed PostHog analytics for a byArcadia Expo Router app. The app builds its PostHog client in createClient, declares each event and its props in one registry, and stores the analytics switch; createAnalytics returns a typed track, describePerson, screen tracking and the switch's turns, and its before_send allowlist drops whatever the registry lacks. Use when the app adds analytics, a tracked event or prop, screen tracking or a settings switch for analytics; when an event or prop never reaches PostHog; when it wires another Package's onTrackEvent to analytics; when it tests its registry or the allowlist; or when it bumps @byarcadia-app/analytics to a version with breaking changes.
 ---
 
 # @byarcadia-app/analytics
@@ -49,8 +49,8 @@ never move one the app has.
    ```
 
 3. Store the switch as an entry of the app's storage, on by default, as the Setup section shows.
-4. Create `src/infra/analytics/index.ts` with `createAnalytics`, the registry inline in the call. Ask the
-   owner for:
+4. Create `src/infra/analytics/index.ts` with `createAnalytics`, the registry inline in the call, or
+   in a file beside it when the app tests it, as [Testing](#testing) shows. Ask the owner for:
    - the project's API key, and its host: `https://eu.i.posthog.com` or `https://us.i.posthog.com`;
    - the events to send, each with its props, and the person properties.
 5. Call `startAnalytics()` at module scope in the root layout, and
@@ -367,6 +367,83 @@ source of the same union.
   it back after.
 
 <!-- /README.md#the-switch -->
+
+<!-- README.md#testing -->
+
+## Testing
+
+The Package ships no `./testing` entry: it takes the PostHog client from a function the app passes,
+and only types from `posthog-react-native`. So `createAnalytics` loads in a Node test, such as
+vitest's, with no React Native and no mock of the SDK. The app's own `src/infra/analytics/index.ts`
+does import the SDK, which loads React Native. To test the registry, keep it in a file beside that
+one, which both import:
+
+```ts
+// src/infra/analytics/registry.ts
+export const events = {
+  post_saved: {
+    is_first: { kind: "boolean" },
+    surface: { kind: "oneOf", values: ["onboarding", "composer"] },
+  },
+  post_deleted: {},
+} as const;
+
+export const personProperties = { is_premium: { kind: "boolean" } } as const;
+```
+
+The test returns a fake client from `createClient`. A fake that passes each event through
+`before_send`, as the SDK does, tests the allowlist too:
+
+```ts
+// src/infra/analytics/registry.test.ts
+import { createAnalytics } from "@byarcadia-app/analytics";
+import { expect, it } from "vitest";
+
+import { events, personProperties } from "./registry";
+
+it("sends a saved post with its props", () => {
+  const sent: unknown[] = [];
+  const { startAnalytics, track } = createAnalytics({
+    events,
+    personProperties,
+    environment: "test",
+    storage: { read: () => true, write: () => undefined },
+    createClient: (options) => {
+      const [allowlist] = [options.before_send ?? []].flat();
+      return {
+        capture: (event, properties) => {
+          sent.push(allowlist?.({ event, properties: { ...properties } }));
+        },
+        flush: async () => undefined,
+        optIn: async () => undefined,
+        optOut: async () => undefined,
+        register: async () => undefined,
+        reset: () => undefined,
+        screen: async () => undefined,
+        setPersonProperties: () => undefined,
+      };
+    },
+  });
+  startAnalytics();
+
+  track("post_saved", { is_first: true, surface: "composer" });
+
+  expect(sent).toEqual([
+    {
+      event: "post_saved",
+      properties: { is_first: true, surface: "composer", environment: "test" },
+    },
+  ]);
+});
+```
+
+- The allowlist returns `null` for an event it drops.
+- `track` sends nothing before `startAnalytics()`, which builds the client only while `storage.read`
+  returns `true`.
+- Without a `__DEV__` global, as in Node, `track` logs nothing. Where a test sets it to `true`,
+  `track` also calls `console.info`.
+
+<!-- /README.md#testing -->
 
 ## Turn errors into messages
 
