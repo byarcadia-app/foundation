@@ -23,6 +23,27 @@ describe("durationLabel", () => {
     expect(durationLabel("en", 24 * 3600)).toBe(nbsp("24~h 00~m"));
   });
 
+  it("leaves zero hours out of a trimmed duration in en, de and pl", () => {
+    expect(durationLabel("en", 42 * 60, "trimmed")).toBe(nbsp("42~m"));
+    expect(durationLabel("de", 42 * 60, "trimmed")).toBe(nbsp("42~Min."));
+    expect(durationLabel("pl", 42 * 60, "trimmed")).toBe(nbsp("42~min"));
+  });
+
+  it("writes a trimmed duration of an hour or more as the written one", () => {
+    for (const language of ["en", "de", "pl"]) {
+      for (const seconds of [3600, nineTwelve, 9 * 3600 + 5 * 60, 24 * 3600]) {
+        expect(durationLabel(language, seconds, "trimmed")).toBe(durationLabel(language, seconds));
+      }
+    }
+  });
+
+  it("gives minutes that lead a trimmed duration no second digit, and rounds before it trims", () => {
+    expect(durationLabel("en", 5 * 60, "trimmed")).toBe(nbsp("5~m"));
+    expect(durationLabel("en", 0, "trimmed")).toBe(nbsp("0~m"));
+    expect(durationLabel("en", 59 * 60 + 29, "trimmed")).toBe(nbsp("59~m"));
+    expect(durationLabel("en", 59 * 60 + 30, "trimmed")).toBe(nbsp("1~h 00~m"));
+  });
+
   it("rounds to the nearest minute", () => {
     expect(durationLabel("en", nineTwelve + 29)).toBe(nbsp("9~h 12~m"));
     expect(durationLabel("en", nineTwelve + 30)).toBe(nbsp("9~h 13~m"));
@@ -81,6 +102,24 @@ describe("durationChangeLabel", () => {
     expect(durationChangeLabel("pl", minusTwoFortyFive, "short")).toBe(nbsp("−2~min 45~s"));
   });
 
+  it("writes a written change in en, de and pl", () => {
+    expect(durationChangeLabel("en", 205, "written")).toBe(nbsp("+3~m 25~s"));
+    expect(durationChangeLabel("de", 205, "written")).toBe(nbsp("+3~Min. 25~Sek."));
+    expect(durationChangeLabel("pl", 205, "written")).toBe(nbsp("+3~min 25~sek."));
+    expect(durationChangeLabel("en", minusTwoFortyFive, "written")).toBe(nbsp("−2~m 45~s"));
+    expect(durationChangeLabel("en", 0, "written")).toBe(nbsp("0~s"));
+  });
+
+  it("writes a written change with the unit words of a written and a trimmed duration", () => {
+    for (const language of ["en", "de", "pl"]) {
+      const change = durationChangeLabel(language, nineTwelve, "written");
+
+      for (const style of ["written", "trimmed"] as const) {
+        expect(change.startsWith(`+${durationLabel(language, nineTwelve, style)} `)).toBe(true);
+      }
+    }
+  });
+
   it("signs a longer duration with a plus and no change with none", () => {
     expect(durationChangeLabel("en", 165, "long")).toBe(nbsp("+2~min 45~s"));
     expect(durationChangeLabel("en", 0, "long")).toBe(nbsp("0~s"));
@@ -117,7 +156,7 @@ describe("durationChangeLabel", () => {
 
   it("never parts a count and its unit, and wraps only between the parts", () => {
     for (const language of ["en", "de", "pl"]) {
-      for (const style of ["long", "short"] as const) {
+      for (const style of ["written", "long", "short"] as const) {
         const label = durationChangeLabel(language, -(3600 + 2 * 60 + 45), style);
 
         expect(label).not.toMatch(/\d [^\d]/);
