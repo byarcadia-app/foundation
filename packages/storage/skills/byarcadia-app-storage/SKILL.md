@@ -23,13 +23,18 @@ database, not in MMKV.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/storage`, `react-native-mmkv` and `zod`;
    - each `createMMKV` call, and the `id` it passes;
    - each MMKV read and write, the key strings they use, and the `?? default` each read carries.
 2. Install with pnpm, as the Install section below shows. `react-native-mmkv` is a native module, so
    the development build needs a rebuild before it runs.
-3. Keep one MMKV instance, in `src/utils/storage.ts`, and call `createStorage` with it there. An
+3. Keep one MMKV instance, in `src/infra/storage/index.ts`, and call `createStorage` with it there. An
    app that has an instance keeps its `id`: MMKV keeps each `id`'s values apart, and a new `id`
    starts empty.
 4. Declare each stored value as an entry, inline in the `createStorage` call. Its default is the
@@ -70,7 +75,7 @@ registry. The Package never creates an instance, so no read reaches MMKV's defau
 mistake.
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 import { createStorage } from "@byarcadia-app/storage";
 import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
@@ -184,7 +189,7 @@ Give such an entry a new key string, and copy the old value once, at module scop
 `createStorage` and before the first read:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 const legacyHaptics = mmkv.getBoolean("hapticsEnabled");
 if (legacyHaptics !== undefined) {
   setStored("hapticsEnabled", legacyHaptics);

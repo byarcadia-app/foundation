@@ -38,6 +38,23 @@ Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its READM
   in its `pnpm-workspace.yaml`.
 - Packages ship ESM with type declarations, and the app owns every vendor SDK
   ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- The app lays out `src/` in Layers, and each Package's examples name their files there
+  ([ADR 0012](docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)). A Layer imports only from the
+  Layers below it, and the ADR says which those are and where a file goes. An app that has a layout
+  of its own keeps it.
+
+  ```
+  src/
+    app/           Expo Router routes
+    providers/     app-wide React providers
+    modules/       features and product logic, one folder each
+    db/            the database layer
+    shared/        UI, hooks and helpers two or more modules use
+    infra/         one folder per SDK or Package wired for the whole app
+    localization/  the i18n instance and the bundles
+    config/        env and app constants
+  ```
+
 - With `experiments.typedRoutes` on, run `expo customize tsconfig.json` before the type check in a
   fresh clone or in CI: Expo Router types `Href` from `.expo/types/router.d.ts`, which `expo start`
   writes, and this command writes it without Metro.

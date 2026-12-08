@@ -83,9 +83,9 @@ import { HeroUINativeProvider } from "heroui-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Easing } from "react-native-reanimated";
 
-import { captureException } from "@/utils/capture-exception";
-import { haptics } from "@/utils/haptics";
-import { t } from "@/utils/i18n";
+import { captureException } from "@/infra/error-reporting";
+import { haptics } from "@/infra/haptics";
+import i18n from "@/localization";
 
 const PRESS = { scale: 0.97, duration: 160, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
@@ -100,9 +100,9 @@ export default function RootLayout() {
           blur={Blur}
           router={router}
           labels={{
-            done: t("common.done"),
-            cancel: t("common.cancel"),
-            confirm: t("common.confirm"),
+            done: i18n.t("common.done"),
+            cancel: i18n.t("common.cancel"),
+            confirm: i18n.t("common.confirm"),
           }}
           onError={captureException}
           pressFeedback={PRESS}>
@@ -719,19 +719,19 @@ The app's haptics switch is an entry of its own storage, on by default. With
 `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, useStored } = createStorage(mmkv, {
   hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
 });
 ```
 
 ```ts
-// src/utils/haptics.ts
+// src/infra/haptics/index.ts
 import { createHaptics } from "@byarcadia-app/ui";
 import * as Haptics from "expo-haptics";
 
-import { captureException } from "./error-reporter";
-import { getStored } from "./storage";
+import { captureException } from "@/infra/error-reporting";
+import { getStored } from "@/infra/storage";
 
 export const haptics = createHaptics({
   haptics: Haptics,
@@ -808,12 +808,12 @@ the choice wherever it keeps its settings, here in
 and passes `createColorScheme` a read and a write:
 
 ```ts
+// src/infra/color-scheme/index.ts
 import { createStorage } from "@byarcadia-app/storage";
-// src/utils/color-scheme.ts
 import { COLOR_SCHEMES, createColorScheme } from "@byarcadia-app/ui";
 import { z } from "zod";
 
-import { mmkv } from "@/utils/mmkv";
+import { mmkv } from "@/infra/storage";
 
 const { getStored, setStored } = createStorage(mmkv, {
   colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
@@ -831,7 +831,7 @@ The root layout paints the stored choice at module scope, before anything render
 // src/app/_layout.tsx
 import { Stack } from "expo-router";
 
-import { applyStoredColorScheme } from "@/utils/color-scheme";
+import { applyStoredColorScheme } from "@/infra/color-scheme";
 
 applyStoredColorScheme();
 

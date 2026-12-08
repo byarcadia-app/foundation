@@ -24,6 +24,11 @@ The data stays on the device: the Package has no sync, backup, encryption or ful
 
 Take these steps in order; the sections below hold the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/database`, `drizzle-orm`, `drizzle-kit`,
      `@tanstack/react-query`, `expo-sqlite`, `@byarcadia-app/anti-slop` and
@@ -44,8 +49,9 @@ Take these steps in order; the sections below hold the code they put in the app.
    through the app's error reporter and hides the splash screen on `"migrate"`; `renderError` is
    the app's own screen. With `@byarcadia-app/error-reporting`, add `db.migrate` and `db.seed` to
    the app's list of operations.
-8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`. Render
-   `QueryClientProvider`, and call `useAppStateFocus()` in the same component.
+8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`, in
+   `src/infra/query-client/index.ts`. Render `QueryClientProvider` in
+   `src/providers/query-provider.tsx`, and call `useAppStateFocus()` in the same component.
 9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate.
 10. Turn on the three lint rules of the Lint section: two from `anti-slop`, one native.
 11. Write a test of a query function on `openTestDb`, as the Testing section shows.
@@ -202,20 +208,18 @@ from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
-import { MigrationGate, queryClientOptions } from "@byarcadia-app/database";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MigrationGate } from "@byarcadia-app/database";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 
-import { DatabaseError } from "@/components/database-error";
 import { db } from "@/db/client";
+import { DatabaseError } from "@/db/database-error";
 import migrations from "@/db/migrations/migrations";
 import { seed } from "@/db/seed";
-import { captureException } from "@/utils/error-reporter";
+import { captureException } from "@/infra/error-reporting";
+import { QueryProvider } from "@/providers/query-provider";
 
 void SplashScreen.preventAutoHideAsync();
-
-const queryClient = new QueryClient(queryClientOptions);
 
 export default function RootLayout() {
   return (
@@ -230,9 +234,9 @@ export default function RootLayout() {
         }
       }}
       renderError={(error) => <DatabaseError message={error.message} />}>
-      <QueryClientProvider client={queryClient}>
+      <QueryProvider>
         <Stack />
-      </QueryClientProvider>
+      </QueryProvider>
     </MigrationGate>
   );
 }
@@ -240,7 +244,8 @@ export default function RootLayout() {
 
 - `migrations` is the default export of the `migrations.js` drizzle-kit writes (see
   [Migrations](#migrations)).
-- The gate sits outside `QueryClientProvider`, so no query runs before the migration.
+- The gate sits outside `QueryProvider`, the app's `QueryClientProvider` ([Reads](#reads)), so no
+  query runs before the migration.
 - `onError(cause, { operation })` is called once for each failure, with `operation` either
   `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
   neither `error-reporting` nor `expo-splash-screen`.
@@ -257,7 +262,7 @@ The seed writes the app's default rows on its first launch. Its flag lives in th
 not in the database:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   databaseSeeded: { key: "@my-app/database-seeded", schema: z.boolean(), default: false },
 });
@@ -268,7 +273,7 @@ export const { getStored, setStored } = createStorage(mmkv, {
 import type { Seed } from "@byarcadia-app/database";
 import { inArray } from "drizzle-orm";
 
-import { getStored, setStored } from "@/utils/storage";
+import { getStored, setStored } from "@/infra/storage";
 
 import type * as schema from "./schema";
 import { lists } from "./schema";
@@ -340,10 +345,10 @@ pnpm expo install expo-drizzle-studio-plugin
 ```
 
 ```tsx
-// src/components/drizzle-studio.tsx
+// src/db/drizzle-studio.tsx
 import { useDrizzleStudio } from "expo-drizzle-studio-plugin";
 
-import { sqlite } from "@/db/client";
+import { sqlite } from "./client";
 
 /** A component, so the hook mounts behind `__DEV__` without breaking the rules of hooks. */
 export function DrizzleStudio() {
@@ -360,9 +365,9 @@ export default function RootLayout() {
     <>
       {__DEV__ && <DrizzleStudio />}
       <MigrationGate db={db} migrations={migrations} onError={onError} renderError={renderError}>
-        <QueryClientProvider client={queryClient}>
+        <QueryProvider>
           <Stack />
-        </QueryClientProvider>
+        </QueryProvider>
       </MigrationGate>
     </>
   );
@@ -465,17 +470,27 @@ export function replaceItemTags(db: AppDb, itemId: number, tagIds: readonly numb
 ## Reads
 
 The app reads its rows into React through TanStack Query (ADR 0010). It creates its `QueryClient`
-once, at module scope, from `queryClientOptions`, and renders `QueryClientProvider` itself,
-with `useAppStateFocus()` in the same component. The Package has no provider component:
+once, at module scope, from `queryClientOptions`:
+
+```ts
+// src/infra/query-client/index.ts
+import { queryClientOptions } from "@byarcadia-app/database";
+import { QueryClient } from "@tanstack/react-query";
+
+/** Module scope: a client made inside a component drops the whole cache on every remount. */
+export const queryClient = new QueryClient(queryClientOptions);
+```
+
+It renders `QueryClientProvider` itself, with `useAppStateFocus()` in the same component. The
+Package has no provider component:
 
 ```tsx
 // src/providers/query-provider.tsx
-import { queryClientOptions, useAppStateFocus } from "@byarcadia-app/database";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useAppStateFocus } from "@byarcadia-app/database";
+import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-/** Module scope: a client made inside the component drops the whole cache on every remount. */
-export const queryClient = new QueryClient(queryClientOptions);
+import { queryClient } from "@/infra/query-client";
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   useAppStateFocus();
@@ -564,11 +579,11 @@ A wipe, such as a settings button that deletes all data, deletes every row in on
 clears the query cache:
 
 ```ts
-// src/utils/delete-all-data.ts
+// src/modules/settings/delete-all-data.ts
 import { db } from "@/db/client";
 import { items, lists } from "@/db/schema";
 import { seed } from "@/db/seed";
-import { queryClient } from "@/providers/query-provider";
+import { queryClient } from "@/infra/query-client";
 
 export function deleteAllData(): void {
   db.transaction((tx) => {

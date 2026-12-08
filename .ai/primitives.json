@@ -48,7 +48,8 @@
       "code": ["packages/payments/skills"],
       "docs": [
         "packages/payments/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -155,7 +156,8 @@
       "code": ["packages/error-reporting/skills"],
       "docs": [
         "packages/error-reporting/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -209,7 +211,8 @@
       "code": ["packages/storage/skills"],
       "docs": [
         "packages/storage/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -244,7 +247,8 @@
       "code": ["packages/analytics/skills"],
       "docs": [
         "packages/analytics/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -291,7 +295,8 @@
       "code": ["packages/i18n/skills"],
       "docs": [
         "packages/i18n/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -343,7 +348,8 @@
       "code": ["packages/store-review/skills"],
       "docs": [
         "packages/store-review/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -368,7 +374,8 @@
       "code": ["packages/reminders/skills"],
       "docs": [
         "packages/reminders/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -482,7 +489,8 @@
       "code": ["packages/dates/skills"],
       "docs": [
         "packages/dates/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -588,7 +596,8 @@
       "code": ["packages/database/skills"],
       "docs": [
         "packages/database/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -673,7 +682,8 @@
       "code": ["packages/biometrics/skills"],
       "docs": [
         "packages/biometrics/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -723,7 +733,8 @@
       "code": ["packages/ui/skills"],
       "docs": [
         "packages/ui/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -913,7 +924,8 @@
       "code": ["packages/data-export/skills"],
       "docs": [
         "packages/data-export/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -953,7 +965,8 @@
       "code": ["packages/search/skills"],
       "docs": [
         "packages/search/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     }
   ]

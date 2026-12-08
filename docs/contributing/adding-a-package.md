@@ -77,6 +77,11 @@ Its sections follow, in this order:
 
 A README keeps a section it has nothing to say for, with one line that says so.
 
+An example in a README or a skill names its file by its path in the Layers of a Consumer App, such
+as `// src/infra/storage/index.ts`, and imports what another example names or what the Layers hold
+([ADR 0012](../adr/0012-consumer-apps-lay-out-src-in-layers.md)). The ADR's Consequences say how an
+import is written. The `## Source` section keeps the Source App's own paths.
+
 ## The versions a Package is tested on
 
 A Package is tested on what a Consumer App on the oldest supported Expo SDK runs. That SDK is 58.
@@ -133,6 +138,8 @@ stays apart from the app's own skills. It says:
 
 - when to reach for the Package, and when to call the vendor SDK directly;
 - how to set it up in an Expo Router app, where the app owns the SDK and its init (ADR 0007);
+- where each file goes: in the Layers of ADR 0012, or where an app with a layout of its own keeps
+  that kind of file, never moving one the app has;
 - which of its errors the app reports and which it shows, and how each becomes a message;
 - how to migrate between versions: by the **Breaking:** entries of `CHANGELOG.md`, which `files`
   ships beside it.

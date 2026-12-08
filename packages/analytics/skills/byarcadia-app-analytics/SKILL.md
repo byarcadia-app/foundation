@@ -26,6 +26,11 @@ stays off unless the app sets the option after the spread, and then sends what t
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`;
    - `package.json`, for `@byarcadia-app/analytics`, `posthog-react-native`, `zod`,
@@ -44,7 +49,7 @@ Take these steps in order; the Setup section below holds the code they put in th
    ```
 
 3. Store the switch as an entry of the app's storage, on by default, as the Setup section shows.
-4. Create `src/utils/analytics.ts` with `createAnalytics`, the registry inline in the call. Ask the
+4. Create `src/infra/analytics/index.ts` with `createAnalytics`, the registry inline in the call. Ask the
    owner for:
    - the project's API key, and its host: `https://eu.i.posthog.com` or `https://us.i.posthog.com`;
    - the events to send, each with its props, and the person properties.
@@ -94,18 +99,18 @@ the IP.
 The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored, useStored } = createStorage(mmkv, {
   analyticsEnabled: { key: "@my-app/analytics-enabled", schema: z.boolean(), default: true },
 });
 ```
 
 ```ts
-// src/utils/analytics.ts
+// src/infra/analytics/index.ts
 import { createAnalytics } from "@byarcadia-app/analytics";
 import PostHog from "posthog-react-native";
 
-import { getStored, setStored } from "./storage";
+import { getStored, setStored } from "@/infra/storage";
 
 const apiKey = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
 
@@ -158,10 +163,10 @@ export function AnalyticsSwitch() {
 Start it once, at module scope in the root layout, and track screens below it:
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { Stack, useSegments } from "expo-router";
 
-import { startAnalytics, useScreenTracking } from "@/utils/analytics";
+import { startAnalytics, useScreenTracking } from "@/infra/analytics";
 
 startAnalytics();
 

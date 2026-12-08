@@ -29,7 +29,7 @@ peer is all of `expo`, so its version follows the app's Expo SDK. The app builds
 exports and merges the data it imports; the Package holds neither.
 
 ```ts
-// src/utils/data-file.ts
+// src/modules/backup/data-file.ts
 import { createDataFile } from "@byarcadia-app/data-export";
 import * as fileSystem from "expo-file-system";
 import * as z from "zod/mini";
@@ -53,7 +53,7 @@ export const { exportDataFile, importDataFile } = createDataFile({
 
 ```ts
 // src/modules/backup/export.ts
-import { exportDataFile } from "@/utils/data-file";
+import { exportDataFile } from "./data-file";
 
 export async function exportJournal(now = new Date()) {
   const journal = await getJournal(db);
@@ -71,7 +71,7 @@ export async function exportJournal(now = new Date()) {
 
 ```ts
 // src/modules/backup/import.ts
-import { importDataFile } from "@/utils/data-file";
+import { importDataFile } from "./data-file";
 
 export async function importJournal() {
   const imported = await importDataFile();

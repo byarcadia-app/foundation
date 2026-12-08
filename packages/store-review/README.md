@@ -24,7 +24,7 @@ SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its
 epoch milliseconds. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
   storeReviewAskedAt: {
@@ -36,12 +36,12 @@ export const { getStored, setStored } = createStorage(mmkv, {
 ```
 
 ```ts
-// src/utils/store-review.ts
+// src/modules/store-review/index.ts
 import { createStoreReview } from "@byarcadia-app/store-review";
 import { isAvailableAsync, requestReview } from "expo-store-review";
 
-import { track } from "./analytics";
-import { getStored, setStored } from "./storage";
+import { track } from "@/infra/analytics";
+import { getStored, setStored } from "@/infra/storage";
 
 export const { askForStoreReviewIfDue } = createStoreReview({
   isAvailableAsync,

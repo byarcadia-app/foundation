@@ -37,11 +37,11 @@ plugins: [
 ```
 
 ```ts
-// src/utils/biometrics.ts
+// src/infra/biometrics/index.ts
 import { createBiometrics } from "@byarcadia-app/biometrics";
 import * as LocalAuthentication from "expo-local-authentication";
 
-import { captureException } from "./error-reporter";
+import { captureException } from "@/infra/error-reporting";
 
 export const { canAuthenticate, authenticate, useBiometricAvailability, useBiometricLock } =
   createBiometrics({
@@ -54,7 +54,7 @@ The lock switch is an entry of the app's own storage, off by default: content no
 stays open. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored, useStored } = createStorage(mmkv, {
   biometricLockEnabled: {
     key: "@my-app/biometric-lock-enabled",
@@ -68,9 +68,9 @@ The app renders its own cover from `useBiometricLock`, above every screen, and h
 while the prompt is open:
 
 ```tsx
-// src/components/biometric-cover.tsx
-import { useBiometricLock } from "@/utils/biometrics";
-import { getStored } from "@/utils/storage";
+// src/modules/app-lock/biometric-cover.tsx
+import { useBiometricLock } from "@/infra/biometrics";
+import { getStored } from "@/infra/storage";
 
 export function BiometricCover() {
   const { t } = useTranslation();

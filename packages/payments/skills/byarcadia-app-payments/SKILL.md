@@ -28,6 +28,11 @@ An app on `@byarcadia-app/plutus` moves to this Package: see
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and the providers it renders;
    - `package.json`, for `@byarcadia-app/payments`, `@byarcadia-app/plutus` and
@@ -88,12 +93,12 @@ its `PaymentsPurchases` type leaves out `configure` and `setLogLevel`, and it im
 `react-native-purchases`.
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/payments";
 import { Stack } from "expo-router";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 
-import { captureException } from "./error-reporter";
+import { captureException } from "@/infra/error-reporting";
 
 const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
 

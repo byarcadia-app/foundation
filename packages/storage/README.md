@@ -26,7 +26,7 @@ registry. The Package never creates an instance, so no read reaches MMKV's defau
 mistake.
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 import { createStorage } from "@byarcadia-app/storage";
 import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";

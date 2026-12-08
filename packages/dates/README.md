@@ -28,7 +28,7 @@ pl, and the Polish plural rule, itself.
 The app passes i18next's active language, and its own words for today and yesterday:
 
 ```tsx
-// src/components/entry-date.tsx
+// src/modules/entries/entry-date.tsx
 import { relativeDayLabel } from "@byarcadia-app/dates";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
