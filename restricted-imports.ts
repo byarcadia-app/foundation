@@ -10,7 +10,6 @@ type RestrictedImportsRule = Extract<
 
 type PackageSourcePath = {
   name: string;
-  importNames?: string[];
   message: string;
   allowTypeImports?: boolean;
 };
@@ -40,10 +39,9 @@ const packageSourcePaths: PackageSourcePath[] = [
   },
   {
     name: "posthog-react-native",
-    importNames: ["default"],
     allowTypeImports: true,
     message:
-      "A Package takes the app's configured PostHog client and never imports the default export as a value (ADR 0007).",
+      "A Package takes the app's configured PostHog client and never imports the SDK as a value (ADR 0007): any value import loads React Native, which a Consumer App's Node test cannot.",
   },
 ];
 
