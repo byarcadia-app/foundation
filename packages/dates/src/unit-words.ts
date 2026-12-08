@@ -5,11 +5,11 @@ type PluralCategory = "one" | "few" | "many";
 
 /** How one language writes and speaks the units of a duration. */
 export type UnitWords = {
-  /** After each count of a duration and of its written change: `9 h 12 m`, `2 m 45 s`. */
+  /** After each count of a written duration and a written change: `9 h 12 m`, `2 m 45 s`. */
   written: Record<Unit, string>;
   /** After each count of a long change: `2 min 45 s`. */
   long: Record<Unit, string>;
-  /** After each count of a short change, and whether a space parts them: `2m 45s`, `2 min 45 s`. */
+  /** After each count of a short duration or change, and whether a space parts them: `2m`, `2 min`. */
   short: { units: Record<Unit, string>; spaced: boolean };
   /** Each unit in words, by plural category. */
   spoken: Record<Unit, Record<PluralCategory, string>>;
