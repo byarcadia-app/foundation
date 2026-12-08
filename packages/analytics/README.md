@@ -236,8 +236,8 @@ The Package shows nothing. Tracking never fails where the person sees it.
 The Package ships no `./testing` entry: it takes the PostHog client from a function the app passes,
 and only types from `posthog-react-native`. So `createAnalytics` loads in a Node test, such as
 vitest's, with no React Native and no mock of the SDK. The app's own `src/infra/analytics/index.ts`
-does import the SDK, which loads React Native. To test the registry, keep it in a file beside that
-one, which both import:
+does import the SDK, which loads React Native. To test the registry, move it out of that call into a
+file beside it:
 
 ```ts
 // src/infra/analytics/registry.ts
@@ -245,6 +245,7 @@ export const events = {
   post_saved: {
     is_first: { kind: "boolean" },
     surface: { kind: "oneOf", values: ["onboarding", "composer"] },
+    area_count: { kind: "integer" },
   },
   post_deleted: {},
 } as const;
@@ -252,7 +253,8 @@ export const events = {
 export const personProperties = { is_premium: { kind: "boolean" } } as const;
 ```
 
-The test returns a fake client from `createClient`. A fake that passes each event through
+`index.ts` imports both from `./registry` and passes them to `createAnalytics`, and so does the test,
+which returns a fake client from `createClient`. A fake that passes each event through
 `before_send`, as the SDK does, tests the allowlist too:
 
 ```ts
@@ -287,12 +289,12 @@ it("sends a saved post with its props", () => {
   });
   startAnalytics();
 
-  track("post_saved", { is_first: true, surface: "composer" });
+  track("post_saved", { is_first: true, surface: "composer", area_count: 2 });
 
   expect(sent).toEqual([
     {
       event: "post_saved",
-      properties: { is_first: true, surface: "composer", environment: "test" },
+      properties: { is_first: true, surface: "composer", area_count: 2, environment: "test" },
     },
   ]);
 });
