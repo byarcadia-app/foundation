@@ -40,20 +40,21 @@ export declare function monthYearLabel(language: string, date: Date): string;
 /** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
 export declare function sentenceCase(label: string, language: string): string;
 /**
- * `written` for the screen, `9 h 12 m` and `0 h 42 m`; `trimmed`, the same with zero hours left out,
- * `9 h 12 m` and `42 m`; `spoken` for a screen reader, `9 hours 12 minutes`.
+ * `written` for the screen, `0 h 42 m`; `short`, `0h 42m`, where the line has no room; `trimmed`,
+ * `42 m`, and `shortTrimmed`, `42m`, the same two with zero hours left out; `spoken` for a screen
+ * reader, `42 minutes`.
  */
-type DurationLabelStyle = "written" | "trimmed" | "spoken";
+type DurationLabelStyle = "written" | "trimmed" | "short" | "shortTrimmed" | "spoken";
 /**
- * `written`, `−2 m 45 s`, beside a `written` or `trimmed` duration, whose unit words it shares;
- * `long`, `−2 min 45 s`, where the line has room; `short`, `−2m 45s`, where it has none; `spoken`,
- * `minus 2 minutes 45 seconds`, for a screen reader.
+ * `written`, `−2 m 45 s`, beside a `written` or `trimmed` duration; `short`, `−2m 45s`, beside a
+ * `short` or `shortTrimmed` one; `long`, `−2 min 45 s`, with no duration beside it; `spoken`, `minus
+ * 2 minutes 45 seconds`, for a screen reader.
  */
 type DurationChangeLabelStyle = "written" | "long" | "short" | "spoken";
 /**
  * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
  * `9 godz. 12 min`. Under an hour, `written` reads `0 h 05 m` and `trimmed` `5 m`. A no-break space
- * (U+00A0) joins each count to its unit, so a line wraps only between the parts.
+ * (U+00A0), or none in a short English one, joins a count to its unit: a line wraps between parts.
  */
 export declare function durationLabel(language: string, seconds: number, style?: DurationLabelStyle): string;
 /**

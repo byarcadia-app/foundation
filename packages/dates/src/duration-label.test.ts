@@ -8,6 +8,7 @@ function nbsp(text: string): string {
 }
 
 const nineTwelve = 9 * 3600 + 12 * 60;
+const sevenFiftyTwo = 7 * 3600 + 52 * 60;
 const minusTwoFortyFive = -(2 * 60 + 45);
 
 describe("durationLabel", () => {
@@ -44,6 +45,37 @@ describe("durationLabel", () => {
     expect(durationLabel("en", 59 * 60 + 30, "trimmed")).toBe(nbsp("1~h 00~m"));
   });
 
+  it("writes a short duration with its hours in en, de and pl", () => {
+    expect(durationLabel("en", sevenFiftyTwo, "short")).toBe("7h 52m");
+    expect(durationLabel("de", sevenFiftyTwo, "short")).toBe(nbsp("7~h 52~min"));
+    expect(durationLabel("pl", sevenFiftyTwo, "short")).toBe(nbsp("7~h 52~min"));
+    expect(durationLabel("en", 42 * 60, "short")).toBe("0h 42m");
+    expect(durationLabel("de", 42 * 60, "short")).toBe(nbsp("0~h 42~min"));
+    expect(durationLabel("pl", 42 * 60, "short")).toBe(nbsp("0~h 42~min"));
+    expect(durationLabel("en", 0, "short")).toBe("0h 00m");
+    expect(durationLabel("de", 0, "short")).toBe(nbsp("0~h 00~min"));
+    expect(durationLabel("pl", 0, "short")).toBe(nbsp("0~h 00~min"));
+  });
+
+  it("leaves zero hours out of a short trimmed duration in en, de and pl", () => {
+    expect(durationLabel("en", 42 * 60, "shortTrimmed")).toBe("42m");
+    expect(durationLabel("de", 42 * 60, "shortTrimmed")).toBe(nbsp("42~min"));
+    expect(durationLabel("pl", 42 * 60, "shortTrimmed")).toBe(nbsp("42~min"));
+    expect(durationLabel("en", 5 * 60, "shortTrimmed")).toBe("5m");
+    expect(durationLabel("en", 0, "shortTrimmed")).toBe("0m");
+    expect(durationLabel("en", 59 * 60 + 30, "shortTrimmed")).toBe("1h 00m");
+  });
+
+  it("writes a short trimmed duration of an hour or more as the short one", () => {
+    for (const language of ["en", "de", "pl"]) {
+      for (const seconds of [3600, sevenFiftyTwo, 9 * 3600 + 5 * 60, 24 * 3600]) {
+        expect(durationLabel(language, seconds, "shortTrimmed")).toBe(
+          durationLabel(language, seconds, "short"),
+        );
+      }
+    }
+  });
+
   it("rounds to the nearest minute", () => {
     expect(durationLabel("en", nineTwelve + 29)).toBe(nbsp("9~h 12~m"));
     expect(durationLabel("en", nineTwelve + 30)).toBe(nbsp("9~h 13~m"));
@@ -75,10 +107,12 @@ describe("durationLabel", () => {
 
   it("never parts a count and its unit, and wraps only between the parts", () => {
     for (const language of ["en", "de", "pl"]) {
-      const label = durationLabel(language, nineTwelve);
+      for (const style of ["written", "trimmed", "short", "shortTrimmed"] as const) {
+        const label = durationLabel(language, nineTwelve, style);
 
-      expect(label).not.toMatch(/\d [^\d]/);
-      expect(label.split(" ")).toHaveLength(2);
+        expect(label).not.toMatch(/\d [^\d]/);
+        expect(label.split(" ")).toHaveLength(2);
+      }
     }
   });
 
@@ -115,6 +149,16 @@ describe("durationChangeLabel", () => {
       const change = durationChangeLabel(language, nineTwelve, "written");
 
       for (const style of ["written", "trimmed"] as const) {
+        expect(change.startsWith(`+${durationLabel(language, nineTwelve, style)} `)).toBe(true);
+      }
+    }
+  });
+
+  it("writes a short change with the unit words of a short and a short trimmed duration", () => {
+    for (const language of ["en", "de", "pl"]) {
+      const change = durationChangeLabel(language, nineTwelve, "short");
+
+      for (const style of ["short", "shortTrimmed"] as const) {
         expect(change.startsWith(`+${durationLabel(language, nineTwelve, style)} `)).toBe(true);
       }
     }

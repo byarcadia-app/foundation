@@ -2,15 +2,16 @@ import { spokenCount, unitWords } from "./unit-words.ts";
 import type { Unit, UnitWords } from "./unit-words.ts";
 
 /**
- * `written` for the screen, `9 h 12 m` and `0 h 42 m`; `trimmed`, the same with zero hours left out,
- * `9 h 12 m` and `42 m`; `spoken` for a screen reader, `9 hours 12 minutes`.
+ * `written` for the screen, `0 h 42 m`; `short`, `0h 42m`, where the line has no room; `trimmed`,
+ * `42 m`, and `shortTrimmed`, `42m`, the same two with zero hours left out; `spoken` for a screen
+ * reader, `42 minutes`.
  */
-export type DurationLabelStyle = "written" | "trimmed" | "spoken";
+export type DurationLabelStyle = "written" | "trimmed" | "short" | "shortTrimmed" | "spoken";
 
 /**
- * `written`, `−2 m 45 s`, beside a `written` or `trimmed` duration, whose unit words it shares;
- * `long`, `−2 min 45 s`, where the line has room; `short`, `−2m 45s`, where it has none; `spoken`,
- * `minus 2 minutes 45 seconds`, for a screen reader.
+ * `written`, `−2 m 45 s`, beside a `written` or `trimmed` duration; `short`, `−2m 45s`, beside a
+ * `short` or `shortTrimmed` one; `long`, `−2 min 45 s`, with no duration beside it; `spoken`, `minus
+ * 2 minutes 45 seconds`, for a screen reader.
  */
 export type DurationChangeLabelStyle = "written" | "long" | "short" | "spoken";
 
@@ -29,7 +30,14 @@ function twoDigits(count: number): string {
   return String(count).padStart(2, "0");
 }
 
-function joinParts(parts: Part[], units: Record<Unit, string>, gap: string): string {
+function joinParts(
+  words: UnitWords,
+  notation: "written" | "long" | "short",
+  parts: Part[],
+): string {
+  const units = notation === "short" ? words.short.units : words[notation];
+  const gap = notation !== "short" || words.short.spaced ? NO_BREAK_SPACE : "";
+
   return parts
     .map(
       (part, index) =>
@@ -51,7 +59,7 @@ function spokenParts(words: UnitWords, parts: Part[], zeroUnit: Unit): string {
 /**
  * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
  * `9 godz. 12 min`. Under an hour, `written` reads `0 h 05 m` and `trimmed` `5 m`. A no-break space
- * (U+00A0) joins each count to its unit, so a line wraps only between the parts.
+ * (U+00A0), or none in a short English one, joins a count to its unit: a line wraps between parts.
  */
 export function durationLabel(
   language: string,
@@ -75,9 +83,10 @@ export function durationLabel(
     return spokenParts(words, parts, "minute");
   }
 
-  const shown = style === "trimmed" && hours === 0 ? parts.slice(1) : parts;
+  const notation = style === "short" || style === "shortTrimmed" ? "short" : "written";
+  const trims = style === "trimmed" || style === "shortTrimmed";
 
-  return joinParts(shown, words.written, NO_BREAK_SPACE);
+  return joinParts(words, notation, trims && hours === 0 ? parts.slice(1) : parts);
 }
 
 function changeParts(magnitude: number): Part[] {
@@ -118,9 +127,7 @@ export function durationChangeLabel(
     return `${shorter ? words.minus : words.plus} ${spoken}`;
   }
 
-  const units = style === "short" ? words.short.units : words[style];
-  const gap = style !== "short" || words.short.spaced ? NO_BREAK_SPACE : "";
-  const label = joinParts(parts, units, gap);
+  const label = joinParts(words, style, parts);
 
   if (magnitude === 0) {
     return label;
