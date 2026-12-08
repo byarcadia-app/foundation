@@ -60,7 +60,7 @@ export declare function durationLabel(language: string, seconds: number, style?:
 /**
  * How much a duration changed, signed and rounded to the nearest second: `−2 m 45 s`,
  * `−2 min 45 s`, `−2m 45s`, `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two
- * digits, and no change reads `0 s` with no sign. A no-break space joins a count to its unit.
+ * digits, and no change reads `0 s` with no sign. A no-break space, or none, joins count and unit.
  */
 export declare function durationChangeLabel(language: string, seconds: number, style: DurationChangeLabelStyle): string;
 /** The month as `YYYY-MM`, for a route segment or a key. */
