@@ -1,5 +1,11 @@
 # @byarcadia-app/payments
 
+## 0.7.1
+
+### Patch Changes
+
+- 2a02e71: The README and the agent skill show their examples in the Layers of a Consumer App's `src/` (ADR 0012): the root layout is `src/app/_layout.tsx`, and it imports `captureException` from `@/infra/error-reporting`. The skill keeps the layout an app already has and never moves its files. No API changes.
+
 ## 0.7.0
 
 ### Minor Changes

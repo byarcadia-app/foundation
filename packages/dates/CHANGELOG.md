@@ -1,5 +1,11 @@
 # @byarcadia-app/dates
 
+## 0.5.1
+
+### Patch Changes
+
+- 2a02e71: The README and the agent skill show their examples in the Layers of a Consumer App's `src/` (ADR 0012): the entry date component lives in the module that owns it, `src/modules/entries/`. The skill keeps the layout an app already has and never moves its files. No API changes.
+
 ## 0.5.0
 
 ### Minor Changes
