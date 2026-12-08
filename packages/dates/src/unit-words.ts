@@ -5,8 +5,8 @@ type PluralCategory = "one" | "few" | "many";
 
 /** How one language writes and speaks the units of a duration. */
 export type UnitWords = {
-  /** After an hour and a minute count in `durationLabel`: `9 h 12 m`. */
-  written: Record<"hour" | "minute", string>;
+  /** After each count of a duration and of its written change: `9 h 12 m`, `2 m 45 s`. */
+  written: Record<Unit, string>;
   /** After each count of a long change: `2 min 45 s`. */
   long: Record<Unit, string>;
   /** After each count of a short change, and whether a space parts them: `2m 45s`, `2 min 45 s`. */
@@ -38,7 +38,7 @@ function polishPluralCategory(count: number): PluralCategory {
 }
 
 const english: UnitWords = {
-  written: { hour: "h", minute: "m" },
+  written: { hour: "h", minute: "m", second: "s" },
   long: { hour: "h", minute: "min", second: "s" },
   short: { units: { hour: "h", minute: "m", second: "s" }, spaced: false },
   spoken: {
@@ -52,7 +52,7 @@ const english: UnitWords = {
 };
 
 const german: UnitWords = {
-  written: { hour: "Std.", minute: "Min." },
+  written: { hour: "Std.", minute: "Min.", second: "Sek." },
   long: { hour: "Std.", minute: "Min.", second: "Sek." },
   short: { units: { hour: "h", minute: "min", second: "s" }, spaced: true },
   spoken: {
@@ -66,7 +66,7 @@ const german: UnitWords = {
 };
 
 const polish: UnitWords = {
-  written: { hour: "godz.", minute: "min" },
+  written: { hour: "godz.", minute: "min", second: "sek." },
   long: { hour: "godz.", minute: "min", second: "sek." },
   short: { units: { hour: "h", minute: "min", second: "s" }, spaced: true },
   spoken: {

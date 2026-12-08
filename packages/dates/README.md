@@ -188,22 +188,42 @@ time zone, rounded to the nearest minute:
 the nearest minute. `durationChangeLabel(language, seconds, style)` writes how much a span changed,
 signed and rounded to the nearest second:
 
-| export                                          | `en`                         | `de`                          | `pl`                       |
-| ----------------------------------------------- | ---------------------------- | ----------------------------- | -------------------------- |
-| `durationLabel(language, 33120)`                | `9 h 12 m`                   | `9 Std. 12 Min.`              | `9 godz. 12 min`           |
-| `durationLabel(language, 33120, "spoken")`      | `9 hours 12 minutes`         | `9 Stunden 12 Minuten`        | `9 godzin 12 minut`        |
-| `durationChangeLabel(language, -165, "long")`   | `−2 min 45 s`                | `−2 Min. 45 Sek.`             | `−2 min 45 sek.`           |
-| `durationChangeLabel(language, -165, "short")`  | `−2m 45s`                    | `−2 min 45 s`                 | `−2 min 45 s`              |
-| `durationChangeLabel(language, -165, "spoken")` | `minus 2 minutes 45 seconds` | `minus 2 Minuten 45 Sekunden` | `minus 2 minuty 45 sekund` |
+| export                                           | `en`                         | `de`                          | `pl`                       |
+| ------------------------------------------------ | ---------------------------- | ----------------------------- | -------------------------- |
+| `durationLabel(language, 33120)`                 | `9 h 12 m`                   | `9 Std. 12 Min.`              | `9 godz. 12 min`           |
+| `durationLabel(language, 2520)`                  | `0 h 42 m`                   | `0 Std. 42 Min.`              | `0 godz. 42 min`           |
+| `durationLabel(language, 2520, "trimmed")`       | `42 m`                       | `42 Min.`                     | `42 min`                   |
+| `durationLabel(language, 33120, "spoken")`       | `9 hours 12 minutes`         | `9 Stunden 12 Minuten`        | `9 godzin 12 minut`        |
+| `durationChangeLabel(language, -165, "written")` | `−2 m 45 s`                  | `−2 Min. 45 Sek.`             | `−2 min 45 sek.`           |
+| `durationChangeLabel(language, -165, "long")`    | `−2 min 45 s`                | `−2 Min. 45 Sek.`             | `−2 min 45 sek.`           |
+| `durationChangeLabel(language, -165, "short")`   | `−2m 45s`                    | `−2 min 45 s`                 | `−2 min 45 s`              |
+| `durationChangeLabel(language, -165, "spoken")`  | `minus 2 minutes 45 seconds` | `minus 2 Minuten 45 Sekunden` | `minus 2 minuty 45 sekund` |
 
-- `durationLabel` always shows the hours, and the minutes in two digits: `0 h 05 m`, `24 h 00 m`.
-  `style` defaults to `"written"`.
+Beside a duration on screen, write its change in `written`. It takes the unit words of both
+`written` and `trimmed`, in each language:
+
+| `durationLabel` | `durationChangeLabel` | `en`                    | `de`                                | `pl`                               |
+| --------------- | --------------------- | ----------------------- | ----------------------------------- | ---------------------------------- |
+| `"written"`     | `"written"`           | `9 h 05 m`, `+3 m 25 s` | `9 Std. 05 Min.`, `+3 Min. 25 Sek.` | `9 godz. 05 min`, `+3 min 25 sek.` |
+| `"trimmed"`     | `"written"`           | `42 m`, `+3 m 25 s`     | `42 Min.`, `+3 Min. 25 Sek.`        | `42 min`, `+3 min 25 sek.`         |
+
+`long` and `short` suit a change that stands without a duration. Beside one they can mix two
+notations: `long` writes `min` against `m` in en, and `short` writes `h`, `min` and `s` in de and
+pl, where a duration writes `Std.` and `Min.`, or `godz.` and `min`. `spoken` pairs with `spoken`.
+
+- `written` always shows the hours, and the minutes in two digits: `0 h 05 m`, `24 h 00 m`. `style`
+  defaults to `"written"`.
+- `trimmed` leaves out zero hours, and the minutes then take no second digit: `42 m`, `5 m`, `0 m`.
+  From an hour up it reads as `written`: `9 h 05 m`. It suits a countdown, such as the light left
+  today; `written` suits a column, where every row keeps both units.
 - `durationChangeLabel` leads with its largest unit, and each unit after it takes two digits:
   `−45 s`, `−2 min 05 s`, `+1 h 02 min 45 s`. A shorter span reads `−` (U+2212), a longer one `+`,
   and no change `0 s`, with no sign. A half second rounds away from zero.
-- `long` fits a line with room and `short` one without, such as a widget.
-- A no-break space (U+00A0) joins each count to its unit in `written`, `long` and `short`, so a line
-  wraps between the parts, after `1 h`, and never leaves a unit alone. `spoken` uses plain spaces.
+- Without a duration beside it, `long` fits a line with room and `short` one without, such as a
+  widget.
+- A no-break space (U+00A0) joins each count to its unit in every style but `spoken`, which
+  uses plain spaces, so a line wraps between the parts, after `1 h`, and never leaves a unit alone.
+  `short` in en writes no space there: `−2m 45s`.
 - `spoken` names each unit in words, for a screen reader's `accessibilityLabel`, and leaves out a
   unit it does not count: `24 hours`, `minus 45 seconds`. It takes each language's plural forms:
   `1 minuta`, `2 minuty`, `5 minut`, `22 minuty`, `12 minut`.

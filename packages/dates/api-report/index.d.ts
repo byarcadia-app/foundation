@@ -39,23 +39,27 @@ export declare function monthLabel(language: string, date: Date, now?: Date): st
 export declare function monthYearLabel(language: string, date: Date): string;
 /** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
 export declare function sentenceCase(label: string, language: string): string;
-/** `written` for the screen, `9 h 12 m`; `spoken` for a screen reader, `9 hours 12 minutes`. */
-type DurationLabelStyle = "written" | "spoken";
 /**
+ * `written` for the screen, `9 h 12 m` and `0 h 42 m`; `trimmed`, the same with zero hours left out,
+ * `9 h 12 m` and `42 m`; `spoken` for a screen reader, `9 hours 12 minutes`.
+ */
+type DurationLabelStyle = "written" | "trimmed" | "spoken";
+/**
+ * `written`, `−2 m 45 s`, beside a `written` or `trimmed` duration, whose unit words it shares;
  * `long`, `−2 min 45 s`, where the line has room; `short`, `−2m 45s`, where it has none; `spoken`,
  * `minus 2 minutes 45 seconds`, for a screen reader.
  */
-type DurationChangeLabelStyle = "long" | "short" | "spoken";
+type DurationChangeLabelStyle = "written" | "long" | "short" | "spoken";
 /**
  * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
- * `9 godz. 12 min`. The hours always show and the minutes take two digits: `0 h 05 m`, `24 h 00 m`.
- * A no-break space (U+00A0) joins each count to its unit, so a line wraps only between the parts.
+ * `9 godz. 12 min`. Under an hour, `written` reads `0 h 05 m` and `trimmed` `5 m`. A no-break space
+ * (U+00A0) joins each count to its unit, so a line wraps only between the parts.
  */
 export declare function durationLabel(language: string, seconds: number, style?: DurationLabelStyle): string;
 /**
- * How much a duration changed, signed and rounded to the nearest second: `−2 min 45 s`, `−2m 45s`,
- * `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two digits, and no change
- * reads `0 s` with no sign. A no-break space joins a count to its unit.
+ * How much a duration changed, signed and rounded to the nearest second: `−2 m 45 s`,
+ * `−2 min 45 s`, `−2m 45s`, `+1 h 02 min 45 s`. The largest unit leads, each one after it takes two
+ * digits, and no change reads `0 s` with no sign. A no-break space joins a count to its unit.
  */
 export declare function durationChangeLabel(language: string, seconds: number, style: DurationChangeLabelStyle): string;
 /** The month as `YYYY-MM`, for a route segment or a key. */
