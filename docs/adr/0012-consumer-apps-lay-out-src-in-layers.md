@@ -29,6 +29,13 @@ Code goes where the code that imports it is, never where its file name points:
 - UI, a hook or a helper that two or more modules use and that holds no product logic goes in `shared/`.
 - Product logic stays in `modules/` even when every screen uses it. In doubt, the module.
 
+Code that others import enters through an `index.ts` where the folder has files of its own to keep private, and file by file where every file is public:
+
+- Each folder of `modules/` and `infra/` is entered through its own `index.ts`, such as `@/modules/reminders` or `@/infra/storage`.
+- `db/`, `config/` and `localization/` are each entered through one `index.ts`, such as `@/db`, `@/config` or `@/localization`. A test may read a translation bundle of `localization/` directly.
+- `shared/` and `providers/` have no `index.ts` and are imported file by file, such as `@/shared/hooks/use-now`. Their files are independent and all public, so an `index.ts` would hide nothing and would load every file for one import.
+- An `index.ts` another Layer enters through names each export, never `export *`, so the file itself lists what the Layer offers.
+
 The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its agent skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
 
 An app that already has a layout of its own keeps it. Grateful Me, the Source App, does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
@@ -38,6 +45,7 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 - **A flat `src/utils/` and `src/components/`**, as the Package examples showed. Each new file has an obvious home, and the folder grows without a boundary: a storage instance, a reminder schedule and a crash screen sit side by side, and nothing says which may import which.
 - **Everything in `src/modules/`**, the SDK wiring a module of its own. One rule, but storage, analytics and error reporting are what every feature imports, so every module would import from several others, and the direction between them would be gone.
 - **Feature-Sliced Design's full Layer set**, with `processes`, `pages`, `widgets`, `features`, `entities` and `shared`. It holds the direction this record wants, with more Layers than an app of this size has code for, and Expo Router already owns the pages as `app/`.
+- **An `index.ts` in every Layer**, `shared/` and `providers/` included. Every import would read the same, at the cost of loading every hook, helper and component of `shared/` for one of them.
 - **An `AGENTS.md` in every Layer and module**. Each folder explains itself, and the files repeat what the code and this record already say, so an agent reads more and the copies drift apart.
 - **A starter each app copies**, with the folders in place. ADR 0006 rules it out: a fix to a copied file has to reach each copy by hand.
 
@@ -45,4 +53,4 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 
 - A Package README names each example's file by its path in these Layers, such as `// src/infra/storage/index.ts`, and imports through the `@/` alias of `src/`: `@/infra/storage`, `@/modules/reminders`, `@/localization`. Within one module or one `infra/` folder, a file imports its neighbour by a relative path. Its `## Source` section keeps the paths of Grateful Me.
 - Each agent skill points at this record before its setup steps: its paths follow these Layers, an app with a layout of its own keeps it, and the skill never moves a file the app has. A step that tells the agent to read what the app has may name both `src/app/_layout.tsx` and `app/_layout.tsx`.
-- No lint preset holds the direction yet. It comes to Foundation, as a rule of `oxlint-config` or `anti-slop`, when a second Consumer App needs it.
+- No lint preset holds the direction or the ban on `export *` yet. It comes to Foundation, as a rule of `oxlint-config` or `anti-slop`, when a second Consumer App needs it.
