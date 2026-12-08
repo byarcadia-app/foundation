@@ -55,15 +55,19 @@ never move one the app has.
    - the events to send, each with its props, and the person properties.
 5. Call `startAnalytics()` at module scope in the root layout, and
    `useScreenTracking(useSegments())` in its component.
-6. Add the key to `.env.local` as `EXPO_PUBLIC_POSTHOG_API_KEY=`, and the environment as
+6. Mount no `PostHogProvider`; [No PostHogProvider](#no-posthogprovider) says why. A provider the
+   app already has stays where it is: name it to the owner, with what it adds there, such as a second
+   `$screen` for each screen or a client of its own built from a project token, and remove it only when the owner
+   asks.
+7. Add the key to `.env.local` as `EXPO_PUBLIC_POSTHOG_API_KEY=`, and the environment as
    `EXPO_PUBLIC_ENVIRONMENT=`, and the empty variables to `.env.example` when the app has one. An
    EAS build reads them from the EAS environment its build profile names in `eas.json`.
-7. Track the events of every other Package, as
+8. Track the events of every other Package, as
    [Events from another Package](#events-from-another-package) shows.
-8. Point the settings switch at `turnAnalyticsOff` and `turnAnalyticsOn`, and a data wipe at
+9. Point the settings switch at `turnAnalyticsOff` and `turnAnalyticsOn`, and a data wipe at
    `resetAnalytics`, as [The switch](#the-switch) says.
-9. Run the app's type check, then the app: in development each `track` logs `[analytics] <event>`
-   with its props. PostHog's activity view shows what passed the allowlist.
+10. Run the app's type check, then the app: in development each `track` logs `[analytics] <event>`
+    with its props. PostHog's activity view shows what passed the allowlist.
 
 <!-- README.md#install -->
 
@@ -176,6 +180,22 @@ export default function RootLayout() {
   return <Stack />;
 }
 ```
+
+### No PostHogProvider
+
+The app mounts no `PostHogProvider`. The Package does without it, and what the provider adds stays
+out:
+
+- The client captures the lifecycle events itself, as `new PostHog` starts, without a provider.
+- `useScreenTracking` sends the screens, named by their route template. The provider tracks
+  screens too, on by default, by React Navigation's route name, so a screen can arrive twice.
+- `track`, `describePerson` and the switch's turns hold the client themselves, so they work outside
+  React too. No component needs `usePostHog`.
+- The provider's touch autocapture, off until its `autocapture` prop turns it on, records the
+  `children` text and the `accessibilityLabel` of what was touched, which can be what a person
+  wrote. The allowlist drops `$autocapture`.
+- With the switch off, no client exists to provide. Given a project token instead of a client, the
+  provider builds one of its own, whatever the switch says.
 
 <!-- /README.md#setup -->
 

@@ -24,9 +24,12 @@ Code goes where the code that imports it is, never where its file name points:
 
 - Code one module uses stays in that module.
 - Code that wires an SDK or a Package for the whole app goes in `infra/<name>/`, such as `infra/storage/` or `infra/error-reporting/`. The Sentry init is a file of its own there, `infra/error-reporting/sentry.ts`, which the root layout imports first.
+- `infra/<name>/` creates an SDK's client, and `providers/` wraps the app with it only when React needs that client, such as `QueryClientProvider`. Sentry and PostHog need no wrapper with Foundation's Packages: the READMEs of `@byarcadia-app/error-reporting` and `@byarcadia-app/analytics` say why.
 - Code that wires a Package for one feature and holds that feature's logic goes in that feature's module, such as the reminders in `modules/reminders/`.
 - UI, a hook or a helper that two or more modules use and that holds no product logic goes in `shared/`.
 - Product logic stays in `modules/` even when every screen uses it. In doubt, the module.
+
+The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its agent skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
 
 An app that already has a layout of its own keeps it. Grateful Me, the Source App, does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
 
@@ -35,6 +38,7 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 - **A flat `src/utils/` and `src/components/`**, as the Package examples showed. Each new file has an obvious home, and the folder grows without a boundary: a storage instance, a reminder schedule and a crash screen sit side by side, and nothing says which may import which.
 - **Everything in `src/modules/`**, the SDK wiring a module of its own. One rule, but storage, analytics and error reporting are what every feature imports, so every module would import from several others, and the direction between them would be gone.
 - **Feature-Sliced Design's full Layer set**, with `processes`, `pages`, `widgets`, `features`, `entities` and `shared`. It holds the direction this record wants, with more Layers than an app of this size has code for, and Expo Router already owns the pages as `app/`.
+- **An `AGENTS.md` in every Layer and module**. Each folder explains itself, and the files repeat what the code and this record already say, so an agent reads more and the copies drift apart.
 - **A starter each app copies**, with the folders in place. ADR 0006 rules it out: a fix to a copied file has to reach each copy by hand.
 
 ## Consequences
