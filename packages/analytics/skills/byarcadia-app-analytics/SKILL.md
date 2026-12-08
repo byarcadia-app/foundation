@@ -56,8 +56,8 @@ never move one the app has.
 5. Call `startAnalytics()` at module scope in the root layout, and
    `useScreenTracking(useSegments())` in its component.
 6. Mount no `PostHogProvider`; [No PostHogProvider](#no-posthogprovider) says why. A provider the
-   app already has stays where it is: name it to the owner, with what it adds there, such as touch
-   autocapture or a client of its own built from an API key, and remove it only when the owner
+   app already has stays where it is: name it to the owner, with what it adds there, such as a second
+   `$screen` for each screen or a client of its own built from a project token, and remove it only when the owner
    asks.
 7. Add the key to `.env.local` as `EXPO_PUBLIC_POSTHOG_API_KEY=`, and the environment as
    `EXPO_PUBLIC_ENVIRONMENT=`, and the empty variables to `.env.example` when the app has one. An
@@ -187,13 +187,14 @@ The app mounts no `PostHogProvider`. The Package does without it, and what the p
 out:
 
 - The client captures the lifecycle events itself, as `new PostHog` starts, without a provider.
-- `useScreenTracking` sends the screens, named by their route template.
+- `useScreenTracking` sends the screens, named by their route template. The provider tracks
+  screens too, on by default, by React Navigation's route name, so a screen can arrive twice.
 - `track`, `describePerson` and the switch's turns hold the client themselves, so they work outside
   React too. No component needs `usePostHog`.
-- The provider's touch autocapture records the `children` text and the `accessibilityLabel` of what
-  was touched, which can be what a person wrote. The allowlist drops `$autocapture`, so it only
-  costs work on the device.
-- With the switch off, no client exists to provide. Given an API key instead of a client, the
+- The provider's touch autocapture, off until its `autocapture` prop turns it on, records the
+  `children` text and the `accessibilityLabel` of what was touched, which can be what a person
+  wrote. The allowlist drops `$autocapture`.
+- With the switch off, no client exists to provide. Given a project token instead of a client, the
   provider builds one of its own, whatever the switch says.
 
 <!-- /README.md#setup -->

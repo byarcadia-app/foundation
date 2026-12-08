@@ -113,13 +113,14 @@ The app mounts no `PostHogProvider`. The Package does without it, and what the p
 out:
 
 - The client captures the lifecycle events itself, as `new PostHog` starts, without a provider.
-- `useScreenTracking` sends the screens, named by their route template.
+- `useScreenTracking` sends the screens, named by their route template. The provider tracks
+  screens too, on by default, by React Navigation's route name, so a screen can arrive twice.
 - `track`, `describePerson` and the switch's turns hold the client themselves, so they work outside
   React too. No component needs `usePostHog`.
-- The provider's touch autocapture records the `children` text and the `accessibilityLabel` of what
-  was touched, which can be what a person wrote. The allowlist drops `$autocapture`, so it only
-  costs work on the device.
-- With the switch off, no client exists to provide. Given an API key instead of a client, the
+- The provider's touch autocapture, off until its `autocapture` prop turns it on, records the
+  `children` text and the `accessibilityLabel` of what was touched, which can be what a person
+  wrote. The allowlist drops `$autocapture`.
+- With the switch off, no client exists to provide. Given a project token instead of a client, the
   provider builds one of its own, whatever the switch says.
 
 ## createAnalytics
