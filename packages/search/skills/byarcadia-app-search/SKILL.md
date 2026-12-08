@@ -24,6 +24,11 @@ on the device only. Ranking, fuzzy matching and typo tolerance are out of the Pa
 The Package needs no provider and no native code. Take these steps in order; the Setup section below
 holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/search`;
    - each place the app compares text for a search: `toLowerCase()`, `toLocaleLowerCase()`,
@@ -67,7 +72,7 @@ once, folds each row it compares against, and passes the folded query to `matchR
 row:
 
 ```tsx
-// src/components/search-result.tsx
+// src/modules/search/search-result.tsx
 import { foldForSearch, matchRanges } from "@byarcadia-app/search";
 import { Text } from "react-native";
 

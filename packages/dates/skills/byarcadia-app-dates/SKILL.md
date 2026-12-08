@@ -28,6 +28,11 @@ Call `Intl.DateTimeFormat` directly for a format the labels below do not cover, 
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/dates`, `i18next` and `react-i18next`;
    - the app's own date helpers: each `toLocaleDateString`, `toLocaleTimeString`,
@@ -73,7 +78,7 @@ pl, and the Polish plural rule, itself.
 The app passes i18next's active language, and its own words for today and yesterday:
 
 ```tsx
-// src/components/entry-date.tsx
+// src/modules/entries/entry-date.tsx
 import { relativeDayLabel } from "@byarcadia-app/dates";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";

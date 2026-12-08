@@ -24,6 +24,11 @@ owns both, so every call stays in reach.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and its imports in order;
    - `package.json`, for `@byarcadia-app/i18n`, `i18next`, `react-i18next` and
@@ -33,12 +38,12 @@ Take these steps in order; the Setup section below holds the code they put in th
      declaration on `i18next`.
 2. Install with pnpm, as the Install section below shows. `expo-localization` is a native module, so
    the development build needs a rebuild before it runs.
-3. Create `src/utils/i18n.ts` as the Setup does: `createI18n` first, then
+3. Create `src/localization/i18n.ts` as the Setup does: `createI18n` first, then
    `i18n.use(initReactI18next).init(initOptions())`, once, in that module.
    [Plural rules before init](#plural-rules-before-init) says why the order holds.
 4. Give each language of `resources` a plural rule: `englishPluralRule`, `polishPluralRule`, or the
    app's own, as the Plural rules section below shows.
-5. Import `@/utils/i18n` in the root layout before any module that renders or calls `t`. When the
+5. Import `@/localization` in the root layout before any module that renders or calls `t`. When the
    app reports errors to Sentry, its Sentry module comes first, and this one second.
 6. Keep react-i18next on the default instance, as [The app's react-i18next](#the-apps-react-i18next)
    says.
@@ -76,14 +81,14 @@ The Package never calls `init` and never imports react-i18next or expo-localizat
 `getLocales` in.
 
 ```ts
-// src/utils/i18n.ts
+// src/localization/i18n.ts
 import { createI18n, englishPluralRule, polishPluralRule } from "@byarcadia-app/i18n";
 import { getLocales } from "expo-localization";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
-import en from "@/localization/en/translation.json";
-import pl from "@/localization/pl/translation.json";
+import en from "./en/translation.json";
+import pl from "./pl/translation.json";
 
 export const { initOptions, getDeviceLanguage, isSupportedLanguage } = createI18n({
   resources: { en: { translation: en }, pl: { translation: pl } },
@@ -95,6 +100,14 @@ export const { initOptions, getDeviceLanguage, isSupportedLanguage } = createI18
 void i18n.use(initReactI18next).init(initOptions());
 
 export default i18n;
+```
+
+The rest of the app imports the instance through the folder's entry, so `@/localization` runs the
+init:
+
+```ts
+// src/localization/index.ts
+export { default } from "./i18n";
 ```
 
 <!-- /README.md#setup -->

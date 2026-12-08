@@ -21,11 +21,11 @@ pnpm add @byarcadia-app/error-reporting @sentry/react-native
 
 ## Setup
 
-The app installs Sentry and initializes it once, at its root. The Package builds the options and
-never calls `Sentry.init` itself.
+The app installs Sentry and initializes it once, in a file of its own. The Package builds the
+options and never calls `Sentry.init` itself.
 
 ```ts
-// app/_layout.tsx
+// src/infra/error-reporting/sentry.ts
 import { createSentryOptions } from "@byarcadia-app/error-reporting";
 import * as Sentry from "@sentry/react-native";
 
@@ -38,15 +38,24 @@ Sentry.init(
 );
 ```
 
+The root layout imports it first, so a throw in a later import's side effects finds Sentry ready:
+
+```tsx
+// src/app/_layout.tsx
+import "@/infra/error-reporting/sentry";
+```
+
 Create the reporter once, typed by the app's own list of operations:
 
 ```ts
-// src/utils/error-reporter.ts
+// src/infra/error-reporting/index.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
 type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
+
+export { CrashScreen } from "./crash-screen";
 ```
 
 ```ts
@@ -152,12 +161,11 @@ exports as expo-router's `ErrorBoundary`. It reports the render error once, unde
 | `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { createErrorBoundary } from "@byarcadia-app/error-reporting";
 import * as SplashScreen from "expo-splash-screen";
 
-import { CrashScreen } from "@/components/crash-screen";
-import { captureException, reportRejection } from "@/utils/error-reporter";
+import { captureException, CrashScreen, reportRejection } from "@/infra/error-reporting";
 
 export const ErrorBoundary = createErrorBoundary({
   reporter: { captureException, reportRejection },

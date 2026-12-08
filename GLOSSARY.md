@@ -20,6 +20,10 @@ _Avoid_: API snapshot, type snapshot
 A byArcadia Expo app, in its own repository, that installs Packages and Tools from npm.
 _Avoid_: client, host app, user
 
+**Layer**:
+One top-level folder of a Consumer App's `src/`, such as `infra/` or `modules/`, that imports only from the Layers below it. `docs/adr/0012-consumer-apps-lay-out-src-in-layers.md` lists the eight, their direction and where a file goes.
+_Avoid_: tier, slice, level
+
 **Source App**:
 A byArcadia Expo app whose code a Package is extracted from. It keeps its own copy and need not install the Package.
 _Avoid_: reference app, example app, donor app

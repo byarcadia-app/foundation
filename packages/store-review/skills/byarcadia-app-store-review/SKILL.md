@@ -23,6 +23,11 @@ person opens it on purpose, and iOS does not limit it.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/store-review`, `@byarcadia-app/storage`,
      `@byarcadia-app/analytics` and `expo-store-review`;
@@ -69,7 +74,7 @@ SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its
 epoch milliseconds. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
   storeReviewAskedAt: {
@@ -81,12 +86,12 @@ export const { getStored, setStored } = createStorage(mmkv, {
 ```
 
 ```ts
-// src/utils/store-review.ts
+// src/modules/store-review/index.ts
 import { createStoreReview } from "@byarcadia-app/store-review";
 import { isAvailableAsync, requestReview } from "expo-store-review";
 
-import { track } from "./analytics";
-import { getStored, setStored } from "./storage";
+import { track } from "@/infra/analytics";
+import { getStored, setStored } from "@/infra/storage";
 
 export const { askForStoreReviewIfDue } = createStoreReview({
   isAvailableAsync,

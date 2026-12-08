@@ -23,6 +23,11 @@ copy in iCloud belongs to a Package of its own (ADR 0010).
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/data-export`, `zod` and `expo-file-system`;
    - the app's data layer, for what an export holds and how an import merges.
@@ -68,7 +73,7 @@ peer is all of `expo`, so its version follows the app's Expo SDK. The app builds
 exports and merges the data it imports; the Package holds neither.
 
 ```ts
-// src/utils/data-file.ts
+// src/modules/backup/data-file.ts
 import { createDataFile } from "@byarcadia-app/data-export";
 import * as fileSystem from "expo-file-system";
 import * as z from "zod/mini";
@@ -92,7 +97,7 @@ export const { exportDataFile, importDataFile } = createDataFile({
 
 ```ts
 // src/modules/backup/export.ts
-import { exportDataFile } from "@/utils/data-file";
+import { exportDataFile } from "./data-file";
 
 export async function exportJournal(now = new Date()) {
   const journal = await getJournal(db);
@@ -110,7 +115,7 @@ export async function exportJournal(now = new Date()) {
 
 ```ts
 // src/modules/backup/import.ts
-import { importDataFile } from "@/utils/data-file";
+import { importDataFile } from "./data-file";
 
 export async function importJournal() {
   const imported = await importDataFile();

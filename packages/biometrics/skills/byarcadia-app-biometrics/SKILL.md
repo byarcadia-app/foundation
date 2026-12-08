@@ -25,6 +25,11 @@ beyond its text, such as `biometricsSecurityLevel`.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - `package.json`, for `@byarcadia-app/biometrics`, `@byarcadia-app/storage`,
      `@byarcadia-app/error-reporting` and `expo-local-authentication`;
@@ -33,7 +38,7 @@ Take these steps in order; the Setup section below holds the code they put in th
 2. Install with pnpm, as the Install section below shows, and add the config plugin with the app's
    Face ID text. The SDK is a native module, so the development build needs a rebuild before it
    runs.
-3. Create the app's calls once, in `src/utils/biometrics.ts`, with `import * as
+3. Create the app's calls once, in `src/infra/biometrics/index.ts`, with `import * as
    LocalAuthentication from "expo-local-authentication"` and `onError: captureException`
    from the app's error reporter. With `@byarcadia-app/error-reporting`, add the Package's
    `"canAuthenticate"` and `"authenticate"` to the app's list of operations.
@@ -43,7 +48,7 @@ Take these steps in order; the Setup section below holds the code they put in th
 6. Add the settings switch where `useBiometricAvailability()` is `true`: it prompts with
    `authenticate` before it turns the lock on, and turns it off without one.
 7. Replace each direct `LocalAuthentication.authenticateAsync`, `hasHardwareAsync` and
-   `isEnrolledAsync` call with the app's own from `src/utils/biometrics.ts`, so every prompt keeps
+   `isEnrolledAsync` call with the app's own from `src/infra/biometrics/index.ts`, so every prompt keeps
    the passcode fallback and every throw reaches `onError`.
 8. Run the app's type check, then the app on a device: the simulator's Face ID is under Features.
 
@@ -86,11 +91,11 @@ plugins: [
 ```
 
 ```ts
-// src/utils/biometrics.ts
+// src/infra/biometrics/index.ts
 import { createBiometrics } from "@byarcadia-app/biometrics";
 import * as LocalAuthentication from "expo-local-authentication";
 
-import { captureException } from "./error-reporter";
+import { captureException } from "@/infra/error-reporting";
 
 export const { canAuthenticate, authenticate, useBiometricAvailability, useBiometricLock } =
   createBiometrics({
@@ -103,7 +108,7 @@ The lock switch is an entry of the app's own storage, off by default: content no
 stays open. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored, useStored } = createStorage(mmkv, {
   biometricLockEnabled: {
     key: "@my-app/biometric-lock-enabled",
@@ -117,9 +122,9 @@ The app renders its own cover from `useBiometricLock`, above every screen, and h
 while the prompt is open:
 
 ```tsx
-// src/components/biometric-cover.tsx
-import { useBiometricLock } from "@/utils/biometrics";
-import { getStored } from "@/utils/storage";
+// src/modules/app-lock/biometric-cover.tsx
+import { useBiometricLock } from "@/infra/biometrics";
+import { getStored } from "@/infra/storage";
 
 export function BiometricCover() {
   const { t } = useTranslation();

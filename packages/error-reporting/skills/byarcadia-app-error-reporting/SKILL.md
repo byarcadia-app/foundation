@@ -25,6 +25,11 @@ each one sends.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, its imports in order, and its
      `ErrorBoundary` export;
@@ -40,9 +45,9 @@ Take these steps in order; the Setup section below holds the code they put in th
    runs.
 3. Call `Sentry.init(createSentryOptions(...))` at module scope, as the Setup does. A module's
    imports run before its own body, so a call in the root layout's body runs after the side effects
-   of every module it imports. Put the call in its own module, `src/utils/sentry.ts`, and import
+   of every module it imports. Put the call in its own module, `src/infra/error-reporting/sentry.ts`, and import
    that first in the root layout: a throw in a later import's side effects then finds Sentry ready.
-4. Declare the app's `Operation` union and create the reporter, in `src/utils/error-reporter.ts`,
+4. Declare the app's `Operation` union and create the reporter, in `src/infra/error-reporting/index.ts`,
    as [The Operation union](#the-operation-union) says.
 5. Leave `keptBreadcrumbCategories` at `["expo.updates"]` unless the owner names another category,
    after a check that it carries nothing a person wrote or touched.
@@ -83,11 +88,11 @@ pnpm add @byarcadia-app/error-reporting @sentry/react-native
 
 ## Setup
 
-The app installs Sentry and initializes it once, at its root. The Package builds the options and
-never calls `Sentry.init` itself.
+The app installs Sentry and initializes it once, in a file of its own. The Package builds the
+options and never calls `Sentry.init` itself.
 
 ```ts
-// app/_layout.tsx
+// src/infra/error-reporting/sentry.ts
 import { createSentryOptions } from "@byarcadia-app/error-reporting";
 import * as Sentry from "@sentry/react-native";
 
@@ -100,15 +105,24 @@ Sentry.init(
 );
 ```
 
+The root layout imports it first, so a throw in a later import's side effects finds Sentry ready:
+
+```tsx
+// src/app/_layout.tsx
+import "@/infra/error-reporting/sentry";
+```
+
 Create the reporter once, typed by the app's own list of operations:
 
 ```ts
-// src/utils/error-reporter.ts
+// src/infra/error-reporting/index.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
 type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
+
+export { CrashScreen } from "./crash-screen";
 ```
 
 ```ts
@@ -151,7 +165,7 @@ SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK
 ## The Operation union
 
 The union is the app's own list of what can fail, and each report's only tag. Keep it in
-`src/utils/error-reporter.ts`, beside the reporter:
+`src/infra/error-reporting/index.ts`, beside the reporter:
 
 - Name an operation `<area>.<action>` in kebab case, such as `post.create`,
   `settings.export-journal` or `payments.purchase`. One name is one place in the app, so a Sentry
@@ -197,12 +211,11 @@ exports as expo-router's `ErrorBoundary`. It reports the render error once, unde
 | `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { createErrorBoundary } from "@byarcadia-app/error-reporting";
 import * as SplashScreen from "expo-splash-screen";
 
-import { CrashScreen } from "@/components/crash-screen";
-import { captureException, reportRejection } from "@/utils/error-reporter";
+import { captureException, CrashScreen, reportRejection } from "@/infra/error-reporting";
 
 export const ErrorBoundary = createErrorBoundary({
   reporter: { captureException, reportRejection },

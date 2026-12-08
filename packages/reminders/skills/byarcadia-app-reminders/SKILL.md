@@ -30,6 +30,11 @@ the Package's cancels never reach it.
 
 Take these steps in order; the Setup section below holds the code they put in the app.
 
+The paths below follow the layered `src/` of
+[ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
+An app with a layout of its own keeps it: put each file where the app keeps that kind of file, and
+never move one the app has.
+
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and what it runs at module scope;
    - `package.json`, for `expo-notifications`, `@byarcadia-app/storage` and `zod`;
@@ -41,7 +46,8 @@ Take these steps in order; the Setup section below holds the code they put in th
 3. Store the rhythm. With `@byarcadia-app/storage`, add an entry whose schema is
    `z.nullable(reminderSettingSchema)` and whose default is `null`; without it, `storage` is any
    `read` and `write` pair over a value the app parses with `reminderSettingSchema`.
-4. Create the reminders once, in a module of their own, and export what the screens call.
+4. Create the reminders once, in `src/modules/reminders/reminders.ts`, and export what the screens
+   call from the module's `index.ts`.
 5. Set the notification handler and call `rescheduleStoredReminder()` at module scope in the root
    layout, and report its rejection.
 6. Ask the owner for the reminder's copy and whether any weekday says something else. `content`
@@ -87,14 +93,14 @@ layout, and passes the module in. The Package never imports expo-notifications: 
 all of `expo`, so its version follows the app's Expo SDK.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 import { createReminders, reminderSettingSchema } from "@byarcadia-app/reminders";
 import { createStorage } from "@byarcadia-app/storage";
 import * as Notifications from "expo-notifications";
 import { z } from "zod";
 
-import i18n from "@/utils/i18n";
-import { mmkv } from "@/utils/mmkv";
+import { mmkv } from "@/infra/storage";
+import i18n from "@/localization";
 
 const { getStored, setStored, useStored } = createStorage(mmkv, {
   reminder: { key: "@my-app/reminder", schema: z.nullable(reminderSettingSchema), default: null },
@@ -119,10 +125,10 @@ export const {
 ```
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import * as Notifications from "expo-notifications";
 
-import { rescheduleStoredReminder } from "@/utils/reminders";
+import { rescheduleStoredReminder } from "@/modules/reminders";
 
 // Without a handler, a reminder that arrives while the app is open shows nothing.
 Notifications.setNotificationHandler({
@@ -307,11 +313,12 @@ day to day, such as one before each day's golden hour, is a window of dated remi
 app computes the next days, and `applyDatedReminders` schedules one date trigger for each:
 
 ```ts
-// src/utils/golden-hour-reminder.ts
-import i18n from "@/utils/i18n";
-import { storeGoldenHourSwitch } from "@/utils/reminder-state"; // the app's own setting
-import { applyDatedReminders } from "@/utils/reminders";
-import type { GoldenHour } from "@/utils/sun"; // the app's own computation
+// src/modules/reminders/golden-hour-reminder.ts
+import i18n from "@/localization";
+
+import { storeGoldenHourSwitch } from "./reminder-state"; // the app's own setting
+import { applyDatedReminders } from "./reminders";
+import type { GoldenHour } from "./sun"; // the app's own computation
 
 export function applyGoldenHourWindow(days: GoldenHour[]) {
   return applyDatedReminders(({ isPermissionGranted }) => {
@@ -372,11 +379,11 @@ An app whose only reminder is the dated window states no rhythm: its config has 
 no `storage`.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 import { createReminders } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 
-import { captureException } from "@/utils/error-reporting";
+import { captureException } from "@/infra/error-reporting";
 
 export const { applyDatedReminders, requestReminderPermission, useReminderPermission } =
   createReminders({
@@ -415,7 +422,8 @@ Do this when the app sells a free trial, or opens a screen from a notification.
 1. Read the app's store state for the trial's end and whether it renews, its first-run gate, its
    router and its i18n copy for the notice.
 2. Add `trialNotice: { href }` to the `createReminders` config, and export `idPrefix` and the
-   `href` as constants. Create the tap hook in a module of its own, with the same `href`.
+   `href` as constants. Create the tap hook in a module of its own,
+   `src/modules/reminders/notification-tap.ts`, with the same `href`.
 3. Call `applyTrialNotice` in an effect of the layout every signed-in screen shares, once the store
    has answered and the permission is read. Pass `null` for `trialEndsAt` when the trial no longer
    renews. The app passes `trialEndsAt`; the Package never reads the store.
@@ -436,7 +444,7 @@ Do this when the app sells a free trial, or opens a screen from a notification.
 `trialNotice` returns no such function, and the type says so.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 export const REMINDER_ID_PREFIX = "reminder:";
 export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
 
@@ -507,14 +515,15 @@ the tap, and opens the one address the app allows. Mount the hook once, in the l
 from a tap reaches.
 
 ```ts
-// src/utils/notification-tap.ts
+// src/modules/reminders/notification-tap.ts
 import { createNotificationTap } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 
-import { track } from "@/utils/analytics";
-import { REMINDER_ID_PREFIX, TRIAL_NOTICE_HREF } from "@/utils/reminders"; // the app's `idPrefix` and `href`
-import { getStored } from "@/utils/storage";
+import { track } from "@/infra/analytics";
+import { getStored } from "@/infra/storage";
+
+import { REMINDER_ID_PREFIX, TRIAL_NOTICE_HREF } from "./reminders"; // the app's `idPrefix` and `href`
 
 export const useNotificationTap = createNotificationTap({
   notifications: Notifications,

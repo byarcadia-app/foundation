@@ -26,7 +26,7 @@ once, folds each row it compares against, and passes the folded query to `matchR
 row:
 
 ```tsx
-// src/components/search-result.tsx
+// src/modules/search/search-result.tsx
 import { foldForSearch, matchRanges } from "@byarcadia-app/search";
 import { Text } from "react-native";
 

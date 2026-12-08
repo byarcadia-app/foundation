@@ -29,18 +29,18 @@ the IP.
 The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
 
 ```ts
-// src/utils/storage.ts
+// src/infra/storage/index.ts
 export const { getStored, setStored, useStored } = createStorage(mmkv, {
   analyticsEnabled: { key: "@my-app/analytics-enabled", schema: z.boolean(), default: true },
 });
 ```
 
 ```ts
-// src/utils/analytics.ts
+// src/infra/analytics/index.ts
 import { createAnalytics } from "@byarcadia-app/analytics";
 import PostHog from "posthog-react-native";
 
-import { getStored, setStored } from "./storage";
+import { getStored, setStored } from "@/infra/storage";
 
 const apiKey = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
 
@@ -93,10 +93,10 @@ export function AnalyticsSwitch() {
 Start it once, at module scope in the root layout, and track screens below it:
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { Stack, useSegments } from "expo-router";
 
-import { startAnalytics, useScreenTracking } from "@/utils/analytics";
+import { startAnalytics, useScreenTracking } from "@/infra/analytics";
 
 startAnalytics();
 

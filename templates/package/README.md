@@ -22,7 +22,7 @@ the app configures, or the options the app passes to its own init, and never cal
 itself ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
 
 ```ts
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { example } from "@byarcadia-app/package-name";
 
 example("hello");

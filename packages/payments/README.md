@@ -27,12 +27,12 @@ its `PaymentsPurchases` type leaves out `configure` and `setLogLevel`, and it im
 `react-native-purchases`.
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/payments";
 import { Stack } from "expo-router";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 
-import { captureException } from "./error-reporter";
+import { captureException } from "@/infra/error-reporting";
 
 const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
 

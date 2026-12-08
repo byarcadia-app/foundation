@@ -30,14 +30,14 @@ layout, and passes the module in. The Package never imports expo-notifications: 
 all of `expo`, so its version follows the app's Expo SDK.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 import { createReminders, reminderSettingSchema } from "@byarcadia-app/reminders";
 import { createStorage } from "@byarcadia-app/storage";
 import * as Notifications from "expo-notifications";
 import { z } from "zod";
 
-import i18n from "@/utils/i18n";
-import { mmkv } from "@/utils/mmkv";
+import { mmkv } from "@/infra/storage";
+import i18n from "@/localization";
 
 const { getStored, setStored, useStored } = createStorage(mmkv, {
   reminder: { key: "@my-app/reminder", schema: z.nullable(reminderSettingSchema), default: null },
@@ -62,10 +62,10 @@ export const {
 ```
 
 ```tsx
-// app/_layout.tsx
+// src/app/_layout.tsx
 import * as Notifications from "expo-notifications";
 
-import { rescheduleStoredReminder } from "@/utils/reminders";
+import { rescheduleStoredReminder } from "@/modules/reminders";
 
 // Without a handler, a reminder that arrives while the app is open shows nothing.
 Notifications.setNotificationHandler({
@@ -218,11 +218,12 @@ day to day, such as one before each day's golden hour, is a window of dated remi
 app computes the next days, and `applyDatedReminders` schedules one date trigger for each:
 
 ```ts
-// src/utils/golden-hour-reminder.ts
-import i18n from "@/utils/i18n";
-import { storeGoldenHourSwitch } from "@/utils/reminder-state"; // the app's own setting
-import { applyDatedReminders } from "@/utils/reminders";
-import type { GoldenHour } from "@/utils/sun"; // the app's own computation
+// src/modules/reminders/golden-hour-reminder.ts
+import i18n from "@/localization";
+
+import { storeGoldenHourSwitch } from "./reminder-state"; // the app's own setting
+import { applyDatedReminders } from "./reminders";
+import type { GoldenHour } from "./sun"; // the app's own computation
 
 export function applyGoldenHourWindow(days: GoldenHour[]) {
   return applyDatedReminders(({ isPermissionGranted }) => {
@@ -283,11 +284,11 @@ An app whose only reminder is the dated window states no rhythm: its config has 
 no `storage`.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 import { createReminders } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 
-import { captureException } from "@/utils/error-reporting";
+import { captureException } from "@/infra/error-reporting";
 
 export const { applyDatedReminders, requestReminderPermission, useReminderPermission } =
   createReminders({
@@ -309,7 +310,7 @@ export const { applyDatedReminders, requestReminderPermission, useReminderPermis
 `trialNotice` returns no such function, and the type says so.
 
 ```ts
-// src/utils/reminders.ts
+// src/modules/reminders/reminders.ts
 export const REMINDER_ID_PREFIX = "reminder:";
 export const TRIAL_NOTICE_HREF = "/(app)/(tabs)/settings";
 
@@ -376,14 +377,15 @@ the tap, and opens the one address the app allows. Mount the hook once, in the l
 from a tap reaches.
 
 ```ts
-// src/utils/notification-tap.ts
+// src/modules/reminders/notification-tap.ts
 import { createNotificationTap } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 
-import { track } from "@/utils/analytics";
-import { REMINDER_ID_PREFIX, TRIAL_NOTICE_HREF } from "@/utils/reminders"; // the app's `idPrefix` and `href`
-import { getStored } from "@/utils/storage";
+import { track } from "@/infra/analytics";
+import { getStored } from "@/infra/storage";
+
+import { REMINDER_ID_PREFIX, TRIAL_NOTICE_HREF } from "./reminders"; // the app's `idPrefix` and `href`
 
 export const useNotificationTap = createNotificationTap({
   notifications: Notifications,
