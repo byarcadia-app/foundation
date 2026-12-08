@@ -90,13 +90,16 @@ test("a Package's source imports no app-owned module as a value, and may import 
   expect(lint({ "packages/demo/test/a.ts": value })).toEqual([]);
 });
 
-test("a Package's source imports no vendor SDK value the app owns", () => {
+test("a Package's source imports no vendor SDK value the app owns, and may import its types", () => {
   const purchases =
     'import Purchases from "react-native-purchases";\n\nexport const copy = Purchases;\n';
   const posthog = 'import PostHog from "posthog-react-native";\n\nexport const copy = PostHog;\n';
   const named =
     'import { PostHogPersistedProperty } from "posthog-react-native";\n\nexport const copy = PostHogPersistedProperty;\n';
+  const type =
+    'import type { PostHogPersistedProperty } from "posthog-react-native";\n\nexport type Copy = PostHogPersistedProperty;\n';
   expect(lint({ "packages/demo/src/a.ts": purchases })).toEqual(["eslint(no-restricted-imports)"]);
   expect(lint({ "packages/demo/src/a.ts": posthog })).toEqual(["eslint(no-restricted-imports)"]);
-  expect(lint({ "packages/demo/src/a.ts": named })).toEqual([]);
+  expect(lint({ "packages/demo/src/a.ts": named })).toEqual(["eslint(no-restricted-imports)"]);
+  expect(lint({ "packages/demo/src/a.ts": type })).toEqual([]);
 });
