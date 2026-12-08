@@ -29,8 +29,7 @@ function twoDigits(count: number): string {
   return String(count).padStart(2, "0");
 }
 
-/** The first count as it is, each one after it in two digits: `9 h 05 m`. */
-function writtenParts(parts: Part[], units: Record<Unit, string>, gap: string): string {
+function joinParts(parts: Part[], units: Record<Unit, string>, gap: string): string {
   return parts
     .map(
       (part, index) =>
@@ -78,7 +77,7 @@ export function durationLabel(
 
   const shown = style === "trimmed" && hours === 0 ? parts.slice(1) : parts;
 
-  return writtenParts(shown, words.written, NO_BREAK_SPACE);
+  return joinParts(shown, words.written, NO_BREAK_SPACE);
 }
 
 function changeParts(magnitude: number): Part[] {
@@ -121,11 +120,11 @@ export function durationChangeLabel(
 
   const units = style === "short" ? words.short.units : words[style];
   const gap = style !== "short" || words.short.spaced ? NO_BREAK_SPACE : "";
-  const written = writtenParts(parts, units, gap);
+  const label = joinParts(parts, units, gap);
 
   if (magnitude === 0) {
-    return written;
+    return label;
   }
 
-  return `${shorter ? "−" : "+"}${written}`;
+  return `${shorter ? "−" : "+"}${label}`;
 }
