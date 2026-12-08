@@ -29,6 +29,13 @@ Code goes where the code that imports it is, never where its file name points:
 - UI, a hook or a helper that two or more modules use and that holds no product logic goes in `shared/`.
 - Product logic stays in `modules/` even when every screen uses it. In doubt, the module.
 
+A Layer that others import is entered through an `index.ts` when it has something to hide, and file by file when it has nothing:
+
+- Each folder of `modules/` and `infra/` is entered through its own `index.ts`, such as `@/modules/reminders` or `@/infra/storage`.
+- `db/`, `config/` and `localization/` are each entered through one `index.ts`, such as `@/db`, `@/config` or `@/localization`. A test may read a translation bundle of `localization/` directly.
+- `shared/` and `providers/` have no `index.ts` and are imported file by file, such as `@/shared/hooks/use-now`. Their files are independent and all public, so an `index.ts` would hide nothing and would load every file for one import.
+- An `index.ts` another Layer enters through names each export, never `export *`, so the file itself lists what the Layer offers.
+
 The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its agent skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
 
 An app that already has a layout of its own keeps it. Grateful Me, the Source App, does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
@@ -38,6 +45,7 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 - **A flat `src/utils/` and `src/components/`**, as the Package examples showed. Each new file has an obvious home, and the folder grows without a boundary: a storage instance, a reminder schedule and a crash screen sit side by side, and nothing says which may import which.
 - **Everything in `src/modules/`**, the SDK wiring a module of its own. One rule, but storage, analytics and error reporting are what every feature imports, so every module would import from several others, and the direction between them would be gone.
 - **Feature-Sliced Design's full Layer set**, with `processes`, `pages`, `widgets`, `features`, `entities` and `shared`. It holds the direction this record wants, with more Layers than an app of this size has code for, and Expo Router already owns the pages as `app/`.
+- **An `index.ts` in every Layer**, `shared/` and `providers/` included. Every import would read the same, and an `index.ts` of `shared/` would hide nothing, since each of its files is public, while one import of it would load every hook, helper and component.
 - **An `AGENTS.md` in every Layer and module**. Each folder explains itself, and the files repeat what the code and this record already say, so an agent reads more and the copies drift apart.
 - **A starter each app copies**, with the folders in place. ADR 0006 rules it out: a fix to a copied file has to reach each copy by hand.
 
