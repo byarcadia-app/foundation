@@ -4,21 +4,34 @@ import { appI18n, deviceIn, pluralRules, resources } from "#test/app-i18n.ts";
 
 import { createI18n, englishPluralRule, polishPluralRule } from "./index.ts";
 
+/** The language the app picks on a device whose languages are `languageCodes`, preferred first. */
+function onDevice(...languageCodes: (string | null)[]): "en" | "pl" {
+  return createI18n({
+    resources,
+    fallbackLanguage: "en",
+    pluralRules,
+    getLocales: () => languageCodes.map((languageCode) => ({ languageCode })),
+  }).getDeviceLanguage();
+}
+
 describe("getDeviceLanguage", () => {
   it("lowercases the language code the device reports", () => {
     expect(appI18n("PL").getDeviceLanguage()).toBe("pl");
   });
 
-  it("falls back on a device that reports no language code", () => {
-    expect(appI18n(null).getDeviceLanguage()).toBe("en");
-    const { getDeviceLanguage } = createI18n({
-      resources,
-      fallbackLanguage: "en",
-      pluralRules,
-      getLocales: () => [],
-    });
+  it("takes the first language of the device that the app speaks", () => {
+    expect(onDevice("fr", "pl", "en")).toBe("pl");
+    expect(onDevice(null, "PL")).toBe("pl");
+  });
 
-    expect(getDeviceLanguage()).toBe("en");
+  it("falls back when the app speaks none of the device's languages", () => {
+    expect(onDevice("fr")).toBe("en");
+    expect(onDevice("fr", "de")).toBe("en");
+  });
+
+  it("falls back on a device that reports no language code", () => {
+    expect(onDevice(null)).toBe("en");
+    expect(onDevice()).toBe("en");
   });
 });
 

@@ -22,7 +22,10 @@ export type I18nConfig<Language extends string> = {
 export type I18n<Language extends string> = {
   /** Options for the app's own `i18next.init`, in the device's language; a fresh object each call. */
   initOptions: () => InitOptions;
-  /** The first locale's language when it is supported, the fallback language otherwise. */
+  /**
+   * The first language of the device's locales that the resources hold, as iOS picks the language of
+   * native text; the fallback language when they hold none.
+   */
   getDeviceLanguage: () => Language;
   /** Whether `code`, such as `i18n.language`, names a language the resources hold. */
   isSupportedLanguage: (code: string | null | undefined) => code is Language;
@@ -51,8 +54,13 @@ export function createI18n<Language extends string>(config: I18nConfig<Language>
     code !== null && code !== undefined && languages.has(code);
 
   const getDeviceLanguage = (): Language => {
-    const code = getLocales()[0]?.languageCode?.toLowerCase();
-    return isSupportedLanguage(code) ? code : fallbackLanguage;
+    for (const locale of getLocales()) {
+      const code = locale.languageCode?.toLowerCase();
+      if (isSupportedLanguage(code)) {
+        return code;
+      }
+    }
+    return fallbackLanguage;
   };
 
   return {

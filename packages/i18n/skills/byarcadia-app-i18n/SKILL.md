@@ -134,11 +134,11 @@ export { default } from "./i18n";
 
 It returns:
 
-| function                    | what it does                                                             |
-| --------------------------- | ------------------------------------------------------------------------ |
-| `initOptions()`             | the options for the app's `init`, in the device's language               |
-| `getDeviceLanguage()`       | the first locale's language when it is supported, the fallback otherwise |
-| `isSupportedLanguage(code)` | narrows a code, such as `i18n.language`, to a language of `resources`    |
+| function                    | what it does                                                          |
+| --------------------------- | --------------------------------------------------------------------- |
+| `initOptions()`             | the options for the app's `init`, in the device's language            |
+| `getDeviceLanguage()`       | the first device language the app supports, the fallback otherwise    |
+| `isSupportedLanguage(code)` | narrows a code, such as `i18n.language`, to a language of `resources` |
 
 <!-- /README.md#createi18n -->
 
@@ -247,7 +247,9 @@ The Package throws one error, at setup. A missing language or key falls back, wi
 
 - `createI18n` throws on a key of `resources` such as `pl-PL` or `PL`. It runs at module scope, so
   the app fails at its first launch in development. Fix the key; there is nothing to report.
-- A device language outside `resources` reads as the fallback language, with no error.
+- `getDeviceLanguage()` skips a device language outside `resources` and takes the next one, as iOS
+  does for native text such as a permission alert. A device with none of them reads as the fallback
+  language, with no error.
 - A key a bundle lacks reads from the fallback language's bundle. A key no bundle holds shows as
   the key, so typed keys catch it at the type check instead.
 
