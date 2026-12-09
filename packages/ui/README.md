@@ -544,9 +544,12 @@ under the system UI.
   band, and the footer's fade and keyboard layer.
 - A `sheet` takes only its own overlap with the side insets. Inside a page sheet the safe area is
   still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
-  from the status bar. The scaffold measures the sheet's frame in the window and pads each side by
-  how far the sheet runs under that side's inset. Until the measure answers, the sheet takes none.
-  Only `padding="sheet"` measures: every other shape takes the window's insets, so a screen in a
+  from the status bar. iOS centres a sheet in the window, so the scaffold takes the sheet's width
+  from its layout and pads each side by how far the centred sheet runs under that side's inset: on
+  iPhone Duo's outer display, a sheet at x 8–458 in a window 466 pt wide pads its right side by
+  76 pt. React Native's `measureInWindow` cannot place a sheet: it measures from its own view tree,
+  which puts the sheet at the window's left edge. Until the sheet is laid out, it takes no inset.
+  Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
   page sheet takes `sheet`.
 - On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
 

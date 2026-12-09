@@ -145,7 +145,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const ownScroll = props.scrolls === false || props.scrolls === "child" ? undefined : props;
 
   const { top, bottom } = useSafeAreaInsets();
-  const { sideInsets, rootRef, onRootLayout } = useSideInsets(padding === "sheet");
+  const { sideInsets, onRootLayout } = useSideInsets(padding === "sheet");
   const [footerHeight, setFooterHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -255,7 +255,6 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
   return (
     <View
-      ref={rootRef}
       className={cn("flex-1 bg-background", className) ?? ""}
       onLayout={onRootLayout}
       testID={testID}>

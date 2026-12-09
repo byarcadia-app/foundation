@@ -189,7 +189,7 @@ type ViewProps = {
   onLayout?: (event: LayoutEvent) => void;
   /** iOS's: VoiceOver skips the view and everything in it. */
   accessibilityElementsHidden?: boolean;
-  /** Takes any ref: a screen's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
+  /** Takes any ref: a keyboard block's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
   ref?: Ref<unknown>;
 };
 
