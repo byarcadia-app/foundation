@@ -20,7 +20,10 @@ export type BundleRun = {
   output: string;
 };
 
-const manifestSchema = z.object({ private: z.optional(z.boolean()) });
+const manifestSchema = z.object({
+  private: z.optional(z.boolean()),
+  exports: z.optional(z.record(z.string(), z.unknown())),
+});
 
 const toolManifestSchema = z.object({ devDependencies: z.record(z.string(), z.string()) });
 
@@ -29,10 +32,14 @@ const packedSchema = z.object({ name: z.string(), filename: z.string() });
 
 type Packed = z.infer<typeof packedSchema>;
 
-/** The directories under `root/packages` whose Package is not private. */
+/**
+ * The directories under `root/packages` whose Package is not private and has code to import: an
+ * `exports` with no `.` entry, as a Package that ships only agent skills has, gives the app nothing.
+ */
 function publicPackages(root: string): string[] {
   return listUnits(manifestSchema, root, ["packages"])
     .filter(({ manifest }) => manifest.private !== true)
+    .filter(({ manifest }) => manifest.exports === undefined || "." in manifest.exports)
     .map(({ dir }) => join(root, dir));
 }
 

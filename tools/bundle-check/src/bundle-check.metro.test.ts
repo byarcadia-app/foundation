@@ -77,3 +77,21 @@ test("a private Package is left out", () => {
 
   expect(bundleCheck(root)).toEqual({ ok: true, output: expect.stringContaining("iOS Bundled") });
 });
+
+test("a Package whose `exports` has no `.` entry, such as one that ships only agent skills, is left out", () => {
+  const root = workspace();
+  writePackage(root, builtPackage("public", "export const shipped = true;\n"));
+  writePackage(root, {
+    dir: "skills-only",
+    manifest: {
+      name: "@fixture/skills-only",
+      version: "0.0.0",
+      type: "module",
+      files: ["skills"],
+      exports: { "./package.json": "./package.json" },
+    },
+    files: { "skills/rules/SKILL.md": "# rules\n" },
+  });
+
+  expect(bundleCheck(root)).toEqual({ ok: true, output: expect.stringContaining("iOS Bundled") });
+});

@@ -23,7 +23,8 @@ It takes no arguments: given one, it prints its usage and exits 2. It runs after
 a tarball holds the `dist` the build writes. Then it:
 
 1. packs each Package under `packages/` that is not private with `pnpm pack`, as the release packs
-   it;
+   it. A Package whose `exports` has no `.` entry, such as one that ships only agent skills, has
+   nothing to import and is left out;
 2. writes an Expo app with no screens into a temporary directory. Its entry imports the `.` entry
    of each Package and registers a root component that renders nothing;
 3. unpacks each tarball into the app's `node_modules`, and links each of this Tool's
