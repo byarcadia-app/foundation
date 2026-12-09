@@ -137,9 +137,13 @@ module.exports = withMigrations(getDefaultConfig(__dirname), {
   renamed migration changes it, and Metro drops the cache the next time it starts.
 - `migrations` is the folder of `.sql` files, absolute or relative to the config's `projectRoot`,
   which Expo's `getDefaultConfig(__dirname)` sets.
-- It returns a new config and leaves its argument as it was. It runs on Node under Metro and
-  imports nothing that loads React Native, so it sits inside the app's other wrappers; Uniwind's
-  `withUniwindConfig` stays the outermost:
+- It returns a new config and leaves its argument as it was, so the app uses the return value. It
+  runs on Node under Metro and imports nothing that loads React Native, so it sits inside the app's
+  other wrappers; Uniwind's `withUniwindConfig` stays the outermost.
+- Like every entry, it is ES module only. The CommonJS `metro.config.js` loads it with `require`,
+  which Node 22.12 and later can do for an ES module.
+
+With Sentry's and Uniwind's wrappers around it:
 
 ```js
 // metro.config.js
@@ -571,6 +575,7 @@ both:
 | a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
 | the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`            |
 
 A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
 

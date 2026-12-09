@@ -10,7 +10,7 @@ import { join } from "node:path";
 export function migrationsCacheVersion(folder: string): string {
   const hash = createHash("sha1");
 
-  // `filter` returns a new array, so `sort` leaves nothing else reordered.
+  // `sort`, not `toSorted`: ES2022 is the ceiling (ADR 0003).
   const names = readdirSync(folder)
     .filter((file) => file.endsWith(".sql"))
     .sort();

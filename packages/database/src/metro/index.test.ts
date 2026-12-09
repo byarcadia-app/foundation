@@ -7,9 +7,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { migrationsFolder } from "#test/fixture/index.ts";
 
 import { withMigrations } from "./index.ts";
-import { migrationsCacheVersion } from "./migrations-cache-version.ts";
 
 let root: string;
+
+/** The hash of a folder, as `withMigrations` writes it into a config that has no cache version. */
+function hashOf(folder: string): string | undefined {
+  return withMigrations({}, { migrations: folder }).cacheVersion;
+}
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "database-metro-"));
@@ -22,45 +26,45 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-describe("migrationsCacheVersion", () => {
+describe("withMigrations' cache version", () => {
   it("is the same for the same migrations", () => {
-    expect(migrationsCacheVersion(migrationsFolder)).toBe(migrationsCacheVersion(migrationsFolder));
-    expect(migrationsCacheVersion(migrationsFolder)).toMatch(/^migrations-[0-9a-f]{40}$/);
+    expect(hashOf(migrationsFolder)).toBe(hashOf(migrationsFolder));
+    expect(hashOf(migrationsFolder)).toMatch(/^migrations-[0-9a-f]{40}$/);
   });
 
   it("changes when a migration's text changes", () => {
     const folder = join(root, "src", "db", "migrations");
-    const before = migrationsCacheVersion(folder);
+    const before = hashOf(folder);
 
     writeFileSync(join(folder, "0001_second.sql"), "CREATE TABLE b (id, name);");
 
-    expect(migrationsCacheVersion(folder)).not.toBe(before);
+    expect(hashOf(folder)).not.toBe(before);
   });
 
   it("changes when a migration is added or renamed", () => {
     const folder = join(root, "src", "db", "migrations");
-    const before = migrationsCacheVersion(folder);
+    const before = hashOf(folder);
 
     writeFileSync(join(folder, "0002_third.sql"), "CREATE TABLE c (id);");
-    const added = migrationsCacheVersion(folder);
+    const added = hashOf(folder);
 
     expect(added).not.toBe(before);
 
     rmSync(join(folder, "0002_third.sql"));
     writeFileSync(join(folder, "0002_renamed.sql"), "CREATE TABLE c (id);");
 
-    expect(migrationsCacheVersion(folder)).not.toBe(added);
+    expect(hashOf(folder)).not.toBe(added);
   });
 
   it("ignores files that are not `.sql`, such as drizzle-kit's `meta/` and `migrations.js`", () => {
     const folder = join(root, "src", "db", "migrations");
-    const before = migrationsCacheVersion(folder);
+    const before = hashOf(folder);
 
     mkdirSync(join(folder, "meta"));
     writeFileSync(join(folder, "meta", "_journal.json"), "{}");
     writeFileSync(join(folder, "migrations.js"), "export default {};");
 
-    expect(migrationsCacheVersion(folder)).toBe(before);
+    expect(hashOf(folder)).toBe(before);
   });
 });
 
@@ -90,13 +94,13 @@ describe("withMigrations", () => {
       { migrations: "src/db/migrations" },
     );
 
-    expect(config.cacheVersion).toBe(`1.0:${migrationsCacheVersion(folder)}`);
+    expect(config.cacheVersion).toBe(`1.0:${hashOf(folder)}`);
   });
 
   it("sets the cache version to the hash when the config has none", () => {
     const config = withMigrations({ projectRoot: root }, { migrations: "src/db/migrations" });
 
-    expect(config.cacheVersion).toBe(migrationsCacheVersion(join(root, "src", "db", "migrations")));
+    expect(config.cacheVersion).toBe(hashOf(join(root, "src", "db", "migrations")));
     expect(config.resolver.sourceExts).toEqual(["sql"]);
   });
 
@@ -104,7 +108,7 @@ describe("withMigrations", () => {
     const folder = join(root, "src", "db", "migrations");
     const config = withMigrations({ cacheVersion: "1.0" }, { migrations: folder });
 
-    expect(config.cacheVersion).toBe(`1.0:${migrationsCacheVersion(folder)}`);
+    expect(config.cacheVersion).toBe(`1.0:${hashOf(folder)}`);
   });
 
   it("leaves the input config and its extensions as they were", () => {
