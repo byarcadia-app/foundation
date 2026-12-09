@@ -1,5 +1,12 @@
 # @byarcadia-app/reminders
 
+## 0.6.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The Setup example keeps the reminder entry in the app's one storage registry in place of a second `createStorage`, and the skill holds the permission flow in one place.
+- 63c1a8c: The Package skill is 500 lines or fewer. Its dated reminders, trial notice and notification tap sections live in `skills/byarcadia-app-reminders/references/`, each behind one line in `SKILL.md` that says when to open it.
+
 ## 0.6.2
 
 ### Patch Changes

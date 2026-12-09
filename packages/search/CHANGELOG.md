@@ -1,5 +1,15 @@
 # @byarcadia-app/search
 
+## 0.1.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The highlight example styles with Uniwind's `className` in place of an inline `style`, and its performance note names no journal.
+- eb173fb: `foldForSearch` folds `ı` to `i`, `ð` to `d`, `þ` to `th`, `ħ` to `h` and `ə` to `e`, and the
+  typographic apostrophes `‘`, `’`, `ʻ`, `ʼ` and `ʿ` to `'`. A search for `diyarbakir`, `thorlakshofn`
+  or `n'djamena` finds `Diyarbakır`, `Þorlákshöfn` and `N’Djamena`, also when iOS smart punctuation
+  types `’` into the query. `matchRanges` marks the source's characters, `Þ` whole for `th`.
+
 ## 0.1.2
 
 ### Patch Changes

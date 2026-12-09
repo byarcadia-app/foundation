@@ -1,5 +1,11 @@
 # @byarcadia-app/store-review
 
+## 0.3.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger.
+
 ## 0.3.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @byarcadia-app/database
 
+## 0.3.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The `MigrationGate` example passes the Package's own operation, `"migrate"` or `"seed"`, straight to `captureException`.
+- 63c1a8c: The Package skill is 500 lines or fewer. Its migration gate, Drizzle Studio, lint and testing sections live in `skills/byarcadia-app-database/references/`, each behind one line in `SKILL.md` that says when to open it. A README link into a section of another skill file is plain text.
+
 ## 0.3.2
 
 ### Patch Changes

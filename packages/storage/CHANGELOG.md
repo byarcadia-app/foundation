@@ -1,5 +1,11 @@
 # @byarcadia-app/storage
 
+## 0.2.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The skill's example of relational data names no journal.
+
 ## 0.2.2
 
 ### Patch Changes

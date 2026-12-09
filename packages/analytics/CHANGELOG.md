@@ -1,5 +1,11 @@
 # @byarcadia-app/analytics
 
+## 0.2.5
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. Its Events section points to the payments Events section in place of a copy of its registry rule, and names `usePurchaseFlow`, the hook payments exports, in place of `useRestore`.
+
 ## 0.2.4
 
 ### Patch Changes

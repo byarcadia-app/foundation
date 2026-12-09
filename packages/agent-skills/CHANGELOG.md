@@ -1,5 +1,11 @@
 # @byarcadia-app/agent-skills
 
+## 0.1.1
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. It names the Package the rules ship in.
+
 ## 0.1.0
 
 ### Minor Changes
