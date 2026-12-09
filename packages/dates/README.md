@@ -280,11 +280,10 @@ The code comes from Grateful Me at
 [`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
 `src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
 words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
-`timeLabel`, `durationLabel` and `durationChangeLabel` come from no app, against
-[ADR 0006](../../docs/adr/0006-apps-reuse-code-through-packages.md), which extracts only what
-Grateful Me's production build runs: Daylight Arc's sun times
-([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61)) ask for them,
-and a second app would otherwise write them again.
+`timeLabel`, `durationLabel` and `durationChangeLabel` are written here for the sun times of
+Daylight Arc, the Source App
+([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61),
+[ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
 ## License
 

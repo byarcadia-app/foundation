@@ -17,9 +17,9 @@ what a maintainer needs to triage it, and label it `needs-triage` until a mainta
 
 Agree on the change in its issue before you write code when it:
 
-- adds a Package or a Tool. A Package is extracted from a layer that Grateful Me, the Source App,
-  runs in production, so the proposal names that layer
-  ([ADR 0006](docs/adr/0006-apps-reuse-code-through-packages.md)).
+- adds a Package or a Tool. A unit is extracted from code that Daylight Arc, the Source App, runs
+  in production or in its setup, build and release, so the proposal names that code
+  ([ADR 0013](docs/adr/0013-daylight-arc-is-the-source-app.md)).
 - adds a dependency. Each one is pinned exactly and resolves only after it has been public for seven
   days ([ADR 0004](docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md)).
 - breaks a public export, or drops a version a peer range accepts.

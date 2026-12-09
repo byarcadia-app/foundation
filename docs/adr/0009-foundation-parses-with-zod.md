@@ -9,7 +9,7 @@ A Package parses what crosses a boundary into it with a zod schema: a value read
 ## Considered options
 
 - **Parse by hand, with type predicates.** No dependency, but each Package writes its own checks, and nothing ties a predicate to the type it claims.
-- **Standard Schema**, any library that implements it. A Package would accept valibot or ArkType as well, at the cost of typing and testing against an interface Grateful Me, the Source App, does not need: it already uses zod.
+- **Standard Schema**, any library that implements it. A Package would accept valibot or ArkType as well, at the cost of typing and testing against an interface Daylight Arc, the Source App, does not need: it already uses zod.
 
 ## Consequences
 

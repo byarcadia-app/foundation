@@ -9,7 +9,7 @@ A unit of this repository that runs inside a Consumer App, published to npm as `
 _Avoid_: library, module, lib
 
 **Tool**:
-A unit of this repository that runs on Node while Packages or Consumer Apps are built, linted or tested, never inside an app. A Tool may be published.
+A unit of this repository that runs on Node, never inside an app, to set up, build, lint, test or release a Consumer App or a Package. A Tool may be published.
 _Avoid_: dev package, internal package, utility
 
 **API report**:
@@ -29,7 +29,7 @@ One top-level folder of a Consumer App's `src/`, such as `infra/` or `modules/`,
 _Avoid_: tier, slice, level
 
 **Source App**:
-A byArcadia Expo app whose code a Package is extracted from. It keeps its own copy and need not install the Package.
+The byArcadia Expo app whose code Packages and Tools are extracted from: Daylight Arc. Once a unit is released, it removes its own copy and installs the unit.
 _Avoid_: reference app, example app, donor app
 
 **Gate**:

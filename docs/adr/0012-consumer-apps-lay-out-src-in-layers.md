@@ -38,7 +38,7 @@ Code that others import enters through an `index.ts` where the folder has files 
 
 The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its Package skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
 
-An app that already has a layout of its own keeps it. Grateful Me, the Source App, does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
+An app that already has a layout of its own keeps it. Grateful Me does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
 
 ## Considered options
 
@@ -47,7 +47,7 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 - **Feature-Sliced Design's full Layer set**, with `processes`, `pages`, `widgets`, `features`, `entities` and `shared`. It holds the direction this record wants, with more Layers than an app of this size has code for, and Expo Router already owns the pages as `app/`.
 - **An `index.ts` in every Layer**, `shared/` and `providers/` included. Every import would read the same, at the cost of loading every hook, helper and component of `shared/` for one of them.
 - **An `AGENTS.md` in every Layer and module**. Each folder explains itself, and the files repeat what the code and this record already say, so an agent reads more and the copies drift apart.
-- **A starter each app copies**, with the folders in place. ADR 0006 rules it out: a fix to a copied file has to reach each copy by hand.
+- **A starter each app copies**, with the folders in place. ADR 0013 rules it out: a fix to a copied file has to reach each copy by hand.
 
 ## Consequences
 
