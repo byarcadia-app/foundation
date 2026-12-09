@@ -38,8 +38,9 @@ never move one the app has.
 2. Install with pnpm, as the Install section below shows. expo-sqlite is a native module, so the
    development build needs a rebuild before it runs.
 3. Write the schema under `src/db/schema/`. Every table carries `createdAt` and `updatedAt`.
-4. Add `drizzle.config.ts`, the Babel plugin, the Metro extension and the two scripts, as the
-   Migrations section shows. Run `pnpm db:generate`, and add `pnpm db:check` to the app's Gate.
+4. Add `drizzle.config.ts`, the Babel plugin, `withMigrations` in `metro.config.js` and the two
+   scripts, as the Migrations section shows. `withMigrations` goes inside the app's other Metro
+   wrappers; Uniwind's `withUniwindConfig` stays the outermost. Run `pnpm db:generate`, and add `pnpm db:check` to the app's Gate.
 5. Create `src/db/client.ts`: the one `openDatabaseSync`, `createDatabase` over it, and the app's
    `Db` type.
 6. When the app ships default rows, add the seed's flag to the app's storage and write
@@ -162,9 +163,9 @@ of `__drizzle_migrations` before and after the run: a launch with no new migrati
 so a violation is reported once, on the launch that caused it.
 
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
-`.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
-`babel.config.js` writes one with `pnpm expo customize babel.config.js`, which also installs
-`babel-preset-expo`:
+`.sql` import into the file's text, and Metro reads `.sql` as source. The Babel line stays in the
+app: a preset for one line costs more than the line. An app with no `babel.config.js` writes one
+with `pnpm expo customize babel.config.js`, which also installs `babel-preset-expo`:
 
 ```js
 // babel.config.js
@@ -178,15 +179,43 @@ module.exports = function (api) {
 };
 ```
 
+`withMigrations` from `@byarcadia-app/database/metro` writes the Metro side. It adds `sql` to
+`resolver.sourceExts`, and adds a hash of the migrations to `cacheVersion`:
+
 ```js
 // metro.config.js
 const { getDefaultConfig } = require("expo/metro-config");
+const { withMigrations } = require("@byarcadia-app/database/metro");
 
-const config = getDefaultConfig(__dirname);
+module.exports = withMigrations(getDefaultConfig(__dirname), {
+  migrations: "src/db/migrations",
+});
+```
 
-config.resolver.sourceExts.push("sql");
+- Without the hash, Metro keeps the cached `migrations.js` with the text of a migration the app
+  has edited: it keys that file's cached transform by the file's own content, not by the `.sql`
+  files it imports. The hash reads each `.sql` file in name order, so an edited, added, removed or
+  renamed migration changes it, and Metro drops the cache the next time it starts.
+- `migrations` is the folder of `.sql` files, absolute or relative to the config's `projectRoot`,
+  which Expo's `getDefaultConfig(__dirname)` sets.
+- It returns a new config and leaves its argument as it was. It runs on Node under Metro and
+  imports nothing that loads React Native, so it sits inside the app's other wrappers; Uniwind's
+  `withUniwindConfig` stays the outermost:
 
-module.exports = config;
+```js
+// metro.config.js
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
+const { withMigrations } = require("@byarcadia-app/database/metro");
+const { withUniwindConfig } = require("uniwind/metro");
+
+const config = withMigrations(getSentryExpoConfig(__dirname), {
+  migrations: "src/db/migrations",
+});
+
+module.exports = withUniwindConfig(config, {
+  cssEntryFile: "./src/global.css",
+  dtsFile: "./src/uniwind-types.d.ts",
+});
 ```
 
 The app's Gate runs `pnpm db:check`, which fails when two migrations name the same parent

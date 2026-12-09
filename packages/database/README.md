@@ -8,6 +8,7 @@ connection the app opens and returns its Drizzle database. `Db` types the app's 
 `queryClientOptions` holds the options of the app's `QueryClient` for a local database, and
 `useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
 the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
+`withMigrations`, from the `./metro` entry, wires the migrations into the app's Metro config.
 
 ## Install
 
@@ -101,9 +102,9 @@ of `__drizzle_migrations` before and after the run: a launch with no new migrati
 so a violation is reported once, on the launch that caused it.
 
 Two settings bundle the `.sql` files into the app. Babel's `inline-import` plugin turns each
-`.sql` import into the file's text, and Metro reads `.sql` as source. An app with no
-`babel.config.js` writes one with `pnpm expo customize babel.config.js`, which also installs
-`babel-preset-expo`:
+`.sql` import into the file's text, and Metro reads `.sql` as source. The Babel line stays in the
+app: a preset for one line costs more than the line. An app with no `babel.config.js` writes one
+with `pnpm expo customize babel.config.js`, which also installs `babel-preset-expo`:
 
 ```js
 // babel.config.js
@@ -117,15 +118,43 @@ module.exports = function (api) {
 };
 ```
 
+`withMigrations` from `@byarcadia-app/database/metro` writes the Metro side. It adds `sql` to
+`resolver.sourceExts`, and adds a hash of the migrations to `cacheVersion`:
+
 ```js
 // metro.config.js
 const { getDefaultConfig } = require("expo/metro-config");
+const { withMigrations } = require("@byarcadia-app/database/metro");
 
-const config = getDefaultConfig(__dirname);
+module.exports = withMigrations(getDefaultConfig(__dirname), {
+  migrations: "src/db/migrations",
+});
+```
 
-config.resolver.sourceExts.push("sql");
+- Without the hash, Metro keeps the cached `migrations.js` with the text of a migration the app
+  has edited: it keys that file's cached transform by the file's own content, not by the `.sql`
+  files it imports. The hash reads each `.sql` file in name order, so an edited, added, removed or
+  renamed migration changes it, and Metro drops the cache the next time it starts.
+- `migrations` is the folder of `.sql` files, absolute or relative to the config's `projectRoot`,
+  which Expo's `getDefaultConfig(__dirname)` sets.
+- It returns a new config and leaves its argument as it was. It runs on Node under Metro and
+  imports nothing that loads React Native, so it sits inside the app's other wrappers; Uniwind's
+  `withUniwindConfig` stays the outermost:
 
-module.exports = config;
+```js
+// metro.config.js
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
+const { withMigrations } = require("@byarcadia-app/database/metro");
+const { withUniwindConfig } = require("uniwind/metro");
+
+const config = withMigrations(getSentryExpoConfig(__dirname), {
+  migrations: "src/db/migrations",
+});
+
+module.exports = withUniwindConfig(config, {
+  cssEntryFile: "./src/global.css",
+  dtsFile: "./src/uniwind-types.d.ts",
+});
 ```
 
 The app's Gate runs `pnpm db:check`, which fails when two migrations name the same parent
@@ -612,6 +641,10 @@ The code comes from Grateful Me at
 `src/shared-components/drizzle-studio.tsx`, `src/modules/settings/utils/delete-all-data.ts`,
 `drizzle.config.ts`, `babel.config.js`, `metro.config.js`, the rules in `docs/agents/db.md`, and
 `scripts/db-harness.mjs`. Grateful Me keeps its own copy.
+
+`withMigrations` comes from Daylight Arc at
+[`41af1091`](https://github.com/byarcadia-app/daylight-arc-app/commit/41af10917e9c975987bda5b7da2e82c32fc5e60b):
+`metro.config.js` and `scripts/migrations-cache-version.mjs`.
 
 ## License
 

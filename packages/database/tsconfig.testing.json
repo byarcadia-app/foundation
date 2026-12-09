@@ -1,9 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // The entry runs only in the app's tests, on Node, and opens `node:sqlite`.
+    // `./testing` runs only in the app's tests, on Node, and opens `node:sqlite`; `./metro` runs
+    // in Metro's Node process and reads files.
     "types": ["node"]
   },
-  "include": ["src/testing"],
+  "include": ["src/testing", "src/metro"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

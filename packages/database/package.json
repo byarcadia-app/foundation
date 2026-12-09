@@ -29,6 +29,7 @@
   },
   "exports": {
     ".": "./dist/index.js",
+    "./metro": "./dist/metro.js",
     "./testing": "./dist/testing.js",
     "./package.json": "./package.json"
   },
