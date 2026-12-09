@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/database",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "The on-device database of an Expo app: Drizzle ORM over the app's expo-sqlite connection, a gate on its migrations and first-launch seed, and a test database on Node at the app's latest migration.",
   "keywords": [
     "drizzle-orm",

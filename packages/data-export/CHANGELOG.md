@@ -1,5 +1,11 @@
 # @byarcadia-app/data-export
 
+## 0.2.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The examples name `exportData` and `importData` in place of a journal, and the skill no longer cites an ADR the app cannot read.
+
 ## 0.2.2
 
 ### Patch Changes

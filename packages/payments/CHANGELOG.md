@@ -1,5 +1,12 @@
 # @byarcadia-app/payments
 
+## 0.7.3
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The skill's Turn errors into messages section points to Errors in place of repeating it, and names the Package's bare operations.
+- 63c1a8c: The Package skill is 500 lines or fewer. Its Events and Testing sections live in `skills/byarcadia-app-payments/references/`, each behind one line in `SKILL.md` that says when to open it. A README link into a section of another skill file is plain text.
+
 ## 0.7.2
 
 ### Patch Changes

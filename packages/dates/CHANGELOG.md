@@ -1,5 +1,11 @@
 # @byarcadia-app/dates
 
+## 0.7.2
+
+### Patch Changes
+
+- c0a287c: The Package skill's description leads with its trigger. The Hermes link points to `facebook/hermes`, as the other Packages' do.
+
 ## 0.7.1
 
 ### Patch Changes

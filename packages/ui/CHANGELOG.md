@@ -1,5 +1,18 @@
 # @byarcadia-app/ui
 
+## 0.9.2
+
+### Patch Changes
+
+- 63c1a8c: The Package skill is 500 lines or fewer. Its ScreenLayout, button, alert, haptics, colour scheme and accessibility sections live in `skills/byarcadia-app-ui/references/`, each behind one line in `SKILL.md` that says when to open it. A README link into a section of another skill file is plain text.
+- c0a287c: The Package skill's description leads with its trigger. The colour scheme example adds its entry to the app's one storage registry in place of a second `createStorage`, the When to reach for it list states the target before the ban, and the `router.back()` rule is stated once.
+- 3629a73: A `ScreenLayout` `sheet` pads each side by the part of the side inset that overlaps the sheet, so
+  its content leaves the same gap to the status bar's edge as to the sheet's other edge. On iPhone
+  Duo's outer display a page sheet at x 8–458 now pads its right side by 76 pt, not 68 pt plus its
+  gutter from the wrong edge: React Native measured the sheet at the window's left edge, as its view
+  tree knows nothing of where iOS presents it. The sheet's edges now come from its laid-out width,
+  centred in the window as iOS presents it. Nothing changes where the window has no side inset.
+
 ## 0.9.1
 
 ### Patch Changes
