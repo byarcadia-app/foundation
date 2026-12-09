@@ -29,19 +29,22 @@ The app installs expo-notifications, sets its notification handler at module sco
 layout, and passes the module in. The Package never imports expo-notifications: the SDK's peer is
 all of `expo`, so its version follows the app's Expo SDK.
 
+The rhythm is an entry of the app's storage registry, `null` by default:
+
 ```ts
-// src/modules/reminders/reminders.ts
-import { createReminders, reminderSettingSchema } from "@byarcadia-app/reminders";
-import { createStorage } from "@byarcadia-app/storage";
-import * as Notifications from "expo-notifications";
-import { z } from "zod";
-
-import { mmkv } from "@/infra/storage";
-import i18n from "@/localization";
-
-const { getStored, setStored, useStored } = createStorage(mmkv, {
+// src/infra/storage/index.ts
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
   reminder: { key: "@my-app/reminder", schema: z.nullable(reminderSettingSchema), default: null },
 });
+```
+
+```ts
+// src/modules/reminders/reminders.ts
+import { createReminders } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+
+import { getStored, setStored, useStored } from "@/infra/storage";
+import i18n from "@/localization";
 
 export const useStoredReminder = () => useStored("reminder")[0];
 
@@ -490,7 +493,7 @@ that returns `undefined`, `null` or the last tap's response, and `clearLastNotif
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-reminders/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
 app, the permission flow and the migration between versions, for the version installed. Link it
 into the app's `.agents/skills/` and `.claude/skills/` once:

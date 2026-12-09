@@ -80,7 +80,7 @@ Its Checks then each judge the tree:
 - `file-size-ratchet`: a file of code stays within its group's line limit: 500 for source, 2000 for
   tests. A file over it may only shrink from the count `.ai/file-size-ratchet.baseline.json`
   records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
-- `skill-sections`: each README section a Package's agent skill repeats, between
+- `skill-sections`: each README section a Package skill repeats, between
   `<!-- README.md#<anchor> -->` markers, matches the README; `pnpm exec dw-sdlc check skill-sections --write`
   writes each part ([A Package's agent skill](adding-a-package.md#a-packages-agent-skill)).
 - `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and

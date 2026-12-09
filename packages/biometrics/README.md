@@ -32,7 +32,7 @@ module, so the development build needs a rebuild.
 ```ts
 // app.config.ts
 plugins: [
-  ["expo-local-authentication", { faceIDPermission: "Face ID keeps your journal yours alone." }],
+  ["expo-local-authentication", { faceIDPermission: "Face ID keeps what is yours to you alone." }],
 ],
 ```
 
@@ -50,7 +50,7 @@ export const { canAuthenticate, authenticate, useBiometricAvailability, useBiome
   });
 ```
 
-The lock switch is an entry of the app's own storage, off by default: content nobody asked to lock
+The lock switch is an entry of the app's one storage registry, off by default: content nobody asked to lock
 stays open. With `@byarcadia-app/storage`:
 
 ```ts
@@ -84,7 +84,7 @@ export function BiometricCover() {
   }
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <View className="absolute inset-0 items-center justify-center bg-background">
       {isPrompting ? null : <Button title={t("lock.unlock")} onPress={unlock} />}
     </View>
   );
@@ -236,7 +236,7 @@ const biometrics = createBiometrics({ localAuthentication });
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-biometrics/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
 app, the cover, the settings switch and the migration between versions, for the version installed.
 Link it into the app's `.agents/skills/` and `.claude/skills/` once:

@@ -26,7 +26,7 @@ function it passes to the Package. The Package calls that function only while th
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
 
-The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
+The switch is an entry of the app's one storage registry, on by default. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
@@ -308,7 +308,7 @@ it("sends a saved post with its props", () => {
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-analytics/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
 the registry and the events of other Packages, why the allowlist drops an event the registry lacks,
 the switch's errors, and the migration between versions, for the version installed. Link it into the

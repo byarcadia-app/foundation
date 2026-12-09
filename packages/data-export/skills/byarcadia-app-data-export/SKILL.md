@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-data-export
-description: Set up, use and upgrade @byarcadia-app/data-export, the file a person exports and imports back in a byArcadia Expo Router app. The app passes expo-file-system in and declares the file once, its version and the zod schema of its payload; the Package writes the envelope and a versioned JSON file into a directory of its own in the cache, opens the share sheet, deletes the directory, picks a JSON file, and reads it, telling a newer version, an older one and an unreadable file apart. The app keeps its import plan and merge. Use when the app adds a backup, export or import of the person's data, or bumps @byarcadia-app/data-export to a version with breaking changes.
+description: "@byarcadia-app/data-export: a versioned JSON file a person exports through the share sheet and imports back, with a zod schema for its payload that tells a newer, an older and an unreadable file apart. Use when the app adds a backup, export or import of the person's data, or bumps @byarcadia-app/data-export to a version with breaking changes."
 ---
 
 # @byarcadia-app/data-export
@@ -15,9 +15,8 @@ version's README.
   back from a file they pick.
 - It must tell a file from a newer app version apart from a damaged one.
 
-Do not put the app's import plan, its merge or the step from an older file to the current shape in
-the Package: they stay in the app. A
-copy in iCloud belongs to a Package of its own (ADR 0010).
+The app's import plan, its merge and the step from an older file to the current shape stay in the
+app. The Package syncs nothing: data leaves the device only in the file the person shares.
 
 ## Set it up in an Expo Router app
 
@@ -99,16 +98,16 @@ export const { exportDataFile, importDataFile } = createDataFile({
 // src/modules/backup/export.ts
 import { exportDataFile } from "./data-file";
 
-export async function exportJournal(now = new Date()) {
-  const journal = await getJournal(db);
+export async function exportData(now = new Date()) {
+  const data = await readAppData(db);
   const { shared } = await exportDataFile({
     fileName: `my-app-${now.toISOString().slice(0, 10)}.json`,
-    payload: toBackup(journal), // typed from the schema: a `Map` or an older shape does not compile
+    payload: toBackup(data), // typed from the schema: a `Map` or an older shape does not compile
     now,
   });
 
   if (shared) {
-    track("journal_exported");
+    track("data_exported");
   }
 }
 ```
@@ -117,13 +116,13 @@ export async function exportJournal(now = new Date()) {
 // src/modules/backup/import.ts
 import { importDataFile } from "./data-file";
 
-export async function importJournal() {
+export async function importData() {
   const imported = await importDataFile();
   switch (imported.kind) {
     case "readable":
-      return mergeJournal(db, planBackup(imported.data)); // the app's own plan and merge
+      return mergeData(db, planBackup(imported.data)); // the app's own plan and merge
     case "older":
-      return mergeJournal(db, planBackup(upgradeBackupV1(imported.data))); // the app turns it into the current shape
+      return mergeData(db, planBackup(upgradeBackupV1(imported.data))); // the app turns it into the current shape
     default:
       return imported; // "canceled"; "newer": ask the person to update; "unreadable": say the file is damaged
   }

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-analytics
-description: Set up, use and upgrade @byarcadia-app/analytics, typed PostHog analytics for a byArcadia Expo Router app. The app builds its PostHog client in createClient, declares each event and its props in one registry, and stores the analytics switch; createAnalytics returns a typed track, describePerson, screen tracking and the switch's turns, and its before_send allowlist drops whatever the registry lacks. Use when the app adds analytics, a tracked event or prop, screen tracking or a settings switch for analytics; when an event or prop never reaches PostHog; when it wires another Package's onTrackEvent to analytics; when it tests its registry or the allowlist; or when it bumps @byarcadia-app/analytics to a version with breaking changes.
+description: "@byarcadia-app/analytics: typed PostHog analytics, where one registry declares each event and its props and an allowlist drops everything else. Use when the app adds analytics, a tracked event or prop, screen tracking or a settings switch for analytics; when an event or prop never reaches PostHog; when it wires another Package's onTrackEvent to analytics; when it tests its registry or the allowlist; or when it bumps @byarcadia-app/analytics to a version with breaking changes."
 ---
 
 # @byarcadia-app/analytics
@@ -100,7 +100,7 @@ function it passes to the Package. The Package calls that function only while th
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
 
-The switch is an entry of the app's storage, on by default. With `@byarcadia-app/storage`:
+The switch is an entry of the app's one storage registry, on by default. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
@@ -279,17 +279,9 @@ its props, or the allowlist drops it.
 - Every prop the registry declares is on every call, and is one of the three kinds: a `oneOf` takes
   only its listed values. A Package's params fit when the registry lists every value they take.
 
-`@byarcadia-app/payments` types its events to fit. The app names the sources it gives `useRestore`
-as a union, `RestoreSource`, and its registry declares:
-
-| props of                             | declared as                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| `paywall_subscription_type_changed`  | `type`: `oneOf` `"monthly"`, `"annual"`                                           |
-| the four `paywall_purchase_*` events | `type`: `oneOf` `"monthly"`, `"annual"`, `"rescue"`; `is_rescue_offer`: `boolean` |
-| the three `paywall_*_pressed` events | `is_rescue_offer`: `boolean`                                                      |
-| the three restore events             | `source`: `oneOf` `"paywall"`, `"rescue_paywall"` and each of `RestoreSource`     |
-
-Each event then reaches `track` as it arrives:
+`@byarcadia-app/payments` types its events to fit. Its Events section lists each event with its
+params and shows the handler; declare each param in the registry as the kind that section names, a
+`oneOf` or a `boolean`. The handler then passes each event to `track` as it arrives:
 
 ```ts
 type RestoreSource = "settings";
@@ -308,8 +300,8 @@ export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): 
 ```
 
 `PaymentsEvent` comes from `@byarcadia-app/payments`. The provider takes
-`callbacks={{ onTrackEvent: trackPayments }}`, and each `useRestore<RestoreSource>` call names a
-source of the same union.
+`callbacks={{ onTrackEvent: trackPayments }}`, and each `usePurchaseFlow<RestoreSource>` call names
+a source of the same union.
 
 <!-- README.md#tracking -->
 

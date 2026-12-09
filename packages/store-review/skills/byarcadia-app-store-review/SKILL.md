@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-store-review
-description: Set up, use and upgrade @byarcadia-app/store-review, the App Store and Google Play rating prompt for a byArcadia Expo Router app. The app passes expo-store-review's functions in, keeps the time of the last ask in its storage and says which moments may ask; the Package asks a second after the call, at most once in 122 days. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes.
+description: "@byarcadia-app/store-review: the App Store and Google Play rating prompt, asked at most once in 122 days at a moment the app picks. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes."
 ---
 
 # @byarcadia-app/store-review
@@ -34,11 +34,13 @@ never move one the app has.
    - the app's storage registry, and its analytics registry when it has one.
 2. Install with pnpm, as the Install section below shows. `expo-store-review` is a native module, so
    the development build needs a rebuild before it runs.
-3. Add an entry for the time of the last ask to the app's storage: a number or `null`, `null` by
-   default.
+3. Add an entry for the time of the last ask to the app's storage registry: a number or `null`,
+   `null` by default.
 4. Ask the owner which moments may ask: the rule `isEligible` returns. Pick a moment that went
    well, not launch.
-5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate.
+5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate. Pass
+   `onError: captureException`, and with `@byarcadia-app/error-reporting` add the Package's four
+   operations, as [Errors](#errors) lists them, to the app's list of operations.
 6. Wire `onAsked` to the app's analytics. With `@byarcadia-app/analytics`, the app's registry
    declares the event, or its allowlist drops it.
 7. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
@@ -70,8 +72,8 @@ pnpm expo install expo-store-review
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
-SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its own storage, in
-epoch milliseconds. With `@byarcadia-app/storage`:
+SDK's major follows the app's Expo SDK. It keeps the time of the last ask as an entry of the app's one
+storage registry, in epoch milliseconds. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts

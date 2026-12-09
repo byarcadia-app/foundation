@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-i18n
-description: Set up, use and upgrade @byarcadia-app/i18n, i18next setup for a byArcadia Expo Router app. The app declares its bundles by language and passes expo-localization's getLocales; createI18n installs the plural rules, then builds the options for the app's own i18next init in the device's language, and the app keeps react-i18next. Use when the app adds translations, a language or a plural key; when a plural picks the wrong form on Hermes; when it follows the device's language again; or when it bumps @byarcadia-app/i18n to a version with breaking changes.
+description: "@byarcadia-app/i18n: i18next options in the device's language, with the plural rules Hermes lacks installed first. Use when the app adds translations, a language or a plural key; when a plural picks the wrong form on Hermes; when it follows the device's language again; or when it bumps @byarcadia-app/i18n to a version with breaking changes."
 ---
 
 # @byarcadia-app/i18n
@@ -159,7 +159,7 @@ It returns:
   the app's own object: i18next keeps it as its store, and `addResourceBundle` writes into it.
 - The app adds its own options by spreading: `init({ ...initOptions(), debug: __DEV__ })`.
 - `getDeviceLanguage()` calls `getLocales` each time, so `i18n.changeLanguage(getDeviceLanguage())`
-  applies what the device reports at that moment, as Grateful Me does after it wipes its data.
+  applies what the device reports at that moment, such as after the app wipes its data.
 
 <!-- /README.md#the-init-options -->
 

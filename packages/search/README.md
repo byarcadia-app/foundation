@@ -47,7 +47,7 @@ export function SearchResult({ text, query }: { text: string; query: string }) {
   return (
     <Text>
       {parts.map((part, index) => (
-        <Text key={index} style={part.hit ? { fontWeight: "bold" } : undefined}>
+        <Text key={index} className={part.hit ? "font-bold" : undefined}>
           {part.text}
         </Text>
       ))}
@@ -99,7 +99,7 @@ unfolded `value`, as indexes into `value`, so the app marks the characters a per
 - An emoji is two UTF-16 units and a range covers both. A combining mark after a hit's last base
   letter belongs to the hit.
 - The function folds `value` character by character to keep the map back to the source, which costs
-  more than `foldForSearch`. Call it for the rows on screen, never for a whole journal.
+  more than `foldForSearch`. Call it for the rows on screen, never for every row of a long list.
 
 ## excerptAround
 
@@ -124,7 +124,7 @@ any other. Its own tests hold Grateful Me's expected values, typed by hand.
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-search/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
 which function a search needs, and the migration between versions, for the version installed. Link
 it into the app's `.agents/skills/` and `.claude/skills/` once:

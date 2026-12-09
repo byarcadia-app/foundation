@@ -51,7 +51,8 @@ Create the reporter once, typed by the app's own list of operations:
 // src/infra/error-reporting/index.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
-type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
+// "purchase" is the bare name a Package gives its own operation, such as payments'.
+type Operation = "post.create" | "purchase" | "render" | "settings.export-data" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
 
@@ -68,30 +69,8 @@ try {
 void updateWidget().catch(reportRejection("widget.update"));
 ```
 
-Expo's version check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app's Expo
-SDK pins. Whether the app needs an `expo.install.exclude` entry for Sentry depends on that pin:
-
-| Expo SDK | `@sentry/react-native` pin | `expo.install.exclude` entry |
-| -------- | -------------------------- | ---------------------------- |
-| 57       | `~7.11.0`                  | needed                       |
-| 58       | `~8.28.0`                  | not needed                   |
-
-A pin inside the peer's `^8.0.0` needs no entry. A pin outside it lags the major the Package
-needs: without the entry, `expo-doctor` flags Sentry, and `pnpm expo install --fix` moves it below
-the peer's range. On such an SDK the app lists `@sentry/react-native` under `expo.install.exclude`
-in its `package.json`, so Expo's version check leaves Sentry alone:
-
-```json
-{
-  "expo": {
-    "install": {
-      "exclude": ["@sentry/react-native"]
-    }
-  }
-}
-```
-
-SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK needs no entry.
+SDK 58, the oldest Expo SDK the Packages support, pins `@sentry/react-native` to `~8.28.0`, inside
+the peer's `^8.0.0`, so Expo's version check needs no `expo.install.exclude` entry.
 
 ### No Sentry.wrap
 
@@ -145,7 +124,7 @@ its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
 `beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
 recorded.
 
-Grateful Me lists only `expo.updates`. The SDK builds that category from its own strings.
+The Setup lists only `expo.updates`. The SDK builds that category from its own strings.
 `sentry.event` repeats the previous event's message. The other categories can carry what a person
 typed or touched.
 
@@ -221,7 +200,7 @@ reporter only logs. The boundary's tests render it with React Testing Library un
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-error-reporting/`, beside `CHANGELOG.md`. It covers the setup in an Expo
 Router app, the app's `Operation` union, what the scrub keeps, which errors to report and which to
 show, and the migration between versions, for the version installed. Link it into the app's

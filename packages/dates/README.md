@@ -18,7 +18,7 @@ pnpm add @byarcadia-app/dates
 
 The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
 `Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
 pl, and the Polish plural rule, itself.
@@ -263,7 +263,7 @@ version.
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-dates/`,
+The Package ships its Package skill for the Consumer App's coding agent, `skills/byarcadia-app-dates/`,
 beside `CHANGELOG.md`. It covers the setup in an Expo Router app, which function a date needs, and
 the migration between versions, for the version installed. Link it into the app's `.agents/skills/`
 and `.claude/skills/` once:

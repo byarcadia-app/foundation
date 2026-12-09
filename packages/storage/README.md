@@ -139,7 +139,7 @@ calls the Package makes: `getString`, `set`, `remove` and `addOnValueChangedList
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-storage/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
 the entry schemas, a rejected value that reads as its default, the values the app stored before, and
 the migration between versions, for the version installed. Link it into the app's `.agents/skills/`
