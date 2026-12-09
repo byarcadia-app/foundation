@@ -983,7 +983,7 @@
       "id": "agent-skills-package",
       "name": "agent-skills Package",
       "group": "agent-skills",
-      "summary": "No runtime code: the manifest's skills field pins the stack's third-party agent skills, each to a full commit SHA, and its changelog",
+      "summary": "No runtime code: the skills field pins the stack's third-party agent skills to a commit each; the changelog",
       "code": [
         "packages/agent-skills/package.json",
         "packages/agent-skills/README.md",
