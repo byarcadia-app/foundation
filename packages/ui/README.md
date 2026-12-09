@@ -20,7 +20,7 @@ pnpm add @byarcadia-app/ui
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
-An app with a [`ScrollHeader`](#scrollheader) also installs `expo-blur`:
+An app with a `ScrollHeader` also installs `expo-blur`:
 
 ```bash
 pnpm expo install expo-blur
@@ -69,7 +69,7 @@ Package's components use are compiled:
 @import "@byarcadia-app/ui/styles";
 ```
 
-The app builds its `Haptics` with `createHaptics` ([Haptics](#haptics)), and renders `UiProvider`
+The app builds its `Haptics` with `createHaptics` (Haptics), and renders `UiProvider`
 once, inside `HeroUINativeProvider`, which renders inside keyboard-controller's `KeyboardProvider`:
 
 ```tsx
@@ -121,7 +121,7 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 `labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
 optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
 the app passes one straight to the other; `useGuardedWrite` is what calls it. `blur` is optional:
-only [`ScrollHeader`](#scrollheader) reads it, and an app without one installs no `expo-blur`.
+only `ScrollHeader` reads it, and an app without one installs no `expo-blur`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
 app runs.
@@ -129,8 +129,8 @@ app runs.
 `pressFeedback` is optional and sets the press of every HeroUI pressable once, for the whole app.
 HeroUI's own config can only turn every animation off, and it reads the press per component, from
 each one's `animation` prop. `UiProvider` takes the app's value, and the Package hands it to
-[`Button`](#button), to the fallback and `plain` variant of [`IconButton`](#iconbutton), to
-`CapsuleButton`'s fallback and to a [`ScrollHeader`](#scrollheader) title that takes a tap.
+[`Button`](#button), to the fallback and `plain` variant of `IconButton`, to
+`CapsuleButton`'s fallback and to a `ScrollHeader` title that takes a tap.
 
 | field      | what it does                                                        |
 | ---------- | ------------------------------------------------------------------- |
@@ -141,7 +141,7 @@ each one's `animation` prop. `UiProvider` takes the app's value, and the Package
 - The press has the same depth at every width. HeroUI deepens a narrow press by `300 / width`, so
   0.97 would reach 0.80 on a 44 pt button; with `pressFeedback` the Package turns that off.
 - Under Reduce Motion the scale jumps without animating, as HeroUI's does: Reanimated's
-  `ReduceMotion.System`, which [`ReduceMotionBridge`](#reducemotionbridge) keeps live.
+  `ReduceMotion.System`, which `ReduceMotionBridge` keeps live.
 - Liquid Glass keeps its own native press: `IconButton` and `CapsuleButton` on glass take none.
 - Without `pressFeedback`, each pressable presses as HeroUI does by default: 0.985 over 300 ms,
   deepened by width.
@@ -193,13 +193,13 @@ The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAva
   `className` onto `style` alone.
 - `opacity: 0` on the glass or any ancestor kills the effect: animate a transform, never opacity.
 - HeroUI's own `GlassView` is an `expo-blur` layer, not Liquid Glass.
-- `plain` is legible only on the background or on a [`ScrollHeader`](#scrollheader)'s band, which
+- `plain` is legible only on the background or on a `ScrollHeader`'s band, which
   backs the glyph once content scrolls under it. It never stands over an image, or over scrolling
   content with no band behind it.
 - `ghost` is the fallback's one transparent variant: HeroUI's `button.css` is unlayered, so a
   `bg-transparent` class would lose to `tertiary` in silence.
 - The glass and HeroUI's `Button` each give their own press feedback; the glass skips HeroUI's
-  scale animation. The fallback and `plain` press at the app's [`pressFeedback`](#setup).
+  scale animation. The fallback and `plain` press at the app's `pressFeedback`.
 
 ### CapsuleButton
 
@@ -706,7 +706,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   title that carries a state or an action reads it the way the screen's own large title does, such
   as "My location, Warsaw, change place" over a bare "Warsaw".
 - As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
-  [`pressFeedback`](#setup).
+  `pressFeedback`.
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
   ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
   keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's
@@ -727,7 +727,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   screen sets none of them, only where the title starts to arrive.
 - Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
   render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
-  render that passes it ([Errors](#errors)).
+  render that passes it (Errors).
 
 ### The keyboard
 

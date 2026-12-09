@@ -52,7 +52,7 @@ never move one the app has.
    `.env.example` when the app has one. An EAS build reads it from the EAS environment its build
    profile names in `eas.json`.
 7. Wire `onTrackEvent` to the app's analytics through a handler typed by the app's `RestoreSource`
-   union, as [Events](#events) shows, and give each `usePurchaseFlow` call the same union. With
+   union, as `references/events.md` shows, and give each `usePurchaseFlow` call the same union. With
    `@byarcadia-app/analytics`, the app's registry declares each event of the Events table with all
    of its props, or its allowlist drops them: the purchase events' `type` as a `oneOf` of
    `"monthly"`, `"annual"` and `"rescue"`, and the restore events' `source` as a `oneOf` of
@@ -151,11 +151,11 @@ dashboard and store setup.
 | `devOverride`     | `boolean`                               | none: the store decides                    |
 | `callbacks`       | see below                               | none                                       |
 
-| callback                | called with                                                                   | when                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                           | each failure of the provider or a hook                                                        |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`         | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](#events)) | each event a hook tracks                                                                      |
+| callback                | called with                                                           | when                                                                                          |
+| ----------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                   | each failure of the provider or a hook                                                        |
+| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
+| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` (Events)    | each event a hook tracks                                                                      |
 
 `onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
 
@@ -277,6 +277,11 @@ alert for `"failed"` from `purchase` and `restore`, and a notice for `"nothingFo
 person cancels resolves `"cancelled"`, and `"busy"` needs no message.
 
 <!-- /README.md#errors -->
+
+## References
+
+- [`references/events.md`](references/events.md): open it when the app sends a purchase, restore or paywall event to its analytics.
+- [`references/testing.md`](references/testing.md): open it when the app tests a paywall, a purchase or a restore.
 
 ## Migrate between versions
 
@@ -446,113 +451,7 @@ resolves `"busy"` at once: no store call, no event, no app callback and no `onEr
 person nothing for `"busy"`; the action that runs shows its own state, and `pending` says so.
 
 Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
-`onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
+`onTrackEvent` handler is typed with (Events). TypeScript refuses a `source` outside it,
 and any `source` in a call that names no union. `PurchaseOutcome` and `RestoreOutcome` are exported.
 
 <!-- /README.md#hooks -->
-
-<!-- README.md#events -->
-
-## Events
-
-`onTrackEvent` receives each event with its params, as `PaymentsEventMap` types them. A handler
-written as `(name, params)` sees `params` narrow with `name`.
-
-| event                               | params                                                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| `paywall_subscription_type_changed` | `{ type: "monthly" \| "annual" }`                                            |
-| `paywall_purchase_package`          | `{ type, is_rescue_offer }`: the plan, or `"rescue"` on the rescue paywall   |
-| `paywall_purchase_success`          | as `paywall_purchase_package`                                                |
-| `paywall_purchase_cancelled`        | as `paywall_purchase_package`                                                |
-| `paywall_purchase_failed`           | as `paywall_purchase_package`                                                |
-| `paywall_close_button_pressed`      | `{ is_rescue_offer }`                                                        |
-| `paywall_terms_pressed`             | `{ is_rescue_offer }`                                                        |
-| `paywall_privacy_pressed`           | `{ is_rescue_offer }`                                                        |
-| `restore_purchases`                 | `{ source }`: `"paywall"`, `"rescue_paywall"` or a source of the app's union |
-| `restore_purchases_success`         | `{ source }`                                                                 |
-| `restore_failed`                    | `{ source }`; the store found nothing or failed                              |
-
-Each param is a literal from a closed list or a boolean, and every call of an event carries all of
-its params, so a registry that declares them takes each event as it arrives. The app names the
-sources it gives `usePurchaseFlow` once, as a union, and types its handler with it:
-
-```ts
-type RestoreSource = "settings";
-
-export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): void {
-  switch (name) {
-    case "restore_purchases":
-      track(name, params);
-      break;
-    // one case for each other event of PaymentsEventMap
-  }
-}
-```
-
-`PaymentsProvider` takes the union from the handler, `callbacks={{ onTrackEvent: trackPayments }}`.
-An inline handler names it on the provider: `<PaymentsProvider<RestoreSource> …>`.
-
-<!-- /README.md#events -->
-
-<!-- README.md#testing -->
-
-## Testing
-
-`@byarcadia-app/payments/testing` gives a test the `purchases` a `PaymentsProvider` takes.
-`createFakePurchases()` returns a fresh one on every call, so a paywall screen renders on Node
-without the native module and without `vi.mock`. It imports no test runner. The app swaps `react-native` itself, as any React Native test on Node does.
-A test creates a fake, gives it its answers and hands it to the provider:
-
-```tsx
-import {
-  createFakePurchases,
-  customerInfo,
-  entitlement,
-  purchaseResult,
-  standardOfferings,
-} from "@byarcadia-app/payments/testing";
-
-it("unlocks Pro after the annual purchase", async () => {
-  const purchases = createFakePurchases({ offerings: standardOfferings() });
-  purchases.purchasePackage = (pkg) =>
-    Promise.resolve(purchaseResult(customerInfo([entitlement()]), pkg));
-
-  render(
-    <PaymentsProvider purchases={purchases} entitlementName="Pro">
-      <Paywall />
-    </PaymentsProvider>,
-  );
-  // …
-});
-```
-
-A fake is a fresh install on a configured SDK: `isConfigured` resolves `true`, `getCustomerInfo` a
-person who owns nothing, and the eligibility check `{}`. `getOfferings`, `purchasePackage` and
-`restorePurchases` reject, naming themselves, until the test answers them: assign the method, or
-spy with the runner, as in `vi.spyOn(purchases, "getOfferings").mockResolvedValue(standardOfferings())`.
-The optional `state` argument changes where it starts: `customerInfo`, `isConfigured` and
-`offerings`. Each fake holds its own listeners, so two providers in one test read two fakes in two
-states. `purchases.emitCustomerInfo(info)` does what the native SDK does when RevenueCat reports new
-customer info, such as a renewal, and `purchases.listenerCount()` says how many listeners the fake
-holds.
-
-The fake implements `PaymentsPurchases`: the calls the Package makes and the enums it reads. Any
-other SDK method is `undefined` on it, and it has no `configure` or `setLogLevel`: the app configures
-the real SDK at its root, outside the provider. The module also exports the SDK's enums
-`INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
-`STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and
-`PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
-
-| fixture                                                  | builds                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan        |
-| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install         |
-| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł |
-| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                |
-| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                              |
-| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                              |
-| `purchasesError(code)`                                   | what the SDK throws for `code`; `PURCHASE_CANCELLED_ERROR` is a cancel       |
-| `eligibility(productId, status)`                         | the eligibility answer for one product                                       |
-| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                           |
-
-<!-- /README.md#testing -->

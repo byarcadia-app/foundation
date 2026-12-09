@@ -51,7 +51,7 @@ one the Gate accepts. From the copy:
    the release's Metro bundle resolves the version the Package's tests run
    ([`bundle-check`](../../tools/bundle-check/README.md#the-fixture)).
 7. Write its Package skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
-   [A Package's agent skill](#a-packages-agent-skill)).
+   [A Package skill](#a-package-skill)).
 8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
    `pnpm add`. The Gate fails on a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module
@@ -116,19 +116,11 @@ SDK's versions. The same change raises each `react-native` peer to that SDK's Re
 range that drops a version is breaking, so each Package it moves takes a changeset
 ([Writing a changeset](releasing.md#writing-a-changeset)).
 
-`error-reporting` peers on `@sentry/react-native` `^8.0.0`. An Expo SDK whose pin lies outside that
-range needs `@sentry/react-native` under the app's `expo.install.exclude`, so Expo's version check
-leaves it alone ([`error-reporting`'s Setup](../../packages/error-reporting/README.md#setup)):
+`error-reporting` peers on `@sentry/react-native` `^8.0.0`. SDK 58, the oldest supported SDK, pins
+`@sentry/react-native` to `~8.28.0`, inside that range, so Expo's version check needs no
+`expo.install.exclude` entry. A new Sentry major moves by hand, with the peer.
 
-| Expo SDK | `@sentry/react-native` pin | `expo.install.exclude` entry |
-| -------- | -------------------------- | ---------------------------- |
-| 57       | `~7.11.0`                  | needed                       |
-| 58       | `~8.28.0`                  | not needed                   |
-
-SDK 57 lies below the oldest supported SDK, so no Consumer App of the Packages needs the entry. A
-new Sentry major moves by hand, with the peer.
-
-## A Package's agent skill
+## A Package skill
 
 A Package ships a Package skill ([GLOSSARY.md](../../GLOSSARY.md)) for the coding agent of a
 Consumer App that installs it, inside its tarball, so the skill matches the installed version; `payments` ships the first.

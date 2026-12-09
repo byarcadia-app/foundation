@@ -4,7 +4,7 @@ status: accepted
 
 # Consumer Apps lay out `src/` in Layers
 
-A Consumer App keeps its code under `src/` in eight Layers, and every Package README and agent skill shows its examples in them, so the next app and its agent put a file in the right place from the start:
+A Consumer App keeps its code under `src/` in eight Layers, and every Package README and Package skill shows its examples in them, so the next app and its agent put a file in the right place from the start:
 
 ```
 src/
@@ -36,7 +36,7 @@ Code that others import enters through an `index.ts` where the folder has files 
 - `shared/` and `providers/` have no `index.ts` and are imported file by file, such as `@/shared/hooks/use-now`. Their files are independent and all public, so an `index.ts` would hide nothing and would load every file for one import.
 - An `index.ts` another Layer enters through names each export, never `export *`, so the file itself lists what the Layer offers.
 
-The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its agent skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
+The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its Package skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
 
 An app that already has a layout of its own keeps it. Grateful Me, the Source App, does not move to these Layers: its files stay where they are, and each Package README's `## Source` section names them there.
 
@@ -52,5 +52,5 @@ An app that already has a layout of its own keeps it. Grateful Me, the Source Ap
 ## Consequences
 
 - A Package README names each example's file by its path in these Layers, such as `// src/infra/storage/index.ts`, and imports through the `@/` alias of `src/`: `@/infra/storage`, `@/modules/reminders`, `@/localization`. Within one module or one `infra/` folder, a file imports its neighbour by a relative path. Its `## Source` section keeps the paths of Grateful Me.
-- Each agent skill points at this record before its setup steps: its paths follow these Layers, an app with a layout of its own keeps it, and the skill never moves a file the app has. A step that tells the agent to read what the app has may name both `src/app/_layout.tsx` and `app/_layout.tsx`.
+- Each Package skill points at this record before its setup steps: its paths follow these Layers, an app with a layout of its own keeps it, and the skill never moves a file the app has. A step that tells the agent to read what the app has may name both `src/app/_layout.tsx` and `app/_layout.tsx`.
 - No lint preset holds the direction or the ban on `export *` yet. It comes to Foundation, as a rule of `oxlint-config` or `anti-slop`, when a second Consumer App needs it.

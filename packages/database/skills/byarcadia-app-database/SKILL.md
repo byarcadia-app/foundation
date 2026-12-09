@@ -45,16 +45,16 @@ never move one the app has.
    `Db` type.
 6. When the app ships default rows, add the seed's flag to the app's storage and write
    `src/db/seed.ts`. Its `run` deletes its own rows, named by fixed ids, then inserts them.
-7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`. Its `onError` reports
+7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`, as `references/migration-gate.md` shows. Its `onError` reports
    through the app's error reporter and hides the splash screen on `"migrate"`; `renderError` is
    the app's own screen. With `@byarcadia-app/error-reporting`, add `"migrate"` and `"seed"`, the Package's own names, to
    the app's list of operations.
 8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`, in
    `src/infra/query-client/index.ts`. Render `QueryClientProvider` in
    `src/providers/query-provider.tsx`, and call `useAppStateFocus()` in the same component.
-9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate.
-10. Turn on the three lint rules of the Lint section: two from `anti-slop`, one native.
-11. Write a test of a query function on `openTestDb`, as the Testing section shows.
+9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate, as `references/migration-gate.md` shows.
+10. Turn on the three lint rules of `references/testing-and-lint.md`: two from `anti-slop`, one native.
+11. Write a test of a query function on `openTestDb`, as `references/testing-and-lint.md` shows.
 12. Run the app's type check, lint and tests, then the app.
 
 <!-- README.md#install -->
@@ -116,7 +116,7 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
 - `PRAGMA journal_mode = WAL`.
 
 It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development (see [Drizzle Studio](#drizzle-studio)).
+Drizzle Studio's bridge in development (see Drizzle Studio).
 
 <!-- /README.md#setup -->
 
@@ -197,190 +197,10 @@ that has run nowhere: its `.sql` file, its `meta/` snapshot and its entry in
 
 <!-- /README.md#migrations -->
 
-<!-- README.md#the-migration-gate -->
+## References
 
-## The migration gate
-
-`MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
-renders nothing while they run, its children once they are done, and the app's `renderError(error)`
-when a migration fails. It renders no UI of its own and provides no context: a screen imports `db`
-from the app's client.
-
-```tsx
-// src/app/_layout.tsx
-import { MigrationGate } from "@byarcadia-app/database";
-import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-
-import { db } from "@/db/client";
-import { DatabaseError } from "@/db/database-error";
-import migrations from "@/db/migrations/migrations";
-import { seed } from "@/db/seed";
-import { captureException } from "@/infra/error-reporting";
-import { QueryProvider } from "@/providers/query-provider";
-
-void SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  return (
-    <MigrationGate
-      db={db}
-      migrations={migrations}
-      seed={seed}
-      onError={(cause, { operation }) => {
-        captureException(cause, { operation });
-        if (operation === "migrate") {
-          void SplashScreen.hideAsync();
-        }
-      }}
-      renderError={(error) => <DatabaseError message={error.message} />}>
-      <QueryProvider>
-        <Stack />
-      </QueryProvider>
-    </MigrationGate>
-  );
-}
-```
-
-- `migrations` is the default export of the `migrations.js` drizzle-kit writes (see
-  [Migrations](#migrations)).
-- The gate sits outside `QueryProvider`, the app's `QueryClientProvider` ([Reads](#reads)), so no
-  query runs before the migration.
-- `onError(cause, { operation })` is called once for each failure, with `operation` either
-  `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
-  neither `error-reporting` nor `expo-splash-screen`.
-- The gate reports a failed migration or a broken foreign key to `onError` before the error screen
-  or the app's screens run their `useEffect` mount effects.
-- The app hides its splash screen in `onError` when a migration fails: the gate renders the error
-  screen in place of the children, so the screen that hides the splash never mounts.
-- `renderError(error)` is the app's own screen. A failed migration leaves the database in an
-  unknown state, so the gate never renders the children after one.
-- A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
-  `"migrate"`, and the children render (see [Migrations](#migrations)).
-
-The seed writes the app's default rows on its first launch. Its flag is an entry of the app's one storage registry,
-not a row of the database:
-
-```ts
-// src/infra/storage/index.ts
-export const { getStored, setStored } = createStorage(mmkv, {
-  databaseSeeded: { key: "@my-app/database-seeded", schema: z.boolean(), default: false },
-});
-```
-
-```ts
-// src/db/seed.ts
-import type { Seed } from "@byarcadia-app/database";
-import { inArray } from "drizzle-orm";
-
-import { getStored, setStored } from "@/infra/storage";
-
-import type * as schema from "./schema";
-import { lists } from "./schema";
-
-/** Fixed ids name the seed's own rows. */
-const defaultLists = [
-  { id: 1, name: "Groceries" },
-  { id: 2, name: "Chores" },
-];
-const defaultIds = defaultLists.map((list) => list.id);
-
-export const seed: Seed<typeof schema> = {
-  storage: {
-    read: () => getStored("databaseSeeded"),
-    write: (isSeeded) => {
-      setStored("databaseSeeded", isSeeded);
-    },
-  },
-  run: (tx) => {
-    tx.delete(lists).where(inArray(lists.id, defaultIds)).run();
-    tx.insert(lists).values(defaultLists).run();
-  },
-};
-```
-
-- The gate runs `run` once, after the migrations, inside one transaction, when `storage.read()`
-  reads `false`. `run` is synchronous and ends each statement with `.run()`; an `async` function
-  fails the type check.
-- It calls `storage.write(true)` after the run, whether the run threw or not. A throw rolls the
-  transaction back, reaches `onError` with `"seed"`, and the children render without the defaults.
-- A `storage.write` that throws reaches `onError` with `"seed"` as well, and the children render.
-  When the run threw too, `onError` gets both throws, the run's first. If the flag still reads
-  `false` at the next launch, the gate runs the seed again.
-- `run` replaces its rows: it deletes them, then inserts them, so a second run leaves one copy.
-  Fixed ids name the rows, so the delete reaches them and never a row the person made. A default
-  row the person edited goes back to its default, and the rows that cascade from it go.
-
-<!-- /README.md#the-migration-gate -->
-
-<!-- README.md#errors -->
-
-## Errors
-
-The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
-both:
-
-| failure                                       | where it lands                                                                                                                                 | the app                                                     |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen |
-| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration       |
-| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults    |
-| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
-| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
-| the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
-
-A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
-
-<!-- /README.md#errors -->
-
-<!-- README.md#drizzle-studio -->
-
-## Drizzle Studio
-
-Drizzle Studio shows the database on the device in a browser, through Expo's dev tools plugin
-`expo-drizzle-studio-plugin`. The app installs it and mounts its bridge in development:
-
-```bash
-pnpm expo install expo-drizzle-studio-plugin
-```
-
-```tsx
-// src/db/drizzle-studio.tsx
-import { useDrizzleStudio } from "expo-drizzle-studio-plugin";
-
-import { sqlite } from "./client";
-
-/** A component, so the hook mounts behind `__DEV__` without breaking the rules of hooks. */
-export function DrizzleStudio() {
-  useDrizzleStudio(sqlite);
-
-  return null;
-}
-```
-
-```tsx
-// src/app/_layout.tsx
-export default function RootLayout() {
-  return (
-    <>
-      {__DEV__ && <DrizzleStudio />}
-      <MigrationGate db={db} migrations={migrations} onError={onError} renderError={renderError}>
-        <QueryProvider>
-          <Stack />
-        </QueryProvider>
-      </MigrationGate>
-    </>
-  );
-}
-```
-
-- The bridge takes the connection, `sqlite` from the app's client, not the Drizzle database.
-- It sits outside the gate, so it mounts after a failed migration too.
-- `__DEV__` is `false` in a release build, so the bridge never mounts there.
-- `shift + m` in the terminal that runs `pnpm expo start` lists the dev tools plugins, Drizzle Studio
-  among them.
-
-<!-- /README.md#drizzle-studio -->
+- [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate`, reports or shows its `"migrate"` and `"seed"` errors, or mounts Drizzle Studio.
+- [`references/testing-and-lint.md`](references/testing-and-lint.md): open it when the app turns on the three lint rules or tests a query function on `openTestDb`.
 
 ## Add a table
 
@@ -604,95 +424,6 @@ export function deleteAllData(): void {
   its transaction.
 
 <!-- /README.md#a-full-wipe -->
-
-<!-- README.md#lint -->
-
-## Lint
-
-[`@byarcadia-app/anti-slop`](https://github.com/byarcadia-app/foundation/tree/main/tools/anti-slop#readme)
-0.6.0 or later holds two rules for the database, and oxlint's own `no-restricted-imports` holds the
-third. The app installs anti-slop as that README's Setup says, and turns the three on:
-
-```json
-{
-  "jsPlugins": ["@byarcadia-app/anti-slop"],
-  "rules": {
-    "anti-slop/no-database-open-outside-client": ["error", { "owner": "src/db/client.ts" }],
-    "anti-slop/no-async-transaction-callback": "error",
-    "no-restricted-imports": [
-      "error",
-      {
-        "patterns": [
-          {
-            "group": ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
-            "importNames": ["useLiveQuery"],
-            "message": "Read through TanStack Query, not drizzle's `useLiveQuery`: a second reactive layer keeps a second cache."
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-- `no-database-open-outside-client` reports expo-sqlite's `openDatabaseSync`, `openDatabaseAsync`
-  and `SQLiteProvider` in any file but `owner`, the app's client. `owner` is a path from the app's
-  root, `src/db/client.ts` by default, so the app lints from its root. A second connection has
-  none of the pragmas `createDatabase` turned on.
-- `no-async-transaction-callback` reports an `async` callback passed to a `transaction()` method
-  (see [Query functions](#query-functions)).
-- `no-restricted-imports` with `importNames` reports Drizzle's `useLiveQuery`, and refuses a
-  namespace import of the driver whole. The app reads through TanStack Query. The native rule does
-  not see `require` or `await import()`.
-
-<!-- /README.md#lint -->
-
-<!-- README.md#testing -->
-
-## Testing
-
-`openTestDb(schema, migrationsFolder)` from `@byarcadia-app/database/testing` opens a fresh
-database in memory, runs the app's migrations on it and returns `{ db, sqlite }`. The app's tests
-run its own query functions on it, with no device and no mocks:
-
-```ts
-// src/db/queries/items.test.ts
-import { join } from "node:path";
-
-import { openTestDb } from "@byarcadia-app/database/testing";
-import { describe, expect, it } from "vitest";
-
-import * as schema from "../schema";
-import { addItem } from "./items";
-
-const migrationsFolder = join(import.meta.dirname, "../migrations");
-
-describe("addItem", () => {
-  it("adds an item to its list", async () => {
-    const { db } = await openTestDb(schema, migrationsFolder);
-    const list = db.insert(schema.lists).values({ name: "Groceries" }).returning().get();
-
-    addItem(db, list.id, "Milk");
-
-    expect(db.select({ title: schema.items.title }).from(schema.items).all()).toEqual([
-      { title: "Milk" },
-    ]);
-  });
-});
-```
-
-- Each call opens a new database, so a test starts empty and leaves nothing behind.
-- It reads `meta/_journal.json` and the `.sql` files drizzle-kit writes into `migrationsFolder`,
-  with Drizzle's own reader, and runs them in order: the tests run the migrations the device runs.
-- Foreign keys are on, as `createDatabase` turns them on in the app, so a cascade behaves as it
-  does on the device.
-- A transaction inside a transaction runs in a savepoint, as on expo-sqlite: an inner one that
-  throws rolls back only its own writes.
-- `db` is a `Db` over the schema, so a query function takes it and its transactions without a
-  cast. `sqlite` is the raw `node:sqlite` connection, for SQL a test runs past Drizzle.
-- It runs on Node 24 or later, under Vitest or `node:test`: it imports no test runner.
-
-<!-- /README.md#testing -->
 
 ## Migrate between versions
 
