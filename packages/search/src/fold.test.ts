@@ -25,6 +25,16 @@ describe("foldForSearch", () => {
     ["other", "Søren", "soren"],
     ["other", "Đorđe", "dorde"],
     ["other", "ÆØŒ", "aeooe"],
+    ["tr", "Diyarbakır", "diyarbakir"],
+    ["is", "Reyðarfjörður", "reydarfjordur"],
+    ["is", "Þorlákshöfn", "thorlakshofn"],
+    ["mt", "Ħamrun", "hamrun"],
+    ["az", "Ərdəbil", "erdebil"],
+    ["en", "N’Djamena", "n'djamena"],
+    ["en", "‘quoted’", "'quoted'"],
+    ["haw", "Oʻahu", "o'ahu"],
+    ["other", "Naʼvi", "na'vi"],
+    ["ar", "Saʿdi", "sa'di"],
   ] as const;
 
   it.each(cases)("%s: „%s” folds to „%s”", (_locale, value, folded) => {

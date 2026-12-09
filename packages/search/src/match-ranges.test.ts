@@ -81,6 +81,14 @@ describe("matchRanges", () => {
       "aeooe",
       [{ start: 0, end: 3 }],
     ],
+    ["a hit that starts inside þ starts at þ", "Þorlákshöfn", "hor", [{ start: 0, end: 3 }]],
+    [
+      "a needle of the whole folded name with þ marks the whole name",
+      "Þorlákshöfn",
+      "thorlakshofn",
+      [{ start: 0, end: 11 }],
+    ],
+    ["a typed apostrophe marks a typographic one", "N’Djamena", "n'dj", [{ start: 0, end: 4 }]],
   ] as const;
 
   it.each(cases)("%s", (...[_name, value, needle, ranges]) => {

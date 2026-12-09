@@ -1,8 +1,8 @@
 /**
- * What `NFD` leaves alone: a stroked or ligature letter is its own code point, not a base plus a
- * combining mark, so no amount of decomposition folds it. `ł` is why search needs this at all.
+ * What `NFD` leaves alone: a stroked, dotless or ligature letter is its own code point, so no
+ * decomposition folds it, and iOS smart punctuation types `’` where a person means `'`.
  */
-const FOLDED_LETTERS = new Map([
+const FOLDED_CHARACTERS = new Map([
   ["ł", "l"],
   ["Ł", "l"],
   ["ß", "ss"],
@@ -15,12 +15,26 @@ const FOLDED_LETTERS = new Map([
   ["Ø", "o"],
   ["đ", "d"],
   ["Đ", "d"],
+  ["ı", "i"],
+  ["ð", "d"],
+  ["Ð", "d"],
+  ["þ", "th"],
+  ["Þ", "th"],
+  ["ħ", "h"],
+  ["Ħ", "h"],
+  ["ə", "e"],
+  ["Ə", "e"],
+  ["‘", "'"],
+  ["’", "'"],
+  ["ʻ", "'"],
+  ["ʼ", "'"],
+  ["ʿ", "'"],
 ]);
 
 const COMBINING_MARKS = /\p{M}+/gu;
 
 /** Built from the table's own keys, so the class and the lookup cannot fall out of step. */
-const FOLDED_LETTER = new RegExp(`[${[...FOLDED_LETTERS.keys()].join("")}]`, "g");
+const FOLDED_CHARACTER = new RegExp(`[${[...FOLDED_CHARACTERS.keys()].join("")}]`, "g");
 
 /**
  * Search-folded text, for both sides of a comparison: "lodz" finds "Łódź" and "strasse" finds
@@ -30,7 +44,7 @@ export function foldForSearch(value: string): string {
   return value
     .normalize("NFD")
     .replace(COMBINING_MARKS, "")
-    .replace(FOLDED_LETTER, (letter) => FOLDED_LETTERS.get(letter) ?? letter)
+    .replace(FOLDED_CHARACTER, (char) => FOLDED_CHARACTERS.get(char) ?? char)
     .toLowerCase();
 }
 
