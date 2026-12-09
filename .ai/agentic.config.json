@@ -24,7 +24,9 @@
       "primitives": {
         "roots": ["packages", "tools", "plugins", "scripts", "src"]
       },
-      "agents-map": true,
+      "agents-map": {
+        "workspaceSkills": ["packages/*/skills/*"]
+      },
       "routed-docs": true,
       "markdown-budget": {
         "budgets": [
