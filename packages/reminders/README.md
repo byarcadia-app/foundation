@@ -510,11 +510,10 @@ The code comes from Grateful Me at
 [`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
 `utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
 
-The dated window has no Grateful Me source: it is written here for Daylight Arc's golden hour
-reminder, [#370](https://github.com/byarcadia-app/foundation/issues/370). This departs from
-[ADR 0006](../../docs/adr/0006-apps-reuse-code-through-packages.md), which takes a layer from
-Grateful Me's production build. The window extends the reminders layer, which qualifies, so that a
-Consumer App never writes to expo-notifications beside the Package's queue and id space.
+The dated window is written here for the golden hour reminder of Daylight Arc, the Source App
+([#370](https://github.com/byarcadia-app/foundation/issues/370),
+[ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)). It extends the reminders layer
+so that a Consumer App never writes to expo-notifications beside the Package's queue and id space.
 
 ## License
 

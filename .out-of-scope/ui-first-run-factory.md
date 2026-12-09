@@ -19,7 +19,7 @@ export const redirectSystemPath = createRedirectSystemPath({
 <FirstRunGate isComplete={isOnboarded} firstRunHref="/onboarding" homeHref="/(tabs)" />;
 ```
 
-The review that suggested the factory named a second gain: a Node test of the guard, as the Source App runs with `scripts/check-native-intent.mjs`. The factory does not bring it. The guard sits behind the single entry of `ui`, whose modules import heroui-native, uniwind and reanimated, so a script under Node cannot import it with or without a factory. Only a separate entry for the guard would, and ADR 0011 rejects an entry per component.
+The review that suggested the factory named a second gain: a Node test of the guard, as Grateful Me runs with `scripts/check-native-intent.mjs`. The factory does not bring it. The guard sits behind the single entry of `ui`, whose modules import heroui-native, uniwind and reanimated, so a script under Node cannot import it with or without a factory. Only a separate entry for the guard would, and ADR 0011 rejects an entry per component.
 
 The guard itself is a few lines that read the flag and an `initial` boolean. The tests of `ui` drive it through its public export, so the Package keeps its own check of it.
 

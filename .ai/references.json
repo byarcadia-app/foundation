@@ -11,12 +11,20 @@
       "when": "a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly"
     },
     {
+      "dir": "daylight-arc-app",
+      "repository": "https://github.com/byarcadia-app/daylight-arc-app",
+      "ref": "main",
+      "skip": [".claude", ".agents", ".ai", "references", "ios"],
+      "what": "the Source App: byArcadia's Expo app whose code Packages and Tools are extracted from, and which installs each of them",
+      "when": "a Package or a Tool is extracted, or a change needs to see how the Source App calls a Package or a Tool"
+    },
+    {
       "dir": "grateful-me-app-v2",
       "repository": "https://github.com/byarcadia-app/grateful-me-app-v2",
       "ref": "main",
       "skip": [".claude", ".agents", ".ai", "references"],
-      "what": "the Source App: byArcadia's Expo app whose code Packages are extracted from, on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
-      "when": "a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error"
+      "what": "byArcadia's earlier Expo app, the first Packages were extracted from, on `@byarcadia-app/plutus` 0.2.0, the release `payments` grew from; `src/modules/premium/adapters/plutus-premium.tsx` wires it in",
+      "when": "a Package's `## Source` names a Grateful Me commit, or a change to `payments` touches what an app calls: the provider, a hook, an error"
     },
     {
       "dir": "heroui-native",

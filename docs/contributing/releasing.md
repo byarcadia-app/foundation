@@ -34,7 +34,7 @@ Package and in a Tool alike:
   `@deprecated` and names the replacement. The doc comment reaches the published `.d.ts`. A Consumer
   App that lints with `typescript/no-deprecated` sees each use flagged during that minor.
 - **An export of an uninstalled Package** may go away in the minor that replaces it, with no
-  `@deprecated` minor before it, while no Consumer App installs that Package (ADR 0006). Once a
+  `@deprecated` minor before it, while no Consumer App installs that Package. Once a
   Consumer App installs it, the `@deprecated` rule above holds for it again. The **Breaking:**
   changeset names the export that goes away and its replacement.
 - **An unstable export** carries `@alpha` or `@beta` in its doc comment. The README labels it

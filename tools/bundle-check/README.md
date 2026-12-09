@@ -1,7 +1,7 @@
 # @byarcadia-app/bundle-check
 
 The check the release runs, which bundles the public Packages with Metro, as a Consumer App's build
-does. The tests run each Package on Node against fakes at the native boundary (ADR 0006), so they
+does. The tests run each Package on Node against fakes at the native boundary, so they
 never see how Metro resolves what npm serves. This check packs each public Package and bundles the
 tarballs for iOS. The Gate does not run it: a pull request pays for no Metro export.
 

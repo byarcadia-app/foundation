@@ -38,10 +38,11 @@ skip, writes the entry, rewrites the table and syncs the clone.
 
 <!-- references:start — written from .ai/references.json by the setup; edit the file -->
 
-| dir                  | reach for it when                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `vite-plus`          | a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly                                 |
-| `grateful-me-app-v2` | a Package is extracted from Grateful Me, or a change to `payments` touches what an app calls: the provider, a hook, an error |
-| `heroui-native`      | a component of `ui` renders a HeroUI component, reads a theme colour, or a class loses to HeroUI's own CSS                   |
+| dir                  | reach for it when                                                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `vite-plus`          | a `vp` command, a `vite.config.ts` block, packing, hooks or `vp staged` behaves unexpectedly                                            |
+| `daylight-arc-app`   | a Package or a Tool is extracted, or a change needs to see how the Source App calls a Package or a Tool                                 |
+| `grateful-me-app-v2` | a Package's `## Source` names a Grateful Me commit, or a change to `payments` touches what an app calls: the provider, a hook, an error |
+| `heroui-native`      | a component of `ui` renders a HeroUI component, reads a theme colour, or a class loses to HeroUI's own CSS                              |
 
 <!-- references:end -->
