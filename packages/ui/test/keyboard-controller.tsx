@@ -1,5 +1,6 @@
 import { useImperativeHandle } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
+import type { ViewStyle } from "react-native";
 import type {
   FocusedInputLayoutChangedEvent,
   KeyboardControllerEvents,
@@ -13,7 +14,7 @@ import { makeMutable } from "./reanimated.ts";
 export type RenderedScrollView = {
   className?: string | undefined;
   contentContainerClassName?: string | undefined;
-  contentContainerStyle?: { paddingTop?: number } | undefined;
+  contentContainerStyle?: ViewStyle | undefined;
   bottomOffset?: number | undefined;
 };
 
@@ -112,17 +113,19 @@ export const renderedStickyViews: RenderedStickyView[] = [];
 
 type StickyViewProps = RenderedStickyView & {
   children?: ReactNode;
+  style?: ViewStyle | undefined;
   onLayout?: (event: LayoutEvent) => void;
 };
 
 export function KeyboardStickyView({
   children,
+  style,
   onLayout,
   ...props
 }: StickyViewProps): ReactElement {
   renderedStickyViews.push(props);
   return (
-    <div ref={hostRef(onLayout, undefined)} className={props.className}>
+    <div ref={hostRef(onLayout, style)} className={props.className}>
       {children}
     </div>
   );

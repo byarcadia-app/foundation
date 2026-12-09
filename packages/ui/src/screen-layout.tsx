@@ -14,6 +14,7 @@ import { HeaderScrollContext } from "./header-scroll.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
+import { useSideInsets } from "./side-insets.ts";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
 
 /** Third-party views: Uniwind's wrap turns each `{name}ClassName` into `{name}Style`. */
@@ -31,6 +32,18 @@ const GUTTER = {
   step: "px-6",
   sheet: "px-4",
 } satisfies Record<ScreenPadding, string>;
+
+/**
+ * Whether the content takes the side insets. A pager's pages run edge to edge, and each `step` page
+ * takes them itself; every other slot of every shape takes them.
+ */
+const CONTENT_TAKES_SIDES = {
+  tabbed: true,
+  standalone: true,
+  pager: false,
+  step: true,
+  sheet: true,
+} satisfies Record<ScreenPadding, boolean>;
 
 /**
  * Dropped under a flow `header`, which takes the inset; a `step` page sits under its pager's. A
@@ -132,6 +145,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const ownScroll = props.scrolls === false || props.scrolls === "child" ? undefined : props;
 
   const { top, bottom } = useSafeAreaInsets();
+  const { sideInsets, rootRef, onRootLayout } = useSideInsets(padding === "sheet");
   const [footerHeight, setFooterHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -159,6 +173,23 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const headerReserve = useMemo(
     () => (reservedHeight > 0 ? { paddingTop: reservedHeight } : undefined),
     [reservedHeight],
+  );
+
+  // A margin, so an app's gutter, a padding class, adds to it: `cn` cannot merge `*-safe-*` classes.
+  const sideMargin = useMemo(
+    () =>
+      sideInsets.left === 0 && sideInsets.right === 0
+        ? undefined
+        : { marginLeft: sideInsets.left, marginRight: sideInsets.right },
+    [sideInsets],
+  );
+  const contentMargin = CONTENT_TAKES_SIDES[padding] ? sideMargin : undefined;
+  const contentStyle = useMemo(
+    () =>
+      headerReserve === undefined && contentMargin === undefined
+        ? undefined
+        : { ...contentMargin, ...headerReserve },
+    [headerReserve, contentMargin],
   );
 
   /** The footer's own inset collapses while lifted, so only the rest still covers the input. */
@@ -212,8 +243,8 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   });
 
   const headerScroll = useMemo(
-    () => ({ offset: scrollY, topInset: headerTakesInset ? top : 0 }),
-    [scrollY, headerTakesInset, top],
+    () => ({ offset: scrollY, insets: { top: headerTakesInset ? top : 0, ...sideInsets } }),
+    [scrollY, headerTakesInset, top, sideInsets],
   );
   const childScroll = useMemo(() => ({ onScroll, headerReserve }), [onScroll, headerReserve]);
 
@@ -223,11 +254,19 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   };
 
   return (
-    <View className={cn("flex-1 bg-background", className) ?? ""} testID={testID}>
+    <View
+      ref={rootRef}
+      className={cn("flex-1 bg-background", className) ?? ""}
+      onLayout={onRootLayout}
+      testID={testID}>
       {/* First, so it lies under every other slot. */}
       {background}
 
-      {hasFlowHeader ? <View className={headerInset}>{header}</View> : null}
+      {hasFlowHeader ? (
+        <View className={headerInset} style={sideMargin}>
+          {header}
+        </View>
+      ) : null}
 
       {scrolls === true ? (
         <StyledKeyboardAwareScrollView
@@ -235,7 +274,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
           bottomOffset={keyboardCover}
           className="flex-1"
           contentContainerClassName={cn("grow", contentClasses) ?? ""}
-          contentContainerStyle={headerReserve}
+          contentContainerStyle={contentStyle}
           onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={
             hasScrollFade || ownScroll?.onContentSizeChange !== undefined
@@ -258,11 +297,11 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         </StyledKeyboardAwareScrollView>
       ) : scrolls === "child" ? (
         // The child is the scroll view, so the reserve goes inside it, through `useScreenScroll`.
-        <View className={cn("flex-1", contentContainerClassName) ?? ""}>
+        <View className={cn("flex-1", contentContainerClassName) ?? ""} style={contentMargin}>
           <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
         </View>
       ) : (
-        <View className={cn("flex-1", contentClasses) ?? ""} style={headerReserve}>
+        <View className={cn("flex-1", contentClasses) ?? ""} style={contentStyle}>
           {children}
         </View>
       )}
@@ -271,6 +310,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {isHeaderFloating ? (
         <View
           className={cn("absolute inset-x-0 top-0", headerInset) ?? ""}
+          style={sideMargin}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
           <HeaderScrollContext value={headerScroll}>{header}</HeaderScrollContext>
@@ -280,11 +320,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {hasFooter ? (
         <StyledKeyboardStickyView
           className={cn(FOOTER_PADDING[padding], footerClassName) ?? ""}
+          style={sideMargin}
           offset={{ opened: bottom }}
           onLayout={onFooterLayout}>
-          {hasScrollFade ? <ScrollFade remaining={remaining} /> : null}
+          {hasScrollFade ? <ScrollFade remaining={remaining} sideInsets={sideInsets} /> : null}
           {/* Before the footer, so the footer paints over its own layer. */}
-          <FooterLayer />
+          <FooterLayer sideInsets={sideInsets} />
           {footer}
         </StyledKeyboardStickyView>
       ) : null}
@@ -292,6 +333,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {fab ? (
         <View
           className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) ?? ""}
+          style={sideMargin}
           pointerEvents="box-none">
           {fab}
         </View>
