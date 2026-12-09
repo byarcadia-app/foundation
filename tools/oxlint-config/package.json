@@ -24,6 +24,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
+    "./layers": "./dist/layers.js",
     "./package.json": "./package.json"
   },
   "scripts": {

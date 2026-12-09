@@ -118,6 +118,98 @@ reports neither.
   lint on edit stays fast; the app passes `--type-aware`, or sets `options.typeAware` on Vite+,
   where it wants them.
 
+## The Layers: `./layers`
+
+[ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md) lays a Consumer App's `src/`
+out in Layers that import in one direction. The preset sets no rule for it, since the map of the
+Layers is the app's own. `@byarcadia-app/oxlint-config/layers` turns that map into overrides:
+
+```ts
+// oxlint.config.mts
+import oxlintConfig from "@byarcadia-app/oxlint-config";
+import { layerOverrides } from "@byarcadia-app/oxlint-config/layers";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [oxlintConfig],
+  overrides: layerOverrides({
+    layers: {
+      app: ["modules", "shared", "infra"],
+      modules: ["shared", "infra"],
+      shared: ["infra"],
+      infra: [],
+    },
+    entered: ["modules", "infra"],
+    enteredWhole: [],
+    owners: { "react-native-mmkv": "src/infra/storage/" },
+    docs: "docs/agents/structure.md",
+  }),
+});
+```
+
+| key            | what it holds                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layers`       | Each Layer of `src/` and what it imports besides itself: a Layer below it, or one folder of the paired Layer, such as `modules/cities`.                                   |
+| `entered`      | The Layers whose folders are entered through their own `index.ts`, by `@/` only, such as `modules` and `infra`.                                                           |
+| `enteredWhole` | The Layers entered through one `index.ts` of their own, such as `db` and `config`.                                                                                        |
+| `owners`       | A package and the one folder of `src/` that imports it, with its trailing `/`. The folder gets no ban on it, and every other file of `src/` does.                         |
+| `docs`         | The doc of the import rules. Every message names it.                                                                                                                      |
+| `paired`       | Optional. The Layer whose folders import one another only by a listed pair (`layer`, `pairs`), and the app's lint config (`config`), where a message sends a new pair.    |
+| `deepImports`  | Optional. A file that imports past an `index.ts`, and the paths it imports, such as the file that starts Sentry before any other code. An import elsewhere past it fails. |
+
+A new app sets neither `paired` nor `deepImports`: its Layers import by the direction alone. `paired`
+adds one rule, that a folder of the paired Layer imports another only by a pair the map lists, and a
+pair may name the only exports its importer takes (`{ folder: "today", importNames: ["setChosenDate"] }`).
+
+What the overrides refuse, each with a message that names `docs`:
+
+- A Layer imports a Layer above it, or a Layer its entry in `layers` does not list.
+- A path past a folder's `index.ts`, such as `@/modules/cities/lookup`, and one past the `index.ts` of
+  an `enteredWhole` Layer. A `deepImports` file takes the paths it lists.
+- A relative import that leaves its folder in an entered Layer, climbs through a folder it climbs back
+  out of, or reaches `src/` or another Layer by a path instead of `@/`.
+- A package of `owners` outside its folder.
+- `export *`, and `export * as name`, in `src/<layer>/<folder>/index.ts` of each `entered` Layer and in
+  `src/<layer>/index.ts` of each `enteredWhole` Layer: an `index.ts` another Layer enters through names
+  each export. `export { name } from` stays. oxlint's `oxc/no-barrel-file` reports it, with its own
+  message.
+
+When two overrides match a file, oxlint keeps the last one's rule whole, so each override holds its
+file set's full `no-restricted-imports` rule, and the order of the array is load-bearing. An override
+the app adds after `layerOverrides` wins over all of them, so it adds `ownerPatterns(owners, path,
+docs)` to its own rule, such as a Package candidate that imports nothing from the app:
+
+```ts
+import { layerOverrides, ownerPatterns } from "@byarcadia-app/oxlint-config/layers";
+
+const owners = { "react-native-mmkv": "src/infra/storage/" };
+const docs = "docs/agents/structure.md";
+
+// after layerOverrides(...) in `overrides`
+const deviceLocation = {
+  files: ["src/modules/device-location/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: ["@/**"],
+            message: `A Package candidate imports nothing from the app (${docs}).`,
+          },
+          ...ownerPatterns(owners, "src/modules/device-location/", docs),
+        ],
+      },
+    ],
+  },
+};
+```
+
+`layerOverrides` throws on a map it cannot read: a paired Layer that `entered` does not name, an
+`enteredWhole` Layer that `entered` names too, an `owners` folder outside a Layer, a `deepImports` key
+that names a folder, a `deepImports` path the importer may not import, and a folder of a paired Layer
+in a map with no `paired`.
+
 ## Versions
 
 The test lints a Consumer App in each setup with the oxlint and `oxlint-tsgolint` that Foundation's

@@ -3,6 +3,7 @@
   "include": [
     "src",
     "test",
+    "layers.test.ts",
     "preset.test.ts",
     "sibling-imports.test.ts",
     "versions.test.ts",
