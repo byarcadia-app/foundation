@@ -9,10 +9,15 @@ const fromHere = (path: string): string => fileURLToPath(new URL(path, import.me
 export default defineProject({
   pack: {
     ...base,
-    entry: { index: "src/index.ts", testing: "src/testing/index.ts" },
-    // Both entries share `Db`: a chunk without a hash keeps its name in the API report.
+    entry: {
+      index: "src/index.ts",
+      metro: "src/metro/index.ts",
+      testing: "src/testing/index.ts",
+    },
+    // The app's and the `./testing` entries share `Db`: a chunk without a hash keeps its name in the API report.
     hash: false,
-    // The `./testing` entry runs on Node and opens `node:sqlite`; the app's entry stays neutral.
+    // The `./testing` entry opens `node:sqlite` and the `./metro` entry reads files, both on Node;
+    // the app's entry stays neutral.
     deps: { ...base.deps, neverBundle: [/^node:/] },
   },
   plugins: [

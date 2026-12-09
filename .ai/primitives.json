@@ -655,6 +655,17 @@
       ]
     },
     {
+      "id": "database-metro",
+      "name": "The ./metro entry",
+      "group": "database",
+      "summary": "withMigrations: adds sql to Metro's source extensions and a hash of the .sql migrations to its cacheVersion",
+      "code": ["packages/database/src/metro"],
+      "docs": [
+        "packages/database/README.md#migrations",
+        "docs/adr/0013-daylight-arc-is-the-source-app.md"
+      ]
+    },
+    {
       "id": "new-package-tool",
       "name": "new-package Tool and the Package template",
       "group": "new-package",

@@ -139,6 +139,7 @@ both:
 | a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
 | a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
 | the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`            |
 
 A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
 
