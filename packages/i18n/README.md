@@ -73,11 +73,11 @@ export { default } from "./i18n";
 
 It returns:
 
-| function                    | what it does                                                             |
-| --------------------------- | ------------------------------------------------------------------------ |
-| `initOptions()`             | the options for the app's `init`, in the device's language               |
-| `getDeviceLanguage()`       | the first locale's language when it is supported, the fallback otherwise |
-| `isSupportedLanguage(code)` | narrows a code, such as `i18n.language`, to a language of `resources`    |
+| function                    | what it does                                                          |
+| --------------------------- | --------------------------------------------------------------------- |
+| `initOptions()`             | the options for the app's `init`, in the device's language            |
+| `getDeviceLanguage()`       | the first device language the app supports, the fallback otherwise    |
+| `isSupportedLanguage(code)` | narrows a code, such as `i18n.language`, to a language of `resources` |
 
 ## The init options
 
