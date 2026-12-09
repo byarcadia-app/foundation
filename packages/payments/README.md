@@ -151,11 +151,11 @@ a rescue offer, one discounted annual plan in a second offering. RevenueCat's
 | `devOverride`     | `boolean`                               | none: the store decides                    |
 | `callbacks`       | see below                               | none                                       |
 
-| callback                | called with                                                                   | when                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                           | each failure of the provider or a hook                                                        |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`         | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](#events)) | each event a hook tracks                                                                      |
+| callback                | called with                                                           | when                                                                                          |
+| ----------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                   | each failure of the provider or a hook                                                        |
+| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
+| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` (Events)    | each event a hook tracks                                                                      |
 
 `onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
 
@@ -340,7 +340,7 @@ resolves `"busy"` at once: no store call, no event, no app callback and no `onEr
 person nothing for `"busy"`; the action that runs shows its own state, and `pending` says so.
 
 Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
-`onTrackEvent` handler is typed with ([Events](#events)). TypeScript refuses a `source` outside it,
+`onTrackEvent` handler is typed with (Events). TypeScript refuses a `source` outside it,
 and any `source` in a call that names no union. `PurchaseOutcome` and `RestoreOutcome` are exported.
 
 ## Events

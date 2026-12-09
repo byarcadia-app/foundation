@@ -43,13 +43,13 @@
     },
     {
       "id": "payments-skill",
-      "name": "The payments agent skill",
+      "name": "The payments Package skill",
       "group": "payments",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors as messages, migration; README parts copied",
       "code": ["packages/payments/skills"],
       "docs": [
         "packages/payments/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -151,13 +151,13 @@
     },
     {
       "id": "error-reporting-skill",
-      "name": "The error-reporting agent skill",
+      "name": "The error-reporting Package skill",
       "group": "error-reporting",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, operations, the scrub, migration; README parts copied",
       "code": ["packages/error-reporting/skills"],
       "docs": [
         "packages/error-reporting/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -206,13 +206,13 @@
     },
     {
       "id": "storage-skill",
-      "name": "The storage agent skill",
+      "name": "The storage Package skill",
       "group": "storage",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, migration; README parts copied",
       "code": ["packages/storage/skills"],
       "docs": [
         "packages/storage/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -242,13 +242,13 @@
     },
     {
       "id": "analytics-skill",
-      "name": "The analytics agent skill",
+      "name": "The analytics Package skill",
       "group": "analytics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the registry, migration; README parts copied",
       "code": ["packages/analytics/skills"],
       "docs": [
         "packages/analytics/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -297,7 +297,7 @@
       "code": ["packages/i18n/skills"],
       "docs": [
         "packages/i18n/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -344,13 +344,13 @@
     },
     {
       "id": "store-review-skill",
-      "name": "The store-review agent skill",
+      "name": "The store-review Package skill",
       "group": "store-review",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, where to ask, migration; README parts copied",
       "code": ["packages/store-review/skills"],
       "docs": [
         "packages/store-review/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -370,13 +370,13 @@
     },
     {
       "id": "reminders-skill",
-      "name": "The reminders agent skill",
+      "name": "The reminders Package skill",
       "group": "reminders",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the permission flow, migration; README parts copied",
       "code": ["packages/reminders/skills"],
       "docs": [
         "packages/reminders/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -485,13 +485,13 @@
     },
     {
       "id": "dates-skill",
-      "name": "The dates agent skill",
+      "name": "The dates Package skill",
       "group": "dates",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
       "code": ["packages/dates/skills"],
       "docs": [
         "packages/dates/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -592,13 +592,13 @@
     },
     {
       "id": "database-skill",
-      "name": "The database agent skill",
+      "name": "The database Package skill",
       "group": "database",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, a new table, migration; README parts copied",
       "code": ["packages/database/skills"],
       "docs": [
         "packages/database/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -678,13 +678,13 @@
     },
     {
       "id": "biometrics-skill",
-      "name": "The biometrics agent skill",
+      "name": "The biometrics Package skill",
       "group": "biometrics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the cover, the switch, migration; README parts copied",
       "code": ["packages/biometrics/skills"],
       "docs": [
         "packages/biometrics/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -729,13 +729,13 @@
     },
     {
       "id": "ui-skill",
-      "name": "The ui agent skill",
+      "name": "The ui Package skill",
       "group": "ui",
       "summary": "The skill the tarball ships for a Consumer App's agent: each component's use, setup, migration; README parts copied",
       "code": ["packages/ui/skills"],
       "docs": [
         "packages/ui/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -928,13 +928,13 @@
     },
     {
       "id": "data-export-skill",
-      "name": "The data-export agent skill",
+      "name": "The data-export Package skill",
       "group": "data-export",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors, migration; README parts copied",
       "code": ["packages/data-export/skills"],
       "docs": [
         "packages/data-export/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -969,13 +969,13 @@
     },
     {
       "id": "search-skill",
-      "name": "The search agent skill",
+      "name": "The search Package skill",
       "group": "search",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
       "code": ["packages/search/skills"],
       "docs": [
         "packages/search/README.md#agent-skill",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -1003,7 +1003,7 @@
       "code": ["packages/agent-skills/skills"],
       "docs": [
         "packages/agent-skills/README.md#byarcadia-app-stack-rules",
-        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
+        "docs/contributing/adding-a-package.md#a-package-skill"
       ]
     }
   ]

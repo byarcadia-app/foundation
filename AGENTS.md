@@ -4,18 +4,18 @@
 
 Match this table before researching or coding: read every row that matches.
 
-| task                                                                                           | read                                                                    |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| what a Package, hook, rule or helper is, where it lives and which doc explains it              | `.ai/primitives.json`, or `pnpm exec dw-sdlc primitives --paths <file>` |
-| why a rule, a choice or a constraint of this repository holds: the decision record behind it   | `docs/adr/*.md`                                                         |
-| how an agent skill files issues, applies triage labels or reads the domain docs                | `docs/agents/*.md`                                                      |
-| what Package, Tool, Gate, Step, Check, Drift or Primitive means                                | `GLOSSARY.md`                                                           |
-| run a command, set up the clone, read a Gate failure, what a Step or a Check judges            | `docs/contributing/commands.md`                                         |
-| add a Package: the README outline, the tested versions, the `./testing` entry, the agent skill | `docs/contributing/adding-a-package.md`                                 |
-| add a Tool, or decide when it is published                                                     | `docs/contributing/adding-a-tool.md`                                    |
-| write a changeset, update an API report, release, rotate the npm token                         | `docs/contributing/releasing.md`                                        |
-| review a change, or how the code is written here                                               | `CODING_STANDARDS.md`                                                   |
-| propose a change, a commit message, a pull request                                             | `CONTRIBUTING.md`                                                       |
+| task                                                                                             | read                                                                    |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| what a Package, hook, rule or helper is, where it lives and which doc explains it                | `.ai/primitives.json`, or `pnpm exec dw-sdlc primitives --paths <file>` |
+| why a rule, a choice or a constraint of this repository holds: the decision record behind it     | `docs/adr/*.md`                                                         |
+| how an agent skill files issues, applies triage labels or reads the domain docs                  | `docs/agents/*.md`                                                      |
+| what Package, Tool, Gate, Step, Check, Drift or Primitive means                                  | `GLOSSARY.md`                                                           |
+| run a command, set up the clone, read a Gate failure, what a Step or a Check judges              | `docs/contributing/commands.md`                                         |
+| add a Package: the README outline, the tested versions, the `./testing` entry, the Package skill | `docs/contributing/adding-a-package.md`                                 |
+| add a Tool, or decide when it is published                                                       | `docs/contributing/adding-a-tool.md`                                    |
+| write a changeset, update an API report, release, rotate the npm token                           | `docs/contributing/releasing.md`                                        |
+| review a change, or how the code is written here                                                 | `CODING_STANDARDS.md`                                                   |
+| propose a change, a commit message, a pull request                                               | `CONTRIBUTING.md`                                                       |
 
 ## Agent skills
 

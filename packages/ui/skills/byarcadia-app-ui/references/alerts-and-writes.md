@@ -1,0 +1,121 @@
+# Alerts, guarded writes and first run
+
+Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destructive confirm, a write behind a tap that can fail, or a first-run flow such as onboarding.
+
+## Contents
+
+- [Alerts](#alerts)
+- [useGuardedWrite](#useguardedwrite)
+- [First run](#first-run)
+
+<!-- README.md#alerts -->
+
+## Alerts
+
+`showNotice` and `showDestructiveConfirm` open the system's own alert, not HeroUI's `Dialog`, which
+VoiceOver already reads. Each takes the content and the app's `AlertLabels`; `useAlerts()` returns
+both with the labels `UiProvider` holds, which is how a component calls them:
+
+```tsx
+const { showNotice, showDestructiveConfirm } = useAlerts();
+
+showNotice({ title: t("saveFailed"), message: t("tryAgain") });
+showDestructiveConfirm({
+  title: t("deleteEntry"),
+  confirmText: t("delete"),
+  onConfirm: () => deleteEntry(id),
+});
+```
+
+| content       | default                           | what it does                          |
+| ------------- | --------------------------------- | ------------------------------------- |
+| `title`       | required                          | the alert's title                     |
+| `message`     |                                   | the text under it                     |
+| `dismissText` | `labels.done`, or `labels.cancel` | the button that backs out             |
+| `onDismiss`   |                                   | runs when that button is pressed      |
+| `confirmText` | `labels.confirm`                  | the destructive button (confirm only) |
+| `onConfirm`   |                                   | runs on it (confirm only)             |
+
+- `confirmText` is always the button that acts, drawn as destructive.
+- `onConfirm` is synchronous: a rejected promise there reports nothing and shows nothing. Do the
+  async work in the caller, inside [`useGuardedWrite`](#useguardedwrite).
+- A notice has one button, `dismissText`; a confirm has two.
+
+<!-- /README.md#alerts -->
+
+<!-- README.md#useguardedwrite -->
+
+## useGuardedWrite
+
+`useGuardedWrite(operation, notice)` returns a function that runs one write at a time and reports
+and shows what a failed one did:
+
+```tsx
+const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t("tryAgain") });
+
+<Button onPress={() => guard(() => saveEntry(draft))}>
+  <Button.Label>{t("save")}</Button.Label>
+</Button>;
+```
+
+- A second call while one is in flight does nothing. The guard is a ref, not state: two taps in one
+  frame both see the render before `isDisabled` lands, and only a ref closes that frame.
+- The guard belongs to one hook instance, not to a screen. Two `useGuardedWrite` calls on one
+  screen each run their own write at once; share one guard to share one write in flight.
+- A write that throws calls the app's `onError(cause, { operation })` from `UiProvider`, then shows
+  `notice` as a [notice](#alerts). Without an `onError` it only shows the notice.
+- A throw from `onError` does not skip the notice, and the promise from the guard still settles.
+  The error is rethrown on a later task, where React Native's global handler, and Sentry with it,
+  receives it.
+- After the failure the next call runs: a tap retries.
+
+<!-- /README.md#useguardedwrite -->
+
+<!-- README.md#first-run -->
+
+## First run
+
+`FirstRunGate` and `createRedirectSystemPath` keep a launch from rendering past a first-run flow
+such as onboarding. The app passes its flag as a synchronous read, such as an MMKV `getBoolean`; the
+Package reads no storage.
+
+`FirstRunGate` is the index route, not a wrapper in the root layout, which would hold the splash
+screen. It reads the flag once and replaces with `homeHref` or `firstRunHref`, once, also under
+StrictMode, on the router `UiProvider` holds, and renders nothing. Its layout effect queues the
+replace as early as React allows; expo-router runs the queue in an effect, so the replace lands
+after the first commit:
+
+```tsx
+// src/app/index.tsx
+export default function Index() {
+  return (
+    <FirstRunGate
+      isComplete={() => store.getBoolean("onboardingComplete") ?? false}
+      firstRunHref="/(app)/(onboarding)/intro"
+      homeHref="/(app)/(tabs)"
+    />
+  );
+}
+```
+
+`createRedirectSystemPath` is the guard for `+native-intent.tsx`. Every URL from outside the app
+passes it before it routes, a plain launch too, so a link cannot render past the gate. It reads the
+flag for each link and never subscribes:
+
+```tsx
+// src/app/+native-intent.tsx
+export const redirectSystemPath = createRedirectSystemPath({
+  isComplete: () => store.getBoolean("onboardingComplete") ?? false,
+  gateHref: "/",
+});
+```
+
+| link                     | before the first run                    | after it |
+| ------------------------ | --------------------------------------- | -------- |
+| cold (`initial` is true) | `gateHref`, the route of `FirstRunGate` | the path |
+| warm (the app is open)   | dropped (`null`)                        | the path |
+
+A warm link is dropped because `gateHref` would stack the first run over the screen on show.
+`+native-intent.tsx` runs outside React, so the guard takes no router.
+
+<!-- /README.md#first-run -->

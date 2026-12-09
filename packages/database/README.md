@@ -58,7 +58,7 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
 - `PRAGMA journal_mode = WAL`.
 
 It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development (see [Drizzle Studio](#drizzle-studio)).
+Drizzle Studio's bridge in development (see Drizzle Studio).
 
 ## Migrations
 
@@ -177,8 +177,8 @@ export default function RootLayout() {
 ```
 
 - `migrations` is the default export of the `migrations.js` drizzle-kit writes (see
-  [Migrations](#migrations)).
-- The gate sits outside `QueryProvider`, the app's `QueryClientProvider` ([Reads](#reads)), so no
+  Migrations).
+- The gate sits outside `QueryProvider`, the app's `QueryClientProvider` (Reads), so no
   query runs before the migration.
 - `onError(cause, { operation })` is called once for each failure, with `operation` either
   `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
@@ -190,7 +190,7 @@ export default function RootLayout() {
 - `renderError(error)` is the app's own screen. A failed migration leaves the database in an
   unknown state, so the gate never renders the children after one.
 - A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
-  `"migrate"`, and the children render (see [Migrations](#migrations)).
+  `"migrate"`, and the children render (see Migrations).
 
 The seed writes the app's default rows on its first launch. Its flag is an entry of the app's one storage registry,
 not a row of the database:
@@ -524,7 +524,7 @@ third. The app installs anti-slop as that README's Setup says, and turns the thr
   root, `src/db/client.ts` by default, so the app lints from its root. A second connection has
   none of the pragmas `createDatabase` turned on.
 - `no-async-transaction-callback` reports an `async` callback passed to a `transaction()` method
-  (see [Query functions](#query-functions)).
+  (see Query functions).
 - `no-restricted-imports` with `importNames` reports Drizzle's `useLiveQuery`, and refuses a
   namespace import of the driver whole. The app reads through TanStack Query. The native rule does
   not see `require` or `await import()`.

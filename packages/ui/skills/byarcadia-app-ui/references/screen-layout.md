@@ -1,0 +1,317 @@
+# ScreenLayout
+
+Part of the `byarcadia-app-ui` skill. Read it to add a screen, a footer CTA, a page sheet, a scrolling or floating header, or keyboard handling.
+
+## Contents
+
+- [ScreenLayout](#screenlayout)
+  - [The screen shapes](#the-screen-shapes)
+  - [The side insets](#the-side-insets)
+  - [Scrolling](#scrolling)
+  - [ScrollHeader](#scrollheader)
+  - [The keyboard](#the-keyboard)
+  - [Traps](#traps)
+
+<!-- README.md#screenlayout -->
+
+## ScreenLayout
+
+`<ScreenLayout padding />` is a screen's frame: the safe-area insets of its shape, the keyboard, and
+the slots around the content. A screen computes no inset of its own.
+
+```tsx
+<ScreenLayout
+  padding="standalone"
+  header={<BackHeader accessibilityLabel={t("goBack")} />}
+  footer={<SaveButton onPress={save} />}
+  background={<Glow />}>
+  <EntryForm />
+</ScreenLayout>
+```
+
+| prop                        | default  | what it does                                                          |
+| --------------------------- | -------- | --------------------------------------------------------------------- |
+| `padding`                   | required | the screen's shape, below; a default would be wrong on every other    |
+| `scrolls`                   | `true`   | `true`, `false` or `"child"`, below                                   |
+| `header`                    |          | pinned above the content, outside the scroll area                     |
+| `headerMode`                | `"flow"` | `flow`: a row above the content; `floating`: over it                  |
+| `scrollOffset`              |          | a shared value that takes the content's vertical scroll offset        |
+| `scrollRef`                 |          | takes the scaffold's scroll view, to scroll to a point; below         |
+| `onContentSizeChange`       |          | called with the content's width and height on each change             |
+| `footer`                    |          | pinned below the content, outside the scroll area; rides the keyboard |
+| `keyboardBlock`             |          | a ref on the block kept whole above the lifted footer, below          |
+| `fab`                       |          | floating chrome at the bottom right, above every other slot           |
+| `background`                |          | a layer behind the content and every other slot                       |
+| `className`                 |          | on the screen's root, which paints `bg-background`                    |
+| `contentContainerClassName` |          | merged over the content's classes                                     |
+| `footerClassName`           |          | merged over the footer's gutter, never its inset                      |
+| `testID`                    |          | on the screen's root                                                  |
+
+`header`, `footer`, `fab` and `background` are props, never children: a child scrolls away with
+the content. The content stacks its children 24 pt apart (`gap-6`).
+
+### The screen shapes
+
+`padding` picks one whole class literal per axis. Under a `footer` the content's bottom inset
+becomes a 16 pt gap, and the footer takes the inset:
+
+| `padding`    | the screen                         | content                                   | under a footer | footer                        | FAB                     |
+| ------------ | ---------------------------------- | ----------------------------------------- | -------------- | ----------------------------- | ----------------------- |
+| `tabbed`     | a tab, above the tab bar           | `px-4 pt-safe-offset-4 pb-safe-offset-24` | `pb-4`         | `px-4 pt-4 pb-safe-offset-24` | `bottom-safe-offset-24` |
+| `standalone` | a pushed or modal screen           | `px-4 pt-safe-offset-4 pb-safe-offset-8`  | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
+| `pager`      | the route that holds a pager       | `pt-safe-offset-4`                        | no bottom      | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
+| `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
+| `sheet`      | a page sheet                       | `px-4 pb-safe-offset-8`                   | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
+
+- `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
+  the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
+- `step` has no top inset: the header above its pager took it.
+- A `flow` header sits at the bare top inset, `pt-safe`, and the content below it drops its own.
+- `sheet` has no top inset, and neither has its header, flow or floating: a page sheet starts below
+  the status bar, but the safe area inside it is still the window's, so `pt-safe` would put the
+  header about 59 pt below the sheet's top edge. Its bottom is `standalone`'s: the sheet reaches the
+  home indicator.
+
+### The side insets
+
+Some devices have a safe area with side insets. On iPhone Duo the status bar and the Dynamic Island
+run down the trailing edge: the right inset is 84 pt and the top inset is 0. Every slot stands
+clear of the side insets, in every shape: the header, the content, the footer and the FAB. Each
+slot takes the left and right insets as a margin, over its full height, so no control in it lies
+under the system UI.
+
+- A gutter adds to the side inset. The shape's gutter, and a gutter an app passes in
+  `contentContainerClassName` or `footerClassName`, such as `px-6`, are padding inside the margin:
+  the content starts 24 pt inside the inset, not 24 pt from the screen's edge. An app passes a
+  gutter, never a side inset of its own.
+- `pager`'s content takes no side inset, so its pages run edge to edge. Each `step` page takes it.
+- The content's margin lands on the scaffold's content container, so its scroll view still runs to
+  the screen's edges and a drag beside the content still scrolls. Under `scrolls={false}` it lands
+  on the content's view, and under `scrolls="child"` on the frame of the child scroll view, so the
+  child's content container takes only `screenContentClasses`.
+- What paints behind the slots runs to the screen's edges: the `background`, a `ScrollHeader`'s
+  band, and the footer's fade and keyboard layer.
+- A `sheet` takes only its own overlap with the side insets. Inside a page sheet the safe area is
+  still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
+  from the status bar. iOS centres a sheet in the window, so the scaffold takes the sheet's width
+  from its layout and pads each side by how far the centred sheet runs under that side's inset: on
+  iPhone Duo's outer display, a sheet at x 8–458 in a window 466 pt wide pads its right side by
+  76 pt. React Native's `measureInWindow` cannot place a sheet: it measures from its own view tree,
+  which puts the sheet at the window's left edge. Until the sheet is laid out, it takes no inset.
+  Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
+  page sheet takes `sheet`.
+- On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
+
+### Scrolling
+
+- `scrolls` defaults to `true`: the content scrolls in keyboard-controller's
+  `KeyboardAwareScrollView`, which keeps a focused input above the keyboard.
+- `scrolls={false}` suits a screen that must not move, such as a pager or a centred empty state.
+  The content's insets land on a plain view.
+- `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
+  renders no scroll view and applies no top or bottom inset and no gutter: a frame with them would
+  clip what scrolls inside it. The child's frame takes only the
+  [side insets](#the-side-insets). The child carries `screenContentClasses(padding, { flowHeader, footer })` on its
+  content container: the padding the scaffold puts on its own content. `flowHeader` drops the top
+  inset, which the header row takes; `footer` swaps the bottom inset for the gap.
+
+```tsx
+<ScreenLayout
+  padding="standalone"
+  scrolls="child"
+  header={<BackHeader accessibilityLabel={t("goBack")} />}>
+  <FlatList
+    data={entries}
+    renderItem={renderEntry}
+    contentContainerClassName={screenContentClasses("standalone", { flowHeader: true })}
+  />
+</ScreenLayout>
+```
+
+`headerMode="floating"` lays the header over the content, which reserves the header's measured
+height and passes under it as it scrolls. It suits content meant to run under the chrome. Its
+header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, or a row of glass
+buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
+content's offset, for a header of the app's own that reacts to it.
+
+Under `scrolls="child"` the scroll view is the child's, so the scaffold hands it what it would put
+on its own: `useScreenScroll()`, called in the child, returns `{ onScroll, headerReserve }`.
+`onScroll` is a Reanimated scroll handler, so the child is an `Animated.FlatList` or an
+`Animated.ScrollView`; it feeds `scrollOffset` and a floating header's band. `headerReserve` is the
+style that reserves a floating header's measured height, for the child's content container:
+`undefined` under a flow header, and until the header is measured, so the first frame keeps the
+shape's top inset. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+
+```tsx
+function Licences() {
+  const { onScroll, headerReserve } = useScreenScroll();
+  return (
+    <Animated.FlatList
+      data={licences}
+      renderItem={renderLicence}
+      onScroll={onScroll}
+      contentContainerClassName={screenContentClasses("sheet")}
+      contentContainerStyle={headerReserve}
+    />
+  );
+}
+
+<ScreenLayout padding="sheet" scrolls="child" headerMode="floating" header={<SheetBar />}>
+  <Licences />
+</ScreenLayout>;
+```
+
+`scrollRef` takes the scaffold's own scroll view, with `scrolls` `true` alone. Its one method,
+`scrollTo({ y, animated })`, lands the content's point `y`, measured from the top of the content
+container, at a floating header's lower edge, or at the top of the view under a flow header; it
+stops at the content's top. A screen that opens at a point waits for `onContentSizeChange` to
+report content that reaches past it, or the offset clamps:
+
+```tsx
+const scroll = useRef<ScreenScrollRef>(null);
+const termTop = useRef<number | null>(null);
+
+<ScreenLayout
+  padding="sheet"
+  headerMode="floating"
+  header={<SheetBar />}
+  scrollRef={scroll}
+  onContentSizeChange={(_width, height) => {
+    if (termTop.current !== null && height > termTop.current) {
+      scroll.current?.scrollTo({ y: termTop.current - 8, animated: false });
+    }
+  }}>
+  <Terms
+    onTermLayout={(y) => {
+      termTop.current = y;
+    }}
+  />
+</ScreenLayout>;
+```
+
+### ScrollHeader
+
+`<ScrollHeader title onTitlePress>` is the header of a floating `ScreenLayout`. It is a blur band
+that fades in as content scrolls under it, with a hairline at its foot, and a title that arrives
+with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
+`IconButton` may stand in that row, on the band.
+
+```tsx
+<ScreenLayout
+  padding="tabbed"
+  headerMode="floating"
+  header={
+    <ScrollHeader title={place.name} onTitlePress={openPlaces}>
+      <View className="flex-row justify-end px-2 pb-2">
+        <IconButton
+          icon="gearshape"
+          variant="plain"
+          accessibilityLabel={t("settings")}
+          onPress={openSettings}
+        />
+      </View>
+    </ScrollHeader>
+  }>
+  <Today />
+</ScreenLayout>
+```
+
+| prop                      | default | what it does                                                         |
+| ------------------------- | ------- | -------------------------------------------------------------------- |
+| `children`                |         | the row, under the title                                             |
+| `title`                   |         | centred on the frame, on one line; arrives with the band             |
+| `titleAccessibilityLabel` |         | what VoiceOver reads for the title in place of `title`; with `title` |
+| `titleTestID`             |         | the automation id of the title button, or of its text; with `title`  |
+| `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
+| `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
+| `titleArrivalOffset`      | `0`     | the scroll at which the title starts to arrive; with `title`         |
+
+- The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
+  no `scrollOffset` for it.
+- The band reaches full opacity over the first 24 pt of scroll. Under a `BackHeader`, whose row
+  ends 8 pt below its 44 pt button, content meets the button's lower edge at 8 pt of scroll, with
+  the band a third in. It meets the 18 pt glyph at 21 pt, with the band nearly full. Before that the
+  glyph stands on the background. A row with less padding below its buttons meets content sooner.
+- The title arrives over the 56 pt of scroll after `titleArrivalOffset`: its opacity from 0 to 1,
+  as it rises 8 pt. Under Reduce Motion it keeps the fade and drops the rise. The band's own fade
+  takes no offset.
+- `titleArrivalOffset` is where the screen's own large title is under the band, as an iOS large
+  title hands over to the inline one: the large title's bottom edge, measured from the top of the
+  content under the band. The content starts at the band's foot, so a point that far down the
+  content meets it at that scroll. The screen measures it with `onLayout`, against the content's
+  top rather than the padded container's, and leaves it at `0` until it knows it. At `0` the title
+  arrives from the first point of scroll, as for a screen whose large title is its first line.
+- The title takes a tap, and VoiceOver reads it, from 28 pt past `titleArrivalOffset`, half its
+  way in. Below that it is inert and hidden, and it turns so again as the content scrolls back.
+- `onTitleArrivedChange` hears each time the title takes over or gives back, and only then: the
+  title starts out away, so the first call is `true`. A crossing of the threshold, a new
+  `titleArrivalOffset` that moves the threshold across the scroll, and a title that returns past
+  it are each a takeover. A title that is removed while it holds the large title gives it back,
+  and the `onTitleArrivedChange` it came with hears `false`. A screen hides its own large title
+  from VoiceOver while the band's holds it, without copying the threshold.
+- As text the title is a heading, as an iOS navigation title is, so the Headings rotor finds it
+  while the screen's large title is hidden. As a button it is a button, not a heading.
+- `titleAccessibilityLabel` lands on the title's button, or on its text without `onTitlePress`. A
+  title that carries a state or an action reads it the way the screen's own large title does, such
+  as "My location, Warsaw, change place" over a bare "Warsaw".
+- As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
+  `pressFeedback`.
+- The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
+  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
+  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's
+  `font-semibold`, a weight on the active family, as HeroUI's own headings take it, so the title
+  has the face the app's HeroUI text has. It stays 60 pt clear of each edge, past a 44 pt button
+  and the 8 pt on either side of it. As a button its target is at least 44 pt.
+- The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
+  SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
+  intensity redraws the blur every frame.
+- Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
+- The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
+  with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge. It
+  climbs out of the [side insets](#the-side-insets) too, so it runs to the screen's edges while the
+  row stands clear of them.
+- Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
+  ([Scrolling](#scrolling)).
+- The reveal distances, the title's font scale cap, the intensity and the hairline are fixed: a
+  screen sets none of them, only where the title starts to arrive.
+- Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
+  render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
+  render that passes it (Errors).
+
+### The keyboard
+
+- The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
+  right on the keyboard.
+- The caret of a focused input stays 8 pt above the keyboard, or above the lifted footer and its
+  24 pt fade.
+- On a scrolling screen with a footer, the content fades into the footer over its last 40 pt while
+  more scrolls below. While the keyboard is up, the footer stands on the background colour instead,
+  which fades in above it.
+- keyboard-controller tracks only the caret. `keyboardBlock` takes a ref on the block that holds a
+  field and what belongs to it, such as a link below it. As the keyboard opens, the scaffold
+  scrolls that block whole into the band between the chrome and the lifted footer. Where the band
+  is shorter, `useKeyboardSqueeze()` gives the points the field gives up, as a shared value:
+
+```tsx
+function EntryField() {
+  const squeeze = useKeyboardSqueeze();
+  const style = useAnimatedStyle(() => ({ height: FIELD_HEIGHT - squeeze.get() }));
+  return <Animated.View style={style}>{/* the field */}</Animated.View>;
+}
+```
+
+Outside a `keyboardBlock`, `useKeyboardSqueeze()` reads 0.
+
+### Traps
+
+- `cn` cannot merge `*-safe-*` classes. The scaffold joins one whole literal per axis, so no axis
+  gets two. A padding class passed on the same axis through `contentContainerClassName` or
+  `footerClassName` sits beside the inset rather than replacing it: pass a gutter, never an inset.
+- A CTA's footer takes `pb-safe-or-*`, never `pb-safe-offset-*`. `or` keeps the larger of the
+  inset and the value: 34 pt below the button with a home indicator, and the shape's own gutter
+  as a floor without one, 16 pt for `standalone` and 24 pt for `pager` and `step`.
+  `offset` adds the value to the inset, to clear something else, such as the tab bar.
+- The app mounts no `SafeAreaProvider`: expo-router mounts it, and `HeroUINativeProvider` feeds its
+  insets to Uniwind.
+
+<!-- /README.md#screenlayout -->

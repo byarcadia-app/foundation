@@ -45,7 +45,7 @@ holds.
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships a Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-package-name/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
 app, the errors, and the migration between versions, for the version installed.
 
