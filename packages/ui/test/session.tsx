@@ -105,6 +105,8 @@ export async function launchApp({
     themeValue: heroui.themeValue,
     setSystemSetting: reactNative.setSystemSetting,
     paintTheme: uniwind.paintTheme,
+    /** The safe-area provider publishes new insets; a component reads them on its next render. */
+    setDeviceInsets: safeArea.setDeviceInsets,
     /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
     View: reactNative.View,
     windowSize: reactNative.WINDOW,

@@ -1,6 +1,8 @@
 import { createContext } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
+import type { SideInsets } from "./side-insets.ts";
+
 /** What a floating `ScreenLayout` gives its `header`. */
 export type HeaderScroll = {
   /** The content's vertical scroll offset. */
@@ -9,7 +11,7 @@ export type HeaderScroll = {
    * How far the layout insets the header from the screen's edges: the status bar's top inset, or
    * none in a sheet, and the side insets, or a sheet's own overlap with them.
    */
-  insets: { top: number; left: number; right: number };
+  insets: SideInsets & { top: number };
 };
 
 export const HeaderScrollContext = createContext<HeaderScroll | null>(null);

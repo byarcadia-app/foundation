@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { cloneElement, createRef } from "react";
 import type { RefObject } from "react";
 import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
@@ -924,6 +924,26 @@ describe("ScreenLayout's side insets", () => {
     const margins = await renderSheet("floating", { x: 0, width: 300 });
 
     expect(margins).toEqual(onEachSlot(NO_MARGINS));
+  });
+
+  test("a sheet laid out before the side insets arrive pads by its overlap once they do", async () => {
+    const app = await launchApp();
+    const sheetScreen = (
+      <app.ui.ScreenLayout padding="sheet" testID="sheet" header={<span data-testid="header" />}>
+        <span />
+      </app.ui.ScreenLayout>
+    );
+    const { rerender } = render(sheetScreen);
+    const sheet = screen.getByTestId("sheet");
+    app.placeInWindow(sheet, { x: 8, width: 377 });
+    app.fireLayout(sheet, { width: 377 });
+    await app.settleMeasures();
+
+    app.setDeviceInsets(DUO_INSETS);
+    // A new element of the same screen, so React renders it again rather than skip it.
+    rerender(cloneElement(sheetScreen));
+
+    expect(sideMarginsOf(app, viewAround("header"))).toEqual({ marginLeft: 0, marginRight: 76 });
   });
 
   test("a sheet takes no side inset until its frame is measured", async () => {

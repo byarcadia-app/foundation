@@ -10,7 +10,7 @@ export type SideInsets = { left: number; right: number };
 /** Where a frame runs across the window. */
 type Span = { x: number; width: number };
 
-const NONE: SideInsets = { left: 0, right: 0 };
+const NO_SIDE_INSETS: SideInsets = { left: 0, right: 0 };
 
 type ScreenSides = {
   /** What each slot stands in by from the screen's sides. */
@@ -22,9 +22,8 @@ type ScreenSides = {
 };
 
 /**
- * The side insets a screen's slots take. A full screen takes the window's. A sheet takes only its own
- * overlap with them: inside it the hook still reads the window's, though a sheet on a wide window
- * stands far from the status bar. It takes none until its frame is measured.
+ * A full screen takes the window's side insets; a sheet, its own overlap with them, from its last
+ * measured frame, so insets that arrive after its layout still find it. The README has the why.
  */
 export function useSideInsets(isSheet: boolean): ScreenSides {
   const { left, right } = useSafeAreaInsets();
@@ -32,8 +31,7 @@ export function useSideInsets(isSheet: boolean): ScreenSides {
   const rootRef = useRef<ViewInstance>(null);
   const [span, setSpan] = useState<Span | null>(null);
 
-  const measuresRoot = isSheet && (left > 0 || right > 0);
-  const onRootLayout = measuresRoot
+  const onRootLayout = isSheet
     ? () => {
         rootRef.current?.measureInWindow((x, _y, width) => {
           setSpan({ x, width });
@@ -45,14 +43,14 @@ export function useSideInsets(isSheet: boolean): ScreenSides {
     if (!isSheet) {
       return { left, right };
     }
-    if (!measuresRoot || span === null) {
-      return NONE;
+    if (span === null) {
+      return NO_SIDE_INSETS;
     }
     return {
       left: Math.max(left - span.x, 0),
       right: Math.max(span.x + span.width - (windowWidth - right), 0),
     };
-  }, [isSheet, measuresRoot, span, left, right, windowWidth]);
+  }, [isSheet, span, left, right, windowWidth]);
 
   return { sideInsets, rootRef, onRootLayout };
 }

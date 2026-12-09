@@ -9,4 +9,5 @@ status bar. The header, the content, the footer and the FAB now take the left an
 margin, so the shape's gutter and an app's gutter add to them. `pager`'s content stays edge to edge,
 and each `step` page takes the insets. A `sheet` measures its frame in the window and pads only by
 its own overlap with the insets. A `ScrollHeader`'s band and the footer's layers still run to the
-screen's edges. An app that cleared the side insets on its own drops that code.
+screen's edges. No export changes, so nothing breaks at compile time. An app that cleared the side
+insets on its own drops that code, or its slots stand in by the inset twice.

@@ -687,6 +687,8 @@ under the system UI.
   still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
   from the status bar. The scaffold measures the sheet's frame in the window and pads each side by
   how far the sheet runs under that side's inset. Until the measure answers, the sheet takes none.
+  Only `padding="sheet"` measures: every other shape takes the window's insets, so a screen in a
+  page sheet takes `sheet`.
 - On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
 
 ### Scrolling
