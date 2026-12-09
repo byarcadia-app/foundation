@@ -528,6 +528,17 @@
       ]
     },
     {
+      "id": "oxlint-config-layers",
+      "name": "The Layer overrides",
+      "group": "oxlint-config",
+      "summary": "The ./layers export: an app's map of its src/ Layers as no-restricted-imports overrides, and the ban on export *",
+      "code": ["tools/oxlint-config/src/layers.ts"],
+      "docs": [
+        "tools/oxlint-config/README.md#the-layers-layers",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
+    },
+    {
       "id": "bundle-check-tool",
       "name": "bundle-check Tool",
       "group": "bundle-check",

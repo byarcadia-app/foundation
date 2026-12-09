@@ -1,0 +1,52 @@
+import { OxlintOverride } from "oxlint";
+type NamedPair = {
+  readonly folder: string;
+  readonly importNames: readonly string[];
+};
+/** A folder of the paired Layer, alone or with the only names its importer takes from it. */
+export type Pair = string | NamedPair;
+/** The Layer whose folders import one another only by a pair the map lists. */
+export type PairedLayer = {
+  /** One of `entered`. */
+  readonly layer: string;
+  /** The pairs of each folder of the Layer, keyed by importer. */
+  readonly pairs: Readonly<Record<string, readonly Pair[]>>;
+  /** The app's lint config, such as `oxlint.config.mts`: a message sends a new pair there. */
+  readonly config: string;
+};
+export type LayerMap = {
+  /**
+   * Every Layer of `src/` and what it imports besides itself: a Layer below it, such as `infra`, or
+   * one folder of the paired Layer, such as `modules/cities`.
+   */
+  readonly layers: Readonly<Record<string, readonly string[]>>;
+  /** The Layers whose folders are entered through their `index.ts`, by `@/` only. */
+  readonly entered: readonly string[];
+  /** The Layers entered through their own `index.ts`, by `@/` only, such as `db`. */
+  readonly enteredWhole: readonly string[];
+  /** The paired Layer. A new app has none, and its Layers import by the direction alone. */
+  readonly paired?: PairedLayer;
+  /** A file that imports past an `index.ts`, and the paths it imports. A new app has none. */
+  readonly deepImports?: Readonly<Record<string, readonly string[]>>;
+  /** A package and the one folder of `src/` that imports it, such as `src/infra/storage/`. */
+  readonly owners: Owners;
+  /** The doc of the import rules, named in every message. */
+  readonly docs: string;
+};
+/** A package and the one folder of `src/` that imports it, written with its trailing `/`. */
+export type Owners = Readonly<Record<string, string>>;
+/** One entry of the `patterns` of `no-restricted-imports`. */
+export type Pattern = {
+  group: string[];
+  message: string;
+} | {
+  regex: string;
+  message: string;
+};
+/**
+ * The ban on each package of `owners` outside its folder, for the files under `path`; a folder that
+ * owns a package, or a file in one, imports it.
+ */
+export declare const ownerPatterns: (owners: Owners, path: string, docs: string) => Pattern[];
+export declare const layerOverrides: (map: LayerMap) => OxlintOverride[];
+export {};
