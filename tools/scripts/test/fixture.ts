@@ -1,5 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,14 +40,14 @@ export function fakeCli(root: string, path: string, source: string): void {
 
 /** Every call a fake made, one `argv` per line of `calls.log` under `root`. */
 export function calls(root: string, name: string): string[][] {
-  try {
-    return readFileSync(join(root, `${name}.log`), "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => z.array(z.string()).parse(JSON.parse(line)));
-  } catch {
+  const log = join(root, `${name}.log`);
+  if (!existsSync(log)) {
     return [];
   }
+  return readFileSync(log, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => z.array(z.string()).parse(JSON.parse(line)));
 }
 
 /** The source line of a fake that appends its `argv` to `<name>.log` next to the app. */
