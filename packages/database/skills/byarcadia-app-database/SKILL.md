@@ -6,8 +6,7 @@ description: "@byarcadia-app/database: the on-device database, Drizzle ORM over 
 # @byarcadia-app/database
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/database`. Its README sections below are copied from that version's
-README.
+`node_modules/@byarcadia-app/database`. Its README sections are copied from that version's README, here and in `references/`.
 
 ## When to reach for it
 
@@ -22,7 +21,7 @@ The data stays on the device: the Package has no sync, backup, encryption or ful
 
 ## Set it up in an Expo Router app
 
-Take these steps in order; the sections below hold the code they put in the app.
+Take these steps in order; the sections below and `references/` hold the code they put in the app.
 
 The paths below follow the layered `src/` of
 [ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).

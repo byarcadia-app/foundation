@@ -6,7 +6,7 @@ description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on Hero
 # @byarcadia-app/ui
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/ui`. Its README sections below are copied from that version's README.
+`node_modules/@byarcadia-app/ui`. Its README sections are copied from that version's README, here and in `references/`.
 
 ## When to reach for it
 

@@ -43,7 +43,7 @@
     },
     {
       "id": "payments-skill",
-      "name": "The payments agent skill",
+      "name": "The payments Package skill",
       "group": "payments",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors as messages, migration; README parts copied",
       "code": ["packages/payments/skills"],
@@ -151,7 +151,7 @@
     },
     {
       "id": "error-reporting-skill",
-      "name": "The error-reporting agent skill",
+      "name": "The error-reporting Package skill",
       "group": "error-reporting",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, operations, the scrub, migration; README parts copied",
       "code": ["packages/error-reporting/skills"],
@@ -206,7 +206,7 @@
     },
     {
       "id": "storage-skill",
-      "name": "The storage agent skill",
+      "name": "The storage Package skill",
       "group": "storage",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, migration; README parts copied",
       "code": ["packages/storage/skills"],
@@ -242,7 +242,7 @@
     },
     {
       "id": "analytics-skill",
-      "name": "The analytics agent skill",
+      "name": "The analytics Package skill",
       "group": "analytics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the registry, migration; README parts copied",
       "code": ["packages/analytics/skills"],
@@ -344,7 +344,7 @@
     },
     {
       "id": "store-review-skill",
-      "name": "The store-review agent skill",
+      "name": "The store-review Package skill",
       "group": "store-review",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, where to ask, migration; README parts copied",
       "code": ["packages/store-review/skills"],
@@ -370,7 +370,7 @@
     },
     {
       "id": "reminders-skill",
-      "name": "The reminders agent skill",
+      "name": "The reminders Package skill",
       "group": "reminders",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the permission flow, migration; README parts copied",
       "code": ["packages/reminders/skills"],
@@ -485,7 +485,7 @@
     },
     {
       "id": "dates-skill",
-      "name": "The dates agent skill",
+      "name": "The dates Package skill",
       "group": "dates",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
       "code": ["packages/dates/skills"],
@@ -592,7 +592,7 @@
     },
     {
       "id": "database-skill",
-      "name": "The database agent skill",
+      "name": "The database Package skill",
       "group": "database",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, a new table, migration; README parts copied",
       "code": ["packages/database/skills"],
@@ -678,7 +678,7 @@
     },
     {
       "id": "biometrics-skill",
-      "name": "The biometrics agent skill",
+      "name": "The biometrics Package skill",
       "group": "biometrics",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, the cover, the switch, migration; README parts copied",
       "code": ["packages/biometrics/skills"],
@@ -729,7 +729,7 @@
     },
     {
       "id": "ui-skill",
-      "name": "The ui agent skill",
+      "name": "The ui Package skill",
       "group": "ui",
       "summary": "The skill the tarball ships for a Consumer App's agent: each component's use, setup, migration; README parts copied",
       "code": ["packages/ui/skills"],
@@ -928,7 +928,7 @@
     },
     {
       "id": "data-export-skill",
-      "name": "The data-export agent skill",
+      "name": "The data-export Package skill",
       "group": "data-export",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, errors, migration; README parts copied",
       "code": ["packages/data-export/skills"],
@@ -969,7 +969,7 @@
     },
     {
       "id": "search-skill",
-      "name": "The search agent skill",
+      "name": "The search Package skill",
       "group": "search",
       "summary": "The skill the tarball ships for a Consumer App's agent: setup, which function to use, migration; README parts copied",
       "code": ["packages/search/skills"],

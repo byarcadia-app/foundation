@@ -143,6 +143,12 @@ to, between markers that `pnpm exec dw-sdlc check skill-sections --write` fills;
 `skill-sections` Check fails when one differs from the README ([The Gate](commands.md#the-gate)). Edit the README, never the
 copy. The `payments` skill is the example to follow.
 
+A `SKILL.md` stays within 500 lines. Where it would pass that, each section only one branch needs
+goes to `skills/<skill>/references/<topic>.md`, one level deep, with its README markers. `SKILL.md`
+holds one pointer line per reference file, naming when to open it, and a reference file over 100
+lines opens with a table of contents. A link in a copied section targets a heading of the same
+file, so a README link into a section that lives in another file is plain text.
+
 So that an agent working in foundation reads and tries the skill before it ships, the Package adds
 a link `.claude/skills/byarcadia-app-<name>` to `../../packages/<name>/skills/byarcadia-app-<name>`.
 The `agents-map` Check accepts it through its `workspaceSkills` option

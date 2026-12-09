@@ -2,4 +2,4 @@
 "@byarcadia-app/ui": patch
 ---
 
-The Package skill stays within 500 lines. Its ScreenLayout, button, alert, haptics, colour scheme and accessibility sections move to `skills/byarcadia-app-ui/references/`, each behind one line in `SKILL.md` that says when to open it. The README no longer links a section the skill keeps in another file.
+The Package skill is 500 lines or fewer. Its ScreenLayout, button, alert, haptics, colour scheme and accessibility sections live in `skills/byarcadia-app-ui/references/`, each behind one line in `SKILL.md` that says when to open it. A README link into a section of another skill file is plain text.

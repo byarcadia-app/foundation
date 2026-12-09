@@ -6,8 +6,7 @@ description: "@byarcadia-app/payments: RevenueCat in-app purchases as hooks over
 # @byarcadia-app/payments
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/payments`. Its README sections below are copied from that version's
-README.
+`node_modules/@byarcadia-app/payments`. Its README sections are copied from that version's README, here and in `references/`.
 
 ## When to reach for it
 
