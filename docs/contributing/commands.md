@@ -62,6 +62,8 @@ Its Checks then each judge the tree:
 
 - `agents-map`: `AGENTS.md` names `pnpm check`, stays within 10240 bytes, and every path its Task
   Router points at exists; `.agents/skills`, `skills-lock.json` and the `.claude/skills` links agree.
+  Its `workspaceSkills` option lets a `.claude/skills` link lead into `packages/*/skills/*`, so a
+  Package's own skill reads in foundation as it ships.
 - `routed-docs`: a Task Router row or a [Primitive](../../GLOSSARY.md)'s docs reach every
   markdown doc under `docs/` but `docs/research/`.
 - `markdown-refs`: relative links resolve, anchors included.

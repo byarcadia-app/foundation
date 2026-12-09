@@ -150,3 +150,8 @@ The parts that repeat the README are copies of README sections that `.ai/primiti
 to, between markers that `pnpm exec dw-sdlc check skill-sections --write` fills; the Gate's
 `skill-sections` Check fails when one differs from the README ([The Gate](commands.md#the-gate)). Edit the README, never the
 copy. The `payments` skill is the example to follow.
+
+So that an agent working in foundation reads and tries the skill before it ships, the Package adds
+a link `.claude/skills/byarcadia-app-<name>` to `../../packages/<name>/skills/byarcadia-app-<name>`.
+The `agents-map` Check accepts it through its `workspaceSkills` option
+([The Gate](commands.md#the-gate)).
