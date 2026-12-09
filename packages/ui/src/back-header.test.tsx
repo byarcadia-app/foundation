@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { launchApp } from "#test/session.tsx";
@@ -47,6 +47,17 @@ describe("BackHeader", () => {
     await app.renderInApp(<app.ui.BackHeader accessibilityLabel="Close" />);
 
     expect(screen.getByRole("button", { name: "Close" })).toBeDefined();
+  });
+
+  test("puts its testID on the button, glass or not", async () => {
+    const glass = await launchApp();
+    await glass.renderInApp(<glass.ui.BackHeader accessibilityLabel="Go back" testID="a.back" />);
+    expect(screen.getByRole("button", { name: "Go back" }).dataset.testid).toBe("a.back");
+    cleanup();
+
+    const flat = await launchApp({ isApiAvailable: false });
+    await flat.renderInApp(<flat.ui.BackHeader accessibilityLabel="Go back" testID="b.back" />);
+    expect(screen.getByRole("button", { name: "Go back" }).dataset.testid).toBe("b.back");
   });
 
   test("calls its own onPress in place of the router's", async () => {

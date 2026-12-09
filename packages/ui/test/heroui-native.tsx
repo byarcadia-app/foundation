@@ -81,6 +81,7 @@ type PressableFeedbackStandInProps = RenderedPressableFeedback & {
   onPress?: () => void;
   accessibilityRole?: "button";
   accessibilityLabel?: string;
+  testID?: string;
 };
 
 /** HeroUI's `PressableFeedback`: a button that keeps its press animation and its label. */
@@ -89,13 +90,19 @@ export function PressableFeedback({
   className,
   onPress,
   accessibilityLabel,
+  testID,
   ...props
 }: PressableFeedbackStandInProps): ReactElement {
   renderedPressableFeedbacks.push(
     props.animation === undefined ? {} : { animation: props.animation },
   );
   return (
-    <button type="button" className={className} aria-label={accessibilityLabel} onClick={onPress}>
+    <button
+      type="button"
+      className={className}
+      aria-label={accessibilityLabel}
+      data-testid={testID}
+      onClick={onPress}>
       {children}
     </button>
   );
@@ -110,6 +117,7 @@ type TypographyProps = {
   maxFontSizeMultiplier?: number;
   accessibilityRole?: "header";
   accessibilityLabel?: string;
+  testID?: string;
 };
 
 /**
@@ -125,11 +133,13 @@ export function Typography({
   maxFontSizeMultiplier,
   accessibilityRole,
   accessibilityLabel,
+  testID,
 }: TypographyProps): ReactElement {
   return (
     <span
       role={accessibilityRole === "header" ? "heading" : undefined}
       aria-label={accessibilityLabel}
+      data-testid={testID}
       data-type={type}
       data-color={color}
       data-weight={weight}

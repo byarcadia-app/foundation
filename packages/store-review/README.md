@@ -148,7 +148,7 @@ app, where to call the ask, and the migration between versions, for the version 
 into the app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash
-pnpm dlx skills@1.7.4 experimental_sync
+pnpm dlx skills@1.10.0 sync -a claude-code -y
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.

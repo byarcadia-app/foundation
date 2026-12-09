@@ -17,6 +17,7 @@ export type BackHeaderProps = {
   fallbackHref?: UiHref;
   /** Required: nothing else describes an icon-only button. */
   accessibilityLabel: string;
+  testID?: string;
   /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
   onPress?: () => void;
 } & (
@@ -38,6 +39,7 @@ export function BackHeader({
   variant = "plain",
   fallbackHref = "/",
   accessibilityLabel,
+  testID,
   onPress,
   side = "start",
   children,
@@ -62,6 +64,7 @@ export function BackHeader({
         icon={icon}
         variant={variant}
         accessibilityLabel={accessibilityLabel}
+        {...(testID === undefined ? {} : { testID })}
         onPress={onPress ?? goBack}
       />
       {side === "end" ? null : children}

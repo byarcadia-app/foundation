@@ -1,0 +1,62 @@
+{
+  "name": "@byarcadia-app/agent-skills",
+  "version": "0.0.0",
+  "description": "The agent skills for a byArcadia Expo app's stack, pinned to a commit each, with the rules that win where they clash with the app's: no runtime code.",
+  "keywords": [
+    "agent-skills",
+    "expo",
+    "heroui-native",
+    "react-native",
+    "uniwind"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/agent-skills#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/agent-skills"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "skills": [
+    {
+      "source": "expo/skills",
+      "ref": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "skills": [
+        "expo-overview",
+        "expo-router",
+        "expo-ui",
+        "expo-upgrade"
+      ]
+    },
+    {
+      "source": "software-mansion-labs/skills",
+      "ref": "c8b363de4d580361a6f477184d43d742ae8b2f46",
+      "skills": [
+        "react-native-best-practices"
+      ]
+    },
+    {
+      "source": "heroui-inc/heroui",
+      "ref": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+      "skills": [
+        "heroui-native"
+      ]
+    },
+    {
+      "source": "uni-stack/uniwind",
+      "ref": "e40378e8050d368cc65dcd9937f7a059f4b9b80c",
+      "skills": [
+        "uniwind"
+      ]
+    }
+  ]
+}

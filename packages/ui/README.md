@@ -169,7 +169,7 @@ cards, forms and lists stay plain HeroUI.
 | `isDisabled`         | `false`     | a disabled button takes no press and plays no haptic                  |
 | `onPress`            |             | called after the haptic                                               |
 | `className`          |             | on the glass view, or on HeroUI's `Button`                            |
-| `testID`             |             | on the pressable                                                      |
+| `testID`             |             | the automation id, on the pressable; see [Test ids](#test-ids)        |
 
 The glass renders when both of expo-glass-effect's gates hold, `isLiquidGlassAvailable()` and
 `isGlassEffectAPIAvailable()`, Reduce Transparency is off and the variant is not `plain`. Otherwise the button is HeroUI's `Button`:
@@ -308,15 +308,16 @@ glyph on the background, never over content.
 <BackHeader side="end" icon="xmark" variant="default" accessibilityLabel={t("close")} />
 ```
 
-| prop                 | default            | what it does                                            |
-| -------------------- | ------------------ | ------------------------------------------------------- |
-| `icon`               | `"chevron.left"`   | the SF Symbol name                                      |
-| `variant`            | `"plain"`          | the `IconButton` variant; `default` draws a glass disc  |
-| `side`               | `"start"`          | `start`, with the slot opposite; `end`, with no slot    |
-| `children`           |                    | the slot opposite the button, on the `start` side alone |
-| `accessibilityLabel` | required           | what VoiceOver reads; nothing else describes the button |
-| `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen   |
-| `onPress`            | back, or a replace | replaces the router's press, where back is not a pop    |
+| prop                 | default            | what it does                                                    |
+| -------------------- | ------------------ | --------------------------------------------------------------- |
+| `icon`               | `"chevron.left"`   | the SF Symbol name                                              |
+| `variant`            | `"plain"`          | the `IconButton` variant; `default` draws a glass disc          |
+| `side`               | `"start"`          | `start`, with the slot opposite; `end`, with no slot            |
+| `children`           |                    | the slot opposite the button, on the `start` side alone         |
+| `accessibilityLabel` | required           | what VoiceOver reads; nothing else describes the button         |
+| `fallbackHref`       | `"/"`              | where the press goes when nothing is under the screen           |
+| `onPress`            | back, or a replace | replaces the router's press, where back is not a pop            |
+| `testID`             |                    | the automation id of the button, as [Test ids](#test-ids) shows |
 
 - A press is [`goBackOrHome`](#gobackorhome) with `fallbackHref` as the home href: it calls
   `router.back()` when `router.canGoBack()`, and `router.replace(fallbackHref)` otherwise.
@@ -324,6 +325,28 @@ glyph on the background, never over content.
   `children`.
 - The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
   inside its 44 pt box.
+
+## Test ids
+
+Every interactive component takes `testID` and forwards it to the native element an automation tool
+reads: the accessibility identifier on iOS. `Button` passes it to HeroUI's `Button`, `IconButton`
+and `CapsuleButton` put it on the pressable, glass or fallback, and `BackHeader` hands it to its
+`IconButton`. `ScrollHeader`'s title takes `titleTestID`, on the button when `onTitlePress` is set.
+`ScreenLayout` takes `testID` too, for the screen's root.
+
+```tsx
+<ScreenLayout padding="standalone" testID="settings.screen">
+  <Button testID="settings.save" onPress={save}>
+    <Button.Label>{t("save")}</Button.Label>
+  </Button>
+</ScreenLayout>
+```
+
+The value is `<surface>.<element>`, lowercase, in kebab-case within a part: `settings.save`,
+`onboarding.step-next`, `post-editor.discard`. The surface is the screen, sheet or tab the element
+stands on; the element is its role in that surface, never its label. A scenario selects by id, never
+by a translated label, so a change of language or of copy never breaks it. An id repeated in a
+list takes the row's key as a third part: `places.row.<id>`.
 
 ## goBackOrHome
 
@@ -618,6 +641,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 | `children`                |         | the row, under the title                                             |
 | `title`                   |         | centred on the frame, on one line; arrives with the band             |
 | `titleAccessibilityLabel` |         | what VoiceOver reads for the title in place of `title`; with `title` |
+| `titleTestID`             |         | the automation id of the title button, or of its text; with `title`  |
 | `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
 | `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
 | `titleArrivalOffset`      | `0`     | the scroll at which the title starts to arrive; with `title`         |
@@ -1044,7 +1068,7 @@ the traps behind each rule and the migration between versions, for the version i
 into the app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash
-pnpm dlx skills@1.7.4 experimental_sync
+pnpm dlx skills@1.10.0 sync -a claude-code -y
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skill.

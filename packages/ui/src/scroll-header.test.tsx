@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
@@ -297,6 +297,15 @@ describe("ScrollHeader's title", () => {
     expect(order).toEqual(["press after light"]);
   });
 
+  test("puts titleTestID on the title button, and on the text without onTitlePress", async () => {
+    await renderHeader({ title: "Kraków", titleTestID: "a.title", onTitlePress: () => {} });
+    expect(screen.getByTestId("a.title").tagName).toBe("BUTTON");
+    cleanup();
+
+    await renderHeader({ title: "Kraków", titleTestID: "b.title" });
+    expect(screen.getByTestId("b.title").tagName).toBe("SPAN");
+  });
+
   test("without onTitlePress is text, not a button", async () => {
     await renderHeader({ title: "Kraków" });
 
@@ -313,6 +322,7 @@ describe("ScrollHeader's title", () => {
     expectTypeOf<{
       title: string;
       titleAccessibilityLabel: string;
+      titleTestID: string;
       onTitlePress: () => void;
       onTitleArrivedChange: (hasArrived: boolean) => void;
       titleArrivalOffset: number;
@@ -320,6 +330,7 @@ describe("ScrollHeader's title", () => {
     expectTypeOf<{ onTitlePress: () => void }>().not.toExtend<ScrollHeaderProps>();
     expectTypeOf<{ titleArrivalOffset: number }>().not.toExtend<ScrollHeaderProps>();
     expectTypeOf<{ titleAccessibilityLabel: string }>().not.toExtend<ScrollHeaderProps>();
+    expectTypeOf<{ titleTestID: string }>().not.toExtend<ScrollHeaderProps>();
     expectTypeOf<{
       onTitleArrivedChange: (hasArrived: boolean) => void;
     }>().not.toExtend<ScrollHeaderProps>();

@@ -435,3 +435,25 @@ describe("the app's pressFeedback", () => {
     expect(app.renderedButtons.at(-1)).not.toHaveProperty("animation");
   });
 });
+
+describe("testID", () => {
+  test.each([
+    ["on glass", {}],
+    ["on the HeroUI fallback", { isComponentAvailable: false }],
+  ] as const)(
+    "reaches the native button of IconButton and CapsuleButton %s",
+    async (_case, launch) => {
+      const app = await launchApp(launch);
+
+      await app.renderInApp(
+        <>
+          <app.ui.IconButton icon="xmark" accessibilityLabel="Close" testID="sheet.close" />
+          <app.ui.CapsuleButton label="Now" testID="calendar.now" />
+        </>,
+      );
+
+      expect(screen.getByRole("button", { name: "Close" }).dataset.testid).toBe("sheet.close");
+      expect(screen.getByRole("button", { name: "Now" }).dataset.testid).toBe("calendar.now");
+    },
+  );
+});
