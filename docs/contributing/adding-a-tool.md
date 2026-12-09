@@ -22,6 +22,10 @@ extensions `api-report` reads, and `exports: { bin: "src/cli.ts", exclude: ["cli
 writes `bin` and marks the file executable, and `exports` names only `package.json`. Its API report
 is the `export {}` the entry emits.
 
+The build names the command after the package, so `locale-keys` runs `locale-keys`. A Tool whose
+command has another name, such as `@byarcadia-app/scripts` with `bascripts`, gives `bin` as a map,
+`bin: { bascripts: "src/cli.ts" }`.
+
 A Tool whose code imports Node's built-in modules, such as `anti-slop`, which oxlint loads on Node,
 adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
 
