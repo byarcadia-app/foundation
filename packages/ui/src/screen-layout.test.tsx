@@ -781,12 +781,9 @@ const onEachSlot = <Margins,>(margins: Margins) => ({
 
 /**
  * A page sheet on iPhone Duo, in a window 393 pt wide whose trailing 84 pt the status bar takes,
- * measured at `frame` when one is given: the side margins of each of its slots.
+ * laid out `width` wide when one is given: the side margins of each of its slots.
  */
-const renderSheet = async (
-  headerMode: "flow" | "floating",
-  frame?: { x: number; width: number },
-) => {
+const renderSheet = async (headerMode: "flow" | "floating", width?: number) => {
   const app = await launchApp({ insets: DUO_INSETS });
   await app.renderInApp(
     <app.ui.ScreenLayout
@@ -799,11 +796,8 @@ const renderSheet = async (
       <span />
     </app.ui.ScreenLayout>,
   );
-  if (frame !== undefined) {
-    const sheet = screen.getByTestId("sheet");
-    app.placeInWindow(sheet, frame);
-    app.fireLayout(sheet, { width: frame.width });
-    await app.settleMeasures();
+  if (width !== undefined) {
+    app.fireLayout(screen.getByTestId("sheet"), { width });
   }
   return {
     header: sideMarginsOf(app, viewAround("header")),
@@ -912,16 +906,32 @@ describe("ScreenLayout's side insets", () => {
   test.each(["flow", "floating"] as const)(
     "a sheet that runs under the status bar pads each slot by its own overlap, with a %s header",
     async (headerMode) => {
-      // The sheet spans 8 to 385; the status bar starts at 393 - 84 = 309.
-      const margins = await renderSheet(headerMode, { x: 8, width: 377 });
+      // iOS centres the sheet, so it spans 8 to 385; the status bar starts at 393 - 84 = 309.
+      const margins = await renderSheet(headerMode, 377);
 
       expect(margins).toEqual(onEachSlot({ marginLeft: 0, marginRight: 76 }));
     },
   );
 
+  test("a sheet pads by its overlap though React Native measures it at the window's edge", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+    render(
+      <app.ui.ScreenLayout padding="sheet" testID="sheet" header={<span data-testid="header" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    const sheet = screen.getByTestId("sheet");
+    // Fabric measures from its own tree, which knows nothing of where iOS presents the sheet.
+    app.placeInWindow(sheet, { x: 0, width: 377 });
+    app.fireLayout(sheet, { width: 377 });
+    await app.settleMeasures();
+
+    expect(sideMarginsOf(app, viewAround("header"))).toEqual({ marginLeft: 0, marginRight: 76 });
+  });
+
   test("a sheet clear of the status bar takes no side inset, though the window has one", async () => {
-    // The sheet spans 0 to 300, short of 309.
-    const margins = await renderSheet("floating", { x: 0, width: 300 });
+    // Centred, the sheet spans 96.5 to 296.5, short of 309.
+    const margins = await renderSheet("floating", 200);
 
     expect(margins).toEqual(onEachSlot(NO_MARGINS));
   });
@@ -934,10 +944,7 @@ describe("ScreenLayout's side insets", () => {
       </app.ui.ScreenLayout>
     );
     const { rerender } = render(sheetScreen);
-    const sheet = screen.getByTestId("sheet");
-    app.placeInWindow(sheet, { x: 8, width: 377 });
-    app.fireLayout(sheet, { width: 377 });
-    await app.settleMeasures();
+    app.fireLayout(screen.getByTestId("sheet"), { width: 377 });
 
     app.setDeviceInsets(DUO_INSETS);
     // A new element of the same screen, so React renders it again rather than skip it.
@@ -946,7 +953,7 @@ describe("ScreenLayout's side insets", () => {
     expect(sideMarginsOf(app, viewAround("header"))).toEqual({ marginLeft: 0, marginRight: 76 });
   });
 
-  test("a sheet takes no side inset until its frame is measured", async () => {
+  test("a sheet takes no side inset until it is laid out", async () => {
     const margins = await renderSheet("floating");
 
     expect(margins).toEqual(onEachSlot(NO_MARGINS));
