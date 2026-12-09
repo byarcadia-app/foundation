@@ -20,8 +20,8 @@ pnpm expo install expo-store-review
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
-SDK's major follows the app's Expo SDK. It keeps the time of the last ask in its own storage, in
-epoch milliseconds. With `@byarcadia-app/storage`:
+SDK's major follows the app's Expo SDK. It keeps the time of the last ask as an entry of the app's one
+storage registry, in epoch milliseconds. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts

@@ -47,7 +47,9 @@ never move one the app has.
    `z.nullable(reminderSettingSchema)` and whose default is `null`; without it, `storage` is any
    `read` and `write` pair over a value the app parses with `reminderSettingSchema`.
 4. Create the reminders once, in `src/modules/reminders/reminders.ts`, and export what the screens
-   call from the module's `index.ts`.
+   call from the module's `index.ts`. Pass `onError: captureException`, and with
+   `@byarcadia-app/error-reporting` add the Package's `"readPermission"` and `"tap"` to the app's
+   list of operations.
 5. Set the notification handler and call `rescheduleStoredReminder()` at module scope in the root
    layout, and report its rejection.
 6. Ask the owner for the reminder's copy and whether any weekday says something else. `content`

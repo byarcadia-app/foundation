@@ -192,8 +192,8 @@ export default function RootLayout() {
 - A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
   `"migrate"`, and the children render (see [Migrations](#migrations)).
 
-The seed writes the app's default rows on its first launch. Its flag lives in the app's storage,
-not in the database:
+The seed writes the app's default rows on its first launch. Its flag is an entry of the app's one storage registry,
+not a row of the database:
 
 ```ts
 // src/infra/storage/index.ts

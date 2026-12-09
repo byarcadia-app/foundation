@@ -103,7 +103,7 @@ export const { canAuthenticate, authenticate, useBiometricAvailability, useBiome
   });
 ```
 
-The lock switch is an entry of the app's own storage, off by default: content nobody asked to lock
+The lock switch is an entry of the app's one storage registry, off by default: content nobody asked to lock
 stays open. With `@byarcadia-app/storage`:
 
 ```ts

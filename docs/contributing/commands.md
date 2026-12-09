@@ -82,6 +82,6 @@ Its Checks then each judge the tree:
   records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
 - `skill-sections`: each README section a Package skill repeats, between
   `<!-- README.md#<anchor> -->` markers, matches the README; `pnpm exec dw-sdlc check skill-sections --write`
-  writes each part ([A Package skill](adding-a-package.md#a-packages-agent-skill)).
+  writes each part ([A Package's agent skill](adding-a-package.md#a-packages-agent-skill)).
 - `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and
   `tools/` but the tests, and each path and doc anchor it names exists.
