@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-stack-rules
-description: The rules of a byArcadia Expo app that win where a third-party skill of its stack says otherwise, that is the expo-overview, expo-router, expo-ui, expo-upgrade, react-native-best-practices, heroui-native and uniwind skills. Use before following the advice of any of those skills, when one tells the agent to run npm, npx, yarn or bun, to style with StyleSheet or NativeWind, to start Metro or `expo run:ios`, to open Expo Go, or to send feedback to its vendor.
+description: "@byarcadia-app/agent-skills: the rules of a byArcadia Expo app that win where a third-party skill of its stack says otherwise. Use before following the advice of the expo-overview, expo-router, expo-ui, expo-upgrade, react-native-best-practices, heroui-native or uniwind skill, and when one tells the agent to run npm, npx, yarn or bun, to style with StyleSheet or NativeWind, to start Metro or `expo run:ios`, to open Expo Go, or to send feedback to its vendor."
 ---
 
 # byArcadia app stack rules

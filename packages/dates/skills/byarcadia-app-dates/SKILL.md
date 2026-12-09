@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-dates
-description: Set up, use and upgrade @byarcadia-app/dates, calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language, for a byArcadia Expo Router app. Days count from local midnight, date and time labels come from Intl.DateTimeFormat in i18next's active language, relativeDayLabel reads a recent day as today, yesterday or its weekday in the app's words, upcomingDayLabel reads a day ahead as today, tomorrow or its date in a time zone the app chooses, and durationLabel and durationChangeLabel write seconds in en, de and pl. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes.
+description: "@byarcadia-app/dates: calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes."
 ---
 
 # @byarcadia-app/dates
@@ -64,7 +64,7 @@ pnpm add @byarcadia-app/dates
 
 The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
-([Hermes' Intl notes](https://github.com/meta/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
+([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
 `Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
 pl, and the Polish plural rule, itself.

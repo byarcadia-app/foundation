@@ -162,7 +162,7 @@ export default function RootLayout() {
       migrations={migrations}
       seed={seed}
       onError={(cause, { operation }) => {
-        captureException(cause, { operation: `db.${operation}` });
+        captureException(cause, { operation });
         if (operation === "migrate") {
           void SplashScreen.hideAsync();
         }
@@ -361,7 +361,7 @@ export function replaceItemTags(db: AppDb, itemId: number, tagIds: readonly numb
 
 ## Reads
 
-The app reads its rows into React through TanStack Query (ADR 0010). It creates its `QueryClient`
+The app reads its rows into React through TanStack Query ([ADR 0010](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md)). It creates its `QueryClient`
 once, at module scope, from `queryClientOptions`:
 
 ```ts
@@ -543,7 +543,7 @@ both:
 | a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
 | the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
 
-A report carries one of the app's operations, such as `db.migrate`, and the error.
+A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
 
 ## Testing
 
@@ -590,7 +590,7 @@ describe("addItem", () => {
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-database/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
 the errors, a new table, the query functions, the wipe and the migration between versions, for the
 version installed. Link

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: Set up, use and upgrade @byarcadia-app/ui, the layer a byArcadia iOS Expo Router app builds on HeroUI Native. UiProvider hands the app's haptics, expo-glass-effect, expo-symbols, an optional expo-blur, router, alert labels and onError to every component; ScreenLayout is a screen's frame, with its safe-area insets per shape, the keyboard, a footer that rides it, a header, a FAB and a background; ScrollHeader is a floating header's blur band, which fades in as content scrolls under it, with a title that arrives with it; IconButton is an icon-only button and CapsuleButton a text capsule on iOS 26 Liquid Glass, each with a HeroUI fallback; GlassChromeDisc and useLiquidGlass serve chrome of the app's own; IconSymbol tints an SF Symbol from the theme; Button is HeroUI's with a haptic on each press; BackHeader is a screen's back row; goBackOrHome goes back or home; useAlerts opens the native notice and destructive confirm; useGuardedWrite allows one write in flight and reports a failure; FirstRunGate and createRedirectSystemPath gate a launch and its deep links on a first-run flag. createHaptics plays haptics behind the app's switch, createColorScheme keeps the light, dark or system colour scheme, and useReduceMotion, useReduceTransparency and ReduceMotionBridge follow the accessibility settings live. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs or shows a title as content scrolls under it, a close, back or floating action button, a glass chip such as "Now", a back header or a call to action, renders an SF Symbol, reaches for GlassView or SymbolView, shows an Alert, guards a write against a double tap, adds onboarding or a first-run gate, handles a deep link, plays a haptic, adds a haptics switch or a colour scheme picker, gates motion, glass or blur on Reduce Motion or Reduce Transparency, imports HeroUI's Button, sets up the Package's stylesheet or provider, or bumps @byarcadia-app/ui to a version with breaking changes.
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic or a colour scheme picker; when it gates motion or glass on Reduce Motion or Reduce Transparency; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -10,55 +10,56 @@ This skill ships inside the Package, so it describes the version installed in
 
 ## When to reach for it
 
-- A screen: `ScreenLayout` with the `padding` of its shape. Never a `SafeAreaView`,
-  `useSafeAreaInsets` or a `*-safe-*` class in a screen, and never a CTA as the last child of the
-  content: it goes in `footer`.
-- A page sheet: `ScreenLayout` with `padding="sheet"`, never another shape borrowed for its missing
-  top inset, and never a negative margin against the window's inset.
+- A screen: `ScreenLayout` with the `padding` of its shape. Its slots take the insets, so the screen
+  has no `SafeAreaView`, `useSafeAreaInsets` or `*-safe-*` class, and its CTA goes in `footer`, not
+  last in the content.
+- A page sheet: `ScreenLayout` with `padding="sheet"`, which owns the sheet's top inset: no other
+  shape borrowed for it, and no negative margin against the window's inset.
 - A control clear of a side inset, such as iPhone Duo's trailing status bar: nothing of the app's
   own. Every `ScreenLayout` slot takes the side insets, a sheet its own overlap with them, and the
-  app's gutter adds to them. Never `useSafeAreaInsets().right`, `px-safe` or a wider gutter to clear
-  them.
+  app's gutter adds to them, so `useSafeAreaInsets().right`, `px-safe` and a wider gutter have no
+  place there.
 - A header over content that scrolls under it: `ScrollHeader` as the `header` of a `ScreenLayout`
-  with `headerMode="floating"`. Never a `BlurView` from `expo-blur` built by hand, and never a
-  blur whose `intensity` animates. Over a list that is its own scroll view, `scrolls="child"` and
-  `useScreenScroll()` in the list, never a `scrollOffset` fed by hand.
+  with `headerMode="floating"`. It draws the blur, so the app builds no `BlurView` from `expo-blur`
+  and animates no blur `intensity`. Over a list that is its own scroll view, set `scrolls="child"`
+  and call `useScreenScroll()` in the list, which feeds the offset: no `scrollOffset` by hand.
 - A screen that opens scrolled to a point: `scrollRef` and `onContentSizeChange` on its
-  `ScreenLayout`, never a `ScrollView` of its own inside a `scrolls="child"` layout for the ref.
-- The press of every button: `pressFeedback` on `UiProvider` once, never an `animation` prop
-  repeated at each call site.
-- A close, back or floating action button: `IconButton`. Never `GlassView` from
-  `expo-glass-effect` in a screen, and never an icon-only HeroUI `Button` built by hand. A `plain`
-  one stands on the background or on a `ScrollHeader`'s band, never over content with no band.
-- A word in the chrome, such as "Now": `CapsuleButton`. Never a HeroUI `Button` in a capsule built
-  by hand where the chrome is glass.
+  `ScreenLayout`. A `scrolls="child"` layout needs no `ScrollView` of the screen's own for the ref.
+- The press of every button: `pressFeedback` on `UiProvider` once, not an `animation` prop repeated
+  at each call site.
+- A close, back or floating action button: `IconButton`, in place of `GlassView` from
+  `expo-glass-effect` in a screen or an icon-only HeroUI `Button` built by hand. A `plain` one
+  stands on the background or on a `ScrollHeader`'s band, never over content with no band.
+- A word in the chrome, such as "Now": `CapsuleButton`, in place of a HeroUI `Button` in a capsule
+  built by hand where the chrome is glass.
 - Chrome of the app's own that must own its outer node, such as a menu trigger: `GlassChromeDisc`
   inside it, or a branch on `useLiquidGlass()`.
-- An SF Symbol anywhere: `IconSymbol`, with a HeroUI theme colour. Never `SymbolView` with a raw
-  colour.
-- A button with a label: `Button` and `Button.Label` from `@byarcadia-app/ui`, never from
-  `heroui-native`, and never a haptic wired at the call site.
-- The row above a standalone screen: `BackHeader`. Never a back button that calls `router.back()`
-  alone: on a screen a deep link opened, nothing is under it.
+- An SF Symbol anywhere: `IconSymbol`, with a HeroUI theme colour in place of a raw colour on
+  `SymbolView`.
+- A button with a label: `Button` and `Button.Label` from `@byarcadia-app/ui`, which plays the haptic
+  itself: no import from `heroui-native`, and no haptic wired at the call site.
+- The row above a standalone screen: `BackHeader`, which goes back or home through `goBackOrHome`.
 - An element an automation tool or an agent drives: `testID` on each interactive component, valued
-  `<surface>.<element>` as Test ids shows, never a scenario that finds it by its translated label.
-- Going back from a screen a deep link may open alone: `goBackOrHome` or `useGoBackOrHome`, never
-  `router.back()` alone.
-- A native notice or a destructive confirm: `useAlerts`, never `Alert.alert` called by hand: the
-  button labels are the app's, held once in `UiProvider`.
-- A write behind a tap that can fail: `useGuardedWrite`, never a `try`/`catch` of its own: it
-  allows one write in flight, reports to the app's `onError` and shows the notice.
+  `<surface>.<element>` as Test ids shows. A scenario finds it by that id, not by its translated
+  label.
+- Going back from a screen a deep link may open alone: `goBackOrHome` or `useGoBackOrHome`. Nothing
+  is under such a screen, so `router.back()` alone does nothing there.
+- A native notice or a destructive confirm: `useAlerts`, which holds the button labels, the app's,
+  once in `UiProvider`; no `Alert.alert` by hand.
+- A write behind a tap that can fail: `useGuardedWrite`. It allows one write in flight, reports to
+  the app's `onError` and shows the notice, so the app writes no `try`/`catch` of its own.
 - A first-run flow such as onboarding: `FirstRunGate` as the index route and
-  `createRedirectSystemPath` as `redirectSystemPath` in `+native-intent.tsx`, never a conditional
-  wrapper in the root layout, and never a link left to route past the gate.
-- A haptic on a tap: `createHaptics` once, in the app's `src/infra/haptics/index.ts`, its calls from each
-  tap, never `expo-haptics` called directly: every haptic follows the app's switch.
-- The colour scheme: `createColorScheme` once, `useColorScheme` wherever a screen reads the scheme
-  or a picker ticks the choice, never `Uniwind.setTheme` called directly: a direct call paints a
-  scheme that the next launch forgets.
-- Reduce Motion or Reduce Transparency: `useReduceMotion` and `useReduceTransparency`, never
-  `AccessibilityInfo` or Reanimated's `useReducedMotion` read by hand: the second is the value at
-  launch alone.
+  `createRedirectSystemPath` as `redirectSystemPath` in `+native-intent.tsx`. Every link goes through
+  the gate, and the root layout holds no conditional wrapper.
+- A haptic on a tap: `createHaptics` once, in the app's `src/infra/haptics/index.ts`, and its calls
+  from each tap. Every haptic then follows the app's switch, which a direct `expo-haptics` call
+  skips.
+- The colour scheme: `createColorScheme` once, and `useColorScheme` wherever a screen reads the
+  scheme or a picker ticks the choice. A direct `Uniwind.setTheme` paints a scheme that the next
+  launch forgets.
+- Reduce Motion or Reduce Transparency: `useReduceMotion` and `useReduceTransparency`. They start
+  from the best value at hand and follow each change, where `AccessibilityInfo` answers
+  asynchronously and Reanimated's `useReducedMotion` is the value at launch alone.
 
 Content, cards, forms and lists stay plain HeroUI. Glass is for chrome that floats above content.
 
@@ -914,12 +915,12 @@ and its haptics switch into seven calls: three impacts, three notifications and 
 Each plays only while the switch is on. The app passes the result to `UiProvider`, and plays the
 same haptics from its own taps.
 
-The app's haptics switch is an entry of its own storage, on by default. With
-`@byarcadia-app/storage`:
+The app's haptics switch is an entry of the one storage registry the app keeps in
+`src/infra/storage/index.ts`, on by default. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
-export const { getStored, useStored } = createStorage(mmkv, {
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
   hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
 });
 ```
@@ -1008,19 +1009,23 @@ app's storage on [Uniwind](https://uniwind.dev). It paints the stored choice bef
 frame, and gives a hook that reads both the scheme painted and the choice behind it. The app keeps
 the choice wherever it keeps its settings, here in
 [`@byarcadia-app/storage`](https://github.com/byarcadia-app/foundation/tree/main/packages/storage#readme),
-and passes `createColorScheme` a read and a write:
+and passes `createColorScheme` a read and a write. The choice is another entry of the same
+registry:
+
+```ts
+// src/infra/storage/index.ts
+import { COLOR_SCHEMES } from "@byarcadia-app/ui";
+
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
+  colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
+});
+```
 
 ```ts
 // src/infra/color-scheme/index.ts
-import { createStorage } from "@byarcadia-app/storage";
-import { COLOR_SCHEMES, createColorScheme } from "@byarcadia-app/ui";
-import { z } from "zod";
+import { createColorScheme } from "@byarcadia-app/ui";
 
-import { mmkv } from "@/infra/storage";
-
-const { getStored, setStored } = createStorage(mmkv, {
-  colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
-});
+import { getStored, setStored } from "@/infra/storage";
 
 export const { applyStoredColorScheme, useColorScheme } = createColorScheme({
   read: () => getStored("colorScheme"),

@@ -142,7 +142,7 @@ passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-store-review/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
 app, where to call the ask, and the migration between versions, for the version installed. Link it
 into the app's `.agents/skills/` and `.claude/skills/` once:

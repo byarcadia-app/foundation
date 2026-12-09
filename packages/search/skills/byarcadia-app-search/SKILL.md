@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-search
-description: Set up, use and upgrade @byarcadia-app/search, text folding for search and match marking for a byArcadia Expo Router app. foldForSearch folds accents, case and letters like ł and ß so "lodz" finds "Łódź", matchRanges says where a folded query sits in the text a person wrote, and excerptAround shifts a long text so the first hit shows. Use when the app filters or searches text the user wrote, highlights a query in a result, shows a snippet around a hit, replaces a toLowerCase or localeCompare comparison, or bumps @byarcadia-app/search to a version with breaking changes.
+description: "@byarcadia-app/search: text folding for search, match marking and snippets, so 'lodz' finds 'Łódź'. Use when the app filters or searches text the user wrote, highlights a query in a result, shows a snippet around a hit, replaces a toLowerCase or localeCompare comparison, or bumps @byarcadia-app/search to a version with breaking changes."
 ---
 
 # @byarcadia-app/search
@@ -93,7 +93,7 @@ export function SearchResult({ text, query }: { text: string; query: string }) {
   return (
     <Text>
       {parts.map((part, index) => (
-        <Text key={index} style={part.hit ? { fontWeight: "bold" } : undefined}>
+        <Text key={index} className={part.hit ? "font-bold" : undefined}>
           {part.text}
         </Text>
       ))}
@@ -146,7 +146,7 @@ unfolded `value`, as indexes into `value`, so the app marks the characters a per
 - An emoji is two UTF-16 units and a range covers both. A combining mark after a hit's last base
   letter belongs to the hit.
 - The function folds `value` character by character to keep the map back to the source, which costs
-  more than `foldForSearch`. Call it for the rows on screen, never for a whole journal.
+  more than `foldForSearch`. Call it for the rows on screen, never for every row of a long list.
 
 <!-- /README.md#matchranges -->
 

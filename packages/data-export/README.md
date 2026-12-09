@@ -55,16 +55,16 @@ export const { exportDataFile, importDataFile } = createDataFile({
 // src/modules/backup/export.ts
 import { exportDataFile } from "./data-file";
 
-export async function exportJournal(now = new Date()) {
-  const journal = await getJournal(db);
+export async function exportData(now = new Date()) {
+  const data = await readAppData(db);
   const { shared } = await exportDataFile({
     fileName: `my-app-${now.toISOString().slice(0, 10)}.json`,
-    payload: toBackup(journal), // typed from the schema: a `Map` or an older shape does not compile
+    payload: toBackup(data), // typed from the schema: a `Map` or an older shape does not compile
     now,
   });
 
   if (shared) {
-    track("journal_exported");
+    track("data_exported");
   }
 }
 ```
@@ -73,13 +73,13 @@ export async function exportJournal(now = new Date()) {
 // src/modules/backup/import.ts
 import { importDataFile } from "./data-file";
 
-export async function importJournal() {
+export async function importData() {
   const imported = await importDataFile();
   switch (imported.kind) {
     case "readable":
-      return mergeJournal(db, planBackup(imported.data)); // the app's own plan and merge
+      return mergeData(db, planBackup(imported.data)); // the app's own plan and merge
     case "older":
-      return mergeJournal(db, planBackup(upgradeBackupV1(imported.data))); // the app turns it into the current shape
+      return mergeData(db, planBackup(upgradeBackupV1(imported.data))); // the app turns it into the current shape
     default:
       return imported; // "canceled"; "newer": ask the person to update; "unreadable": say the file is damaged
   }
@@ -173,7 +173,7 @@ answer `Share.share`.
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent,
+The Package ships its Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-data-export/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
 app, the errors and the migration between versions, for the version installed. Link it into the
 app's `.agents/skills/` and `.claude/skills/` once:

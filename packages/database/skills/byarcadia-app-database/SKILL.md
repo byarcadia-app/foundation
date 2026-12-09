@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-database
-description: Set up, use and upgrade @byarcadia-app/database, the on-device database of a byArcadia Expo Router app, Drizzle ORM over the app's expo-sqlite connection read through TanStack Query. The app opens the connection and passes it in; the Package turns on its pragmas, gates the tree on the migrations and a first-launch seed, builds the QueryClient options, and gives tests a database at the latest migration. Use when the app adds its database, a table, a query function, a mutation, a seed or a wipe; when it tests its queries; or when it bumps @byarcadia-app/database to a version with breaking changes.
+description: "@byarcadia-app/database: the on-device database, Drizzle ORM over the app's expo-sqlite connection read through TanStack Query, with a migration gate and a test database. Use when the app adds its database, a table, a query function, a mutation, a seed or a wipe; when it tests its queries; or when it bumps @byarcadia-app/database to a version with breaking changes."
 ---
 
 # @byarcadia-app/database
@@ -47,7 +47,7 @@ never move one the app has.
    `src/db/seed.ts`. Its `run` deletes its own rows, named by fixed ids, then inserts them.
 7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`. Its `onError` reports
    through the app's error reporter and hides the splash screen on `"migrate"`; `renderError` is
-   the app's own screen. With `@byarcadia-app/error-reporting`, add `db.migrate` and `db.seed` to
+   the app's own screen. With `@byarcadia-app/error-reporting`, add `"migrate"` and `"seed"`, the Package's own names, to
    the app's list of operations.
 8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`, in
    `src/infra/query-client/index.ts`. Render `QueryClientProvider` in
@@ -228,7 +228,7 @@ export default function RootLayout() {
       migrations={migrations}
       seed={seed}
       onError={(cause, { operation }) => {
-        captureException(cause, { operation: `db.${operation}` });
+        captureException(cause, { operation });
         if (operation === "migrate") {
           void SplashScreen.hideAsync();
         }
@@ -329,7 +329,7 @@ both:
 | a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
 | the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
 
-A report carries one of the app's operations, such as `db.migrate`, and the error.
+A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
 
 <!-- /README.md#errors -->
 
@@ -469,7 +469,7 @@ export function replaceItemTags(db: AppDb, itemId: number, tagIds: readonly numb
 
 ## Reads
 
-The app reads its rows into React through TanStack Query (ADR 0010). It creates its `QueryClient`
+The app reads its rows into React through TanStack Query ([ADR 0010](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md)). It creates its `QueryClient`
 once, at module scope, from `queryClientOptions`:
 
 ```ts

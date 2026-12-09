@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-payments
-description: Set up, use and upgrade @byarcadia-app/payments, RevenueCat in-app purchases for a byArcadia Expo Router app. The app configures RevenueCat in its root layout, PaymentsProvider tracks one entitlement, and hooks load offerings, drive the paywall and restore purchases. Use when the app adds subscriptions, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it tests a paywall or a restore; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus.
+description: "@byarcadia-app/payments: RevenueCat in-app purchases as hooks over the app's own configured SDK: one entitlement, offerings, a paywall and restore. Use when the app adds subscriptions, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it tests a paywall or a restore; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus."
 ---
 
 # @byarcadia-app/payments
@@ -213,30 +213,12 @@ offers, but the app launches.
 
 ## Turn errors into messages
 
-An SDK call that throws reaches `callbacks.onError(cause, { operation })` from every hook instance
-that makes it. Decide per operation whether the app reports it, shows it or lets it pass:
-
-- Report `"purchase"` and `"restore"` with `cause`, the SDK's own error. With
-  `@byarcadia-app/error-reporting`, pass `onError: captureException` and add each operation the
-  app reports to the app's own `Operation` union.
-- Show the reads that fail offline, `"offerings"` and `"customerInfo"`, rather than report them.
-  `useOfferings().error` holding `OFFERINGS_FAILED` drives a retry that calls
-  `refetch()`; `usePayments().customerInfoError` says the entitlement is unknown.
-- `"trialEligibility"` leaves the offers loaded, each without a trial, so there is nothing
-  to show.
-- `"init"` means the app rendered the provider before configuring RevenueCat, or skipped
-  `Purchases.configure` for a missing key or a Test Store key in a Release build. `useOfferings`
-  then holds it as its `error`, and `refetch()` loads nothing. Fix the setup in development; in a
-  Release build, report it.
-
-The person sees a message from the outcome, not from `onError`:
-
-- A `"failed"` purchase or restore shows an alert in the app's own copy, built from its i18n
-  strings: the Package ships no strings. `"failed"` also covers a purchase the store completes with
-  the entitlement still inactive, which reaches `onError` as `"purchase"` under `PURCHASE_NOT_ENTITLED`.
-- A restore that resolves `"nothingFound"` reaches no `onError` and needs its own notice.
-- A purchase the person cancels resolves `"cancelled"` and tracks `paywall_purchase_cancelled`;
-  `"busy"` needs no message.
+Pass `onError: captureException`, as the Setup does. With `@byarcadia-app/error-reporting`, the app's
+`Operation` union lists each operation it reports by the Package's bare name, such as `"purchase"`
+and `"restore"`, as [ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)
+says. [Errors](#errors) decides per operation whether the app reports it, shows it or lets it pass,
+and which message the person sees: the app's own copy, from its i18n strings, as the Package ships
+no strings.
 
 <!-- README.md#errors -->
 

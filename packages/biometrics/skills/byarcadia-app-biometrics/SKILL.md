@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-biometrics
-description: Set up, use and upgrade @byarcadia-app/biometrics, biometric unlock on the app's own expo-local-authentication for a byArcadia Expo Router app. The app passes the module to createBiometrics with an onError, keeps its lock switch in its storage and renders its own cover from useBiometricLock, which covers the content at launch and on each move to the background and prompts for Face ID, Touch ID or a fingerprint; canAuthenticate, useBiometricAvailability and authenticate check the device and prompt. Use when the app adds an app lock, a Face ID switch in settings, a prompt before a sensitive action, or bumps @byarcadia-app/biometrics to a version with breaking changes.
+description: "@byarcadia-app/biometrics: biometric unlock on the app's own expo-local-authentication, with an app lock the app covers with a screen of its own. Use when the app adds an app lock, a Face ID switch in settings, a prompt before a sensitive action, or a check for an enrolled biometric; or when it bumps @byarcadia-app/biometrics to a version with breaking changes."
 ---
 
 # @byarcadia-app/biometrics
@@ -36,8 +36,7 @@ never move one the app has.
    - `app.config.ts` or `app.json`, its storage registry, its error reporter, its root layout, and
      every place that imports `expo-local-authentication` today.
 2. Install with pnpm, as the Install section below shows, and add the config plugin with the app's
-   Face ID text. The SDK is a native module, so the development build needs a rebuild before it
-   runs.
+   Face ID text, as the Setup shows.
 3. Create the app's calls once, in `src/infra/biometrics/index.ts`, with `import * as
    LocalAuthentication from "expo-local-authentication"` and `onError: captureException`
    from the app's error reporter. With `@byarcadia-app/error-reporting`, add the Package's
@@ -86,7 +85,7 @@ module, so the development build needs a rebuild.
 ```ts
 // app.config.ts
 plugins: [
-  ["expo-local-authentication", { faceIDPermission: "Face ID keeps your journal yours alone." }],
+  ["expo-local-authentication", { faceIDPermission: "Face ID keeps what is yours to you alone." }],
 ],
 ```
 
@@ -138,7 +137,7 @@ export function BiometricCover() {
   }
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <View className="absolute inset-0 items-center justify-center bg-background">
       {isPrompting ? null : <Button title={t("lock.unlock")} onPress={unlock} />}
     </View>
   );

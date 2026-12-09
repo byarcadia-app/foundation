@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-store-review
-description: Set up, use and upgrade @byarcadia-app/store-review, the App Store and Google Play rating prompt for a byArcadia Expo Router app. The app passes expo-store-review's functions in, keeps the time of the last ask in its storage and says which moments may ask; the Package asks a second after the call, at most once in 122 days. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes.
+description: "@byarcadia-app/store-review: the App Store and Google Play rating prompt, asked at most once in 122 days at a moment the app picks. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes."
 ---
 
 # @byarcadia-app/store-review

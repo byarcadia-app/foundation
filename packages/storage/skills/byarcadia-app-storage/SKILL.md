@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-storage
-description: Set up, use and upgrade @byarcadia-app/storage, typed MMKV storage for a byArcadia Expo Router app. The app creates its MMKV instance and declares one registry, each entry a key string, a zod schema and a default; createStorage returns getStored, setStored, removeStored and the useStored hook. Use when the app adds a setting, a switch or another small value it keeps on the device; when a stored value keeps reading as its default; when it changes an entry's schema or key; when it moves its own MMKV calls onto the Package; or when it bumps @byarcadia-app/storage to a version with breaking changes.
+description: "@byarcadia-app/storage: typed MMKV storage, one registry whose entries each hold a key, a zod schema and a default. Use when the app adds a setting, a switch or another small value it keeps on the device; when a stored value keeps reading as its default; when it changes an entry's schema or key; when it moves its own MMKV calls onto the Package; or when it bumps @byarcadia-app/storage to a version with breaking changes."
 ---
 
 # @byarcadia-app/storage
@@ -16,7 +16,7 @@ README.
 - Code outside React and a component read the same value, and must agree on its default.
 
 Call `react-native-mmkv` directly for a key the app composes at run time, such as one per id: an
-entry's key is one fixed string. Relational data, such as a journal's posts, belongs in the app's
+entry's key is one fixed string. Relational data, such as a list of posts, belongs in the app's
 database, not in MMKV.
 
 ## Set it up in an Expo Router app

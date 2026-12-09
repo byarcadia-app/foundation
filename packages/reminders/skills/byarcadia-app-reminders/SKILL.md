@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-reminders
-description: Set up, use and upgrade @byarcadia-app/reminders, local reminders for a byArcadia Expo Router app on its own expo-notifications. The app passes the module in; createReminders stores the person's rhythm, schedules it under the app's id prefix, puts it back on every launch and reads the permission, schedules a window of dated reminders each with its own date and content, and with trialNotice in its config also schedules the trial-end notice; createNotificationTap handles a tap on a notification. Use when the app adds a daily or weekly reminder, a reminder whose time or text changes each day, a reminder setting or onboarding step, a notification permission prompt or a Settings notice, a trial-end notice, or a screen a notification opens; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes.
+description: "@byarcadia-app/reminders: local reminders on the app's own expo-notifications: a stored rhythm, dated reminders, a trial-end notice and a notification tap. Use when the app adds a daily or weekly reminder, a reminder whose time or text changes each day, a reminder setting or onboarding step, a notification permission prompt or a Settings notice, a trial-end notice, or a screen a notification opens; when a reminder goes missing after a reinstall or a grant in Settings; or when it bumps @byarcadia-app/reminders to a version with breaking changes."
 ---
 
 # @byarcadia-app/reminders
@@ -52,8 +52,7 @@ never move one the app has.
    layout, and report its rejection.
 6. Ask the owner for the reminder's copy and whether any weekday says something else. `content`
    returns it, from the app's i18n strings.
-7. Wire the screens: the rhythm picker calls `applyReminder` with the permission it holds, and the
-   button that turns the reminder on calls `requestReminderPermission()` first.
+7. Wire the screens as [Build the permission flow](#build-the-permission-flow) says.
 8. Run the app's type check, then the app on a device: a weekly reminder a minute ahead fires.
 
 An app whose only reminder is a dated window, such as a golden hour reminder, has no rhythm: it
@@ -92,19 +91,22 @@ The app installs expo-notifications, sets its notification handler at module sco
 layout, and passes the module in. The Package never imports expo-notifications: the SDK's peer is
 all of `expo`, so its version follows the app's Expo SDK.
 
+The rhythm is an entry of the app's storage registry, `null` by default:
+
 ```ts
-// src/modules/reminders/reminders.ts
-import { createReminders, reminderSettingSchema } from "@byarcadia-app/reminders";
-import { createStorage } from "@byarcadia-app/storage";
-import * as Notifications from "expo-notifications";
-import { z } from "zod";
-
-import { mmkv } from "@/infra/storage";
-import i18n from "@/localization";
-
-const { getStored, setStored, useStored } = createStorage(mmkv, {
+// src/infra/storage/index.ts
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
   reminder: { key: "@my-app/reminder", schema: z.nullable(reminderSettingSchema), default: null },
 });
+```
+
+```ts
+// src/modules/reminders/reminders.ts
+import { createReminders } from "@byarcadia-app/reminders";
+import * as Notifications from "expo-notifications";
+
+import { getStored, setStored, useStored } from "@/infra/storage";
+import i18n from "@/localization";
 
 export const useStoredReminder = () => useStored("reminder")[0];
 
@@ -200,19 +202,22 @@ It returns:
 
 ## Build the permission flow
 
-The person decides, on a tap; the app reads everything else.
+The person decides, on a tap; the app reads everything else. The Permission section below holds
+the rules; this is the procedure, in the one place it lives:
 
-- The screen that offers the reminder renders from `useReminderPermission().permission`: `null`
-  while it reads, `granted`, a refusal iOS can still ask about, or `canAskAgain: false`.
-- The button that turns a reminder on calls `requestReminderPermission()`, then
-  `applyReminder(setting, granted)` with its answer. A refusal still stores the rhythm.
-- With `canAskAgain: false` the button opens Settings, `Linking.openSettings()`, in place of the
-  dialog. The hook reads again when the person comes back.
-- Mount the grant replay of the Permission section below once, in a layout every signed-in screen
-  shares, so a grant made in Settings schedules the stored rhythm.
-- Report a rejection of `applyReminder` or `rescheduleStoredReminder` with its cause: it is a
-  native failure, and the person has nothing to act on. With `@byarcadia-app/error-reporting`, use
-  an operation of the app's own `Operation` union, such as `"reminder.reschedule"`.
+1. Render the screen that offers the reminder from `useReminderPermission().permission`: `null`
+   while it reads, `granted`, a refusal iOS can still ask about, or `canAskAgain: false`.
+2. Make the button that turns a reminder on call `requestReminderPermission()`, then
+   `applyReminder(setting, granted)` with its answer. A refusal still stores the rhythm. The rhythm
+   picker calls `applyReminder` with the permission the screen holds.
+3. With `canAskAgain: false` the button opens Settings, `Linking.openSettings()`, in place of the
+   dialog.
+4. Mount the grant replay of the Permission section once, in a layout every signed-in screen shares,
+   so a grant made in Settings schedules the stored rhythm. A dated window is applied again there
+   too.
+5. Report a rejection of `applyReminder` or `rescheduleStoredReminder` with its cause: it is a
+   native failure, and the person has nothing to act on. With `@byarcadia-app/error-reporting`, use
+   an operation of the app's own `Operation` union, such as `"reminder.reschedule"`.
 
 <!-- README.md#permission -->
 
@@ -425,7 +430,8 @@ Scheduling section above holds the code.
    inside `compute`. Remove any guard of the app's own against an older call, such as a run counter:
    a replaced call resolves `"replaced"` and writes nothing.
 3. Call it on launch after `rescheduleStoredReminder()`, on every change of the setting or of what
-   the dates depend on, such as a place, and on a grant made in Settings. Report its rejection.
+   the dates depend on, such as a place, and in the grant replay of the permission flow. Report its
+   rejection.
 4. Run the app on a device with a first date a minute ahead: it fires, with its own text.
 
 ## Wire the trial notice and the tap

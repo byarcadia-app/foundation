@@ -769,12 +769,12 @@ and its haptics switch into seven calls: three impacts, three notifications and 
 Each plays only while the switch is on. The app passes the result to `UiProvider`, and plays the
 same haptics from its own taps.
 
-The app's haptics switch is an entry of its own storage, on by default. With
-`@byarcadia-app/storage`:
+The app's haptics switch is an entry of the one storage registry the app keeps in
+`src/infra/storage/index.ts`, on by default. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
-export const { getStored, useStored } = createStorage(mmkv, {
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
   hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
 });
 ```
@@ -859,19 +859,23 @@ app's storage on [Uniwind](https://uniwind.dev). It paints the stored choice bef
 frame, and gives a hook that reads both the scheme painted and the choice behind it. The app keeps
 the choice wherever it keeps its settings, here in
 [`@byarcadia-app/storage`](https://github.com/byarcadia-app/foundation/tree/main/packages/storage#readme),
-and passes `createColorScheme` a read and a write:
+and passes `createColorScheme` a read and a write. The choice is another entry of the same
+registry:
+
+```ts
+// src/infra/storage/index.ts
+import { COLOR_SCHEMES } from "@byarcadia-app/ui";
+
+export const { getStored, setStored, useStored } = createStorage(mmkv, {
+  colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
+});
+```
 
 ```ts
 // src/infra/color-scheme/index.ts
-import { createStorage } from "@byarcadia-app/storage";
-import { COLOR_SCHEMES, createColorScheme } from "@byarcadia-app/ui";
-import { z } from "zod";
+import { createColorScheme } from "@byarcadia-app/ui";
 
-import { mmkv } from "@/infra/storage";
-
-const { getStored, setStored } = createStorage(mmkv, {
-  colorScheme: { key: "@my-app/color-scheme", schema: z.enum(COLOR_SCHEMES), default: "system" },
-});
+import { getStored, setStored } from "@/infra/storage";
 
 export const { applyStoredColorScheme, useColorScheme } = createColorScheme({
   read: () => getStored("colorScheme"),
@@ -1092,7 +1096,7 @@ it. That `ScrollView` never fires `onScroll`, so each `scrollTo()` starts from a
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-ui/`,
+The Package ships its Package skill for the Consumer App's coding agent, `skills/byarcadia-app-ui/`,
 beside `CHANGELOG.md`. It covers when to reach for each component, the setup in an Expo Router app,
 the traps behind each rule and the migration between versions, for the version installed. Link it
 into the app's `.agents/skills/` and `.claude/skills/` once:

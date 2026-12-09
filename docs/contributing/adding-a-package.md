@@ -50,8 +50,8 @@ one the Gate accepts. From the copy:
    The Package and `tools/bundle-check` both list it as `catalog:` in their `devDependencies`. So
    the release's Metro bundle resolves the version the Package's tests run
    ([`bundle-check`](../../tools/bundle-check/README.md#the-fixture)).
-7. Write its agent skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
-   [A Package's agent skill](#a-packages-agent-skill)).
+7. Write its Package skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
+   [A Package skill](#a-packages-agent-skill)).
 8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
    `pnpm add`. The Gate fails on a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module
@@ -130,7 +130,7 @@ new Sentry major moves by hand, with the peer.
 
 ## A Package's agent skill
 
-A Package ships an agent skill for the coding agent of a Consumer App that installs it, inside its
+A Package ships a Package skill ([GLOSSARY.md](../../GLOSSARY.md)) for the coding agent of a Consumer App that installs it, inside its
 tarball, so the skill matches the installed version; `payments` ships the first.
 `skills/<skill>/SKILL.md` is where the `skills` CLI's `sync` and TanStack Intent look for one in
 `node_modules`. The README's Agent skill section tells the app to run

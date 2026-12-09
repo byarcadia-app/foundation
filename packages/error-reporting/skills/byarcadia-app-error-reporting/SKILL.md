@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-error-reporting
-description: Set up, use and upgrade @byarcadia-app/error-reporting, Sentry error reporting for a byArcadia Expo Router app. The app calls Sentry.init with createSentryOptions, whose scrub keeps what a person wrote off Sentry, and createErrorReporter returns captureException and reportRejection typed by the app's own Operation union. Use when the app adds Sentry or error reporting; when it reports a caught error, a rejected promise or another Package's onError; when it adds an operation or a breadcrumb category; when it asks what an event carries to Sentry; or when it bumps @byarcadia-app/error-reporting to a version with breaking changes.
+description: "@byarcadia-app/error-reporting: Sentry error reporting that keeps what a person wrote off Sentry, each report tagged with an operation from the app's own list. Use when the app adds Sentry or error reporting; when it reports a caught error, a rejected promise or another Package's onError; when it adds an operation or a breadcrumb category; when it asks what an event carries to Sentry; or when it bumps @byarcadia-app/error-reporting to a version with breaking changes."
 ---
 
 # @byarcadia-app/error-reporting
@@ -33,16 +33,13 @@ never move one the app has.
 1. Read the app first:
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, its imports in order, its
      `ErrorBoundary` export, and a `Sentry.wrap` around its default export;
-   - `package.json`, for `@byarcadia-app/error-reporting`, `@sentry/react-native` and
-     `expo.install.exclude`;
+   - `package.json`, for `@byarcadia-app/error-reporting` and `@sentry/react-native`;
    - `app.json` or `app.config.ts`, for the `@sentry/react-native/expo` plugin, and
      `metro.config.js`, for `getSentryExpoConfig`;
    - each `Sentry.` call in the code, and each other Package's `onError`;
    - the `.env*` files, and `eas.json` when the app builds with EAS.
-2. Install with pnpm, as the Install section below shows. Add the `expo.install.exclude` entry only
-   on an Expo SDK whose Sentry pin lies outside the peer's range, as the Setup's table says.
-   `@sentry/react-native` is a native module, so the development build needs a rebuild before it
-   runs.
+2. Install with pnpm, as the Install section below shows. `@sentry/react-native` is a native
+   module, so the development build needs a rebuild before it runs.
 3. Call `Sentry.init(createSentryOptions(...))` at module scope, as the Setup does. A module's
    imports run before its own body, so a call in the root layout's body runs after the side effects
    of every module it imports. Put the call in its own module, `src/infra/error-reporting/sentry.ts`, and import
@@ -122,7 +119,8 @@ Create the reporter once, typed by the app's own list of operations:
 // src/infra/error-reporting/index.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
-type Operation = "post.create" | "render" | "settings.export-journal" | "widget.update";
+// "purchase" is the bare name a Package gives its own operation, such as payments'.
+type Operation = "post.create" | "purchase" | "render" | "settings.export-data" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
 
@@ -139,30 +137,8 @@ try {
 void updateWidget().catch(reportRejection("widget.update"));
 ```
 
-Expo's version check, which `pnpm dlx expo-doctor` runs, holds Sentry to the range the app's Expo
-SDK pins. Whether the app needs an `expo.install.exclude` entry for Sentry depends on that pin:
-
-| Expo SDK | `@sentry/react-native` pin | `expo.install.exclude` entry |
-| -------- | -------------------------- | ---------------------------- |
-| 57       | `~7.11.0`                  | needed                       |
-| 58       | `~8.28.0`                  | not needed                   |
-
-A pin inside the peer's `^8.0.0` needs no entry. A pin outside it lags the major the Package
-needs: without the entry, `expo-doctor` flags Sentry, and `pnpm expo install --fix` moves it below
-the peer's range. On such an SDK the app lists `@sentry/react-native` under `expo.install.exclude`
-in its `package.json`, so Expo's version check leaves Sentry alone:
-
-```json
-{
-  "expo": {
-    "install": {
-      "exclude": ["@sentry/react-native"]
-    }
-  }
-}
-```
-
-SDK 58 is the oldest Expo SDK the Packages support, so an app on a supported SDK needs no entry.
+SDK 58, the oldest Expo SDK the Packages support, pins `@sentry/react-native` to `~8.28.0`, inside
+the peer's `^8.0.0`, so Expo's version check needs no `expo.install.exclude` entry.
 
 ### No Sentry.wrap
 
@@ -187,9 +163,12 @@ shows.
 The union is the app's own list of what can fail, and each report's only tag. Keep it in
 `src/infra/error-reporting/index.ts`, beside the reporter:
 
-- Name an operation `<area>.<action>` in kebab case, such as `post.create`,
-  `settings.export-journal` or `payments.purchase`. One name is one place in the app, so a Sentry
-  search by tag finds it.
+- Name each operation of the app's own `<area>.<action>`, in kebab case, such as `post.create`
+  or `settings.export-data`. One name is one place in the app, so a Sentry search by tag finds it.
+- List a Package's operations by the Package's own bare names, such as `"purchase"` and
+  `"restore"` of `@byarcadia-app/payments`. Its `onError(cause, { operation })` goes straight to
+  `captureException` ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)), so a report carries the name the Package gave it. Each
+  Package's Errors section lists its operations.
 - Add the operation to the union first; TypeScript refuses `captureException` with a name the
   union lacks.
 - An operation never carries a value: no id, no count, no text. The cause and its stack say the
@@ -299,7 +278,7 @@ its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
 `beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
 recorded.
 
-Grateful Me lists only `expo.updates`. The SDK builds that category from its own strings.
+The Setup lists only `expo.updates`. The SDK builds that category from its own strings.
 `sentry.event` repeats the previous event's message. The other categories can carry what a person
 typed or touched.
 
@@ -307,7 +286,7 @@ typed or touched.
 
 ## What the scrub keeps
 
-The scrub strips the three things The scrub above lists, and keeps the rest as the app and the SDK
+The scrub strips the three things [The scrub](#the-scrub) above lists, and keeps the rest as the app and the SDK
 set it: the rest of each message and exception value, the stack, every tag, `contexts`, `user`, and
 the breadcrumbs of the listed categories. So what the app puts into an event reaches Sentry:
 
@@ -328,9 +307,9 @@ failure:
   from its i18n strings, when the person has something to do, such as retry.
 - Show a failure the person can fix, such as being offline, without reporting it: it says nothing
   about the code.
-- Report another Package's `onError` with the cause it carries, under an operation of the union:
-  `@byarcadia-app/payments` reports `PURCHASE_FAILED` as
-  `captureException(error.cause, { operation: "payments.purchase" })`.
+- Pass another Package's `onError` straight to `captureException`, as
+  [ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md) says: `onError: captureException`. The report carries the cause and the
+  Package's bare operation, such as `"purchase"`, which the app's `Operation` union lists.
 - The root `ErrorBoundary`, built by `createErrorBoundary`, reports the render error, then renders
   the app's crash screen with a retry. It renders in place of the root layout, so no provider of the
   layout stands above it.
@@ -351,6 +330,5 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. A version that moves the `@sentry/react-native` peer to a new major says so under **Breaking:**.
-   Move Sentry with it, and keep the `expo.install.exclude` entry while the app's Expo SDK pins a
-   range below the peer's.
+   Move Sentry with it.
 6. Run the app's type check and tests, then the app.

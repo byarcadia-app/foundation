@@ -94,7 +94,7 @@ It returns:
   the app's own object: i18next keeps it as its store, and `addResourceBundle` writes into it.
 - The app adds its own options by spreading: `init({ ...initOptions(), debug: __DEV__ })`.
 - `getDeviceLanguage()` calls `getLocales` each time, so `i18n.changeLanguage(getDeviceLanguage())`
-  applies what the device reports at that moment, as Grateful Me does after it wipes its data.
+  applies what the device reports at that moment, such as after the app wipes its data.
 
 ## Plural rules
 
@@ -157,7 +157,7 @@ Node's `Intl.PluralRules`.
 
 ## Agent skill
 
-The Package ships an agent skill for the Consumer App's coding agent, `skills/byarcadia-app-i18n/`,
+The Package ships its Package skill for the Consumer App's coding agent, `skills/byarcadia-app-i18n/`,
 beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the plural rules installed before
 `init`, the app's own `react-i18next`, and the migration between versions, for the version
 installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
