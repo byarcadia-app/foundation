@@ -94,7 +94,7 @@ export function ScrollHeader({
     );
   }
 
-  const { offset, topInset } = scroll;
+  const { offset, insets } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
@@ -175,11 +175,11 @@ export function ScrollHeader({
 
   return (
     <View pointerEvents="box-none">
-      {/* The layout pads this node with its top inset, so the band climbs out of it by as much to
-          reach the top of the screen, or of the sheet, where the inset is none. */}
+      {/* The layout insets this node from the screen's edges, so the band climbs out by as much to
+          reach the top and the sides of the screen, or of the sheet. */}
       <Animated.View
         pointerEvents="none"
-        style={[{ ...FILL, top: -topInset }, bandStyle]}
+        style={[{ ...FILL, top: -insets.top, left: -insets.left, right: -insets.right }, bandStyle]}
         testID="scroll-header-band">
         {isTransparencyReduced ? (
           <View className="flex-1 bg-background" testID="scroll-header-solid" />

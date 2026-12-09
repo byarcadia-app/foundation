@@ -15,6 +15,10 @@ This skill ships inside the Package, so it describes the version installed in
   content: it goes in `footer`.
 - A page sheet: `ScreenLayout` with `padding="sheet"`, never another shape borrowed for its missing
   top inset, and never a negative margin against the window's inset.
+- A control clear of a side inset, such as iPhone Duo's trailing status bar: nothing of the app's
+  own. Every `ScreenLayout` slot takes the side insets, a sheet its own overlap with them, and the
+  app's gutter adds to them. Never `useSafeAreaInsets().right`, `px-safe` or a wider gutter to clear
+  them.
 - A header over content that scrolls under it: `ScrollHeader` as the `header` of a `ScreenLayout`
   with `headerMode="floating"`. Never a `BlurView` from `expo-blur` built by hand, and never a
   blur whose `intensity` animates. Over a list that is its own scroll view, `scrolls="child"` and
@@ -660,6 +664,31 @@ becomes a 16 pt gap, and the footer takes the inset:
   header about 59 pt below the sheet's top edge. Its bottom is `standalone`'s: the sheet reaches the
   home indicator.
 
+### The side insets
+
+Some devices have a safe area with side insets. On iPhone Duo the status bar and the Dynamic Island
+run down the trailing edge: the right inset is 84 pt and the top inset is 0. Every slot stands
+clear of the side insets, in every shape: the header, the content, the footer and the FAB. Each
+slot takes the left and right insets as a margin, over its full height, so no control in it lies
+under the system UI.
+
+- A gutter adds to the side inset. The shape's gutter, and a gutter an app passes in
+  `contentContainerClassName` or `footerClassName`, such as `px-6`, are padding inside the margin:
+  the content starts 24 pt inside the inset, not 24 pt from the screen's edge. An app passes a
+  gutter, never a side inset of its own.
+- `pager`'s content takes no side inset, so its pages run edge to edge. Each `step` page takes it.
+- The content's margin lands on the scaffold's content container, so its scroll view still runs to
+  the screen's edges and a drag beside the content still scrolls. Under `scrolls={false}` it lands
+  on the content's view, and under `scrolls="child"` on the frame of the child scroll view, so the
+  child's content container takes only `screenContentClasses`.
+- What paints behind the slots runs to the screen's edges: the `background`, a `ScrollHeader`'s
+  band, and the footer's fade and keyboard layer.
+- A `sheet` takes only its own overlap with the side insets. Inside a page sheet the safe area is
+  still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
+  from the status bar. The scaffold measures the sheet's frame in the window and pads each side by
+  how far the sheet runs under that side's inset. Until the measure answers, the sheet takes none.
+- On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
+
 ### Scrolling
 
 - `scrolls` defaults to `true`: the content scrolls in keyboard-controller's
@@ -667,8 +696,9 @@ becomes a 16 pt gap, and the footer takes the inset:
 - `scrolls={false}` suits a screen that must not move, such as a pager or a centred empty state.
   The content's insets land on a plain view.
 - `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
-  renders no scroll view and applies no inset: a frame with the gutter would clip what scrolls
-  inside it. The child carries `screenContentClasses(padding, { flowHeader, footer })` on its
+  renders no scroll view and applies no top or bottom inset and no gutter: a frame with them would
+  clip what scrolls inside it. The child's frame takes only the
+  [side insets](#the-side-insets). The child carries `screenContentClasses(padding, { flowHeader, footer })` on its
   content container: the padding the scaffold puts on its own content. `flowHeader` drops the top
   inset, which the header row takes; `footer` swaps the bottom inset for the gap.
 
@@ -824,7 +854,9 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   intensity redraws the blur every frame.
 - Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
 - The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
-  with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge.
+  with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge. It
+  climbs out of the [side insets](#the-side-insets) too, so it runs to the screen's edges while the
+  row stands clear of them.
 - Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
   ([Scrolling](#scrolling)).
 - The reveal distances, the title's font scale cap, the intensity and the hairline are fixed: a

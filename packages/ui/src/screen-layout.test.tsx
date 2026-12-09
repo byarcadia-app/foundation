@@ -757,6 +757,194 @@ describe("ScreenLayout in a sheet", () => {
   );
 });
 
+/** iPhone Duo's insets: the status bar and the Dynamic Island run down the trailing edge. */
+const DUO_INSETS = { top: 0, right: 84, bottom: 34, left: 0 };
+
+/** The side margins the host view drawn as `element` received. */
+const sideMarginsOf = (app: App, element: Element) => {
+  const { marginLeft, marginRight } = app.styleOf(element);
+  return { marginLeft, marginRight };
+};
+
+const DUO_MARGINS = { marginLeft: 0, marginRight: 84 };
+const NO_MARGINS = { marginLeft: undefined, marginRight: undefined };
+
+const FULL_SCREEN_SHAPES = ["tabbed", "standalone", "pager", "step"] as const;
+
+/** The same side margins on each slot a sheet test renders. */
+const onEachSlot = <Margins,>(margins: Margins) => ({
+  header: margins,
+  content: margins,
+  footer: margins,
+  fab: margins,
+});
+
+/**
+ * A page sheet on iPhone Duo, in a window 393 pt wide whose trailing 84 pt the status bar takes,
+ * measured at `frame` when one is given: the side margins of each of its slots.
+ */
+const renderSheet = async (
+  headerMode: "flow" | "floating",
+  frame?: { x: number; width: number },
+) => {
+  const app = await launchApp({ insets: DUO_INSETS });
+  await app.renderInApp(
+    <app.ui.ScreenLayout
+      padding="sheet"
+      testID="sheet"
+      headerMode={headerMode}
+      header={<span data-testid="header" />}
+      footer={<span data-testid="footer" />}
+      fab={<span data-testid="fab" />}>
+      <span />
+    </app.ui.ScreenLayout>,
+  );
+  if (frame !== undefined) {
+    const sheet = screen.getByTestId("sheet");
+    app.placeInWindow(sheet, frame);
+    app.fireLayout(sheet, { width: frame.width });
+    await app.settleMeasures();
+  }
+  return {
+    header: sideMarginsOf(app, viewAround("header")),
+    content: sideMarginsOf(app, contentContainer()),
+    footer: sideMarginsOf(app, viewAround("footer")),
+    fab: sideMarginsOf(app, viewAround("fab")),
+  };
+};
+
+describe("ScreenLayout's side insets", () => {
+  test.each(FULL_SCREEN_SHAPES.filter((padding) => padding !== "pager"))(
+    "%s keeps its content clear of the side insets, outside the gutter",
+    async (padding) => {
+      const app = await launchApp({ insets: DUO_INSETS });
+
+      render(
+        <app.ui.ScreenLayout padding={padding}>
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>,
+      );
+
+      expect(sideMarginsOf(app, contentContainer())).toEqual(DUO_MARGINS);
+      expect(paddingAround("content")).toContain(padding === "step" ? "px-6" : "px-4");
+    },
+  );
+
+  test.each(FULL_SCREEN_SHAPES)(
+    "%s keeps its header, footer and FAB clear of the side insets",
+    async (padding) => {
+      const app = await launchApp({ insets: DUO_INSETS });
+
+      render(
+        <app.ui.ScreenLayout
+          padding={padding}
+          header={<span data-testid="header" />}
+          footer={<span data-testid="footer" />}
+          fab={<span data-testid="fab" />}>
+          <span />
+        </app.ui.ScreenLayout>,
+      );
+
+      expect(sideMarginsOf(app, viewAround("header"))).toEqual(DUO_MARGINS);
+      expect(sideMarginsOf(app, viewAround("footer"))).toEqual(DUO_MARGINS);
+      expect(sideMarginsOf(app, viewAround("fab"))).toEqual(DUO_MARGINS);
+    },
+  );
+
+  test.each([false, "child"] as const)(
+    "with scrolls=%s the content's frame takes the side insets",
+    async (scrolls) => {
+      const app = await launchApp({ insets: DUO_INSETS });
+
+      render(
+        <app.ui.ScreenLayout padding="standalone" scrolls={scrolls}>
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>,
+      );
+
+      expect(sideMarginsOf(app, viewAround("content"))).toEqual(DUO_MARGINS);
+    },
+  );
+
+  test("a floating header's row takes the side insets while its band runs to the screen's edges", async () => {
+    const app = await launchApp({ insets: { ...DUO_INSETS, left: 20 } });
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding="standalone"
+        headerMode="floating"
+        header={
+          <app.ui.ScrollHeader>
+            <span data-testid="row" />
+          </app.ui.ScrollHeader>
+        }>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    const band = screen.getByTestId("scroll-header-band");
+    const headerLayer = band.parentElement?.parentElement;
+    if (headerLayer === null || headerLayer === undefined) {
+      throw new Error("no header layer");
+    }
+
+    expect(sideMarginsOf(app, headerLayer)).toEqual({ marginLeft: 20, marginRight: 84 });
+    expect(app.styleOf(band)).toEqual(expect.objectContaining({ left: -20, right: -84 }));
+  });
+
+  test("the footer's fade and its keyboard layer run to the screen's edges", async () => {
+    const app = await launchApp({ insets: { ...DUO_INSETS, left: 20 } });
+
+    render(
+      <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    const layers = [...viewAround("footer").children].filter((layer) =>
+      layer.className.startsWith("absolute inset-x-0"),
+    );
+
+    expect(layers).toHaveLength(2);
+    for (const layer of layers) {
+      expect(app.styleOf(layer)).toEqual(expect.objectContaining({ left: -20, right: -84 }));
+    }
+  });
+
+  test.each(["flow", "floating"] as const)(
+    "a sheet that runs under the status bar pads each slot by its own overlap, with a %s header",
+    async (headerMode) => {
+      // The sheet spans 8 to 385; the status bar starts at 393 - 84 = 309.
+      const margins = await renderSheet(headerMode, { x: 8, width: 377 });
+
+      expect(margins).toEqual(onEachSlot({ marginLeft: 0, marginRight: 76 }));
+    },
+  );
+
+  test("a sheet clear of the status bar takes no side inset, though the window has one", async () => {
+    // The sheet spans 0 to 300, short of 309.
+    const margins = await renderSheet("floating", { x: 0, width: 300 });
+
+    expect(margins).toEqual(onEachSlot(NO_MARGINS));
+  });
+
+  test("a sheet takes no side inset until its frame is measured", async () => {
+    const margins = await renderSheet("floating");
+
+    expect(margins).toEqual(onEachSlot(NO_MARGINS));
+  });
+
+  test("pager leaves its content edge to edge, as each step page takes the insets", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+
+    render(
+      <app.ui.ScreenLayout padding="pager" scrolls={false}>
+        <span data-testid="pages" />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(sideMarginsOf(app, viewAround("pages"))).toEqual(NO_MARGINS);
+  });
+});
+
 /** What the child scroll view of a `scrolls="child"` layout last read from `useScreenScroll`. */
 type ChildRead = { current: ScreenScroll | undefined };
 
