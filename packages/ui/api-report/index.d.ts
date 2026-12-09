@@ -208,6 +208,7 @@ type BackHeaderProps = {
   fallbackHref?: UiHref;
   /** Required: nothing else describes an icon-only button. */
   accessibilityLabel: string;
+  testID?: string;
   /** Replaces the router's back, where back is not a pop, such as a mode of the screen under it. */
   onPress?: () => void;
 } & ({
@@ -220,7 +221,7 @@ type BackHeaderProps = {
   children?: never;
 });
 /** The row above a standalone screen: the back chevron, and whatever the screen puts opposite it. */
-export declare function BackHeader({ icon, variant, fallbackHref, accessibilityLabel, onPress, side, children }: BackHeaderProps): ReactNode;
+export declare function BackHeader({ icon, variant, fallbackHref, accessibilityLabel, testID, onPress, side, children }: BackHeaderProps): ReactNode;
 type ButtonProps = ButtonRootProps & {
   /** A function only: HeroUI's prop also admits a Reanimated `SharedValue`, which nothing can call. */
   onPress?: (event: GestureResponderEvent) => void;
@@ -445,6 +446,7 @@ type ScrollHeaderTitleProps = {
   title: string;
   /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
   titleAccessibilityLabel?: string;
+  titleTestID?: string;
   /** Makes the title a button, such as one that opens a picker. */
   onTitlePress?: () => void;
   /** Told each time the title takes over from the screen's own large title, or gives it back. */
@@ -460,7 +462,7 @@ type ScrollHeaderProps = {
  * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
  * ended by a hairline, and a title that arrives with it over the row.
  */
-export declare function ScrollHeader({ title, titleAccessibilityLabel, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;

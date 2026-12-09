@@ -48,6 +48,7 @@ type ScrollHeaderTitleProps = {
   title: string;
   /** What VoiceOver reads for the title in place of `title`, such as "Warsaw, change place". */
   titleAccessibilityLabel?: string;
+  titleTestID?: string;
   /** Makes the title a button, such as one that opens a picker. */
   onTitlePress?: () => void;
   /** Told each time the title takes over from the screen's own large title, or gives it back. */
@@ -68,6 +69,7 @@ export type ScrollHeaderProps = {
 export function ScrollHeader({
   title,
   titleAccessibilityLabel,
+  titleTestID,
   onTitlePress,
   onTitleArrivedChange,
   titleArrivalOffset = 0,
@@ -152,9 +154,14 @@ export function ScrollHeader({
 
   const spokenTitle =
     titleAccessibilityLabel === undefined ? {} : { accessibilityLabel: titleAccessibilityLabel };
+  const titleId = titleTestID === undefined ? {} : { testID: titleTestID };
 
   // The label speaks on the button when there is one, else on the text, which is then the heading.
-  const titleText = (spoken: { accessibilityLabel?: string; accessibilityRole?: "header" }) => (
+  const titleText = (spoken: {
+    accessibilityLabel?: string;
+    accessibilityRole?: "header";
+    testID?: string;
+  }) => (
     <Typography
       type="body-sm"
       color="muted"
@@ -197,14 +204,15 @@ export function ScrollHeader({
           style={titleStyle}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
-            titleText({ ...spokenTitle, accessibilityRole: "header" })
+            titleText({ ...spokenTitle, ...titleId, accessibilityRole: "header" })
           ) : (
             <PressableFeedback
               className="min-h-11 min-w-11 items-center justify-center"
               {...appPressProps(pressScale)}
               onPress={handleTitlePress}
               accessibilityRole="button"
-              {...spokenTitle}>
+              {...spokenTitle}
+              {...titleId}>
               {titleText({})}
             </PressableFeedback>
           )}

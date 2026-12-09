@@ -21,7 +21,8 @@
     { "id": "biometrics", "name": "@byarcadia-app/biometrics" },
     { "id": "ui", "name": "@byarcadia-app/ui" },
     { "id": "data-export", "name": "@byarcadia-app/data-export" },
-    { "id": "search", "name": "@byarcadia-app/search" }
+    { "id": "search", "name": "@byarcadia-app/search" },
+    { "id": "agent-skills", "name": "@byarcadia-app/agent-skills" }
   ],
   "primitives": [
     {
@@ -791,6 +792,14 @@
       "docs": ["packages/ui/README.md#backheader"]
     },
     {
+      "id": "ui-test-ids",
+      "name": "testID on every interactive ui component",
+      "group": "ui",
+      "summary": "Each interactive component forwards testID to the native element automation reads; the <surface>.<element> id convention",
+      "code": ["packages/ui/src/back-header.tsx", "packages/ui/src/scroll-header.tsx"],
+      "docs": ["packages/ui/README.md#test-ids"]
+    },
+    {
       "id": "ui-navigation",
       "name": "goBackOrHome and useGoBackOrHome",
       "group": "ui",
@@ -968,6 +977,29 @@
         "packages/search/README.md#agent-skill",
         "docs/contributing/adding-a-package.md#a-packages-agent-skill",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
+    },
+    {
+      "id": "agent-skills-package",
+      "name": "agent-skills Package",
+      "group": "agent-skills",
+      "summary": "No runtime code: the manifest's skills field pins the stack's third-party agent skills, each to a full commit SHA",
+      "code": ["packages/agent-skills/package.json", "packages/agent-skills/README.md"],
+      "docs": [
+        "packages/agent-skills/README.md#install",
+        "packages/agent-skills/README.md#setup",
+        "docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md"
+      ]
+    },
+    {
+      "id": "agent-skills-stack-rules",
+      "name": "The byarcadia-app-stack-rules skill",
+      "group": "agent-skills",
+      "summary": "The app's rules that win over a vendor skill: pnpm, Uniwind, no foreground Metro, no vendor feedback, no Expo Go",
+      "code": ["packages/agent-skills/skills"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-stack-rules",
+        "docs/contributing/adding-a-package.md#a-packages-agent-skill"
       ]
     }
   ]

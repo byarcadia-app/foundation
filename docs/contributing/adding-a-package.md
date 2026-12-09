@@ -132,8 +132,9 @@ new Sentry major moves by hand, with the peer.
 
 A Package ships an agent skill for the coding agent of a Consumer App that installs it, inside its
 tarball, so the skill matches the installed version; `payments` ships the first.
-`skills/<skill>/SKILL.md` is where the `skills` CLI's `experimental_sync` and TanStack Intent look
-for one in `node_modules`. The skill is named `byarcadia-app-<name>`, after the Package, so its name
+`skills/<skill>/SKILL.md` is where the `skills` CLI's `sync` and TanStack Intent look for one in
+`node_modules`. The README's Agent skill section tells the app to run
+`pnpm dlx skills@1.10.0 sync -a claude-code -y`. The skill is named `byarcadia-app-<name>`, after the Package, so its name
 stays apart from the app's own skills. It says:
 
 - when to reach for the Package, and when to call the vendor SDK directly;
