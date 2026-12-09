@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/agent-skills",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The agent skills for a byArcadia Expo app's stack, pinned to a commit each, with the rules that win where they clash with the app's: no runtime code.",
   "keywords": [
     "agent-skills",

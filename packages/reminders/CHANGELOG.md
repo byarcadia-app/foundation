@@ -1,5 +1,11 @@
 # @byarcadia-app/reminders
 
+## 0.6.2
+
+### Patch Changes
+
+- 2d9b932: The README's Agent skill section runs `pnpm dlx skills@1.10.0 sync -a claude-code -y`, the current `skills sync`, in place of `skills@1.7.4 experimental_sync`.
+
 ## 0.6.1
 
 ### Patch Changes
