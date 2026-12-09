@@ -1,0 +1,7 @@
+# @byarcadia-app/agent-skills
+
+## 0.1.0
+
+### Minor Changes
+
+- 2d9b932: A new Package with no runtime code. Its `skills` field pins the agent skills of the stack to a commit each: `expo-overview`, `expo-router`, `expo-ui` and `expo-upgrade` from `expo/skills`, `react-native-best-practices`, `heroui-native` and `uniwind`. It ships `byarcadia-app-stack-rules`, which says where these skills clash with an app's rules and the app's rules win. `pnpm dlx skills@1.10.0 sync -a claude-code -y` puts them all in the app's `.agents/skills/` and `.claude/skills/`.
