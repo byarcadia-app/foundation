@@ -22,7 +22,8 @@
     { "id": "ui", "name": "@byarcadia-app/ui" },
     { "id": "data-export", "name": "@byarcadia-app/data-export" },
     { "id": "search", "name": "@byarcadia-app/search" },
-    { "id": "agent-skills", "name": "@byarcadia-app/agent-skills" }
+    { "id": "agent-skills", "name": "@byarcadia-app/agent-skills" },
+    { "id": "scripts", "name": "@byarcadia-app/scripts" }
   ],
   "primitives": [
     {
@@ -1004,6 +1005,23 @@
       "docs": [
         "packages/agent-skills/README.md#byarcadia-app-stack-rules",
         "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
+      "id": "scripts-tool",
+      "name": "scripts Tool",
+      "group": "scripts",
+      "summary": "The bascripts bin: the mcp setup, skills sync and types subcommands, their CLI fakes, manifest and build config",
+      "code": ["tools/scripts"],
+      "docs": [
+        "tools/scripts/README.md#setup",
+        "tools/scripts/README.md#bascripts-mcp-setup",
+        "tools/scripts/README.md#bascripts-skills-sync",
+        "tools/scripts/README.md#bascripts-types",
+        "tools/scripts/README.md#what-it-leaves-to-the-app",
+        "docs/adr/0013-daylight-arc-is-the-source-app.md",
+        "tools/tool-shared/README.md#the-cli-wrapper",
+        "docs/contributing/adding-a-tool.md"
       ]
     }
   ]
