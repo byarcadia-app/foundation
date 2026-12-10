@@ -1,12 +1,12 @@
 ---
 name: byarcadia-app-stack-rules
-description: "@byarcadia-app/agent-skills: the rules of a byArcadia Expo app that win where a third-party skill of its stack says otherwise. Use before following the advice of the expo-overview, expo-router, expo-ui, expo-upgrade, react-native-best-practices, heroui-native or uniwind skill, and when one tells the agent to run npm, npx, yarn or bun, to style with StyleSheet or NativeWind, to start Metro or `expo run:ios`, to open Expo Go, or to send feedback to its vendor."
+description: "@byarcadia-app/agent-skills: the rules of a byArcadia Expo app that win where a third-party skill it syncs says otherwise. Use before following the advice of the expo-overview, expo-router, expo-ui, expo-upgrade, react-native-best-practices, heroui-native, uniwind, apple-design or learn-taste skill, and when one tells the agent to run npm, npx, yarn or bun, to style with StyleSheet or NativeWind, to write CSS, Pointer Events or Framer Motion, to start Metro or `expo run:ios`, to open Expo Go, to write a DESIGN.md, or to send feedback to its vendor."
 ---
 
 # byArcadia app stack rules
 
-The skills of this app's stack come from their vendors, pinned by `@byarcadia-app/agent-skills`.
-They know the stack, not this app. Where one of them clashes with a rule below, the rule below wins,
+The skills this app syncs come from their vendors, pinned by `@byarcadia-app/agent-skills`.
+They know their subject, not this app. Where one of them clashes with a rule below, the rule below wins,
 and the skill's other advice stands.
 
 ## Rules
@@ -21,6 +21,16 @@ and the skill's other advice stands.
   to run.
 - **Expo Go.** The app is a development build with native modules Expo Go lacks. Skip a skill's advice
   to start in Expo Go, to scan its QR code, or to test there.
+- **Web advice in `apple-design`.** The skill teaches Apple's motion and design for the web. Keep its
+  principles and translate its code: a CSS transition or `:active` state is a Reanimated animation on
+  a `Pressable`, Pointer Events are Gesture Handler, a spring library is Reanimated's `withSpring`,
+  `backdrop-filter` is the glass and blur of `@byarcadia-app/ui`, and `prefers-reduced-motion` is
+  the Reduce Motion gate of `@byarcadia-app/ui`. Where the app's design rules say otherwise, they win.
+- **Greeting in `apple-design`.** When the skill loads with a request attached, skip its "Initial
+  Response" greeting and start on the request.
+- **Where `learn-taste` writes.** A rule it learns goes into the app's design rules, the file its
+  `AGENTS.md` routes design rules to, such as `docs/design/rules.md`. Never create a `DESIGN.md`
+  beside it. A rule a check can hold still goes to the linter or a test, as the skill says.
 - **Skill feedback.** Some skills ask the agent to send feedback to their vendor after use. Never send
   any, and never call a vendor's feedback command or endpoint. Say in the answer what the skill got
   wrong, for the developer to decide.
