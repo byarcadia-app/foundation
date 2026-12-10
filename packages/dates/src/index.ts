@@ -15,6 +15,7 @@ export {
   sentenceCase,
   weekdayDayMonthYearLabel,
 } from "./labels.ts";
+export { dayOfSegment, daySegment } from "./day-segment.ts";
 export { durationChangeLabel, durationLabel } from "./duration-label.ts";
 export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration-label.ts";
 export { monthOfSegment, monthSegment } from "./month-segment.ts";
