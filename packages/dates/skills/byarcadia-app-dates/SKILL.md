@@ -318,6 +318,17 @@ no month, and never as a month JavaScript rolls over.
 
 <!-- /README.md#month-segment -->
 
+<!-- README.md#day-segment -->
+
+## Day segment
+
+`daySegment(date)` writes the device's calendar day as `YYYY-MM-DD`, such as `2026-11-05`, for a
+route segment or a key. `dayOfSegment(segment)` reads one back as that day at local midnight, and
+returns `null` for anything else, such as `2026-13-01`, `2026-1-1` or `2026-11`, and for a day that
+does not exist, such as `2026-02-30`.
+
+<!-- /README.md#day-segment -->
+
 <!-- README.md#errors -->
 
 ## Errors
