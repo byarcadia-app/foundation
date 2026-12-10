@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import { appIdOf } from "#src/store/app.ts";
-import { type Mode, runFlow, type Tools } from "#src/store/apply.ts";
+import { type Mode, runFlow, runOffline, type Tools } from "#src/store/apply.ts";
 import type { Asc } from "#src/store/asc.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
@@ -21,7 +21,8 @@ import {
   replaceSchedule,
 } from "./schedule.ts";
 
-const USAGE = "usage: bascripts store pricing [--check | --confirm] [--prices <file>] [--app <id>]";
+const USAGE =
+  "usage: bascripts store pricing [--check | --confirm | --offline] [--prices <file>] [--app <id>]";
 
 /** One territory whose price changes: the store's and the file's, null where Apple's equalized price applies. */
 export type Change = {
@@ -33,16 +34,27 @@ export type Change = {
   scheduled?: string;
 };
 
-export type Options = Mode & { prices: string | undefined; app: string | undefined };
+export type Options = Mode & {
+  offline: boolean;
+  prices: string | undefined;
+  app: string | undefined;
+};
 
 export function parseOptions(argv: string[]): Options {
-  let values: { check?: boolean; confirm?: boolean; prices?: string; app?: string };
+  let values: {
+    check?: boolean;
+    confirm?: boolean;
+    offline?: boolean;
+    prices?: string;
+    app?: string;
+  };
   try {
     ({ values } = parseArgs({
       args: argv.filter((arg) => arg !== "--"),
       options: {
         check: { type: "boolean" },
         confirm: { type: "boolean" },
+        offline: { type: "boolean" },
         prices: { type: "string" },
         app: { type: "string" },
       },
@@ -53,9 +65,15 @@ export function parseOptions(argv: string[]): Options {
   if (values.check === true && values.confirm === true) {
     throw new Refusal(`--check reads and --confirm writes; pass one — ${USAGE}`);
   }
+  if (values.offline === true && (values.check || values.confirm)) {
+    throw new Refusal(
+      `--offline checks the file and reads no store: it cannot be combined with --check or --confirm — ${USAGE}`,
+    );
+  }
   return {
     check: values.check ?? false,
     confirm: values.confirm ?? false,
+    offline: values.offline ?? false,
     prices: values.prices,
     app: values.app,
   };
@@ -154,23 +172,40 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
   const path = resolve(options.prices ?? join(root, PRICES));
   const shown = shownPath(root, path);
   let prices: Prices | undefined;
+  const offline = (): number => {
+    const loaded = loadPrices(path, root);
+    if ("findings" in loaded) {
+      for (const finding of loaded.findings) {
+        console.log(`store pricing — ${finding}`);
+      }
+      return loaded.findings.length;
+    }
+    prices = loaded.prices;
+    return 0;
+  };
+  if (options.offline) {
+    runOffline({
+      shown,
+      offline: () => {
+        const found = offline();
+        if (found === 0 && prices !== undefined) {
+          const count = Object.keys(prices.territories).length;
+          console.log(
+            `store pricing — ${shown} holds the base price and ${count} territory price(s).`,
+          );
+        }
+        return found;
+      },
+    });
+    return;
+  }
   await runFlow(
     options,
     {
       name: "store pricing",
       shown,
       drift: "changed price(s)",
-      offline: () => {
-        const loaded = loadPrices(path, root);
-        if ("findings" in loaded) {
-          for (const finding of loaded.findings) {
-            console.log(`store pricing — ${finding}`);
-          }
-          return loaded.findings.length;
-        }
-        prices = loaded.prices;
-        return 0;
-      },
+      offline,
       assess: () => {
         if (prices === undefined) {
           throw new Refusal(`${shown} breaks its shape; the findings above say how`);

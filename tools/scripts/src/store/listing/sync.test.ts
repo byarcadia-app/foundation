@@ -39,6 +39,7 @@ describe("parseOptions", () => {
       stats: false,
       check: false,
       confirm: false,
+      offline: false,
       listing: undefined,
       app: undefined,
     });
@@ -49,6 +50,7 @@ describe("parseOptions", () => {
       stats: false,
       check: true,
       confirm: false,
+      offline: false,
       listing: "x",
       app: "1234567890",
     });
@@ -64,13 +66,14 @@ describe("parseOptions", () => {
     { name: "--check with --confirm", argv: ["--check", "--confirm"] },
     { name: "--pull with --confirm", argv: ["--pull", "--confirm"] },
     { name: "--stats with --check", argv: ["--stats", "--check"] },
+    { name: "--offline with --pull", argv: ["--offline", "--pull"] },
     { name: "an unknown flag", argv: ["--apply"] },
     { name: "a bare argument", argv: ["pull"] },
   ]) {
     it(`refuses ${name}`, () => {
       assert.throws(
         () => parseOptions(argv),
-        /usage: bascripts store listing \[--check \| --confirm \| --pull \| --stats\]/,
+        /usage: bascripts store listing \[--check \| --confirm \| --pull \| --stats \| --offline\]/,
       );
     });
   }
