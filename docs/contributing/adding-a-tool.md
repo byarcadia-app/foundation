@@ -26,6 +26,11 @@ The build names the command after the package, so `locale-keys` runs `locale-key
 command has another name, such as `@byarcadia-app/scripts` with `bascripts`, gives `bin` as a map,
 `bin: { bascripts: "src/cli.ts" }`.
 
+A command Tool that also exports code adds an entry for it and a subpath. `@byarcadia-app/scripts`
+packs `entry: { cli: "src/cli.ts", store: "src/store/index.ts" }`. Once `cli` is excluded, the build
+names the one entry left `.`, so `customExports` renames that key to `./store` and `.` stays empty.
+Its API report then holds the subpath's declarations beside the `export {}` of the command.
+
 A Tool whose code imports Node's built-in modules, such as `anti-slop`, which oxlint loads on Node,
 adds `platform: "node"` and `fixedExtension: false` to its `pack` too.
 
