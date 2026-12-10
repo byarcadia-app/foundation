@@ -1,33 +1,7 @@
+import { a as Runner, i as Exit, n as Asc, o as ascWith, r as AscError, s as spawnAsc, t as ASC_VERSION } from "./asc-DTMyN1mR.js";
 import * as z from "zod/mini";
 /** The app's App Store Connect id: `app` when given, else `eas.json`'s `submit.production.ios.ascAppId` under `root`. */
 export declare function appIdOf(app: string | undefined, root: string): string;
-export declare const ASC_VERSION = "5.14.1";
-/** `asc` failed, refused, or answered what the script cannot read. */
-export declare class AscError extends Error {}
-/** How `asc <args>` ended: its exit status and what it printed. */
-type Exit = {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-};
-/** Runs `asc <args>` in `cwd`; one that cannot start throws an `AscError`. */
-type Runner = (args: string[], cwd?: string) => Exit;
-/** `asc` as the scripts call it, every reply parsed through a schema. */
-type Asc = {
-  /** `asc <args> --output json`, parsed through `schema`; a reply of another shape fails the run. */
-  json<T>(args: string[], schema: z.ZodMiniType<T>, cwd?: string): T;
-  /**
-   * `json` for a command whose exit 1 is a verdict, not a failure: `metadata validate` exits 1 on
-   * an error it found and still prints its report.
-   */
-  report<T>(args: string[], schema: z.ZodMiniType<T>): T;
-  /** Ends the run unless the `asc` found is the version this script is pinned to. */
-  requirePinned(): void;
-};
-/** The `asc` on PATH. */
-export declare function spawnAsc(args: string[], cwd?: string): Exit;
-/** `asc` through `run`. */
-export declare function ascWith(run: Runner): Asc;
 /** One price point: its id and the price a customer pays, in cents. */
 type Point = {
   id: string;
@@ -57,4 +31,57 @@ export declare function shownPath(root: string, path: string): string;
  * refusal when `cwd` is in no repository.
  */
 export declare function repositoryRoot(cwd: string): string;
-export type { Asc, Exit, Point, Runner };
+export declare const PRICES = "store/pricing/prices.json";
+/** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
+type Prices = {
+  base: {
+    territory: string;
+    price: string;
+  };
+  priceLevels: {
+    anchor: string;
+    floor: number;
+    keepAbove: number;
+    windows: number[];
+    years: {
+      level: number;
+      income: number;
+    };
+  };
+  territories: Record<string, string>;
+};
+/** The shape of `prices.json`, its territory codes and their alphabetical order included. */
+export declare const pricesSchema: z.ZodMiniType<Prices>;
+/** The file's prices, or each way it breaks its shape: `prices.json · territories.POL — …`. */
+export declare function loadPrices(path: string, root: string): {
+  prices: Prices;
+} | {
+  findings: string[];
+};
+/** The file's prices, or a `Refusal` naming each finding. */
+export declare function requirePrices(path: string, root: string): Prices;
+/** `prices` written to `path` with its territories in the alphabetical order `loadPrices` holds the file to. */
+export declare function writePrices(path: string, prices: Prices): void;
+/** `amount`, a decimal price such as `19.99`, as a whole number of cents. */
+export declare const toCents: (amount: string) => number;
+type Size = {
+  readonly width: number;
+  readonly height: number;
+};
+/** App Store Connect's 6.9" iPhone size, which it scales down to the smaller iPhones. */
+export declare const SHOT_SIZE: Size;
+/** The iPhone Duo inner display: no other size scales into it. */
+export declare const DUO_SIZE: Size;
+/** The universal creative asset: one image for the product page header and the search results. */
+export declare const UNIVERSAL_SIZE: Size;
+/** A locale's folder of iPhone Duo screenshots, beside its 6.9" ones. */
+export declare const DUO_DIR = "duo";
+/** A locale's universal creative asset, beside its 6.9" screenshots. */
+export declare const UNIVERSAL = "universal.png";
+export declare const sha256Of: (bytes: Uint8Array) => string;
+/**
+ * What keeps `bytes` from being a Store shot App Store Connect takes at `size`: not a PNG, another
+ * size, not 8-bit RGB, or a transparency chunk. Empty when it is one.
+ */
+export declare function pngProblems(bytes: Uint8Array, size?: Size): string[];
+export { ASC_VERSION, type Asc, AscError, type Exit, type Point, type Prices, type Runner, type Size, ascWith, spawnAsc };

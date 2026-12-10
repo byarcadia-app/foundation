@@ -189,33 +189,66 @@ with the app.
 ## `@byarcadia-app/scripts/store`
 
 An app that derives its prices itself reads the store through the modules `bascripts store pricing`
-is built on, so the app and the command cannot drift on the pinned `asc` version or on how a price
-ladder is read.
+and `bascripts store shots` are built on, so the app and the commands cannot drift on the pinned
+`asc` version, on how a price ladder is read, on the shape of `prices.json` or on what a Store shot
+must be.
 
 ```ts
 import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/store";
 ```
 
-| export                                          | what it does                                                                                                                  |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`       | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
-| `Asc`, `Runner`, `Exit`, `AscError`             | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
-| `readLadder(asc, app, territory)`               | a territory's price points, cheapest first, as `Point[]`                                                                      |
-| `pointAt(ladder, territory, price)`             | the price point of a price in that ladder, or a `Refusal`                                                                     |
-| `readEqualized(asc, point)`                     | Apple's equalized prices of a price point, in cents, by territory                                                             |
-| `allowSlowPages()`                              | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
-| `appIdOf(app, root)`                            | the app's id from `app`, else `eas.json` under `root`                                                                         |
-| `Refusal`, `runScript(name, main)`, `shownPath` | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
-| `repositoryRoot(cwd)`                           | the git top level of `cwd`                                                                                                    |
+| export                                            | what it does                                                                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`         | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
+| `Asc`, `Runner`, `Exit`, `AscError`               | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
+| `readLadder(asc, app, territory)`                 | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `pointAt(ladder, territory, price)`               | the price point of a price in that ladder, or a `Refusal`                                                                     |
+| `readEqualized(asc, point)`                       | Apple's equalized prices of a price point, in cents, by territory                                                             |
+| `allowSlowPages()`                                | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
+| `appIdOf(app, root)`                              | the app's id from `app`, else `eas.json` under `root`                                                                         |
+| `Refusal`, `runScript(name, main)`, `shownPath`   | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
+| `repositoryRoot(cwd)`                             | the git top level of `cwd`                                                                                                    |
+| `PRICES`, `pricesSchema`, `Prices`                | the path of `prices.json` under the root, its zod schema and the type it parses to                                            |
+| `loadPrices(path, root)`                          | the file's prices, or each finding that breaks its shape: `{ prices }` or `{ findings }`                                      |
+| `requirePrices(path, root)`                       | the file's prices, or a `Refusal` naming each finding                                                                         |
+| `writePrices(path, prices)`                       | writes the file with its territories in alphabetical order, the order `loadPrices` holds it to                                |
+| `toCents(amount)`                                 | a decimal price such as `19.99` as whole cents                                                                                |
+| `SHOT_SIZE`, `DUO_SIZE`, `UNIVERSAL_SIZE`, `Size` | the size of the 6.9" shots, of the iPhone Duo shots and of the universal creative asset                                       |
+| `DUO_DIR`, `UNIVERSAL`                            | a locale's folder of Duo shots and its universal asset's file name                                                            |
+| `pngProblems(bytes, size?)`                       | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
+| `sha256Of(bytes)`                                 | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
 
-The pricing policy that derives `prices.json`, its rule and its data, is not exported.
+The price-level rule that derives `prices.json`, its data and the export that renders the Store
+shots are not exported.
+
+## `@byarcadia-app/scripts/store/testing`
+
+An app's tests of its own store scripts run on an `asc` answered by hand, so they never need the
+real one.
+
+```ts
+import { exited, fakeAsc } from "@byarcadia-app/scripts/store/testing";
+
+const { asc, calls } = fakeAsc((call) => (call.startsWith("apps list") ? { data: [] } : undefined));
+```
+
+| export                | what it does                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `fakeAsc(answer)`     | `{ asc, calls }`: an `Asc` whose `answer(call, { args, cwd })` gives a JSON reply or an `exited`; `undefined` is exit 64 |
+| `exited(status, ...)` | how a call ended, typed whole: for a failure, or a reply that is not JSON                                                |
+| `flagOf(args, name)`  | the value after `name` in `args`, as `asc` reads a flag                                                                  |
+| `Call`                | one call of the fake: its `args` and the `cwd` it runs in                                                                |
+
+`--version` answers by itself with `ASC_VERSION`, so `asc.requirePinned()` passes, and `calls` logs
+every call as one line.
 
 ## What it leaves to the app
 
 - **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has
   `claude` and `asc`. The command pins none of them but `asc`, to its version.
 - **The store data.** The app writes `store/` and owns the pricing policy that derives
-  `prices.json`, and the export that renders the Store shots.
+  `prices.json`, and the export that renders the Store shots. The schema, the readers and the
+  checks of those files come from the Package.
 - **Which servers.** The list is the stack's. An app that registers a server of its own runs
   `claude mcp add` for it.
 - **Running it.** It is a command, not a hook: the app's `prepare` script decides when to sync the

@@ -1042,6 +1042,7 @@
         "tools/scripts/README.md#bascripts-types",
         "tools/scripts/README.md#bascripts-store",
         "tools/scripts/README.md#byarcadia-appscriptsstore",
+        "tools/scripts/README.md#byarcadia-appscriptsstoretesting",
         "tools/scripts/README.md#what-it-leaves-to-the-app",
         "docs/adr/0013-daylight-arc-is-the-source-app.md",
         "tools/tool-shared/README.md#the-cli-wrapper",
