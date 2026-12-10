@@ -45,6 +45,10 @@ describe("fakeAsc", () => {
     });
     assert.deepEqual(calls, ["apps get --app 42 --output json"]);
   });
+  it("replies in JSON to an object that only looks like an exited", () => {
+    const { asc } = fakeAsc(() => ({ status: "ok", stdout: "", stderr: "", data: "x" }));
+    assert.deepEqual(asc.json(["apps"], z.object({ data: z.string() })), { data: "x" });
+  });
   it("passes an exited on as it is, and exits 64 on no answer", () => {
     const failing = fakeAsc(() => exited(1, "", "boom"));
     assert.throws(() => failing.asc.json(["apps"], schema), { message: /exited 1: boom/ });

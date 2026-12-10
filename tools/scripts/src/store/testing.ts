@@ -14,8 +14,11 @@ const isExit = (value: unknown): value is Exit =>
   typeof value === "object" &&
   value !== null &&
   "status" in value &&
+  (typeof value.status === "number" || value.status === null) &&
   "stdout" in value &&
-  "stderr" in value;
+  typeof value.stdout === "string" &&
+  "stderr" in value &&
+  typeof value.stderr === "string";
 
 /** One call of a fake `asc`: its arguments, and the directory it runs in. */
 export type Call = { args: string[]; cwd: string | undefined };
