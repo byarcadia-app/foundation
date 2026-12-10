@@ -13,7 +13,7 @@ the Package template, `templates/package/`, by hand, with two differences:
    `tsconfig.base.json` at Node 24's language level, with Node's types. The ES2022 ceiling of
    [ADR 0003](../adr/0003-es2022-is-the-ceiling.md) holds for Packages only, because only Packages run on Hermes.
 
-`oxlint-config` packs its config object, so it keeps an API report
+`oxlint-config` packs its config object and its `./layers` helpers, so it keeps an API report
 like any packed Tool.
 
 A Tool that ships a command packs `src/cli.ts`, which opens with `#!/usr/bin/env node`, for Node.
