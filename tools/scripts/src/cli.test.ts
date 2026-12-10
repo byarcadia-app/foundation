@@ -2,16 +2,24 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { app, run } from "#test/fixture.ts";
 
-const USAGE = "Usage: bascripts mcp setup | skills sync | types\n";
+const USAGE =
+  "Usage: bascripts mcp setup | skills sync | types | store listing | store shots | store pricing\n";
 
 describe("bascripts", () => {
-  test.each([[[]], [["mcp"]], [["skills"]], [["sync"]], [["types", "--write"]], [["toString"]]])(
-    "prints its usage and exits 2 on %j",
-    (args) => {
-      const { status, stderr, stdout } = run(app(), args);
-      expect(stderr).toBe(USAGE);
-      expect(stdout).toBe("");
-      expect(status).toBe(2);
-    },
-  );
+  test.each([
+    [[]],
+    [["mcp"]],
+    [["skills"]],
+    [["sync"]],
+    [["types", "--write"]],
+    [["toString"]],
+    [["store"]],
+    [["store", "toString"]],
+    [["store", "export"]],
+  ])("prints its usage and exits 2 on %j", (args) => {
+    const { status, stderr, stdout } = run(app(), args);
+    expect(stderr).toBe(USAGE);
+    expect(stdout).toBe("");
+    expect(status).toBe(2);
+  });
 });

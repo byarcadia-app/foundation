@@ -1,14 +1,17 @@
 # @byarcadia-app/scripts
 
 The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin each: `mcp setup`
-registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, and
-`types` writes the declaration files the typecheck reads. Each is a script the next app would
-write again.
+registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
+writes the declaration files the typecheck reads, and `store listing`, `store shots` and
+`store pricing` sync the app's store data with App Store Connect. Each is a script the next app
+would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
-[`41af109`](https://github.com/byarcadia-app/daylight-arc-app/commit/41af109). Daylight Arc installs
-the Tool in place of them ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
+[`41af109`](https://github.com/byarcadia-app/daylight-arc-app/commit/41af109), and from its
+`scripts/store/`, at [`d0a292b`](https://github.com/byarcadia-app/daylight-arc-app/commit/d0a292b).
+Daylight Arc installs the Tool in place of them
+([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
 ## Setup
 
@@ -23,18 +26,22 @@ pnpm add -D -E @byarcadia-app/scripts
   "scripts": {
     "mcp:setup": "bascripts mcp setup",
     "skills:sync": "bascripts skills sync",
-    "generate:types": "bascripts types"
+    "generate:types": "bascripts types",
+    "store:listing": "bascripts store listing",
+    "store:shots-sync": "bascripts store shots",
+    "store:pricing": "bascripts store pricing"
   }
 }
 ```
 
 `bascripts` works on the app in its working directory, which a `package.json` script makes the app's
-root. It lists no CLI of the app as a dependency: it runs `claude` from the `PATH`, and `skills` and
-`uniwind` from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The
-app installs `skills`, `uniwind` and `expo-router` itself. A subcommand that cannot find one exits 1
-and names it.
+root. The `store` commands work on the git top level of the directory they run in. It lists no CLI
+of the app as a dependency: it runs `claude` and `asc` from the `PATH`, and `skills` and `uniwind`
+from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
+installs `skills`, `uniwind` and `expo-router` itself. A subcommand that cannot find one exits 1 and
+names it.
 
-Any other subcommand, or an argument after one, prints the usage and exits 2.
+Any other subcommand, or an argument after one that takes none, prints the usage and exits 2.
 
 ## `bascripts mcp setup`
 
@@ -86,10 +93,85 @@ so the typecheck needs them. All three are gitignored, at the paths of the Layer
 It exits 1 when expo-router produces no route declaration, when a module it reads from expo-router
 is missing a function it calls, and with the code of `uniwind` when that fails.
 
+## `bascripts store`
+
+The three `store` commands keep the app's store data in git and sync it with App Store Connect
+through `asc`. Each prints a plan by default, `--check` exits 1 on a finding, a drift or a refusal,
+and `--confirm` applies it after a `y` at a terminal, so an agent and CI never write to the store.
+A refusal and a failed `asc` call print `store <command> — <why>` and exit 1; a bad flag does too.
+
+### The data
+
+The commands read these paths under the root, the git top level of the directory they run in. A
+flag points a command at another path.
+
+| path                                            | holds                                                       | flag              |
+| ----------------------------------------------- | ----------------------------------------------------------- | ----------------- |
+| `store/listing/listing.json`                    | the settings: `brand` and the `locales`, in Apple's codes   | `--listing <dir>` |
+| `store/listing/app-info/<locale>.json`          | the app's fields: name, subtitle, privacy policy URL        | `--listing <dir>` |
+| `store/listing/version/<version>/<locale>.json` | the version's fields: keywords, description, what's new, …  | `--listing <dir>` |
+| `store/listing/blocked-terms.txt`               | the Blocked terms, one per line                             | `--listing <dir>` |
+| `store/listing/tracked-keywords.json`           | a store code to the keywords tracked in it                  | `--listing <dir>` |
+| `store/shots/<locale>/`                         | the Store shots: `<NN>-<slug>.png`, `duo/`, `universal.png` | `--shots <dir>`   |
+| `store/pricing/prices.json`                     | the base price, the rule's numbers, each price by hand      | `--prices <file>` |
+| `eas.json`                                      | `submit.production.ios.ascAppId`, the app's id              | `--app <id>`      |
+
+`--app` is the numeric App Store Connect id and wins over `eas.json`. With neither, the command
+refuses and says to pass `--app`. The Listing files are `asc`'s own format; a field a file lacks is
+not written yet and breaks no rule.
+
+### `asc`
+
+`asc` stays a binary the developer installs: `brew install asc`. Every command requires version
+5.14.1, pinned because `asc` 5.0.0 removed whole command trees, and refuses any other version
+before it reads the store. A reply of an unexpected shape fails the run.
+
+### `bascripts store listing`
+
+`bascripts store listing [--check | --confirm | --pull | --stats] [--listing <dir>] [--app <id>]`
+holds `store/listing/` to its rules, then compares it with the editable version in App Store
+Connect.
+
+- **No flag.** The offline rules (Blocked terms, the name opening with the brand, Apple's field
+  limits, the same locales everywhere, one version directory, the tracked keywords), then
+  `asc metadata validate`, then the plan: every field that differs.
+- **`--check`.** The same, and exit 1 on any finding, drift or refusal.
+- **`--confirm`.** Stops on any finding or refusal, asks `[y/N]`, then applies the plan to the
+  editable version, never with `--allow-deletes`.
+- **`--pull`.** Writes the editable version's fields into the Listing files, one field per line.
+  It refuses over uncommitted edits in `app-info/` and `version/`.
+- **`--stats`.** Prints, offline, the limit each field uses, the words a locale repeats in its name,
+  subtitle and keywords, and the keyword fields two locales share.
+
+Zero or several editable versions is a refusal, and so is a locale only App Store Connect holds: the
+command never deletes one.
+
+### `bascripts store shots`
+
+`bascripts store shots [--check | --confirm] [--shots <dir>] [--listing <dir>] [--app <id>]` holds
+the Store shot files to their rules, then compares them with the editable version's screenshot sets
+in App Store Connect. A shot uploads once to the App Asset Library under its name and a hash of its
+bytes, so a drift is a difference of names. The locales come from `store/listing/listing.json`.
+
+The rules: one to ten 6.9" `<NN>-<slug>.png` per locale, optionally `duo/` and `universal.png`, each
+a PNG at its size, the same file names in every locale. Rendering the shots stays with the app.
+
+### `bascripts store pricing`
+
+`bascripts store pricing [--check | --confirm] [--prices <file>] [--app <id>]` pushes
+`store/pricing/prices.json` to App Store Connect as a price schedule. The file holds `base` (a
+territory and its price), `territories` (a price by hand per territory) and the rule's numbers
+`priceLevels`. Only the prices by hand reach the store; every other territory keeps Apple's
+equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
+whole schedule, so it writes every price by hand, from today. How the file's numbers come to be
+stays with the app.
+
 ## What it leaves to the app
 
 - **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has
-  `claude`. The command pins none of them.
+  `claude` and `asc`. The command pins none of them but `asc`, to its version.
+- **The store data.** The app writes `store/` and owns the pricing policy that derives
+  `prices.json`, and the export that renders the Store shots.
 - **Which servers.** The list is the stack's. An app that registers a server of its own runs
   `claude mcp add` for it.
 - **Running it.** It is a command, not a hook: the app's `prepare` script decides when to sync the

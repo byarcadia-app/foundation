@@ -95,7 +95,9 @@ describe("bascripts mcp setup", () => {
 
   test("takes no arguments", () => {
     const { status, stderr } = run(app(), ["mcp", "setup", "--force"]);
-    expect(stderr).toBe("Usage: bascripts mcp setup | skills sync | types\n");
+    expect(stderr).toBe(
+      "Usage: bascripts mcp setup | skills sync | types | store listing | store shots | store pricing\n",
+    );
     expect(status).toBe(2);
   });
 });
