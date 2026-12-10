@@ -39,6 +39,10 @@ export declare function monthLabel(language: string, date: Date, now?: Date): st
 export declare function monthYearLabel(language: string, date: Date): string;
 /** The label with its first letter capitalised: `Intl` names a Polish weekday or month in lower case. */
 export declare function sentenceCase(label: string, language: string): string;
+/** The device's calendar day as `YYYY-MM-DD`, for a route segment or a key. */
+export declare function daySegment(date: Date): string;
+/** A `YYYY-MM-DD` segment read back as that day at local midnight, or `null` for anything else, such as a day that does not exist. */
+export declare function dayOfSegment(segment: string): Date | null;
 /**
  * `written` for the screen, `0 h 42 m`; `short`, `0h 42m`, where the line has no room; `trimmed`,
  * `42 m`, and `shortTrimmed`, `42m`, the same two with zero hours left out; `spoken` for a screen

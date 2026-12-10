@@ -485,6 +485,14 @@
       "docs": ["packages/dates/README.md#month-segment"]
     },
     {
+      "id": "dates-day-segment",
+      "name": "The day segment",
+      "group": "dates",
+      "summary": "Writes a day as YYYY-MM-DD and reads one back, null for anything else",
+      "code": ["packages/dates/src/day-segment.ts"],
+      "docs": ["packages/dates/README.md#day-segment"]
+    },
+    {
       "id": "dates-skill",
       "name": "The dates Package skill",
       "group": "dates",

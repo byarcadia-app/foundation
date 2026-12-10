@@ -324,12 +324,12 @@ no month, and never as a month JavaScript rolls over.
 
 The Package reports nothing and shows nothing.
 
-- `monthOfSegment` returns `null` for a segment it cannot read. A route that takes a month handles
+- `monthOfSegment` and `dayOfSegment` return `null` for a segment they cannot read. A route that takes a month handles
   it, such as by redirecting to the current month.
 - A date or time label of an invalid `Date`, such as `new Date("")`, throws a `RangeError`, as
   ECMA-402 specifies for `Intl.DateTimeFormat`, and so does a malformed language tag. The duration
-  labels read any language tag, a malformed one in English. `monthSegment` of an
-  invalid `Date` returns `NaN-NaN`. Check a date the app parses before it passes one in.
+  labels read any language tag, a malformed one in English. `monthSegment` and
+  `daySegment` of an invalid `Date` return `NaN-NaN` and `NaN-NaN-NaN`. Check a date the app parses before it passes one in.
 - `timeLabel` and `upcomingDayLabel` throw a `RangeError` for a time zone `Intl` does not know,
   such as `Mars/Olympus`.
 - `durationLabel` throws a `RangeError` for a negative or non-finite number of seconds, and
