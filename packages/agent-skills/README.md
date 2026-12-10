@@ -1,7 +1,7 @@
 # @byarcadia-app/agent-skills
 
-The agent skills for a byArcadia Expo app's stack, from the vendors that write them, each pinned to
-a commit, and one skill of its own that says where the app's rules win. The Package holds no runtime
+The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
+commit, and one skill of its own that says where the app's rules win. The Package holds no runtime
 code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in the app's
 `.agents/skills/` and `.claude/skills/`.
 
@@ -36,9 +36,14 @@ The `skills` field names:
 | `software-mansion-labs/skills` | `react-native-best-practices`                             |
 | `heroui-inc/heroui`            | `heroui-native`                                           |
 | `uni-stack/uniwind`            | `uniwind`                                                 |
+| `emilkowalski/skills`          | `apple-design`, `learn-taste`                             |
 
 Each entry pins a full 40-character commit SHA as its `ref`, so every app that installs one version
-of the Package gets the same skills. A bump of the Package moves them.
+of the Package gets the same skills. A bump of the Package moves them. A `ref` is a commit at least
+seven days old, as a dependency is ([ADR 0004](../../docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md)).
+
+A skill joins the field when every byArcadia app uses it and a rule of `byarcadia-app-stack-rules`
+must win over it. A skill one app uses, or one that needs no rule over it, the app adds itself.
 
 ## byarcadia-app-stack-rules
 
@@ -48,6 +53,8 @@ their advice clashes with this one's, the rules win:
 - `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
+- `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
+- `learn-taste` writes into the app's design rules, never a new `DESIGN.md`;
 - an agent never sends a skill's feedback to its vendor;
 - a skill's advice to start in Expo Go is skipped.
 

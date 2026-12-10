@@ -1,9 +1,10 @@
 {
   "name": "@byarcadia-app/agent-skills",
   "version": "0.1.1",
-  "description": "The agent skills for a byArcadia Expo app's stack, pinned to a commit each, with the rules that win where they clash with the app's: no runtime code.",
+  "description": "The agent skills every byArcadia Expo app uses, from the vendors that write them, pinned to a commit each, with the rules that win where they clash with the app's: no runtime code.",
   "keywords": [
     "agent-skills",
+    "apple-design",
     "expo",
     "heroui-native",
     "react-native",
@@ -56,6 +57,14 @@
       "ref": "e40378e8050d368cc65dcd9937f7a059f4b9b80c",
       "skills": [
         "uniwind"
+      ]
+    },
+    {
+      "source": "emilkowalski/skills",
+      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "skills": [
+        "apple-design",
+        "learn-taste"
       ]
     }
   ]
