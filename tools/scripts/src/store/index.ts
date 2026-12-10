@@ -7,3 +7,22 @@ export type { Asc, Exit, Runner } from "./asc.ts";
 export { allowSlowPages, pointAt, readEqualized, readLadder } from "./pricing/schedule.ts";
 export type { Point } from "./pricing/schedule.ts";
 export { Refusal, repositoryRoot, runScript, shownPath } from "./script.ts";
+export {
+  pricesSchema,
+  PRICES,
+  loadPrices,
+  requirePrices,
+  toCents,
+  writePrices,
+} from "./pricing/prices.ts";
+export type { Prices } from "./pricing/prices.ts";
+export {
+  DUO_DIR,
+  DUO_SIZE,
+  pngProblems,
+  SHOT_SIZE,
+  sha256Of,
+  UNIVERSAL,
+  UNIVERSAL_SIZE,
+} from "./shots/rules.ts";
+export type { Size } from "./shots/rules.ts";

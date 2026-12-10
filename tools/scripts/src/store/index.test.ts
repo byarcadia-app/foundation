@@ -9,7 +9,13 @@ import { join } from "node:path";
 import { afterAll, describe, it, onTestFinished } from "vite-plus/test";
 import * as z from "zod/mini";
 
-import { ASC_APP_ID, removeTemporary, writeEas } from "#test/store/example-app.ts";
+import {
+  ASC_APP_ID,
+  keptPrices,
+  PRICES as EXAMPLE_PRICES,
+  removeTemporary,
+  writeEas,
+} from "#test/store/example-app.ts";
 import { fakeStore } from "#test/store/test-store.ts";
 import { exited } from "#test/store/test-tools.ts";
 
@@ -20,34 +26,61 @@ import {
   AscError,
   ascWith,
   allowSlowPages,
+  DUO_DIR,
+  DUO_SIZE,
+  loadPrices,
+  pngProblems,
   pointAt,
+  PRICES,
+  pricesSchema,
   readEqualized,
   readLadder,
   Refusal,
   repositoryRoot,
+  requirePrices,
   runScript,
+  sha256Of,
+  SHOT_SIZE,
   shownPath,
   spawnAsc,
+  toCents,
+  UNIVERSAL,
+  UNIVERSAL_SIZE,
+  writePrices,
 } from "./index.ts";
+import type { Prices, Size } from "./index.ts";
 
 afterAll(removeTemporary);
 
 describe("the ./store subpath", () => {
-  it("exports the readers and nothing of the pricing policy", () => {
+  it("exports the readers, the prices file and the shot checks, and nothing of the pricing policy", () => {
     assert.deepEqual(Object.keys(store).toSorted(), [
       "ASC_VERSION",
       "AscError",
+      "DUO_DIR",
+      "DUO_SIZE",
+      "PRICES",
       "Refusal",
+      "SHOT_SIZE",
+      "UNIVERSAL",
+      "UNIVERSAL_SIZE",
       "allowSlowPages",
       "appIdOf",
       "ascWith",
+      "loadPrices",
+      "pngProblems",
       "pointAt",
+      "pricesSchema",
       "readEqualized",
       "readLadder",
       "repositoryRoot",
+      "requirePrices",
       "runScript",
+      "sha256Of",
       "shownPath",
       "spawnAsc",
+      "toCents",
+      "writePrices",
     ]);
   });
 });
@@ -156,5 +189,42 @@ describe("repositoryRoot", () => {
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     writeFileSync(join(dir, "file"), "");
     assert.throws(() => repositoryRoot(dir), Refusal);
+  });
+});
+
+describe("the prices file", () => {
+  it("names the file, reads it, requires it and writes it back in order", () => {
+    assert.equal(PRICES, "store/pricing/prices.json");
+    const path = keptPrices();
+    const prices: Prices = pricesSchema.parse(EXAMPLE_PRICES);
+    assert.deepEqual(loadPrices(path, "/nowhere"), { prices });
+    assert.deepEqual(requirePrices(path, "/nowhere"), prices);
+    writePrices(path, { ...prices, territories: { POL: "19.99", IND: "149.00" } });
+    assert.deepEqual(requirePrices(path, "/nowhere"), prices);
+    assert.throws(() => requirePrices(`${path}.gone`, "/nowhere"), Refusal);
+  });
+  it("turns a decimal price into whole cents", () => {
+    assert.equal(toCents("19.99"), 1999);
+  });
+});
+
+describe("the shot checks", () => {
+  it("gives each set its size, folder and file name", () => {
+    const sizes: Size[] = [SHOT_SIZE, DUO_SIZE, UNIVERSAL_SIZE];
+    assert.deepEqual(
+      sizes.map(({ width, height }) => `${width} × ${height}`),
+      ["1320 × 2868", "2007 × 2853", "5244 × 2950"],
+    );
+    assert.equal(DUO_DIR, "duo");
+    assert.equal(UNIVERSAL, "universal.png");
+  });
+  it("names a file that is not a PNG and hashes bytes", () => {
+    assert.deepEqual(pngProblems(new TextEncoder().encode("not a PNG, but long enough to read")), [
+      "not a PNG",
+    ]);
+    assert.equal(
+      sha256Of(new Uint8Array()),
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    );
   });
 });
