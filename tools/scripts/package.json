@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/scripts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The stack scripts of a byArcadia Expo app, one `bascripts` subcommand each: MCP server setup, skills sync and generated types.",
   "keywords": [
     "expo",

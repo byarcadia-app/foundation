@@ -1,5 +1,15 @@
 # @byarcadia-app/oxlint-config
 
+## 0.6.0
+
+### Minor Changes
+
+- 94bf136: Add the subpath export `@byarcadia-app/oxlint-config/layers`: `layerOverrides` turns an app's map of the Layers of `src/` (ADR 0012) into `no-restricted-imports` overrides, and `ownerPatterns` adds the owner folders of a package to a rule the app writes itself. The overrides also ban `export *` in each `index.ts` another Layer enters through.
+
+  ```ts
+  import { layerOverrides } from "@byarcadia-app/oxlint-config/layers";
+  ```
+
 ## 0.5.0
 
 ### Minor Changes
