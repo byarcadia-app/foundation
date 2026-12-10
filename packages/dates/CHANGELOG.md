@@ -1,5 +1,11 @@
 # @byarcadia-app/dates
 
+## 0.8.0
+
+### Minor Changes
+
+- 7915c52: Add `daySegment` and `dayOfSegment`: write the device's calendar day as `YYYY-MM-DD` for a route segment or a key, and read one back as that day at local midnight, or `null` for anything else, such as `2026-02-30`.
+
 ## 0.7.2
 
 ### Patch Changes
