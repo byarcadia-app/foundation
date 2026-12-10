@@ -2,10 +2,11 @@
 
 import { join } from "node:path";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { PLATFORM, type Version } from "#src/store/apply.ts";
 import { type Asc, AscError } from "#src/store/asc.ts";
+import { withDefault } from "#src/store/defaults.ts";
 import { Refusal } from "#src/store/script.ts";
 
 /** What a run reads and writes: `asc`, the Listing's directory and how a person reads its path. */
@@ -16,10 +17,10 @@ export type Review = { work: string; planHash: string };
 const approvedSchema = z.object({ planHash: z.string() });
 // `metadata apply` answers the plan it applied and what came of it; a false or zero value is left out.
 const appliedSchema = z.object({
-  applied: z.boolean().default(false),
-  total: z.number().default(0),
-  succeeded: z.number().default(0),
-  failed: z.number().default(0),
+  applied: withDefault(z.boolean(), false),
+  total: withDefault(z.number(), 0),
+  succeeded: withDefault(z.number(), 0),
+  failed: withDefault(z.number(), 0),
 });
 
 function fail(message: string): never {

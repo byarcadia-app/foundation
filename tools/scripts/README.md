@@ -163,8 +163,9 @@ a PNG at its size, the same file names in every locale. Rendering the shots stay
 territory and its price), `territories` (a price by hand per territory) and the rule's numbers
 `priceLevels`. Only the prices by hand reach the store; every other territory keeps Apple's
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
-whole schedule, so it writes every price by hand, from today. How the file's numbers come to be
-stays with the app.
+whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
+unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
+default. How the file's numbers come to be stays with the app.
 
 ## What it leaves to the app
 

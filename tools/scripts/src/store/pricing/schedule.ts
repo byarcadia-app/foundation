@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import type { Asc } from "#src/store/asc.ts";
 import { Refusal } from "#src/store/script.ts";
@@ -33,23 +33,26 @@ const pointSchema = z.object({
   id: z.string(),
   attributes: z.object({ customerPrice: z.string() }),
 });
-const page = <T extends z.ZodType>(row: T) =>
+const page = <T extends z.ZodMiniType>(row: T) =>
   z.object({
     data: z.array(row),
-    included: z.array(z.unknown()).optional(),
-    links: z.object({ next: z.string().optional() }).optional(),
+    included: z.optional(z.array(z.unknown())),
+    links: z.optional(z.object({ next: z.optional(z.string()) })),
   });
 
-const manualSchema = page(
-  z.object({
-    type: z.literal("appPrices"),
-    attributes: z.object({ startDate: z.string().nullish(), endDate: z.string().nullish() }),
-    relationships: z.object({ appPricePoint: relation, territory: relation }),
-  }),
-).extend({ included: z.array(z.unknown()) });
+const manualSchema = z.extend(
+  page(
+    z.object({
+      type: z.literal("appPrices"),
+      attributes: z.object({ startDate: z.nullish(z.string()), endDate: z.nullish(z.string()) }),
+      relationships: z.object({ appPricePoint: relation, territory: relation }),
+    }),
+  ),
+  { included: z.array(z.unknown()) },
+);
 const ladderSchema = page(pointSchema);
 const equalizedSchema = page(
-  pointSchema.extend({ relationships: z.object({ territory: relation }) }),
+  z.extend(pointSchema, { relationships: z.object({ territory: relation }) }),
 );
 const baseSchema = z.object({ data: z.object({ type: z.literal("territories"), id: z.string() }) });
 const createdSchema = z.object({

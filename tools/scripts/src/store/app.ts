@@ -3,14 +3,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { Refusal, shownPath } from "./script.ts";
 
 export const EAS_CONFIG = "eas.json";
 const easSchema = z.object({
   submit: z.object({
-    production: z.object({ ios: z.object({ ascAppId: z.string().regex(/^\d+$/) }) }),
+    production: z.object({ ios: z.object({ ascAppId: z.string().check(z.regex(/^\d+$/)) }) }),
   }),
 });
 

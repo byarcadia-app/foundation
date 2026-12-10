@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { appIdOf } from "#src/store/app.ts";
 import {
@@ -18,6 +18,7 @@ import {
   type Version,
 } from "#src/store/apply.ts";
 import type { Asc } from "#src/store/asc.ts";
+import { withDefault } from "#src/store/defaults.ts";
 import { Refusal, shownPath, uncommittedEdits } from "#src/store/script.ts";
 
 import {
@@ -39,14 +40,14 @@ const USAGE =
 const pulledSchema = z.object({
   version: z.string(),
   versionId: z.string(),
-  locales: z.array(z.string()).min(1),
+  locales: z.array(z.string()).check(z.minLength(1)),
 });
 const validatedSchema = z.object({
   issues: z.array(
     z.object({
       file: z.string(),
-      locale: z.string().optional(),
-      field: z.string().optional(),
+      locale: z.optional(z.string()),
+      field: z.optional(z.string()),
       severity: z.string(),
       message: z.string(),
     }),
@@ -57,8 +58,8 @@ const validatedSchema = z.object({
 const plannedSchema = z.object({
   locale: z.string(),
   field: z.string(),
-  from: z.string().optional(),
-  to: z.string().optional(),
+  from: z.optional(z.string()),
+  to: z.optional(z.string()),
 });
 // `metadata plan` prints its review envelope around the plan itself, with `apiCalls` left out when empty.
 const planSchema = z.object({
@@ -69,9 +70,10 @@ const planSchema = z.object({
     adds: z.array(plannedSchema),
     updates: z.array(plannedSchema),
     deletes: z.array(plannedSchema),
-    apiCalls: z
-      .array(z.object({ operation: z.string(), scope: z.string(), count: z.number() }))
-      .default([]),
+    apiCalls: withDefault(
+      z.array(z.object({ operation: z.string(), scope: z.string(), count: z.number() })),
+      [],
+    ),
   }),
 });
 export type Options = {

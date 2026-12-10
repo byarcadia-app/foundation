@@ -104,6 +104,12 @@ describe("bascripts store", () => {
     assert.equal(status, 1);
     assert.match(stderr, /store pricing — asc 5\.0\.0 found, this script is pinned to 5\.14\.1/);
   });
+  it("exits 1 on a flag it does not know, naming the usage", () => {
+    const root = consumerApp();
+    const { status, stderr } = runBin(root, ["store", "pricing", "--apply"]);
+    assert.equal(status, 1);
+    assert.match(stderr, /usage: bascripts store pricing \[--check \| --confirm\]/);
+  });
   it("exits 1 on a directory in no git repository", () => {
     const { status, stderr } = runBin(temporaryDirectory(), ["store", "pricing"]);
     assert.equal(status, 1);

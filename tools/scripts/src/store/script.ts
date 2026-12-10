@@ -1,10 +1,10 @@
 // What every store command shares: `Refusal`, the error that ends a run before what it was asked to do, the
-// entry point that prints it and exits 1, the repository the command runs in — its root, a path as a
-// person reads it, git's uncommitted edits under a path — and an error's message.
+// entry point that prints it and exits 1, and the repository the command runs in — its root, a path as a
+// person reads it, git's uncommitted edits under a path.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 
 import { AscError } from "./asc.ts";
 
@@ -32,7 +32,7 @@ export async function runScript(name: string, main: () => Promise<void>): Promis
 /** `path` relative to the repo at `root` when it is inside it, as a person reads it. */
 export function shownPath(root: string, path: string): string {
   const inRepo = relative(root, resolve(path));
-  return inRepo.startsWith("..") ? resolve(path) : inRepo;
+  return inRepo === ".." || inRepo.startsWith(`..${sep}`) ? resolve(path) : inRepo;
 }
 
 // The variables that tie git to one repository, as git lists them, read at the first call. A hook

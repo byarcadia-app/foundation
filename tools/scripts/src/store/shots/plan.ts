@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { AscError } from "#src/store/asc.ts";
 

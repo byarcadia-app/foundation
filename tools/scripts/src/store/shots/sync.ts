@@ -7,11 +7,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { appIdOf } from "#src/store/app.ts";
 import { type Assessment, readEditableVersion, runFlow, type Tools } from "#src/store/apply.ts";
 import { type Asc, AscError } from "#src/store/asc.ts";
+import { withDefault } from "#src/store/defaults.ts";
 import { LISTING, loadSettings } from "#src/store/listing/rules.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
@@ -55,25 +56,26 @@ const imagesSchema = z.object({
     }),
   ),
 });
-const linkSchema = z.object({ data: z.object({ type: z.string(), id: z.string() }).nullable() });
+const linkSchema = z.object({ data: z.nullable(z.object({ type: z.string(), id: z.string() })) });
 // A placement names its image or its video; the reply's `included` carries each image's file name.
 const placementsSchema = z.object({
   data: z.array(
     z.object({
       id: z.string(),
       attributes: z.object({ placementType: z.string(), placementGroup: z.string() }),
-      relationships: z.object({ image: linkSchema.optional(), video: linkSchema.optional() }),
+      relationships: z.object({ image: z.optional(linkSchema), video: z.optional(linkSchema) }),
     }),
   ),
-  included: z
-    .array(
+  included: withDefault(
+    z.array(
       z.object({
         type: z.string(),
         id: z.string(),
         attributes: z.object({ fileName: z.string() }),
       }),
-    )
-    .default([]),
+    ),
+    [],
+  ),
 });
 // What asc prints after each write: an upload waits until the image is processed.
 const uploadedSchema = z.object({ imageId: z.string(), fileName: z.string(), ready: z.boolean() });

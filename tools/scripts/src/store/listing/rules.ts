@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export const LISTING = "store/listing";
 export const BLOCKED_TERMS = "blocked-terms.txt";
@@ -34,18 +34,20 @@ export function measure(field: Field, value: string | null | undefined): number 
 
 // The Listing's settings: the brand its name opens with and each locale it holds.
 const settingsSchema = z.strictObject({
-  brand: z.string().min(1),
+  brand: z.string().check(z.minLength(1)),
   locales: z
     .array(
-      z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/, "a locale is Apple's code, e.g. en-US"),
+      z
+        .string()
+        .check(z.regex(/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/, "a locale is Apple's code, e.g. en-US")),
     )
-    .min(1, "names at least one locale"),
+    .check(z.minLength(1, "names at least one locale")),
 });
 
 // The fields `asc metadata` reads and writes. A field empty in App Store Connect is absent from
 // its file, and `null` clears one of the three asc lets a file clear: subtitle, privacyPolicyUrl,
 // promotionalText.
-const optionalText = z.string().nullish();
+const optionalText = z.nullish(z.string());
 export const appInfoSchema = z.strictObject({
   name: optionalText,
   subtitle: optionalText,
@@ -64,8 +66,8 @@ export const versionSchema = z.strictObject({
 
 // The keywords Astro follows, by Astro's two-letter store code (GLOSSARY.md → Tracked keyword).
 const trackedKeywordsSchema = z.record(
-  z.string().regex(/^[a-z]{2}$/, "a store is Astro's two-letter code, e.g. us"),
-  z.array(z.string().trim().min(1, "a keyword is not empty")),
+  z.string().check(z.regex(/^[a-z]{2}$/, "a store is Astro's two-letter code, e.g. us")),
+  z.array(z.string().check(z.trim(), z.minLength(1, "a keyword is not empty"))),
 );
 
 export type AppInfo = z.infer<typeof appInfoSchema>;
@@ -262,7 +264,7 @@ export type Located = { dir: string; file: string };
 /** The file parsed through `schema`, or the findings under `rule` that say why it cannot be. */
 export function parseFile<T>(
   { dir, file }: Located,
-  schema: z.ZodType<T>,
+  schema: z.ZodMiniType<T>,
   rule: Rule,
 ): { data: T } | { findings: Finding[] } {
   const read = readJson(join(dir, file));

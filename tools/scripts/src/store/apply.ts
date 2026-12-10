@@ -3,7 +3,7 @@
 
 import { createInterface } from "node:readline/promises";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { type Asc, ascWith, spawnAsc } from "./asc.ts";
 import { Refusal } from "./script.ts";
@@ -26,8 +26,8 @@ const versionSchema = z.object({
   id: z.string(),
   attributes: z.object({
     versionString: z.string(),
-    appVersionState: z.string().optional(),
-    appStoreState: z.string().optional(),
+    appVersionState: z.optional(z.string()),
+    appStoreState: z.optional(z.string()),
   }),
 });
 const versionsSchema = z.object({ data: z.array(versionSchema) });

@@ -4,7 +4,7 @@
 
 import { spawnSync } from "node:child_process";
 
-import type { z } from "zod";
+import * as z from "zod/mini";
 
 // Pinned: asc 5.0.0 removed whole command trees, and Homebrew upgrades on its own.
 export const ASC_VERSION = "5.14.1";
@@ -20,12 +20,12 @@ export type Runner = (args: string[], cwd?: string) => Exit;
 /** `asc` as the scripts call it, every reply parsed through a schema. */
 export type Asc = {
   /** `asc <args> --output json`, parsed through `schema`; a reply of another shape fails the run. */
-  json<T>(args: string[], schema: z.ZodType<T>, cwd?: string): T;
+  json<T>(args: string[], schema: z.ZodMiniType<T>, cwd?: string): T;
   /**
    * `json` for a command whose exit 1 is a verdict, not a failure: `metadata validate` exits 1 on
    * an error it found and still prints its report.
    */
-  report<T>(args: string[], schema: z.ZodType<T>): T;
+  report<T>(args: string[], schema: z.ZodMiniType<T>): T;
   /** Ends the run unless the `asc` found is the version this script is pinned to. */
   requirePinned(): void;
 };
@@ -44,7 +44,7 @@ function exited(args: string[], { status, stderr }: Exit): AscError {
   return new AscError(`\`asc ${args.join(" ")}\` exited ${status}: ${stderr.trim()}`);
 }
 
-function parseReply<T>(args: string[], stdout: string, schema: z.ZodType<T>): T {
+function parseReply<T>(args: string[], stdout: string, schema: z.ZodMiniType<T>): T {
   let reply: unknown;
   try {
     reply = JSON.parse(stdout);
@@ -54,7 +54,7 @@ function parseReply<T>(args: string[], stdout: string, schema: z.ZodType<T>): T 
   const parsed = schema.safeParse(reply);
   if (!parsed.success) {
     throw new AscError(
-      `\`asc ${args.join(" ")}\` answered an unexpected shape: ${parsed.error.message}`,
+      `\`asc ${args.join(" ")}\` answered an unexpected shape: ${z.prettifyError(parsed.error)}`,
     );
   }
   return parsed.data;

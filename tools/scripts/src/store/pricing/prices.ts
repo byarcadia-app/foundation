@@ -4,7 +4,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { shownPath } from "#src/store/script.ts";
 
@@ -12,10 +12,10 @@ export const PRICES = "store/pricing/prices.json";
 
 const CODE = /^[A-Z]{3}$/;
 const CODE_RULE = "a territory is Apple's three-letter code, e.g. POL";
-const territory = z.string().regex(CODE, CODE_RULE);
-const price = z.string().regex(/^\d+(\.\d{1,2})?$/, "a price is a decimal, e.g. 19.99");
-const share = z.number().gt(0).lte(1);
-const year = z.int().min(2000).max(2100);
+const territory = z.string().check(z.regex(CODE, CODE_RULE));
+const price = z.string().check(z.regex(/^\d+(\.\d{1,2})?$/, "a price is a decimal, e.g. 19.99"));
+const share = z.number().check(z.gt(0), z.lte(1));
+const year = z.int().check(z.gte(2000), z.lte(2100));
 
 const pricesSchema = z
   .strictObject({
@@ -24,14 +24,14 @@ const pricesSchema = z
       anchor: territory,
       floor: share,
       keepAbove: share,
-      windows: z.array(share).min(1),
+      windows: z.array(share).check(z.minLength(1)),
       years: z.strictObject({ level: year, income: year }),
     }),
     territories: z.record(z.string(), price),
   })
-  .superRefine(({ base, priceLevels, territories }, ctx) => {
+  .check(({ value: { base, priceLevels, territories }, issues }) => {
     const issue = (path: (string | number)[], message: string): void => {
-      ctx.addIssue({ code: "custom", path, message });
+      issues.push({ code: "custom", path, message, input: territories });
     };
     for (const code of Object.keys(territories)) {
       if (!CODE.test(code)) {
@@ -91,5 +91,5 @@ export function loadPrices(
   return { prices: parsed.data };
 }
 
-/** A price as a decimal string, in cents. */
+/** `amount`, a decimal price such as `19.99`, as a whole number of cents. */
 export const toCents = (amount: string): number => Math.round(Number(amount) * 100);

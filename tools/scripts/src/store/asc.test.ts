@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, it, onTestFinished } from "vite-plus/test";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { type Asc, ASC_VERSION, AscError, ascWith, type Exit, spawnAsc } from "./asc.ts";
 
@@ -90,8 +90,7 @@ describe("ascWith", () => {
     it("refuses a reply of another shape, naming the command", () => {
       const { asc } = answering(prints({ data: "x" }));
       assert.throws(() => asc.json(["apps", "list"], z.object({ data: z.array(z.string()) })), {
-        message:
-          /^`asc apps list` answered an unexpected shape: .*expected array, received string/s,
+        message: /^`asc apps list` answered an unexpected shape: .*at data/s,
       });
     });
   });
