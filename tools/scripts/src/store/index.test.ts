@@ -112,6 +112,9 @@ describe("allowSlowPages", () => {
     const env: Record<string, string | undefined> = {};
     allowSlowPages(env);
     assert.equal(env.ASC_TIMEOUT, "120s");
+    const set = { ASC_TIMEOUT: "30s" };
+    allowSlowPages(set);
+    assert.equal(set.ASC_TIMEOUT, "30s");
   });
 });
 

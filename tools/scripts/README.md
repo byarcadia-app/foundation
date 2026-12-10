@@ -188,9 +188,9 @@ with the app.
 
 ## `@byarcadia-app/scripts/store`
 
-An app that derives its prices itself reads the store through the code `bascripts store pricing`
-runs, so the app and the command cannot drift on the pinned `asc` version or on how a price ladder
-is read.
+An app that derives its prices itself reads the store through the modules `bascripts store pricing`
+is built on, so the app and the command cannot drift on the pinned `asc` version or on how a price
+ladder is read.
 
 ```ts
 import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/store";
