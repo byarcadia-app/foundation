@@ -108,7 +108,7 @@ describe("bascripts store", () => {
     const root = consumerApp();
     const { status, stderr } = runBin(root, ["store", "pricing", "--apply"]);
     assert.equal(status, 1);
-    assert.match(stderr, /usage: bascripts store pricing \[--check \| --confirm\]/);
+    assert.match(stderr, /usage: bascripts store pricing \[--check \| --confirm \| --offline\]/);
   });
   it("exits 1 on a directory in no git repository", () => {
     const { status, stderr } = runBin(temporaryDirectory(), ["store", "pricing"]);

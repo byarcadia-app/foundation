@@ -19,6 +19,11 @@ describe("parseOptions", () => {
   it("refuses --check with --confirm", () => {
     assert.throws(() => parseOptions(["--check", "--confirm"]), /pass one/);
   });
+  for (const flag of ["--check", "--confirm"]) {
+    it(`refuses --offline with ${flag}`, () => {
+      assert.throws(() => parseOptions(["--offline", flag]), /cannot be combined/);
+    });
+  }
 });
 
 describe("changesOf", () => {

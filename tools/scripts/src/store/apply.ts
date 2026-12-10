@@ -131,6 +131,14 @@ async function confirmApply(count: number, target: Target, terminal: Terminal): 
   }
 }
 
+/** `--offline`: only the offline checks, with no `asc`; a finding ends the run in a refusal. */
+export function runOffline(script: Pick<Script, "shown" | "offline">): void {
+  const findings = script.offline();
+  if (findings > 0) {
+    throw new Refusal(`${findings} finding(s) in ${script.shown}`);
+  }
+}
+
 /**
  * Runs `script` in `mode`: the offline checks, then the plan. `--check` ends in a verdict,
  * `--confirm` in the writes, once nothing stops them and the owner has answered `y`.

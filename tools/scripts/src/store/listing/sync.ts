@@ -14,6 +14,7 @@ import {
   PLATFORM,
   readEditableVersion,
   runFlow,
+  runOffline,
   type Tools,
   type Version,
 } from "#src/store/apply.ts";
@@ -35,7 +36,7 @@ import { formatStats, listingStats } from "./stats.ts";
 import { applyListing, type Aim, type Site } from "./write.ts";
 
 const USAGE =
-  "usage: bascripts store listing [--check | --confirm | --pull | --stats] [--listing <dir>] [--app <id>]";
+  "usage: bascripts store listing [--check | --confirm | --pull | --stats | --offline] [--listing <dir>] [--app <id>]";
 
 const pulledSchema = z.object({
   version: z.string(),
@@ -81,6 +82,7 @@ export type Options = {
   stats: boolean;
   check: boolean;
   confirm: boolean;
+  offline: boolean;
   listing: string | undefined;
   app: string | undefined;
 };
@@ -104,6 +106,7 @@ export function parseOptions(argv: string[]): Options {
     stats?: boolean;
     check?: boolean;
     confirm?: boolean;
+    offline?: boolean;
     listing?: string;
     app?: string;
   };
@@ -115,6 +118,7 @@ export function parseOptions(argv: string[]): Options {
         stats: { type: "boolean" },
         check: { type: "boolean" },
         confirm: { type: "boolean" },
+        offline: { type: "boolean" },
         listing: { type: "string" },
         app: { type: "string" },
       },
@@ -127,11 +131,17 @@ export function parseOptions(argv: string[]): Options {
       `--check reads, --confirm writes, --pull overwrites the listing and --stats prints its numbers; pass one — ${USAGE}`,
     );
   }
+  if (values.offline === true && (values.pull || values.stats || values.check || values.confirm)) {
+    fail(
+      `--offline runs the offline rules and reads no store: it cannot be combined with --check, --confirm, --pull or --stats — ${USAGE}`,
+    );
+  }
   return {
     pull: values.pull ?? false,
     stats: values.stats ?? false,
     check: values.check ?? false,
     confirm: values.confirm ?? false,
+    offline: values.offline ?? false,
     listing: values.listing,
     app: values.app,
   };
@@ -200,14 +210,20 @@ function printFindings(findings: Finding[], by: string): void {
   }
 }
 
+/** `listing` against the rules, every finding printed. How many there are. */
+function ruleFindings(listing: string): number {
+  const findings = checkListing(listing);
+  printFindings(findings, "the listing's rules");
+  return findings.length;
+}
+
 /**
  * `listing` against the rules, then against `asc metadata validate` with its URL checks, every
  * finding printed. How many there are.
  */
 function offlineFindings(asc: Asc, listing: string, shown: string): number {
   // Printed before asc runs, so an asc that fails does not hide them.
-  const findings = checkListing(listing);
-  printFindings(findings, "the listing's rules");
+  const ruled = ruleFindings(listing);
   asc.requirePinned();
   const validated = asc.report(
     ["metadata", "validate", "--dir", listing, "--check-urls"],
@@ -230,12 +246,12 @@ function offlineFindings(asc: Asc, listing: string, shown: string): number {
     });
   }
   printFindings(found, "asc metadata validate");
-  if (findings.length + found.length === 0) {
+  if (ruled + found.length === 0) {
     console.log(
       `store listing — ${shown} keeps every rule, and asc metadata validate finds nothing.`,
     );
   }
-  return findings.length + found.length;
+  return ruled + found.length;
 }
 
 /** The app's one editable version, or the run ends. Its directory, when the listing has one, is named after it. */
@@ -409,6 +425,19 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
   const site: Site = { asc, root, listing, shown };
   if (options.stats) {
     printStats(site);
+    return;
+  }
+  if (options.offline) {
+    runOffline({
+      shown,
+      offline: () => {
+        const found = ruleFindings(listing);
+        if (found === 0) {
+          console.log(`store listing — ${shown} keeps every rule.`);
+        }
+        return found;
+      },
+    });
     return;
   }
   if (options.pull) {

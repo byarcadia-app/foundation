@@ -216,6 +216,7 @@ describe("parseOptions", () => {
     expect(parseOptions([])).toEqual({
       check: false,
       confirm: false,
+      offline: false,
       shots: undefined,
       listing: undefined,
       app: undefined,
@@ -224,6 +225,9 @@ describe("parseOptions", () => {
   it("refuses --check with --confirm and an unknown flag", () => {
     expect(() => parseOptions(["--check", "--confirm"])).toThrow(/usage: bascripts store shots/);
     expect(() => parseOptions(["--apply"])).toThrow(/usage: bascripts store shots/);
+  });
+  it.each(["--check", "--confirm"])("refuses --offline with %s", (flag) => {
+    expect(() => parseOptions(["--offline", flag])).toThrow(/cannot be combined/);
   });
 });
 

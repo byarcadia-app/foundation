@@ -100,6 +100,22 @@ through `asc`. Each prints a plan by default, `--check` exits 1 on a finding, a 
 and `--confirm` applies it after a `y` at a terminal, so an agent and CI never write to the store.
 A refusal and a failed `asc` call print `store <command> — <why>` and exit 1; a bad flag does too.
 
+Each command also takes `--offline`: it runs the command's offline checks and nothing else, never
+calls `asc` and needs neither `asc` nor `eas.json`. It exits 0 when they pass and 1 with the
+findings when they fail, and a refusal when combined with `--check`, `--confirm`, `--pull` or
+`--stats`. `bascripts store <command> --offline` is the command for an app's Gate, which runs with
+no `asc` and no network.
+
+```json
+{
+  "scripts": {
+    "listing:check": "bascripts store listing --offline",
+    "shots:check": "bascripts store shots --offline",
+    "pricing:check": "bascripts store pricing --offline"
+  }
+}
+```
+
 ### The data
 
 The commands read these paths under the root, the git top level of the directory they run in. A
@@ -128,7 +144,7 @@ before it reads the store. A reply of an unexpected shape fails the run.
 
 ### `bascripts store listing`
 
-`bascripts store listing [--check | --confirm | --pull | --stats] [--listing <dir>] [--app <id>]`
+`bascripts store listing [--check | --confirm | --pull | --stats | --offline] [--listing <dir>] [--app <id>]`
 holds `store/listing/` to its rules, then compares it with the editable version in App Store
 Connect.
 
@@ -142,30 +158,33 @@ Connect.
   It refuses over uncommitted edits in `app-info/` and `version/`.
 - **`--stats`.** Prints, offline, the limit each field uses, the words a locale repeats in its name,
   subtitle and keywords, and the keyword fields two locales share.
+- **`--offline`.** Only the offline rules, no `asc metadata validate`: exit 1 on any finding.
 
 Zero or several editable versions is a refusal, and so is a locale only App Store Connect holds: the
 command never deletes one.
 
 ### `bascripts store shots`
 
-`bascripts store shots [--check | --confirm] [--shots <dir>] [--listing <dir>] [--app <id>]` holds
+`bascripts store shots [--check | --confirm | --offline] [--shots <dir>] [--listing <dir>] [--app <id>]` holds
 the Store shot files to their rules, then compares them with the editable version's screenshot sets
 in App Store Connect. A shot uploads once to the App Asset Library under its name and a hash of its
 bytes, so a drift is a difference of names. The locales come from `store/listing/listing.json`.
 
 The rules: one to ten 6.9" `<NN>-<slug>.png` per locale, optionally `duo/` and `universal.png`, each
-a PNG at its size, the same file names in every locale. Rendering the shots stays with the app.
+a PNG at its size, the same file names in every locale. `--offline` runs these rules alone.
+Rendering the shots stays with the app.
 
 ### `bascripts store pricing`
 
-`bascripts store pricing [--check | --confirm] [--prices <file>] [--app <id>]` pushes
+`bascripts store pricing [--check | --confirm | --offline] [--prices <file>] [--app <id>]` pushes
 `store/pricing/prices.json` to App Store Connect as a price schedule. The file holds `base` (a
 territory and its price), `territories` (a price by hand per territory) and the rule's numbers
 `priceLevels`. Only the prices by hand reach the store; every other territory keeps Apple's
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
 whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
 unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
-default. How the file's numbers come to be stays with the app.
+default. `--offline` checks only the shape of the file. How the file's numbers come to be stays
+with the app.
 
 ## What it leaves to the app
 

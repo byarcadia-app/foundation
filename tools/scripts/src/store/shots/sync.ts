@@ -10,7 +10,13 @@ import { parseArgs } from "node:util";
 import * as z from "zod/mini";
 
 import { appIdOf } from "#src/store/app.ts";
-import { type Assessment, readEditableVersion, runFlow, type Tools } from "#src/store/apply.ts";
+import {
+  type Assessment,
+  readEditableVersion,
+  runFlow,
+  runOffline,
+  type Tools,
+} from "#src/store/apply.ts";
 import { type Asc, AscError } from "#src/store/asc.ts";
 import { withDefault } from "#src/store/defaults.ts";
 import { LISTING, loadSettings } from "#src/store/listing/rules.ts";
@@ -34,11 +40,12 @@ import {
 } from "./plan.ts";
 
 const USAGE =
-  "usage: bascripts store shots [--check | --confirm] [--shots <dir>] [--listing <dir>] [--app <id>]";
+  "usage: bascripts store shots [--check | --confirm | --offline] [--shots <dir>] [--listing <dir>] [--app <id>]";
 
 export type Options = {
   check: boolean;
   confirm: boolean;
+  offline: boolean;
   shots: string | undefined;
   listing: string | undefined;
   app: string | undefined;
@@ -94,6 +101,7 @@ export function parseOptions(argv: string[]): Options {
   let values: {
     check?: boolean;
     confirm?: boolean;
+    offline?: boolean;
     shots?: string;
     listing?: string;
     app?: string;
@@ -104,6 +112,7 @@ export function parseOptions(argv: string[]): Options {
       options: {
         check: { type: "boolean" },
         confirm: { type: "boolean" },
+        offline: { type: "boolean" },
         shots: { type: "string" },
         listing: { type: "string" },
         app: { type: "string" },
@@ -115,9 +124,15 @@ export function parseOptions(argv: string[]): Options {
   if (values.check === true && values.confirm === true) {
     fail(`--check reads App Store Connect and --confirm writes to it; pass one — ${USAGE}`);
   }
+  if (values.offline === true && (values.check || values.confirm)) {
+    fail(
+      `--offline checks the files and reads no store: it cannot be combined with --check or --confirm — ${USAGE}`,
+    );
+  }
   return {
     check: values.check ?? false,
     confirm: values.confirm ?? false,
+    offline: values.offline ?? false,
     shots: values.shots,
     listing: values.listing,
     app: values.app,
@@ -414,6 +429,10 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
   }
   const shown = shownPath(root, shots);
   const site: Site = { asc, root, shots, shown, locales: settings.locales, brand: settings.brand };
+  if (options.offline) {
+    runOffline({ shown, offline: () => offlineFindings(shots, shown, settings.locales) });
+    return;
+  }
   await runFlow(
     options,
     {
