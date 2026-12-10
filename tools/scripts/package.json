@@ -1,8 +1,9 @@
 {
   "name": "@byarcadia-app/scripts",
   "version": "0.1.0",
-  "description": "The stack scripts of a byArcadia Expo app, one `bascripts` subcommand each: MCP server setup, skills sync and generated types.",
+  "description": "The stack scripts of a byArcadia Expo app, one `bascripts` subcommand each: MCP server setup, skills sync, generated types and the App Store Connect sync of its store data.",
   "keywords": [
+    "app-store-connect",
     "expo",
     "mcp",
     "react-native",
