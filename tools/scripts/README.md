@@ -186,6 +186,30 @@ unless `ASC_TIMEOUT` says otherwise, because a page of price points can take lon
 default. `--offline` checks only the shape of the file. How the file's numbers come to be stays
 with the app.
 
+## `@byarcadia-app/scripts/store`
+
+An app that derives its prices itself reads the store through the modules `bascripts store pricing`
+is built on, so the app and the command cannot drift on the pinned `asc` version or on how a price
+ladder is read.
+
+```ts
+import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/store";
+```
+
+| export                                          | what it does                                                                                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`       | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
+| `Asc`, `Runner`, `Exit`, `AscError`             | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
+| `readLadder(asc, app, territory)`               | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `pointAt(ladder, territory, price)`             | the price point of a price in that ladder, or a `Refusal`                                                                     |
+| `readEqualized(asc, point)`                     | Apple's equalized prices of a price point, in cents, by territory                                                             |
+| `allowSlowPages()`                              | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
+| `appIdOf(app, root)`                            | the app's id from `app`, else `eas.json` under `root`                                                                         |
+| `Refusal`, `runScript(name, main)`, `shownPath` | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
+| `repositoryRoot(cwd)`                           | the git top level of `cwd`                                                                                                    |
+
+The pricing policy that derives `prices.json`, its rule and its data, is not exported.
+
 ## What it leaves to the app
 
 - **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has

@@ -30,6 +30,7 @@
     "#test/*": "./test/*"
   },
   "exports": {
+    "./store": "./dist/store.js",
     "./package.json": "./package.json"
   },
   "scripts": {

@@ -65,7 +65,7 @@ export function allowSlowPages(env: Record<string, string | undefined> = process
 }
 
 /** Today's date in App Store Connect, which counts days in US Pacific time. */
-export function storeToday(now = new Date()): string {
+export function storeToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
 }
 
@@ -86,7 +86,11 @@ export function readBaseTerritory(asc: Asc, app: string): string {
 }
 
 /** The prices the schedule sets by hand that apply today or later, in the order Apple lists them. */
-export function readManualPrices(asc: Asc, app: string, today = storeToday()): ManualPrice[] {
+export function readManualPrices(
+  asc: Asc,
+  app: string,
+  today: string = storeToday(),
+): ManualPrice[] {
   const reply = onePage(
     asc.json(
       [
@@ -199,8 +203,19 @@ export function readEqualized(asc: Asc, point: Point): Map<string, number> {
 /** A schedule to write: its base territory and the price point of every price set by hand, by territory. */
 export type Schedule = { base: string; points: Map<string, Point> };
 
+/** A resource of the request that replaces the schedule: its type, its id when it has one, what it holds and what it relates to. */
+type Resource = {
+  type: string;
+  id?: string;
+  attributes?: object;
+  relationships?: Record<string, { data: Resource | Resource[] }>;
+};
+
 /** The body of the one request that replaces the schedule: every price set by hand, from today on. */
-export function scheduleBody(app: string, { base, points }: Schedule) {
+export function scheduleBody(
+  app: string,
+  { base, points }: Schedule,
+): { data: Resource; included: Resource[] } {
   const ids = [...points.keys()].map((territory) => `\${price-${territory}}`);
   return {
     data: {
