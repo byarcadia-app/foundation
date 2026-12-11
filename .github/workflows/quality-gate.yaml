@@ -11,8 +11,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Least privilege, but `contents: read` is mandatory: this repo is private, so an empty block
-# leaves GITHUB_TOKEN unable to read it and checkout fails with "Repository not found".
+# Least privilege: checkout needs `contents: read`.
 permissions:
   contents: read
 
