@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/biometrics",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Biometric unlock for Expo apps on expo-local-authentication: the device check, the prompt, and a lock that re-arms in the background.",
   "keywords": [
     "biometrics",

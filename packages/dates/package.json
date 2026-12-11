@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/dates",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels, for React Native apps.",
   "keywords": [
     "calendar",

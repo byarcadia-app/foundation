@@ -1,5 +1,11 @@
 # @byarcadia-app/scripts
 
+## 0.4.1
+
+### Patch Changes
+
+- 1e4d86e: The npm page links to the repository's issues, where a bug or a change is reported. The release carries npm provenance: the registry shows the commit and the workflow run it was built from.
+
 ## 0.4.0
 
 ### Minor Changes
