@@ -43,4 +43,15 @@ type I18n<Language extends string> = {
  * the app's `init`: i18next builds each language's rule on first use and keeps it.
  */
 export declare function createI18n<Language extends string>(config: I18nConfig<Language>): I18n<Language>;
-export type { DeviceLocale, I18n, I18nConfig, PluralOperands, PluralRule };
+/** The plural categories i18next appends to a key, such as `items_few`. */
+type PluralSuffix = "zero" | "one" | "two" | "few" | "many" | "other";
+type StripPlural<K extends string> = K extends `${infer Base}_${PluralSuffix}` ? Base : K;
+type BaseKeys<T, Prefix extends string = ""> = { [K in keyof T & string]: T[K] extends string ? `${Prefix}${StripPlural<K>}` : BaseKeys<T[K], `${Prefix}${K}.`>; }[keyof T & string];
+type FullKeys<T, Prefix extends string = ""> = { [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : FullKeys<T[K], `${Prefix}${K}.`>; }[keyof T & string];
+type PluralBases<T> = FullKeys<T> extends (infer K) ? (K extends `${infer Base}_other` ? Base : never) : never;
+type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+/** `true` when both bundles hold the same dotted keys, plural suffixes aside; `false` otherwise. */
+type SameKeys<A, B> = Equal<BaseKeys<A>, BaseKeys<B>>;
+/** `true` when the bundle holds every listed plural form of each plural key of the source. */
+type HasPluralForms<Source, Bundle, Forms extends PluralSuffix> = [`${PluralBases<Source>}_${Forms}`] extends [FullKeys<Bundle>] ? true : false;
+export type { DeviceLocale, HasPluralForms, I18n, I18nConfig, PluralOperands, PluralRule, PluralSuffix, SameKeys };

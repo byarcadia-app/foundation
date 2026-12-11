@@ -214,6 +214,18 @@ export const czechPluralRule: PluralRule = {
 
 <!-- /README.md#plural-rules -->
 
+## Check the bundles at compile time
+
+`SameKeys<A, B>` and `HasPluralForms<Source, Bundle, Forms>` are type-only exports. Assert both for
+each language bundle against English, as the README's "Checking bundles at compile time" section
+shows:
+
+- `SameKeys<typeof en, typeof pl>` is `true` when both hold the same dotted keys, plural suffixes
+  aside.
+- `HasPluralForms<typeof en, typeof pl, "one" | "few" | "many" | "other">` is `true` when `pl` holds
+  every listed `PluralSuffix` for each plural key of `en`.
+- Wrap each in `Assert<T extends true>`, so a missing key fails the app's type check.
+
 ## Plural rules before init
 
 i18next builds a language's plural rule the first time it counts in that language, and keeps it,
