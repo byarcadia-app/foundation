@@ -13,6 +13,7 @@ type FullKeys<T, Prefix extends string = ""> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : FullKeys<T[K], `${Prefix}${K}.`>;
 }[keyof T & string];
 
+// i18next requires `_other` on every plural key, so it marks the plural bases.
 type PluralBases<T> =
   FullKeys<T> extends infer K ? (K extends `${infer Base}_other` ? Base : never) : never;
 
