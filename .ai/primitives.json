@@ -385,6 +385,14 @@
       "docs": ["packages/i18n/README.md#createi18n", "packages/i18n/README.md#the-init-options"]
     },
     {
+      "id": "i18n-bundle-types",
+      "name": "The bundle types SameKeys and HasPluralForms",
+      "group": "i18n",
+      "summary": "Type-only checks that a language bundle holds the keys and plural forms of the source bundle",
+      "code": ["packages/i18n/src/bundle-types.ts"],
+      "docs": ["packages/i18n/README.md#checking-bundles-at-compile-time"]
+    },
+    {
       "id": "i18n-plural-rules",
       "name": "The plural rules and their shim",
       "group": "i18n",
@@ -416,6 +424,14 @@
         "packages/store-review/README.md#when-it-asks",
         "packages/store-review/README.md#errors"
       ]
+    },
+    {
+      "id": "store-review-days-opened",
+      "name": "The days opened option",
+      "group": "store-review",
+      "summary": "Counts the distinct days the app opened and holds the first ask until the count is reached",
+      "code": ["packages/store-review/src/days-opened.ts"],
+      "docs": ["packages/store-review/README.md#days-opened"]
     },
     {
       "id": "store-review-skill",
