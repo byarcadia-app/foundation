@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/oxlint-config",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "oxlint preset for Expo apps: the categories and rules byArcadia's apps share.",
   "keywords": [
     "expo",
