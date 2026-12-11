@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { runCli } from "@byarcadia-app/tool-shared/command";
 
+import { liveEnvironment, licences, parseLicences } from "./licences/command.ts";
 import { mcpSetup } from "./mcp-setup.ts";
 import { skillsSync } from "./skills-sync.ts";
 import { isStoreCommand, runStoreCommand } from "./store/cli.ts";
@@ -14,6 +15,9 @@ const SUBCOMMANDS: Record<string, Subcommand> = {
   types,
 };
 
+const USAGE =
+  "Usage: bascripts mcp setup | skills sync | types | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing";
+
 const [group, ...rest] = process.argv.slice(2);
 
 // A store command takes flags and runs async, so it leaves the one-word `runCli` path.
@@ -21,9 +25,14 @@ if (group === "store" && isStoreCommand(rest[0])) {
   process.exitCode = await runStoreCommand(rest, process.cwd());
 } else {
   runCli({
-    usage:
-      "Usage: bascripts mcp setup | skills sync | types | store listing | store shots | store pricing",
+    usage: USAGE,
     parse: (args) => {
+      if (args[0] === "licences") {
+        const options = parseLicences(args.slice(1));
+        return options === undefined
+          ? undefined
+          : (root: string) => licences(root, options, liveEnvironment(root));
+      }
       const subcommand = args.join(" ");
       return Object.hasOwn(SUBCOMMANDS, subcommand) ? SUBCOMMANDS[subcommand] : undefined;
     },

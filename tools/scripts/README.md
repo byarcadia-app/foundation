@@ -2,14 +2,15 @@
 
 The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin each: `mcp setup`
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
-writes the declaration files the typecheck reads, and `store listing`, `store shots` and
-`store pricing` sync the app's store data with App Store Connect. Each is a script the next app
-would write again.
+writes the declaration files the typecheck reads, `licences` writes and checks the acknowledgements
+file, and `store listing`, `store shots` and `store pricing` sync the app's store data with App
+Store Connect. Each is a script the next app would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
-`41af109`, and from its
-`scripts/store/`, at `d0a292b`.
+`41af109`, from its
+`scripts/store/`, at `d0a292b`, and from its
+`scripts/generate/acknowledgements.mjs`, at `c8cac39`.
 Daylight Arc installs the Tool in place of them
 ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
@@ -27,6 +28,8 @@ pnpm add -D -E @byarcadia-app/scripts
     "mcp:setup": "bascripts mcp setup",
     "skills:sync": "bascripts skills sync",
     "generate:types": "bascripts types",
+    "acknowledgements": "bascripts licences",
+    "acknowledgements:check": "bascripts licences --check",
     "store:listing": "bascripts store listing",
     "store:shots-sync": "bascripts store shots",
     "store:pricing": "bascripts store pricing"
@@ -35,7 +38,7 @@ pnpm add -D -E @byarcadia-app/scripts
 ```
 
 `bascripts` works on the app in its working directory, which a `package.json` script makes the app's
-root. The `store` commands work on the git top level of the directory they run in. It lists no CLI
+root. `licences` also runs `expo` and `expo-modules-autolinking` from there. The `store` commands work on the git top level of the directory they run in. It lists no CLI
 of the app as a dependency: it runs `claude` and `asc` from the `PATH`, and `skills` and `uniwind`
 from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
 installs `skills`, `uniwind` and `expo-router` itself. A subcommand that cannot find one exits 1 and
@@ -92,6 +95,48 @@ so the typecheck needs them. All three are gitignored, at the paths of the Layer
 
 It exits 1 when expo-router produces no route declaration, when a module it reads from expo-router
 is missing a function it calls, and with the code of `uniwind` when that fails.
+
+## `bascripts licences`
+
+`bascripts licences [--check] [--file <path>] [--standard <dir>]` writes the licence of every
+package the release app ships, and of its works outside `node_modules`, to one file the app shows in
+its acknowledgements screens. Every App Store app owes that list. The command does not show it: the
+loader, the screens and the featured list stay in the app.
+
+A package is on the list when the production iOS bundle holds a file of it, or when autolinking
+builds its native code into the release app: `expo-font` ships native code the bundle may never
+import. The bundle comes from `expo export --platform ios --source-maps`, run with no `EXPO_PUBLIC_*`
+variable and no `.env.local`, so the list is the same on every machine. The packages are the ones
+the root's `dependencies` reach in `node_modules`, so a build tool a production dependency also
+installs stays off the list, and so does a platform binary (`os`, `cpu` or `libc` in its
+`package.json`) and an optional dependency that is not installed.
+
+Each entry is one name and licence text with all its versions. The text is the package's own
+`LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` files, then its `NOTICE`; a package that ships none
+gets the standard text of its licence, with its author as holder. A licence with `AND` takes the
+standard text of each term, one with `OR` the first term it has a standard text for. A package that
+ships only the Apache-2.0 header gets the full Apache-2.0 text after it. Each text is stored once,
+in `texts`, and an entry points to it by index.
+
+| flag               | meaning                                                                                      | default                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `--file <path>`    | the file it writes, from the app's root                                                      | `assets/acknowledgements/licences.json` |
+| `--standard <dir>` | the standard licence texts, `<id>.txt` each, `<id>` an SPDX id such as `MIT` or `Apache-2.0` | `assets/acknowledgements/standard`      |
+| `--check`          | write nothing; exit 1 when the written file differs from what the command collects           |                                         |
+
+`--check` is the app's Gate step. It does not export the bundle again: it takes the packages the
+written file lists as the bundle, adds the native packages autolinking resolves now, and collects
+the licences of that set. The written file and the collected one must be the same bytes. A bump
+that changes a licence text, a version or the native code makes it fail with
+`licences: <file> is stale: run \`bascripts licences\` and commit it`; a listed package that
+`node_modules` no longer holds at that version fails too. The command exits 1 when a direct
+dependency neither ships nor stands in the app's unshipped list, when a package names no licence
+and the app names none for it, and when a licence has no standard text.
+
+The defaults are Daylight Arc's. The works outside `node_modules` (GeoNames, Space Grotesk and
+Unicode CLDR), the licence of `suncalc`, which its `package.json` does not name, and the two direct
+dependencies the release app never ships (`react-dom`, `tailwindcss`) are Daylight Arc's own and
+live in the Tool's source until a second app needs its own.
 
 ## `bascripts store`
 
