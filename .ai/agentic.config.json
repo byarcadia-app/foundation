@@ -38,7 +38,25 @@
       "pinned-actions": true,
       "temporal-language": true,
       "decision-records": true,
-      "file-size-ratchet": true,
+      "file-size-ratchet": {
+        "groups": [
+          {
+            "name": "tests",
+            "maxLines": 2000,
+            "files": ["**/{test,tests,__tests__}/**", "**/*.{test,spec}.*"]
+          },
+          {
+            "name": "source",
+            "maxLines": 500,
+            "files": [
+              "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,sh}",
+              "!(packages)/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,sh}",
+              "packages/*/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,sh}",
+              "packages/*/!(api-report)/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,sh}"
+            ]
+          }
+        ]
+      },
       "skill-sections": true,
       "comment-budget": {
         "roots": [
