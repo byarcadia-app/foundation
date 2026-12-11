@@ -37,12 +37,12 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "oxc-parser": "0.159.0",
+    "oxc-parser": "0.160.0",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@byarcadia-app/tool-shared": "workspace:*",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "vite-plus": "catalog:"
   }
 }
