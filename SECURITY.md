@@ -7,8 +7,9 @@ latest minor; an older minor gets none.
 
 ## Reporting a vulnerability
 
-Never report a vulnerability in a public issue, pull request or comment. Email
-**contact@byarcadia.app** with:
+Never report a vulnerability in a public issue, pull request or comment. Open a
+[private report](https://github.com/byarcadia-app/foundation/security/advisories/new), or email
+**contact@byarcadia.app**, with:
 
 - the Package or Tool, and its version;
 - what the vulnerability lets someone do;

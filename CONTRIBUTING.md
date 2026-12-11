@@ -5,9 +5,16 @@ its terms: a Package runs inside an app, a Tool runs on Node while an app or a P
 linted or tested. Each one is versioned on its own, and each one that is not private is published to
 npm under `@byarcadia-app/*`.
 
-Bug reports, fixes and documentation are welcome. Everyone who takes part follows the
+Foundation is built for byArcadia's apps and shared as it is: issues are welcome and answered when
+there is time. Everyone who takes part follows the
 [Code of Conduct](CODE_OF_CONDUCT.md). Report a vulnerability as [`SECURITY.md`](SECURITY.md) says,
 never in a public issue.
+
+## Issues, not pull requests
+
+Open an issue for a bug, a gap in a Package or a Tool, or an idea. Pull requests from outside the
+repository are not merged: a fix worth having comes back as an issue, with the reproduction, and
+lands from here.
 
 ## Before you start
 
@@ -62,14 +69,16 @@ API report needs and how a release publishes.
 
 ## Pull requests
 
+A maintainer's pull request carries:
+
 - One logical change, which closes its issue: `Closes #<n>` in the description.
 - The [pull request template](.github/PULL_REQUEST_TEMPLATE.md) filled in: why, what changes, and
   what you ran.
 - `pnpm check` passes.
 - A changeset and an updated API report when the change needs them.
 
-A maintainer reviews it and squash-merges it once CI is green.
+It is squash-merged once CI is green.
 
 ## License
 
-By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
+By contributing, you agree that what you contribute is licensed under the [MIT License](LICENSE).

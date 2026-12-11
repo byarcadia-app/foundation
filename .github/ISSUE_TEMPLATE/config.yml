@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Report a vulnerability
     url: https://github.com/byarcadia-app/foundation/blob/main/SECURITY.md
-    about: Never in a public issue. Email contact@byarcadia.app, as the security policy says.
+    about: Never in a public issue. Open a private report or email contact@byarcadia.app, as the security policy says.
