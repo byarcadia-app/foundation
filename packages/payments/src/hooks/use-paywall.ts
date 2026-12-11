@@ -22,7 +22,10 @@ export type MainPaywallOptions = {
   annualOffer?: PurchasesPackage | undefined;
 } & SharedPaywallOptions;
 
-/** The rescue paywall: one discounted package. */
+/**
+ * The rescue paywall: one discounted package, `rescueOffer` or `rescueLifetimeOffer` of
+ * `useOfferings`. Its package type names the plan the purchase events carry.
+ */
 export type RescuePaywallOptions = {
   variant: "rescue";
   rescueOffer?: PurchasesPackage | undefined;
@@ -43,9 +46,9 @@ type MainPaywallResult = {
 } & PaywallActions;
 
 /**
- * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen
- * plan, `"rescue"` sells its single package. A purchase and a restore resolve the outcome of
- * `usePurchaseFlow`; a purchase with no offer for the chosen plan resolves `"failed"` and does nothing else.
+ * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen plan,
+ * monthly or annual; `"rescue"` sells its one package, annual or lifetime. A purchase or restore
+ * resolves `usePurchaseFlow`'s outcome; with no offer for the chosen plan it resolves `"failed"`.
  */
 export function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export function usePaywall(options: RescuePaywallOptions): PaywallActions;
@@ -54,7 +57,7 @@ export function usePaywall(
 ): MainPaywallResult | PaywallActions {
   const { onClose, termsUrl, privacyUrl } = options;
   const isRescue = options.variant === "rescue";
-  const { onTrackEvent } = usePaymentsInternals("usePaywall");
+  const { onTrackEvent, purchases } = usePaymentsInternals("usePaywall");
   const { purchase, restore, pending } = usePurchaseFlow<"paywall" | "rescue_paywall">(
     isRescue ? "rescue_paywall" : "paywall",
   );
@@ -72,7 +75,15 @@ export function usePaywall(
 
   const handlePurchasePackage = async (): Promise<PurchaseOutcome> => {
     if (options.variant === "rescue") {
-      return options.rescueOffer ? purchase(options.rescueOffer, "rescue") : "failed";
+      const { rescueOffer } = options;
+
+      if (!rescueOffer) {
+        return "failed";
+      }
+
+      const isLifetime = rescueOffer.packageType === purchases.PACKAGE_TYPE.LIFETIME;
+
+      return purchase(rescueOffer, isLifetime ? "rescue_lifetime" : "rescue");
     }
 
     const offer = subscriptionType === "monthly" ? options.monthlyOffer : options.annualOffer;

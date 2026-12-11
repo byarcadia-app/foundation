@@ -58,10 +58,17 @@ const savingsPercentage = (
   return Math.floor(((price - cheaper) / price) * 100);
 };
 
+const findPackage = (
+  packages: PurchasesPackage[] | undefined,
+  type: PurchasesPackage["packageType"],
+): PurchasesPackage | undefined => packages?.find((pkg) => pkg.packageType === type);
+
 type Offers = {
   monthlyOffer?: PurchasesPackage | undefined;
   annualOffer?: PurchasesPackage | undefined;
+  lifetimeOffer?: PurchasesPackage | undefined;
   rescueOffer?: PurchasesPackage | undefined;
+  rescueLifetimeOffer?: PurchasesPackage | undefined;
   monthlyHasTrial: boolean;
   annualHasTrial: boolean;
 };
@@ -72,25 +79,42 @@ type UseOfferingsResult = {
   refetch: () => void;
   monthlyOffer: PurchasesPackage | undefined;
   annualOffer: PurchasesPackage | undefined;
+  /** The Lifetime unlock of the default offering. */
+  lifetimeOffer: PurchasesPackage | undefined;
+  /** The annual plan of the rescue offering. */
   rescueOffer: PurchasesPackage | undefined;
+  /** The Lifetime unlock of the rescue offering. */
+  rescueLifetimeOffer: PurchasesPackage | undefined;
   monthlyHasTrial: boolean;
   annualHasTrial: boolean;
   annualDiscountPercentage: number | undefined;
   rescueOffsetDiscountPercentage: number | undefined;
+  /** How much `rescueLifetimeOffer` saves over `lifetimeOffer`, floored. */
+  rescueLifetimeDiscountPercentage: number | undefined;
 };
 
 const NO_OFFERS: Offers = { monthlyHasTrial: false, annualHasTrial: false };
 
 /**
- * The default and rescue offerings, whether this person can still get each free trial, and the
- * savings between plans. Loading from the first render until everything has arrived.
+ * The plans of the default and rescue offerings, whether this person can still get each free trial,
+ * and the savings between plans. Loading from the first render until everything has arrived.
  */
 export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult => {
   const { purchases, offerings: offeringIds, onError } = usePaymentsInternals("useOfferings");
   const { isReady, initError } = usePayments();
 
-  const [{ monthlyOffer, annualOffer, rescueOffer, monthlyHasTrial, annualHasTrial }, setOffers] =
-    useState<Offers>(NO_OFFERS);
+  const [
+    {
+      monthlyOffer,
+      annualOffer,
+      lifetimeOffer,
+      rescueOffer,
+      rescueLifetimeOffer,
+      monthlyHasTrial,
+      annualHasTrial,
+    },
+    setOffers,
+  ] = useState<Offers>(NO_OFFERS);
   // Starts true: until the SDK is ready and the first fetch settles, there is nothing to show yet.
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<PaymentsError | null>(null);
@@ -117,12 +141,10 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
         const defaultPackages = offerings.all[offeringIds.default]?.availablePackages;
         const rescuePackages = offerings.all[offeringIds.rescue]?.availablePackages;
 
-        const monthly = defaultPackages?.find(
-          (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.MONTHLY,
-        );
-        const annual = defaultPackages?.find(
-          (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.ANNUAL,
-        );
+        const { MONTHLY, ANNUAL, LIFETIME } = purchases.PACKAGE_TYPE;
+        const monthly = findPackage(defaultPackages, MONTHLY);
+        const annual = findPackage(defaultPackages, ANNUAL);
+        // A Lifetime unlock has no trial, so the store is never asked about one.
         const trials = await findTrials(purchases, [monthly, annual], onError);
 
         if (!isCurrent) {
@@ -132,9 +154,9 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
         setOffers({
           monthlyOffer: monthly,
           annualOffer: annual,
-          rescueOffer: rescuePackages?.find(
-            (pkg) => pkg.packageType === purchases.PACKAGE_TYPE.ANNUAL,
-          ),
+          lifetimeOffer: findPackage(defaultPackages, LIFETIME),
+          rescueOffer: findPackage(rescuePackages, ANNUAL),
+          rescueLifetimeOffer: findPackage(rescuePackages, LIFETIME),
           monthlyHasTrial: monthly !== undefined && trials.has(monthly.product.identifier),
           annualHasTrial: annual !== undefined && trials.has(annual.product.identifier),
         });
@@ -174,6 +196,11 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
     [rescueOffer, annualOffer],
   );
 
+  const rescueLifetimeDiscountPercentage = useMemo(
+    () => savingsPercentage(lifetimeOffer?.product.price, rescueLifetimeOffer?.product.price),
+    [lifetimeOffer, rescueLifetimeOffer],
+  );
+
   return {
     // A provider that failed to start never becomes ready, so it must not leave the caller waiting.
     isLoading: initError ? false : isFetching,
@@ -181,10 +208,13 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
     refetch,
     monthlyOffer,
     annualOffer,
+    lifetimeOffer,
     rescueOffer,
+    rescueLifetimeOffer,
     monthlyHasTrial,
     annualHasTrial,
     annualDiscountPercentage,
     rescueOffsetDiscountPercentage,
+    rescueLifetimeDiscountPercentage,
   };
 };

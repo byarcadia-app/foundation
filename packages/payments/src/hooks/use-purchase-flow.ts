@@ -3,7 +3,8 @@ import type { PurchasesPackage } from "react-native-purchases";
 import { type PendingAction, usePaymentsInternals } from "#src/provider/internals.ts";
 import type { PaymentsEventMap, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
 
-type Plan = "monthly" | "annual" | "rescue";
+/** A plan of the default offering, or of the rescue offering: `"rescue"` is its annual plan. */
+type Plan = "monthly" | "annual" | "lifetime" | "rescue" | "rescue_lifetime";
 
 type PurchaseFlow = {
   /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
@@ -15,8 +16,8 @@ type PurchaseFlow = {
 };
 
 const purchaseParams = (plan: Plan): PaymentsEventMap["paywall_purchase_package"] =>
-  plan === "rescue"
-    ? { type: "rescue", is_rescue_offer: true }
+  plan === "rescue" || plan === "rescue_lifetime"
+    ? { type: plan, is_rescue_offer: true }
     : { type: plan, is_rescue_offer: false };
 
 /**

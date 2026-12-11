@@ -8,9 +8,12 @@ import {
   annualPackage,
   customerInfo,
   entitlement,
+  lifetimeEntitlement,
+  lifetimePackage,
   monthlyPackage,
   purchaseResult,
   purchasesError,
+  rescueLifetimePackage,
   rescuePackage,
 } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
@@ -169,13 +172,19 @@ describe("usePurchaseFlow purchase", () => {
 
     await act(async () => {
       await result.current.flow.purchase(monthlyPackage(), "monthly");
+      await result.current.flow.purchase(annualPackage(), "annual");
+      await result.current.flow.purchase(lifetimePackage(), "lifetime");
       await result.current.flow.purchase(rescuePackage(), "rescue");
+      await result.current.flow.purchase(rescueLifetimePackage(), "rescue_lifetime");
     });
 
     expect(onTrackEvent.mock.calls.filter(([name]) => name === "paywall_purchase_package")).toEqual(
       [
         ["paywall_purchase_package", { type: "monthly", is_rescue_offer: false }],
+        ["paywall_purchase_package", { type: "annual", is_rescue_offer: false }],
+        ["paywall_purchase_package", { type: "lifetime", is_rescue_offer: false }],
         ["paywall_purchase_package", { type: "rescue", is_rescue_offer: true }],
+        ["paywall_purchase_package", { type: "rescue_lifetime", is_rescue_offer: true }],
       ],
     );
   });
@@ -219,6 +228,56 @@ describe("usePurchaseFlow purchase", () => {
       "paywall_purchase_package",
       "customerInfoUpdated",
       "paywall_purchase_success",
+    ]);
+  });
+});
+
+describe("usePurchaseFlow with a Lifetime unlock", () => {
+  it.each([
+    ["lifetime", lifetimePackage, false],
+    ["rescue_lifetime", rescueLifetimePackage, true],
+  ] as const)(
+    "resolves purchased for %s, tracks it and makes the person a lifetime buyer",
+    async (plan, pack, isRescueOffer) => {
+      const { result, onTrackEvent, onError } = await renderFlow();
+      vi.mocked(purchases.purchasePackage).mockResolvedValue(
+        purchaseResult(customerInfo([lifetimeEntitlement]), pack()),
+      );
+
+      let outcome;
+      await act(async () => {
+        outcome = await result.current.flow.purchase(pack(), plan);
+      });
+
+      expect(outcome).toBe("purchased");
+      expect(result.current.payments).toMatchObject({
+        isPro: true,
+        isLifetime: true,
+        isInTrial: false,
+        expirationDate: null,
+      });
+      expect(onTrackEvent.mock.calls).toEqual([
+        ["paywall_purchase_package", { type: plan, is_rescue_offer: isRescueOffer }],
+        ["paywall_purchase_success", { type: plan, is_rescue_offer: isRescueOffer }],
+      ]);
+      expect(onError).not.toHaveBeenCalled();
+    },
+  );
+
+  it("resolves restored when the store brings the Lifetime unlock back", async () => {
+    const { result, onTrackEvent } = await renderFlow();
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([lifetimeEntitlement]));
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.flow.restore();
+    });
+
+    expect(outcome).toBe("restored");
+    expect(result.current.payments).toMatchObject({ isPro: true, isLifetime: true });
+    expect(onTrackEvent.mock.calls).toEqual([
+      ["restore_purchases", { source: "settings" }],
+      ["restore_purchases_success", { source: "settings" }],
     ]);
   });
 });

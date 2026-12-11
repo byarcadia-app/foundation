@@ -1,16 +1,24 @@
-import { a as PaymentsPurchases, c as PaymentsError, i as PaymentsEventParams, l as PaymentsErrorCode, n as PaymentsEvent, o as PurchaseOutcome, r as PaymentsEventMap, s as RestoreOutcome, t as PaymentsConfig, u as PaymentsOperation } from "./types-BqnhgUIb.js";
+import { a as PaymentsPurchases, c as PaymentsError, i as PaymentsEventParams, l as PaymentsErrorCode, n as PaymentsEvent, o as PurchaseOutcome, r as PaymentsEventMap, s as RestoreOutcome, t as PaymentsConfig, u as PaymentsOperation } from "./types-oPLiOoUT.js";
 import { JSX, ReactNode } from "react";
 import { PurchasesPackage } from "react-native-purchases";
 type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
+  /** The entitlement has no end date: a Lifetime unlock. Always false while `devOverride` stands in. */
+  isLifetime: boolean;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
   isReady: boolean;
   /** Customer info has arrived, so `isPro` and `isInTrial` are known. */
   isCustomerInfoLoaded: boolean;
-  /** When the entitlement ends, in ISO 8601 — the trial's end while in a trial. */
+  /**
+   * When the entitlement ends, in ISO 8601: the trial's end while in a trial. Null without the
+   * entitlement, and null with it when it has no end date, a Lifetime unlock.
+   */
   expirationDate: string | null;
-  /** Whether the entitlement renews: false once a trial or subscription is cancelled; null without one. */
+  /**
+   * Whether the entitlement renews: false once a trial or subscription is cancelled; null without
+   * one. It does not tell a Lifetime unlock apart: read `isLifetime`.
+   */
   willRenew: boolean | null;
   /** The `INIT_FAILED` error when the SDK could not start; `isReady` then stays false. */
   initError: PaymentsError | null;
@@ -44,15 +52,22 @@ type UseOfferingsResult = {
   refetch: () => void;
   monthlyOffer: PurchasesPackage | undefined;
   annualOffer: PurchasesPackage | undefined;
+  /** The Lifetime unlock of the default offering. */
+  lifetimeOffer: PurchasesPackage | undefined;
+  /** The annual plan of the rescue offering. */
   rescueOffer: PurchasesPackage | undefined;
+  /** The Lifetime unlock of the rescue offering. */
+  rescueLifetimeOffer: PurchasesPackage | undefined;
   monthlyHasTrial: boolean;
   annualHasTrial: boolean;
   annualDiscountPercentage: number | undefined;
   rescueOffsetDiscountPercentage: number | undefined;
+  /** How much `rescueLifetimeOffer` saves over `lifetimeOffer`, floored. */
+  rescueLifetimeDiscountPercentage: number | undefined;
 };
 /**
- * The default and rescue offerings, whether this person can still get each free trial, and the
- * savings between plans. Loading from the first render until everything has arrived.
+ * The plans of the default and rescue offerings, whether this person can still get each free trial,
+ * and the savings between plans. Loading from the first render until everything has arrived.
  */
 export declare const useOfferings: (options?: UseOfferingsOptions) => UseOfferingsResult;
 type SubscriptionType = "monthly" | "annual";
@@ -67,7 +82,10 @@ type MainPaywallOptions = {
   monthlyOffer?: PurchasesPackage | undefined;
   annualOffer?: PurchasesPackage | undefined;
 } & SharedPaywallOptions;
-/** The rescue paywall: one discounted package. */
+/**
+ * The rescue paywall: one discounted package, `rescueOffer` or `rescueLifetimeOffer` of
+ * `useOfferings`. Its package type names the plan the purchase events carry.
+ */
 type RescuePaywallOptions = {
   variant: "rescue";
   rescueOffer?: PurchasesPackage | undefined;
@@ -85,14 +103,15 @@ type MainPaywallResult = {
   handleSubscriptionTypeChange: (type: SubscriptionType) => void;
 } & PaywallActions;
 /**
- * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen
- * plan, `"rescue"` sells its single package. A purchase and a restore resolve the outcome of
- * `usePurchaseFlow`; a purchase with no offer for the chosen plan resolves `"failed"` and does nothing else.
+ * Drives a paywall: purchase, restore, close and legal links. `variant: "main"` adds the chosen plan,
+ * monthly or annual; `"rescue"` sells its one package, annual or lifetime. A purchase or restore
+ * resolves `usePurchaseFlow`'s outcome; with no offer for the chosen plan it resolves `"failed"`.
  */
 export declare function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export declare function usePaywall(options: RescuePaywallOptions): PaywallActions;
 type PendingAction = "purchase" | "restore";
-type Plan = "monthly" | "annual" | "rescue";
+/** A plan of the default offering, or of the rescue offering: `"rescue"` is its annual plan. */
+type Plan = "monthly" | "annual" | "lifetime" | "rescue" | "rescue_lifetime";
 type PurchaseFlow = {
   /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
   purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;

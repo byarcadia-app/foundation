@@ -2,7 +2,13 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { createFakePurchases, customerInfo, ENTITLEMENT, entitlement } from "#src/testing/index.ts";
+import {
+  createFakePurchases,
+  customerInfo,
+  ENTITLEMENT,
+  entitlement,
+  lifetimeEntitlement,
+} from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
 import { renderInPayments, type ProviderProps } from "#test/render.tsx";
 import { purchases } from "#test/spied-purchases.ts";
@@ -64,6 +70,7 @@ describe("PaymentsProvider", () => {
       "initError",
       "isCustomerInfoLoaded",
       "isInTrial",
+      "isLifetime",
       "isPro",
       "isReady",
       "managementURL",
@@ -200,6 +207,37 @@ describe("PaymentsProvider", () => {
     expect(result.current.expirationDate).toBeNull();
   });
 
+  it("reads a Lifetime unlock as Pro with no end date and no trial", async () => {
+    const onCustomerInfoUpdated = vi.fn();
+    const { result } = await renderReady({ callbacks: { onCustomerInfoUpdated } });
+
+    act(() => purchases.emitCustomerInfo(customerInfo([lifetimeEntitlement])));
+
+    expect(result.current).toMatchObject({
+      isPro: true,
+      isLifetime: true,
+      isInTrial: false,
+      expirationDate: null,
+    });
+    expect(onCustomerInfoUpdated).toHaveBeenLastCalledWith(expect.anything(), {
+      isPro: true,
+      isInTrial: false,
+      expirationDate: null,
+    });
+  });
+
+  it("reads no Lifetime unlock for a subscriber or a person without the entitlement", async () => {
+    const { result } = await renderReady();
+    expect(result.current.isLifetime).toBe(false);
+
+    act(() => purchases.emitCustomerInfo(customerInfo([lifetimeEntitlement])));
+    act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
+    expect(result.current).toMatchObject({ isPro: true, isLifetime: false });
+
+    act(() => purchases.emitCustomerInfo(customerInfo()));
+    expect(result.current).toMatchObject({ isPro: false, isLifetime: false, expirationDate: null });
+  });
+
   it("exposes whether the entitlement renews, and null without one", async () => {
     const { result } = await renderReady();
     expect(result.current.willRenew).toBeNull();
@@ -227,9 +265,23 @@ describe("PaymentsProvider", () => {
       expect(result.current).toMatchObject({
         isPro: true,
         isInTrial: false,
+        isLifetime: false,
         expirationDate: null,
         willRenew: null,
       });
+    });
+
+    it("hides the store's Lifetime unlock in a development build", async () => {
+      vi.mocked(purchases.getCustomerInfo).mockResolvedValue(customerInfo([lifetimeEntitlement]));
+      const onCustomerInfoUpdated = vi.fn();
+      const { result } = renderInPayments(() => usePayments(), {
+        devOverride: true,
+        callbacks: { onCustomerInfoUpdated },
+      });
+
+      await waitFor(() => expect(onCustomerInfoUpdated).toHaveBeenCalled());
+
+      expect(result.current).toMatchObject({ isPro: true, isLifetime: false });
     });
 
     it("takes Pro away in a development build when false", async () => {

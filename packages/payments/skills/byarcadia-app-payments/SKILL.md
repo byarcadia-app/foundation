@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-payments
-description: "@byarcadia-app/payments: RevenueCat in-app purchases as hooks over the app's own configured SDK: one entitlement, offerings, a paywall and restore. Use when the app adds subscriptions, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it tests a paywall or a restore; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus."
+description: "@byarcadia-app/payments: RevenueCat in-app purchases as hooks over the app's own configured SDK: one entitlement, offerings, a paywall and restore. Use when the app adds subscriptions, a Lifetime unlock, a paywall, a Pro entitlement or a restore button; when it turns a PaymentsError into a report or a message; when it tests a paywall or a restore; when it bumps @byarcadia-app/payments to a version with breaking changes; or when it moves off @byarcadia-app/plutus."
 ---
 
 # @byarcadia-app/payments
@@ -14,11 +14,13 @@ This skill ships inside the Package, so it describes the version installed in
   `Pro`.
 - Its paywall offers a monthly and an annual plan from one offering, and maybe a rescue offer: one
   discounted annual plan from a second offering.
+- It sells a Lifetime unlock, a one-time purchase that grants the same entitlement with no end date,
+  from either offering: see [`references/lifetime.md`](references/lifetime.md).
 - It restores purchases from the paywall or from a settings screen.
 
-Call `react-native-purchases` directly for anything else: consumables, more than two plans,
-`Purchases.logIn`, attributes or attribution ids. The app owns the SDK, so every SDK call stays in
-reach.
+Call `react-native-purchases` directly for anything else: consumables, which grant no entitlement,
+a plan other than monthly, annual or a Lifetime unlock, `Purchases.logIn`, attributes or attribution
+ids. The app owns the SDK, so every SDK call stays in reach.
 
 An app on `@byarcadia-app/plutus` moves to this Package: see
 [From @byarcadia-app/plutus](#from-byarcadia-appplutus).
@@ -54,7 +56,8 @@ never move one the app has.
    union, as `references/events.md` shows, and give each `usePurchaseFlow` call the same union. With
    `@byarcadia-app/analytics`, the app's registry declares each event of the Events table with all
    of its props, or its allowlist drops them: the purchase events' `type` as a `oneOf` of
-   `"monthly"`, `"annual"` and `"rescue"`, and the restore events' `source` as a `oneOf` of
+   `"monthly"`, `"annual"`, `"lifetime"`, `"rescue"` and `"rescue_lifetime"`, and the restore events'
+   `source` as a `oneOf` of
    `"paywall"`, `"rescue_paywall"` and each source of `RestoreSource`. The handler then passes each
    event to `track` as it arrives, one `case` per event.
 8. Run the app's type check, then the app: `usePayments().isReady` turns `true` once the provider
@@ -188,6 +191,7 @@ Each customer info that arrives sets these fields of `usePayments()`, then calls
 | ---------------------- | ------------------------------------------------------------------- |
 | `isPro`                | the entitlement named `entitlementName` is in `entitlements.active` |
 | `isInTrial`            | that entitlement's `periodType` is `TRIAL`                          |
+| `isLifetime`           | `isPro`, and that entitlement's `expirationDate` is `null`          |
 | `expirationDate`       | that entitlement's `expirationDate`, or `null` without one          |
 | `willRenew`            | that entitlement's `willRenew`, or `null` without the entitlement   |
 | `managementURL`        | its `managementURL`                                                 |
@@ -197,8 +201,8 @@ Each customer info that arrives sets these fields of `usePayments()`, then calls
 ### devOverride
 
 In a development build, where `__DEV__` is `true`, `devOverride` stands in for the store. `isPro`
-takes its value, `isCustomerInfoLoaded` is `true`, `isInTrial` is `false`, and `expirationDate` and
-`willRenew` are `null`. `undefined` leaves the store to decide. The provider still reads customer
+takes its value, `isCustomerInfoLoaded` is `true`, `isInTrial` and `isLifetime` are `false`, and
+`expirationDate` and `willRenew` are `null`. `undefined` leaves the store to decide. The provider still reads customer
 info. A Release build ignores the prop, so an override the app stored never grants Pro there.
 
 ### A Test Store key in a Release build
@@ -280,6 +284,7 @@ person cancels resolves `"cancelled"`, and `"busy"` needs no message.
 ## References
 
 - [`references/events.md`](references/events.md): open it when the app sends a purchase, restore or paywall event to its analytics.
+- [`references/lifetime.md`](references/lifetime.md): open it when the app sells a Lifetime unlock, in the store or on a paywall.
 - [`references/testing.md`](references/testing.md): open it when the app tests a paywall, a purchase or a restore.
 
 ## Migrate between versions
@@ -297,6 +302,23 @@ The changelog is the migration guide, and it ships in the Package:
 5. Rename each tracked event the changelog renames in the app's analytics registry and its
    dashboards.
 6. Run the app's type check and tests, then the app.
+
+### The Lifetime plans of 0.8.0
+
+0.8.0 sells a Lifetime unlock and widens two unions for it: the plan `usePurchaseFlow().purchase`
+takes, and the `type` of the purchase events in `PaymentsEventMap`. An app that sells no Lifetime
+unlock still takes these steps:
+
+1. With `@byarcadia-app/analytics`, add `"lifetime"` and `"rescue_lifetime"` to the `oneOf` of
+   `type` in each `paywall_purchase_*` event of the registry. Its allowlist drops a value it does not
+   list, and the type check fails where the handler passes a purchase event to `track`.
+2. Give a `switch` over a purchase event's `type` a case for each, or a `default`.
+3. A test double that implements `PaymentsPurchases` by hand, in place of `createFakePurchases`,
+   adds `LIFETIME: "LIFETIME"` to its `PACKAGE_TYPE`.
+
+`"rescue"` keeps meaning the rescue offering's annual plan, and `paywall_subscription_type_changed`
+keeps `"monthly" | "annual"`, so dashboards hold. `usePayments().expirationDate` is `null` with
+`isPro` `true` for a lifetime buyer: read `isLifetime` there.
 
 ### From @byarcadia-app/plutus
 
@@ -325,16 +347,21 @@ Every hook must be used inside `PaymentsProvider`.
 
 ### usePayments
 
-| field                  | meaning                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                          |
-| `isReady`              | the app configured RevenueCat, and the provider listens to it                 |
-| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known               |
-| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one                    |
-| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one            |
-| `initError`            | the `INIT_FAILED` error when the provider could not start                     |
-| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives |
-| `managementURL`        | the store's subscription management page                                      |
+| field                  | meaning                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                    |
+| `isLifetime`           | the entitlement has no end date: the person bought a Lifetime unlock                    |
+| `isReady`              | the app configured RevenueCat, and the provider listens to it                           |
+| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known                         |
+| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one, and `null` with no end date |
+| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one                      |
+| `initError`            | the `INIT_FAILED` error when the provider could not start                               |
+| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives           |
+| `managementURL`        | the store's subscription management page; `null` without an active subscription         |
+
+`expirationDate` is `null` in two cases: with `isPro` `false`, the person has no entitlement; with
+`isPro` `true`, the entitlement has no end date, and `isLifetime` is `true`. `willRenew` does not tell
+a Lifetime unlock apart, as RevenueCat's SDKs disagree on its value for one: read `isLifetime`.
 
 `usePayments` holds entitlement state only. A purchase and a restore go through
 [`usePurchaseFlow`](#usepurchaseflow).
@@ -352,29 +379,33 @@ const { isLoading, error, refetch, monthlyOffer, annualOffer, annualHasTrial } =
 It loads once the provider is ready, from the offerings the provider's `offerings` prop names. The
 one option, `refetchKey` (`string | number`), loads again when it changes.
 
-| field                            | meaning                                                                                                                                  |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `isLoading`                      | `true` from the first render until the first load settles, and during each later load; `false` at once when the provider failed to start |
-| `error`                          | the provider's `initError`, or else the last load's `OFFERINGS_FAILED`, which a load that succeeds clears                                |
-| `refetch`                        | loads again, such as from a retry button                                                                                                 |
-| `monthlyOffer`, `annualOffer`    | the `MONTHLY` and `ANNUAL` packages of the default offering                                                                              |
-| `rescueOffer`                    | the `ANNUAL` package of the rescue offering                                                                                              |
-| `monthlyHasTrial`                | this person can still get the monthly plan's free trial                                                                                  |
-| `annualHasTrial`                 | this person can still get the annual plan's free trial                                                                                   |
-| `annualDiscountPercentage`       | how much the annual plan saves over a year of the monthly plan, floored; `undefined` when it saves nothing or a price is missing         |
-| `rescueOffsetDiscountPercentage` | how much the rescue offer saves over the annual plan, floored; `undefined` when it saves nothing or a price is missing                   |
+| field                              | meaning                                                                                                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isLoading`                        | `true` from the first render until the first load settles, and during each later load; `false` at once when the provider failed to start                 |
+| `error`                            | the provider's `initError`, or else the last load's `OFFERINGS_FAILED`, which a load that succeeds clears                                                |
+| `refetch`                          | loads again, such as from a retry button                                                                                                                 |
+| `monthlyOffer`, `annualOffer`      | the `MONTHLY` and `ANNUAL` packages of the default offering                                                                                              |
+| `lifetimeOffer`                    | the `LIFETIME` package of the default offering                                                                                                           |
+| `rescueOffer`                      | the `ANNUAL` package of the rescue offering                                                                                                              |
+| `rescueLifetimeOffer`              | the `LIFETIME` package of the rescue offering                                                                                                            |
+| `monthlyHasTrial`                  | this person can still get the monthly plan's free trial                                                                                                  |
+| `annualHasTrial`                   | this person can still get the annual plan's free trial                                                                                                   |
+| `annualDiscountPercentage`         | how much the annual plan saves over a year of the monthly plan, floored; `undefined` when it saves nothing or a price is missing                         |
+| `rescueOffsetDiscountPercentage`   | how much the rescue offer saves over the annual plan, floored; `undefined` when it saves nothing or a price is missing                                   |
+| `rescueLifetimeDiscountPercentage` | how much `rescueLifetimeOffer` saves over `lifetimeOffer`, from each product's `price`, floored; `undefined` when it saves nothing or a price is missing |
 
 A load that fails reaches `onError` as `"offerings"` and keeps the offers of the last load that
 succeeded. A plan has a free trial when its product's introductory price is 0. On iOS the hook
 then asks the store with `Purchases.checkTrialOrIntroductoryPriceEligibility`, and only an
 `ELIGIBLE` answer counts: `INELIGIBLE`, `UNKNOWN`, no answer or a failed check mean no trial. A
 failed check reaches `onError` as `"trialEligibility"`, and the offers still load. Elsewhere the
-SDK cannot tell, so the free introductory price alone decides. The rescue offer has no trial flag.
+SDK cannot tell, so the free introductory price alone decides. The rescue offers and the Lifetime
+unlocks have no trial flag, and the hook never asks the store about them.
 
 ### usePaywall
 
-One hook drives both paywalls. `variant` picks the main paywall or the rescue paywall, which offers
-one discounted package.
+One hook drives both paywalls. `variant` picks the main paywall, with a monthly and an annual plan,
+or the rescue paywall, which offers one discounted package: the annual plan or a Lifetime unlock.
 
 ```tsx
 const { monthlyOffer, annualOffer, rescueOffer } = useOfferings();
@@ -391,13 +422,13 @@ const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurc
 const rescue = usePaywall({ variant: "rescue", rescueOffer });
 ```
 
-| option                        | meaning                                                                                                    |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `variant`                     | `"main"` or `"rescue"`                                                                                     |
-| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` while the chosen plan has no offer |
-| `rescueOffer`                 | `"rescue"`: the package to sell; a purchase resolves `"failed"` until it is set                            |
-| `onClose`                     | the close button was pressed                                                                               |
-| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`                               |
+| option                        | meaning                                                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `variant`                     | `"main"` or `"rescue"`                                                                                                  |
+| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` while the chosen plan has no offer              |
+| `rescueOffer`                 | `"rescue"`: the package to sell, `rescueOffer` or `rescueLifetimeOffer`; a purchase resolves `"failed"` until it is set |
+| `onClose`                     | the close button was pressed                                                                                            |
+| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`                                            |
 
 | field                                              | meaning                                                                                  |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -411,7 +442,9 @@ const rescue = usePaywall({ variant: "rescue", rescueOffer });
 Each handler tracks its event before it acts, a legal link's event even without its URL, and every
 event carries `is_rescue_offer`. A purchase and a restore are `usePurchaseFlow`'s: the outcome and
 the events are the ones it names, and the paywall adds no callback for them. A purchase with no offer
-for the chosen plan resolves `"failed"` with no store call, event or `onError`.
+for the chosen plan resolves `"failed"` with no store call, event or `onError`. The rescue paywall
+names its plan from the package's type: `"rescue"` for an `ANNUAL` package, `"rescue_lifetime"` for
+a `LIFETIME` one.
 
 ### usePurchaseFlow
 
@@ -425,7 +458,8 @@ if (outcome === "nothingFound") {
 ```
 
 The one way to purchase or restore. `purchase(pack, plan)` takes a `PurchasesPackage` and the plan,
-`"monthly"`, `"annual"` or `"rescue"`, which feeds the purchase events. `restore()` takes nothing; the
+which feeds the purchase events: `"monthly"`, `"annual"` or `"lifetime"` from the default offering,
+`"rescue"` or `"rescue_lifetime"` from the rescue offering. `restore()` takes nothing; the
 `source` the hook got feeds the restore events. Both resolve a named outcome and never reject.
 `pending` is `"purchase"`, `"restore"` or `null`.
 

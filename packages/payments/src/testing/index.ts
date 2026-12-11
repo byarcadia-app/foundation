@@ -15,6 +15,8 @@ export {
   entitlement,
   freeWeek,
   INTRO_ELIGIBILITY_STATUS,
+  lifetimeEntitlement,
+  lifetimePackage,
   monthlyPackage,
   offering,
   offerings,
@@ -22,6 +24,7 @@ export {
   purchaseResult,
   purchasesError,
   PURCHASES_ERROR_CODE,
+  rescueLifetimePackage,
   rescuePackage,
   standardOfferings,
 } from "./fixtures.ts";

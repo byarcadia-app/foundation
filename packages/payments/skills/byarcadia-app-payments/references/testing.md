@@ -49,18 +49,20 @@ other SDK method is `undefined` on it, and it has no `configure` or `setLogLevel
 the real SDK at its root, outside the provider. The module also exports the SDK's enums
 `INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
 `STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and
-`PACKAGE_TYPE` with `ANNUAL` and `MONTHLY`.
+`PACKAGE_TYPE` with `ANNUAL`, `MONTHLY` and `LIFETIME`.
 
-| fixture                                                  | builds                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan        |
-| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install         |
-| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł |
-| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                |
-| `standardOfferings()`                                    | `default` with annual and monthly, and `rescue`                              |
-| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                              |
-| `purchasesError(code)`                                   | what the SDK throws for `code`; `PURCHASE_CANCELLED_ERROR` is a cancel       |
-| `eligibility(productId, status)`                         | the eligibility answer for one product                                       |
-| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                           |
+| fixture                                                  | builds                                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entitlement(overrides?)`                                | an active, renewing `ENTITLEMENT` (`"Pro"`) bought on the annual plan                                |
+| `lifetimeEntitlement`                                    | an active `ENTITLEMENT` with no end date that does not renew, bought as a Lifetime unlock            |
+| `customerInfo(active?, managementURL?)`                  | a person who owns the `active` entitlements; none is a fresh install                                 |
+| `annualPackage()`, `monthlyPackage()`, `rescuePackage()` | the plans at 99,99 zł with a free week, 14,99 zł, and the rescue at 69,99 zł                         |
+| `lifetimePackage()`, `rescueLifetimePackage()`           | Lifetime unlocks, Non-Consumable products with no subscription period, at 299,99 zł and at 199,99 zł |
+| `offering(id, packages)`, `offerings(...list)`           | the answer to `getOfferings`; the first offering is `current`                                        |
+| `standardOfferings({ lifetime?, rescueLifetime? })`      | `default` with annual and monthly, and `rescue`; each with the Lifetime package given                |
+| `purchaseResult(info, pkg)`                              | the answer to `purchasePackage`                                                                      |
+| `purchasesError(code)`                                   | what the SDK throws for `code`; `PURCHASE_CANCELLED_ERROR` is a cancel                               |
+| `eligibility(productId, status)`                         | the eligibility answer for one product                                                               |
+| `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                                                   |
 
 <!-- /README.md#testing -->

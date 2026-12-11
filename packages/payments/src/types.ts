@@ -8,10 +8,13 @@ export type PaymentsEventParams = Record<string, string | number | boolean>;
 
 type PlanType = "monthly" | "annual";
 
-/** A paywall purchase: the main paywall names the plan, the rescue paywall's plan is `"rescue"`. */
+/**
+ * A purchase: a plan of the default offering, or of the rescue offering, whose annual plan is
+ * `"rescue"` and whose Lifetime unlock is `"rescue_lifetime"`.
+ */
 type PaywallPurchase =
-  | { type: PlanType; is_rescue_offer: false }
-  | { type: "rescue"; is_rescue_offer: true };
+  | { type: PlanType | "lifetime"; is_rescue_offer: false }
+  | { type: "rescue" | "rescue_lifetime"; is_rescue_offer: true };
 
 /** Where a restore starts: `"paywall"`, `"rescue_paywall"`, or a source of the app's own union. */
 type RestoreParams<Source extends string> = { source: "paywall" | "rescue_paywall" | Source };
@@ -68,7 +71,7 @@ export type PaymentsPurchases = Pick<
   | "checkTrialOrIntroductoryPriceEligibility"
 > & {
   PURCHASES_ERROR_CODE: Pick<typeof Purchases.PURCHASES_ERROR_CODE, "PURCHASE_CANCELLED_ERROR">;
-  PACKAGE_TYPE: Pick<typeof Purchases.PACKAGE_TYPE, "ANNUAL" | "MONTHLY">;
+  PACKAGE_TYPE: Pick<typeof Purchases.PACKAGE_TYPE, "ANNUAL" | "MONTHLY" | "LIFETIME">;
   INTRO_ELIGIBILITY_STATUS: Pick<
     typeof Purchases.INTRO_ELIGIBILITY_STATUS,
     "INTRO_ELIGIBILITY_STATUS_ELIGIBLE"
@@ -87,7 +90,7 @@ export type PaymentsConfig<Source extends string = never> = {
   entitlementName: string;
   /**
    * Stands in for the store's entitlement in a development build: `isPro` takes its value, with no
-   * trial, expiry or renewal. A Release build ignores it.
+   * trial, expiry, renewal or Lifetime unlock. A Release build ignores it.
    */
   devOverride?: boolean;
   offerings?: {
