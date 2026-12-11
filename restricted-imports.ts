@@ -47,7 +47,7 @@ const packageSourcePaths: PackageSourcePath[] = [
 ];
 
 /**
- * The `no-restricted-imports` entry: the preset's `importBans()`, and a module a Package or Tool
+ * The `no-restricted-imports` entry: oxlint-config's `importBans()`, and a module a Package or Tool
  * must reach another way. With `directory`, a file beside the importer is refused through its
  * `imports` alias as well. With `packageSource`, the file is a Package's `src`, which also keeps the
  * vendor SDKs the app owns out as values.

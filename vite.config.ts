@@ -106,7 +106,7 @@ export default defineConfig({
       "anti-slop/no-shared-value-property-access": "error",
       "anti-slop/no-use-translation-return-type": "error",
 
-      // The preset holds the five native bans. Text between JSX tags is `react/jsx-no-literals`;
+      // The preset holds the native bans. Text between JSX tags is `react/jsx-no-literals`;
       // `anti-slop/no-hardcoded-jsx-text` above takes the strings written in braces.
       "react/jsx-no-literals": "error",
     },

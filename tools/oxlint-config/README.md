@@ -218,8 +218,9 @@ export default defineConfig({
 
 A new app sets no `paired`, and one `deepImports` entry: the root layout imports the Sentry init past
 `infra/error-reporting/index.ts`, so Sentry starts before any other code. Otherwise its Layers import
-by the direction alone until its code needs more. `paired` adds one rule, that a folder of the paired Layer imports another only by a pair the map lists, and a
-pair may name the only exports its importer takes (`{ folder: "today", importNames: ["setChosenDate"] }`).
+by the direction alone until its code needs more. `paired` adds one rule, that a folder of the paired
+Layer imports another only by a pair the map lists, and a pair may name the only exports its importer
+takes (`{ folder: "today", importNames: ["setChosenDate"] }`).
 
 What the overrides refuse, each with a message that names `docs`:
 
