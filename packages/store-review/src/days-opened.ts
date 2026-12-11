@@ -12,11 +12,16 @@ export type DaysOpenedConfig = {
 };
 
 /** The device's calendar day as `YYYY-MM-DD`. */
-export function dayKey(date: Date): string {
+function dayKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** Whether the list holds the `count` days that earn the first ask. */
+export function hasReachedCount(days: readonly string[], count: number): boolean {
+  return days.length >= count;
 }
 
 /** The days with `date` added, or the same list once it holds `count` days or already holds the day. */
@@ -27,7 +32,7 @@ export function withDayOpened(
 ): readonly string[] {
   const key = dayKey(date);
 
-  if (days.length >= count || days.includes(key)) {
+  if (hasReachedCount(days, count) || days.includes(key)) {
     return days;
   }
 

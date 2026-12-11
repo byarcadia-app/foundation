@@ -21,8 +21,11 @@ type Setup = {
   daysOpenedCount?: number;
   /** The days the app's storage holds as opened, as `YYYY-MM-DD` keys. */
   daysOpened?: readonly string[];
-  /** Makes the app's days-opened `write` throw. */
-  failDaysOpenedWrite?: boolean;
+  /** Replaces the app's days-opened `read` or `write`, which store in memory by default. */
+  daysOpenedStorage?: {
+    read?: () => readonly string[];
+    write?: (days: readonly string[]) => void;
+  };
   /** The app's `onError`; the app passes none by default. */
   onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
@@ -53,13 +56,12 @@ export function appStoreReview(setup: Setup = {}) {
           daysOpened: {
             count: setup.daysOpenedCount,
             storage: {
-              read: () => daysOpened,
-              write: (days: readonly string[]) => {
-                if (setup.failDaysOpenedWrite) {
-                  throw new Error("days write failed");
-                }
-                daysOpened = days;
-              },
+              read: setup.daysOpenedStorage?.read ?? (() => daysOpened),
+              write:
+                setup.daysOpenedStorage?.write ??
+                ((days: readonly string[]) => {
+                  daysOpened = days;
+                }),
             },
           },
         }),

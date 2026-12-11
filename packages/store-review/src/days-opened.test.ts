@@ -97,14 +97,52 @@ describe("watchDaysOpened", () => {
     expect(app.storedDaysOpened()).toEqual([]);
   });
 
-  it("reports a throwing storage as daysOpened and keeps listening", () => {
+  it("reports a throwing write as daysOpened, at launch and on a return, and keeps listening", () => {
     const onError = vi.fn();
-    const app = appStoreReview({ daysOpenedCount: 3, onError, failDaysOpenedWrite: true });
+    const write = vi.fn(() => {
+      throw new Error("days write failed");
+    });
+    const app = appStoreReview({ daysOpenedCount: 3, onError, daysOpenedStorage: { write } });
 
-    const unwatch = app.watchDaysOpened();
-    unwatch();
+    app.watchDaysOpened();
+    vi.setSystemTime(dayAt(1));
+    changeAppState("active");
+
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(onError).toHaveBeenCalledTimes(2);
+    expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "daysOpened" });
+  });
+
+  it("reports a throwing read as daysOpened", () => {
+    const onError = vi.fn();
+    const app = appStoreReview({
+      daysOpenedCount: 3,
+      onError,
+      daysOpenedStorage: {
+        read: () => {
+          throw new Error("days read failed");
+        },
+      },
+    });
+
+    app.watchDaysOpened();
 
     expect(onError).toHaveBeenCalledWith(expect.any(Error), { operation: "daysOpened" });
+  });
+
+  it("rethrows a throwing days storage on a later task without onError", async () => {
+    const cause = new Error("days write failed");
+    const app = appStoreReview({
+      daysOpenedCount: 3,
+      daysOpenedStorage: {
+        write: () => {
+          throw cause;
+        },
+      },
+    });
+
+    expect(() => app.watchDaysOpened()).not.toThrow();
+    await expect(vi.advanceTimersByTimeAsync(0)).rejects.toBe(cause);
   });
 });
 
@@ -151,6 +189,20 @@ describe("askForStoreReviewIfDue with daysOpened", () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(app.requestReview).not.toHaveBeenCalled();
+  });
+
+  it("lets a throwing days read reach the caller", () => {
+    const cause = new Error("days read failed");
+    const app = appStoreReview({
+      daysOpenedCount: 3,
+      daysOpenedStorage: {
+        read: () => {
+          throw cause;
+        },
+      },
+    });
+
+    expect(() => app.askForStoreReviewIfDue()).toThrow(cause);
   });
 
   it("does not call isEligible below the count", () => {

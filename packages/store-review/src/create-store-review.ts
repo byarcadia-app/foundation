@@ -1,6 +1,6 @@
 import { AppState } from "react-native";
 
-import { withDayOpened } from "./days-opened.ts";
+import { hasReachedCount, withDayOpened } from "./days-opened.ts";
 import type { DaysOpenedConfig } from "./days-opened.ts";
 
 /** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
@@ -78,7 +78,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
 
   const isDue = (now: number) => {
     const { daysOpened } = config;
-    if (daysOpened && daysOpened.storage.read().length < daysOpened.count) {
+    if (daysOpened && !hasReachedCount(daysOpened.storage.read(), daysOpened.count)) {
       return false;
     }
 
