@@ -3,6 +3,7 @@
   "include": [
     "src",
     "test",
+    "bans.test.ts",
     "layers.test.ts",
     "preset.test.ts",
     "sibling-imports.test.ts",

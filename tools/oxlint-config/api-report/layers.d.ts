@@ -1,3 +1,4 @@
+import { r as Pattern } from "./bans-C7Yrcaf4.js";
 import { OxlintOverride } from "oxlint";
 type NamedPair = {
   readonly folder: string;
@@ -28,6 +29,8 @@ export type LayerMap = {
   readonly paired?: PairedLayer;
   /** A file that imports past an `index.ts`, and the paths it imports. A new app has none. */
   readonly deepImports?: Readonly<Record<string, readonly string[]>>;
+  /** The files that wrap heroui-native's `Button` into the app's own, which import it. */
+  readonly buttonWrappers?: readonly string[];
   /** A package and the one folder of `src/` that imports it, such as `src/infra/storage/`. */
   readonly owners: Owners;
   /** The doc of the import rules, named in every message. */
@@ -35,18 +38,10 @@ export type LayerMap = {
 };
 /** A package and the one folder of `src/` that imports it, written with its trailing `/`. */
 export type Owners = Readonly<Record<string, string>>;
-/** One entry of the `patterns` of `no-restricted-imports`. */
-export type Pattern = {
-  group: string[];
-  message: string;
-} | {
-  regex: string;
-  message: string;
-};
 /**
  * The ban on each package of `owners` outside its folder, for the files under `path`; a folder that
  * owns a package, or a file in one, imports it.
  */
 export declare const ownerPatterns: (owners: Owners, path: string, docs: string) => Pattern[];
 export declare const layerOverrides: (map: LayerMap) => OxlintOverride[];
-export {};
+export type { Pattern };

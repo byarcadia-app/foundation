@@ -171,10 +171,12 @@ function oxlint(
   return { status: run.status, output: `${run.stdout}${run.stderr}` };
 }
 
-type Diagnostic = {
+/** One finding of oxlint's JSON report; `help` holds the message a config gives a ban. */
+export type Diagnostic = {
   code?: string;
   filename: string;
   message: string;
+  help?: string;
   severity: string;
 };
 
@@ -188,7 +190,8 @@ function isDiagnostic(value: unknown): value is Diagnostic {
     typeof value.message === "string" &&
     "severity" in value &&
     typeof value.severity === "string" &&
-    (!("code" in value) || typeof value.code === "string")
+    (!("code" in value) || typeof value.code === "string") &&
+    (!("help" in value) || typeof value.help === "string")
   );
 }
 
@@ -202,11 +205,8 @@ function isReport(value: unknown): value is { diagnostics: Diagnostic[] } {
   );
 }
 
-/**
- * What oxlint reports for the app, each finding by its rule, such as `eslint(no-debugger)`, or by
- * its message when no rule reports it. Every finding the preset turns on is an error.
- */
-export function findingsIn(root: string, setup: Setup, flags: string[]): string[] {
+/** What oxlint reports for the app. Every finding the preset turns on is an error. */
+export function diagnosticsIn(root: string, setup: Setup, flags: string[]): Diagnostic[] {
   const { output } = oxlint(root, setup, ["--format", "json", ...flags]);
   // A config oxlint refuses, such as one naming a rule it lacks, prints text in place of JSON.
   const report: unknown = output.startsWith("{") ? JSON.parse(output) : undefined;
@@ -214,13 +214,21 @@ export function findingsIn(root: string, setup: Setup, flags: string[]): string[
     throw new Error(`oxlint printed no report:\n${output}`);
   }
 
-  return report.diagnostics.map(({ code, message, severity, filename }) => {
+  for (const { message, severity, filename } of report.diagnostics) {
     if (severity !== "error") {
       throw new Error(`oxlint reported a ${severity}, not an error, in ${filename}: ${message}`);
     }
+  }
 
-    return code ?? message;
-  });
+  return report.diagnostics;
+}
+
+/**
+ * What oxlint reports for the app, each finding by its rule, such as `eslint(no-debugger)`, or by
+ * its message when no rule reports it.
+ */
+export function findingsIn(root: string, setup: Setup, flags: string[]): string[] {
+  return diagnosticsIn(root, setup, flags).map(({ code, message }) => code ?? message);
 }
 
 /** What oxlint reports for the `sources` written under `src/`. */

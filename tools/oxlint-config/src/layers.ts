@@ -1,7 +1,11 @@
 // ADR 0012's Layers as overrides. oxlint keeps the last matching override's rule whole, so each file
-// set gets its full rule and the order is load-bearing: Layers, pairs, owner folders, deepImports.
-// An override the app adds after them wins over all of them: it adds `ownerPatterns` to its rule.
+// set gets its full rule, the import bans too, and the order is load-bearing: Layers, pairs, owner
+// folders, then single files. An app's override after them adds `ownerPatterns` and `importBans`.
 import type { OxlintOverride } from "oxlint";
+
+import { type ImportBans, type Pattern, importBans } from "./bans.ts";
+
+export type { Pattern } from "./bans.ts";
 
 type NamedPair = { readonly folder: string; readonly importNames: readonly string[] };
 
@@ -32,6 +36,8 @@ export type LayerMap = {
   readonly paired?: PairedLayer;
   /** A file that imports past an `index.ts`, and the paths it imports. A new app has none. */
   readonly deepImports?: Readonly<Record<string, readonly string[]>>;
+  /** The files that wrap heroui-native's `Button` into the app's own, which import it. */
+  readonly buttonWrappers?: readonly string[];
   /** A package and the one folder of `src/` that imports it, such as `src/infra/storage/`. */
   readonly owners: Owners;
   /** The doc of the import rules, named in every message. */
@@ -40,10 +46,6 @@ export type LayerMap = {
 
 /** A package and the one folder of `src/` that imports it, written with its trailing `/`. */
 export type Owners = Readonly<Record<string, string>>;
-
-/** One entry of the `patterns` of `no-restricted-imports`. */
-export type Pattern = { group: string[]; message: string } | { regex: string; message: string };
-type Path = { name: string; allowImportNames: string[]; message: string };
 
 type Importer = {
   /** The file or the folder, with its trailing `/`, whose files the override holds. */
@@ -54,6 +56,8 @@ type Importer = {
   /** The Layers that import this folder, which it may not import back. */
   readonly above: readonly string[];
   readonly deep: readonly string[];
+  /** The file wraps heroui-native's `Button`, so it imports it. */
+  readonly wrapsButton?: boolean;
 };
 
 const isNamed = (pair: Pair): pair is NamedPair => typeof pair !== "string";
@@ -175,17 +179,16 @@ export const ownerPatterns = (owners: Owners, path: string, docs: string): Patte
       message: `${name} is imported only in ${owner}: take what you need from there (${docs}).`,
     }));
 
-const restrictions = (
-  map: LayerMap,
-  importer: Importer,
-): { paths: Path[]; patterns: Pattern[] } => {
+const restrictions = (map: LayerMap, importer: Importer): ImportBans => {
   const reach = reachOf(map, importer);
+  const bans = importBans({ wrapsButton: importer.wrapsButton === true });
   const patterns: Pattern[] = [
     ...layerPatterns(map, importer, reach),
     ...entryPatterns(map, importer, reach),
     ...wholePatterns(map, reach),
     ...relativePatterns(map, importer),
     ...ownerPatterns(map.owners, importer.path, map.docs),
+    ...bans.patterns,
   ];
   const layer = map.paired?.layer ?? "";
   const paths = importer.pairs.filter(isNamed).map((pair) => ({
@@ -194,7 +197,7 @@ const restrictions = (
     message: `${importer.label} takes only ${listed(pair.importNames)} from ${pair.folder} (${map.docs}).`,
   }));
 
-  return { paths, patterns };
+  return { paths: [...paths, ...bans.paths], patterns };
 };
 
 /** The importer of `path`: a folder, with its trailing `/`, or one file. */
@@ -265,13 +268,17 @@ const opens = (map: LayerMap, importer: Importer, path: string): boolean => {
   return layer === importer.layer || reach.below.includes(layer);
 };
 
-const deepImporter = (map: LayerMap, file: string, paths: readonly string[]): Importer => {
-  // A folder's override would come last and replace those of the owners and pairs inside it.
+// A folder's override would come last and replace those of the owners and pairs inside it.
+const fileImporter = (map: LayerMap, file: string, what: string): Importer => {
   if (file.endsWith("/")) {
-    throw new Error(`deepImports names a file, never a folder: ${file}`);
+    throw new Error(`${what} names a file, never a folder: ${file}`);
   }
 
-  const importer = importerOf(map, plainPath(file, "deepImports"));
+  return importerOf(map, plainPath(file, what));
+};
+
+const deepImporter = (map: LayerMap, file: string, paths: readonly string[]): Importer => {
+  const importer = fileImporter(map, file, "deepImports");
 
   for (const path of paths) {
     if (!opens(map, importer, path)) {
@@ -361,9 +368,15 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
 
       return override(map, importerOf(map, owner));
     });
-  const deepImports = Object.entries(map.deepImports ?? {}).map(([file, paths]) =>
-    override(map, deepImporter(map, file, paths)),
-  );
+  // A file of both lists gets one override, which would otherwise replace the other.
+  const deepImports = Object.entries(map.deepImports ?? {}).map(([file, paths]) => ({
+    ...deepImporter(map, file, paths),
+    wrapsButton: map.buttonWrappers?.includes(file) === true,
+  }));
+  const wrappers = (map.buttonWrappers ?? [])
+    .filter((file) => !Object.hasOwn(map.deepImports ?? {}, file))
+    .map((file) => ({ ...fileImporter(map, file, "buttonWrappers"), wrapsButton: true }));
+  const files = [...deepImports, ...wrappers].map((importer) => override(map, importer));
 
-  return [...layers, ...pairs, ...owners, ...deepImports, ...exportStarOverrides(map)];
+  return [...layers, ...pairs, ...owners, ...files, ...exportStarOverrides(map)];
 };
