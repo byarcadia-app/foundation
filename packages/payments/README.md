@@ -364,8 +364,8 @@ entitlement a subscription grants, so `isPro` gates both, and `isLifetime` tells
 
 ### In the store
 
-The app may sell a Lifetime unlock in the default offering, in the rescue offering, or in both. It
-adds these steps to the Store setup above:
+The app may sell a Lifetime unlock in the default offering, in the rescue offering, or in both. On
+top of the subscriptions' setup in App Store Connect and RevenueCat, it takes these steps:
 
 1. **Create the product in App Store Connect.** Under In-App Purchases, not Subscriptions, add a
    **Non-Consumable** product, such as `myapp_9999_pro_lifetime`, and a cheaper one for the rescue
@@ -380,9 +380,10 @@ adds these steps to the Store setup above:
    | `default` | Lifetime, `$rc_lifetime` | `myapp_9999_pro_lifetime`        | `useOfferings().lifetimeOffer`       |
    | `rescue`  | Lifetime, `$rc_lifetime` | `myapp_6999_pro_lifetime_rescue` | `useOfferings().rescueLifetimeOffer` |
 
-3. **Keep Apple's server notifications on**, as step 5 of the walkthrough turns them on. A refund
-   reaches RevenueCat only through them: without them, a person refunded for a Lifetime unlock keeps
-   the entitlement, which never expires.
+3. **Keep Apple's server notifications reaching RevenueCat**: under Apple App Store Server
+   Notifications in the app's settings in RevenueCat, **Apply in App Store Connect** turns them on.
+   A refund reaches RevenueCat only through them: without them, a person refunded for a Lifetime
+   unlock keeps the entitlement, which never expires.
 
 A consumable, such as a pack of credits, grants no entitlement: the app sells it through
 `react-native-purchases` itself.
@@ -401,21 +402,16 @@ const rescue = usePaywall({ variant: "rescue", rescueOffer: rescueLifetimeOffer 
 The main paywall's switch holds the monthly and the annual plan. A paywall that shows a Lifetime
 unlock beside them keeps `usePaywall` for those two, the restore, the close and the legal links,
 and buys the third card through `usePurchaseFlow`, under the same lock. The flow's source,
-`"paywall"`, is the main paywall's own:
+`"paywall"`, is the main paywall's own. The app keeps which card is chosen, and its buy button
+calls `paywall.handlePurchasePackage()` for a subscription or `buyLifetime()`:
 
 ```tsx
 const { monthlyOffer, annualOffer, lifetimeOffer } = useOfferings();
 const paywall = usePaywall({ variant: "main", monthlyOffer, annualOffer });
 const { purchase } = usePurchaseFlow<"paywall">("paywall");
-const [isLifetimeChosen, setIsLifetimeChosen] = useState(false);
 
-const buy = (): Promise<PurchaseOutcome> => {
-  if (!isLifetimeChosen) {
-    return paywall.handlePurchasePackage();
-  }
-
-  return lifetimeOffer ? purchase(lifetimeOffer, "lifetime") : Promise.resolve("failed");
-};
+const buyLifetime = (): Promise<PurchaseOutcome> =>
+  lifetimeOffer ? purchase(lifetimeOffer, "lifetime") : Promise.resolve("failed");
 ```
 
 Offer a Lifetime unlock to a person without Pro. A subscriber who buys one keeps paying for the

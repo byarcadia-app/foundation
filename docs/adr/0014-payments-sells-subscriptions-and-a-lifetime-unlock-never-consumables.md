@@ -10,7 +10,7 @@ Each plan names itself in the purchase events, so a dashboard tells a lifetime b
 
 ## Considered options
 
-- **Leave a Lifetime unlock to the SDK**, as the Package skill did for any plan past two. The closed plan and event unions would force an app to mislabel the purchase or fork the Package.
+- **Leave a Lifetime unlock to the SDK**, with every plan past monthly and annual. The closed plan and event unions would force an app to mislabel the purchase or fork the Package.
 - **One `rescueOffer` that is either annual or lifetime, with a `rescueKind` field.** Every app would branch on the union.
 - **A third plan in `usePaywall({ variant: "main" })`.** Deferred until a second Consumer App ships the same three-card paywall.
 

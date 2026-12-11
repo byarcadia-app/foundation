@@ -78,7 +78,7 @@ const trackPayments: OnTrackEvent = (name, params) => {
   }
 };
 
-// A registry whose `oneOf` lists only the subscription plans, as one written before the Lifetime unlock.
+// A registry whose `oneOf` lists only the subscription plans.
 const subscriptionsOnly = {
   ...events,
   paywall_purchase_success: {
