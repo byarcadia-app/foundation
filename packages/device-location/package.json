@@ -1,0 +1,48 @@
+{
+  "name": "@byarcadia-app/device-location",
+  "version": "0.0.0",
+  "description": "Device location for Expo apps: the permission, a request from a tap and one bounded reading of the position, on the app's expo-location.",
+  "keywords": [
+    "expo-location",
+    "geolocation",
+    "location",
+    "react-native"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/device-location#readme",
+  "bugs": "https://github.com/byarcadia-app/foundation/issues",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation.git",
+    "directory": "packages/device-location"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./testing": "./dist/testing.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-native": ">=0.88"
+  }
+}
