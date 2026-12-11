@@ -6,7 +6,8 @@ the `package.json` of a Package or a Tool:
 
 1. Pending changesets open or update the `chore(release): version packages` pull request. It bumps
    versions and writes the changelogs, then `vp fmt` formats them. GitHub does not run the quality
-   gate on it, because `GITHUB_TOKEN` opened it.
+   gate on it, because `GITHUB_TOKEN` opened it, and the `main` ruleset holds its merge until
+   `Check / Check` passes. A maintainer closes and reopens it, which runs the gate.
 2. Merging it leaves versions that npm does not have yet. The workflow runs `pnpm check`, then
    `pnpm bundle-check` (Metro bundles the packed Packages for iOS) and `pnpm bundle-check:test`.
    If one fails, nothing is packed or published. It then packs those Packages and Tools, publishes
