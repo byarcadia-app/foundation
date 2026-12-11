@@ -10,8 +10,10 @@ import {
   customerInfo,
   entitlement,
   monthlyPackage,
+  lifetimeEntitlement,
   purchaseResult,
   purchasesError,
+  rescueLifetimePackage,
   rescuePackage,
 } from "#src/testing/index.ts";
 import { deferred } from "#test/deferred.ts";
@@ -38,7 +40,7 @@ function renderPaywall(options: Partial<MainOptions> = {}) {
 
 function renderRescue(options: Partial<RescueOptions> = {}) {
   const onTrackEvent = vi.fn();
-  const rescueOffer = rescuePackage();
+  const rescueOffer = options.rescueOffer ?? rescuePackage();
   const rendered = renderInPayments(
     () => usePaywall({ variant: "rescue", rescueOffer, ...options }),
     { callbacks: { onTrackEvent } },
@@ -275,6 +277,41 @@ describe("usePaywall rescue", () => {
       ["paywall_purchase_package", { type: "rescue", is_rescue_offer: true }],
       ["paywall_purchase_success", { type: "rescue", is_rescue_offer: true }],
     ]);
+  });
+
+  it("sells a rescue Lifetime unlock and tracks it as rescue_lifetime", async () => {
+    const { result, onTrackEvent, rescueOffer } = renderRescue({
+      rescueOffer: rescueLifetimePackage(),
+    });
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(
+      purchaseResult(customerInfo([lifetimeEntitlement]), rescueOffer),
+    );
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.handlePurchasePackage();
+    });
+
+    expect(outcome).toBe("purchased");
+    expect(purchases.purchasePackage).toHaveBeenCalledWith(rescueOffer);
+    expect(onTrackEvent.mock.calls).toEqual([
+      ["paywall_purchase_package", { type: "rescue_lifetime", is_rescue_offer: true }],
+      ["paywall_purchase_success", { type: "rescue_lifetime", is_rescue_offer: true }],
+    ]);
+  });
+
+  it("tracks a cancelled rescue Lifetime unlock as rescue_lifetime", async () => {
+    const { result, onTrackEvent } = renderRescue({ rescueOffer: rescueLifetimePackage() });
+    vi.mocked(purchases.purchasePackage).mockRejectedValue(
+      purchasesError(PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR),
+    );
+
+    await act(() => result.current.handlePurchasePackage());
+
+    expect(onTrackEvent).toHaveBeenCalledWith("paywall_purchase_cancelled", {
+      type: "rescue_lifetime",
+      is_rescue_offer: true,
+    });
   });
 
   it("resolves cancelled and tracks a cancel, not a failure", async () => {

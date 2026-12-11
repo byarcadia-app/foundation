@@ -51,3 +51,11 @@ _Avoid_: dirty tree, stale output
 **Primitive**:
 An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/` and `tools/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
 _Avoid_: component, feature, module
+
+**Lifetime unlock**:
+A one-time purchase that grants the app's entitlement with no end date. A purchase that is used up, such as a pack of credits, is not one.
+_Avoid_: one-time payment, non-consumable, forever plan
+
+**Rescue offer**:
+A cheaper plan, from an offering of its own, that a Consumer App shows a person who did not buy from the main paywall.
+_Avoid_: win-back, discount offer

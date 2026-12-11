@@ -9,7 +9,7 @@ type AppRestoreSource = "settings";
 
 const plan = { type: { kind: "oneOf", values: ["monthly", "annual"] } } as const;
 const purchase = {
-  type: { kind: "oneOf", values: ["monthly", "annual", "rescue"] },
+  type: { kind: "oneOf", values: ["monthly", "annual", "lifetime", "rescue", "rescue_lifetime"] },
   is_rescue_offer: { kind: "boolean" },
 } as const;
 const screen = { is_rescue_offer: { kind: "boolean" } } as const;
@@ -78,6 +78,25 @@ const trackPayments: OnTrackEvent = (name, params) => {
   }
 };
 
+// A registry whose `oneOf` lists only the subscription plans, as one written before the Lifetime unlock.
+const subscriptionsOnly = {
+  ...events,
+  paywall_purchase_success: {
+    type: { kind: "oneOf", values: ["monthly", "annual", "rescue"] },
+    is_rescue_offer: { kind: "boolean" },
+  },
+} as const satisfies EventRegistry;
+
+const trackSubscriptionsOnly: Analytics<typeof subscriptionsOnly, PropRegistry>["track"] = () => {};
+
+// The type check proves it: such a registry refuses the purchase event of a Lifetime unlock.
+const trackWithoutLifetime: OnTrackEvent = (name, params) => {
+  if (name === "paywall_purchase_success") {
+    // @ts-expect-error: "lifetime" and "rescue_lifetime" are not in the registry's `oneOf`.
+    trackSubscriptionsOnly(name, params);
+  }
+};
+
 // The type check proves these: a restore names the app's union and takes a source only from it.
 const useSettingsRestore = () => usePurchaseFlow<AppRestoreSource>("settings");
 const useUnnamedRestore = () =>
@@ -90,6 +109,10 @@ const useMisspelledRestore = () =>
 describe("PaymentsEvent with an @byarcadia-app/analytics registry", () => {
   it("passes every event to track as it arrives", () => {
     expectTypeOf(trackPayments).toBeFunction();
+  });
+
+  it("needs lifetime and rescue_lifetime in the registry's oneOf of the purchase type", () => {
+    expectTypeOf(trackWithoutLifetime).toBeFunction();
   });
 
   it("restores only from a source of the union the call names", () => {

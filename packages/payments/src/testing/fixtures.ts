@@ -14,6 +14,7 @@ import type {
   PurchasesOfferings,
   PurchasesPackage,
   PurchasesStoreProduct,
+  PurchasesStoreTransaction,
 } from "react-native-purchases";
 
 // The SDK's enums, typed as the SDK types them: the real ones would load its native module.
@@ -58,18 +59,25 @@ export const INTRO_ELIGIBILITY_STATUS: typeof SdkIntroEligibilityStatus = sdkEnu
   INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS: 3,
 });
 
-export const PACKAGE_TYPE: Pick<typeof SdkPackageType, "ANNUAL" | "MONTHLY"> = sdkEnum({
-  ANNUAL: "ANNUAL",
-  MONTHLY: "MONTHLY",
-});
+export const PACKAGE_TYPE: Pick<typeof SdkPackageType, "ANNUAL" | "MONTHLY" | "LIFETIME"> = sdkEnum(
+  {
+    ANNUAL: "ANNUAL",
+    MONTHLY: "MONTHLY",
+    LIFETIME: "LIFETIME",
+  },
+);
 
-const PRODUCT_CATEGORY: Pick<typeof SdkProductCategory, "SUBSCRIPTION"> = sdkEnum({
-  SUBSCRIPTION: "SUBSCRIPTION",
-});
+const PRODUCT_CATEGORY: Pick<typeof SdkProductCategory, "SUBSCRIPTION" | "NON_SUBSCRIPTION"> =
+  sdkEnum({
+    SUBSCRIPTION: "SUBSCRIPTION",
+    NON_SUBSCRIPTION: "NON_SUBSCRIPTION",
+  });
 
-const PRODUCT_TYPE: Pick<typeof SdkProductType, "AUTO_RENEWABLE_SUBSCRIPTION"> = sdkEnum({
-  AUTO_RENEWABLE_SUBSCRIPTION: "AUTO_RENEWABLE_SUBSCRIPTION",
-});
+const PRODUCT_TYPE: Pick<typeof SdkProductType, "AUTO_RENEWABLE_SUBSCRIPTION" | "NON_CONSUMABLE"> =
+  sdkEnum({
+    AUTO_RENEWABLE_SUBSCRIPTION: "AUTO_RENEWABLE_SUBSCRIPTION",
+    NON_CONSUMABLE: "NON_CONSUMABLE",
+  });
 
 // react-native-purchases does not re-export its VERIFICATION_RESULT enum: one of its values.
 const { NOT_REQUESTED }: { NOT_REQUESTED: PurchasesEntitlementInfo["verification"] } = sdkEnum({
@@ -111,12 +119,36 @@ export function entitlement(
   };
 }
 
-/** A person who owns the `active` entitlements; none is a fresh install. */
+function storeTransaction(productIdentifier: string): PurchasesStoreTransaction {
+  return {
+    transactionIdentifier: "1000000000000001",
+    productIdentifier,
+    purchaseDate: PURCHASED_AT,
+    purchaseToken: null,
+    originalJson: null,
+    signature: null,
+  };
+}
+
+/** An active `ENTITLEMENT` with no end date, bought as a Lifetime unlock. */
+export const lifetimeEntitlement: PurchasesEntitlementInfo = entitlement({
+  willRenew: false,
+  expirationDate: null,
+  expirationDateMillis: null,
+  productIdentifier: "lifetime",
+});
+
+/**
+ * A person who owns the `active` entitlements; none is a fresh install. One with no end date is a
+ * Lifetime unlock: its product is a purchase that is no subscription.
+ */
 export function customerInfo(
   active: PurchasesEntitlementInfo[] = [],
   managementURL: string | null = null,
 ): CustomerInfo {
   const byIdentifier = Object.fromEntries(active.map((info) => [info.identifier, info]));
+  const subscriptions = active.filter((info) => info.expirationDate !== null);
+  const unlocks = active.filter((info) => info.expirationDate === null);
 
   return {
     entitlements: {
@@ -124,9 +156,9 @@ export function customerInfo(
       active: byIdentifier,
       verification: NOT_REQUESTED,
     },
-    activeSubscriptions: active.map((info) => info.productIdentifier),
+    activeSubscriptions: subscriptions.map((info) => info.productIdentifier),
     allPurchasedProductIdentifiers: active.map((info) => info.productIdentifier),
-    latestExpirationDate: active[0]?.expirationDate ?? null,
+    latestExpirationDate: subscriptions[0]?.expirationDate ?? null,
     firstSeen: PURCHASED_AT,
     originalAppUserId: "$RCAnonymousID:test",
     requestDate: PURCHASED_AT,
@@ -135,7 +167,7 @@ export function customerInfo(
     originalApplicationVersion: null,
     originalPurchaseDate: null,
     managementURL,
-    nonSubscriptionTransactions: [],
+    nonSubscriptionTransactions: unlocks.map((info) => storeTransaction(info.productIdentifier)),
     subscriptionsByProductIdentifier: {},
   };
 }
@@ -160,16 +192,18 @@ export const discountedFirstMonth: PurchasesIntroPrice = {
   periodNumberOfUnits: 1,
 };
 
+/** A subscription has a `subscriptionPeriod`; a Lifetime unlock has none, and no price per period. */
 type ProductSpec = {
   identifier: string;
   price: number;
   pricePerYear: number | null;
-  subscriptionPeriod: string;
+  subscriptionPeriod: string | null;
   introPrice?: PurchasesIntroPrice | null;
 };
 
 function storeProduct(spec: ProductSpec, offeringIdentifier: string): PurchasesStoreProduct {
   const priceString = `${spec.price.toFixed(2).replace(".", ",")} zł`;
+  const isSubscription = spec.subscriptionPeriod !== null;
 
   return {
     identifier: spec.identifier,
@@ -186,8 +220,12 @@ function storeProduct(spec: ProductSpec, offeringIdentifier: string): PurchasesS
     currencyCode: "PLN",
     introPrice: spec.introPrice ?? null,
     discounts: null,
-    productCategory: PRODUCT_CATEGORY.SUBSCRIPTION,
-    productType: PRODUCT_TYPE.AUTO_RENEWABLE_SUBSCRIPTION,
+    productCategory: isSubscription
+      ? PRODUCT_CATEGORY.SUBSCRIPTION
+      : PRODUCT_CATEGORY.NON_SUBSCRIPTION,
+    productType: isSubscription
+      ? PRODUCT_TYPE.AUTO_RENEWABLE_SUBSCRIPTION
+      : PRODUCT_TYPE.NON_CONSUMABLE,
     subscriptionPeriod: spec.subscriptionPeriod,
     defaultOption: null,
     subscriptionOptions: null,
@@ -265,7 +303,25 @@ export function rescuePackage(offeringIdentifier = "rescue"): PurchasesPackage {
   );
 }
 
-/** An offering of `packages`, with `annual` and `monthly` filled from them. */
+/** The Lifetime unlock at 299,99 zł: a Non-Consumable product. */
+export function lifetimePackage(offeringIdentifier = "default"): PurchasesPackage {
+  return purchasesPackage(
+    PACKAGE_TYPE.LIFETIME,
+    { identifier: "lifetime", price: 299.99, pricePerYear: null, subscriptionPeriod: null },
+    offeringIdentifier,
+  );
+}
+
+/** The rescue Lifetime unlock at 199,99 zł. */
+export function rescueLifetimePackage(offeringIdentifier = "rescue"): PurchasesPackage {
+  return purchasesPackage(
+    PACKAGE_TYPE.LIFETIME,
+    { identifier: "rescue_lifetime", price: 199.99, pricePerYear: null, subscriptionPeriod: null },
+    offeringIdentifier,
+  );
+}
+
+/** An offering of `packages`, with `annual`, `monthly` and `lifetime` filled from them. */
 export function offering(identifier: string, packages: PurchasesPackage[]): PurchasesOffering {
   const byType = (type: SdkPackageType) => packages.find((pkg) => pkg.packageType === type) ?? null;
 
@@ -274,7 +330,7 @@ export function offering(identifier: string, packages: PurchasesPackage[]): Purc
     serverDescription: identifier,
     metadata: {},
     availablePackages: packages,
-    lifetime: null,
+    lifetime: byType(PACKAGE_TYPE.LIFETIME),
     annual: byType(PACKAGE_TYPE.ANNUAL),
     sixMonth: null,
     threeMonth: null,
@@ -293,11 +349,22 @@ export function offerings(...list: PurchasesOffering[]): PurchasesOfferings {
   };
 }
 
-/** The default and rescue offerings a typical app configures. */
-export function standardOfferings(): PurchasesOfferings {
+/** The Lifetime unlocks `standardOfferings` adds to its offerings. */
+type LifetimePackages = {
+  /** Goes in the default offering, as `lifetimePackage()` does. */
+  lifetime?: PurchasesPackage;
+  /** Goes in the rescue offering, as `rescueLifetimePackage()` does. */
+  rescueLifetime?: PurchasesPackage;
+};
+
+/** The default and rescue offerings a typical app configures, each with its Lifetime unlock when given one. */
+export function standardOfferings({
+  lifetime,
+  rescueLifetime,
+}: LifetimePackages = {}): PurchasesOfferings {
   return offerings(
-    offering("default", [annualPackage(), monthlyPackage()]),
-    offering("rescue", [rescuePackage()]),
+    offering("default", [annualPackage(), monthlyPackage(), ...(lifetime ? [lifetime] : [])]),
+    offering("rescue", [rescuePackage(), ...(rescueLifetime ? [rescueLifetime] : [])]),
   );
 }
 
@@ -306,14 +373,7 @@ export function purchaseResult(info: CustomerInfo, pkg: PurchasesPackage): MakeP
   return {
     productIdentifier: pkg.product.identifier,
     customerInfo: info,
-    transaction: {
-      transactionIdentifier: "1000000000000001",
-      productIdentifier: pkg.product.identifier,
-      purchaseDate: PURCHASED_AT,
-      purchaseToken: null,
-      originalJson: null,
-      signature: null,
-    },
+    transaction: storeTransaction(pkg.product.identifier),
   };
 }
 

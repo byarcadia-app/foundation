@@ -23,8 +23,8 @@ const narrowingHandler: OnTrackEvent = (name, params) => {
 
   if (name === "paywall_purchase_failed") {
     expectTypeOf(params).toEqualTypeOf<
-      | { type: "monthly" | "annual"; is_rescue_offer: false }
-      | { type: "rescue"; is_rescue_offer: true }
+      | { type: "monthly" | "annual" | "lifetime"; is_rescue_offer: false }
+      | { type: "rescue" | "rescue_lifetime"; is_rescue_offer: true }
     >();
   }
 
@@ -57,6 +57,24 @@ describe("PaymentsEventMap", () => {
     expectTypeOf<["restore_failed"]>().not.toExtend<PaymentsEvent>();
     expectTypeOf<
       ["paywall_purchase_failed", { is_rescue_offer: true }]
+    >().not.toExtend<PaymentsEvent>();
+  });
+
+  it("names a Lifetime unlock of either offering, and nothing else, in the purchase events", () => {
+    expectTypeOf<
+      ["paywall_purchase_success", { type: "lifetime"; is_rescue_offer: false }]
+    >().toExtend<PaymentsEvent>();
+    expectTypeOf<
+      ["paywall_purchase_success", { type: "rescue_lifetime"; is_rescue_offer: true }]
+    >().toExtend<PaymentsEvent>();
+    expectTypeOf<
+      ["paywall_purchase_success", { type: "lifetime"; is_rescue_offer: true }]
+    >().not.toExtend<PaymentsEvent>();
+    expectTypeOf<
+      ["paywall_purchase_success", { type: "rescue_lifetime"; is_rescue_offer: false }]
+    >().not.toExtend<PaymentsEvent>();
+    expectTypeOf<
+      ["paywall_subscription_type_changed", { type: "lifetime" }]
     >().not.toExtend<PaymentsEvent>();
   });
 

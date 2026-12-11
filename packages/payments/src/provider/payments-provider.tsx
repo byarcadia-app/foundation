@@ -34,13 +34,21 @@ const rethrowLater = (cause: unknown): void => {
 export type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
+  /** The entitlement has no end date: a Lifetime unlock. Always false while `devOverride` stands in. */
+  isLifetime: boolean;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
   isReady: boolean;
   /** Customer info has arrived, so `isPro` and `isInTrial` are known. */
   isCustomerInfoLoaded: boolean;
-  /** When the entitlement ends, in ISO 8601 — the trial's end while in a trial. */
+  /**
+   * When the entitlement ends, in ISO 8601: the trial's end while in a trial. Null without the
+   * entitlement, and null with it when it has no end date, a Lifetime unlock.
+   */
   expirationDate: string | null;
-  /** Whether the entitlement renews: false once a trial or subscription is cancelled; null without one. */
+  /**
+   * Whether the entitlement renews: false once a trial or subscription is cancelled; null without
+   * one. It does not tell a Lifetime unlock apart: read `isLifetime`.
+   */
   willRenew: boolean | null;
   /** The `INIT_FAILED` error when the SDK could not start; `isReady` then stays false. */
   initError: PaymentsError | null;
@@ -365,6 +373,7 @@ export const PaymentsProvider = <Source extends string = never>({
     () => ({
       isPro: override ?? state.isPro,
       isInTrial: isStoreAnswer && state.isInTrial,
+      isLifetime: isStoreAnswer && state.isPro && state.expirationDate === null,
       isReady: state.isReady,
       isCustomerInfoLoaded: !isStoreAnswer || state.isCustomerInfoLoaded,
       expirationDate: isStoreAnswer ? state.expirationDate : null,

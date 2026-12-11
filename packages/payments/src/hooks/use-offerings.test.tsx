@@ -7,9 +7,12 @@ import {
   annualPackage,
   discountedFirstMonth,
   eligibility,
+  freeWeek,
+  lifetimePackage,
   monthlyPackage,
   offering,
   offerings,
+  rescueLifetimePackage,
   rescuePackage,
   standardOfferings,
 } from "#src/testing/index.ts";
@@ -35,6 +38,18 @@ describe("useOfferings", () => {
 
     expect(result.current.annualOffer?.product.identifier).toBe("annual");
     expect(result.current.monthlyOffer?.product.identifier).toBe("monthly");
+    expect(result.current.rescueOffer?.product.identifier).toBe("rescue_annual");
+  });
+
+  it("resolves the Lifetime unlock of each offering, and keeps the rescue offer annual", async () => {
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
+      standardOfferings({ lifetime: lifetimePackage(), rescueLifetime: rescueLifetimePackage() }),
+    );
+
+    const { result } = await renderLoaded();
+
+    expect(result.current.lifetimeOffer?.product.identifier).toBe("lifetime");
+    expect(result.current.rescueLifetimeOffer?.product.identifier).toBe("rescue_lifetime");
     expect(result.current.rescueOffer?.product.identifier).toBe("rescue_annual");
   });
 
@@ -66,7 +81,9 @@ describe("useOfferings", () => {
     const { result } = await renderLoaded();
 
     expect(result.current.monthlyOffer).toBeUndefined();
+    expect(result.current.lifetimeOffer).toBeUndefined();
     expect(result.current.rescueOffer).toBeUndefined();
+    expect(result.current.rescueLifetimeOffer).toBeUndefined();
   });
 
   describe("trial on iOS", () => {
@@ -137,6 +154,22 @@ describe("useOfferings", () => {
     });
   });
 
+  it("never asks the store about a trial of a Lifetime unlock", async () => {
+    // A store product of its own would have no intro price: this one forces the question.
+    const lifetime = lifetimePackage();
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
+      standardOfferings({
+        lifetime: { ...lifetime, product: { ...lifetime.product, introPrice: freeWeek } },
+      }),
+    );
+
+    await renderLoaded();
+
+    expect(purchases.checkTrialOrIntroductoryPriceEligibility).toHaveBeenCalledExactlyOnceWith([
+      "annual",
+    ]);
+  });
+
   it("takes a free intro price alone as a trial off iOS, where the SDK cannot tell", async () => {
     setPlatformOS("android");
     vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
@@ -159,13 +192,16 @@ describe("useOfferings", () => {
   });
 
   it("computes the annual and rescue savings, floored", async () => {
-    vi.mocked(purchases.getOfferings).mockResolvedValue(standardOfferings());
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
+      standardOfferings({ lifetime: lifetimePackage(), rescueLifetime: rescueLifetimePackage() }),
+    );
 
     const { result } = await renderLoaded();
 
-    // 12 × 14,99 = 179,88 against 99,99; and 69,99 against 99,99.
+    // 12 × 14,99 = 179,88 against 99,99; 69,99 against 99,99; and 199,99 against 299,99.
     expect(result.current.annualDiscountPercentage).toBe(44);
     expect(result.current.rescueOffsetDiscountPercentage).toBe(30);
+    expect(result.current.rescueLifetimeDiscountPercentage).toBe(33);
   });
 
   it("has no discount without the offer to compare against", async () => {
@@ -177,6 +213,18 @@ describe("useOfferings", () => {
 
     expect(result.current.annualDiscountPercentage).toBeUndefined();
     expect(result.current.rescueOffsetDiscountPercentage).toBeUndefined();
+    expect(result.current.rescueLifetimeDiscountPercentage).toBeUndefined();
+  });
+
+  it("has no rescue lifetime discount without the Lifetime unlock of the default offering", async () => {
+    vi.mocked(purchases.getOfferings).mockResolvedValue(
+      standardOfferings({ rescueLifetime: rescueLifetimePackage() }),
+    );
+
+    const { result } = await renderLoaded();
+
+    expect(result.current.rescueLifetimeOffer).toBeDefined();
+    expect(result.current.rescueLifetimeDiscountPercentage).toBeUndefined();
   });
 
   it("reads as loading from the first frame until the offers arrive", async () => {
