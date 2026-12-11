@@ -1,6 +1,8 @@
 import { defineConfig } from "oxlint";
 import type { OxlintConfig } from "oxlint";
 
+import { importBans, propertyBans } from "./bans.ts";
+
 const oxlintConfig: OxlintConfig = defineConfig({
   plugins: ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc"],
   categories: {
@@ -73,6 +75,10 @@ const oxlintConfig: OxlintConfig = defineConfig({
     "jsx-a11y/anchor-is-valid": "off",
     "jsx-a11y/click-events-have-key-events": "off",
     "jsx-a11y/no-static-element-interactions": "off",
+
+    // `layerOverrides` repeats the import bans in each override, which replaces this entry whole.
+    "no-restricted-properties": ["error", ...propertyBans()],
+    "no-restricted-imports": ["error", importBans()],
   },
   overrides: [
     {
@@ -91,3 +97,12 @@ const oxlintConfig: OxlintConfig = defineConfig({
 });
 
 export default oxlintConfig;
+
+export { importBans, propertyBans };
+export type {
+  ImportBans,
+  ImportBansOptions,
+  Pattern,
+  RestrictedPath,
+  RestrictedProperty,
+} from "./bans.ts";

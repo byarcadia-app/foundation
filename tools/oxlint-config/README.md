@@ -93,6 +93,7 @@ export default defineConfig({
 | `react/react-in-jsx-scope` off                                                                   | React 19 uses the automatic JSX transform.                                                                                                                                                                 |
 | `import/no-unassigned-import` off                                                                | An Expo app imports some modules for their side effects alone, such as a global stylesheet.                                                                                                                |
 | `jsx-a11y/anchor-is-valid`, `click-events-have-key-events`, `no-static-element-interactions` off | They check DOM elements and their handlers: an `<a>`'s `href`, a key handler beside `onClick`, a role on a `<div>` that handles one. React Native's components are none of these.                          |
+| `no-restricted-properties`, `no-restricted-imports`                                              | The five bans below, each with the message the reader sees.                                                                                                                                                |
 
 The preset lists only a rule whose level it changes, and the test checks that. A rule the categories
 already set to `error` stays out, and so does each entry of Grateful Me's that sets oxlint's default:
@@ -108,6 +109,63 @@ oxlint 1.93.0 reports each kind of React Compiler check as a rule of its own, su
 preset adds two more that 1.76.0 reports. `react/todo` and `react/unsupported-syntax` stay off: they
 report where the compiler skips a component, such as a `try` without `catch` or an `eval`, and 1.76.0
 reports neither.
+
+## The five bans
+
+The preset bans what an agent's guides and skills teach and a byArcadia app does another way. Each
+ban's message names the way.
+
+| ban                                  | rule                                                                    | instead                                  |
+| ------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------- |
+| `StyleSheet.create`                  | `no-restricted-properties`                                              | Uniwind `className` with semantic tokens |
+| heroui-native's `Button`             | `no-restricted-imports` `paths`                                         | `Button` from `@byarcadia-app/ui`        |
+| Reanimated's `runOnJS` and `runOnUI` | `no-restricted-imports` `paths`, one entry each                         | `scheduleOnRN` and `scheduleOnUI`        |
+| drizzle's `useLiveQuery`             | `no-restricted-imports` `patterns`, on `drizzle-orm/expo-sqlite`        | the app's TanStack Query hooks           |
+| code from `references/`              | `no-restricted-imports` `patterns`, a `regex` on any `references/` path | a copy written again in the app          |
+
+`StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal. An import ban reports a named
+import, `export { X } from` and `export *`, and refuses `import * as NS` of the module whole. None
+sees `require` or `await import()`.
+
+A rule takes one entry, and an app that sets its own `no-restricted-imports` or
+`no-restricted-properties`, at the top or in an override, replaces the preset's whole. So the main
+export also holds the bans as `importBans()` and `propertyBans()`, for the app to spread into its own
+entry. Each call returns new arrays.
+
+```ts
+// oxlint.config.mts
+import oxlintConfig, { importBans, propertyBans } from "@byarcadia-app/oxlint-config";
+import { defineConfig } from "oxlint";
+
+const bans = importBans();
+
+export default defineConfig({
+  extends: [oxlintConfig],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      { ...bans, paths: [...bans.paths, { name: "lodash", message: "…" }] },
+    ],
+    "no-restricted-properties": [
+      "error",
+      ...propertyBans(),
+      { object: "Sentry", property: "init", message: "…" },
+    ],
+  },
+  overrides: [
+    {
+      // The app's own Button, which wraps heroui-native's.
+      files: ["src/components/button.tsx"],
+      rules: { "no-restricted-imports": ["error", importBans({ wrapsButton: true })] },
+    },
+  ],
+});
+```
+
+`importBans({ wrapsButton: true })` leaves out the `Button` ban alone, for the file that wraps
+heroui-native's `Button` into the app's own, as `@byarcadia-app/ui` does. An app on the Layers lists
+that file in `buttonWrappers` instead ([The Layers](#the-layers-layers)), and its Layer overrides
+carry the import bans already.
 
 ## What it leaves to the app
 
@@ -147,15 +205,16 @@ export default defineConfig({
 });
 ```
 
-| key            | what it holds                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `layers`       | Each Layer of `src/` and what it imports besides itself: a Layer below it, or one folder of the paired Layer, such as `modules/cities`.                                   |
-| `entered`      | The Layers whose folders are entered through their own `index.ts`, by `@/` only, such as `modules` and `infra`.                                                           |
-| `enteredWhole` | The Layers entered through one `index.ts` of their own, such as `db` and `config`.                                                                                        |
-| `owners`       | A package and the one folder of `src/` that imports it, with its trailing `/`. The folder gets no ban on it, and every other file of `src/` does.                         |
-| `docs`         | The doc of the import rules. Every message names it.                                                                                                                      |
-| `paired`       | Optional. The Layer whose folders import one another only by a listed pair (`layer`, `pairs`), and the app's lint config (`config`), where a message sends a new pair.    |
-| `deepImports`  | Optional. A file that imports past an `index.ts`, and the paths it imports, such as the file that starts Sentry before any other code. An import elsewhere past it fails. |
+| key              | what it holds                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layers`         | Each Layer of `src/` and what it imports besides itself: a Layer below it, or one folder of the paired Layer, such as `modules/cities`.                                   |
+| `entered`        | The Layers whose folders are entered through their own `index.ts`, by `@/` only, such as `modules` and `infra`.                                                           |
+| `enteredWhole`   | The Layers entered through one `index.ts` of their own, such as `db` and `config`.                                                                                        |
+| `owners`         | A package and the one folder of `src/` that imports it, with its trailing `/`. The folder gets no ban on it, and every other file of `src/` does.                         |
+| `docs`           | The doc of the import rules. Every message names it.                                                                                                                      |
+| `paired`         | Optional. The Layer whose folders import one another only by a listed pair (`layer`, `pairs`), and the app's lint config (`config`), where a message sends a new pair.    |
+| `deepImports`    | Optional. A file that imports past an `index.ts`, and the paths it imports, such as the file that starts Sentry before any other code. An import elsewhere past it fails. |
+| `buttonWrappers` | Optional. The files that wrap heroui-native's `Button` into the app's own. Each imports it, and holds every other ban of its Layer.                                       |
 
 A new app sets neither `paired` nor `deepImports`: its Layers import by the direction alone. `paired`
 adds one rule, that a folder of the paired Layer imports another only by a pair the map lists, and a
@@ -169,6 +228,9 @@ What the overrides refuse, each with a message that names `docs`:
 - A relative import that leaves its folder in an entered Layer, climbs through a folder it climbs back
   out of, or reaches `src/` or another Layer by a path instead of `@/`.
 - A package of `owners` outside its folder.
+- The four import bans of [The five bans](#the-five-bans), in every file of every Layer: each
+  override replaces the preset's `no-restricted-imports` whole, so it holds them too. A file of
+  `buttonWrappers` imports heroui-native's `Button`.
 - `export *`, and `export * as name`, in `src/<layer>/<folder>/index.ts` of each `entered` Layer and in
   `src/<layer>/index.ts` of each `enteredWhole` Layer: an `index.ts` another Layer enters through names
   each export. `export { name } from` stays. oxlint's `oxc/no-barrel-file` reports it, with its own
@@ -177,13 +239,17 @@ What the overrides refuse, each with a message that names `docs`:
 When two overrides match a file, oxlint keeps the last one's rule whole, so each override holds its
 file set's full `no-restricted-imports` rule, and the order of the array is load-bearing. An override
 the app adds after `layerOverrides` wins over all of them, so it adds `ownerPatterns(owners, path,
-docs)` to its own rule, such as a Package candidate that imports nothing from the app:
+docs)` and `importBans()` to its own rule, such as a Package candidate that imports nothing from the
+app:
 
 ```ts
+import { importBans } from "@byarcadia-app/oxlint-config";
 import { layerOverrides, ownerPatterns } from "@byarcadia-app/oxlint-config/layers";
 
 const owners = { "react-native-mmkv": "src/infra/storage/" };
 const docs = "docs/agents/structure.md";
+
+const bans = importBans();
 
 // after layerOverrides(...) in `overrides`
 const deviceLocation = {
@@ -192,12 +258,14 @@ const deviceLocation = {
     "no-restricted-imports": [
       "error",
       {
+        paths: bans.paths,
         patterns: [
           {
             group: ["@/**"],
             message: `A Package candidate imports nothing from the app (${docs}).`,
           },
           ...ownerPatterns(owners, "src/modules/device-location/", docs),
+          ...bans.patterns,
         ],
       },
     ],
@@ -207,7 +275,7 @@ const deviceLocation = {
 
 `layerOverrides` throws on a map it cannot read: a paired Layer that `entered` does not name, an
 `enteredWhole` Layer that `entered` names too, an `owners` folder outside a Layer, a `deepImports` key
-that names a folder, a `deepImports` path the importer may not import, and a folder of a paired Layer
+or a `buttonWrappers` entry that names a folder, a `deepImports` path the importer may not import, and a folder of a paired Layer
 in a map with no `paired`.
 
 ## Versions
