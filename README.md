@@ -1,33 +1,58 @@
-# @byarcadia-app/foundation
+<h1 align="center">foundation</h1>
 
-Open-source building blocks shared by byArcadia's Expo apps, published to npm under the
-`@byarcadia-app/*` scope. A Package runs inside an app. A Tool runs on Node while an app is built,
-linted or tested. Each one is versioned on its own.
+<p align="center"><strong>Building blocks for Expo and React Native apps. Every Package ships an agent skill that sets it up.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/byarcadia-app/foundation/actions/workflows/quality-gate.yaml"><img src="https://github.com/byarcadia-app/foundation/actions/workflows/quality-gate.yaml/badge.svg" alt="CI status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/byarcadia-app/foundation.svg?color=0891b2" alt="license"></a>
+  <a href="https://www.npmjs.com/org/byarcadia-app"><img src="https://img.shields.io/badge/npm-%40byarcadia--app-0891b2" alt="npm scope"></a>
+</p>
+
+Foundation is the code byArcadia's Expo apps share, published to npm under `@byarcadia-app/*`. A
+Package runs inside an app. A Tool runs on Node while an app is built, linted or tested. Each one is
+versioned on its own.
+
+- **Typed at the boundary.** Analytics events, stored values and imported files go through one
+  registry or one zod schema each.
+- **The app owns every vendor SDK.** A Package takes the client the app configured, so every option
+  of the SDK stays in reach ([ADR 0007](docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- **An agent skill in every Package.** Its tarball carries a skill that tells a coding agent how to install
+  the Package, wire it and upgrade across a breaking change.
+- **Privacy by default.** Analytics drops what the allowlist does not name, and error reports keep
+  what a person wrote off Sentry.
+
+## Requirements
+
+- React Native 0.88 or newer and React 19, in an Expo app. `ui` targets iOS.
+- Node 24 for the Tools.
+- Each Package's README lists its peers and the versions it is tested on.
 
 ## Packages
 
-| Package                                                 | what it gives an app                         |
-| ------------------------------------------------------- | -------------------------------------------- |
-| [`analytics`](packages/analytics/README.md)             | typed PostHog events, with an allowlist      |
-| [`biometrics`](packages/biometrics/README.md)           | biometric unlock and an app lock             |
-| [`data-export`](packages/data-export/README.md)         | the file a person exports and imports back   |
-| [`database`](packages/database/README.md)               | Drizzle on expo-sqlite, a migration gate     |
-| [`dates`](packages/dates/README.md)                     | calendar days, times of day and durations    |
-| [`error-reporting`](packages/error-reporting/README.md) | Sentry with privacy defaults                 |
-| [`i18n`](packages/i18n/README.md)                       | i18next options and plural rules             |
-| [`payments`](packages/payments/README.md)               | RevenueCat purchases and paywalls            |
-| [`reminders`](packages/reminders/README.md)             | local weekly reminders                       |
-| [`search`](packages/search/README.md)                   | text folded for search, matches marked       |
-| [`storage`](packages/storage/README.md)                 | typed MMKV storage parsed with zod           |
-| [`store-review`](packages/store-review/README.md)       | the store rating prompt, at most 3 a year    |
-| [`ui`](packages/ui/README.md)                           | screens, buttons and alerts on HeroUI Native |
+| Package                                                 | what it gives an app                         | npm                                                                                                                                     |
+| ------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| [`agent-skills`](packages/agent-skills/README.md)       | the vendor skills an app syncs, pinned       | [![npm](https://img.shields.io/npm/v/@byarcadia-app/agent-skills.svg)](https://www.npmjs.com/package/@byarcadia-app/agent-skills)       |
+| [`analytics`](packages/analytics/README.md)             | typed PostHog events, with an allowlist      | [![npm](https://img.shields.io/npm/v/@byarcadia-app/analytics.svg)](https://www.npmjs.com/package/@byarcadia-app/analytics)             |
+| [`biometrics`](packages/biometrics/README.md)           | biometric unlock and an app lock             | [![npm](https://img.shields.io/npm/v/@byarcadia-app/biometrics.svg)](https://www.npmjs.com/package/@byarcadia-app/biometrics)           |
+| [`data-export`](packages/data-export/README.md)         | the file a person exports and imports back   | [![npm](https://img.shields.io/npm/v/@byarcadia-app/data-export.svg)](https://www.npmjs.com/package/@byarcadia-app/data-export)         |
+| [`database`](packages/database/README.md)               | Drizzle on expo-sqlite, a migration gate     | [![npm](https://img.shields.io/npm/v/@byarcadia-app/database.svg)](https://www.npmjs.com/package/@byarcadia-app/database)               |
+| [`dates`](packages/dates/README.md)                     | calendar days, times of day and durations    | [![npm](https://img.shields.io/npm/v/@byarcadia-app/dates.svg)](https://www.npmjs.com/package/@byarcadia-app/dates)                     |
+| [`error-reporting`](packages/error-reporting/README.md) | Sentry with privacy defaults                 | [![npm](https://img.shields.io/npm/v/@byarcadia-app/error-reporting.svg)](https://www.npmjs.com/package/@byarcadia-app/error-reporting) |
+| [`i18n`](packages/i18n/README.md)                       | i18next options and plural rules             | [![npm](https://img.shields.io/npm/v/@byarcadia-app/i18n.svg)](https://www.npmjs.com/package/@byarcadia-app/i18n)                       |
+| [`payments`](packages/payments/README.md)               | RevenueCat purchases and paywalls            | [![npm](https://img.shields.io/npm/v/@byarcadia-app/payments.svg)](https://www.npmjs.com/package/@byarcadia-app/payments)               |
+| [`reminders`](packages/reminders/README.md)             | local weekly reminders                       | [![npm](https://img.shields.io/npm/v/@byarcadia-app/reminders.svg)](https://www.npmjs.com/package/@byarcadia-app/reminders)             |
+| [`search`](packages/search/README.md)                   | text folded for search, matches marked       | [![npm](https://img.shields.io/npm/v/@byarcadia-app/search.svg)](https://www.npmjs.com/package/@byarcadia-app/search)                   |
+| [`storage`](packages/storage/README.md)                 | typed MMKV storage parsed with zod           | [![npm](https://img.shields.io/npm/v/@byarcadia-app/storage.svg)](https://www.npmjs.com/package/@byarcadia-app/storage)                 |
+| [`store-review`](packages/store-review/README.md)       | the store rating prompt, at most 3 a year    | [![npm](https://img.shields.io/npm/v/@byarcadia-app/store-review.svg)](https://www.npmjs.com/package/@byarcadia-app/store-review)       |
+| [`ui`](packages/ui/README.md)                           | screens, buttons and alerts on HeroUI Native | [![npm](https://img.shields.io/npm/v/@byarcadia-app/ui.svg)](https://www.npmjs.com/package/@byarcadia-app/ui)                           |
 
 ## Tools
 
-| Tool                                             | what it does                            |
-| ------------------------------------------------ | --------------------------------------- |
-| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for what oxlint misses |
-| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share        |
+| Tool                                             | what it does                                    | npm                                                                                                                                 |
+| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for what oxlint misses         | [![npm](https://img.shields.io/npm/v/@byarcadia-app/anti-slop.svg)](https://www.npmjs.com/package/@byarcadia-app/anti-slop)         |
+| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share                | [![npm](https://img.shields.io/npm/v/@byarcadia-app/oxlint-config.svg)](https://www.npmjs.com/package/@byarcadia-app/oxlint-config) |
+| [`scripts`](tools/scripts/README.md)             | `bascripts`: MCP, skills, types, App Store data | [![npm](https://img.shields.io/npm/v/@byarcadia-app/scripts.svg)](https://www.npmjs.com/package/@byarcadia-app/scripts)             |
 
 ## Set up a Consumer App
 
