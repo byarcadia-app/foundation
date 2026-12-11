@@ -149,3 +149,99 @@ export function Typography({
     </span>
   );
 }
+
+type ListGroupItemProps = {
+  children?: ReactNode;
+  className?: string;
+  onPress?: () => void;
+  accessibilityRole?: "button" | "link" | "switch";
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  accessibilityState?: { checked?: boolean };
+};
+
+/** HeroUI's `ListGroup.Item`: a pressable row that keeps its role, label, hint and checked state. */
+function ListGroupItem({
+  children,
+  className,
+  onPress,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityHint,
+  accessibilityState,
+}: ListGroupItemProps): ReactElement {
+  return (
+    <div
+      role={accessibilityRole}
+      className={className}
+      aria-label={accessibilityLabel}
+      aria-description={accessibilityHint}
+      aria-checked={accessibilityState?.checked}
+      tabIndex={0}
+      onClick={onPress}>
+      {children}
+    </div>
+  );
+}
+
+/** HeroUI's `ListGroup.ItemPrefix`. */
+function ListGroupItemPrefix({ children }: { children?: ReactNode }): ReactElement {
+  return <div data-slot="prefix">{children}</div>;
+}
+
+/** HeroUI's `ListGroup.ItemSuffix`, which draws its own chevron when it has no children. */
+function ListGroupItemSuffix({ children }: { children?: ReactNode }): ReactElement {
+  return <div data-slot="suffix">{children ?? <span data-slot="chevron" />}</div>;
+}
+
+/** HeroUI's `ListGroup`: a card of rows. */
+function ListGroupRoot({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}): ReactElement {
+  return <ul className={className}>{children}</ul>;
+}
+
+export const ListGroup: typeof ListGroupRoot & {
+  Item: typeof ListGroupItem;
+  ItemPrefix: typeof ListGroupItemPrefix;
+  ItemSuffix: typeof ListGroupItemSuffix;
+} = Object.assign(ListGroupRoot, {
+  Item: ListGroupItem,
+  ItemPrefix: ListGroupItemPrefix,
+  ItemSuffix: ListGroupItemSuffix,
+});
+
+/** HeroUI's `Separator`: the hairline between two rows. */
+export function Separator(): ReactElement {
+  return <hr />;
+}
+
+type SwitchStandInProps = {
+  isSelected?: boolean;
+  onSelectedChange?: (isSelected: boolean) => void;
+  accessible?: boolean;
+};
+
+/** HeroUI's `Switch`: it shows its state, takes a tap of its own, and hides from VoiceOver on `accessible={false}`. */
+export function Switch({
+  isSelected = false,
+  onSelectedChange,
+  accessible,
+}: SwitchStandInProps): ReactElement {
+  return (
+    <span
+      data-testid="switch"
+      data-selected={isSelected}
+      aria-hidden={accessible === false}
+      onClick={(event) => {
+        // A touch goes to the innermost pressable alone, as React Native hands it.
+        event.stopPropagation();
+        onSelectedChange?.(!isSelected);
+      }}
+    />
+  );
+}

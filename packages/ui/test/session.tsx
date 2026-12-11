@@ -97,6 +97,8 @@ export async function launchApp({
     router,
     errors,
     shownAlerts: reactNative.shownAlerts,
+    openedUrls: reactNative.openedUrls,
+    setCanOpenUrls: reactNative.setCanOpenUrls,
     renderInApp,
     renderedButtons: heroui.renderedButtons,
     renderedPressableFeedbacks: heroui.renderedPressableFeedbacks,

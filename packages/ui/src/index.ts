@@ -7,6 +7,8 @@ export { BackHeader } from "./back-header.tsx";
 export type { BackHeaderProps } from "./back-header.tsx";
 export { Button } from "./button.tsx";
 export type { ButtonProps } from "./button.tsx";
+export { CrashScreen } from "./crash-screen.tsx";
+export type { CrashScreenProps } from "./crash-screen.tsx";
 export { COLOR_SCHEMES, createColorScheme } from "./color-scheme/create-color-scheme.ts";
 export type {
   ColorScheme,
@@ -20,6 +22,20 @@ export type {
   HapticsOperation,
   HapticsModule,
 } from "./haptics/create-haptics.ts";
+export {
+  appVersion,
+  openMail,
+  openOutside,
+  reviewUrl,
+  storeUrl,
+  supportMailUrl,
+} from "./help/help-links.ts";
+export type {
+  ApplicationModule,
+  AppVersion,
+  OpenMailOptions,
+  SupportMail,
+} from "./help/help-links.ts";
 export { createRedirectSystemPath, FirstRunGate } from "./first-run.tsx";
 export type { FirstRunGateProps, RedirectSystemPathConfig, SystemPathEvent } from "./first-run.tsx";
 export { CapsuleButton, GlassChromeDisc, IconButton } from "./icon-button.tsx";
@@ -54,6 +70,29 @@ export type { ScreenScroll } from "./screen-scroll.ts";
 export { ScrollHeader } from "./scroll-header.tsx";
 export type { ScrollHeaderProps } from "./scroll-header.tsx";
 export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen-layout.types.ts";
+export { SettingsRow, SettingsSection, SwitchRow } from "./settings/settings-section.tsx";
+export type {
+  SettingsRowProps,
+  SettingsSectionProps,
+  SwitchRowProps,
+} from "./settings/settings-section.tsx";
+export {
+  SettingsSheet,
+  SettingsTitle,
+  settingsContentClasses,
+} from "./settings/settings-sheet.tsx";
+export type {
+  SettingsSheetGap,
+  SettingsSheetProps,
+  SettingsTitleProps,
+} from "./settings/settings-sheet.tsx";
+export { SheetBand, useLargeTitle, useSheetTitle } from "./settings/sheet-band.tsx";
+export type {
+  LargeTitle,
+  LargeTitleProps,
+  SheetBandProps,
+  SheetTitle,
+} from "./settings/sheet-band.tsx";
 export { UiProvider } from "./ui-provider.tsx";
 export type { UiProviderProps } from "./ui-provider.tsx";
 export { useGuardedWrite } from "./use-guarded-write.ts";

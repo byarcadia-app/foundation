@@ -1,0 +1,155 @@
+import { useMemo } from "react";
+import type { ReactNode } from "react";
+import { Text } from "react-native";
+
+import { IconButton } from "#src/icon-button.tsx";
+import { ScreenLayout } from "#src/screen-layout.tsx";
+import { useUi } from "#src/ui-provider.tsx";
+
+import { LargeTitleProvider, SheetBand, useLargeTitle, useSheetTitle } from "./sheet-band.tsx";
+
+/** The sheet's gutter, then the gap between the content's children, as whole literals. */
+const CONTENT = {
+  base: "px-4 pt-2",
+  "14": "px-4 pt-2 gap-3.5",
+  "18": "px-4 pt-2 gap-[18px]",
+  "20": "px-4 pt-2 gap-5",
+  "22": "px-4 pt-2 gap-[22px]",
+} as const;
+
+/** The points between a sheet's children; `base` keeps the layout's own gap. */
+export type SettingsSheetGap = keyof typeof CONTENT;
+
+/** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
+export const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
+
+/** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
+type SheetTitleSource =
+  | {
+      /** The large title at the top of the content, which arrives small in the band. */
+      title?: string;
+      bandTitle?: never;
+    }
+  | {
+      title?: never;
+      /** The band's title, for a screen that draws its own large title. */
+      bandTitle?: string;
+    };
+
+type SheetScrolling =
+  | (SheetTitleSource & {
+      /** The sheet renders the scroll view: the default. */
+      scrolls?: undefined;
+      /** `base` by default. */
+      gap?: SettingsSheetGap;
+    })
+  | {
+      /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
+      scrolls: "child";
+      title?: never;
+      /** The band's title, for the large title the content draws. */
+      bandTitle?: string;
+      gap?: never;
+    };
+
+export type SettingsSheetProps = SheetScrolling & {
+  /** VoiceOver's label of the ×, such as the app's "Close". */
+  closeLabel: string;
+  /** The ×, such as the app's `router.dismissTo("/")`. */
+  onClose: () => void;
+  /**
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
+   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   */
+  backLabel?: string;
+  children: ReactNode;
+};
+
+export type SettingsTitleProps = {
+  title: string;
+};
+
+/** The large title a screen of a `SettingsSheet` opens with. */
+export function SettingsTitle({ title }: SettingsTitleProps): ReactNode {
+  const { largeTitle } = useLargeTitle();
+
+  return (
+    <Text
+      {...largeTitle}
+      accessibilityRole="header"
+      maxFontSizeMultiplier={40 / 34}
+      className="px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground">
+      {title}
+    </Text>
+  );
+}
+
+/**
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
+ * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
+ * reads `useScreenScroll()` for its own scroll view.
+ */
+export function SettingsSheet({
+  title,
+  bandTitle,
+  backLabel,
+  closeLabel,
+  onClose,
+  scrolls,
+  gap = "base",
+  children,
+}: SettingsSheetProps): ReactNode {
+  const { router } = useUi("SettingsSheet");
+  const { band, largeTitle, onParentLayout } = useSheetTitle();
+  const titleContext = useMemo(
+    () => ({ largeTitle, onParentLayout }),
+    [largeTitle, onParentLayout],
+  );
+  const bandsTitle = title ?? bandTitle;
+
+  const start =
+    backLabel === undefined ? undefined : (
+      <IconButton
+        icon="chevron.left"
+        accessibilityLabel={backLabel}
+        onPress={() => {
+          router.back();
+        }}
+      />
+    );
+
+  const header = (
+    <SheetBand
+      {...band}
+      {...(bandsTitle === undefined ? {} : { title: bandsTitle })}
+      start={start}
+      closeLabel={closeLabel}
+      onClose={onClose}
+    />
+  );
+
+  return (
+    <LargeTitleProvider value={titleContext}>
+      {scrolls === "child" ? (
+        <ScreenLayout
+          padding="sheet"
+          scrolls="child"
+          headerMode="floating"
+          className="bg-overlay"
+          header={header}>
+          {children}
+        </ScreenLayout>
+      ) : (
+        <ScreenLayout
+          padding="sheet"
+          headerMode="floating"
+          className="bg-overlay"
+          header={header}
+          contentContainerClassName={CONTENT[gap]}>
+          {title === undefined ? null : <SettingsTitle title={title} />}
+          {children}
+        </ScreenLayout>
+      )}
+    </LargeTitleProvider>
+  );
+}

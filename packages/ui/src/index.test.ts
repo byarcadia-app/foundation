@@ -2,6 +2,7 @@ import type * as ExpoBlur from "expo-blur";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
 import type {
+  ExpoApplication,
   ExpoGlassEffect,
   ExpoRouter,
   ExpoSymbols,
@@ -11,6 +12,7 @@ import type {
 
 import * as ui from "./index.ts";
 import type {
+  ApplicationModule,
   BlurModule,
   GlassEffectModule,
   SymbolsModule,
@@ -48,6 +50,10 @@ describe("the app's modules UiProvider takes", () => {
 
   test("expo-blur's module fits, though its BlurView is a class", () => {
     expectTypeOf<typeof ExpoBlur>().toExtend<BlurModule>();
+  });
+
+  test("expo-application's module fits appVersion", () => {
+    expectTypeOf<ExpoApplication>().toExtend<ApplicationModule>();
   });
 
   test("expo-router's router fits, with typed routes or without", () => {

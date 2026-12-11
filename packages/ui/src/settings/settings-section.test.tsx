@@ -1,0 +1,189 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
+
+import { launchApp } from "#test/session.tsx";
+
+type Ui = Awaited<ReturnType<typeof launchApp>>["ui"];
+
+/** A row by its title, the start of the name VoiceOver reads with what follows it. */
+const row = (title: string): HTMLElement =>
+  screen.getByRole("button", { name: new RegExp(`^${title}`) });
+
+/** The text of each part of a row, in order. */
+const texts = (element: HTMLElement) => [...element.children].map((child) => child.textContent);
+
+describe("SettingsSection", () => {
+  test("draws its title as a header over the card, and its note under it", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsSection title="Reminders" note="Sent at sunrise and sunset.">
+        <ui.SettingsRow key="a" title="Morning" />
+      </ui.SettingsSection>,
+    );
+
+    expect(screen.getByRole("heading").textContent).toBe("Reminders");
+    expect(screen.getByRole("list").nextElementSibling?.textContent).toBe(
+      "Sent at sunrise and sunset.",
+    );
+  });
+
+  test("puts a hairline between two rows, and drops a null row with its hairline", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsSection>
+        <ui.SettingsRow key="rate" title="Rate" />
+        {null}
+        <ui.SettingsRow key="contact" title="Contact" />
+      </ui.SettingsSection>,
+    );
+
+    const card = screen.getByRole("list");
+    expect([...card.children].map((child) => child.tagName)).toEqual(["DIV", "HR", "DIV"]);
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+});
+
+describe("SettingsRow", () => {
+  test("draws a value beside the title, and under it when stacked", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <>
+        <ui.SettingsRow title="Language" value="English" isStacked={false} />
+        <ui.SettingsRow title="Theme" value="Dark" isStacked />
+      </>,
+    );
+
+    expect(texts(row("Language"))).toEqual(["Language", "English"]);
+    expect(texts(row("Theme"))).toEqual(["ThemeDark"]);
+  });
+
+  test("takes no value without saying whether it stacks", async () => {
+    const { ui } = await launchApp();
+
+    // @ts-expect-error A value goes with isStacked.
+    expectTypeOf(<ui.SettingsRow title="Language" value="English" />).toBeObject();
+  });
+
+  test("draws the chevron to push, the ↗ to leave, and no mark by default", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <>
+        <app.ui.SettingsRow title="Reminders" suffix="push" />
+        <app.ui.SettingsRow title="Privacy" suffix="out" />
+        <app.ui.SettingsRow title="Share" />
+      </>,
+    );
+
+    expect(row("Reminders").querySelector('[data-slot="chevron"]')).not.toBeNull();
+    expect(row("Privacy").querySelector('[data-slot="suffix"]')).not.toBeNull();
+    expect(new Set(app.symbols.rendered.map((symbol) => symbol.name))).toEqual(
+      new Set(["arrow.up.right"]),
+    );
+    expect(row("Share").querySelector('[data-slot="suffix"]')).toBeNull();
+  });
+
+  test("draws its icon at the head in accent", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(<app.ui.SettingsRow title="Haptics" icon="sparkle" />);
+
+    expect(row("Haptics").firstElementChild?.getAttribute("data-slot")).toBe("prefix");
+    expect(app.symbols.rendered.at(-1)).toMatchObject({
+      name: "sparkle",
+      tintColor: app.themeValue("accent"),
+    });
+  });
+
+  test("calls onPress, and carries the role, label and hint VoiceOver reads", async () => {
+    const { ui, renderInApp } = await launchApp();
+    const onPress = vi.fn();
+
+    await renderInApp(
+      <ui.SettingsRow
+        title="Rate"
+        suffix="out"
+        accessibilityRole="link"
+        accessibilityLabel="Rate the app"
+        accessibilityHint="Opens outside the app"
+        onPress={onPress}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Rate the app" });
+    fireEvent.click(link);
+
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(link.getAttribute("aria-description")).toBe("Opens outside the app");
+  });
+});
+
+/** A switch row over the app's state, as a settings screen holds it. */
+function HapticsSwitch({
+  ui,
+  onToggle,
+}: {
+  ui: Ui;
+  onToggle?: (next: boolean) => void;
+}): ReactNode {
+  const [isOn, setIsOn] = useState(false);
+  return (
+    <ui.SwitchRow
+      label="Haptics"
+      hint="Plays a tap on each press"
+      icon="sparkle"
+      value={isOn}
+      onToggle={(next) => {
+        onToggle?.(next);
+        setIsOn(next);
+      }}
+    />
+  );
+}
+
+describe("SwitchRow", () => {
+  test("is one switch for VoiceOver, named by its label, with its hint and state", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<HapticsSwitch ui={ui} />);
+
+    const toggle = screen.getByRole("switch", { name: "Haptics" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(toggle.getAttribute("aria-description")).toBe("Plays a tap on each press");
+    expect(screen.getByTestId("switch").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  test("toggles from a tap on the row or on the switch, then plays the selection haptic", async () => {
+    const app = await launchApp();
+    const told: boolean[] = [];
+
+    await app.renderInApp(
+      <HapticsSwitch
+        ui={app.ui}
+        onToggle={(next) => {
+          told.push(next);
+          expect(app.haptics.played).toHaveLength(told.length - 1);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "Haptics" }));
+    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByTestId("switch"));
+
+    expect(told).toEqual([true, false]);
+    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
+    expect(app.haptics.played).toEqual(["selection", "selection"]);
+  });
+
+  test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
+    const { ui } = await launchApp();
+
+    expect(() =>
+      render(<ui.SwitchRow label="Haptics" value={false} onToggle={() => {}} />),
+    ).toThrow(/SwitchRow is used outside UiProvider/);
+  });
+});

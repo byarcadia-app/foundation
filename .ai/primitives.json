@@ -937,6 +937,38 @@
       "docs": ["packages/ui/README.md#first-run"]
     },
     {
+      "id": "ui-settings",
+      "name": "SettingsSection, SettingsRow, SwitchRow, SettingsSheet and SheetBand",
+      "group": "ui",
+      "summary": "A settings screen's cards of rows, a row that is its switch, and a page sheet's band with its arriving large title",
+      "code": [
+        "packages/ui/src/settings/settings-section.tsx",
+        "packages/ui/src/settings/settings-sheet.tsx",
+        "packages/ui/src/settings/sheet-band.tsx"
+      ],
+      "docs": [
+        "packages/ui/README.md#settings",
+        "packages/ui/README.md#settingssheet",
+        "docs/adr/0013-daylight-arc-is-the-source-app.md"
+      ]
+    },
+    {
+      "id": "ui-help-links",
+      "name": "appVersion, reviewUrl, storeUrl, supportMailUrl, openMail and openOutside",
+      "group": "ui",
+      "summary": "The rate, share and contact-support links from the app's App Store id, address and words; a mail with no account",
+      "code": ["packages/ui/src/help/help-links.ts"],
+      "docs": ["packages/ui/README.md#help-links"]
+    },
+    {
+      "id": "ui-crash-screen",
+      "name": "CrashScreen",
+      "group": "ui",
+      "summary": "A title, a message and an optional retry in place of the app, on React Native primitives with no provider",
+      "code": ["packages/ui/src/crash-screen.tsx"],
+      "docs": ["packages/ui/README.md#crashscreen"]
+    },
+    {
       "id": "ui-haptics",
       "name": "createHaptics and the seven calls",
       "group": "ui",
