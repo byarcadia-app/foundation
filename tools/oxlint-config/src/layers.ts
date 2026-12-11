@@ -3,7 +3,7 @@
 // folders, then single files. An app's override after them adds `ownerPatterns` and `importBans`.
 import type { OxlintOverride } from "oxlint";
 
-import { type Pattern, type RestrictedPath, importBans } from "./bans.ts";
+import { type ImportBans, type Pattern, importBans } from "./bans.ts";
 
 export type { Pattern } from "./bans.ts";
 
@@ -56,7 +56,8 @@ type Importer = {
   /** The Layers that import this folder, which it may not import back. */
   readonly above: readonly string[];
   readonly deep: readonly string[];
-  readonly wrapsButton: boolean;
+  /** The file wraps heroui-native's `Button`, so it imports it. */
+  readonly wrapsButton?: boolean;
 };
 
 const isNamed = (pair: Pair): pair is NamedPair => typeof pair !== "string";
@@ -178,12 +179,9 @@ export const ownerPatterns = (owners: Owners, path: string, docs: string): Patte
       message: `${name} is imported only in ${owner}: take what you need from there (${docs}).`,
     }));
 
-const restrictions = (
-  map: LayerMap,
-  importer: Importer,
-): { paths: RestrictedPath[]; patterns: Pattern[] } => {
+const restrictions = (map: LayerMap, importer: Importer): ImportBans => {
   const reach = reachOf(map, importer);
-  const bans = importBans({ wrapsButton: importer.wrapsButton });
+  const bans = importBans({ wrapsButton: importer.wrapsButton === true });
   const patterns: Pattern[] = [
     ...layerPatterns(map, importer, reach),
     ...entryPatterns(map, importer, reach),
@@ -217,7 +215,6 @@ const importerOf = (map: LayerMap, path: string): Importer => {
         (map.layers[name] ?? []).includes(`${layer}/${folder}`),
       ),
       deep: [],
-      wrapsButton: false,
     };
   }
 
@@ -228,7 +225,7 @@ const importerOf = (map: LayerMap, path: string): Importer => {
           .filter((name) => name.startsWith(`${paired.layer}/`))
           .map((name) => name.slice(paired.layer.length + 1));
 
-  return { path, label: `src/${layer}/`, layer, pairs, above: [], deep: [], wrapsButton: false };
+  return { path, label: `src/${layer}/`, layer, pairs, above: [], deep: [] };
 };
 
 const override = (map: LayerMap, importer: Importer): OxlintOverride => ({
@@ -341,7 +338,6 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
           pairs: [],
           above: [],
           deep: [],
-          wrapsButton: false,
         })
       : override(map, importerOf(map, `src/${layer}/`)),
   );
@@ -375,7 +371,7 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
   // A file of both lists gets one override, which would otherwise replace the other.
   const deepImports = Object.entries(map.deepImports ?? {}).map(([file, paths]) => ({
     ...deepImporter(map, file, paths),
-    wrapsButton: map.buttonWrappers?.includes(file) ?? false,
+    wrapsButton: map.buttonWrappers?.includes(file) === true,
   }));
   const wrappers = (map.buttonWrappers ?? [])
     .filter((file) => !Object.hasOwn(map.deepImports ?? {}, file))

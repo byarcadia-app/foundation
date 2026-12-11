@@ -6,6 +6,7 @@ import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 import { importBans } from "./src/bans.ts";
+import type { ImportBansOptions } from "./src/bans.ts";
 import { layerOverrides } from "./src/layers.ts";
 import type { LayerMap } from "./src/layers.ts";
 import { consumerApp, diagnosticsIn, oxlintConfigMts, viteConfig } from "./test/consumer-app.ts";
@@ -52,9 +53,15 @@ const bans: readonly Ban[] = [
 ];
 
 const map: LayerMap = {
-  layers: { app: ["shared", "infra"], shared: ["infra"], infra: [] },
-  entered: ["infra"],
+  layers: {
+    app: ["modules", "shared", "infra"],
+    modules: ["shared", "infra"],
+    shared: ["infra"],
+    infra: [],
+  },
+  entered: ["modules", "infra"],
   enteredWhole: [],
+  paired: { layer: "modules", pairs: { maps: ["cities"] }, config: "oxlint.config.mts" },
   deepImports: { "src/app/boot.ts": ["@/infra/vendor/init"] },
   buttonWrappers: ["src/shared/app-button.ts", "src/app/boot.ts"],
   owners: { "vendor-sdk": "src/infra/vendor/" },
@@ -141,8 +148,16 @@ const lint = (files: Record<string, string>, setup: Setup): Record<string, strin
 };
 
 describe("an app on the Layers", () => {
-  // A Layer, an owner's folder with an override of its own, and a folder outside the Layers.
-  const folders = ["src/shared/", "src/infra/vendor/", "scripts/"];
+  // Each kind of override: a Layer, a folder of the paired Layer with a pair and one with none, an
+  // owner's folder; and a folder outside the Layers.
+  const folders = [
+    "src/app/",
+    "src/shared/",
+    "src/modules/maps/",
+    "src/modules/solo/",
+    "src/infra/vendor/",
+    "scripts/",
+  ];
 
   it("refuses each ban under each Layer's override and outside them", () => {
     expect(lint(banFiles(folders), layered)).toEqual(refusals(folders));
@@ -201,7 +216,7 @@ describe("an app with no Layers", () => {
   });
 });
 
-const pathNames = (options?: { wrapsButton: boolean }): string[] =>
+const pathNames = (options?: ImportBansOptions): string[] =>
   importBans(options).paths.map((path) => `${path.name} ${String(path.importNames)}`);
 
 describe("importBans", () => {
