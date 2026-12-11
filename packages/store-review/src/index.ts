@@ -5,3 +5,4 @@ export type {
   StoreReviewOperation,
   StoreReviewStorage,
 } from "./create-store-review.ts";
+export type { DaysOpenedConfig, DaysOpenedStorage } from "./days-opened.ts";
