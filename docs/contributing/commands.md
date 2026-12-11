@@ -26,11 +26,12 @@ packer, configured in the root `vite.config.ts`.
 
 ## Install
 
-`pnpm install` builds `oxlint-config`'s config object. Lint loads it as a Consumer App does, so it
-exists before the Gate's build step. Lint loads anti-slop from its TypeScript source, so a rule edit
-reaches lint with no build. `pnpm install` also installs a pre-commit hook that formats, lints and
-type-checks the staged files. An edit to `oxlint-config`'s `src/index.ts` reaches lint after
-`pnpm build`.
+`pnpm install` builds `oxlint-config`. Lint loads its preset as a Consumer App does, and the root
+lint config spreads its `importBans()` and `propertyBans()`, so the bans' messages live only in
+`tools/oxlint-config/src/bans.ts`. Each import resolves to `dist`. Lint loads anti-slop from its
+TypeScript source, so a rule edit reaches lint with no build. `pnpm install` also installs a
+pre-commit hook that formats, lints and type-checks the staged files. An edit to `oxlint-config`'s
+`src/` reaches the hook and the editor after `pnpm build`, and the Gate after its first Step.
 
 Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by every worktree of a
 clone, so a clone where another hook manager set it gets no hook until
@@ -41,15 +42,16 @@ clone, so a clone where another hook manager set it gets no hook until
 `pnpm check` prints one line per Step and per Check and the last 50 lines of a command that fails;
 `--verbose` streams every command's output. Its Steps run in order and the first failure stops it:
 
-1. `vp check`: format, lint, type check.
-2. `references:setup --check`.
-3. `git grep` for a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module in a Package README or
+1. build `oxlint-config`: the root lint config imports it from `dist`, so lint runs on its `src/`.
+2. `vp check`: format, lint, type check.
+3. `references:setup --check`.
+4. `git grep` for a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module in a Package README or
    skill: an Expo SDK module installs with `pnpm expo install`, so its version follows the Consumer
    App's Expo SDK.
-4. test.
-5. build.
-6. `api-report --update`.
-7. `catalog-check`.
+5. test.
+6. build.
+7. `api-report --update`.
+8. `catalog-check`.
 
 The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
 `pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish.

@@ -12,6 +12,7 @@
   },
   "gate": {
     "steps": [
+      "pnpm --filter @byarcadia-app/oxlint-config run build",
       "pnpm exec vp check",
       "pnpm references:setup --check",
       "git grep -nE 'pnpm (add|i|install)([[:space:]].*)?[^[:alnum:]_-]expo-' -- 'packages/*/README.md' 'packages/*/skills'; test $? -eq 1",

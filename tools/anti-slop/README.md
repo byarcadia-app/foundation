@@ -139,42 +139,28 @@ Where the rules stop:
 
 ## Bans oxlint covers
 
-A ban that oxlint expresses is a config entry in the app's `.oxlintrc.json` or `vite.config.ts`, with
-the message the reader sees. Foundation's own entries are in the root `vite.config.ts`, the source of
-the messages; the JSON below shows their shape. `no-restricted-imports` and
-`no-restricted-properties` each take one entry, so an app merges them into the ones it has.
-`react/jsx-no-literals` has no message. An import rule reports a named import, `export { X } from`
-and `export *`, and refuses `import * as NS` of the module whole. None sees `require` or
-`await import()`.
+A ban that oxlint expresses is an entry of oxlint's own `no-restricted-properties` or
+`no-restricted-imports`, with the message the reader sees. `@byarcadia-app/oxlint-config` ships five
+of them, and its `src/bans.ts` holds their messages: an app gets them from the preset it extends and
+from `layerOverrides`, and writes none by hand. Each rule takes one entry, so an app that sets its
+own, at the top or in an override, replaces the preset's whole and spreads `importBans()` and
+`propertyBans()` into it ([The five bans](../oxlint-config/README.md#the-five-bans)), as Foundation's
+root `vite.config.ts` does. `react/jsx-no-literals` has no message and is the app's own. An import
+rule reports a named import, `export { X } from` and `export *`, and refuses `import * as NS` of the
+module whole. None sees `require` or `await import()`.
 
-```json
-{
-  "rules": {
+```ts
+// oxlint.config.mts
+import oxlintConfig from "@byarcadia-app/oxlint-config";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  // The five bans, with their messages.
+  extends: [oxlintConfig],
+  rules: {
     "react/jsx-no-literals": "error",
-    "no-restricted-properties": [
-      "error",
-      { "object": "StyleSheet", "property": "create", "message": "…" }
-    ],
-    "no-restricted-imports": [
-      "error",
-      {
-        "paths": [
-          { "name": "heroui-native", "importNames": ["Button"], "message": "…" },
-          { "name": "react-native-reanimated", "importNames": ["runOnJS"], "message": "…" },
-          { "name": "react-native-reanimated", "importNames": ["runOnUI"], "message": "…" }
-        ],
-        "patterns": [
-          {
-            "group": ["drizzle-orm/expo-sqlite", "drizzle-orm/expo-sqlite/*"],
-            "importNames": ["useLiveQuery"],
-            "message": "…"
-          },
-          { "regex": "(^|/)references/", "message": "…" }
-        ]
-      }
-    ]
-  }
-}
+  },
+});
 ```
 
 | ban                                                           | native entry                                                                                                                                                                                                         | in an app                                                                                                                              |
