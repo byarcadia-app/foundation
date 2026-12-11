@@ -1,29 +1,102 @@
 {
   "version": 1,
   "groups": [
-    { "id": "payments", "name": "@byarcadia-app/payments" },
-    { "id": "anti-slop", "name": "@byarcadia-app/anti-slop" },
-    { "id": "error-reporting", "name": "@byarcadia-app/error-reporting" },
-    { "id": "storage", "name": "@byarcadia-app/storage" },
-    { "id": "analytics", "name": "@byarcadia-app/analytics" },
-    { "id": "i18n", "name": "@byarcadia-app/i18n" },
-    { "id": "api-report", "name": "@byarcadia-app/api-report" },
-    { "id": "oxlint-config", "name": "@byarcadia-app/oxlint-config" },
-    { "id": "bundle-check", "name": "@byarcadia-app/bundle-check" },
-    { "id": "catalog-check", "name": "@byarcadia-app/catalog-check" },
-    { "id": "tool-shared", "name": "@byarcadia-app/tool-shared" },
-    { "id": "store-review", "name": "@byarcadia-app/store-review" },
-    { "id": "reminders", "name": "@byarcadia-app/reminders" },
-    { "id": "dates", "name": "@byarcadia-app/dates" },
-    { "id": "locale-keys", "name": "@byarcadia-app/locale-keys" },
-    { "id": "database", "name": "@byarcadia-app/database" },
-    { "id": "new-package", "name": "@byarcadia-app/new-package" },
-    { "id": "biometrics", "name": "@byarcadia-app/biometrics" },
-    { "id": "ui", "name": "@byarcadia-app/ui" },
-    { "id": "data-export", "name": "@byarcadia-app/data-export" },
-    { "id": "search", "name": "@byarcadia-app/search" },
-    { "id": "agent-skills", "name": "@byarcadia-app/agent-skills" },
-    { "id": "scripts", "name": "@byarcadia-app/scripts" }
+    {
+      "id": "payments",
+      "name": "@byarcadia-app/payments"
+    },
+    {
+      "id": "anti-slop",
+      "name": "@byarcadia-app/anti-slop"
+    },
+    {
+      "id": "error-reporting",
+      "name": "@byarcadia-app/error-reporting"
+    },
+    {
+      "id": "storage",
+      "name": "@byarcadia-app/storage"
+    },
+    {
+      "id": "analytics",
+      "name": "@byarcadia-app/analytics"
+    },
+    {
+      "id": "i18n",
+      "name": "@byarcadia-app/i18n"
+    },
+    {
+      "id": "api-report",
+      "name": "@byarcadia-app/api-report"
+    },
+    {
+      "id": "oxlint-config",
+      "name": "@byarcadia-app/oxlint-config"
+    },
+    {
+      "id": "bundle-check",
+      "name": "@byarcadia-app/bundle-check"
+    },
+    {
+      "id": "catalog-check",
+      "name": "@byarcadia-app/catalog-check"
+    },
+    {
+      "id": "tool-shared",
+      "name": "@byarcadia-app/tool-shared"
+    },
+    {
+      "id": "store-review",
+      "name": "@byarcadia-app/store-review"
+    },
+    {
+      "id": "reminders",
+      "name": "@byarcadia-app/reminders"
+    },
+    {
+      "id": "dates",
+      "name": "@byarcadia-app/dates"
+    },
+    {
+      "id": "locale-keys",
+      "name": "@byarcadia-app/locale-keys"
+    },
+    {
+      "id": "database",
+      "name": "@byarcadia-app/database"
+    },
+    {
+      "id": "new-package",
+      "name": "@byarcadia-app/new-package"
+    },
+    {
+      "id": "biometrics",
+      "name": "@byarcadia-app/biometrics"
+    },
+    {
+      "id": "ui",
+      "name": "@byarcadia-app/ui"
+    },
+    {
+      "id": "data-export",
+      "name": "@byarcadia-app/data-export"
+    },
+    {
+      "id": "search",
+      "name": "@byarcadia-app/search"
+    },
+    {
+      "id": "agent-skills",
+      "name": "@byarcadia-app/agent-skills"
+    },
+    {
+      "id": "scripts",
+      "name": "@byarcadia-app/scripts"
+    },
+    {
+      "id": "device-location",
+      "name": "@byarcadia-app/device-location"
+    }
   ],
   "primitives": [
     {
@@ -1056,6 +1129,63 @@
         "docs/adr/0013-daylight-arc-is-the-source-app.md",
         "tools/tool-shared/README.md#the-cli-wrapper",
         "docs/contributing/adding-a-tool.md"
+      ]
+    },
+    {
+      "id": "device-location-package",
+      "name": "device-location Package",
+      "group": "device-location",
+      "summary": "The phone's location for Expo apps: entry point, manifest, build and test config, fake expo-location",
+      "code": ["packages/device-location"],
+      "docs": [
+        "packages/device-location/README.md#install",
+        "packages/device-location/README.md#peers",
+        "packages/device-location/README.md#setup",
+        "packages/device-location/README.md#testing",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
+      ]
+    },
+    {
+      "id": "device-location-skill",
+      "name": "The device-location Package skill",
+      "group": "device-location",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, permission, reading, migration",
+      "code": ["packages/device-location/skills"],
+      "docs": [
+        "packages/device-location/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
+    },
+    {
+      "id": "device-location-create",
+      "name": "createDeviceLocation, the permission and the bounded reading",
+      "group": "device-location",
+      "summary": "Takes the app's expo-location whole: a fresh permission read, a request from a tap, one timed reading",
+      "code": [
+        "packages/device-location/src/create-device-location.ts",
+        "packages/device-location/src/location-module.ts",
+        "packages/device-location/src/permission.ts"
+      ],
+      "docs": [
+        "packages/device-location/README.md#the-permission",
+        "packages/device-location/README.md#readposition",
+        "packages/device-location/README.md#errors"
+      ]
+    },
+    {
+      "id": "device-location-hook",
+      "name": "useLocationPermission",
+      "group": "device-location",
+      "summary": "Reads the permission on mount and on each return to the foreground; only the latest read sets the state",
+      "code": [
+        "packages/device-location/src/use-location-permission.ts",
+        "packages/device-location/src/create-latest-read.ts",
+        "packages/device-location/src/report-error.ts"
+      ],
+      "docs": [
+        "packages/device-location/README.md#uselocationpermission",
+        "packages/device-location/README.md#errors"
       ]
     }
   ]
