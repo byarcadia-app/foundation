@@ -10,6 +10,7 @@
     "react-native"
   ],
   "homepage": "https://github.com/byarcadia-app/foundation/tree/main/tools/anti-slop#readme",
+  "bugs": "https://github.com/byarcadia-app/foundation/issues",
   "license": "MIT",
   "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
   "repository": {

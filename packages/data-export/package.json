@@ -11,6 +11,7 @@
     "zod"
   ],
   "homepage": "https://github.com/byarcadia-app/foundation/tree/main/packages/data-export#readme",
+  "bugs": "https://github.com/byarcadia-app/foundation/issues",
   "license": "MIT",
   "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
   "repository": {
