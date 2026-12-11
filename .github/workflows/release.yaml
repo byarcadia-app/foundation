@@ -10,7 +10,7 @@ on:
       - ".changeset/**"
       - "packages/*/package.json"
       - "tools/*/package.json"
-  # Starts the first release once the npm token is in place, without waiting for a push.
+  # Starts a release without waiting for a push.
   workflow_dispatch:
 
 # Never cancel a run halfway: a cancelled publish can leave npm and the git tags out of sync.
@@ -35,7 +35,6 @@ jobs:
     outputs:
       mode: ${{ steps.select-mode.outputs.mode }}
       publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
-      npm-token-present: ${{ steps.npm-token.outputs.present }}
 
     steps:
       - name: 🔨 Checkout code
@@ -59,19 +58,6 @@ jobs:
       - name: 🦋 Select mode
         id: select-mode
         uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-
-      # Without an npm token nothing is packed or published. NPM_TOKEN is the organization's secret,
-      # shared with every byArcadia repository; a repository secret of that name overrides it.
-      - name: 🔐 Check the npm token
-        id: npm-token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::NPM_TOKEN is not set, so nothing is published."
-          fi
 
   version:
     name: Version pull request
@@ -117,7 +103,7 @@ jobs:
   pack:
     name: Check and pack
     needs: select-mode
-    if: needs.select-mode.outputs.mode == 'publish' && needs.select-mode.outputs.npm-token-present == 'true'
+    if: needs.select-mode.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -166,8 +152,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # `contents: write` pushes the git tags and creates one GitHub release per Package or Tool.
+    # `id-token: write` lets npm trust this workflow: trusted publishing, with provenance.
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: 🔨 Checkout code
@@ -177,7 +165,8 @@ jobs:
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # `registry-url` writes the user-level .npmrc that reads NODE_AUTH_TOKEN.
+      # `registry-url` writes the user-level .npmrc that reads NODE_AUTH_TOKEN, the fallback for a
+      # Package or Tool with no trusted publisher yet, such as one on its first release.
       - name: 📬 Setup node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -195,4 +184,5 @@ jobs:
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
         env:
+          # Used only when trusted publishing fails: NPM_TOKEN is the organization's secret.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

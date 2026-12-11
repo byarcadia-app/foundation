@@ -13,7 +13,7 @@ Match this table before researching or coding: read every row that matches.
 | run a command, set up the clone, read a Gate failure, what a Step or a Check judges              | `docs/contributing/commands.md`                                         |
 | add a Package: the README outline, the tested versions, the `./testing` entry, the Package skill | `docs/contributing/adding-a-package.md`                                 |
 | add a Tool, or decide when it is published                                                       | `docs/contributing/adding-a-tool.md`                                    |
-| write a changeset, update an API report, release, rotate the npm token                           | `docs/contributing/releasing.md`                                        |
+| write a changeset, update an API report, release, trusted publishing, the npm token              | `docs/contributing/releasing.md`                                        |
 | review a change, or how the code is written here                                                 | `CODING_STANDARDS.md`                                                   |
 | propose a change, a commit message, a pull request                                               | `CONTRIBUTING.md`                                                       |
 
