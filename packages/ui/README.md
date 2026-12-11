@@ -1113,13 +1113,13 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
+`2776e746`:
 `icon-button.tsx`, `icon-symbol.tsx`, `button.tsx` and `back-header.tsx` under
 `src/shared-components/ui/`, `src/shared-components/screen-layout/` without its glow and its
 design-board badge, and `src/utils/navigation.ts`, with the rules in its
 `docs/agents/liquid-glass.md`, `docs/agents/ui.md` and `docs/agents/screen-layout.md`. The haptics,
 the colour scheme and the accessibility hooks come from
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `src/utils/haptics.ts`, `src/utils/color-scheme.ts`, `src/shared-hooks/use-color-scheme.ts`,
 `src/shared-hooks/use-reduce-motion.ts`, `src/shared-hooks/use-reduce-transparency.ts` and the
 Reduce Motion bridge in `src/shared-components/providers/app-provider/app-provider.tsx`. The guarded
@@ -1129,7 +1129,7 @@ write, the alerts and the first-run gate come from the same commit as the first:
 own copy. `CapsuleButton` is new to Foundation, built on the rules of Grateful Me's
 `icon-button.tsx`. `ScrollHeader` comes from Grateful Me's
 `src/modules/posts/components/post-scroll-header.tsx` at
-[`a97c2ec6`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/a97c2ec6a9a772ee340fb8c04be76f845f9e8d9d).
+`a97c2ec6`.
 In the Package the band reaches full opacity over 24 pt, the title takes a tap from half its way in,
 and the offset comes from `ScreenLayout`. New to Foundation, for Daylight Arc's page sheets and its
 press: the `sheet` shape, a floating header over `scrolls="child"` with `useScreenScroll`,

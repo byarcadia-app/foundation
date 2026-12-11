@@ -5,7 +5,7 @@ categories at `error`, and the rules those categories leave at another level. A 
 it from its lint config and loads `@byarcadia-app/anti-slop` beside it.
 
 The base settings come from Grateful Me's `.oxlintrc.json` at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a),
+`7093192f`,
 minus its anti-slop plugin and rules and its `ignorePatterns`. Grateful Me keeps its own copy.
 
 ## Setup

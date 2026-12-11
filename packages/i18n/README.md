@@ -171,7 +171,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `src/utils/i18n.ts`, `src/utils/get-device-language.ts` and `src/utils/plural-rules.ts`. The tests
 hold the plural rules equal to Node's `Intl.PluralRules` over the counts of
 `scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy.

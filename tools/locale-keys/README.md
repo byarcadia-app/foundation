@@ -8,7 +8,7 @@ reads whole, and deletes every key a template reaches, such as
 and only reports.
 
 The command comes from Grateful Me's `scripts/check-locale-keys.mjs` at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a).
+`7093192f`.
 Grateful Me keeps its own copy.
 
 ## Setup

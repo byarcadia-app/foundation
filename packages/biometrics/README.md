@@ -250,7 +250,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `src/modules/biometrics/utils/authenticate.ts`, `hooks/use-face-id-availability.ts`,
 `hooks/use-face-id-lock.ts` and `utils/storage.ts`, and the order of the prompt and the write in
 `src/modules/settings/components/face-id-switch.tsx`. Its overlay, `components/face-id-lock.tsx`,

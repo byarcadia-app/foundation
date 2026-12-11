@@ -17,7 +17,7 @@ what a maintainer needs to triage it, and label it `needs-triage` until a mainta
 
 Agree on the change in its issue before you write code when it:
 
-- adds a Package or a Tool. A unit is extracted from code that Daylight Arc, the Source App, runs
+- adds a Package or a Tool. A unit is extracted from code that Daylight Arc, the private Source App, runs
   in production or in its setup, build and release, so the proposal names that code
   ([ADR 0013](docs/adr/0013-daylight-arc-is-the-source-app.md)).
 - adds a dependency. Each one is pinned exactly and resolves only after it has been public for seven

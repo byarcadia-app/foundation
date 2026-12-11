@@ -72,7 +72,7 @@ Its sections follow, in this order:
 | `## Errors`          | each error the Package throws or passes to `onError`: whether the app reports it or shows it, and the message                               |
 | `## Testing`         | the `./testing` entry and how an app's tests use it, or why the Package needs none                                                          |
 | `## Agent skill`     | the skill the tarball ships                                                                                                                 |
-| `## Source`          | the Source App's commit and the files the code is read from ([ADR 0013](../adr/0013-daylight-arc-is-the-source-app.md))                     |
+| `## Source`          | the Source App's commit, as plain text, and the files the code is read from ([ADR 0013](../adr/0013-daylight-arc-is-the-source-app.md))     |
 | `## License`         | `MIT`                                                                                                                                       |
 
 A README keeps a section it has nothing to say for, with one line that says so.

@@ -29,7 +29,7 @@ One top-level folder of a Consumer App's `src/`, such as `infra/` or `modules/`,
 _Avoid_: tier, slice, level
 
 **Source App**:
-The byArcadia Expo app whose code Packages and Tools are extracted from: Daylight Arc. Once a unit is released, it removes its own copy and installs the unit.
+The byArcadia Expo app whose code Packages and Tools are extracted from: Daylight Arc, a private repository. A README names its commit as plain text, without a link. Once a unit is released, it removes its own copy and installs the unit.
 _Avoid_: reference app, example app, donor app
 
 **Gate**:
