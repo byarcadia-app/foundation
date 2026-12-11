@@ -83,12 +83,26 @@ The report holds every doc comment, so a new `@deprecated` or `@beta` needs a ch
 change to a signature. A bundler's `//#region` comment names a source file, not an export, so the
 comparison with `origin/main` skips it: moving an export to another file needs no changeset.
 
+## Trusted publishing
+
+The publish job authenticates to npm with trusted publishing: GitHub gives `release.yaml` a
+short-lived OIDC credential, and npm accepts it for every Package and Tool whose settings name this
+workflow as a trusted publisher. Each version published this way carries provenance: npm shows the
+commit and the workflow run that built it.
+
+The trusted publisher lives in the settings of a Package or Tool on npmjs.com, which exist only
+after its first publish. Once a new one is on npm:
+
+1. In its settings on npmjs.com, add a trusted publisher: GitHub Actions, organization
+   `byarcadia-app`, repository `foundation`, workflow `release.yaml`.
+2. Set its publishing access to "Require two-factor authentication and disallow tokens".
+
 ## The npm token
 
-The release publishes with the `NPM_TOKEN` secret, the name every byArcadia repository uses. The
-organization's `NPM_TOKEN` reaches this repository, and a repository secret of the same name
-overrides it. Without either, the run ends with a notice and publishes nothing; with one, a Package
-or Tool version that npm does not have yet is published on the next push to `main`.
+When trusted publishing fails, as it does for a Package or Tool on its first release, the publish
+falls back to the `NPM_TOKEN` secret, the name every byArcadia repository uses. The organization's
+`NPM_TOKEN` reaches this repository, and a repository secret of the same name overrides it. Without
+either, a version with no trusted publisher fails to publish.
 
 To give this repository a token of its own:
 
@@ -96,28 +110,8 @@ To give this repository a token of its own:
    with "Bypass two-factor authentication" checked.
 2. Save it: `gh secret set NPM_TOKEN --repo byarcadia-app/foundation`, which prompts for the value.
 
-## Rotating the token
-
-An npm write token lives at most 90 days, and npm
+An npm write token lives at most 90 days: before it expires, create a new one, replace the
+`NPM_TOKEN` secret, then revoke the old token on npmjs.com. npm
 [plans to stop](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)
-2FA-bypass tokens from publishing directly around January 2027. Until the switch below, rotate before the expiry: create a new token,
-replace the `NPM_TOKEN` secret, then revoke the old token on npmjs.com.
-
-## Switching to trusted publishing
-
-Trusted publishing replaces the token with a short-lived OIDC credential. Set it up once every
-public Package and Tool exists on npm:
-
-1. On npmjs.com, in the settings of each one, add a trusted publisher: GitHub Actions, organization
-   `byarcadia-app`, repository `foundation`, workflow `release.yaml`.
-2. In `release.yaml`, add `id-token: write` to the `publish` job's permissions. Remove
-   `NODE_AUTH_TOKEN` and `registry-url` from that job, and the npm token check and its condition on
-   the `pack` job.
-3. Release once to confirm it works, then delete this repository's `NPM_TOKEN` secret, if it has
-   one, revoke the token, and set the publishing access of each one to "Require two-factor authentication and disallow tokens".
-
-Trusted publishing from this public repository also attaches provenance to each version: npm shows
-the commit and the workflow run that built it.
-
-A new Package or Tool still needs a token for its first release: the trusted publisher lives in its
-settings on npmjs.com, which exist only after its first publish.
+2FA-bypass tokens from publishing directly around January 2027; from then on, a maintainer publishes
+the first version of a new Package or Tool by hand.
