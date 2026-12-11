@@ -214,17 +214,32 @@ export const czechPluralRule: PluralRule = {
 
 <!-- /README.md#plural-rules -->
 
-## Check the bundles at compile time
+<!-- README.md#checking-bundles-at-compile-time -->
 
-`SameKeys<A, B>` and `HasPluralForms<Source, Bundle, Forms>` are type-only exports. Assert both for
-each language bundle against English, as the README's "Checking bundles at compile time" section
-shows:
+## Checking bundles at compile time
 
-- `SameKeys<typeof en, typeof pl>` is `true` when both hold the same dotted keys, plural suffixes
-  aside.
-- `HasPluralForms<typeof en, typeof pl, "one" | "few" | "many" | "other">` is `true` when `pl` holds
-  every listed `PluralSuffix` for each plural key of `en`.
-- Wrap each in `Assert<T extends true>`, so a missing key fails the app's type check.
+`SameKeys<A, B>` is `true` when two bundles hold the same dotted keys, plural suffixes aside, as
+each language has its own plural forms. `HasPluralForms<Source, Bundle, Forms>` is `true` when
+`Bundle` holds each of `Forms`, a `PluralSuffix` union, for every plural key of `Source`. Both are
+`false` otherwise. They are types only: the app asserts them for each bundle, and a missing key
+fails its type check.
+
+```ts
+// src/localization/bundles.check.ts
+import type { HasPluralForms, SameKeys } from "@byarcadia-app/i18n";
+
+import type en from "./en/translation.json";
+import type pl from "./pl/translation.json";
+
+type Assert<T extends true> = T;
+
+export type PlHasEnglishKeys = Assert<SameKeys<typeof en, typeof pl>>;
+export type PlHasPluralForms = Assert<
+  HasPluralForms<typeof en, typeof pl, "one" | "few" | "many" | "other">
+>;
+```
+
+<!-- /README.md#checking-bundles-at-compile-time -->
 
 ## Plural rules before init
 

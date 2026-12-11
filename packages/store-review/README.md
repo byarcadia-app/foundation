@@ -89,7 +89,7 @@ const finish = () => {
   stored time and make `isEligible()` true.
 - `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
 
-### Days opened
+## Days opened
 
 An app that wants a person to have opened it on a few days before the first ask passes `daysOpened`:
 

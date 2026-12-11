@@ -147,7 +147,11 @@ const finish = () => {
   stored time and make `isEligible()` true.
 - `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
 
-### Days opened
+<!-- /README.md#createstorereview -->
+
+<!-- README.md#days-opened -->
+
+## Days opened
 
 An app that wants a person to have opened it on a few days before the first ask passes `daysOpened`:
 
@@ -184,7 +188,7 @@ useEffect(() => watchDaysOpened(), []);
   without `onError` is rethrown on a later task. A throw from `storage.read` at an ask reaches the
   caller of `askForStoreReviewIfDue`.
 
-<!-- /README.md#createstorereview -->
+<!-- /README.md#days-opened -->
 
 <!-- README.md#when-it-asks -->
 
