@@ -95,7 +95,8 @@ Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its READM
 
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to propose a change and what a pull request carries.
+Report a bug or propose a change in an issue: pull requests from outside the repository are not
+merged, as [`CONTRIBUTING.md`](CONTRIBUTING.md) says.
 [`GLOSSARY.md`](GLOSSARY.md) defines the terms, [`docs/adr/`](docs/adr/) records the decisions and
 [`docs/contributing/`](docs/contributing/commands.md) holds the commands and how to add a Package or a
 Tool. Report a vulnerability as [`SECURITY.md`](SECURITY.md) says. Everyone who takes part follows the
