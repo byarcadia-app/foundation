@@ -167,9 +167,8 @@ export type ExpoHaptics = {
 declare const nativeApplicationVersion: string | null;
 declare const nativeBuildVersion: string | null;
 
-/** The slice of `typeof Application` for `import * as Application from "expo-application"` the Package reads. */
+/** The two constants the Package reads of `import * as Application from "expo-application"`. */
 export type ExpoApplication = {
   nativeApplicationVersion: typeof nativeApplicationVersion;
   nativeBuildVersion: typeof nativeBuildVersion;
-  applicationName: string | null;
 };

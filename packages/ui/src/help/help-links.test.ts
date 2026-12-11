@@ -82,7 +82,7 @@ describe("openMail", () => {
     expect(onUnavailable).toHaveBeenCalledOnce();
   });
 
-  test("reports a throw from onUnavailable to onError as openMail, and resolves", async () => {
+  test("reports a throw from onUnavailable to onError as unavailable, and resolves", async () => {
     const app = await launchApp();
     app.setCanOpenUrls(false);
     const failure = new Error("the app's alert failed");
@@ -94,7 +94,7 @@ describe("openMail", () => {
       onError: app.errors.onError,
     });
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "openMail" }]);
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "unavailable" }]);
   });
 
   test("rethrows a throw from onUnavailable on a later task without onError", async () => {
@@ -143,7 +143,7 @@ describe("openOutside", () => {
     ]);
   });
 
-  test("rethrows a page iOS cannot open on a later task without onError", async () => {
+  test("drops a page iOS cannot open without onError, since a rethrow would end the app", async () => {
     const app = await launchApp();
     app.setCanOpenUrls(false);
     vi.useFakeTimers({ toFake: ["setTimeout"] });
@@ -153,7 +153,7 @@ describe("openOutside", () => {
       await Promise.resolve();
       await Promise.resolve();
 
-      expect(() => vi.runOnlyPendingTimers()).toThrow("Unable to open URL");
+      expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
     }

@@ -226,20 +226,22 @@ describe("SheetBand and useSheetTitle", () => {
       <app.ui.ScreenLayout
         padding="sheet"
         headerMode="floating"
-        header={
-          <app.ui.SheetBand
-            start={<span>{EDIT}</span>}
-            canClose={false}
-            closeLabel="Close"
-            onClose={() => {}}
-          />
-        }>
+        header={<app.ui.SheetBand start={<span>{EDIT}</span>} canClose={false} />}>
         <span />
       </app.ui.ScreenLayout>,
     );
 
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
     expect(screen.getByText(EDIT)).toBeDefined();
+  });
+
+  test("takes no close label or action on a sheet that cannot close", async () => {
+    const { ui } = await launchApp();
+
+    expectTypeOf(
+      // @ts-expect-error No × is drawn, so nothing labels or closes it.
+      <ui.SheetBand canClose={false} closeLabel="Close" onClose={() => {}} />,
+    ).toBeObject();
   });
 
   test("useLargeTitle hands no props outside a SettingsSheet", async () => {

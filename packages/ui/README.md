@@ -22,10 +22,11 @@ pnpm add @byarcadia-app/ui
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
-An app with a `ScrollHeader` also installs `expo-blur`:
+An app with a `ScrollHeader` also installs `expo-blur`, and an app that calls `appVersion`
+installs `expo-application`:
 
 ```bash
-pnpm expo install expo-blur
+pnpm expo install expo-blur expo-application
 ```
 
 ## Peers
@@ -860,7 +861,7 @@ title scrolls under it.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
-  `canClose={false}` draws no ×.
+  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`.
 
 ## Help links
 
@@ -1195,12 +1196,13 @@ of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `o
 `onError`, or above `UiProvider`, that rejection is dropped. A throw from `ScrollHeader`'s
 `onTitleArrivedChange` goes to `UiProvider`'s `onError` as `"titleArrivedChange"`, once the title
 has arrived; without an `onError` it is rethrown on a later task. `openOutside` reports a page iOS
-cannot open to the `onError` it takes, as `"openOutside"`, and `openMail` a throw from
-`onUnavailable` as `"openMail"`; without one each is rethrown on a later task. A throw from any `onError` is
+cannot open to the `onError` it takes, as `"openOutside"`, and drops it without one: it is the
+platform's answer, which nobody awaits. `openMail` reports a throw from `onUnavailable` as
+`"unavailable"`, and rethrows it on a later task without an `onError`. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
 pass `onError` in production. An app whose `Operation` union types `onError` lists
-`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"openMail"` and `"openOutside"`
+`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"` and `"openOutside"`
 beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
 `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle` and the functions
 `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,

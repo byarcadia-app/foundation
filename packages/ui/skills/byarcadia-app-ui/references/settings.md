@@ -103,7 +103,7 @@ title scrolls under it.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
-  `canClose={false}` draws no ×.
+  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`.
 
 <!-- /README.md#settings -->
 

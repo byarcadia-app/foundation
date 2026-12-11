@@ -34,7 +34,6 @@ export function storeUrl(appStoreId: string): string {
 }
 
 export type SupportMail = {
-  /** The support address. */
   address: string;
   subject: string;
   /** The app's body, given the version and the build as `1.4 (37)`. */
@@ -49,8 +48,8 @@ export function supportMailUrl({ address, subject, body, version }: SupportMail)
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
-/** What `onError` receives as `operation` when `openMail`'s `onUnavailable` throws. */
-const OPEN_MAIL_OPERATION = "openMail";
+/** What `onError` receives as `operation` when `onUnavailable` throws, as ADR 0007 names it. */
+const UNAVAILABLE_OPERATION = "unavailable";
 /** What `onError` receives as `operation` when iOS cannot open `openOutside`'s page. */
 const OPEN_OUTSIDE_OPERATION = "openOutside";
 
@@ -75,17 +74,21 @@ export async function openMail(
     try {
       onUnavailable();
     } catch (cause) {
-      reportThrow(onError, cause, OPEN_MAIL_OPERATION);
+      reportThrow(onError, cause, UNAVAILABLE_OPERATION);
     }
   }
 }
 
 /**
  * Opens a page outside the app, such as `reviewUrl`'s or the app's privacy policy. A page iOS cannot
- * open goes to `onError`, or is rethrown on a later task without one.
+ * open is the platform's answer, which nobody awaits: it goes to `onError`, and is dropped without
+ * one, since a rethrow would end the app in a release build (ADR 0007).
  */
 export function openOutside(url: string, onError?: UiErrorHandler): void {
   Linking.openURL(url).catch((cause: unknown) => {
+    if (onError === undefined) {
+      return;
+    }
     reportThrow(onError, cause, OPEN_OUTSIDE_OPERATION);
   });
 }

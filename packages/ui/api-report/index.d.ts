@@ -332,7 +332,6 @@ export declare function reviewUrl(appStoreId: string): string;
 /** The App Store's page of the app with this id, the link a share carries. */
 export declare function storeUrl(appStoreId: string): string;
 type SupportMail = {
-  /** The support address. */
   address: string;
   subject: string;
   /** The app's body, given the version and the build as `1.4 (37)`. */
@@ -355,7 +354,8 @@ type OpenMailOptions = {
 export declare function openMail(url: string, { onUnavailable, onError }: OpenMailOptions): Promise<void>;
 /**
  * Opens a page outside the app, such as `reviewUrl`'s or the app's privacy policy. A page iOS cannot
- * open goes to `onError`, or is rethrown on a later task without one.
+ * open is the platform's answer, which nobody awaits: it goes to `onError`, and is dropped without
+ * one, since a rethrow would end the app in a release build (ADR 0007).
  */
 export declare function openOutside(url: string, onError?: UiErrorHandler): void;
 type FirstRunGateProps = {
@@ -525,7 +525,6 @@ export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTest
 type RowValue = {
   /** At the end of the row; under the title when `isStacked`. */
   value: string;
-  /** Whether the value wraps under the title, as at an accessibility text size. */
   isStacked: boolean;
 } | {
   value?: never;
@@ -637,7 +636,18 @@ export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
  * reads `useScreenScroll()` for its own scroll view.
  */
 export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, children }: SettingsSheetProps): ReactNode;
-type SheetBandProps = {
+/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
+type SheetBandClose = {
+  canClose?: true;
+  /** VoiceOver's label of the ×. */
+  closeLabel: string;
+  onClose: () => void;
+} | {
+  canClose: false;
+  closeLabel?: never;
+  onClose?: never;
+};
+type SheetBandProps = SheetBandClose & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -648,11 +658,6 @@ type SheetBandProps = {
   onTitleArrivedChange?: (hasArrived: boolean) => void;
   /** What sits at the start: a back button, or an action such as "Edit". */
   start?: ReactNode;
-  /** VoiceOver's label of the ×. */
-  closeLabel: string;
-  /** A sheet that cannot close draws no ×; `true` by default. */
-  canClose?: boolean;
-  onClose: () => void;
 };
 /** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
 type LargeTitleProps = {
@@ -660,7 +665,6 @@ type LargeTitleProps = {
   accessibilityElementsHidden?: boolean;
   importantForAccessibility?: "auto" | "no-hide-descendants";
 };
-/** What `useSheetTitle` returns. */
 type SheetTitle = {
   /** Spread on `SheetBand`. */
   band: Required<Pick<SheetBandProps, "titleArrivalOffset" | "onTitleArrivedChange" | "onBandLayout">>;
@@ -689,7 +693,7 @@ export declare function useLargeTitle(): LargeTitle;
  * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
  * fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
-export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, closeLabel, canClose, onClose }: SheetBandProps): ReactNode;
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, ...close }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;

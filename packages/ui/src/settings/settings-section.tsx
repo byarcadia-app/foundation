@@ -16,7 +16,6 @@ type RowValue =
   | {
       /** At the end of the row; under the title when `isStacked`. */
       value: string;
-      /** Whether the value wraps under the title, as at an accessibility text size. */
       isStacked: boolean;
     }
   | { value?: never; isStacked?: never };

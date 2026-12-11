@@ -6,7 +6,17 @@ import type { LayoutChangeEvent } from "react-native";
 import { IconButton } from "#src/icon-button.tsx";
 import { ScrollHeader } from "#src/scroll-header.tsx";
 
-export type SheetBandProps = {
+/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
+type SheetBandClose =
+  | {
+      canClose?: true;
+      /** VoiceOver's label of the ×. */
+      closeLabel: string;
+      onClose: () => void;
+    }
+  | { canClose: false; closeLabel?: never; onClose?: never };
+
+export type SheetBandProps = SheetBandClose & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -17,11 +27,6 @@ export type SheetBandProps = {
   onTitleArrivedChange?: (hasArrived: boolean) => void;
   /** What sits at the start: a back button, or an action such as "Edit". */
   start?: ReactNode;
-  /** VoiceOver's label of the ×. */
-  closeLabel: string;
-  /** A sheet that cannot close draws no ×; `true` by default. */
-  canClose?: boolean;
-  onClose: () => void;
 };
 
 /** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
@@ -31,7 +36,6 @@ export type LargeTitleProps = {
   importantForAccessibility?: "auto" | "no-hide-descendants";
 };
 
-/** What `useSheetTitle` returns. */
 export type SheetTitle = {
   /** Spread on `SheetBand`. */
   band: Required<
@@ -123,9 +127,7 @@ export function SheetBand({
   onBandLayout,
   onTitleArrivedChange,
   start,
-  closeLabel,
-  canClose = true,
-  onClose,
+  ...close
 }: SheetBandProps): ReactNode {
   // 14 pt above and below the 44 pt ×: iOS 26's glass grows while pressed, and the grown circle
   // meets neither the sheet's top edge nor the band's hairline.
@@ -135,9 +137,9 @@ export function SheetBand({
       pointerEvents="box-none"
       className="min-h-18 flex-row items-center justify-between px-3.5 py-3.5">
       <View>{start}</View>
-      {canClose ? (
-        <IconButton icon="xmark" accessibilityLabel={closeLabel} onPress={onClose} />
-      ) : null}
+      {close.canClose === false ? null : (
+        <IconButton icon="xmark" accessibilityLabel={close.closeLabel} onPress={close.onClose} />
+      )}
     </View>
   );
 
