@@ -6,7 +6,9 @@ header whose [blur band](#scrollheader) fades in as content scrolls under it, an
 and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol tinted from the
 theme, HeroUI's button with a haptic on each press, a back header, the native
 [notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the
-[first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome).
+[first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome), the
+[rows and sheet of a settings screen](#settings), the [help links](#help-links) and a
+[crash screen](#crashscreen).
 `UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, an
 optional `expo-blur` module, its expo-router `router`, the words of its alert buttons and an
 optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
@@ -765,6 +767,164 @@ Outside a `keyboardBlock`, `useKeyboardSqueeze()` reads 0.
 - The app mounts no `SafeAreaProvider`: expo-router mounts it, and `HeroUINativeProvider` feeds its
   insets to Uniwind.
 
+## Settings
+
+`SettingsSection`, `SettingsRow` and `SwitchRow` draw the rows of a settings screen as cards of
+HeroUI's `ListGroup`. The screen that composes them, such as Settings or About, stays in the app,
+with its copy and its addresses: each row takes its words through props.
+
+```tsx
+// src/modules/settings/settings-screen.tsx
+<SettingsSection title={t("settings.reminders")} note={t("settings.remindersNote")}>
+  <SettingsRow
+    key="time"
+    title={t("settings.row.time")}
+    value={t("settings.morningAndEvening")}
+    isStacked={isStacked}
+    suffix="push"
+    onPress={() => router.push("/settings/reminders")}
+  />
+  <SwitchRow
+    key="haptics"
+    label={t("settings.row.haptics")}
+    hint={t("settings.row.hapticsHint")}
+    icon="sparkle"
+    value={isHapticsOn}
+    onToggle={setHapticsOn}
+  />
+</SettingsSection>
+```
+
+`SettingsSection` takes an optional `title`, drawn over the card in capitals as a header, and an
+optional `note` under it. A hairline separates two rows, and a `null` row drops out with its
+hairline, so a row the app hides leaves no gap.
+
+| `SettingsRow` prop   | default    | what it does                                                                   |
+| -------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `title`              | required   | the row's words                                                                |
+| `subtitle`           | none       | a line under the title                                                         |
+| `value`, `isStacked` | none       | the value at the end of the row, or under the title when `isStacked`           |
+| `icon`               | none       | an SF Symbol at the head of the row, in `accent`                               |
+| `suffix`             | `"none"`   | `push`, HeroUI's chevron, for a screen of the app; `out`, a ↗, for one outside |
+| `control`            | none       | a control at the end, such as a switch, in place of the suffix                 |
+| `onPress`            | none       | the tap                                                                        |
+| `accessibilityRole`  | `"button"` | `link` for a row that leaves the app, `switch` for one that toggles            |
+
+`accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
+`value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
+the screen says when.
+
+`SwitchRow` is a row that is itself the switch, as iOS Settings draws one. A tap anywhere on it, or
+on the switch, calls `onToggle` with the value the person asks for, then plays the provider's
+`selection` haptic, so a haptics switch turned on is felt. VoiceOver reads one switch, named by
+`label`, with `hint` after its state; HeroUI's `Switch` is its picture and hides from VoiceOver.
+The row shows what `value` holds, so an `onToggle` that asks first, such as for Face ID, leaves the
+switch where it was until it writes.
+
+### SettingsSheet
+
+`SettingsSheet` is a screen of a page sheet such as Settings: a `ScreenLayout` with
+`padding="sheet"` under a floating `SheetBand`. The band holds the glass × at the end and, on a
+pushed screen, the glass back chevron at the start; the sheet's title arrives in it as the large
+title scrolls under it.
+
+```tsx
+// src/modules/settings/reminder-screen.tsx
+<SettingsSheet
+  title={t("settings.reminders")}
+  backLabel={`${t("common.back")}, ${t("settings.title")}`}
+  closeLabel={t("common.close")}
+  onClose={() => router.dismissTo("/")}
+  gap="18">
+  <SettingsSection>{rows}</SettingsSection>
+</SettingsSheet>
+```
+
+| prop         | default  | what it does                                                                                                  |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `closeLabel` | required | VoiceOver's label of the ×                                                                                    |
+| `onClose`    | required | the ×, such as `router.dismissTo("/")`                                                                        |
+| `backLabel`  | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
+| `title`      | none     | the large title the sheet draws over the content, and the band's title                                        |
+| `bandTitle`  | none     | the band's title alone, for a screen that draws its own large title                                           |
+| `gap`        | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
+| `scrolls`    | none     | `"child"` when the content is itself the scroll view                                                          |
+
+- A screen that draws its own large title, inside `SettingsSheet`, draws `SettingsTitle`, or
+  spreads the `largeTitle` props of `useLargeTitle()` on its own. They place the band's title and
+  hide the large title from VoiceOver while the band's holds it. A large title inside a wrapper
+  puts `onParentLayout` from `useLargeTitle()` on the wrapper, so the wrapper's offset counts.
+- With `scrolls: "child"`, the content is the scroll view: it carries `settingsContentClasses`, the
+  sheet's gutter and bottom inset, calls `useScreenScroll()`, and draws its own large title. It
+  takes no `title` or `gap`.
+- A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
+  `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
+  `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
+  `canClose={false}` draws no ×.
+
+## Help links
+
+The calls behind the rows that speak to the app's maker: rate, share and contact support. The app
+passes its App Store id, its support address and its words; the Package holds none.
+
+```tsx
+// src/modules/settings/help-section.tsx
+import * as Application from "expo-application";
+
+const contact = () => {
+  const url = supportMailUrl({
+    address: SUPPORT_EMAIL,
+    subject: t("settings.contact.subject"),
+    body: (version) => t("settings.contact.body", { version }),
+    version: appVersion(Application),
+  });
+  void openMail(url, {
+    onUnavailable: () =>
+      showNotice({ title: t("settings.contact.unavailable"), message: SUPPORT_EMAIL }),
+    onError: captureException,
+  });
+};
+```
+
+| function                    | what it does                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `appVersion(Application)`   | the installed version and build from the app's `expo-application`; `1.0` and `1` on web             |
+| `reviewUrl(appStoreId)`     | the App Store page that opens on writing a review                                                   |
+| `storeUrl(appStoreId)`      | the App Store page of the app, for a share                                                          |
+| `supportMailUrl(mail)`      | a `mailto:` to `address` whose `body` names the version and the build, as `1.4 (37)`                |
+| `openMail(url, options)`    | opens the mail, and calls `onUnavailable` when no mail account answers, such as to show the address |
+| `openOutside(url, onError)` | opens a page outside the app, such as `reviewUrl`'s or a privacy policy                             |
+
+- The Package never imports `expo-application`: the app passes its module whole, as it does its
+  other Expo SDK modules.
+- `openMail` resolves in either case. A phone with no mail account is no fault of the app, so the
+  failure goes to `onUnavailable`, never to `onError`, and the tap is never silent.
+- A share calls React Native's `Share.share` with the app's message and `storeUrl`; the Package
+  adds nothing to it.
+
+## CrashScreen
+
+`CrashScreen` stands in place of the app when nothing else can render, such as the root error
+boundary or a failed migration. It reads no provider, since none may stand above it: React Native
+primitives, coloured through the theme's tokens. It scrolls at accessibility text sizes, inside the
+safe area iOS adjusts for.
+
+```tsx
+// src/app/_layout.tsx
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <CrashScreen
+      title={i18n.t("crash.title")}
+      message={i18n.t("crash.message")}
+      retry={{ label: i18n.t("crash.retry"), onPress: () => void retry() }}
+    />
+  );
+}
+```
+
+`retry` is optional: a failed migration's screen takes none, since a second migration in the same
+session fails the same way.
+
 ## Haptics
 
 `createHaptics(config)` turns the app's [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)
@@ -1034,14 +1194,19 @@ alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects go
 of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`; without an
 `onError`, or above `UiProvider`, that rejection is dropped. A throw from `ScrollHeader`'s
 `onTitleArrivedChange` goes to `UiProvider`'s `onError` as `"titleArrivedChange"`, once the title
-has arrived; without an `onError` it is rethrown on a later task. A throw from any `onError` is
+has arrived; without an `onError` it is rethrown on a later task. `openOutside` reports a page iOS
+cannot open to the `onError` it takes, as `"openOutside"`, and `openMail` a throw from
+`onUnavailable` as `"openMail"`; without one each is rethrown on a later task. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
 pass `onError` in production. An app whose `Operation` union types `onError` lists
-`"reduceMotion"`, `"reduceTransparency"` and `"titleArrivedChange"` beside the operations of its
-guarded writes. `ScreenLayout`, `useKeyboardSqueeze`, `useScreenScroll` and the functions
-`showNotice`, `showDestructiveConfirm`, `goBackOrHome` and `createRedirectSystemPath` read nothing
-from `UiProvider`. Any other component or hook used outside it throws on its first render:
+`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"openMail"` and `"openOutside"`
+beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
+`useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle` and the functions
+`showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
+`appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` read nothing
+from `UiProvider`; a `SettingsRow` reads it for its `icon` or
+its ↗ alone. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
 throws two more on its first render: outside a floating `ScreenLayout` header,
@@ -1070,8 +1235,8 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 
 | peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `cn` and `useThemeColor`                                                                                                                                                                                                  |
-| `react-native`                     | `Alert.alert`, `View`, `Pressable` with `hitSlop`, `Text`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                        |
+| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                          |
+| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout`, `ScrollView`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                       |
 | `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                |
 | `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
 | `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                      |
@@ -1135,6 +1300,14 @@ and the offset comes from `ScreenLayout`. New to Foundation, for Daylight Arc's 
 press: the `sheet` shape, a floating header over `scrolls="child"` with `useScreenScroll`,
 `scrollRef`, `pressFeedback`, and `ScrollHeader`'s `titleAccessibilityLabel` and
 `onTitleArrivedChange`.
+
+The settings rows and sheet, the help links and `CrashScreen` come from Daylight Arc at `c8cac39b`:
+`src/shared/components/settings-section.tsx`, `settings-sheet.tsx` and `sheet-band.tsx`,
+`src/modules/settings/help-rows.ts`, `links.ts`, `open-outside.ts` and `app-version.ts`, and
+`src/infra/error-reporting/crash-screen.tsx` with `src/db/database-error.tsx`. `SwitchRow` is the
+row `src/modules/settings/usage-row.tsx` draws, and takes the icon of Grateful Me's switch rows.
+In the Package each row, the sheet and the crash screen take their words through props, the sheet
+its close action through `onClose` and the help links their addresses as parameters.
 
 ## License
 

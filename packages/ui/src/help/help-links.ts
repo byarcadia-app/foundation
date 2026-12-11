@@ -1,0 +1,91 @@
+import { Linking } from "react-native";
+
+import { reportThrow } from "#src/rethrow-later.ts";
+import type { UiErrorHandler } from "#src/ui-modules.ts";
+
+/** The calls the Package makes on the app's expo-application module, which the app passes in whole. */
+export type ApplicationModule = {
+  nativeApplicationVersion: string | null;
+  nativeBuildVersion: string | null;
+};
+
+/** The installed app's version and build, as "Version 1.4 (37)" prints them. */
+export type AppVersion = {
+  version: string;
+  build: string;
+};
+
+/** The version and build of the installed app; `1.0` and `1` where the platform has none, as on web. */
+export function appVersion(application: ApplicationModule): AppVersion {
+  return {
+    version: application.nativeApplicationVersion ?? "1.0",
+    build: application.nativeBuildVersion ?? "1",
+  };
+}
+
+/** The App Store's page that opens on writing a review of the app with this id. */
+export function reviewUrl(appStoreId: string): string {
+  return `itms-apps://apps.apple.com/app/id${appStoreId}?action=write-review`;
+}
+
+/** The App Store's page of the app with this id, the link a share carries. */
+export function storeUrl(appStoreId: string): string {
+  return `https://apps.apple.com/app/id${appStoreId}`;
+}
+
+export type SupportMail = {
+  /** The support address. */
+  address: string;
+  subject: string;
+  /** The app's body, given the version and the build as `1.4 (37)`. */
+  body: (version: string) => string;
+  /** From `appVersion`. */
+  version: AppVersion;
+};
+
+/** A `mailto:` to support whose body names the version and the build that wrote. */
+export function supportMailUrl({ address, subject, body, version }: SupportMail): string {
+  const text = body(`${version.version} (${version.build})`);
+  return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
+
+/** What `onError` receives as `operation` when `openMail`'s `onUnavailable` throws. */
+const OPEN_MAIL_OPERATION = "openMail";
+/** What `onError` receives as `operation` when iOS cannot open `openOutside`'s page. */
+const OPEN_OUTSIDE_OPERATION = "openOutside";
+
+export type OpenMailOptions = {
+  /**
+   * Told when no mail account answers, which is no fault of the app, such as to show the address
+   * in an alert, so the tap is never silent.
+   */
+  onUnavailable: () => void;
+  /** Told of a throw from `onUnavailable`; without it the throw is rethrown on a later task. */
+  onError?: UiErrorHandler;
+};
+
+/** Opens a `mailto:` URL, such as `supportMailUrl`'s; it resolves once iOS has answered. */
+export async function openMail(
+  url: string,
+  { onUnavailable, onError }: OpenMailOptions,
+): Promise<void> {
+  try {
+    await Linking.openURL(url);
+  } catch {
+    try {
+      onUnavailable();
+    } catch (cause) {
+      reportThrow(onError, cause, OPEN_MAIL_OPERATION);
+    }
+  }
+}
+
+/**
+ * Opens a page outside the app, such as `reviewUrl`'s or the app's privacy policy. A page iOS cannot
+ * open goes to `onError`, or is rethrown on a later task without one.
+ */
+export function openOutside(url: string, onError?: UiErrorHandler): void {
+  Linking.openURL(url).catch((cause: unknown) => {
+    reportThrow(onError, cause, OPEN_OUTSIDE_OPERATION);
+  });
+}

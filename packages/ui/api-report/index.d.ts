@@ -1,6 +1,6 @@
 import { ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
 import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
-import { ColorValue, GestureResponderEvent, ViewInstance, ViewProps } from "react-native";
+import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
 import "react-native-keyboard-controller";
@@ -233,6 +233,21 @@ type ButtonProps = ButtonRootProps & {
 export declare const Button: ((props: ButtonProps) => ReactNode) & {
   Label: typeof Button$1.Label;
 };
+type CrashScreenProps = {
+  title: string;
+  message: string;
+  /** A button that tries again, such as an error boundary's `retry`; none where a retry fails the same way. */
+  retry?: {
+    label: string;
+    onPress: () => void;
+  };
+};
+/**
+ * A screen in place of the app, such as a root error boundary's or a failed migration's. It reads
+ * no provider, since none may stand above it: React Native primitives, colours from the theme's
+ * tokens. The scroll view takes the safe area natively and scrolls at accessibility text sizes.
+ */
+export declare function CrashScreen({ title, message, retry }: CrashScreenProps): ReactNode;
 /** The choices a picker offers, in its order. `system` is no choice: the scheme follows the system. */
 export declare const COLOR_SCHEMES: readonly ["system", "light", "dark"];
 type ColorScheme = (typeof COLOR_SCHEMES)[number];
@@ -300,6 +315,49 @@ type Haptics = {
 type HapticsOperation = keyof Haptics;
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export declare function createHaptics(config: HapticsConfig): Haptics;
+/** The calls the Package makes on the app's expo-application module, which the app passes in whole. */
+type ApplicationModule = {
+  nativeApplicationVersion: string | null;
+  nativeBuildVersion: string | null;
+};
+/** The installed app's version and build, as "Version 1.4 (37)" prints them. */
+type AppVersion = {
+  version: string;
+  build: string;
+};
+/** The version and build of the installed app; `1.0` and `1` where the platform has none, as on web. */
+export declare function appVersion(application: ApplicationModule): AppVersion;
+/** The App Store's page that opens on writing a review of the app with this id. */
+export declare function reviewUrl(appStoreId: string): string;
+/** The App Store's page of the app with this id, the link a share carries. */
+export declare function storeUrl(appStoreId: string): string;
+type SupportMail = {
+  /** The support address. */
+  address: string;
+  subject: string;
+  /** The app's body, given the version and the build as `1.4 (37)`. */
+  body: (version: string) => string;
+  /** From `appVersion`. */
+  version: AppVersion;
+};
+/** A `mailto:` to support whose body names the version and the build that wrote. */
+export declare function supportMailUrl({ address, subject, body, version }: SupportMail): string;
+type OpenMailOptions = {
+  /**
+   * Told when no mail account answers, which is no fault of the app, such as to show the address
+   * in an alert, so the tap is never silent.
+   */
+  onUnavailable: () => void;
+  /** Told of a throw from `onUnavailable`; without it the throw is rethrown on a later task. */
+  onError?: UiErrorHandler;
+};
+/** Opens a `mailto:` URL, such as `supportMailUrl`'s; it resolves once iOS has answered. */
+export declare function openMail(url: string, { onUnavailable, onError }: OpenMailOptions): Promise<void>;
+/**
+ * Opens a page outside the app, such as `reviewUrl`'s or the app's privacy policy. A page iOS cannot
+ * open goes to `onError`, or is rethrown on a later task without one.
+ */
+export declare function openOutside(url: string, onError?: UiErrorHandler): void;
 type FirstRunGateProps = {
   /** The app's read of its first-run flag, such as onboarding done. Synchronous, read once. */
   isComplete: () => boolean;
@@ -463,6 +521,175 @@ type ScrollHeaderProps = {
  * ended by a hairline, and a title that arrives with it over the row.
  */
 export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+/** A value goes with whether it wraps under the title, as it does at an accessibility text size. */
+type RowValue = {
+  /** At the end of the row; under the title when `isStacked`. */
+  value: string;
+  /** Whether the value wraps under the title, as at an accessibility text size. */
+  isStacked: boolean;
+} | {
+  value?: never;
+  isStacked?: never;
+};
+type SettingsRowProps = RowValue & {
+  title: string;
+  /** Under the title, such as a reminder's "Morning and evening". */
+  subtitle?: string;
+  /** An SF Symbol at the head of the row, tinted `accent`. */
+  icon?: string;
+  /** `push` opens a screen of the app, `out` leaves it, `none` has neither; `none` by default. */
+  suffix?: "push" | "out" | "none";
+  /** A control at the end of the row, such as a switch, in place of the suffix. */
+  control?: ReactNode;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  /** `button` by default. */
+  accessibilityRole?: "button" | "link" | "switch";
+  accessibilityState?: {
+    checked: boolean;
+  };
+  /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
+  accessibilityHint?: string;
+};
+/** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
+export declare function SettingsRow({ title, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+type SwitchRowProps = {
+  /** The row's title, which VoiceOver reads as the switch's name. */
+  label: string;
+  /** What VoiceOver adds after the name and the state, such as what the switch changes. */
+  hint?: string;
+  /** An SF Symbol at the head of the row, tinted `accent`. */
+  icon?: string;
+  value: boolean;
+  /** Told the value the person asks for; the row shows it once `value` carries it. */
+  onToggle: (next: boolean) => void;
+};
+/**
+ * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
+ * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
+ */
+export declare function SwitchRow({ label, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+type SettingsSectionProps = {
+  /** Over the card, in capitals. */
+  title?: string;
+  /** Under the card: what the section's rows do not say. */
+  note?: string;
+  /** The rows; a `null` row drops out with its separator. */
+  children: ReactNode;
+};
+/** One card of rows, with an optional title over it and an optional note under it. */
+export declare function SettingsSection({ title, note, children }: SettingsSectionProps): ReactNode;
+/** The sheet's gutter, then the gap between the content's children, as whole literals. */
+declare const CONTENT: {
+  readonly base: "px-4 pt-2";
+  readonly "14": "px-4 pt-2 gap-3.5";
+  readonly "18": "px-4 pt-2 gap-[18px]";
+  readonly "20": "px-4 pt-2 gap-5";
+  readonly "22": "px-4 pt-2 gap-[22px]";
+};
+/** The points between a sheet's children; `base` keeps the layout's own gap. */
+type SettingsSheetGap = keyof typeof CONTENT;
+/** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
+export declare const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
+/** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
+type SheetTitleSource = {
+  /** The large title at the top of the content, which arrives small in the band. */
+  title?: string;
+  bandTitle?: never;
+} | {
+  title?: never;
+  /** The band's title, for a screen that draws its own large title. */
+  bandTitle?: string;
+};
+type SheetScrolling = (SheetTitleSource & {
+  /** The sheet renders the scroll view: the default. */
+  scrolls?: undefined;
+  /** `base` by default. */
+  gap?: SettingsSheetGap;
+}) | {
+  /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
+  scrolls: "child";
+  title?: never;
+  /** The band's title, for the large title the content draws. */
+  bandTitle?: string;
+  gap?: never;
+};
+type SettingsSheetProps = SheetScrolling & {
+  /** VoiceOver's label of the ×, such as the app's "Close". */
+  closeLabel: string;
+  /** The ×, such as the app's `router.dismissTo("/")`. */
+  onClose: () => void;
+  /**
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
+   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   */
+  backLabel?: string;
+  children: ReactNode;
+};
+type SettingsTitleProps = {
+  title: string;
+};
+/** The large title a screen of a `SettingsSheet` opens with. */
+export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
+/**
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
+ * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
+ * reads `useScreenScroll()` for its own scroll view.
+ */
+export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, children }: SettingsSheetProps): ReactNode;
+type SheetBandProps = {
+  /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
+  title?: string;
+  /** The scroll at which the title starts to arrive: the large title's bottom edge. */
+  titleArrivalOffset?: number;
+  /** Takes the band's row, whose height pads the content under it. */
+  onBandLayout?: (event: LayoutChangeEvent) => void;
+  /** Told when the band's title takes over from the large title and when it gives it back. */
+  onTitleArrivedChange?: (hasArrived: boolean) => void;
+  /** What sits at the start: a back button, or an action such as "Edit". */
+  start?: ReactNode;
+  /** VoiceOver's label of the ×. */
+  closeLabel: string;
+  /** A sheet that cannot close draws no ×; `true` by default. */
+  canClose?: boolean;
+  onClose: () => void;
+};
+/** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
+type LargeTitleProps = {
+  onLayout?: (event: LayoutChangeEvent) => void;
+  accessibilityElementsHidden?: boolean;
+  importantForAccessibility?: "auto" | "no-hide-descendants";
+};
+/** What `useSheetTitle` returns. */
+type SheetTitle = {
+  /** Spread on `SheetBand`. */
+  band: Required<Pick<SheetBandProps, "titleArrivalOffset" | "onTitleArrivedChange" | "onBandLayout">>;
+  /** Spread on the large title. */
+  largeTitle: LargeTitleProps;
+  /** On a wrapper the large title sits in, so the wrapper's `y` joins the title's. */
+  onParentLayout: (event: LayoutChangeEvent) => void;
+};
+/**
+ * Ties a sheet's large title to its band: the title's bottom edge is where the band's title starts
+ * to arrive, and VoiceOver skips the large title while the band's holds it.
+ */
+export declare function useSheetTitle(): SheetTitle;
+/** What `useLargeTitle` returns: the large title's props, and its wrapper's `onParentLayout`. */
+type LargeTitle = {
+  largeTitle: LargeTitleProps;
+  onParentLayout?: (event: LayoutChangeEvent) => void;
+};
+/**
+ * The props a large title spreads, and its wrapper's `onParentLayout`, from the `SettingsSheet`
+ * around it; outside one, no props.
+ */
+export declare function useLargeTitle(): LargeTitle;
+/**
+ * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
+ * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
+ * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ */
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, closeLabel, canClose, onClose }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -497,4 +724,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, NoticeContent, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

@@ -1,6 +1,6 @@
 /*
- * The declarations of expo-glass-effect 58.0.5, expo-symbols 58.0.5, expo-haptics 58.0.8 and
- * expo-router 58.0.31's `router`, copied without their doc comments, with `SFSymbol` cut to three
+ * The declarations of expo-glass-effect 58.0.5, expo-symbols 58.0.5, expo-haptics 58.0.8,
+ * expo-application 58.1.2's two version constants and expo-router 58.0.31's `router`, copied without their doc comments, with `SFSymbol` cut to three
  * names and `AndroidHaptics` to two; installing the SDKs would bring all of `expo`.
  */
 import type { ComponentRef, JSX, ReactNode, Ref } from "react";
@@ -162,4 +162,14 @@ export type ExpoHaptics = {
   impactAsync: typeof impactAsync;
   selectionAsync: typeof selectionAsync;
   performAndroidHapticsAsync: typeof performAndroidHapticsAsync;
+};
+
+declare const nativeApplicationVersion: string | null;
+declare const nativeBuildVersion: string | null;
+
+/** The slice of `typeof Application` for `import * as Application from "expo-application"` the Package reads. */
+export type ExpoApplication = {
+  nativeApplicationVersion: typeof nativeApplicationVersion;
+  nativeBuildVersion: typeof nativeBuildVersion;
+  applicationName: string | null;
 };

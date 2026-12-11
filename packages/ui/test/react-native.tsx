@@ -65,6 +65,9 @@ export type Rect = { x: number; y: number; width: number; height: number };
 /** The event `onLayout` gets, without the synthetic event's fields no caller reads. */
 export type LayoutEvent = { nativeEvent: { layout: Rect } };
 
+/** An `onLayout` checked both ways, so a handler typed with React Native's `LayoutChangeEvent` fits. */
+type OnLayout = { bivarianceHack(event: LayoutEvent): void }["bivarianceHack"];
+
 type StyleInput = ViewStyle | StyleInput[] | false | null | undefined;
 
 /** A host view as the platform keeps it: the `onLayout` it fires and the style it draws. */
@@ -186,7 +189,7 @@ type ViewProps = {
   pointerEvents?: string;
   testID?: string;
   style?: StyleInput;
-  onLayout?: (event: LayoutEvent) => void;
+  onLayout?: OnLayout;
   /** iOS's: VoiceOver skips the view and everything in it. */
   accessibilityElementsHidden?: boolean;
   /** Takes any ref: a keyboard block's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
@@ -261,19 +264,81 @@ export function Pressable({
   );
 }
 
-/** A `Text`, drawn as a `span` that keeps its class and its line limit. */
+/** A `Text`, drawn as a `span` that keeps its class, line limit, header role and font scale cap. */
 export function Text({
   children,
   className,
   numberOfLines,
+  accessibilityRole,
+  accessibilityElementsHidden,
+  maxFontSizeMultiplier,
+  onLayout,
 }: {
   children?: ReactNode;
   className?: string;
   numberOfLines?: number;
+  accessibilityRole?: "header";
+  accessibilityElementsHidden?: boolean;
+  maxFontSizeMultiplier?: number;
+  onLayout?: OnLayout;
 }): ReactElement {
+  const host = useHostElement(onLayout, undefined);
   return (
-    <span className={className} data-number-of-lines={numberOfLines}>
+    <span
+      ref={(node) => {
+        host.attach(node);
+      }}
+      role={accessibilityRole === "header" ? "heading" : undefined}
+      aria-hidden={accessibilityElementsHidden}
+      className={className}
+      data-number-of-lines={numberOfLines}
+      data-max-font-size-multiplier={maxFontSizeMultiplier}>
       {children}
     </span>
   );
 }
+
+/** React Native's own `ScrollView`, drawn as a `div` that keeps its classes and its iOS scroll props. */
+export function ScrollView({
+  children,
+  className,
+  contentContainerClassName,
+  contentInsetAdjustmentBehavior,
+  alwaysBounceVertical,
+}: {
+  children?: ReactNode;
+  className?: string;
+  contentContainerClassName?: string;
+  contentInsetAdjustmentBehavior?: string;
+  alwaysBounceVertical?: boolean;
+}): ReactElement {
+  return (
+    <div
+      className={className}
+      data-testid="native-scroll-view"
+      data-content-inset-adjustment={contentInsetAdjustmentBehavior}
+      data-always-bounce-vertical={alwaysBounceVertical}>
+      <div className={contentContainerClassName}>{children}</div>
+    </div>
+  );
+}
+
+/** Every URL `Linking.openURL` was asked to open since the stand-in loaded, in order. */
+export const openedUrls: string[] = [];
+
+let canOpenUrls = true;
+
+/** Whether iOS opens the next URLs, or rejects them as it does a `mailto:` with no mail account. */
+export function setCanOpenUrls(next: boolean): void {
+  canOpenUrls = next;
+}
+
+/** The slice of react-native's `Linking` that the Package calls. */
+export const Linking = {
+  openURL: (url: string): Promise<void> => {
+    openedUrls.push(url);
+    return canOpenUrls
+      ? Promise.resolve()
+      : Promise.reject(new Error(`Unable to open URL: ${url}`));
+  },
+};
