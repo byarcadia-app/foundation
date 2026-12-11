@@ -187,7 +187,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`2776e746`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
+`2776e746`:
 `src/modules/backup/utils/backup-file.ts` (`readBackup`), `src/modules/backup/utils/export-journal.ts`
 and `src/modules/backup/utils/import-journal.ts`. Grateful Me keeps its own copy, and its schema,
 `toBackup`, import plan and merge.

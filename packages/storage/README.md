@@ -154,7 +154,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `parseJsonValue` in `src/utils/mmkv-store.ts`, the key registry in `src/config/store.ts`, and the
 `useMMKVBoolean(key, store) ?? default` pattern in `src/shared-hooks/use-haptics.ts`,
 `src/shared-hooks/use-glow.ts` and `src/modules/analytics/hooks/use-analytics-enabled.ts`. Grateful Me

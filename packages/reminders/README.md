@@ -507,10 +507,10 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `src/modules/reminders/utils/permission.ts`, `schedule.ts`, `launch.ts`, `reminder.ts`,
 `storage.ts` and `hooks/use-reminder-permission.ts`; the trial notice and the tap from
-[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e74):
+`2776e74`:
 `utils/trial-notice.ts` and `hooks/use-notification-tap.ts`. Grateful Me keeps its own copy.
 
 The dated window is written here for the golden hour reminder of Daylight Arc, the Source App

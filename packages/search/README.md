@@ -138,7 +138,7 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`2776e74`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/2776e746bd34ed388565d9935d05118a8c7c58d5):
+`2776e74`:
 `src/utils/search-text.ts`, with the tests from `scripts/check-search-fold.mjs`. Grateful Me keeps
 its own copy.
 

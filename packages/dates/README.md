@@ -284,12 +284,12 @@ The link points into `node_modules`, so each later install of the Package brings
 ## Source
 
 The code comes from Grateful Me at
-[`7093192f`](https://github.com/byarcadia-app/grateful-me-app-v2/commit/7093192f12926283e78363b0402012cf8720e13a):
+`7093192f`:
 `src/utils/dates.ts`. `relativeDayLabel` is its `postDateLabel`, and takes the app's translated
 words where Grateful Me passes i18next's `t`. Grateful Me keeps its own copy.
 `timeLabel`, `durationLabel` and `durationChangeLabel` are written here for the sun times of
 Daylight Arc, the Source App
-([daylight-arc-app#61](https://github.com/byarcadia-app/daylight-arc-app/issues/61),
+(`daylight-arc-app#61`,
 [ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
 ## License

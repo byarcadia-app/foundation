@@ -116,8 +116,8 @@ public Package and Tool exists on npm:
 3. Release once to confirm it works, then delete this repository's `NPM_TOKEN` secret, if it has
    one, revoke the token, and set the publishing access of each one to "Require two-factor authentication and disallow tokens".
 
-npm attaches provenance only to packages published from a public repository. While this repository
-is private, trusted publishing works without provenance.
+Trusted publishing from this public repository also attaches provenance to each version: npm shows
+the commit and the workflow run that built it.
 
 A new Package or Tool still needs a token for its first release: the trusted publisher lives in its
 settings on npmjs.com, which exist only after its first publish.

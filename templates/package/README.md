@@ -52,7 +52,7 @@ app, the errors, and the migration between versions, for the version installed.
 ## Source
 
 The code comes from Daylight Arc at
-[`<commit>`](https://github.com/byarcadia-app/daylight-arc-app/commit/<commit>): `<each file it is
+`<commit>`: `<each file it is
 read from>`. Daylight Arc installs the Package in place of its copy.
 
 ## License

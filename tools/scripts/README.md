@@ -8,8 +8,8 @@ would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
-[`41af109`](https://github.com/byarcadia-app/daylight-arc-app/commit/41af109), and from its
-`scripts/store/`, at [`d0a292b`](https://github.com/byarcadia-app/daylight-arc-app/commit/d0a292b).
+`41af109`, and from its
+`scripts/store/`, at `d0a292b`.
 Daylight Arc installs the Tool in place of them
 ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
