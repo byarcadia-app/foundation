@@ -1112,6 +1112,18 @@
       ]
     },
     {
+      "id": "agent-skills-app-setup",
+      "name": "The byarcadia-app-app-setup skill",
+      "group": "agent-skills",
+      "summary": "A new Consumer App set up in order: the Expo app, configs, Packages, Layers, root layout, store data, skills",
+      "code": ["packages/agent-skills/skills/byarcadia-app-app-setup"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-app-setup",
+        "docs/adr/0013-daylight-arc-is-the-source-app.md",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
+    },
+    {
       "id": "scripts-tool",
       "name": "scripts Tool",
       "group": "scripts",

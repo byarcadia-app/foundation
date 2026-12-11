@@ -1,9 +1,9 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and one skill of its own that says where the app's rules win. The Package holds no runtime
-code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in the app's
-`.agents/skills/` and `.claude/skills/`.
+commit, and two skills of its own: one says where the app's rules win, the other sets up a new app
+on the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
+`skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -58,6 +58,22 @@ their advice clashes with this one's, the rules win:
 - an agent never sends a skill's feedback to its vendor;
 - a skill's advice to start in Expo Go is skipped.
 
+## byarcadia-app-app-setup
+
+The Package's skill for a new Consumer App, `skills/byarcadia-app-app-setup/`. There is no starter
+repository and no generator ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)):
+the skill holds the order of the setup and what each step writes, with short fragments, and names
+the file of Daylight Arc, the Source App, to read for a long one.
+
+It runs from `create-expo-app` on Expo SDK 58 through the config files, the Packages and Tools,
+the Layers of `src/` ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), the
+root layout and the `store/` data, to `pnpm mcp:setup` and `pnpm skills:sync`.
+
+The agent side, the agentic config, the Gate, the References and the `.claude` rules, is
+`dw-sdlc setup` and `dw-sdlc references setup`; the docs skeleton, `AGENTS.md`, `GLOSSARY.md` and
+`docs/adr/`, is the `writing-for-agents` and `domain-modeling` skills. The skill points at them and
+holds none of it. Each Package's setup stays in that Package's skill.
+
 ## Errors
 
 The Package throws nothing: it holds no code. A `sync` that cannot fetch a commit says so and leaves
@@ -65,13 +81,13 @@ the skills it had.
 
 ## Testing
 
-The Package needs no fakes: it holds no code. The Gate's `skill-sections` and `agents-map` Checks
-read its skill.
+The Package needs no fakes: it holds no code. The Gate's `skill-sections` Check reads its skills,
+and its `agents-map` Check reads the link to `byarcadia-app-stack-rules`.
 
 ## Agent skill
 
-The Package ships `skills/byarcadia-app-stack-rules/`, beside `CHANGELOG.md`, and the `skills` field
-above. Sync both with the command in [Setup](#setup).
+The Package ships `skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside
+`CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ## Source
 
