@@ -71,7 +71,7 @@ const finish = () => {
 
 ## createStoreReview
 
-`createStoreReview(config)` returns `{ askForStoreReviewIfDue }`:
+`createStoreReview(config)` returns `{ askForStoreReviewIfDue, watchDaysOpened }`:
 
 | field              | type                                       |                                                                                                                 |
 | ------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -79,6 +79,7 @@ const finish = () => {
 | `requestReview`    | `() => Promise<void>`                      | `requestReview` from expo-store-review                                                                          |
 | `isEligible`       | `() => boolean`                            | the app's own rule for whether the moment may ask at all                                                        |
 | `storage`          | `{ read, write }`                          | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
+| `daysOpened`       | `{ count, storage }`, optional             | the distinct days the app must have been opened before the first ask; see [Days opened](#days-opened)           |
 | `onAsked`          | `() => void`, optional                     | called once an ask is spent                                                                                     |
 | `onError`          | `(cause, { operation }) => void`, optional | called with each failure, under its operation; pass it in production                                            |
 
@@ -88,11 +89,49 @@ const finish = () => {
   stored time and make `isEligible()` true.
 - `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
 
+### Days opened
+
+An app that wants a person to have opened it on a few days before the first ask passes `daysOpened`:
+
+```ts
+export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
+  // ...
+  daysOpened: {
+    count: 3,
+    storage: {
+      read: () => getStored("daysOpened"),
+      write: (days) => {
+        setStored("daysOpened", [...days]);
+      },
+    },
+  },
+});
+```
+
+```tsx
+// the root layout
+useEffect(() => watchDaysOpened(), []);
+```
+
+- `storage` has the shape of the last-ask `storage`: `read(): readonly string[]`, an empty list for
+  none, and `write(days: readonly string[])`. The app keeps it as an entry of its storage registry,
+  an array of strings, `[]` by default.
+- `watchDaysOpened()` counts today now and at every return to the foreground, and returns its
+  unsubscribe. Call it once, at launch. Without `daysOpened` it records nothing.
+- A day is the device's calendar day, `YYYY-MM-DD`, and counts once. The list stops growing at
+  `count`, so storage holds at most that many keys.
+- An ask is due only once the list holds `count` days. The Package checks it before `isEligible`,
+  then adds the 122 days between asks.
+- A throw from `daysOpened.storage` while it records a day goes to `onError` as `daysOpened`, or
+  without `onError` is rethrown on a later task. A throw from `storage.read` at an ask reaches the
+  caller of `askForStoreReviewIfDue`.
+
 ## When it asks
 
 `askForStoreReviewIfDue()` decides at the call and asks a second later:
 
-- An ask is due when `isEligible()` is true and no ask went out in the last 122 days. iOS shows the
+- An ask is due when the days opened reach `daysOpened.count` (when the app passes it),
+  `isEligible()` is true and no ask went out in the last 122 days. iOS shows the
   prompt at most three times in 365 days and ignores every call past that; 3 × 122 = 366, so the
   three showings spread over the year.
 - The prompt follows 1 s after the call, never inside it. StoreKit says not to ask in response to
@@ -112,7 +151,7 @@ const finish = () => {
 ## Errors
 
 `onError(cause, { operation })` has the shape of `error-reporting`'s `captureException`, so an app
-passes one straight to the other. It hears four operations:
+passes one straight to the other. It hears five operations:
 
 | operation       | what failed                 | the ask                     |
 | --------------- | --------------------------- | --------------------------- |
@@ -120,10 +159,11 @@ passes one straight to the other. It hears four operations:
 | `requestReview` | `requestReview` rejected    | not spent; next call asks   |
 | `write`         | `storage.write` threw       | spent; `onAsked` still runs |
 | `asked`         | `onAsked` threw             | spent                       |
+| `daysOpened`    | `daysOpened.storage` threw  | no ask involved             |
 
 - A rejection from the SDK is the platform's answer, so without `onError` it is dropped, never
   rethrown. Nothing showed, so the next call asks.
-- A throw from `storage.write` or `onAsked` is the app's own. Without `onError` it is rethrown on a
+- A throw from `storage.write`, `onAsked` or `daysOpened.storage` is the app's own. Without `onError` it is rethrown on a
   later task, where React Native's global handler, and Sentry with it, receives it.
 - Once `requestReview` returns, the ask is spent whatever the storage does: the Package keeps the
   time of the ask for the life of the factory, and an ask is due only when both it and the stored
@@ -137,8 +177,8 @@ pass `onError` in production: a failed write then reports instead of crashing.
 ## Testing
 
 The Package ships no `./testing` entry: it reaches the store only through the functions the app
-passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview`, `isEligible` and
-`storage`, and advance fake timers by the one-second delay before the ask.
+passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview`, `isEligible`, `storage` and
+`daysOpened.storage`, and advance fake timers by the one-second delay before the ask.
 
 ## Agent skill
 

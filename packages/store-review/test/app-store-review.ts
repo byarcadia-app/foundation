@@ -17,6 +17,15 @@ type Setup = {
   onAsked?: () => void;
   /** What `isAvailableAsync` from expo-store-review does; it resolves `isAvailable` by default. */
   isAvailableAsync?: () => Promise<boolean>;
+  /** The count of days opened that earns the first ask; the app passes none by default. */
+  daysOpenedCount?: number;
+  /** The days the app's storage holds as opened, as `YYYY-MM-DD` keys. */
+  daysOpened?: readonly string[];
+  /** Replaces the app's days-opened `read` or `write`, which store in memory by default. */
+  daysOpenedStorage?: {
+    read?: () => readonly string[];
+    write?: (days: readonly string[]) => void;
+  };
   /** The app's `onError`; the app passes none by default. */
   onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
@@ -24,6 +33,7 @@ type Setup = {
 /** An app's `createStoreReview` over in-memory storage and fakes of expo-store-review. */
 export function appStoreReview(setup: Setup = {}) {
   let lastAskedAt = setup.lastAskedAt ?? null;
+  let daysOpened: readonly string[] = setup.daysOpened ?? [];
   const requestReview = vi.fn(setup.requestReview ?? (async () => undefined));
   const onAsked = vi.fn(setup.onAsked ?? (() => {}));
 
@@ -40,6 +50,21 @@ export function appStoreReview(setup: Setup = {}) {
         }),
     },
     onAsked,
+    ...(setup.daysOpenedCount === undefined
+      ? {}
+      : {
+          daysOpened: {
+            count: setup.daysOpenedCount,
+            storage: {
+              read: setup.daysOpenedStorage?.read ?? (() => daysOpened),
+              write:
+                setup.daysOpenedStorage?.write ??
+                ((days: readonly string[]) => {
+                  daysOpened = days;
+                }),
+            },
+          },
+        }),
     ...(setup.onError ? { onError: setup.onError } : {}),
   });
 
@@ -49,5 +74,6 @@ export function appStoreReview(setup: Setup = {}) {
     requestReview,
     onAsked,
     storedLastAskedAt: () => lastAskedAt,
+    storedDaysOpened: () => daysOpened,
   };
 }
