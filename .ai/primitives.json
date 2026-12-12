@@ -567,6 +567,14 @@
       "docs": ["packages/dates/README.md#durations"]
     },
     {
+      "id": "dates-use-now",
+      "name": "useNow",
+      "group": "dates",
+      "summary": "The present as a Date, renewed at the turn of each minute and at every return to the foreground",
+      "code": ["packages/dates/src/use-now.ts"],
+      "docs": ["packages/dates/README.md#usenow"]
+    },
+    {
       "id": "dates-month-segment",
       "name": "The month segment",
       "group": "dates",

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-dates
-description: "@byarcadia-app/dates: calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes."
+description: "@byarcadia-app/dates: calendar days, weeks and months in the device's time zone, the time of day in any time zone, durations, and their labels in the app's language. Use when the app compares two dates by day or month, starts a week, shifts a month, shows a date, a month, a time of day or a duration on screen, re-reads the clock each minute, carries a month in a route, or bumps @byarcadia-app/dates to a version with breaking changes."
 ---
 
 # @byarcadia-app/dates
@@ -19,6 +19,8 @@ README.
 - A month carried in a route or a key as `YYYY-MM`.
 - A time of day of a place, in that place's time zone, rounded to the minute.
 - A span of seconds, or its change, on screen or read by a screen reader.
+- A screen that shows the time of day or today's date and has to re-read the clock each minute and
+  when the app returns to the foreground: `useNow`, not a `setInterval` of its own.
 
 Call `Intl.DateTimeFormat` directly for a format the labels below do not cover, with the same
 `i18n.language`. The calendar functions read the device's time zone; only `timeLabel` and
@@ -62,7 +64,8 @@ pnpm add @byarcadia-app/dates
 
 ## Peers
 
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+The Package has no dependency, and two peers, for `useNow`: `react` (^19) and `react-native`
+(>=0.88). Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
@@ -328,6 +331,37 @@ returns `null` for anything else, such as `2026-13-01`, `2026-1-1` or `2026-11`,
 does not exist, such as `2026-02-30`.
 
 <!-- /README.md#day-segment -->
+
+<!-- README.md#usenow -->
+
+## useNow
+
+`useNow(): Date` is the present for a screen that shows the time of day or today's date:
+
+```tsx
+// src/modules/today/today-clock.tsx
+import { timeLabel, useNow } from "@byarcadia-app/dates";
+import { Text } from "react-native";
+
+export function TodayClock({ language, timeZone }: { language: string; timeZone: string }) {
+  const now = useNow();
+
+  return <Text>{timeLabel(language, now, { timeZone })}</Text>;
+}
+```
+
+- The first value is the time of the first render. It is renewed at the turn of each minute, from
+  a start mid-minute too: at `10:15:20` the next value comes at `10:16:00`, then every minute.
+- It is renewed again at every return of the app to the foreground, and the timer realigns to the
+  minute. A suspended app runs no timer, so a screen opened after hours away reads the time it
+  returns at, not the one it left.
+- It is renewed only on `active`: a move to the background leaves the value as it is.
+- One timer and one `AppState` listener per mounted hook, both removed on unmount. A screen that
+  does not need the clock never calls it.
+- Each renewal is a new `Date`, so a render follows each minute even when the label it feeds reads
+  the same.
+
+<!-- /README.md#usenow -->
 
 <!-- README.md#errors -->
 

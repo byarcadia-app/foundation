@@ -124,4 +124,10 @@ type UpcomingDayLabelOptions = {
  * An earlier day reads as today.
  */
 export declare function upcomingDayLabel(language: string, date: Date, labels: UpcomingDayLabels, { timeZone, now }?: UpcomingDayLabelOptions): string;
+/**
+ * The present, renewed at the turn of each minute and at every return to the foreground, so a
+ * screen never shows a time the phone has left. One timer, aligned to the minute, and one `AppState`
+ * listener, both removed on unmount.
+ */
+export declare function useNow(): Date;
 export type { DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
