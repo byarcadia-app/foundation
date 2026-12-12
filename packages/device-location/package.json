@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/device-location",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Device location for Expo apps: the permission, a request from a tap and one bounded reading of the position, on the app's expo-location.",
   "keywords": [
     "expo-location",

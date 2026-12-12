@@ -1,5 +1,11 @@
 # @byarcadia-app/anti-slop
 
+## 0.9.2
+
+### Patch Changes
+
+- a3245a2: The README's "Bans oxlint covers" points at `@byarcadia-app/oxlint-config`, whose preset and `layerOverrides` carry the five native bans and their messages, and whose `importBans()` and `propertyBans()` an app's own entry spreads.
+
 ## 0.9.1
 
 ### Patch Changes

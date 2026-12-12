@@ -1,5 +1,34 @@
 # @byarcadia-app/scripts
 
+## 0.5.0
+
+### Minor Changes
+
+- 27ab74d: **Breaking:** `bascripts licences` no longer carries Daylight Arc's data. It reads the app's `works`, `licenceOf` and `unshipped` from `project.json` beside the licence list (`assets/acknowledgements/project.json` by default), parsed with a zod schema; without the file, each is empty, and a malformed file exits 1 with its path and the field.
+
+  Before, the Tool held these values in its source: GeoNames, Space Grotesk and Unicode CLDR as works, the BSD-2-Clause licence of `suncalc`, and `react-dom` and `tailwindcss` as unshipped. Now an app that needs such data keeps it in its own file:
+
+  ```diff
+  - works, licenceOf and unshipped: Daylight Arc's, in the Tool's source
+  + assets/acknowledgements/project.json, written by the app:
+  + {
+  +   "works": [{ "name": "Example Sans", "licence": "OFL-1.1", "files": ["assets/fonts/OFL.txt"] }],
+  +   "licenceOf": { "some-package": "BSD-2-Clause" },
+  +   "unshipped": { "some-web-package": "the app builds for iOS only" }
+  + }
+  ```
+
+- ee6f914: Add `bascripts licences`, which writes the licence of every package the release app ships, in the iOS bundle or as autolinked native code, and of the works outside `node_modules`, to `assets/acknowledgements/licences.json`. `bascripts licences --check` writes nothing and exits 1 when the written file differs from what the installed packages give. `--file` and `--standard` move the file and the directory of the standard licence texts.
+
+  ```json
+  {
+    "scripts": {
+      "acknowledgements": "bascripts licences",
+      "acknowledgements:check": "bascripts licences --check"
+    }
+  }
+  ```
+
 ## 0.4.1
 
 ### Patch Changes
