@@ -6,7 +6,8 @@ date. The date and time labels come from `Intl.DateTimeFormat` in the language t
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
 `upcomingDayLabel` reads a day ahead as today, tomorrow or its date, in a time zone the app chooses.
 `timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
-`durationChangeLabel` write a span of seconds and its change in en, de and pl.
+`durationChangeLabel` write a span of seconds and its change in en, de and pl. `useNow` is the
+present, renewed each minute and at each return to the foreground.
 
 ## Install
 
@@ -16,7 +17,8 @@ pnpm add @byarcadia-app/dates
 
 ## Peers
 
-The Package has no peer and no dependency. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+The Package has no dependency, and two peers, for `useNow`: `react` (^19) and `react-native`
+(>=0.88). Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
@@ -231,6 +233,33 @@ writes `m`.
 - `language` reads by its primary subtag, `pl-PL` as `pl`. A language other than en, de and pl
   reads in English.
 
+## useNow
+
+`useNow(): Date` is the present for a screen that shows the time of day or today's date:
+
+```tsx
+// src/modules/today/today-clock.tsx
+import { timeLabel, useNow } from "@byarcadia-app/dates";
+import { Text } from "react-native";
+
+export function TodayClock({ language, timeZone }: { language: string; timeZone: string }) {
+  const now = useNow();
+
+  return <Text>{timeLabel(language, now, { timeZone })}</Text>;
+}
+```
+
+- The first value is the present at mount. It is renewed at the turn of each minute, from
+  a start mid-minute too: at `10:15:20` the next value comes at `10:16:00`, then every minute.
+- It is renewed again at every return of the app to the foreground, and the timer realigns to the
+  minute. A suspended app runs no timer, so a screen opened after hours away reads the time it
+  returns at, not the one it left.
+- It is renewed only on `active`: a move to the background leaves the value as it is.
+- One timer and one `AppState` listener per mounted hook, both removed on unmount. A screen that
+  does not need the clock never calls it.
+- Each renewal is a new `Date`, so a render follows each minute even when the label it feeds reads
+  the same.
+
 ## Month segment
 
 `monthSegment(date)` writes the month as `YYYY-MM`, such as `2026-11`, for a route segment or a key.
@@ -263,6 +292,8 @@ The Package reports nothing and shows nothing.
 ## Testing
 
 The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
+A test of `useNow` uses fake timers (`vi.useFakeTimers()`, `vi.setSystemTime`) and moves the app with
+its own stand-in for `AppState`.
 Pass a language and a `Date`, or a number of seconds; a date or time label can read slightly
 differently on Node than on a device (see [Peers](#peers)). A test of `timeLabel` passes `hour12`, so the machine's locale does not decide the
 hour cycle, and ICU writes the space before `AM` as a space or a narrow no-break space, by its
