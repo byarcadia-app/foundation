@@ -179,8 +179,9 @@ pass `onError` in production: a failed write then reports instead of crashing.
 ## Testing
 
 The Package ships no `./testing` entry: it reaches the store only through the functions the app
-passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview`, `isEligible`, `storage` and
-`daysOpened.storage`, and advance fake timers by the one-second delay before the ask.
+passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview` and `storage`, and
+for `isEligible` and `daysOpened.storage` when the app passes them, and advance fake timers by the
+one-second delay before the ask.
 
 ## Agent skill
 
