@@ -1,4 +1,4 @@
-import { relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import {
@@ -7,9 +7,9 @@ import {
   shippedIn,
   unlistedDependencies,
 } from "./collect.ts";
-import { DAYLIGHT_ARC, type Project } from "./project.ts";
+import { PROJECT_FILE, readProjectFile, type Project } from "./project.ts";
 import { bundledPackages, exportedSources, nativePackages, runFrom } from "./shipped.ts";
-import { DISK } from "./tree.ts";
+import { DISK, type Tree } from "./tree.ts";
 
 export type LicencesOptions = {
   /** Fail when the written file differs from what the command collects, and write nothing. */
@@ -55,15 +55,15 @@ export type Shipping = {
 };
 
 export type Environment = {
-  project: Pick<Project, "tree" | "works" | "licenceOf" | "unshipped">;
+  tree: Tree;
   shipping: Shipping;
 };
 
-/** The disk, Daylight Arc's works, and `expo` and `expo-modules-autolinking` of the app at `root`. */
+/** The disk, and `expo` and `expo-modules-autolinking` of the app at `root`. */
 export function liveEnvironment(root: string): Environment {
   const run = runFrom(root);
   return {
-    project: { tree: DISK, ...DAYLIGHT_ARC },
+    tree: DISK,
     shipping: { sources: () => exportedSources(run), native: () => nativePackages(run, DISK) },
   };
 }
@@ -91,17 +91,19 @@ function readList(text: string): Acknowledgements | null {
 
 /**
  * `bascripts licences`: writes the licence of every package the release app ships, and of its works
- * outside `node_modules`, to `options.file`. With `check` it writes nothing and returns 1 when the
- * written file differs from what the installed packages give for the packages it lists.
+ * outside `node_modules`, to `options.file`, with the app's data from the `project.json` beside it.
+ * With `check` it writes nothing and returns 1 when the written file is stale.
  */
 export function licences(root: string, options: LicencesOptions, env: Environment): number {
+  const file = resolve(root, options.file);
+  const shown = relative(root, file) || file;
+  const projectFile = join(dirname(file), PROJECT_FILE);
   const project: Project = {
-    ...env.project,
+    ...readProjectFile(env.tree, projectFile, relative(root, projectFile)),
+    tree: env.tree,
     root,
     standard: resolve(root, options.standard),
   };
-  const file = resolve(root, options.file);
-  const shown = relative(root, file) || file;
   const written = project.tree.read(file);
 
   if (options.check) {

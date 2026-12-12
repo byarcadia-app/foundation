@@ -169,7 +169,7 @@ describe("shippedIn", () => {
       works: [
         ...list.works,
         {
-          name: "GeoNames",
+          name: "Open Data",
           versions: [],
           licence: "CC-BY-4.0",
           holder: null,
@@ -181,6 +181,6 @@ describe("shippedIn", () => {
     };
     const keys = shippedIn(withWork);
     expect(keys.has("helper@1.0.0") && keys.has("helper@2.0.0")).toBe(true);
-    expect([...keys].some((key) => key.startsWith("GeoNames"))).toBe(false);
+    expect([...keys].some((key) => key.startsWith("Open Data"))).toBe(false);
   });
 });
