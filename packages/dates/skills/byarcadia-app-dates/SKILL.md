@@ -20,7 +20,8 @@ README.
 - A time of day of a place, in that place's time zone, rounded to the minute.
 - A span of seconds, or its change, on screen or read by a screen reader.
 - A screen that shows the time of day or today's date and has to re-read the clock each minute and
-  when the app returns to the foreground: `useNow`, not a `setInterval` of its own.
+  when the app returns to the foreground: `useNow` from `@byarcadia-app/dates/react`, not a
+  `setInterval` of its own.
 
 Call `Intl.DateTimeFormat` directly for a format the labels below do not cover, with the same
 `i18n.language`. The calendar functions read the device's time zone; only `timeLabel` and
@@ -65,7 +66,8 @@ pnpm add @byarcadia-app/dates
 ## Peers
 
 The Package has no dependency, and two peers, for `useNow`: `react` (^19) and `react-native`
-(>=0.88). Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+(>=0.88). Only the `@byarcadia-app/dates/react` entry loads them; `@byarcadia-app/dates` loads
+neither, so a Node test of the app imports it with no stand-in. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
@@ -336,11 +338,13 @@ does not exist, such as `2026-02-30`.
 
 ## useNow
 
-`useNow(): Date` is the present for a screen that shows the time of day or today's date:
+`useNow(): Date` is the present for a screen that shows the time of day or today's date. It comes
+from its own entry, `@byarcadia-app/dates/react`, the one that loads `react` and `react-native`:
 
 ```tsx
 // src/modules/today/today-clock.tsx
-import { timeLabel, useNow } from "@byarcadia-app/dates";
+import { timeLabel } from "@byarcadia-app/dates";
+import { useNow } from "@byarcadia-app/dates/react";
 import { Text } from "react-native";
 
 export function TodayClock({ language, timeZone }: { language: string; timeZone: string }) {
