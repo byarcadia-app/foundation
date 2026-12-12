@@ -279,6 +279,75 @@ describe("licences --check", () => {
   });
 });
 
+describe("the project file", () => {
+  const SHOWN = "assets/acknowledgements/project.json";
+
+  test("reads works, licence overrides and unshipped dependencies from the file beside the list", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, {
+      ...STANDARD_TEXTS,
+      "assets/fonts/OFL.txt": "Copyright 2020 The Font Authors\n\nSIL Open Font License",
+    });
+    tree.write(
+      PROJECT,
+      JSON.stringify({
+        works: [
+          {
+            name: "Sans Font",
+            licence: "OFL-1.1",
+            holder: "Font Foundry",
+            files: ["assets/fonts/OFL.txt"],
+          },
+        ],
+        unshipped: { "native-font": "dev only" },
+      }),
+    );
+    expect(licences(ROOT, WRITE, environment(tree, []))).toBe(0);
+    const list = writtenList(tree);
+    expect(list.works.find((entry) => entry.name === "Sans Font")).toMatchObject({
+      licence: "OFL-1.1",
+      holder: "Font Foundry",
+    });
+  });
+
+  test("reads the file beside the list a flag moves", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, {
+      "legal/standard/ISC.txt": "ISC License\n\nPermission to use.",
+    });
+    tree.write(`${ROOT}/legal/project.json`, JSON.stringify({ unshipped: { "native-font": "x" } }));
+    const options = parseLicences(["--file", "legal/list.json", "--standard", "legal/standard"]);
+    expect(licences(ROOT, options ?? WRITE, environment(tree, []))).toBe(0);
+  });
+
+  test("reads each field as empty when the file is missing", () => {
+    const env = environment();
+    expect(licences(ROOT, WRITE, env)).toBe(0);
+    expect(writtenList(env.tree).works.map((entry) => entry.name)).toEqual([
+      "app",
+      "helper",
+      "native-font",
+      "sibling",
+    ]);
+  });
+
+  test("reads each field as empty when the file leaves it out", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
+    tree.write(PROJECT, "{}");
+    expect(licences(ROOT, WRITE, environment(tree))).toBe(0);
+  });
+
+  test.each([
+    ["not json", `${SHOWN} is not JSON`],
+    ['{"works":"none"}', `${SHOWN}: works: `],
+    ['{"works":[{"name":"A","licence":"MIT"}]}', `${SHOWN}: works.0.files: `],
+    ['{"licenceOf":{"bare":1}}', `${SHOWN}: licenceOf.bare: `],
+    ['{"unshipped":[]}', `${SHOWN}: unshipped: `],
+  ])("fails on a malformed file with its path and the field: %s", (text, message) => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
+    tree.write(PROJECT, text);
+    expect(() => licences(ROOT, WRITE, environment(tree))).toThrow(message);
+  });
+});
+
 describe("parseLicences", () => {
   test("defaults to the paths of the stack", () => {
     expect(parseLicences([])).toStrictEqual({
