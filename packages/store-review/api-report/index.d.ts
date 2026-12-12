@@ -24,8 +24,11 @@ type StoreReviewConfig = {
   isAvailableAsync: () => Promise<boolean>;
   /** `requestReview` from expo-store-review. */
   requestReview: () => Promise<void>;
-  /** The app's own rule for whether the moment may ask at all, read at the call. */
-  isEligible: () => boolean;
+  /**
+   * The app's own rule for whether the moment may ask at all, read at the call. Without it, every
+   * moment the app calls at may ask.
+   */
+  isEligible?: () => boolean;
   storage: StoreReviewStorage;
   /**
    * The distinct days the app must have been opened before the first ask, checked before
