@@ -1,5 +1,5 @@
-// The bans of a byArcadia app that oxlint's own rules express. Foundation's root `vite.config.ts` and
-// `restricted-imports.ts` hold the same messages for its own code.
+// The bans of a byArcadia app that oxlint's own rules express, and the one home of their messages.
+// Foundation's root `vite.config.ts` and `restricted-imports.ts` spread them for its own code.
 
 /** One entry of the `paths` of `no-restricted-imports`. */
 export type RestrictedPath = {

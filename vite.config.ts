@@ -1,4 +1,4 @@
-import oxlintConfig from "@byarcadia-app/oxlint-config";
+import oxlintConfig, { propertyBans } from "@byarcadia-app/oxlint-config";
 import { defineConfig } from "vite-plus";
 
 import { restrictedImports, siblingImportOverrides } from "./restricted-imports.ts";
@@ -106,36 +106,21 @@ export default defineConfig({
       "anti-slop/no-shared-value-property-access": "error",
       "anti-slop/no-use-translation-return-type": "error",
 
-      // The bans oxlint's own rules express. Text between JSX tags is `react/jsx-no-literals`;
+      // The preset holds the native bans. Text between JSX tags is `react/jsx-no-literals`;
       // `anti-slop/no-hardcoded-jsx-text` above takes the strings written in braces.
       "react/jsx-no-literals": "error",
-      "no-restricted-properties": [
-        "error",
-        {
-          object: "StyleSheet",
-          property: "create",
-          message:
-            "Styling is Uniwind `className` with semantic tokens. A `StyleSheet.create` block carries no token, variant or color scheme, and it hides the node's styling from anyone reading its class. Keep the `style` prop for what a class cannot express; `StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal.",
-        },
-      ],
-      "no-restricted-imports": restrictedImports(),
     },
 
     overrides: [
       ...siblingImportOverrides,
       {
-        // The Consumer App owns each vendor SDK's init (ADR 0007). The StyleSheet ban repeats here
-        // because an override replaces the rule.
+        // The Consumer App owns each vendor SDK's init (ADR 0007). The preset's StyleSheet ban
+        // repeats here because an override replaces the rule.
         files: ["packages/*/src/**"],
         rules: {
           "no-restricted-properties": [
             "error",
-            {
-              object: "StyleSheet",
-              property: "create",
-              message:
-                "Styling is Uniwind `className` with semantic tokens. A `StyleSheet.create` block carries no token, variant or color scheme, and it hides the node's styling from anyone reading its class. Keep the `style` prop for what a class cannot express; `StyleSheet.absoluteFill` and `StyleSheet.hairlineWidth` stay legal.",
-            },
+            ...propertyBans(),
             {
               object: "Sentry",
               property: "init",
