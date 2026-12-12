@@ -19,6 +19,7 @@ import {
 } from "./command.ts";
 
 const FILE = `${ROOT}/${DEFAULT_FILE}`;
+const PROJECT = `${ROOT}/assets/acknowledgements/project.json`;
 const WRITE: LicencesOptions = {
   check: false,
   file: DEFAULT_FILE,
@@ -77,7 +78,6 @@ function environment(
 ): Setup {
   return {
     tree,
-    project: { tree, works: [], licenceOf: new Map(), unshipped: new Map() },
     shipping: { sources: () => SOURCES, native: () => new Set(native) },
   };
 }
@@ -144,11 +144,14 @@ describe("licences", () => {
       "assets/fonts/OFL.txt": "Copyright 2020 The Font Authors\r\n\r\nSIL Open Font License",
     });
     const env = environment(tree);
-    env.project.works = [
-      { name: "Space Grotesk", licence: "OFL-1.1", files: ["assets/fonts/OFL.txt"] },
-    ];
+    tree.write(
+      PROJECT,
+      JSON.stringify({
+        works: [{ name: "Sans Font", licence: "OFL-1.1", files: ["assets/fonts/OFL.txt"] }],
+      }),
+    );
     licences(ROOT, WRITE, env);
-    const font = writtenList(tree).works.find((entry) => entry.name === "Space Grotesk");
+    const font = writtenList(tree).works.find((entry) => entry.name === "Sans Font");
     expect(font).toMatchObject({ versions: [], holder: "2020 The Font Authors" });
   });
 
@@ -164,19 +167,20 @@ describe("licences", () => {
     const env = environment(tree, []);
     env.shipping.sources = () => [`${ROOT}/node_modules/bare/index.js`];
     expect(() => licences(ROOT, WRITE, env)).toThrow("bare@1.0.0 names no licence");
-    env.project.licenceOf = new Map([["bare", "BSD-2-Clause"]]);
+    tree.write(PROJECT, JSON.stringify({ licenceOf: { bare: "BSD-2-Clause" } }));
     expect(licences(ROOT, WRITE, env)).toBe(0);
     expect(writtenList(tree).works[0]?.licence).toBe("BSD-2-Clause");
   });
 
   test("fails on a direct dependency that neither ships nor is named unshipped", () => {
-    const env = environment(project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS), []);
+    const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
+    const env = environment(tree, []);
     env.shipping.sources = () => ["/node_modules/helper/index.js"];
     expect(() => licences(ROOT, WRITE, env)).toThrow("app, native-font neither ship nor stand");
-    env.project.unshipped = new Map([
-      ["app", "the web renderer"],
-      ["native-font", "dev only"],
-    ]);
+    tree.write(
+      PROJECT,
+      JSON.stringify({ unshipped: { app: "the web renderer", "native-font": "dev only" } }),
+    );
     expect(licences(ROOT, WRITE, env)).toBe(0);
   });
 
@@ -275,8 +279,78 @@ describe("licences --check", () => {
   });
 });
 
+describe("the project file", () => {
+  const SHOWN = "assets/acknowledgements/project.json";
+
+  test("reads works, licence overrides and unshipped dependencies from the file beside the list", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, {
+      ...STANDARD_TEXTS,
+      "assets/fonts/OFL.txt": "Copyright 2020 The Font Authors\n\nSIL Open Font License",
+    });
+    tree.write(
+      PROJECT,
+      JSON.stringify({
+        works: [
+          {
+            name: "Sans Font",
+            licence: "OFL-1.1",
+            holder: "Font Foundry",
+            files: ["assets/fonts/OFL.txt"],
+          },
+        ],
+        unshipped: { "native-font": "dev only" },
+      }),
+    );
+    expect(licences(ROOT, WRITE, environment(tree, []))).toBe(0);
+    const list = writtenList(tree);
+    expect(list.works.find((entry) => entry.name === "Sans Font")).toMatchObject({
+      licence: "OFL-1.1",
+      holder: "Font Foundry",
+    });
+  });
+
+  test("reads the file beside the list a flag moves", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, {
+      "legal/standard/ISC.txt": "ISC License\n\nPermission to use.",
+    });
+    tree.write(`${ROOT}/legal/project.json`, JSON.stringify({ unshipped: { "native-font": "x" } }));
+    const options = parseLicences(["--file", "legal/list.json", "--standard", "legal/standard"]);
+    expect(licences(ROOT, options ?? WRITE, environment(tree, []))).toBe(0);
+  });
+
+  test("reads each field as empty when the file is missing", () => {
+    const env = environment();
+    expect(licences(ROOT, WRITE, env)).toBe(0);
+    expect(writtenList(env.tree).works.map((entry) => entry.name)).toEqual([
+      "app",
+      "helper",
+      "native-font",
+      "sibling",
+    ]);
+  });
+
+  test("reads each field as empty when the file leaves it out", () => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
+    tree.write(PROJECT, "{}");
+    expect(licences(ROOT, WRITE, environment(tree))).toBe(0);
+  });
+
+  test.each([
+    ["not json", `${SHOWN} is not JSON`],
+    ['{"works":"none"}', `${SHOWN}: works: `],
+    ['{"works":[{"name":"A","licence":"MIT"}]}', `${SHOWN}: works.0.files: `],
+    ['{"licenceOf":{"bare":1}}', `${SHOWN}: licenceOf.bare: `],
+    ['{"unshipped":[]}', `${SHOWN}: unshipped: `],
+    ['{"unshiped":{}}', `${SHOWN}: the file: `],
+  ])("fails on a malformed file with its path and the field: %s", (text, message) => {
+    const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
+    tree.write(PROJECT, text);
+    expect(() => licences(ROOT, WRITE, environment(tree))).toThrow(message);
+  });
+});
+
 describe("parseLicences", () => {
-  test("defaults to Daylight Arc's paths", () => {
+  test("defaults to the paths of the stack", () => {
     expect(parseLicences([])).toStrictEqual({
       check: false,
       file: "assets/acknowledgements/licences.json",

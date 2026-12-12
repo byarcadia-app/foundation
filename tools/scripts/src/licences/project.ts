@@ -1,14 +1,36 @@
+import * as z from "zod/mini";
+
 import type { Tree } from "./tree.ts";
 
-/** A work outside `node_modules` that the app ships: its licence texts are files of the project. */
-export type Work = {
-  name: string;
-  licence: string;
-  /** The holder to list; without it, the first copyright line of the texts. */
-  holder?: string;
-  /** The paths of its texts, from the project root. */
-  files: readonly string[];
-};
+const Work = z.object({
+  name: z.string().check(z.minLength(1)),
+  licence: z.string().check(z.minLength(1)),
+  holder: z.optional(z.string()),
+  files: z.array(z.string().check(z.minLength(1))).check(z.minLength(1)),
+});
+
+/**
+ * A work outside `node_modules` that the app ships: its licence texts are files of the project.
+ * `holder` is the holder to list; without it, the first copyright line of the texts. `files` are
+ * the paths of its texts, from the project root.
+ */
+export type Work = z.infer<typeof Work>;
+
+const StringMap = z.record(z.string(), z.string());
+
+/** What an app keeps in its project file; each field is empty when the app leaves it out. */
+const ProjectFile = z.pipe(
+  z.strictObject({
+    works: z.optional(z.array(Work)),
+    licenceOf: z.optional(StringMap),
+    unshipped: z.optional(StringMap),
+  }),
+  z.transform((file) => ({
+    works: file.works ?? [],
+    licenceOf: new Map(Object.entries(file.licenceOf ?? {})),
+    unshipped: new Map(Object.entries(file.unshipped ?? {})),
+  })),
+);
 
 /** The project the collector reads: where its files are and what the app says about them. */
 export type Project = {
@@ -23,29 +45,33 @@ export type Project = {
   unshipped: ReadonlyMap<string, string>;
 };
 
-/** The works, licences and unshipped dependencies of Daylight Arc, the app the collector comes from. */
-export const DAYLIGHT_ARC: Pick<Project, "licenceOf" | "unshipped" | "works"> = {
-  // The city data, the number font and the country names: each ships as a file, not a package.
-  works: [
-    {
-      name: "GeoNames",
-      licence: "CC-BY-4.0",
-      holder: "GeoNames",
-      files: [
-        "assets/acknowledgements/geonames.txt",
-        "assets/acknowledgements/standard/CC-BY-4.0.txt",
-      ],
-    },
-    { name: "Space Grotesk", licence: "OFL-1.1", files: ["assets/fonts/OFL.txt"] },
-    {
-      name: "Unicode CLDR",
-      licence: "Unicode-3.0",
-      files: ["assets/acknowledgements/unicode-cldr.txt"],
-    },
-  ],
-  licenceOf: new Map([["suncalc", "BSD-2-Clause"]]),
-  unshipped: new Map([
-    ["react-dom", "the web renderer; the app builds for iOS only"],
-    ["tailwindcss", "Uniwind compiles the classes into styles at build time"],
-  ]),
-};
+/** The name of the project file, kept beside the licence list. */
+export const PROJECT_FILE = "project.json";
+
+/**
+ * What the app says about its own files, read from the file at `path`. Without the file each field
+ * is empty; a file that is no JSON, or has a wrong field, fails with its `shown` path and the field.
+ */
+export function readProjectFile(
+  tree: Tree,
+  path: string,
+  shown: string,
+): Pick<Project, "licenceOf" | "unshipped" | "works"> {
+  const text = tree.read(path);
+  if (text === null) {
+    return ProjectFile.parse({});
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`${shown} is not JSON`);
+  }
+  const parsed = z.safeParse(ProjectFile, json);
+  if (!parsed.success) {
+    const [issue] = parsed.error.issues;
+    const field = issue?.path.map(String).join(".") || "the file";
+    throw new Error(`${shown}: ${field}: ${issue?.message ?? "is invalid"}`);
+  }
+  return parsed.data;
+}

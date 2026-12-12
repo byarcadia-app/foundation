@@ -129,14 +129,40 @@ written file lists as the bundle, adds the native packages autolinking resolves 
 the licences of that set. The written file and the collected one must be the same bytes. A bump
 that changes a licence text, a version or the native code makes it fail with
 `licences: <file> is stale: run \`bascripts licences\` and commit it`; a listed package that
-`node_modules` no longer holds at that version fails too. The command exits 1 when a direct
-dependency neither ships nor stands in the app's unshipped list, when a package names no licence
+`node_modules`no longer holds at that version fails too. The command exits 1 when a direct
+dependency neither ships nor stands in the app's`unshipped` field, when a package names no licence
 and the app names none for it, and when a licence has no standard text.
 
-The defaults are Daylight Arc's. The works outside `node_modules` (GeoNames, Space Grotesk and
-Unicode CLDR), the licence of `suncalc`, which its `package.json` does not name, and the two direct
-dependencies the release app never ships (`react-dom`, `tailwindcss`) are Daylight Arc's own and
-live in the Tool's source until a second app needs its own.
+### The project file
+
+What is specific to the app is data the app keeps, in `project.json` beside the list (so
+`assets/acknowledgements/project.json` by default, and the directory of `--file` when that moves).
+The Tool holds none of it. It parses the file with a zod schema, and each field is optional; without
+the file, or without a field, that field is empty:
+
+```json
+{
+  "works": [
+    {
+      "name": "Example Sans",
+      "licence": "OFL-1.1",
+      "holder": "The Example Authors",
+      "files": ["assets/fonts/OFL.txt"]
+    }
+  ],
+  "licenceOf": { "some-package": "BSD-2-Clause" },
+  "unshipped": { "some-web-package": "the app builds for iOS only" }
+}
+```
+
+| field       | holds                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `works`     | the works outside `node_modules` the app ships, such as a font or a data set: `name`, `licence` (an SPDX id), `files` (the paths of its texts from the root) and an optional `holder` |
+| `licenceOf` | a package name to the licence of a package whose `package.json` names none                                                                                                            |
+| `unshipped` | a direct dependency name to the reason the release app never ships it                                                                                                                 |
+
+A file that is no JSON, has a field of the wrong shape or has a field the Tool does not know (a typo), exits 1 with the path of the file and the
+field, such as `assets/acknowledgements/project.json: works.0.files: Too small`.
 
 ## `bascripts store`
 
