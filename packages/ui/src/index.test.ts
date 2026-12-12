@@ -21,6 +21,12 @@ import type {
 } from "./index.ts";
 
 describe("the modules an app imports from ui", () => {
+  test("ui exports the Dynamic Type hooks and the spring helpers", () => {
+    expect(Object.keys(ui)).toEqual(
+      expect.arrayContaining(["useIsAx", "useStacked", "springConfig", "springStep", "isAtRest"]),
+    );
+  });
+
   test("ui exports the accessibility, color scheme and haptics modules", () => {
     expect(Object.keys(ui)).toEqual(
       expect.arrayContaining([

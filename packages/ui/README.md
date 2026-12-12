@@ -13,7 +13,8 @@ theme, HeroUI's button with a haptic on each press, a back header, the native
 optional `expo-blur` module, its expo-router `router`, the words of its alert buttons and an
 optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
 also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and the system's
-[accessibility settings](#accessibility), so an app installs and imports one Package for its UI.
+[accessibility settings](#accessibility), its [Dynamic Type](#dynamic-type) hooks and its
+[spring helpers](#springs), so an app installs and imports one Package for its UI.
 
 ## Install
 
@@ -1188,6 +1189,93 @@ right one again.
 It mounts nothing while the setting holds its launch value: a mounted `ReducedMotionConfig` logs a
 warning on every development launch.
 
+## Dynamic Type
+
+Two hooks for a screen that lays out differently at the accessibility text sizes. The Package holds
+no text and no layout: each screen decides what to stack.
+
+### useIsAx
+
+`useIsAx()` returns whether Dynamic Type is at one of the AX sizes, a font scale of 1.5 or more. iOS
+reports the largest size before them, xxxLarge, as about 1.35. It reads `useWindowDimensions()`, so
+it renders again when the person changes the size.
+
+### useStacked
+
+`useStacked(values, isAx)` says whether a group of values, such as the time and the label of a row,
+takes its stacked layout. It is `true` at the AX sizes, and when a value does not fit on one line in
+the tight layout.
+
+```tsx
+import { useIsAx, useStacked } from "@byarcadia-app/ui";
+import { useLayoutEffect, useRef } from "react";
+import { Text, View } from "react-native";
+
+function SunRow({ title, rise }: { title: string; rise: string }) {
+  const isAx = useIsAx();
+  const { isStacked, onWrap, onTextLayout } = useStacked([title, rise], isAx);
+  const titleRef = useRef<Text>(null);
+  const valueRef = useRef<Text>(null);
+
+  // Beside the title, a taller value has wrapped: ask for the stacked layout before the paint.
+  useLayoutEffect(() => {
+    if (!isStacked && valueRef.current && titleRef.current) {
+      if (valueRef.current.offsetHeight > titleRef.current.offsetHeight) {
+        onWrap();
+      }
+    }
+  });
+
+  return isStacked ? (
+    <View>
+      <Text onLayout={onTextLayout}>{title}</Text>
+      <Text>{rise}</Text>
+    </View>
+  ) : (
+    <View className="flex-row justify-between">
+      <Text ref={titleRef} onLayout={onTextLayout}>
+        {title}
+      </Text>
+      <Text ref={valueRef}>{rise}</Text>
+    </View>
+  );
+}
+```
+
+- The hook tries the tight layout first for each new set of values and each new text height, so a
+  group that stacked at one size or one language goes back to one line where it fits again.
+- `onWrap` records that the values it was last given did not fit. Call it from a layout effect, as
+  above, so the stacked layout lands before the paint.
+- Pass `onTextLayout` as the `onLayout` of a text whose height follows the text size and not the
+  group's layout. It tells the hook that the native layout has a new size, which `fontScale`
+  reports sooner than the layout does.
+
+## Springs
+
+`springConfig`, `springStep` and `isAtRest` for motion that follows a gesture. A spring is
+`{ response, damping }` as Board `id/Motion` names it: `response` is the period of its undamped swing
+in seconds, and `damping` its damping ratio, `1` for no bounce. Each field defaults, to the 0.4 s
+spring that ends a gesture: `{}` settles with no bounce, and `{ damping: 0.8 }` bounces slightly, as
+after a flick with momentum.
+
+| call                                              | returns                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `springConfig(spring?)`                           | `{ mass, stiffness, damping }`, a unit mass, for Reanimated's `withSpring`    |
+| `springStep(state, { target, seconds, spring? })` | the `{ position, velocity }` a spring reaches `seconds` later                 |
+| `isAtRest(state, target, { distance, speed })`    | whether the position is within `distance` of `target` and slower than `speed` |
+
+```tsx
+import { springConfig } from "@byarcadia-app/ui";
+import { withSpring } from "react-native-reanimated";
+
+offset.set(withSpring(0, { ...springConfig({ damping: 0.8 }), velocity }));
+```
+
+`springStep` integrates in steps of 1/240 s or shorter, so a long `seconds` stays stable. A fling
+that a hook moves frame by frame, outside Reanimated's own animation, calls it with the frame's
+duration until `isAtRest` is `true`. All three are worklets: call them from the UI thread as well as
+from React.
+
 ## Errors
 
 The Package reports a failure to the app's `onError` and shows the person a notice for one thing
@@ -1204,8 +1292,8 @@ treats a rethrow as fatal, and in a release build it ends the app once Sentry ha
 pass `onError` in production. An app whose `Operation` union types `onError` lists
 `"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"` and `"openOutside"`
 beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
-`useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle` and the functions
-`showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
+`useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`, `useIsAx`,
+`useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
 `appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` read nothing
 from `UiProvider`; a `SettingsRow` reads it for its `icon` or
 its ↗ alone. Any other component or hook used outside it throws on its first render:
@@ -1238,7 +1326,7 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 | peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                          |
-| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout`, `ScrollView`, `useWindowDimensions`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                       |
+| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout`, `ScrollView`, `useWindowDimensions` with `fontScale`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`      |
 | `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                |
 | `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
 | `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                      |
@@ -1310,6 +1398,10 @@ The settings rows and sheet, the help links and `CrashScreen` come from Daylight
 row `src/modules/settings/usage-row.tsx` draws, and takes the icon of Grateful Me's switch rows.
 In the Package each row, the sheet and the crash screen take their words through props, the sheet
 its close action through `onClose` and the help links their addresses as parameters.
+
+`useIsAx`, `useStacked` and the spring helpers come from Daylight Arc at `c8cac39b`:
+`src/shared/hooks/use-is-ax.ts` and `use-stacked.ts`, and `src/shared/utils/spring.ts`. The spring's
+0.4 s presets are the defaults of its two fields.
 
 ## License
 

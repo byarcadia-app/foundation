@@ -389,6 +389,64 @@ type RedirectSystemPathConfig = {
  * would stack the first run over the screen on show.
  */
 export declare function createRedirectSystemPath({ isComplete, gateHref }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null;
+/** Whether Dynamic Type is at one of the AX sizes; each screen decides what it lays out there. */
+export declare function useIsAx(): boolean;
+/** The slice of React Native's `LayoutChangeEvent` that `onTextLayout` reads, so an `onLayout` takes it. */
+type TextLayoutEvent = {
+  nativeEvent: {
+    layout: {
+      height: number;
+    };
+  };
+};
+type Stacked = {
+  /** Whether the group takes its stacked layout. */
+  isStacked: boolean;
+  /** The group calls it from a layout effect, before the paint, when a value does not fit on one line. */
+  onWrap: () => void;
+  /**
+   * For a text whose height follows the text size and not the group's layout. It tells when the
+   * native layout has a new text size; `fontScale` comes sooner.
+   */
+  onTextLayout: (event: TextLayoutEvent) => void;
+};
+/**
+ * Whether a group of values takes its stacked layout: at the AX sizes, and when one of them does not
+ * fit on one line in the tight layout.
+ */
+export declare function useStacked(values: readonly string[], isAx: boolean): Stacked;
+/**
+ * A spring as Board `id/Motion` names it. Both fields default to the 0.4 s spring that ends a
+ * gesture with no bounce; a flick with momentum bounces slightly at `{ damping: 0.8 }`.
+ */
+type Spring = {
+  /** The period of the undamped swing in seconds; 0.4 when left out. */
+  readonly response?: number;
+  /** The damping ratio, `1` for no bounce; 1 when left out. */
+  readonly damping?: number;
+};
+/** A spring as Reanimated's physics takes it, with a mass of 1. */
+export declare function springConfig(spring?: Spring): {
+  mass: number;
+  stiffness: number;
+  damping: number;
+};
+/** Where a spring stands and how fast it moves, in units and units per second. */
+type SpringState = {
+  readonly position: number;
+  readonly velocity: number;
+};
+/** The spring `seconds` later, pulling towards `target`, integrated in small semi-implicit steps. */
+export declare function springStep(state: SpringState, { target, seconds, spring }: {
+  target: number;
+  seconds: number;
+  spring?: Spring;
+}): SpringState;
+/** Whether a spring has come to rest at `target`, within `distance` and `speed` per second. */
+export declare function isAtRest(state: SpringState, target: number, { distance, speed }: {
+  distance: number;
+  speed: number;
+}): boolean;
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;
@@ -728,4 +786,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
