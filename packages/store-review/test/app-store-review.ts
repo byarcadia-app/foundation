@@ -6,6 +6,7 @@ import type { StoreReview, StoreReviewOperation } from "#src/index.ts";
 type Setup = {
   /** The time of the last ask the app's storage holds, in epoch milliseconds. */
   lastAskedAt?: number | null;
+  /** The app's `isEligible`; the app passes none by default. */
   isEligible?: () => boolean;
   /** What `isAvailableAsync` from expo-store-review resolves to: `false` on TestFlight. */
   isAvailable?: boolean;
@@ -40,7 +41,7 @@ export function appStoreReview(setup: Setup = {}) {
   const storeReview: StoreReview = createStoreReview({
     isAvailableAsync: setup.isAvailableAsync ?? (async () => setup.isAvailable ?? true),
     requestReview,
-    isEligible: setup.isEligible ?? (() => true),
+    ...(setup.isEligible ? { isEligible: setup.isEligible } : {}),
     storage: {
       read: () => lastAskedAt,
       write:

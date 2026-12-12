@@ -1,7 +1,7 @@
 # @byarcadia-app/store-review
 
 The App Store and Google Play rating prompt for Expo apps, asked at a moment the app picks and at
-most three times a year. The app says which moments may ask and keeps the time of the last ask in
+most three times a year. The app picks the moments to ask at and keeps the time of the last ask in
 its own storage; `createStoreReview` decides whether an ask is due and makes it a second later.
 
 ## Install
@@ -77,7 +77,7 @@ const finish = () => {
 | ------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `isAvailableAsync` | `() => Promise<boolean>`                   | `isAvailableAsync` from expo-store-review                                                                       |
 | `requestReview`    | `() => Promise<void>`                      | `requestReview` from expo-store-review                                                                          |
-| `isEligible`       | `() => boolean`                            | the app's own rule for whether the moment may ask at all                                                        |
+| `isEligible`       | `() => boolean`, optional                  | the app's own rule for whether the moment may ask at all; without it, every moment may                          |
 | `storage`          | `{ read, write }`                          | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
 | `daysOpened`       | `{ count, storage }`, optional             | the distinct days the app must have been opened before the first ask; see [Days opened](#days-opened)           |
 | `onAsked`          | `() => void`, optional                     | called once an ask is spent                                                                                     |
@@ -85,8 +85,10 @@ const finish = () => {
 
 - `isEligible` holds what only the app knows: a count of saved moments, a later day than another
   one-time sheet, a Premium state. The Package adds the 122 days between asks.
+- An app whose only rule is `daysOpened` passes no `isEligible`: the ask then waits only on the
+  days opened and the 122 days between asks.
 - The Package keeps no key of its own. To make the next call ask in a development build, clear the
-  stored time and make `isEligible()` true.
+  stored time, and make `isEligible()` true when the app passes it.
 - `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
 
 ## Days opened
@@ -121,7 +123,7 @@ useEffect(() => watchDaysOpened(), []);
 - A day is the device's calendar day, `YYYY-MM-DD`, and counts once. The list stops growing at
   `count`, so storage holds at most that many keys.
 - An ask is due only once the list holds `count` days. The Package checks it before `isEligible`,
-  then adds the 122 days between asks.
+  when the app passes one, then adds the 122 days between asks.
 - A throw from `daysOpened.storage` while it records a day goes to `onError` as `daysOpened`, or
   without `onError` is rethrown on a later task. A throw from `storage.read` at an ask reaches the
   caller of `askForStoreReviewIfDue`.
@@ -130,10 +132,10 @@ useEffect(() => watchDaysOpened(), []);
 
 `askForStoreReviewIfDue()` decides at the call and asks a second later:
 
-- An ask is due when the days opened reach `daysOpened.count` (when the app passes it),
-  `isEligible()` is true and no ask went out in the last 122 days. iOS shows the
-  prompt at most three times in 365 days and ignores every call past that; 3 × 122 = 366, so the
-  three showings spread over the year.
+- An ask is due when the days opened reach `daysOpened.count` and `isEligible()` is true, each
+  only when the app passes it, and no ask went out in the last 122 days. iOS shows the prompt at
+  most three times in 365 days and ignores every call past that; 3 × 122 = 366, so the three
+  showings spread over the year.
 - The prompt follows 1 s after the call, never inside it. StoreKit says not to ask in response to
   a button tap, and Expo not to ask from a button or while the person navigates.
 - Whether it is due is read at the call, so a moment that stops being eligible within the second
@@ -177,8 +179,9 @@ pass `onError` in production: a failed write then reports instead of crashing.
 ## Testing
 
 The Package ships no `./testing` entry: it reaches the store only through the functions the app
-passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview`, `isEligible`, `storage` and
-`daysOpened.storage`, and advance fake timers by the one-second delay before the ask.
+passes in. In the app's tests, pass fakes for `isAvailableAsync`, `requestReview` and `storage`, and
+for `isEligible` and `daysOpened.storage` when the app passes them, and advance fake timers by the
+one-second delay before the ask.
 
 ## Agent skill
 

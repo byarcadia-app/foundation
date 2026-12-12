@@ -178,6 +178,29 @@ describe("askForStoreReviewIfDue with daysOpened", () => {
     expect(app.requestReview).toHaveBeenCalledOnce();
   });
 
+  it("waits on the days opened and the 122 days alone without isEligible", async () => {
+    const app = appStoreReview({ daysOpenedCount: 2, daysOpened: ["2026-09-30"] });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).not.toHaveBeenCalled();
+
+    app.watchDaysOpened();
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+
+    vi.setSystemTime(dayAt(121));
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+
+    vi.setSystemTime(dayAt(123));
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledTimes(2);
+  });
+
   it("still waits for isEligible once the count is reached", async () => {
     const app = appStoreReview({
       daysOpenedCount: 1,
