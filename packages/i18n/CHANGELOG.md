@@ -1,5 +1,15 @@
 # @byarcadia-app/i18n
 
+## 0.3.0
+
+### Minor Changes
+
+- 09ea87d: Add the type-only exports `SameKeys`, `HasPluralForms` and `PluralSuffix`. An app asserts at compile time that each language bundle holds the keys of English, plural suffixes aside, and the plural forms its language needs.
+
+### Patch Changes
+
+- d0c11a2: Copy the "Checking bundles at compile time" and "Days opened" README sections into the Package skills.
+
 ## 0.2.4
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/anti-slop",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "oxlint plugin for the patterns oxlint's built-in rules miss.",
   "keywords": [
     "expo",

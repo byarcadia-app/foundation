@@ -1,5 +1,17 @@
 # @byarcadia-app/ui
 
+## 0.10.0
+
+### Minor Changes
+
+- 0b09d86: Adds `useIsAx()`, whether Dynamic Type is at an accessibility size (a font scale of 1.5 or more), `useStacked(values, isAx)`, whether a row's values take their stacked layout, and the spring helpers `springConfig`, `springStep` and `isAtRest` with the `Spring`, `SpringState` and `Stacked` types. A spring's `response` and `damping` each default to the 0.4 s spring that ends a gesture with no bounce. No peer changes.
+- 031f20f: The Package draws the rows and the sheet of a settings screen, opens the help links behind it, and shows a crash screen, each with the app's words and addresses through props or parameters.
+
+  - `SettingsSection`, `SettingsRow` and `SwitchRow` draw a settings screen's cards of HeroUI `ListGroup` rows. A `SwitchRow` is itself the switch: VoiceOver reads one switch, and a tap plays the selection haptic after `onToggle`.
+  - `SettingsSheet` and `SettingsTitle` draw a screen of a page sheet, with the glass ×, an optional back chevron and the large title that arrives in the band; it takes `closeLabel`, `onClose` and `backLabel`. `SheetBand`, `useSheetTitle` and `useLargeTitle` build the header of a sheet of another kind, and `settingsContentClasses` dresses a content that is itself the scroll view.
+  - `appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` take the app's `expo-application` module, its App Store id, its support address and its words.
+  - `CrashScreen` stands in place of the app after a crash or a failed migration, reading no provider, with an optional `retry`.
+
 ## 0.9.3
 
 ### Patch Changes
