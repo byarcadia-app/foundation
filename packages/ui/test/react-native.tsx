@@ -196,8 +196,15 @@ type ViewProps = {
   ref?: Ref<unknown>;
 };
 
-export function useWindowDimensions(): { width: number; height: number } {
-  return WINDOW;
+let fontScale = 1;
+
+/** What the person's Dynamic Type size reads as: `1` at the default size, 1.5 and up at the AX sizes. */
+export function setFontScale(next: number): void {
+  fontScale = next;
+}
+
+export function useWindowDimensions(): { width: number; height: number; fontScale: number } {
+  return { ...WINDOW, fontScale };
 }
 
 /** A host view, drawn as a `div` that keeps its class and `testID`. */

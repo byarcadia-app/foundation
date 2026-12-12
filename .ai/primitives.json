@@ -1009,6 +1009,25 @@
       "docs": ["packages/ui/README.md#color-scheme"]
     },
     {
+      "id": "ui-dynamic-type",
+      "name": "useIsAx and useStacked",
+      "group": "ui",
+      "summary": "Whether Dynamic Type is at an AX size (font scale 1.5+); whether a row's values stack there or once one wraps",
+      "code": [
+        "packages/ui/src/dynamic-type/use-is-ax.ts",
+        "packages/ui/src/dynamic-type/use-stacked.ts"
+      ],
+      "docs": ["packages/ui/README.md#dynamic-type"]
+    },
+    {
+      "id": "ui-springs",
+      "name": "springConfig, springStep and isAtRest",
+      "group": "ui",
+      "summary": "A spring from a response and a damping, each defaulting to 0.4 s settle: Reanimated's physics, a step, a rest test",
+      "code": ["packages/ui/src/motion/spring.ts"],
+      "docs": ["packages/ui/README.md#springs"]
+    },
+    {
       "id": "ui-accessibility",
       "name": "useReduceMotion, useReduceTransparency and ReduceMotionBridge",
       "group": "ui",

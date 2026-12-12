@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -57,6 +57,9 @@ This skill ships inside the Package, so it describes the version installed in
 - The colour scheme: `createColorScheme` once, and `useColorScheme` wherever a screen reads the
   scheme or a picker ticks the choice. A direct `Uniwind.setTheme` paints a scheme that the next
   launch forgets.
+- The accessibility text sizes: `useIsAx` for a font scale of 1.5 or more, and `useStacked` for a row
+  whose values stack there or once one wraps. Motion that follows a gesture: `springConfig` for
+  Reanimated's `withSpring`, `springStep` and `isAtRest` for a fling a hook steps by hand.
 - Reduce Motion or Reduce Transparency: `useReduceMotion` and `useReduceTransparency`. They start
   from the best value at hand and follow each change, where `AccessibilityInfo` answers
   asynchronously and Reanimated's `useReducedMotion` is the value at launch alone.
@@ -323,6 +326,7 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
 - [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme or calls `Uniwind.setTheme`.
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.
+- [`references/dynamic-type-and-springs.md`](references/dynamic-type-and-springs.md): open it when a screen lays out differently at the accessibility text sizes, stacks a row's values, or moves something by a spring after a gesture.
 
 <!-- README.md#errors -->
 
@@ -342,8 +346,8 @@ treats a rethrow as fatal, and in a release build it ends the app once Sentry ha
 pass `onError` in production. An app whose `Operation` union types `onError` lists
 `"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"` and `"openOutside"`
 beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
-`useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle` and the functions
-`showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
+`useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`, `useIsAx`,
+`useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
 `appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` read nothing
 from `UiProvider`; a `SettingsRow` reads it for its `icon` or
 its ↗ alone. Any other component or hook used outside it throws on its first render:

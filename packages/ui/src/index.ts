@@ -38,6 +38,11 @@ export type {
 } from "./help/help-links.ts";
 export { createRedirectSystemPath, FirstRunGate } from "./first-run.tsx";
 export type { FirstRunGateProps, RedirectSystemPathConfig, SystemPathEvent } from "./first-run.tsx";
+export { useIsAx } from "./dynamic-type/use-is-ax.ts";
+export { useStacked } from "./dynamic-type/use-stacked.ts";
+export type { Stacked, TextLayoutEvent } from "./dynamic-type/use-stacked.ts";
+export { isAtRest, springConfig, springStep } from "./motion/spring.ts";
+export type { Spring, SpringState } from "./motion/spring.ts";
 export { CapsuleButton, GlassChromeDisc, IconButton } from "./icon-button.tsx";
 export type {
   CapsuleButtonProps,
