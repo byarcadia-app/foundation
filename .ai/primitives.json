@@ -517,7 +517,7 @@
       "id": "dates-package",
       "name": "dates Package",
       "group": "dates",
-      "summary": "Calendar days, times of day, durations and their labels for Expo apps: the entry point, manifest, build and test config",
+      "summary": "Calendar days, times of day, durations and their labels for Expo apps: the entry points, manifest, build and test config",
       "code": ["packages/dates"],
       "docs": [
         "packages/dates/README.md#install",
@@ -570,8 +570,8 @@
       "id": "dates-use-now",
       "name": "useNow",
       "group": "dates",
-      "summary": "The present as a Date, renewed at the turn of each minute and at every return to the foreground",
-      "code": ["packages/dates/src/use-now.ts"],
+      "summary": "The present as a Date, renewed at the turn of each minute and at every return to the foreground, from the ./react entry",
+      "code": ["packages/dates/src/react"],
       "docs": ["packages/dates/README.md#usenow"]
     },
     {

@@ -6,8 +6,9 @@ date. The date and time labels come from `Intl.DateTimeFormat` in the language t
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
 `upcomingDayLabel` reads a day ahead as today, tomorrow or its date, in a time zone the app chooses.
 `timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
-`durationChangeLabel` write a span of seconds and its change in en, de and pl. `useNow` is the
-present, renewed each minute and at each return to the foreground.
+`durationChangeLabel` write a span of seconds and its change in en, de and pl. `useNow`, from the
+`@byarcadia-app/dates/react` entry, is the present, renewed each minute and at each return to the
+foreground.
 
 ## Install
 
@@ -18,7 +19,8 @@ pnpm add @byarcadia-app/dates
 ## Peers
 
 The Package has no dependency, and two peers, for `useNow`: `react` (^19) and `react-native`
-(>=0.88). Hermes ships `Intl.DateTimeFormat` on Android and iOS,
+(>=0.88). Only the `@byarcadia-app/dates/react` entry loads them; `@byarcadia-app/dates` loads
+neither, so a Node test of the app imports it with no stand-in. Hermes ships `Intl.DateTimeFormat` on Android and iOS,
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
@@ -235,11 +237,13 @@ writes `m`.
 
 ## useNow
 
-`useNow(): Date` is the present for a screen that shows the time of day or today's date:
+`useNow(): Date` is the present for a screen that shows the time of day or today's date. It comes
+from its own entry, `@byarcadia-app/dates/react`, the one that loads `react` and `react-native`:
 
 ```tsx
 // src/modules/today/today-clock.tsx
-import { timeLabel, useNow } from "@byarcadia-app/dates";
+import { timeLabel } from "@byarcadia-app/dates";
+import { useNow } from "@byarcadia-app/dates/react";
 import { Text } from "react-native";
 
 export function TodayClock({ language, timeZone }: { language: string; timeZone: string }) {
@@ -292,8 +296,10 @@ The Package reports nothing and shows nothing.
 ## Testing
 
 The Package has no `./testing` entry: it calls no native module, so a test calls it as any function.
-A test of `useNow` uses fake timers (`vi.useFakeTimers()`, `vi.setSystemTime`) and moves the app with
-its own stand-in for `AppState`.
+`@byarcadia-app/dates` loads no `react-native`, so a vitest run on Node imports it as is, with no
+stand-in and no `server.deps.inline`. A test of `useNow` imports `@byarcadia-app/dates/react`, which
+loads `react-native`: it needs the app's stand-in for `AppState`, aliased in its vitest config, and
+fake timers (`vi.useFakeTimers()`, `vi.setSystemTime`).
 Pass a language and a `Date`, or a number of seconds; a date or time label can read slightly
 differently on Node than on a device (see [Peers](#peers)). A test of `timeLabel` passes `hour12`, so the machine's locale does not decide the
 hour cycle, and ICU writes the space before `AM` as a space or a narrow no-break space, by its

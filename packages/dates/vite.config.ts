@@ -5,7 +5,11 @@ import { defineProject } from "vite-plus";
 import { base } from "../../pack.base.ts";
 
 export default defineProject({
-  pack: { ...base, entry: "src/index.ts" },
+  pack: {
+    ...base,
+    // The app's entry loads neither React nor React Native, so an app's Node tests import it as is.
+    entry: { index: "src/index.ts", react: "src/react/index.ts" },
+  },
   resolve: {
     alias: [
       // react-native ships Flow source Node cannot load: the tests swap it for a stand-in under `test/`.
