@@ -38,9 +38,9 @@ pnpm add -D -E @byarcadia-app/scripts
 ```
 
 `bascripts` works on the app in its working directory, which a `package.json` script makes the app's
-root. `licences` also runs `expo` and `expo-modules-autolinking` from there. The `store` commands work on the git top level of the directory they run in. It lists no CLI
-of the app as a dependency: it runs `claude` and `asc` from the `PATH`, and `skills` and `uniwind`
-from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
+root. The `store` commands work on the git top level of the directory they run in. It lists no CLI
+of the app as a dependency: it runs `claude` and `asc` from the `PATH`, and `skills`, `uniwind`,
+`expo` and `expo-modules-autolinking` from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
 installs `skills`, `uniwind` and `expo-router` itself. A subcommand that cannot find one exits 1 and
 names it.
 

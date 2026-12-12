@@ -80,6 +80,15 @@ function render(project: Project, shipping: Shipping, bundled: ReadonlySet<strin
   return `${JSON.stringify(list, null, 1)}\n`;
 }
 
+/** The list a file holds, or `null` when the file is no list. */
+function readList(text: string): Acknowledgements | null {
+  try {
+    return Acknowledgements.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * `bascripts licences`: writes the licence of every package the release app ships, and of its works
  * outside `node_modules`, to `options.file`. With `check` it writes nothing and returns 1 when the
@@ -100,8 +109,8 @@ export function licences(root: string, options: LicencesOptions, env: Environmen
       console.error(`licences: ${shown} is missing: run \`bascripts licences\``);
       return 1;
     }
-    const listed = shippedIn(Acknowledgements.parse(JSON.parse(written)));
-    if (render(project, env.shipping, listed) !== written) {
+    const listed = readList(written);
+    if (listed === null || render(project, env.shipping, shippedIn(listed)) !== written) {
       console.error(`licences: ${shown} is stale: run \`bascripts licences\` and commit it`);
       return 1;
     }

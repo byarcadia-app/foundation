@@ -265,10 +265,13 @@ describe("licences --check", () => {
     expect(shippedIn(writtenList(env.tree))).toContain("app@1.0.0");
   });
 
-  test("fails on a file that is not a list", () => {
+  test.each([['{"works":"none"}'], ["not json"]])("fails on a file that is no list: %s", (text) => {
     const env = written();
-    env.tree.write(FILE, '{"works":"none"}');
-    expect(() => licences(ROOT, CHECK, env)).toThrow();
+    env.tree.write(FILE, text);
+    expect(licences(ROOT, CHECK, env)).toBe(1);
+    expect(errors).toEqual([
+      `licences: ${DEFAULT_FILE} is stale: run \`bascripts licences\` and commit it`,
+    ]);
   });
 });
 

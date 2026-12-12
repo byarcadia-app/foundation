@@ -63,7 +63,7 @@ export function project(
 export const MIT = (holder: string): string =>
   `MIT License\n\nCopyright (c) ${holder}\n\nPermission is granted.`;
 
-/** The standard texts of `ISC`, `MIT`, `Apache-2.0` and `CC-BY-4.0` the fixtures name, under `standard/`. */
+/** The standard texts of `ISC`, `MIT` and `Apache-2.0`, which the fixtures name, under `standard/`. */
 export const STANDARD_TEXTS: Record<string, string> = {
   "assets/acknowledgements/standard/ISC.txt": "ISC License\n\nPermission to use, copy, modify.",
   "assets/acknowledgements/standard/MIT.txt": "MIT License\n\nPermission is hereby granted.",
