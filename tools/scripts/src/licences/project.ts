@@ -16,14 +16,14 @@ const Work = z.object({
  */
 export type Work = z.infer<typeof Work>;
 
-const Reasons = z.record(z.string(), z.string());
+const StringMap = z.record(z.string(), z.string());
 
 /** What an app keeps in its project file; each field is empty when the app leaves it out. */
 const ProjectFile = z.pipe(
-  z.object({
+  z.strictObject({
     works: z.optional(z.array(Work)),
-    licenceOf: z.optional(Reasons),
-    unshipped: z.optional(Reasons),
+    licenceOf: z.optional(StringMap),
+    unshipped: z.optional(StringMap),
   }),
   z.transform((file) => ({
     works: file.works ?? [],

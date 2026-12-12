@@ -341,6 +341,7 @@ describe("the project file", () => {
     ['{"works":[{"name":"A","licence":"MIT"}]}', `${SHOWN}: works.0.files: `],
     ['{"licenceOf":{"bare":1}}', `${SHOWN}: licenceOf.bare: `],
     ['{"unshipped":[]}', `${SHOWN}: unshipped: `],
+    ['{"unshiped":{}}', `${SHOWN}: the file: `],
   ])("fails on a malformed file with its path and the field: %s", (text, message) => {
     const tree = project(ROOT_MANIFEST, PACKAGES, STANDARD_TEXTS);
     tree.write(PROJECT, text);

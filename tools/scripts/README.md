@@ -161,7 +161,7 @@ the file, or without a field, that field is empty:
 | `licenceOf` | a package name to the licence of a package whose `package.json` names none                                                                                                            |
 | `unshipped` | a direct dependency name to the reason the release app never ships it                                                                                                                 |
 
-A file that is no JSON, or has a field of the wrong shape, exits 1 with the path of the file and the
+A file that is no JSON, has a field of the wrong shape or has a field the Tool does not know (a typo), exits 1 with the path of the file and the
 field, such as `assets/acknowledgements/project.json: works.0.files: Too small`.
 
 ## `bascripts store`
