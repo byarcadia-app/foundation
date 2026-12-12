@@ -23,7 +23,6 @@ export function moveAppTo(state: AppStateStatus): void {
   }
 }
 
-/** How many `AppState` listeners are registered: none once every hook has unmounted. */
 export function appStateListenerCount(): number {
   return listeners.size;
 }

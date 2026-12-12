@@ -350,7 +350,7 @@ export function TodayClock({ language, timeZone }: { language: string; timeZone:
 }
 ```
 
-- The first value is the time of the first render. It is renewed at the turn of each minute, from
+- The first value is the present at mount. It is renewed at the turn of each minute, from
   a start mid-minute too: at `10:15:20` the next value comes at `10:16:00`, then every minute.
 - It is renewed again at every return of the app to the foreground, and the timer realigns to the
   minute. A suspended app runs no timer, so a screen opened after hours away reads the time it
