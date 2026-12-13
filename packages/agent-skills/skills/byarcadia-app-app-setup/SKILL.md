@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-app-setup
-description: "@byarcadia-app/agent-skills: set up a new byArcadia Expo app on the stack, in order, from `create-expo-app` to the first `pnpm skills:sync`. Use when the dev starts a new Consumer App, or asks to scaffold, bootstrap or set up an app on the byArcadia stack; when they ask which config files a new app writes and what each holds, such as `pnpm-workspace.yaml`, `tsconfig.json`, `.oxfmtrc.json`, `metro.config.js` or `app.config.ts`; or in what order the root layout starts error reporting, storage, i18n and analytics. Not for an app that already runs the stack: wire one Package there with that Package's skill."
+description: "@byarcadia-app/agent-skills: set up a new byArcadia Expo app on the stack, in order, from `create-expo-app` to the first green Gate. Use when the dev starts a new Consumer App, or asks to scaffold, bootstrap or set up an app on the byArcadia stack; when they ask which config files a new app writes and what each holds, such as `pnpm-workspace.yaml`, `tsconfig.json`, `.oxfmtrc.json`, `metro.config.js` or `app.config.ts`; or in what order the root layout starts error reporting, storage, i18n and analytics. Not for an app that already runs the stack: wire one Package there with that Package's skill."
 ---
 
 # Set up a new byArcadia app
@@ -25,11 +25,15 @@ The rules of `byarcadia-app-stack-rules` hold in every step: `pnpm` and `pnpm dl
 ## 1. The Expo app and `package.json`
 
 Create the app on the oldest Expo SDK the Packages support, 58, from Expo's default template, then
-run its `reset-project` script and delete the example folder it leaves:
+run its `reset-project` script and delete the example folder it leaves. `expo-template-default` has
+no `sdk-58` tag, so name the newest 58 version itself:
 
 ```bash
-pnpm create expo-app <app-name> --template default@58
+TEMPLATE=$(pnpm view "expo-template-default@^58" version | tail -n 1)
+test -n "$TEMPLATE" && pnpm create expo-app <app-name> --template "expo-template-default@$TEMPLATE"
 ```
+
+An empty version would resolve the template to `latest`, a newer SDK, so the `test` stops there.
 
 Then write `package.json`:
 
@@ -45,6 +49,8 @@ Then write `package.json`:
     "start": "APP_VARIANT=development expo start --dev-client",
     "ios": "APP_VARIANT=development expo run:ios",
     "check": "dw-sdlc gate",
+    "acknowledgements": "bascripts licences",
+    "acknowledgements:check": "bascripts licences --check",
     "mcp:setup": "bascripts mcp setup",
     "references:sync": "dw-sdlc references sync",
     "skills:sync": "bascripts skills sync",
@@ -128,19 +134,15 @@ migrations, `expo-env.d.ts`, `pnpm-lock.yaml` and `skills-lock.json`. Read Dayli
 **`babel.config.js`**: `babel-preset-expo` and the `inline-import` plugin, which turns each `.sql`
 migration into its text. The `byarcadia-app-database` skill holds the file.
 
-**`metro.config.js`**: three wrappers, in this order:
+**`metro.config.js`**: three wrappers, in this order. Each export ships its types and `@types/node`
+types `__dirname`, so the file needs no `oxlint-disable` line, and the preset fails one as unused:
 
 ```js
-// Metro runs this file in Node: `__dirname` and the three exports carry no types.
-// oxlint-disable-next-line typescript/no-unsafe-call -- the Sentry export has no types
 const { getSentryExpoConfig } = require("@sentry/react-native/metro");
-// oxlint-disable-next-line typescript/no-unsafe-call -- the Uniwind export has no types
 const { withUniwindConfig } = require("uniwind/metro");
-// oxlint-disable-next-line typescript/no-unsafe-call -- the Package's export is an untyped require
 const { withMigrations } = require("@byarcadia-app/database/metro");
 
 // Expo's config plus the Debug IDs that match source maps in Sentry.
-// oxlint-disable-next-line typescript/no-unsafe-argument -- __dirname has no Node type declaration
 const config = getSentryExpoConfig(__dirname);
 const withMigrationsConfig = withMigrations(config, { migrations: "src/db/migrations" });
 
@@ -152,8 +154,12 @@ module.exports = withUniwindConfig(withMigrationsConfig, {
 ```
 
 `src/global.css` is Uniwind's entry; the `byarcadia-app-ui` skill holds its imports, in order.
+`withMigrations` joins with the app's first table, as `drizzle.config.ts` below does: until then the
+file has two wrappers.
 
-**`drizzle.config.ts`**: the schema and the migrations inside `src/db/`.
+**`drizzle.config.ts`**: the schema and the migrations inside `src/db/`. It joins with the first
+table: drizzle-kit writes no migration for an empty schema, so the database waits for one
+(`byarcadia-app-database`).
 
 ```ts
 import { defineConfig } from "drizzle-kit";
@@ -242,7 +248,7 @@ export default defineConfig({
       "react-native-mmkv": "src/infra/storage/",
     },
     // Sentry starts before any other code: the root layout imports its init past the index.
-    deepImports: { "src/app/_layout.tsx": ["@/infra/error-reporting/sentry"] },
+    deepImports: { "src/app/_layout.tsx": ["@/infra/error-reporting/init"] },
     docs: "src/AGENTS.md",
   }),
   ignorePatterns: [
@@ -357,7 +363,7 @@ Daylight Arc's `src/AGENTS.md` is the example.
 ## 8. The root layout
 
 Each Package that the root layout starts gets a folder of `src/infra/`, set up by that Package's
-skill: `infra/error-reporting/` with its `sentry.ts`, `infra/storage/`, `infra/color-scheme/`,
+skill: `infra/error-reporting/` with its `init.ts`, `infra/storage/`, `infra/color-scheme/`,
 `infra/analytics/` and `infra/query-client/`. The i18next instance lives in `src/localization/`, the
 database gate in `src/db/`, and `UiProviders` and `QueryProvider` in `src/providers/`.
 
@@ -365,7 +371,7 @@ database gate in `src/db/`, and `UiProviders` and `QueryProvider` in `src/provid
 
 ```tsx
 // src/app/_layout.tsx
-import "@/infra/error-reporting/sentry";
+import "@/infra/error-reporting/init";
 import "@/localization";
 import "@/global.css";
 import { Stack, useSegments } from "expo-router";
@@ -399,12 +405,12 @@ export default function RootLayout() {
 
 | what                                | why here                                                                                             | skill                           |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------- |
-| error reporting, `sentry` imported  | Sentry starts before any other code, so it sees a crash in any import below                          | `byarcadia-app-error-reporting` |
+| error reporting, `init` imported    | Sentry starts before any other code, so it sees a crash in any import below                          | `byarcadia-app-error-reporting` |
 | storage                             | no line of its own: the colour scheme and analytics import `@/infra/storage`, which opens MMKV first | `byarcadia-app-storage`         |
 | i18n, `@/localization` imported     | the providers' labels call `t`, so i18next is set up before them                                     | `byarcadia-app-i18n`            |
 | colour scheme                       | the stored scheme applies before the first frame, with no flash                                      | `byarcadia-app-ui`              |
 | the providers, `UiProviders`        | gestures, keyboard, HeroUI and ui's provider wrap every screen, the database error included          | `byarcadia-app-ui`              |
-| the database gate                   | migrates and seeds before any query runs, so it sits outside the query provider                      | `byarcadia-app-database`        |
+| the database gate                   | migrates and seeds before any query runs, so it sits outside the query provider; joins with a table  | `byarcadia-app-database`        |
 | the query provider                  | every screen reads the database through TanStack Query                                               | `byarcadia-app-database`        |
 | analytics, `startAnalytics()`       | reads the stored switch, then starts PostHog only when it is on and a key is set                     | `byarcadia-app-analytics`       |
 | screen tracking                     | runs in the layout, the one component that sees every route                                          | `byarcadia-app-analytics`       |
@@ -424,8 +430,8 @@ The app keeps its App Store data in git under `store/` and syncs it with App Sto
 - `store/pricing/prices.json`: the base price and each price set by hand.
 
 Once the app exists in App Store Connect, `bascripts store listing --pull` writes the Listing files
-from it. Add the `store` scripts, and put the offline ones in the Gate, which runs with no `asc` and
-no network:
+from it. Add the `store` scripts. Each offline one runs with no `asc` and no network, and joins the
+Gate with the first file it checks (step 11):
 
 ```json
 {
@@ -440,6 +446,8 @@ no network:
 }
 ```
 
+A free app that sells an in-app purchase, such as a lifetime licence, names it as `inAppPurchase` in
+`prices.json`, so the prices are the purchase's and the app stays free.
 `node_modules/@byarcadia-app/scripts/README.md` holds each file's shape and each command's flags.
 
 ## 10. `pnpm mcp:setup` and `pnpm skills:sync`
@@ -471,7 +479,44 @@ run:
   /.claude/skills/byarcadia-app-*
   ```
 
-Commit `skills-lock.json`. Run `pnpm check` last: the app is set up when the Gate is green.
+Commit `skills-lock.json`.
+
+## 11. The repository side and the Gate
+
+These files run around the code, and each one is the app's to write. Read Daylight Arc's for the
+whole file:
+
+| file                                                         | what it does                                                                      |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `.husky/pre-commit`, `.lintstagedrc.js`                      | lint-staged formats and lints the staged files, skipping `.oxfmtrc.json`'s ignore |
+| `.husky/pre-push`                                            | runs `pnpm check`, so a red Gate never leaves the machine                         |
+| `.github/workflows/`                                         | the quality gate on each pull request, the dependency audit and the secrets scan  |
+| `.github/dependabot.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | the dependency bumps and the pull request's sections                              |
+| `.claude/settings.json`                                      | the deny rules every machine shares; `dw-sdlc setup` writes only the local file   |
+| `assets/acknowledgements/`, the `acknowledgements` scripts   | `bascripts licences` writes the list every App Store app owes                     |
+
+`prepare` runs `husky` before the skills sync. Each `uses:` in a workflow names a full commit SHA
+and a `# vX.Y.Z` comment, as the `pinned-actions` Check holds.
+
+`dw-sdlc setup` writes a minimal Gate into `.ai/agentic.config.json`. A Step joins once what it
+checks exists, so the Gate never passes over an empty folder:
+
+| Step                                                | joins                        |
+| --------------------------------------------------- | ---------------------------- |
+| `bascripts types`, oxlint, oxfmt, `tsc`, vitest     | on day one                   |
+| `pnpm acknowledgements:check`                       | on day one                   |
+| `pnpm references:setup --check`, `pnpm skills:sync` | on day one                   |
+| `drizzle-kit check`                                 | with the first table         |
+| `pnpm listing:check`                                | with `listing --pull`        |
+| `pnpm shots:check`                                  | with the first Store shots   |
+| `pnpm pricing:check`                                | with the first `prices.json` |
+
+The Checks are Daylight Arc's set from day one: `agents-map`, `markdown-refs`,
+`temporal-language`, `comment-budget`, `decision-records`, `routed-docs`, `disable-directives`,
+`pinned-actions`, `file-size-ratchet`, `primitives` over `src` and `scripts`, and a
+`markdown-budget` entry per doc the app has.
+
+Run `pnpm check` last: the app is set up when the Gate is green.
 
 ## The agent side
 
@@ -490,3 +535,12 @@ Commit `skills-lock.json`. Run `pnpm check` last: the app is set up when the Gat
 The docs skeleton of the app, its root `AGENTS.md`, `GLOSSARY.md` and `docs/adr/`, comes from the
 `writing-for-agents` and `domain-modeling` skills. Write the root `AGENTS.md` once the steps above
 are done, so its commands and its Task Router point at files that exist.
+
+The app's docs hold only what is the app's own; the stack's stay where they are kept once:
+
+- A stack decision is an ADR of foundation. The app cites it by its URL and never copies it, so it
+  has one number everywhere and the `decision-records` Check sees no gap.
+- How the app uses a Package is that Package's skill. A doc of `docs/agents/` holds the app's part
+  of it, such as its storage keys, its events or its screens, and links the skill for the rest.
+- A term of the stack, such as a Layer or a Package, is foundation's `GLOSSARY.md`; the app's
+  glossary holds its domain.

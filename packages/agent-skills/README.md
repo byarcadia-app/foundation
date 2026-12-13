@@ -69,7 +69,8 @@ the file of Daylight Arc, the Source App, to read for a long one.
 
 It runs from `create-expo-app` on Expo SDK 58 through the config files, the Packages and Tools,
 the Layers of `src/` ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), the
-root layout and the `store/` data, to `pnpm mcp:setup` and `pnpm skills:sync`.
+root layout and the `store/` data, to `pnpm mcp:setup`, `pnpm skills:sync`, the repository's
+hooks and workflows, and the Gate a new app takes on day one.
 
 The agent side, the agentic config, the Gate, the References and the `.claude` rules, is
 `dw-sdlc setup` and `dw-sdlc references setup`; the docs skeleton, `AGENTS.md`, `GLOSSARY.md` and
