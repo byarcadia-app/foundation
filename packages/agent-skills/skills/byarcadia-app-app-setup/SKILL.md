@@ -103,7 +103,10 @@ minimumReleaseAgeExclude:
 
 An exclude beyond these two names one Expo-published version, `name@version`, when the SDK's patch
 line moves faster than the wait, with a comment that says when it goes. Never a pattern, and never a
-package Expo does not publish. Daylight Arc's `pnpm-workspace.yaml` comments each setting.
+package Expo does not publish
+([ADR 0015](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0015-expo-sdk-releases-and-first-party-packages-skip-the-wait.md)).
+`"@sentry/cli": false` keeps the install from fetching a binary
+([ADR 0016](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0016-the-sentry-cli-install-script-stays-blocked.md)). Daylight Arc's `pnpm-workspace.yaml` comments each setting.
 
 **`tsconfig.json`**: Expo's base, made strict, with `@/` as `src/`.
 
@@ -157,7 +160,8 @@ module.exports = withUniwindConfig(withMigrationsConfig, {
 `withMigrations` joins with the app's first table, as `drizzle.config.ts` below does: until then the
 file has two wrappers.
 
-**`drizzle.config.ts`**: the schema and the migrations inside `src/db/`. It joins with the first
+**`drizzle.config.ts`**: the schema and the migrations inside `src/db/`
+([ADR 0017](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0017-drizzle-kit-owns-the-migrations.md)). It joins with the first
 table: drizzle-kit writes no migration for an empty schema, so the database waits for one
 (`byarcadia-app-database`).
 
