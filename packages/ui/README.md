@@ -840,6 +840,9 @@ switch where it was until it writes.
 pushed screen, the glass back chevron at the start; the sheet's title arrives in it as the large
 title scrolls under it.
 
+A button that opens a sheet, or a screen in one, calls `router.navigate`, never `router.push`: a
+double tap then opens one sheet or screen, not two.
+
 ```tsx
 // src/modules/settings/reminder-screen.tsx
 <SettingsSheet

@@ -28,6 +28,10 @@ _Avoid_: package docs, agent docs, the Package's agent skill
 One top-level folder of a Consumer App's `src/`, such as `infra/` or `modules/`, that imports only from the Layers below it. `docs/adr/0012-consumer-apps-lay-out-src-in-layers.md` lists the eight, their direction and where a file goes.
 _Avoid_: tier, slice, level
 
+**Package candidate**:
+A module of a Consumer App built the way a Package is, entered through its `index.ts` and importing nothing of the app, until it moves into a Package.
+_Avoid_: shared module, internal package
+
 **Source App**:
 The byArcadia Expo app whose code Packages and Tools are extracted from: Daylight Arc, a private repository. A README names its commit as plain text, without a link. Once a unit is released, it removes its own copy and installs the unit.
 _Avoid_: reference app, example app, donor app
