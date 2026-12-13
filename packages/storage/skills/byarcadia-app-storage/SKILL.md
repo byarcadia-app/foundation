@@ -173,9 +173,28 @@ What people have stored outlives each release of the app:
 - A schema may widen, so it still accepts every value an earlier release wrote: an enum gains a
   value, an object gains an optional field.
 - A schema that rejects what an earlier release wrote resets each such value to the default at its
-  next read, with no error. To keep them, give the entry a new key, and copy each old value across
-  in its new shape, as below.
+  next read, with no error. To keep them, the entry keeps its key and its schema becomes a
+  `z.codec`: the input is a union of the new shape and the old, `decode` turns an old value into
+  the new shape, and `encode` writes the new shape. An old value moves at its first read, the next
+  write stores the new shape, and the codec's test decodes each old shape as the Package reads it.
 - Rename a key string only with a copy, as below.
+
+```ts
+// src/infra/storage/golden-hour.ts
+const halves = z.object({ morning: z.boolean(), evening: z.boolean() });
+const oneHalf = z.object({ isOn: z.boolean(), half: z.enum(["morning", "evening"]) });
+
+export const goldenHourSchema = z.codec(z.union([halves, oneHalf]), halves, {
+  decode: (stored) =>
+    "half" in stored
+      ? {
+          morning: stored.isOn && stored.half === "morning",
+          evening: stored.isOn && stored.half === "evening",
+        }
+      : stored,
+  encode: (setting) => setting,
+});
+```
 
 ### Values the app stored before
 
