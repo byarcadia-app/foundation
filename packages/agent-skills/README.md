@@ -75,7 +75,8 @@ hooks and workflows, and the Gate a new app takes on day one.
 The agent side, the agentic config, the Gate, the References and the `.claude` rules, is
 `dw-sdlc setup` and `dw-sdlc references setup`; the docs skeleton, `AGENTS.md`, `GLOSSARY.md` and
 `docs/adr/`, is the `writing-for-agents` and `domain-modeling` skills. The skill points at them and
-holds none of it. Each Package's setup stays in that Package's skill.
+holds none of it. It does hold one command: the install of the `mattpocock/skills` engineering
+skills at a pinned commit, since the app adds them itself. Each Package's setup stays in that Package's skill.
 
 ## Errors
 

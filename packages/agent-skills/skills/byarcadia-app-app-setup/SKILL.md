@@ -479,7 +479,8 @@ run:
   /.claude/skills/byarcadia-app-*
   ```
 
-Commit `skills-lock.json`.
+Commit `skills-lock.json`. The engineering skills the app adds itself are under
+[The agent side](#the-agent-side).
 
 ## 11. The repository side and the Gate
 
@@ -520,7 +521,7 @@ Run `pnpm check` last: the app is set up when the Gate is green.
 
 ## The agent side
 
-`dw-sdlc` sets up how an agent works in the app, and this skill holds none of it:
+`dw-sdlc` sets up how an agent works in the app, and this skill only points at it:
 
 - `pnpm dlx dw-sdlc setup --dry-run` reports what the setup writes. After the dev's yes,
   `--add-package` pins `dw-sdlc` as a dev dependency, writes the Gate into `.ai/agentic.config.json`,
@@ -531,6 +532,26 @@ Run `pnpm check` last: the app is set up when the Gate is green.
 - `pnpm exec dw-sdlc references add` lands Daylight Arc as a Reference, from an entry on stdin whose
   `repository` is the URL the dev gives. The repository is private, and only a maintainer can sync
   it; without it, the fragments above stand alone.
+
+The engineering skills come from `mattpocock/skills`, and the app adds them itself:
+`@byarcadia-app/agent-skills` pins only skills a rule of `byarcadia-app-stack-rules` wins over, so
+`pnpm skills:sync` does not install them. Install them at the commit Daylight Arc pins, a commit at least seven days old as a
+dependency is ([ADR 0004](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md)):
+
+```bash
+DISABLE_TELEMETRY=1 pnpm exec skills add mattpocock/skills@abeeaf95660ba9e8b7c753eb38f441ca707a8823 \
+  -a claude-code universal -y \
+  -s code-review -s codebase-design -s diagnosing-bugs -s domain-modeling -s grill-with-docs \
+  -s grilling -s handoff -s implement -s implement-spec -s improve-codebase-architecture -s retro \
+  -s setup-matt-pocock-skills -s tdd -s to-spec -s to-tickets -s triage -s wayfinder \
+  -s writing-for-agents
+```
+
+`universal` beside `claude-code` keeps the files in `.agents/skills/` and links them from
+`.claude/skills/`, as `skills:sync` lays out the vendor skills; `claude-code` alone copies them into
+`.claude/skills/`. Commit the skills and `skills-lock.json`. Then the dev runs
+`/setup-matt-pocock-skills`, which writes `docs/agents/` and the `## Agent skills` section the other
+skills read.
 
 The docs skeleton of the app, its root `AGENTS.md`, `GLOSSARY.md` and `docs/adr/`, comes from the
 `writing-for-agents` and `domain-modeling` skills. Write the root `AGENTS.md` once the steps above
