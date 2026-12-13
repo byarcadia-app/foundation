@@ -801,16 +801,26 @@ with its copy and its addresses: each row takes its words through props.
 optional `note` under it. A hairline separates two rows, and a `null` row drops out with its
 hairline, so a row the app hides leaves no gap.
 
-| `SettingsRow` prop   | default    | what it does                                                                   |
-| -------------------- | ---------- | ------------------------------------------------------------------------------ |
-| `title`              | required   | the row's words                                                                |
-| `subtitle`           | none       | a line under the title                                                         |
-| `value`, `isStacked` | none       | the value at the end of the row, or under the title when `isStacked`           |
-| `icon`               | none       | an SF Symbol at the head of the row, in `accent`                               |
-| `suffix`             | `"none"`   | `push`, HeroUI's chevron, for a screen of the app; `out`, a ↗, for one outside |
-| `control`            | none       | a control at the end, such as a switch, in place of the suffix                 |
-| `onPress`            | none       | the tap                                                                        |
-| `accessibilityRole`  | `"button"` | `link` for a row that leaves the app, `switch` for one that toggles            |
+| `SettingsRow` prop   | default     | what it does                                                                    |
+| -------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `title`              | required    | the row's words                                                                 |
+| `variant`            | `"default"` | `link` draws the title in HeroUI's `link` colour, for an action such as Restore |
+| `subtitle`           | none        | a line under the title                                                          |
+| `value`, `isStacked` | none        | the value at the end of the row, or under the title when `isStacked`            |
+| `icon`               | none        | an SF Symbol at the head of the row, in `accent`                                |
+| `suffix`             | `"none"`    | `push`, HeroUI's chevron, for a screen of the app; `out`, a ↗, for one outside  |
+| `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
+| `onPress`            | none        | the tap                                                                         |
+| `accessibilityRole`  | `"button"`  | `link` for a row that leaves the app, `switch` for one that toggles             |
+
+A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
+action, not a place to go. Its title reads `text-link`, HeroUI's `--link` token, which the app's
+theme sets in `global.css` beside `--accent`. A palette whose accent fill is too dark for text on
+its ground sets a lighter `--link` in dark; a theme that sets none draws the title in `foreground`.
+
+```tsx
+<SettingsRow key="restore" title={t("settings.row.restore")} variant="link" onPress={restore} />
+```
 
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and

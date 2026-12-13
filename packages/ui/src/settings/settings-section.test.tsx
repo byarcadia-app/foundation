@@ -12,6 +12,9 @@ const row = (title: string): HTMLElement =>
   screen.getByRole("button", { name: new RegExp(`^${title}`) });
 
 /** The text of each part of a row, in order. */
+/** The classes of the element that holds `text`. */
+const classesOf = (text: string): string => screen.getByText(text).className;
+
 const texts = (element: HTMLElement) => [...element.children].map((child) => child.textContent);
 
 describe("SettingsSection", () => {
@@ -48,6 +51,21 @@ describe("SettingsSection", () => {
 });
 
 describe("SettingsRow", () => {
+  test("draws the title in the theme's link colour for an action row", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <>
+        <ui.SettingsRow title="Restore purchase" variant="link" />
+        <ui.SettingsRow title="Language" />
+      </>,
+    );
+
+    expect(classesOf("Restore purchase")).toContain("text-link");
+    expect(classesOf("Restore purchase")).not.toContain("text-foreground");
+    expect(classesOf("Language")).toContain("text-foreground");
+  });
+
   test("draws a value beside the title, and under it when stacked", async () => {
     const { ui, renderInApp } = await launchApp();
 
