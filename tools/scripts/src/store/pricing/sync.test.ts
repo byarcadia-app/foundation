@@ -134,6 +134,44 @@ describe("main", () => {
     assert.equal(headless.status, 1);
     assert.deepEqual(headless.calls, []);
   });
+  it("prices the in-app purchase the file names, with no app id, and replaces its schedule", async () => {
+    const store = fakeStore({ kind: "inAppPurchase", manual: { USA: "4.99" }, ladders });
+    const prices = keptPrices({ ...PRICES, inAppPurchase: "6400000001" });
+    const applied = await inProcess("store pricing", () =>
+      main(["--confirm", "--prices", prices], { asc: store.asc, terminal: typing("y") }, NOWHERE),
+    );
+    assert.equal(applied.status, 0);
+    assert.match(applied.stdout, /2 territory price\(s\) change/);
+    assert.ok(
+      store.calls.includes(
+        "api GET /v1/inAppPurchasePriceSchedules/6400000001/baseTerritory --output json",
+      ),
+    );
+    assert.ok(
+      store.calls.some((call) =>
+        call.startsWith("api GET /v2/inAppPurchases/6400000001/pricePoints"),
+      ),
+    );
+    assert.ok(!store.calls.some((call) => call.includes("appPriceSchedules")));
+    const [body] = store.sent.bodies;
+    assert.match(
+      JSON.stringify(body),
+      /"inAppPurchase":\{"data":\{"type":"inAppPurchases","id":"6400000001"\}\}/,
+    );
+  });
+  it("refuses an in-app purchase that is not a numeric id", async () => {
+    const store = fakeStore({ manual: {}, ladders });
+    const prices = keptPrices({ ...PRICES, inAppPurchase: "com.example.lifetime" });
+    const broken = await inProcess("store pricing", () =>
+      main(["--check", "--prices", prices], { asc: store.asc, terminal: typing() }, NOWHERE),
+    );
+    assert.equal(broken.status, 1);
+    assert.match(
+      broken.stdout,
+      /inAppPurchase — an in-app purchase is its numeric App Store Connect id/,
+    );
+    assert.deepEqual(store.calls, []);
+  });
   it("stops on a broken file before any read of the store", async () => {
     const store = fakeStore({ manual: {}, ladders });
     const broken = await inProcess("store pricing", () =>

@@ -1,5 +1,5 @@
-// `bascripts store pricing`: `store/pricing/prices.json` against the app's price schedule in App Store
-// Connect. No flag prints the plan, every territory whose price changes; `--check` exits 1 on a
+// `bascripts store pricing`: `store/pricing/prices.json` against a price schedule in App Store
+// Connect, the app's or, when the file names one, an in-app purchase's. No flag prints the plan, every territory whose price changes; `--check` exits 1 on a
 // change or a refusal; `--confirm` replaces the schedule, once the owner answers `y` at a terminal.
 
 import { join, resolve } from "node:path";
@@ -14,6 +14,7 @@ import { loadPrices, PRICES, type Prices, toCents } from "./prices.ts";
 import {
   type ManualPrice,
   type Point,
+  type Priced,
   pointAt,
   readBaseTerritory,
   readLadder,
@@ -139,8 +140,8 @@ export function describeChange({ territory, store, file, scheduled, ends }: Chan
 type Plan = { changes: Change[]; refusals: string[]; points: Map<string, Point> };
 
 /** The plan: the changes, and the price point of every price in the file when any changes. */
-function plan(asc: Asc, app: string, prices: Prices): Plan {
-  const base = readBaseTerritory(asc, app);
+function plan(asc: Asc, priced: Priced, prices: Prices): Plan {
+  const base = readBaseTerritory(asc, priced);
   const refusals: string[] = [];
   if (base !== prices.base.territory) {
     refusals.push(
@@ -148,13 +149,13 @@ function plan(asc: Asc, app: string, prices: Prices): Plan {
     );
   }
   const file = fileManual(prices);
-  const changes = changesOf(readManualPrices(asc, app), file);
+  const changes = changesOf(readManualPrices(asc, priced), file);
   const points = new Map<string, Point>();
   // The write replaces the whole schedule, so it needs every price's point, not only the changed ones.
   if (changes.length > 0) {
     for (const [territory, price] of file) {
       try {
-        points.set(territory, pointAt(readLadder(asc, app, territory), territory, price));
+        points.set(territory, pointAt(readLadder(asc, priced, territory), territory, price));
       } catch (error) {
         if (!(error instanceof Refusal)) {
           throw error;
@@ -211,8 +212,11 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
           throw new Refusal(`${shown} breaks its shape; the findings above say how`);
         }
         asc.requirePinned();
-        const app = appIdOf(options.app, root);
-        const { changes, refusals, points } = plan(asc, app, prices);
+        const { inAppPurchase } = prices;
+        // An in-app purchase's schedule is its own: the app's id plays no part in it.
+        const priced: Priced =
+          inAppPurchase === undefined ? { app: appIdOf(options.app, root) } : { inAppPurchase };
+        const { changes, refusals, points } = plan(asc, priced, prices);
         for (const change of changes) {
           console.log(`store pricing — ${describeChange(change)}`);
         }
@@ -226,9 +230,12 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
         return {
           drift: changes.length,
           refusals: refusals.length,
-          target: { name: "the app's price schedule", id: app },
+          target:
+            "app" in priced
+              ? { name: "the app's price schedule", id: priced.app }
+              : { name: "the in-app purchase's price schedule", id: priced.inAppPurchase },
           apply: () => {
-            replaceSchedule(asc, app, { base, points });
+            replaceSchedule(asc, priced, { base, points });
             console.log(
               `store pricing — replaced the schedule with ${points.size} manual price(s) from today; run \`bascripts store pricing --check\` to read it back.`,
             );

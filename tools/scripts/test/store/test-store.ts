@@ -13,12 +13,26 @@ export type Ladders = Record<string, string[]>;
 /** The id of `territory`'s price point at `price`. */
 export const pointId = (territory: string, price: string): string => `${territory}:${price}`;
 
-/** `territory`'s price point at `price`, as Apple lists it. */
-const point = (territory: string, price: string) => ({
-  type: "appPricePoints",
-  id: pointId(territory, price),
-  attributes: { customerPrice: price },
-});
+/** The API's names for the app's schedule and an in-app purchase's, as `schedule.ts` sends them. */
+const NAMES = {
+  app: {
+    schedule: "appPriceSchedules",
+    price: "appPrices",
+    point: "appPricePoints",
+    pointOf: "appPricePoint",
+    ladder: "/appPricePoints",
+  },
+  inAppPurchase: {
+    schedule: "inAppPurchasePriceSchedules",
+    price: "inAppPurchasePrices",
+    point: "inAppPurchasePricePoints",
+    pointOf: "inAppPurchasePricePoint",
+    ladder: "/pricePoints",
+  },
+} as const;
+
+/** Whose schedule a fake store holds. */
+export type StoreKind = keyof typeof NAMES;
 
 /** Each schedule a test's store was sent, as its bodies parsed. */
 export type Sent = { bodies: unknown[] };
@@ -29,11 +43,13 @@ export type Sent = { bodies: unknown[] };
  * `equalized` as the equalizations of every point.
  */
 export function fakeStore({
+  kind = "app",
   base = "USA",
   manual,
   ladders,
   equalized = {},
 }: {
+  kind?: StoreKind;
   base?: string;
   manual: Record<string, string> | [string, string, string | null][];
   ladders: Ladders;
@@ -42,18 +58,25 @@ export function fakeStore({
   const rows = Array.isArray(manual)
     ? manual
     : Object.entries(manual).map(([t, p]): [string, string, null] => [t, p, null]);
+  const names = NAMES[kind];
+  /** `territory`'s price point at `price`, as Apple lists it. */
+  const point = (territory: string, price: string) => ({
+    type: names.point,
+    id: pointId(territory, price),
+    attributes: { customerPrice: price },
+  });
   const sent: Sent = { bodies: [] };
   const { asc, calls } = fakeAsc((call, { args }) => {
-    if (call.startsWith(`api GET /v1/appPriceSchedules/`) && call.includes("/baseTerritory")) {
+    if (call.startsWith(`api GET /v1/${names.schedule}/`) && call.includes("/baseTerritory")) {
       return { data: { type: "territories", id: base } };
     }
     if (call.includes("/manualPrices")) {
       return {
         data: rows.map(([territory, price, startDate]) => ({
-          type: "appPrices",
+          type: names.price,
           attributes: { startDate, endDate: null },
           relationships: {
-            appPricePoint: { data: { type: "appPricePoints", id: pointId(territory, price) } },
+            [names.pointOf]: { data: { type: names.point, id: pointId(territory, price) } },
             territory: { data: { type: "territories", id: territory } },
           },
         })),
@@ -63,7 +86,7 @@ export function fakeStore({
         ],
       };
     }
-    if (call.includes("/appPricePoints --query filter[territory]=")) {
+    if (call.includes(`${names.ladder} --query filter[territory]=`)) {
       const territory = flagOf(args, "--query")?.replace("filter[territory]=", "") ?? "";
       return {
         data: ["0.0", ...(ladders[territory] ?? [])].map((price) => point(territory, price)),
@@ -77,9 +100,9 @@ export function fakeStore({
         })),
       };
     }
-    if (call.startsWith("api POST /v1/appPriceSchedules --confirm --body-file ")) {
+    if (call.startsWith(`api POST /v1/${names.schedule} --confirm --body-file `)) {
       sent.bodies.push(JSON.parse(readFileSync(flagOf(args, "--body-file") ?? "", "utf8")));
-      return { data: { type: "appPriceSchedules", id: "1000000001" } };
+      return { data: { type: names.schedule, id: "1000000001" } };
     }
     return undefined;
   });

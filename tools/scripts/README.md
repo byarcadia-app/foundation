@@ -105,7 +105,8 @@ loader, the screens and the featured list stay in the app.
 
 A package is on the list when the production iOS bundle holds a file of it, or when autolinking
 builds its native code into the release app: `expo-font` ships native code the bundle may never
-import. The bundle comes from `expo export --platform ios --source-maps`, run with no `EXPO_PUBLIC_*`
+import. A local Expo module of the app's own `modules/` is the app's work, not a package's, so it
+stays off the list; its licence is the app's. The bundle comes from `expo export --platform ios --source-maps`, run with no `EXPO_PUBLIC_*`
 variable and no `.env.local`, so the list is the same on every machine. The packages are the ones
 the root's `dependencies` reach in `node_modules`, so a build tool a production dependency also
 installs stays off the list, and so does a platform binary (`os`, `cpu` or `libc` in its
@@ -197,7 +198,7 @@ flag points a command at another path.
 | `store/listing/listing.json`                    | the settings: `brand` and the `locales`, in Apple's codes   | `--listing <dir>` |
 | `store/listing/app-info/<locale>.json`          | the app's fields: name, subtitle, privacy policy URL        | `--listing <dir>` |
 | `store/listing/version/<version>/<locale>.json` | the version's fields: keywords, description, what's new, …  | `--listing <dir>` |
-| `store/listing/blocked-terms.txt`               | the Blocked terms, one per line                             | `--listing <dir>` |
+| `store/listing/blocked-terms.txt`               | the Blocked terms, one per line, `indexed:` to scope one    | `--listing <dir>` |
 | `store/listing/tracked-keywords.json`           | a store code to the keywords tracked in it                  | `--listing <dir>` |
 | `store/shots/<locale>/`                         | the Store shots: `<NN>-<slug>.png`, `duo/`, `universal.png` | `--shots <dir>`   |
 | `store/pricing/prices.json`                     | the base price, the rule's numbers, each price by hand      | `--prices <file>` |
@@ -218,6 +219,12 @@ before it reads the store. A reply of an unexpected shape fails the run.
 `bascripts store listing [--check | --confirm | --pull | --stats | --offline] [--listing <dir>] [--app <id>]`
 holds `store/listing/` to its rules, then compares it with the editable version in App Store
 Connect.
+
+A Blocked term holds the name, the subtitle, the keywords, the promotional text, the description
+and what's new. A term ends in `$` to match a whole word only. A term that opens with `indexed:`,
+such as `indexed: avery`, holds only the fields the App Store's search indexes: the name, the
+subtitle and the keywords. The description may then name it, as a "Not affiliated with or endorsed
+by" line must (Guidelines 2.3.7 and 5.2.1).
 
 - **No flag.** The offline rules (Blocked terms, the name opening with the brand, Apple's field
   limits, the same locales everywhere, one version directory, the tracked keywords), then
@@ -250,7 +257,10 @@ Rendering the shots stays with the app.
 `bascripts store pricing [--check | --confirm | --offline] [--prices <file>] [--app <id>]` pushes
 `store/pricing/prices.json` to App Store Connect as a price schedule. The file holds `base` (a
 territory and its price), `territories` (a price by hand per territory) and the rule's numbers
-`priceLevels`. Only the prices by hand reach the store; every other territory keeps Apple's
+`priceLevels`. The schedule is the app's, unless the file names `inAppPurchase`, an in-app
+purchase's numeric App Store Connect id: then it is that in-app purchase's, and the app's id plays
+no part. A free app that sells a Non-Consumable lifetime licence keeps the licence's prices this
+way, and the app's own price stays free. Only the prices by hand reach the store; every other territory keeps Apple's
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
 whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
 unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
@@ -272,9 +282,10 @@ import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/s
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `ascWith(run)`, `spawnAsc`, `ASC_VERSION`         | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
 | `Asc`, `Runner`, `Exit`, `AscError`               | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
-| `readLadder(asc, app, territory)`                 | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `readLadder(asc, priced, territory)`              | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `Priced`                                          | what a schedule prices: `{ app }` or `{ inAppPurchase }`, each its App Store Connect id                                       |
 | `pointAt(ladder, territory, price)`               | the price point of a price in that ladder, or a `Refusal`                                                                     |
-| `readEqualized(asc, point)`                       | Apple's equalized prices of a price point, in cents, by territory                                                             |
+| `readEqualized(asc, point, priced?)`              | Apple's equalized prices of a price point, in cents, by territory; an in-app purchase's point takes `priced`                  |
 | `allowSlowPages()`                                | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
 | `appIdOf(app, root)`                              | the app's id from `app`, else `eas.json` under `root`                                                                         |
 | `Refusal`, `runScript(name, main)`, `shownPath`   | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |

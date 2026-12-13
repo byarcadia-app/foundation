@@ -1,5 +1,5 @@
-// The app's prices as `store/pricing/prices.json` holds them: the base price, the numbers of the
-// price-level rule and each territory's price by hand. `bascripts store pricing` holds the file to
+// The prices as `store/pricing/prices.json` holds them, the app's or one in-app purchase's: the base
+// price, the numbers of the price-level rule and each territory's price by hand. `bascripts store pricing` holds the file to
 // this shape offline, before it reads App Store Connect.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +19,8 @@ const year = z.int().check(z.gte(2000), z.lte(2100));
 
 /** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
 export type Prices = {
+  /** The in-app purchase the prices are for, by its App Store Connect id; the app's when absent. */
+  inAppPurchase?: string | undefined;
   base: { territory: string; price: string };
   priceLevels: {
     anchor: string;
@@ -31,6 +33,9 @@ export type Prices = {
 };
 
 const pricesShape: z.ZodMiniType<Prices> = z.strictObject({
+  inAppPurchase: z.optional(
+    z.string().check(z.regex(/^\d+$/, "an in-app purchase is its numeric App Store Connect id")),
+  ),
   base: z.strictObject({ territory, price }),
   priceLevels: z.strictObject({
     anchor: territory,

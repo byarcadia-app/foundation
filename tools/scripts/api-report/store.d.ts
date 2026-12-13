@@ -8,14 +8,26 @@ type Point = {
   cents: number;
   price: string;
 };
+/**
+ * What a schedule prices, by its App Store Connect id: the app, or an in-app purchase such as the
+ * Non-Consumable lifetime licence of a free app.
+ */
+type Priced = {
+  app: string;
+} | {
+  inAppPurchase: string;
+};
 /** Gives each `asc` request 120 s unless `ASC_TIMEOUT` says otherwise: a page of price points can take longer than asc's default. */
 export declare function allowSlowPages(env?: Record<string, string | undefined>): void;
 /** A territory's price points, cheapest first. */
-export declare function readLadder(asc: Asc, app: string, territory: string): Point[];
+export declare function readLadder(asc: Asc, priced: Priced, territory: string): Point[];
 /** The price point of `price` in `territory`'s ladder, or the run ends. */
 export declare function pointAt(ladder: Point[], territory: string, price: string): Point;
-/** Apple's equalized price of `point` in every other territory, in cents, by territory. */
-export declare function readEqualized(asc: Asc, point: Point): Map<string, number>;
+/**
+ * Apple's equalized price of `point` in every other territory, in cents, by territory. `priced`
+ * names whose price point it is: the app's when absent.
+ */
+export declare function readEqualized(asc: Asc, point: Point, priced?: Priced): Map<string, number>;
 /** Why the run ends before what it was asked to do; the entry point prints it and exits 1. */
 export declare class Refusal extends Error {}
 /**
@@ -34,6 +46,8 @@ export declare function repositoryRoot(cwd: string): string;
 export declare const PRICES = "store/pricing/prices.json";
 /** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
 type Prices = {
+  /** The in-app purchase the prices are for, by its App Store Connect id; the app's when absent. */
+  inAppPurchase?: string | undefined;
   base: {
     territory: string;
     price: string;
@@ -84,4 +98,4 @@ export declare const sha256Of: (bytes: Uint8Array) => string;
  * size, not 8-bit RGB, or a transparency chunk. Empty when it is one.
  */
 export declare function pngProblems(bytes: Uint8Array, size?: Size): string[];
-export { ASC_VERSION, type Asc, AscError, type Exit, type Point, type Prices, type Runner, type Size, ascWith, spawnAsc };
+export { ASC_VERSION, type Asc, AscError, type Exit, type Point, type Priced, type Prices, type Runner, type Size, ascWith, spawnAsc };

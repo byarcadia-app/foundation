@@ -120,7 +120,7 @@ describe("readLadder, pointAt and readEqualized", () => {
     equalized: { POL: "24.99", DEU: "5.49" },
   });
   it("reads a territory's price points, cheapest first, and finds one by price", () => {
-    const ladder = readLadder(asc, ASC_APP_ID, "POL");
+    const ladder = readLadder(asc, { app: ASC_APP_ID }, "POL");
     assert.deepEqual(
       ladder.map(({ price }) => price),
       ["4.99", "9.99", "24.99"],
@@ -129,7 +129,7 @@ describe("readLadder, pointAt and readEqualized", () => {
     assert.throws(() => pointAt(ladder, "POL", "1.23"), Refusal);
   });
   it("reads the equalized prices of a point, in cents, by territory", () => {
-    const point = pointAt(readLadder(asc, ASC_APP_ID, "POL"), "POL", "4.99");
+    const point = pointAt(readLadder(asc, { app: ASC_APP_ID }, "POL"), "POL", "4.99");
     assert.deepEqual(
       [...readEqualized(asc, point)],
       [
