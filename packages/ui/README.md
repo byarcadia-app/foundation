@@ -852,15 +852,16 @@ title scrolls under it.
 </SettingsSheet>
 ```
 
-| prop         | default  | what it does                                                                                                  |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `closeLabel` | required | VoiceOver's label of the ×                                                                                    |
-| `onClose`    | required | the ×, such as `router.dismissTo("/")`                                                                        |
-| `backLabel`  | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
-| `title`      | none     | the large title the sheet draws over the content, and the band's title                                        |
-| `bandTitle`  | none     | the band's title alone, for a screen that draws its own large title                                           |
-| `gap`        | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
-| `scrolls`    | none     | `"child"` when the content is itself the scroll view                                                          |
+| prop            | default  | what it does                                                                                                  |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `closeLabel`    | required | VoiceOver's label of the ×                                                                                    |
+| `onClose`       | required | the ×, such as `router.dismissTo("/")`                                                                        |
+| `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
+| `title`         | none     | the large title the sheet draws over the content, and the band's title                                        |
+| `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                           |
+| `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
+| `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                          |
+| `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls` |
 
 - A screen that draws its own large title, inside `SettingsSheet`, draws `SettingsTitle`, or
   spreads the `largeTitle` props of `useLargeTitle()` on its own. They place the band's title and

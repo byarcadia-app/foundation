@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef } from "react";
 import type { ReactNode } from "react";
+import type { ViewInstance } from "react-native";
 import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { launchApp } from "#test/session.tsx";
@@ -179,6 +181,25 @@ describe("SettingsSheet", () => {
         </ui.SettingsSheet>,
       ),
     ).toThrow(/SettingsSheet is used outside UiProvider/);
+  });
+
+  test("keeps its keyboardBlock whole above the keyboard, not only the caret", async () => {
+    const app = await launchApp({ insets: { top: 59, bottom: 34 } });
+    const block = createRef<ViewInstance>();
+
+    await app.renderInApp(
+      <app.ui.SettingsSheet closeLabel="Close" onClose={vi.fn()} keyboardBlock={block}>
+        <app.View ref={block} testID="block" />
+      </app.ui.SettingsSheet>,
+    );
+    app.placeInWindow(scrollView(), { y: 0, height: app.windowSize.height });
+    app.placeInWindow(screen.getByTestId("block"), { y: 600, height: 120 });
+    app.focusInput(620);
+    app.showKeyboard(336);
+    await app.settleMeasures();
+
+    // The band ends at 852 - 336 - 8 = 508; the block ends at 720.
+    expect(app.scrolledTo).toEqual([{ y: 212, animated: true }]);
   });
 });
 
