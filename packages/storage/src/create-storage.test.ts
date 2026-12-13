@@ -6,6 +6,9 @@ import { createFakeMMKV } from "#test/fake-mmkv.ts";
 
 import { createStorage } from "./index.ts";
 
+const halves = z.object({ morning: z.boolean(), evening: z.boolean() });
+const oneHalf = z.object({ isOn: z.boolean(), half: z.enum(["morning", "evening"]) });
+
 /** An app's storage over a fresh instance, as an app declares it: the registry inline. */
 function createAppStorage() {
   const mmkv = createFakeMMKV();
@@ -35,6 +38,21 @@ function createAppStorage() {
       default: "friend",
     },
     streak: { key: "@app/streak", schema: z.number(), default: 0 },
+    // An earlier release stored one `{ isOn, half }`; this one reads it into two switches.
+    goldenHour: {
+      key: "@app/golden-hour",
+      schema: z.codec(z.union([halves, oneHalf]), halves, {
+        decode: (stored) =>
+          "half" in stored
+            ? {
+                morning: stored.isOn && stored.half === "morning",
+                evening: stored.isOn && stored.half === "evening",
+              }
+            : stored,
+        encode: (setting) => setting,
+      }),
+      default: { morning: false, evening: false },
+    },
   });
 
   return { mmkv, ...storage };
@@ -98,6 +116,17 @@ describe("setStored", () => {
 
     expect(getStored("lastBackup")).toEqual(backedUpAt);
     expect(mmkv.getString("@app/last-backup")).toBe('"2026-11-09T10:00:00.000Z"');
+  });
+
+  it("reads a value an earlier release stored in the old shape into the new one, under the same key", () => {
+    const { mmkv, getStored, setStored } = createAppStorage();
+    mmkv.set("@app/golden-hour", JSON.stringify({ isOn: true, half: "evening" }));
+
+    expect(getStored("goldenHour")).toEqual({ morning: false, evening: true });
+
+    setStored("goldenHour", { morning: true, evening: true });
+
+    expect(mmkv.getString("@app/golden-hour")).toBe('{"morning":true,"evening":true}');
   });
 
   it("throws at the write for a string its refinement rejects, and keeps the old value", () => {
