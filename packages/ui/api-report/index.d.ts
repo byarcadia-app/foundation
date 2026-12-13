@@ -588,8 +588,12 @@ type RowValue = {
   value?: never;
   isStacked?: never;
 };
+/** How a row's title reads: `link` marks an action, such as "Restore purchase", in place of a place to go. */
+type SettingsRowVariant = "default" | "link";
 type SettingsRowProps = RowValue & {
   title: string;
+  /** `link` draws the title in the theme's link colour; `default` by default. */
+  variant?: SettingsRowVariant;
   /** Under the title, such as a reminder's "Morning and evening". */
   subtitle?: string;
   /** An SF Symbol at the head of the row, tinted `accent`. */
@@ -609,7 +613,7 @@ type SettingsRowProps = RowValue & {
   accessibilityHint?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, variant, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
 type SwitchRowProps = {
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
@@ -786,4 +790,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsRowVariant, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

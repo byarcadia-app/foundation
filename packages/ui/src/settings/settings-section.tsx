@@ -20,8 +20,19 @@ type RowValue =
     }
   | { value?: never; isStacked?: never };
 
+/** How a row's title reads: `link` marks an action, such as "Restore purchase", in place of a place to go. */
+export type SettingsRowVariant = "default" | "link";
+
+const TITLE_CLASS: Record<SettingsRowVariant, string> = {
+  default: "text-[17px] leading-[22px] text-foreground",
+  // HeroUI's `--link`, which the app's theme sets: `foreground` until it does.
+  link: "text-[17px] leading-[22px] text-link",
+};
+
 export type SettingsRowProps = RowValue & {
   title: string;
+  /** `link` draws the title in the theme's link colour; `default` by default. */
+  variant?: SettingsRowVariant;
   /** Under the title, such as a reminder's "Morning and evening". */
   subtitle?: string;
   /** An SF Symbol at the head of the row, tinted `accent`. */
@@ -59,6 +70,7 @@ function Suffix({ suffix, control }: Pick<SettingsRowProps, "suffix" | "control"
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
 export function SettingsRow({
   title,
+  variant = "default",
   subtitle,
   value,
   isStacked = false,
@@ -87,7 +99,7 @@ export function SettingsRow({
         </ListGroup.ItemPrefix>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="text-[17px] leading-[22px] text-foreground">{title}</Text>
+        <Text className={TITLE_CLASS[variant]}>{title}</Text>
         {subtitle === undefined ? null : (
           <Text className="text-[13px] leading-[18px] text-muted">{subtitle}</Text>
         )}

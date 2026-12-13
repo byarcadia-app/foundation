@@ -78,6 +78,7 @@ export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen
 export { SettingsRow, SettingsSection, SwitchRow } from "./settings/settings-section.tsx";
 export type {
   SettingsRowProps,
+  SettingsRowVariant,
   SettingsSectionProps,
   SwitchRowProps,
 } from "./settings/settings-section.tsx";

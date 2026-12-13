@@ -26,6 +26,19 @@ rule comes through `/retro`.
 - A type guard checks every field its predicate claims.
 - An id that crosses a boundary takes a branded type.
 
+## Components
+
+A component of `ui` builds on HeroUI Native and shapes its props the way HeroUI does
+([ADR 0011](docs/adr/0011-ui-adds-to-heroui-native-what-grateful-me-built-on-it.md)). Read
+[HeroUI's docs for agents](https://heroui.com/native/llms.txt), or the `heroui-native` Reference at
+the installed version, before you add or change a prop.
+
+- A look is a `variant` with plain-word values, such as `"default" | "link"`; a part takes its own
+  `className`.
+- A colour is a theme token the app's `global.css` sets, never a value in the component: a HeroUI
+  token when one fits, such as `link`, `accent` or `muted`.
+- A part HeroUI draws, such as `ListGroup.ItemSuffix`'s chevron, stays HeroUI's.
+
 ## Tests, comments and names
 
 - A test drives the unit through its public API, with fakes at the native boundary; a bug fix
