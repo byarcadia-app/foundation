@@ -1,5 +1,15 @@
 # @byarcadia-app/ui
 
+## 0.12.0
+
+### Minor Changes
+
+- 1fa0fa1: `SettingsSheet` takes `keyboardBlock`, a ref on the block that holds a field, and keeps that block whole above the keyboard as `ScreenLayout` does. Without it the sheet lifts only the caret, so the foot of a bordered `Input` low on a sheet stays under the keyboard. A `scrolls: "child"` sheet takes none: its content is the scroll view.
+
+### Patch Changes
+
+- b48c578: The `byarcadia-app-app-setup` skill links the foundation ADRs behind the release-age excludes, the blocked `@sentry/cli` script and the migrations folder. The `ui` README and skill say that a button that opens a sheet calls `router.navigate`, never `router.push`, so a double tap opens one sheet.
+
 ## 0.11.0
 
 ### Minor Changes
