@@ -667,6 +667,8 @@ type SheetScrolling = (SheetTitleSource & {
   scrolls?: undefined;
   /** `base` by default. */
   gap?: SettingsSheetGap;
+  /** The block holding a field and what belongs to it, kept whole above the keyboard. */
+  keyboardBlock?: RefObject<ViewInstance | null>;
 }) | {
   /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
   scrolls: "child";
@@ -674,6 +676,7 @@ type SheetScrolling = (SheetTitleSource & {
   /** The band's title, for the large title the content draws. */
   bandTitle?: string;
   gap?: never;
+  keyboardBlock?: never;
 };
 type SettingsSheetProps = SheetScrolling & {
   /** VoiceOver's label of the ×, such as the app's "Close". */
@@ -697,7 +700,7 @@ export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
  * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
  * reads `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;

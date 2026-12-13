@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Text } from "react-native";
+import type { ViewInstance } from "react-native";
 
 import { IconButton } from "#src/icon-button.tsx";
 import { ScreenLayout } from "#src/screen-layout.tsx";
@@ -42,6 +43,8 @@ type SheetScrolling =
       scrolls?: undefined;
       /** `base` by default. */
       gap?: SettingsSheetGap;
+      /** The block holding a field and what belongs to it, kept whole above the keyboard. */
+      keyboardBlock?: RefObject<ViewInstance | null>;
     })
   | {
       /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
@@ -50,6 +53,7 @@ type SheetScrolling =
       /** The band's title, for the large title the content draws. */
       bandTitle?: string;
       gap?: never;
+      keyboardBlock?: never;
     };
 
 export type SettingsSheetProps = SheetScrolling & {
@@ -97,6 +101,7 @@ export function SettingsSheet({
   onClose,
   scrolls,
   gap = "base",
+  keyboardBlock,
   children,
 }: SettingsSheetProps): ReactNode {
   const { router } = useUi("SettingsSheet");
@@ -145,6 +150,7 @@ export function SettingsSheet({
           headerMode="floating"
           className="bg-overlay"
           header={header}
+          {...(keyboardBlock === undefined ? {} : { keyboardBlock })}
           contentContainerClassName={CONTENT[gap]}>
           {title === undefined ? null : <SettingsTitle title={title} />}
           {children}
