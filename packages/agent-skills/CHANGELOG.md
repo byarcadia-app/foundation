@@ -1,5 +1,12 @@
 # @byarcadia-app/agent-skills
 
+## 0.4.2
+
+### Patch Changes
+
+- 4c56689: The `byarcadia-app-app-setup` skill installs the `mattpocock/skills` engineering skills, such as `tdd`, `to-spec`, `triage`, `writing-for-agents` and `domain-modeling`, at the commit Daylight Arc pins, before the docs skeleton that uses them. `pnpm skills:sync` does not install them.
+- b48c578: The `byarcadia-app-app-setup` skill links the foundation ADRs behind the release-age excludes, the blocked `@sentry/cli` script and the migrations folder. The `ui` README and skill say that a button that opens a sheet calls `router.navigate`, never `router.push`, so a double tap opens one sheet.
+
 ## 0.4.1
 
 ### Patch Changes
