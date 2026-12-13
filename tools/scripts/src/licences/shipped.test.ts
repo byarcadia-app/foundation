@@ -32,7 +32,7 @@ describe("bundledPackages", () => {
   });
 });
 
-/** `expo-modules-autolinking`, answering as it does for an app with one debug-only module. */
+/** `expo-modules-autolinking`, answering as it does for an app with a debug-only and a local module. */
 const run: Run = (command, args) => {
   expect(command).toBe("expo-modules-autolinking");
   expect(args.slice(1)).toEqual(["--platform", "ios", "--json"]);
@@ -41,6 +41,12 @@ const run: Run = (command, args) => {
         modules: [
           { packageName: "expo-font", packageVersion: "55.0.0", debugOnly: false },
           { packageName: "expo-dev-menu", packageVersion: "7.0.0", debugOnly: true },
+          {
+            packageName: "app-native",
+            exportedPackageName: "$local",
+            packageVersion: "",
+            debugOnly: false,
+          },
         ],
       })
     : JSON.stringify({
@@ -52,7 +58,7 @@ const run: Run = (command, args) => {
 };
 
 describe("nativePackages", () => {
-  test("holds the native code the release app builds, and no debug-only module", () => {
+  test("holds the native code the release app builds, no debug-only module and no local one", () => {
     expect(nativePackages(run, tree)).toEqual(new Set(["expo-font@55.0.0", "community@4.0.0"]));
   });
 
