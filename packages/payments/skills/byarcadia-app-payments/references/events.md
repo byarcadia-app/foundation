@@ -14,6 +14,7 @@ written as `(name, params)` sees `params` narrow with `name`.
 | `paywall_subscription_type_changed` | `{ type: "monthly" \| "annual" }`                                            |
 | `paywall_purchase_package`          | `{ type, is_rescue_offer }`: the plan `usePurchaseFlow` names                |
 | `paywall_purchase_success`          | as `paywall_purchase_package`                                                |
+| `paywall_purchase_pending`          | as `paywall_purchase_package`                                                |
 | `paywall_purchase_cancelled`        | as `paywall_purchase_package`                                                |
 | `paywall_purchase_failed`           | as `paywall_purchase_package`                                                |
 | `paywall_close_button_pressed`      | `{ is_rescue_offer }`                                                        |

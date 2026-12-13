@@ -22,8 +22,11 @@ type RestoreParams<Source extends string> = { source: "paywall" | "rescue_paywal
 /** A paywall screen: the main one or the rescue one. */
 type PaywallScreen = { is_rescue_offer: boolean };
 
-/** How a purchase ends: `"busy"` when another purchase or restore already runs, so nothing started. */
-export type PurchaseOutcome = "purchased" | "cancelled" | "failed" | "busy";
+/**
+ * How a purchase ends: `"pending"` when the store waits for approval, such as Ask to Buy, and
+ * `"busy"` when another purchase or restore already runs, so nothing started.
+ */
+export type PurchaseOutcome = "purchased" | "pending" | "cancelled" | "failed" | "busy";
 
 /** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
 export type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
@@ -36,6 +39,7 @@ export type PaymentsEventMap<Source extends string = never> = {
   paywall_subscription_type_changed: { type: PlanType };
   paywall_purchase_package: PaywallPurchase;
   paywall_purchase_success: PaywallPurchase;
+  paywall_purchase_pending: PaywallPurchase;
   paywall_purchase_cancelled: PaywallPurchase;
   paywall_purchase_failed: PaywallPurchase;
   paywall_close_button_pressed: PaywallScreen;
@@ -70,7 +74,10 @@ export type PaymentsPurchases = Pick<
   | "restorePurchases"
   | "checkTrialOrIntroductoryPriceEligibility"
 > & {
-  PURCHASES_ERROR_CODE: Pick<typeof Purchases.PURCHASES_ERROR_CODE, "PURCHASE_CANCELLED_ERROR">;
+  PURCHASES_ERROR_CODE: Pick<
+    typeof Purchases.PURCHASES_ERROR_CODE,
+    "PURCHASE_CANCELLED_ERROR" | "PAYMENT_PENDING_ERROR"
+  >;
   PACKAGE_TYPE: Pick<typeof Purchases.PACKAGE_TYPE, "ANNUAL" | "MONTHLY" | "LIFETIME">;
   INTRO_ELIGIBILITY_STATUS: Pick<
     typeof Purchases.INTRO_ELIGIBILITY_STATUS,
@@ -104,5 +111,7 @@ export type PaymentsConfig<Source extends string = never> = {
       state: { isPro: boolean; isInTrial: boolean; expirationDate: string | null },
     ) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
+    /** The entitlement arrived for a purchase that resolved `"pending"`, such as a parent's approval. */
+    onPurchaseApproved?: () => void;
   };
 };

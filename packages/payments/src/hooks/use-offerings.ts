@@ -9,6 +9,8 @@ import type { PaymentsPurchases } from "#src/types.ts";
 
 type UseOfferingsOptions = {
   refetchKey?: string | number;
+  /** How long a load runs before `isLate` turns true, such as a price that never comes offline. */
+  lateAfterMs?: number;
 };
 
 const hasFreeIntroPrice = (offer?: PurchasesPackage): offer is PurchasesPackage =>
@@ -75,6 +77,8 @@ type Offers = {
 
 type UseOfferingsResult = {
   isLoading: boolean;
+  /** A load has run `lateAfterMs` without settling; false without the option. */
+  isLate: boolean;
   error: PaymentsError | null;
   refetch: () => void;
   monthlyOffer: PurchasesPackage | undefined;
@@ -119,6 +123,24 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<PaymentsError | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // The load that ran past `lateAfterMs`: a refetch is a new load, which counts from zero.
+  const load = `${attempt}:${options?.refetchKey ?? ""}`;
+  const [lateLoad, setLateLoad] = useState<string | null>(null);
+  const lateAfterMs = options?.lateAfterMs;
+
+  useEffect(() => {
+    if (lateAfterMs === undefined) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setLateLoad(load);
+    }, lateAfterMs);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [load, lateAfterMs]);
 
   useEffect(() => {
     if (!isReady) {
@@ -201,9 +223,12 @@ export const useOfferings = (options?: UseOfferingsOptions): UseOfferingsResult 
     [lifetimeOffer, rescueLifetimeOffer],
   );
 
+  // A provider that failed to start never becomes ready, so it must not leave the caller waiting.
+  const isLoading = initError ? false : isFetching;
+
   return {
-    // A provider that failed to start never becomes ready, so it must not leave the caller waiting.
-    isLoading: initError ? false : isFetching,
+    isLoading,
+    isLate: isLoading && lateLoad === load,
     error: initError ?? error,
     refetch,
     monthlyOffer,

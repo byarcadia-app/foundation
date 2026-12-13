@@ -21,6 +21,7 @@ export type PaymentsOperation =
   | "trialEligibility"
   | "restore"
   | "customerInfoUpdated"
+  | "purchaseApproved"
   | "trackEvent";
 
 export const operations: Record<PaymentsErrorCode, PaymentsOperation> = {

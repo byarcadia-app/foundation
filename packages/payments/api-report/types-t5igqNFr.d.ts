@@ -4,7 +4,7 @@ type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAIL
  * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
  * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
  */
-type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "trackEvent";
+type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "purchaseApproved" | "trackEvent";
 type PaymentsError = {
   readonly code: PaymentsErrorCode;
   readonly message: string;
@@ -33,8 +33,11 @@ type RestoreParams<Source extends string> = {
 type PaywallScreen = {
   is_rescue_offer: boolean;
 };
-/** How a purchase ends: `"busy"` when another purchase or restore already runs, so nothing started. */
-type PurchaseOutcome = "purchased" | "cancelled" | "failed" | "busy";
+/**
+ * How a purchase ends: `"pending"` when the store waits for approval, such as Ask to Buy, and
+ * `"busy"` when another purchase or restore already runs, so nothing started.
+ */
+type PurchaseOutcome = "purchased" | "pending" | "cancelled" | "failed" | "busy";
 /** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
 type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
 /**
@@ -47,6 +50,7 @@ type PaymentsEventMap<Source extends string = never> = {
   };
   paywall_purchase_package: PaywallPurchase;
   paywall_purchase_success: PaywallPurchase;
+  paywall_purchase_pending: PaywallPurchase;
   paywall_purchase_cancelled: PaywallPurchase;
   paywall_purchase_failed: PaywallPurchase;
   paywall_close_button_pressed: PaywallScreen;
@@ -67,7 +71,7 @@ type PaymentsEvent<Source extends string = never> = { [Name in keyof PaymentsEve
  * narrowed to the members the Package reads, so a fake that holds only those fits.
  */
 type PaymentsPurchases = Pick<typeof Purchases, "isConfigured" | "addCustomerInfoUpdateListener" | "removeCustomerInfoUpdateListener" | "getCustomerInfo" | "getOfferings" | "purchasePackage" | "restorePurchases" | "checkTrialOrIntroductoryPriceEligibility"> & {
-  PURCHASES_ERROR_CODE: Pick<typeof Purchases.PURCHASES_ERROR_CODE, "PURCHASE_CANCELLED_ERROR">;
+  PURCHASES_ERROR_CODE: Pick<typeof Purchases.PURCHASES_ERROR_CODE, "PURCHASE_CANCELLED_ERROR" | "PAYMENT_PENDING_ERROR">;
   PACKAGE_TYPE: Pick<typeof Purchases.PACKAGE_TYPE, "ANNUAL" | "MONTHLY" | "LIFETIME">;
   INTRO_ELIGIBILITY_STATUS: Pick<typeof Purchases.INTRO_ELIGIBILITY_STATUS, "INTRO_ELIGIBILITY_STATUS_ELIGIBLE">;
 };
@@ -100,6 +104,8 @@ type PaymentsConfig<Source extends string = never> = {
       expirationDate: string | null;
     }) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
+    /** The entitlement arrived for a purchase that resolved `"pending"`, such as a parent's approval. */
+    onPurchaseApproved?: () => void;
   };
 };
 export { PaymentsPurchases as a, PaymentsError as c, PaymentsEventParams as i, PaymentsErrorCode as l, PaymentsEvent as n, PurchaseOutcome as o, PaymentsEventMap as r, RestoreOutcome as s, PaymentsConfig as t, PaymentsOperation as u };

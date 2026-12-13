@@ -1,4 +1,4 @@
-import { a as PaymentsPurchases } from "./types-oPLiOoUT.js";
+import { a as PaymentsPurchases } from "./types-t5igqNFr.js";
 import { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
 /** A `PaymentsPurchases` of one test, with the two things only a test does: emit and count listeners. */
 type FakePurchases = PaymentsPurchases & {
@@ -22,7 +22,7 @@ type FakePurchasesState = {
  * answer rejects and names itself.
  */
 export declare function createFakePurchases(state?: FakePurchasesState): FakePurchases;
-export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR" | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR" | "NETWORK_ERROR">;
+export declare const PURCHASES_ERROR_CODE: Pick<typeof PURCHASES_ERROR_CODE$1, "PURCHASE_CANCELLED_ERROR" | "STORE_PROBLEM_ERROR" | "PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR" | "NETWORK_ERROR" | "PAYMENT_PENDING_ERROR" | "OFFLINE_CONNECTION_ERROR">;
 export declare const INTRO_ELIGIBILITY_STATUS: typeof INTRO_ELIGIBILITY_STATUS$1;
 export declare const PACKAGE_TYPE: Pick<typeof PACKAGE_TYPE$1, "ANNUAL" | "MONTHLY" | "LIFETIME">;
 /** The entitlement `entitlement()` grants unless given another `identifier`. */

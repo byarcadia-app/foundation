@@ -1,4 +1,4 @@
-import { a as PaymentsPurchases, c as PaymentsError, i as PaymentsEventParams, l as PaymentsErrorCode, n as PaymentsEvent, o as PurchaseOutcome, r as PaymentsEventMap, s as RestoreOutcome, t as PaymentsConfig, u as PaymentsOperation } from "./types-oPLiOoUT.js";
+import { a as PaymentsPurchases, c as PaymentsError, i as PaymentsEventParams, l as PaymentsErrorCode, n as PaymentsEvent, o as PurchaseOutcome, r as PaymentsEventMap, s as RestoreOutcome, t as PaymentsConfig, u as PaymentsOperation } from "./types-t5igqNFr.js";
 import { JSX, ReactNode } from "react";
 import { PurchasesPackage } from "react-native-purchases";
 type PaymentsContextValue = {
@@ -45,9 +45,13 @@ export declare const usePayments: () => PaymentsContextValue;
 export declare const isTestStoreKeyInRelease: (apiKey: string | undefined) => boolean;
 type UseOfferingsOptions = {
   refetchKey?: string | number;
+  /** How long a load runs before `isLate` turns true, such as a price that never comes offline. */
+  lateAfterMs?: number;
 };
 type UseOfferingsResult = {
   isLoading: boolean;
+  /** A load has run `lateAfterMs` without settling; false without the option. */
+  isLate: boolean;
   error: PaymentsError | null;
   refetch: () => void;
   monthlyOffer: PurchasesPackage | undefined;
@@ -126,4 +130,13 @@ type PurchaseFlow = {
  * union and goes on each restore event.
  */
 export declare const usePurchaseFlow: <Source extends string = never>(source: NoInfer<Source>) => PurchaseFlow;
+/**
+ * Whether an `onError` failure belongs in the app's error reports, by the README's policy: a read
+ * that failed offline and a failed trial check pass, and so does a start that failed because the
+ * app, with `isConfigured` false, never configured RevenueCat.
+ */
+export declare const shouldReportPaymentsError: (cause: unknown, context: {
+  operation: PaymentsOperation;
+  isConfigured: boolean;
+}) => boolean;
 export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PaymentsPurchases, PurchaseOutcome, RestoreOutcome };
