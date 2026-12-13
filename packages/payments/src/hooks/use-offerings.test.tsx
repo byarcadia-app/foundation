@@ -322,3 +322,67 @@ describe("useOfferings", () => {
     await waitFor(() => expect(purchases.getOfferings).toHaveBeenCalledTimes(2));
   });
 });
+
+/** A load that never settles until the test resolves `answer`, on fake timers. */
+async function renderSlow(lateAfterMs?: number) {
+  const answer = deferred<PurchasesOfferings>();
+  vi.mocked(purchases.getOfferings).mockReturnValue(answer.promise);
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  const rendered = renderInPayments(() =>
+    useOfferings(lateAfterMs === undefined ? undefined : { lateAfterMs }),
+  );
+  await act(async () => {});
+
+  return { ...rendered, answer };
+}
+
+describe("useOfferings lateAfterMs", () => {
+  it("turns late once a load has run that long without settling", async () => {
+    const { result } = await renderSlow(3000);
+
+    act(() => {
+      vi.advanceTimersByTime(2999);
+    });
+    expect(result.current.isLate).toBe(false);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current.isLate).toBe(true);
+    expect(result.current.isLoading).toBe(true);
+  });
+
+  it("counts again from a refetch", async () => {
+    const { result } = await renderSlow(3000);
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    act(() => {
+      result.current.refetch();
+    });
+    expect(result.current.isLate).toBe(false);
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(result.current.isLate).toBe(true);
+  });
+
+  it("is never late once the load settles, nor without the option", async () => {
+    const { result, answer } = await renderSlow(3000);
+    await act(async () => {
+      answer.resolve(standardOfferings());
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(result.current.isLate).toBe(false);
+
+    const withoutOption = await renderSlow();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(withoutOption.result.current.isLate).toBe(false);
+  });
+});

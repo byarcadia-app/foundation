@@ -11,6 +11,7 @@ export { usePaywall } from "./hooks/use-paywall.ts";
 export { usePurchaseFlow } from "./hooks/use-purchase-flow.ts";
 
 // Errors
+export { shouldReportPaymentsError } from "./report-policy.ts";
 export type { PaymentsError, PaymentsErrorCode, PaymentsOperation } from "./errors.ts";
 
 // Types

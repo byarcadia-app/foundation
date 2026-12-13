@@ -96,13 +96,19 @@ its `PaymentsPurchases` type leaves out `configure` and `setLogLevel`, and it im
 
 ```tsx
 // src/app/_layout.tsx
-import { isTestStoreKeyInRelease, PaymentsProvider } from "@byarcadia-app/payments";
+import {
+  isTestStoreKeyInRelease,
+  PaymentsProvider,
+  type PaymentsOperation,
+  shouldReportPaymentsError,
+} from "@byarcadia-app/payments";
 import { Stack } from "expo-router";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 
 import { captureException } from "@/infra/error-reporting";
 
 const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
+let isConfigured = false;
 
 // RevenueCat aborts a Release build configured with a Test Store key.
 if (isTestStoreKeyInRelease(apiKey)) {
@@ -112,6 +118,14 @@ if (isTestStoreKeyInRelease(apiKey)) {
 } else if (apiKey) {
   void Purchases.setLogLevel(LOG_LEVEL.ERROR);
   Purchases.configure({ apiKey });
+  isConfigured = true;
+}
+
+// The failures the app reports, by the policy of Errors below.
+function reportPayments(cause: unknown, { operation }: { operation: PaymentsOperation }) {
+  if (shouldReportPaymentsError(cause, { operation, isConfigured })) {
+    captureException(cause, { operation: `payments.${operation}` });
+  }
 }
 
 export default function RootLayout() {
@@ -120,7 +134,7 @@ export default function RootLayout() {
       purchases={Purchases}
       entitlementName="Pro"
       callbacks={{
-        onError: captureException,
+        onError: reportPayments,
         onTrackEvent: trackPayments,
       }}>
       <Stack />
@@ -153,11 +167,12 @@ dashboard and store setup.
 | `devOverride`     | `boolean`                               | none: the store decides                    |
 | `callbacks`       | see below                               | none                                       |
 
-| callback                | called with                                                           | when                                                                                          |
-| ----------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                   | each failure of the provider or a hook                                                        |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` (Events)    | each event a hook tracks                                                                      |
+| callback                | called with                                                           | when                                                                                             |
+| ----------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                   | each failure of the provider or a hook                                                           |
+| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore    |
+| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` (Events)    | each event a hook tracks                                                                         |
+| `onPurchaseApproved`    | nothing                                                               | once, when customer info grants the entitlement while a purchase that resolved `"pending"` waits |
 
 `onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
 
@@ -216,9 +231,9 @@ offers, but the app launches.
 
 ## Turn errors into messages
 
-Pass `onError: captureException`, as the Setup does. With `@byarcadia-app/error-reporting`, the app's
-`Operation` union lists each operation it reports by the Package's bare name, such as `"purchase"`
-and `"restore"`, as [ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)
+Pass `onError` through `shouldReportPaymentsError`, as the Setup's `reportPayments` does. With
+`@byarcadia-app/error-reporting`, the app's `Operation` union lists each operation it reports, such
+as `"payments.purchase"` and `"payments.restore"`, as [ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)
 says. [Errors](#errors) decides per operation whether the app reports it, shows it or lets it pass,
 and which message the person sees: the app's own copy, from its i18n strings, as the Package ships
 no strings.
@@ -251,6 +266,7 @@ interface PaymentsError {
 | `"trialEligibility"`    | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
 | `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restore` resolves `"failed"`                     |
 | `"customerInfoUpdated"` | none                       | your `onCustomerInfoUpdated` throws                                           | none                                              |
+| `"purchaseApproved"`    | none                       | your `onPurchaseApproved` throws                                              | none                                              |
 | `"trackEvent"`          | none                       | your `onTrackEvent` throws                                                    | none                                              |
 
 A throw from one of your own callbacks is not a store failure. The Package settles the store's
@@ -262,22 +278,31 @@ So is a throw from your callback when you passed no `onError`: the Package never
 handler treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the
 event, so pass `onError` in production.
 
-A minor release may add an operation while the Package is 0.x, so keep a `default` branch in a
-`switch` over `operation` (`PaymentsOperation`). The app's own `Operation` union lists each one it
-reports. Decide per operation whether the app reports it, shows it or lets it pass:
+Each operation is reported, shown or let pass. `shouldReportPaymentsError(cause, { operation,
+isConfigured })` holds this policy, so the app's `onError` passes each failure through it:
+
+Setup's `reportPayments` shows the call, with `isConfigured` set right after `Purchases.configure`.
 
 - Report `"purchase"` and `"restore"` with `cause`, the SDK's own error.
-- Show `"offerings"` and `"customerInfo"`, the reads that fail offline, rather than report them.
-  `useOfferings().error` drives a retry that calls `refetch()`;
-  `usePayments().customerInfoError` says the entitlement is unknown.
+- Show `"offerings"` and `"customerInfo"` that fail offline, with the SDK's `NETWORK_ERROR` or
+  `OFFLINE_CONNECTION_ERROR`, rather than report them. `useOfferings().error`, or `isLate` for a
+  load that hangs, drives a retry that calls `refetch()`; `usePayments().customerInfoError` says the
+  entitlement is unknown. Report one that fails with any other code, such as a revoked key.
 - Let `"trialEligibility"` pass: the offers load, each without a trial.
 - `"init"` means the app rendered the provider before it configured RevenueCat, or skipped
   `Purchases.configure` for a missing key or a Test Store key in a Release build. `refetch()`
-  loads nothing then. Fix the setup in development; in a Release build, report it.
+  loads nothing then: hide the purchase, or say it is unavailable. Report it once the app
+  configured RevenueCat; without a key, the failure is the app's choice.
+- Report a throw from the app's own callback, named after it.
+
+The app's own `Operation` union lists each operation it reports. A minor release may add an
+operation while the Package is 0.x, and the policy's `switch` covers it in the same release.
 
 The person sees a message from the outcome, not from `onError`, in the app's own copy: show an
-alert for `"failed"` from `purchase` and `restore`, and a notice for `"nothingFound"`. A purchase the
-person cancels resolves `"cancelled"`, and `"busy"` needs no message.
+alert for `"failed"` from `purchase` and `restore`, a waiting state for `"pending"`, and a notice for
+`"nothingFound"`. A `"failed"` purchase may have been charged, such as when the store completed it
+and the entitlement stayed inactive, so its alert points to Restore rather than promising no charge.
+A purchase the person cancels resolves `"cancelled"`, and `"busy"` needs no message.
 
 <!-- /README.md#errors -->
 
@@ -302,6 +327,23 @@ The changelog is the migration guide, and it ships in the Package:
 5. Rename each tracked event the changelog renames in the app's analytics registry and its
    dashboards.
 6. Run the app's type check and tests, then the app.
+
+### Ask to Buy in 0.9.0
+
+0.9.0 resolves a purchase the store holds for approval as `"pending"`, where 0.8.0 resolved
+`"failed"` and reported it:
+
+1. Give each `switch` over `PurchaseOutcome` a `"pending"` case that shows a waiting state, never a
+   failure.
+2. With `@byarcadia-app/analytics`, declare `paywall_purchase_pending` in the registry with the
+   props of `paywall_purchase_package`, and add its `case` to the `onTrackEvent` handler.
+3. Pass `onPurchaseApproved` to tell the person when the approval arrives, such as a toast.
+4. Replace a hand-written `switch` over `operation` in `onError` with `shouldReportPaymentsError`,
+   and add `"purchaseApproved"` where the app's `Operation` union names the Package's operations.
+5. A paywall that shows "offline" after a timer of its own passes `lateAfterMs` to `useOfferings`
+   and reads `isLate`.
+6. A test double that implements `PaymentsPurchases` by hand adds `PAYMENT_PENDING_ERROR: "20"` to
+   its `PURCHASES_ERROR_CODE`.
 
 ### The Lifetime plans of 0.8.0
 
@@ -376,12 +418,14 @@ show, such as a screen for Pro, and never before the whole app renders.
 const { isLoading, error, refetch, monthlyOffer, annualOffer, annualHasTrial } = useOfferings();
 ```
 
-It loads once the provider is ready, from the offerings the provider's `offerings` prop names. The
-one option, `refetchKey` (`string | number`), loads again when it changes.
+It loads once the provider is ready, from the offerings the provider's `offerings` prop names. Two
+options: `refetchKey` (`string | number`) loads again when it changes, and `lateAfterMs` (`number`)
+sets how long a load runs before `isLate` turns `true`.
 
 | field                              | meaning                                                                                                                                                  |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `isLoading`                        | `true` from the first render until the first load settles, and during each later load; `false` at once when the provider failed to start                 |
+| `isLate`                           | a load has run `lateAfterMs` without settling, such as a price that never comes offline; `refetch` counts again; `false` without the option              |
 | `error`                            | the provider's `initError`, or else the last load's `OFFERINGS_FAILED`, which a load that succeeds clears                                                |
 | `refetch`                          | loads again, such as from a retry button                                                                                                                 |
 | `monthlyOffer`, `annualOffer`      | the `MONTHLY` and `ANNUAL` packages of the default offering                                                                                              |
@@ -466,6 +510,7 @@ which feeds the purchase events: `"monthly"`, `"annual"` or `"lifetime"` from th
 | action     | outcome          | when                                                                 | event tracked after the start | `onError`                                                  |
 | ---------- | ---------------- | -------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
 | `purchase` | `"purchased"`    | the store completed it and the entitlement is active                 | `paywall_purchase_success`    | none                                                       |
+| `purchase` | `"pending"`      | the store holds it for approval, such as Ask to Buy                  | `paywall_purchase_pending`    | none                                                       |
 | `purchase` | `"cancelled"`    | the person cancelled                                                 | `paywall_purchase_cancelled`  | none                                                       |
 | `purchase` | `"failed"`       | the store threw, or completed it with the entitlement still inactive | `paywall_purchase_failed`     | `"purchase"`: `PURCHASE_FAILED` or `PURCHASE_NOT_ENTITLED` |
 | `restore`  | `"restored"`     | the entitlement comes back                                           | `restore_purchases_success`   | none                                                       |
@@ -477,6 +522,12 @@ An action runs in this order: `pending` is set, the start event (`paywall_purcha
 `restore_purchases`) is tracked, the store is called, customer info is applied (the app's
 `onCustomerInfoUpdated`), the outcome is named and a failure reaches `onError`, the outcome event is
 tracked, `pending` clears, and the promise resolves.
+
+A `"pending"` purchase has not granted the entitlement. With Ask to Buy a parent approves it later,
+maybe on another device; the transaction then arrives through the SDK's listener, `isPro` turns
+`true`, and the provider calls `onPurchaseApproved` once. A purchase or restore that grants the
+entitlement first answers the person, and the callback is not called. The app shows the person a
+waiting state for `"pending"`, never a failure.
 
 One purchase or restore runs at a time under a `PaymentsProvider`, from any screen. A call while one
 runs, even two taps in one frame or a restore from a second screen while the paywall purchases,

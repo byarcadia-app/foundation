@@ -21,8 +21,8 @@ import {
   type PendingAction,
 } from "./internals.ts";
 
-const isCancellation = (error: unknown, cancelledCode: string): error is { code: string } =>
-  typeof error === "object" && error !== null && "code" in error && error.code === cancelledCode;
+const hasCode = (error: unknown, code: string): error is { code: string } =>
+  typeof error === "object" && error !== null && "code" in error && error.code === code;
 
 /** A later task hands the error to React Native's global handler, and Sentry with it (ADR 0007). */
 const rethrowLater = (cause: unknown): void => {
@@ -114,6 +114,8 @@ export const PaymentsProvider = <Source extends string = never>({
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
   const customerInfoVersion = useRef(0);
+  // A purchase resolved `"pending"`: the entitlement that arrives next is its approval.
+  const awaitsApproval = useRef(false);
 
   // The SDK listener and the actions read these through a ref, so a new callbacks object or
   // entitlement name never starts the provider again.
@@ -193,6 +195,13 @@ export const PaymentsProvider = <Source extends string = never>({
           expirationDate: newExpirationDate,
         });
       });
+
+      if (newIsPro && awaitsApproval.current) {
+        awaitsApproval.current = false;
+        callApp("purchaseApproved", () => {
+          latest.current.callbacks?.onPurchaseApproved?.();
+        });
+      }
     },
     [update, callApp],
   );
@@ -276,8 +285,12 @@ export const PaymentsProvider = <Source extends string = never>({
       try {
         result = await purchases.purchasePackage(pack);
       } catch (error: unknown) {
-        if (isCancellation(error, purchases.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR)) {
+        if (hasCode(error, purchases.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR)) {
           return "cancelled";
+        }
+        if (hasCode(error, purchases.PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR)) {
+          awaitsApproval.current = true;
+          return "pending";
         }
 
         onError(errors.PURCHASE_FAILED(error, pack));
@@ -285,6 +298,8 @@ export const PaymentsProvider = <Source extends string = never>({
         return "failed";
       }
 
+      // The store completed this purchase: it is no one's approval.
+      awaitsApproval.current = false;
       updateCustomerInformation(result.customerInfo);
 
       if (result.customerInfo.entitlements.active[latest.current.entitlementName] === undefined) {
@@ -309,6 +324,8 @@ export const PaymentsProvider = <Source extends string = never>({
       return "failed";
     }
 
+    // A restore that finds the entitlement answers the person, not an approval.
+    awaitsApproval.current = false;
     updateCustomerInformation(info);
 
     return info.entitlements.active[latest.current.entitlementName] === undefined

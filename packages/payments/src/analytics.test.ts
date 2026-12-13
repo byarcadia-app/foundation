@@ -22,6 +22,7 @@ const events = {
   paywall_subscription_type_changed: plan,
   paywall_purchase_package: purchase,
   paywall_purchase_success: purchase,
+  paywall_purchase_pending: purchase,
   paywall_purchase_cancelled: purchase,
   paywall_purchase_failed: purchase,
   paywall_close_button_pressed: screen,
@@ -49,6 +50,9 @@ const trackPayments: OnTrackEvent = (name, params) => {
       track(name, params);
       break;
     case "paywall_purchase_success":
+      track(name, params);
+      break;
+    case "paywall_purchase_pending":
       track(name, params);
       break;
     case "paywall_purchase_cancelled":

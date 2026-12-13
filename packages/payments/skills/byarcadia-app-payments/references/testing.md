@@ -48,7 +48,8 @@ The fake implements `PaymentsPurchases`: the calls the Package makes and the enu
 other SDK method is `undefined` on it, and it has no `configure` or `setLogLevel`: the app configures
 the real SDK at its root, outside the provider. The module also exports the SDK's enums
 `INTRO_ELIGIBILITY_STATUS` whole, `PURCHASES_ERROR_CODE` with `PURCHASE_CANCELLED_ERROR`,
-`STORE_PROBLEM_ERROR`, `NETWORK_ERROR` and `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`, and
+`STORE_PROBLEM_ERROR`, `NETWORK_ERROR`, `PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR`,
+`PAYMENT_PENDING_ERROR` and `OFFLINE_CONNECTION_ERROR`, and
 `PACKAGE_TYPE` with `ANNUAL`, `MONTHLY` and `LIFETIME`.
 
 | fixture                                                  | builds                                                                                               |

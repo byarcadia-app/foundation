@@ -41,6 +41,8 @@ export const usePurchaseFlow = <Source extends string = never>(
 
         if (outcome === "purchased") {
           onTrackEvent("paywall_purchase_success", params);
+        } else if (outcome === "pending") {
+          onTrackEvent("paywall_purchase_pending", params);
         } else if (outcome === "cancelled") {
           onTrackEvent("paywall_purchase_cancelled", params);
         } else {
