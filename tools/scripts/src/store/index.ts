@@ -5,7 +5,7 @@ export { appIdOf } from "./app.ts";
 export { ASC_VERSION, AscError, ascWith, spawnAsc } from "./asc.ts";
 export type { Asc, Exit, Runner } from "./asc.ts";
 export { allowSlowPages, pointAt, readEqualized, readLadder } from "./pricing/schedule.ts";
-export type { Point } from "./pricing/schedule.ts";
+export type { Point, Priced } from "./pricing/schedule.ts";
 export { Refusal, repositoryRoot, runScript, shownPath } from "./script.ts";
 export {
   pricesSchema,

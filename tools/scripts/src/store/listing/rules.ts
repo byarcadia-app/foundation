@@ -123,8 +123,19 @@ export function blockedTermsIn(text: string, terms: string[]): string[] {
   });
 }
 
+// A term that opens with `indexed:` is checked only in the fields the App Store's search indexes,
+// so the description may still name it, as a "Not affiliated with" line must.
+const INDEXED_ONLY = "indexed:";
+const INDEXED_FIELDS: ReadonlySet<string> = new Set(["name", "subtitle", "keywords"]);
+
+/** `line` without its `indexed:` scope, and whether it carried one. */
+function scoped(line: string): { term: string; indexedOnly: boolean } {
+  const indexedOnly = line.startsWith(INDEXED_ONLY);
+  return { term: indexedOnly ? line.slice(INDEXED_ONLY.length).trim() : line, indexedOnly };
+}
+
 // A term that folds to nothing is inside every text.
-const holdsNothing = (line: string): boolean => fold(unmarked(line).stem) === "";
+const holdsNothing = (line: string): boolean => fold(unmarked(scoped(line).term).stem) === "";
 
 /** `term`, and the words of `text` it sits in as written, so a match inside an unrelated word shows. */
 function describeMatch(text: string, term: string): string {
@@ -155,7 +166,11 @@ function blockedTerms(
     if (!value) {
       return [];
     }
-    return blockedTermsIn(value, terms).map((term): Finding => ({
+    const applies = terms.flatMap((line) => {
+      const { term, indexedOnly } = scoped(line);
+      return indexedOnly && !INDEXED_FIELDS.has(name) ? [] : [term];
+    });
+    return blockedTermsIn(value, applies).map((term): Finding => ({
       file,
       field: name,
       rule: "blocked term",

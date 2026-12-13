@@ -42,7 +42,7 @@ describe("storeToday", () => {
 describe("readBaseTerritory", () => {
   it("reads the schedule's base territory", () => {
     const { asc, calls } = fakeStore({ manual: {}, ladders: {} });
-    assert.equal(readBaseTerritory(asc, ASC_APP_ID), "USA");
+    assert.equal(readBaseTerritory(asc, { app: ASC_APP_ID }), "USA");
     assert.deepEqual(calls, [
       "api GET /v1/appPriceSchedules/1000000001/baseTerritory --output json",
     ]);
@@ -59,7 +59,7 @@ describe("readManualPrices", () => {
       ],
       ladders: {},
     });
-    assert.deepEqual(readManualPrices(asc, ASC_APP_ID, "2026-12-09"), [
+    assert.deepEqual(readManualPrices(asc, { app: ASC_APP_ID }, "2026-12-09"), [
       { territory: "USA", price: "4.99", startDate: null, endDate: null },
       { territory: "POL", price: "24.99", startDate: null, endDate: null },
       { territory: "POL", price: "19.99", startDate: "2027-01-01", endDate: null },
@@ -79,11 +79,11 @@ describe("readManualPrices", () => {
       ],
       included: [{ type: "appPricePoints", id: "p", attributes: { customerPrice: "3.99" } }],
     }));
-    assert.deepEqual(readManualPrices(asc, ASC_APP_ID, "2026-12-09"), []);
+    assert.deepEqual(readManualPrices(asc, { app: ASC_APP_ID }, "2026-12-09"), []);
   });
   it("refuses a reply that runs past one page", () => {
     const { asc } = fakeAsc(() => ({ data: [], included: [], links: { next: "https://next" } }));
-    assert.throws(() => readManualPrices(asc, ASC_APP_ID), Refusal);
+    assert.throws(() => readManualPrices(asc, { app: ASC_APP_ID }), Refusal);
   });
 });
 
@@ -96,7 +96,7 @@ const row = (price: string) => ({
 
 describe("readLadder and pointAt", () => {
   const { asc, calls } = fakeStore({ manual: {}, ladders: { IND: ["199.0", "149.0"] } });
-  const ladder = readLadder(asc, ASC_APP_ID, "IND");
+  const ladder = readLadder(asc, { app: ASC_APP_ID }, "IND");
   it("lists a territory's paid price points, cheapest first", () => {
     assert.deepEqual(
       ladder.map((point) => point.price),
@@ -114,7 +114,7 @@ describe("readLadder and pointAt", () => {
         : { data: [row("1.99")], links: { next } },
     );
     assert.deepEqual(
-      readLadder(paged.asc, ASC_APP_ID, "USA").map((point) => point.price),
+      readLadder(paged.asc, { app: ASC_APP_ID }, "USA").map((point) => point.price),
       ["0.99", "1.99"],
     );
     assert.equal(paged.calls[1], `api GET ${next} --output json`);
@@ -126,6 +126,20 @@ describe("readLadder and pointAt", () => {
 });
 
 describe("readEqualized", () => {
+  it("reads an in-app purchase's price point from its own equalizations", () => {
+    const { asc, calls } = fakeStore({
+      kind: "inAppPurchase",
+      manual: {},
+      ladders: {},
+      equalized: { POL: "24.99" },
+    });
+    const usa = { id: "usa", cents: 499, price: "4.99" };
+    assert.deepEqual(
+      readEqualized(asc, usa, { inAppPurchase: "6400000001" }),
+      new Map([["POL", 2499]]),
+    );
+    assert.match(calls[0] ?? "", /^api GET \/v1\/inAppPurchasePricePoints\/usa\/equalizations /);
+  });
   it("reads each territory's equalized price in cents", () => {
     const { asc } = fakeStore({
       manual: {},
@@ -150,9 +164,9 @@ describe("replaceSchedule", () => {
   ]);
   it("posts one schedule of every price by hand, from today on", () => {
     const { asc, sent } = fakeStore({ manual: {}, ladders: {} });
-    replaceSchedule(asc, ASC_APP_ID, { base: "USA", points });
-    assert.deepEqual(sent.bodies, [scheduleBody(ASC_APP_ID, { base: "USA", points })]);
-    assert.deepEqual(scheduleBody(ASC_APP_ID, { base: "USA", points }), {
+    replaceSchedule(asc, { app: ASC_APP_ID }, { base: "USA", points });
+    assert.deepEqual(sent.bodies, [scheduleBody({ app: ASC_APP_ID }, { base: "USA", points })]);
+    assert.deepEqual(scheduleBody({ app: ASC_APP_ID }, { base: "USA", points }), {
       data: {
         type: "appPriceSchedules",
         attributes: {},
@@ -183,9 +197,25 @@ describe("replaceSchedule", () => {
       ],
     });
   });
+  it("names an in-app purchase's schedule, prices and points for its write", () => {
+    const iap = { inAppPurchase: "6400000001" };
+    const { data, included } = scheduleBody(iap, { base: "USA", points });
+    assert.equal(data.type, "inAppPurchasePriceSchedules");
+    assert.deepEqual(data.relationships?.inAppPurchase, {
+      data: { type: "inAppPurchases", id: "6400000001" },
+    });
+    assert.deepEqual(included[0], {
+      type: "inAppPurchasePrices",
+      id: "${price-USA}",
+      attributes: { startDate: null, endDate: null },
+      relationships: {
+        inAppPurchasePricePoint: { data: { type: "inAppPurchasePricePoints", id: "u" } },
+      },
+    });
+  });
   it("never posts a schedule without its base territory's price", () => {
     const { asc, sent } = fakeStore({ manual: {}, ladders: {} });
-    assert.throws(() => replaceSchedule(asc, ASC_APP_ID, { base: "CAN", points }));
+    assert.throws(() => replaceSchedule(asc, { app: ASC_APP_ID }, { base: "CAN", points }));
     assert.deepEqual(sent.bodies, []);
   });
 });

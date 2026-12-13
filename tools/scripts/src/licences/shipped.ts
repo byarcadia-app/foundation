@@ -75,7 +75,13 @@ export function exportedSources(run: Run): string[] {
 
 const ExpoModules = z.object({
   modules: z.array(
-    z.object({ packageName: z.string(), packageVersion: z.string(), debugOnly: z.boolean() }),
+    z.object({
+      packageName: z.string(),
+      packageVersion: z.string(),
+      debugOnly: z.boolean(),
+      // `$local` marks a module of the app's own `modules/`, which no package installs.
+      exportedPackageName: z.optional(z.string()),
+    }),
   ),
 });
 const NativeModules = z.object({
@@ -90,7 +96,8 @@ const NativeModules = z.object({
 
 /**
  * The `name@version` of each package whose native code autolinking builds into the release app: a
- * package such as `expo-font` ships native code the JS bundle may never import.
+ * package such as `expo-font` ships native code the JS bundle may never import. A local module of
+ * the app's `modules/` is the app's own work, not a package's.
  */
 export function nativePackages(run: Run, tree: Tree): Set<string> {
   const autolink = <Schema extends z.ZodMiniType>(command: string, schema: Schema) =>
@@ -101,7 +108,7 @@ export function nativePackages(run: Run, tree: Tree): Set<string> {
   const community = autolink("react-native-config", NativeModules);
   return new Set([
     ...expo.modules
-      .filter((module) => !module.debugOnly)
+      .filter((module) => !module.debugOnly && module.exportedPackageName !== "$local")
       .map((module) => `${module.packageName}@${module.packageVersion}`),
     ...Object.values(community.dependencies)
       .filter((dependency) => dependency.platforms.ios != null)

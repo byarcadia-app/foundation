@@ -161,6 +161,18 @@ describe("checkVersion", () => {
       { file, field: "whatsNew", rule: "blocked term", detail: "`shade map`" },
     ]);
   });
+  it("checks an `indexed:` term in the indexed fields only, so the description may name it", () => {
+    const fields = {
+      keywords: "labels,avery,envelopes",
+      description: "Not affiliated with or endorsed by Avery.",
+    };
+    expect(checkVersion(file, fields, ["indexed: avery"])).toEqual([
+      { file, field: "keywords", rule: "blocked term", detail: "`avery` in `avery`" },
+    ]);
+    expect(checkAppInfo(file, { subtitle: "Labels for Avery sheets" }, ["indexed:avery"])).toEqual([
+      { file, field: "subtitle", rule: "blocked term", detail: "`avery` in `Avery`" },
+    ]);
+  });
   it("names the word a term sits in when the text keeps its accents as separate marks (NFD)", () => {
     const fields = { promotionalText: "Nuevos hábitos".normalize("NFD") };
     expect(checkVersion(file, fields, ["habit"])).toEqual([
