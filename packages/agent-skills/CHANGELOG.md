@@ -1,5 +1,11 @@
 # @byarcadia-app/agent-skills
 
+## 0.4.3
+
+### Patch Changes
+
+- e86df30: The `byarcadia-app-app-setup` skill keeps the config files of step 2 in `references/config-files.md`, one heading per file, so its `SKILL.md` stays within 500 lines.
+
 ## 0.4.2
 
 ### Patch Changes
