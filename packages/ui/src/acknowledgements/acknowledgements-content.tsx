@@ -21,6 +21,8 @@ export type FeaturedAcknowledgementsContentClassNames = {
   card?: string | undefined;
   /** The hairline between two rows. */
   separator?: string | undefined;
+  /** A row itself; an `active:` class holds while it is pressed. */
+  row?: string | undefined;
   /** A row's name, or its label. */
   rowName?: string | undefined;
   /** A row's credit, with its versions. */
@@ -46,6 +48,8 @@ export type AcknowledgementsContentProps = AcknowledgementsScrollProps & {
   header?: ReactNode;
   /** Under the list, such as what a row opens. */
   note?: string;
+  /** At the end of each row, in place of HeroUI's chevron, such as an `IconSymbol` of the app's. */
+  chevron?: ReactNode;
   labels: AcknowledgementsLabels;
   /** A row's tap, with the `entry` param `LicenceContent` reads back, such as `router.navigate`'s. */
   onOpenLicence: (entry: string) => void;
@@ -80,7 +84,10 @@ type WorkRowProps = {
   labels: AcknowledgementsLabels;
   /** Whether the row names its versions, for a name the list holds more than once. */
   hasVersions: boolean;
-  classNames: Pick<FeaturedAcknowledgementsContentClassNames, "rowName" | "rowCredit"> | undefined;
+  classNames:
+    | Pick<FeaturedAcknowledgementsContentClassNames, "row" | "rowName" | "rowCredit">
+    | undefined;
+  chevron: ReactNode;
   onOpenLicence: (entry: string) => void;
 };
 
@@ -92,6 +99,7 @@ function WorkRow({
   labels,
   hasVersions,
   classNames,
+  chevron,
   onOpenLicence,
 }: WorkRowProps): ReactNode {
   const lines = [creditOf(work, labels), hasVersions ? versionsOf(work, labels) : undefined].filter(
@@ -102,8 +110,13 @@ function WorkRow({
     <SettingsRow
       title={label}
       subtitle={lines.join("\n")}
-      classNames={{ title: classNames?.rowName, subtitle: classNames?.rowCredit }}
+      classNames={{
+        row: classNames?.row,
+        title: classNames?.rowName,
+        subtitle: classNames?.rowCredit,
+      }}
       suffix="push"
+      control={chevron}
       accessibilityLabel={[label, ...lines].join(", ")}
       onPress={() => {
         onOpenLicence(String(index));
@@ -122,6 +135,7 @@ export function AcknowledgementsContent({
   note,
   labels,
   classNames,
+  chevron,
   onOpenLicence,
   ...scroll
 }: AcknowledgementsContentProps): ReactNode {
@@ -166,6 +180,7 @@ export function AcknowledgementsContent({
             labels={labels}
             hasVersions={repeated.has(item.name)}
             classNames={classNames}
+            chevron={chevron}
             onOpenLicence={onOpenLicence}
           />
         </View>
@@ -185,6 +200,8 @@ export type FeaturedAcknowledgementsContentProps = AcknowledgementsScrollProps &
   allLabel: (count: number) => string;
   /** Under the row that opens every licence. */
   allNote?: string;
+  /** At the end of each row, in place of HeroUI's chevron, such as an `IconSymbol` of the app's. */
+  chevron?: ReactNode;
   /** A featured row's tap, with the `entry` param `LicenceContent` reads back. */
   onOpenLicence: (entry: string) => void;
   /** The tap on the row that opens every licence, such as to an `AcknowledgementsContent`. */
@@ -204,6 +221,7 @@ export function FeaturedAcknowledgementsContent({
   onOpenLicence,
   onOpenAll,
   classNames,
+  chevron,
   contentContainerClassName,
   ...scroll
 }: FeaturedAcknowledgementsContentProps): ReactNode {
@@ -233,6 +251,7 @@ export function FeaturedAcknowledgementsContent({
                   labels={labels}
                   hasVersions={false}
                   classNames={classNames}
+                  chevron={chevron}
                   onOpenLicence={onOpenLicence}
                 />
               ))}
@@ -243,8 +262,9 @@ export function FeaturedAcknowledgementsContent({
             {...(allNote === undefined ? {} : { note: allNote })}>
             <SettingsRow
               title={allLabel(list.works.length)}
-              classNames={{ title: classNames?.rowName }}
+              classNames={{ row: classNames?.row, title: classNames?.rowName }}
               suffix="push"
+              control={chevron}
               onPress={onOpenAll}
             />
           </SettingsSection>

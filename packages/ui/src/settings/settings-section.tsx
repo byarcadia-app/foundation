@@ -31,6 +31,8 @@ const TITLE_CLASS: Record<SettingsRowVariant, string> = {
 
 /** A row's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 export type SettingsRowClassNames = {
+  /** The row itself; an `active:` class holds while it is pressed. */
+  row?: string | undefined;
   title?: string | undefined;
   subtitle?: string | undefined;
 };
@@ -100,7 +102,7 @@ export function SettingsRow({
       accessibilityState={accessibilityState}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      className="min-h-[52px] gap-x-3 px-4 py-2.5">
+      className={cn("min-h-[52px] gap-x-3 px-4 py-2.5", classNames?.row) ?? ""}>
       {icon === undefined ? null : (
         <ListGroup.ItemPrefix>
           <IconSymbol name={icon} size={ROW_ICON_SIZE} color="accent" />

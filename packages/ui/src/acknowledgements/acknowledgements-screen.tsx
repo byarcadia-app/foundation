@@ -28,7 +28,10 @@ export type AcknowledgementsClassNames = AcknowledgementsContentClassNames & {
 };
 
 export type AcknowledgementsScreenProps = AcknowledgementsSheetProps &
-  Pick<AcknowledgementsContentProps, "acknowledgements" | "note" | "labels" | "onOpenLicence"> & {
+  Pick<
+    AcknowledgementsContentProps,
+    "acknowledgements" | "note" | "labels" | "chevron" | "onOpenLicence"
+  > & {
     classNames?: AcknowledgementsClassNames;
     /** The large title, such as "Acknowledgements" or "All licences". */
     title: string;
@@ -48,6 +51,7 @@ export function AcknowledgementsScreen({
   note,
   labels,
   classNames,
+  chevron,
   onOpenLicence,
   ...sheet
 }: AcknowledgementsScreenProps): ReactNode {
@@ -59,6 +63,7 @@ export function AcknowledgementsScreen({
         {...(note === undefined ? {} : { note })}
         labels={labels}
         {...(classNames === undefined ? {} : { classNames })}
+        chevron={chevron}
         onOpenLicence={onOpenLicence}
       />
     </SettingsSheet>
@@ -68,7 +73,13 @@ export function AcknowledgementsScreen({
 export type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps &
   Pick<
     FeaturedAcknowledgementsContentProps,
-    "acknowledgements" | "labels" | "allLabel" | "allNote" | "onOpenLicence" | "onOpenAll"
+    | "acknowledgements"
+    | "labels"
+    | "allLabel"
+    | "allNote"
+    | "chevron"
+    | "onOpenLicence"
+    | "onOpenAll"
   > & {
     classNames?: FeaturedAcknowledgementsClassNames;
     /** The large title, such as "Acknowledgements". */
@@ -93,6 +104,7 @@ export function FeaturedAcknowledgementsScreen({
   labels,
   allLabel,
   allNote,
+  chevron,
   onOpenLicence,
   onOpenAll,
   classNames,
@@ -107,6 +119,7 @@ export function FeaturedAcknowledgementsScreen({
         allLabel={allLabel}
         {...(allNote === undefined ? {} : { allNote })}
         {...(classNames === undefined ? {} : { classNames })}
+        chevron={chevron}
         onOpenLicence={onOpenLicence}
         onOpenAll={onOpenAll}
       />

@@ -288,6 +288,8 @@ type FeaturedAcknowledgementsContentClassNames = {
   card?: string | undefined;
   /** The hairline between two rows. */
   separator?: string | undefined;
+  /** A row itself; an `active:` class holds while it is pressed. */
+  row?: string | undefined;
   /** A row's name, or its label. */
   rowName?: string | undefined;
   /** A row's credit, with its versions. */
@@ -311,6 +313,8 @@ type AcknowledgementsContentProps = AcknowledgementsScrollProps & {
   header?: ReactNode;
   /** Under the list, such as what a row opens. */
   note?: string;
+  /** At the end of each row, in place of HeroUI's chevron, such as an `IconSymbol` of the app's. */
+  chevron?: ReactNode;
   labels: AcknowledgementsLabels;
   /** A row's tap, with the `entry` param `LicenceContent` reads back, such as `router.navigate`'s. */
   onOpenLicence: (entry: string) => void;
@@ -319,7 +323,7 @@ type AcknowledgementsContentProps = AcknowledgementsScrollProps & {
  * Every work that ships inside the app, each row opening its licence: the list alone, which is its
  * own scroll view, for a frame of the app's own.
  */
-export declare function AcknowledgementsContent({ acknowledgements, header, note, labels, classNames, onOpenLicence, ...scroll }: AcknowledgementsContentProps): ReactNode;
+export declare function AcknowledgementsContent({ acknowledgements, header, note, labels, classNames, chevron, onOpenLicence, ...scroll }: AcknowledgementsContentProps): ReactNode;
 type FeaturedAcknowledgementsContentProps = AcknowledgementsScrollProps & {
   classNames?: FeaturedAcknowledgementsContentClassNames;
   /** The app's list, from `createAcknowledgements`, with its `featured` works. */
@@ -331,6 +335,8 @@ type FeaturedAcknowledgementsContentProps = AcknowledgementsScrollProps & {
   allLabel: (count: number) => string;
   /** Under the row that opens every licence. */
   allNote?: string;
+  /** At the end of each row, in place of HeroUI's chevron, such as an `IconSymbol` of the app's. */
+  chevron?: ReactNode;
   /** A featured row's tap, with the `entry` param `LicenceContent` reads back. */
   onOpenLicence: (entry: string) => void;
   /** The tap on the row that opens every licence, such as to an `AcknowledgementsContent`. */
@@ -340,7 +346,7 @@ type FeaturedAcknowledgementsContentProps = AcknowledgementsScrollProps & {
  * The few works the app is built on, then the row that opens every licence: the short list alone,
  * which is its own scroll view, for a frame of the app's own.
  */
-export declare function FeaturedAcknowledgementsContent({ acknowledgements, header, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, contentContainerClassName, ...scroll }: FeaturedAcknowledgementsContentProps): ReactNode;
+export declare function FeaturedAcknowledgementsContent({ acknowledgements, header, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, chevron, contentContainerClassName, ...scroll }: FeaturedAcknowledgementsContentProps): ReactNode;
 /** The featured screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type FeaturedAcknowledgementsClassNames = FeaturedAcknowledgementsContentClassNames & {
   /** The large title. */
@@ -351,20 +357,20 @@ type AcknowledgementsClassNames = AcknowledgementsContentClassNames & {
   /** The large title. */
   title?: string | undefined;
 };
-type AcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<AcknowledgementsContentProps, "acknowledgements" | "note" | "labels" | "onOpenLicence"> & {
+type AcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<AcknowledgementsContentProps, "acknowledgements" | "note" | "labels" | "chevron" | "onOpenLicence"> & {
   classNames?: AcknowledgementsClassNames;
   /** The large title, such as "Acknowledgements" or "All licences". */
   title: string;
 };
 /** Every work that ships inside the app, each row opening its licence. */
-export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, classNames, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
-type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<FeaturedAcknowledgementsContentProps, "acknowledgements" | "labels" | "allLabel" | "allNote" | "onOpenLicence" | "onOpenAll"> & {
+export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, classNames, chevron, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
+type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<FeaturedAcknowledgementsContentProps, "acknowledgements" | "labels" | "allLabel" | "allNote" | "chevron" | "onOpenLicence" | "onOpenAll"> & {
   classNames?: FeaturedAcknowledgementsClassNames;
   /** The large title, such as "Acknowledgements". */
   title: string;
 };
 /** The few works the app is built on, then the row that opens every licence. */
-export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
+export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, chevron, onOpenLicence, onOpenAll, classNames, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
 /** The licence content's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type LicenceContentClassNames = {
   /** The lines over the licence text: the work's credit and its versions. */
@@ -876,6 +882,8 @@ type RowValue = {
 type SettingsRowVariant = "default" | "link";
 /** A row's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type SettingsRowClassNames = {
+  /** The row itself; an `active:` class holds while it is pressed. */
+  row?: string | undefined;
   title?: string | undefined;
   subtitle?: string | undefined;
 };
