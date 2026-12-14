@@ -1,5 +1,6 @@
 import type { ButtonRootProps, PressableFeedbackProps, ThemeColor } from "heroui-native";
 import type { ReactElement, ReactNode } from "react";
+import { twMerge } from "tailwind-merge";
 
 export type RenderedButton = {
   /** HeroUI's own type: the stand-in keeps what it is given, and HeroUI reads it. */
@@ -65,9 +66,9 @@ export function useThemeColor(color: ThemeColor): string {
   return themeValue(color);
 }
 
-/** HeroUI's `cn`, without the tailwind-merge pass: the classes, in order, without the falsy ones. */
+/** HeroUI's `cn` without its two class groups of its own: the classes, merged by tailwind-merge. */
 export function cn(...classes: (string | false | null | undefined)[]): string {
-  return classes.filter(Boolean).join(" ");
+  return twMerge(classes.filter(Boolean).join(" "));
 }
 
 export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["animation"] };
@@ -216,8 +217,8 @@ export const ListGroup: typeof ListGroupRoot & {
 });
 
 /** HeroUI's `Separator`: the hairline between two rows. */
-export function Separator(): ReactElement {
-  return <hr />;
+export function Separator({ className }: { className?: string }): ReactElement {
+  return <hr className={className} />;
 }
 
 type SwitchStandInProps = {

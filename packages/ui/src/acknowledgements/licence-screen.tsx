@@ -1,3 +1,4 @@
+import { cn } from "heroui-native";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import * as z from "zod/mini";
@@ -12,7 +13,20 @@ import type { AcknowledgementsLabels, AcknowledgementsSheetProps } from "./label
 import type { Acknowledgement } from "./schema.ts";
 import { labelOf, paragraphsOf } from "./works.ts";
 
+/** The licence screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+export type LicenceClassNames = {
+  /** The large title. */
+  title?: string | undefined;
+  /** The lines under the title: the work's credit and its versions. */
+  credit?: string | undefined;
+  /** The card the licence text sits in. */
+  licenceCard?: string | undefined;
+  /** Each paragraph of the licence text. */
+  licenceText?: string | undefined;
+};
+
 export type LicenceScreenProps = AcknowledgementsSheetProps & {
+  classNames?: LicenceClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
   /** The route's `entry` param, as `onOpenLicence` handed it over; parsed here. */
@@ -37,21 +51,22 @@ function LicenceHead({
   label,
   work,
   labels,
+  classNames,
 }: {
   label: string;
   work: Acknowledgement;
   labels: AcknowledgementsLabels;
+  classNames: LicenceClassNames | undefined;
 }): ReactNode {
   const { onParentLayout } = useLargeTitle();
   const versions = versionsOf(work, labels);
+  const creditClassName = cn("px-2 text-[15px] leading-5 text-muted", classNames?.credit) ?? "";
 
   return (
     <View className="gap-1" {...(onParentLayout === undefined ? {} : { onLayout: onParentLayout })}>
-      <SettingsTitle title={label} />
-      <Text className="px-2 text-[15px] leading-5 text-muted">{creditOf(work, labels)}</Text>
-      {versions === undefined ? null : (
-        <Text className="px-2 text-[15px] leading-5 text-muted">{versions}</Text>
-      )}
+      <SettingsTitle title={label} className={classNames?.title} />
+      <Text className={creditClassName}>{creditOf(work, labels)}</Text>
+      {versions === undefined ? null : <Text className={creditClassName}>{versions}</Text>}
     </View>
   );
 }
@@ -66,6 +81,7 @@ export function LicenceScreen({
   labels,
   standardNote,
   notFound,
+  classNames,
   ...sheet
 }: LicenceScreenProps): ReactNode {
   const list = useAcknowledgements(acknowledgements);
@@ -85,15 +101,19 @@ export function LicenceScreen({
 
   return (
     <SettingsSheet {...sheet} bandTitle={label} gap="14">
-      <LicenceHead label={label} work={work} labels={labels} />
+      <LicenceHead label={label} work={work} labels={labels} classNames={classNames} />
       {work.standard ? (
         <Text className="px-2 text-[13px] leading-[18px] text-muted">
           {standardNote(label, work.licence)}
         </Text>
       ) : null}
-      <View className="gap-3 rounded-2xl bg-surface px-4 py-3.5">
+      <View
+        className={cn("gap-3 rounded-2xl bg-surface px-4 py-3.5", classNames?.licenceCard) ?? ""}>
         {paragraphsOf(text).map((paragraph, index) => (
-          <Text key={index} selectable className="text-[15px] leading-5 text-foreground">
+          <Text
+            key={index}
+            selectable
+            className={cn("text-[15px] leading-5 text-foreground", classNames?.licenceText) ?? ""}>
             {paragraph}
           </Text>
         ))}

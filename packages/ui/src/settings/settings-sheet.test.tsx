@@ -105,6 +105,38 @@ describe("SettingsSheet", () => {
     expect(bandTitle().getAttribute("aria-hidden")).toBe("false");
   });
 
+  test("merges classNames.title over the large title it draws", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.SettingsSheet
+        title="Settings"
+        classNames={{ title: "px-0 font-serif font-semibold" }}
+        closeLabel="Close"
+        onClose={() => {}}>
+        <span />
+      </app.ui.SettingsSheet>,
+    );
+
+    expect(largeTitle().className).toBe(
+      "text-[34px] leading-[39px] tracking-[-0.68px] text-foreground px-0 font-serif font-semibold",
+    );
+  });
+
+  test("draws its large title in ui's own classes without classNames", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.SettingsSheet title="Settings" closeLabel="Close" onClose={() => {}}>
+        <span />
+      </app.ui.SettingsSheet>,
+    );
+
+    expect(largeTitle().className).toBe(
+      "px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground",
+    );
+  });
+
   test("puts bandTitle in the band alone, for a screen that draws its own large title", async () => {
     const app = await launchApp();
 

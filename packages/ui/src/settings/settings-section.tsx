@@ -1,4 +1,4 @@
-import { ListGroup, Separator, Switch } from "heroui-native";
+import { cn, ListGroup, Separator, Switch } from "heroui-native";
 import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
@@ -29,8 +29,15 @@ const TITLE_CLASS: Record<SettingsRowVariant, string> = {
   link: "text-[17px] leading-[22px] text-link",
 };
 
+/** A row's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+export type SettingsRowClassNames = {
+  title?: string | undefined;
+  subtitle?: string | undefined;
+};
+
 export type SettingsRowProps = RowValue & {
   title: string;
+  classNames?: SettingsRowClassNames;
   /** `link` draws the title in the theme's link colour; `default` by default. */
   variant?: SettingsRowVariant;
   /** Under the title, such as a reminder's "Morning and evening". */
@@ -70,6 +77,7 @@ function Suffix({ suffix, control }: Pick<SettingsRowProps, "suffix" | "control"
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
 export function SettingsRow({
   title,
+  classNames,
   variant = "default",
   subtitle,
   value,
@@ -99,9 +107,11 @@ export function SettingsRow({
         </ListGroup.ItemPrefix>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className={TITLE_CLASS[variant]}>{title}</Text>
+        <Text className={cn(TITLE_CLASS[variant], classNames?.title) ?? ""}>{title}</Text>
         {subtitle === undefined ? null : (
-          <Text className="text-[13px] leading-[18px] text-muted">{subtitle}</Text>
+          <Text className={cn("text-[13px] leading-[18px] text-muted", classNames?.subtitle) ?? ""}>
+            {subtitle}
+          </Text>
         )}
         {value !== undefined && isStacked ? (
           <Text className="text-[17px] leading-[22px] text-muted">{value}</Text>
@@ -153,7 +163,15 @@ export function SwitchRow({ label, hint, icon, value, onToggle }: SwitchRowProps
   );
 }
 
+/** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+export type SettingsSectionClassNames = {
+  card?: string | undefined;
+  /** The hairline between two rows. */
+  separator?: string | undefined;
+};
+
 export type SettingsSectionProps = {
+  classNames?: SettingsSectionClassNames;
   /** Over the card, in capitals. */
   title?: string;
   /** Under the card: what the section's rows do not say. */
@@ -163,7 +181,12 @@ export type SettingsSectionProps = {
 };
 
 /** One card of rows, with an optional title over it and an optional note under it. */
-export function SettingsSection({ title, note, children }: SettingsSectionProps): ReactNode {
+export function SettingsSection({
+  title,
+  note,
+  classNames,
+  children,
+}: SettingsSectionProps): ReactNode {
   const rows = Children.toArray(children);
 
   return (
@@ -175,10 +198,10 @@ export function SettingsSection({ title, note, children }: SettingsSectionProps)
           {title}
         </Text>
       )}
-      <ListGroup className="rounded-2xl">
+      <ListGroup className={cn("rounded-2xl", classNames?.card) ?? ""}>
         {rows.map((row, index) => (
           <Fragment key={isValidElement(row) ? row.key : index}>
-            {index > 0 ? <Separator /> : null}
+            {index > 0 ? <Separator className={classNames?.separator ?? ""} /> : null}
             {row}
           </Fragment>
         ))}

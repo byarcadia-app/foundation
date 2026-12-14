@@ -41,7 +41,8 @@ with its copy and its addresses: each row takes its words through props.
 
 `SettingsSection` takes an optional `title`, drawn over the card in capitals as a header, and an
 optional `note` under it. A hairline separates two rows, and a `null` row drops out with its
-hairline, so a row the app hides leaves no gap.
+hairline, so a row the app hides leaves no gap. Its `classNames` take `card` and `separator`, the
+hairline, each [merged over ui's own](#classnames).
 
 | `SettingsRow` prop   | default     | what it does                                                                    |
 | -------------------- | ----------- | ------------------------------------------------------------------------------- |
@@ -54,6 +55,7 @@ hairline, so a row the app hides leaves no gap.
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
 | `accessibilityRole`  | `"button"`  | `link` for a row that leaves the app, `switch` for one that toggles             |
+| `classNames`         | none        | `title` and `subtitle`, each [merged over ui's own](#classnames)                |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
 action, not a place to go. Its title reads `text-link`, HeroUI's `--link` token, which the app's
@@ -74,6 +76,17 @@ on the switch, calls `onToggle` with the value the person asks for, then plays t
 `label`, with `hint` after its state; HeroUI's `Switch` is its picture and hides from VoiceOver.
 The row shows what `value` holds, so an `onToggle` that asks first, such as for Face ID, leaves the
 switch where it was until it writes.
+
+### classNames
+
+A part that takes a class merges it over ui's own with HeroUI's `cn`: a class takes the place of
+ui's class for the same property, and a part that gets none draws as ui draws it. `cn` reads
+Tailwind's own names, so:
+
+- A size goes in brackets, such as `text-[13px]`. `cn` reads a size the app's theme names, such as
+  `text-footnote`, as a colour: it drops the part's colour and leaves ui's size in the string.
+- A size that replaces one with a `leading-*` of ui's own names its line height too, such as
+  `text-[13px] leading-[18px]`.
 
 ### SettingsSheet
 
@@ -105,6 +118,7 @@ double tap then opens one sheet or screen, not two.
 | `title`         | none     | the large title the sheet draws over the content, and the band's title                                        |
 | `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                           |
 | `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
+| `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                              |
 | `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                          |
 | `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls` |
 
@@ -112,6 +126,7 @@ double tap then opens one sheet or screen, not two.
   spreads the `largeTitle` props of `useLargeTitle()` on its own. They place the band's title and
   hide the large title from VoiceOver while the band's holds it. A large title inside a wrapper
   puts `onParentLayout` from `useLargeTitle()` on the wrapper, so the wrapper's offset counts.
+  `SettingsTitle` takes a `className`, [merged over](#classnames) its own.
 - With `scrolls: "child"`, the content is the scroll view: it carries `settingsContentClasses`, the
   sheet's gutter and bottom inset, calls `useScreenScroll()`, and draws its own large title. It
   takes no `title` or `gap`.
@@ -283,6 +298,38 @@ export default function Licence() {
   `onError` the error is rethrown on a later task.
 - `acknowledgementsSchema` is the schema of `licences.json`, and `Acknowledgements` its type, for a
   test of the app's own file. It refuses a work whose `text` points past `texts`.
+
+Each screen takes `classNames`, one per part, [merged over ui's own](#classnames), so an app keeps
+a look of its own, such as a serif title and 22 pt cards:
+
+| key           | screen      | part                                                          |
+| ------------- | ----------- | ------------------------------------------------------------- |
+| `title`       | all three   | the large title, not the band's small one                     |
+| `card`        | the lists   | a card of rows                                                |
+| `cardTop`     | full list   | over `card` on the first row, such as the radius of the top   |
+| `cardBottom`  | full list   | over `card` on the last row, such as the radius of the bottom |
+| `separator`   | the lists   | the hairline between two rows                                 |
+| `rowName`     | the lists   | a row's title                                                 |
+| `rowCredit`   | the lists   | the line under a row's title: the credit and the versions     |
+| `credit`      | the licence | the lines under the title: the credit and the versions        |
+| `licenceCard` | the licence | the card the licence text sits in                             |
+| `licenceText` | the licence | each paragraph of the licence text                            |
+
+The full list draws its one card a slice per row, so `card` goes on every slice: a border of the
+sides goes there, and what rounds or borders an end goes on `cardTop` or `cardBottom`.
+`FeaturedAcknowledgementsScreen` draws two whole cards, so its `card` takes the radius.
+
+```tsx
+<AcknowledgementsScreen
+  classNames={{
+    title: "font-serif",
+    card: "border-x-[0.5px] border-separator",
+    cardTop: "rounded-t-[22px] border-t-[0.5px]",
+    cardBottom: "rounded-b-[22px] border-b-[0.5px]",
+  }}
+  {...props}
+/>
+```
 
 <!-- /README.md#acknowledgements -->
 

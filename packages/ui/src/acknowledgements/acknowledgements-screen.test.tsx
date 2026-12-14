@@ -1,7 +1,12 @@
 import { fireEvent, getDefaultNormalizer, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import type { FeaturedWork } from "#src/index.ts";
+import type {
+  Acknowledgements,
+  AcknowledgementsClassNames,
+  FeaturedAcknowledgementsClassNames,
+  FeaturedWork,
+} from "#src/index.ts";
 import { labels, licences, work } from "#test/acknowledgements.ts";
 import { launchApp } from "#test/session.tsx";
 
@@ -28,7 +33,17 @@ const rowNames = (): (string | null)[] =>
 /** The full list, over `list`, with `featured` naming its works. */
 async function openList(
   app: App,
-  { list = licences, featured = FEATURED, onOpenLicence = () => {} } = {},
+  {
+    list = licences,
+    featured = FEATURED,
+    onOpenLicence = () => {},
+    classNames,
+  }: {
+    list?: Acknowledgements;
+    featured?: FeaturedWork[];
+    onOpenLicence?: (entry: string) => void;
+    classNames?: AcknowledgementsClassNames;
+  } = {},
 ): Promise<void> {
   await app.renderInApp(
     <app.ui.AcknowledgementsScreen
@@ -40,12 +55,19 @@ async function openList(
         featured,
       })}
       title="All licences"
+      {...(classNames === undefined ? {} : { classNames })}
       note="Each row opens the full licence text."
       labels={labels}
       onOpenLicence={onOpenLicence}
     />,
   );
 }
+
+/** The classes of each row's slice of the list's card, top to bottom. */
+const slices = (): (string | undefined)[] =>
+  screen.getAllByRole("button", { name: /·|MIT/ }).map((row) => row.parentElement?.className);
+
+const hairlines = (): string[] => [...document.querySelectorAll("hr")].map((hr) => hr.className);
 
 describe("AcknowledgementsScreen", () => {
   test("lists every work by the name a person knows it by, with its credit", async () => {
@@ -100,12 +122,10 @@ describe("AcknowledgementsScreen", () => {
 
     await openList(app);
 
-    const slices = screen
-      .getAllByRole("button", { name: /·|MIT/ })
-      .map((row) => row.parentElement?.className);
-    expect(slices[0]).toContain("rounded-t-2xl");
-    expect(slices[2]).not.toContain("rounded");
-    expect(slices[4]).toContain("rounded-b-2xl");
+    const [first, , middle, , last] = slices();
+    expect(first).toContain("rounded-t-2xl");
+    expect(middle).not.toContain("rounded");
+    expect(last).toContain("rounded-b-2xl");
   });
 
   test("rounds the one row of a list of one on both ends", async () => {
@@ -116,6 +136,60 @@ describe("AcknowledgementsScreen", () => {
     expect(screen.getByRole("button", { name: /^Expo/ }).parentElement?.className).toContain(
       "rounded-2xl",
     );
+  });
+
+  test("puts each of classNames on its part, over ui's own class", async () => {
+    const app = await launchApp();
+
+    await openList(app, {
+      classNames: {
+        title: "px-0 font-serif",
+        card: "border-x border-separator",
+        cardTop: "rounded-t-[22px]",
+        cardBottom: "rounded-b-[22px]",
+        separator: "h-[0.5px]",
+        rowName: "text-[19px]",
+        rowCredit: "text-accent",
+      },
+    });
+
+    expect(screen.getByRole("heading").className).toBe(
+      "text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground px-0 font-serif",
+    );
+    expect(slices()).toEqual([
+      "overflow-hidden bg-surface border-x border-separator rounded-t-[22px]",
+      "bg-surface border-x border-separator",
+      "bg-surface border-x border-separator",
+      "bg-surface border-x border-separator",
+      "overflow-hidden bg-surface border-x border-separator rounded-b-[22px]",
+    ]);
+    expect(hairlines()).toEqual(["h-[0.5px]", "h-[0.5px]", "h-[0.5px]", "h-[0.5px]"]);
+    expect(screen.getByText("suncalc").className).toBe(
+      "leading-[22px] text-foreground text-[19px]",
+    );
+    expect(screen.getByText("MIT").className).toBe("text-[13px] leading-[18px] text-accent");
+  });
+
+  test("draws ui's own classes without classNames", async () => {
+    const app = await launchApp();
+
+    await openList(app);
+
+    expect(screen.getByRole("heading").className).toBe(
+      "px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground",
+    );
+    expect(slices()).toEqual([
+      "overflow-hidden rounded-t-2xl bg-surface",
+      "bg-surface",
+      "bg-surface",
+      "bg-surface",
+      "overflow-hidden rounded-b-2xl bg-surface",
+    ]);
+    expect(hairlines()).toEqual(["", "", "", ""]);
+    expect(screen.getByText("suncalc").className).toBe(
+      "text-[17px] leading-[22px] text-foreground",
+    );
+    expect(screen.getByText("MIT").className).toBe("text-[13px] leading-[18px] text-muted");
   });
 
   test("draws the sheet's back chevron and ×", async () => {
@@ -131,7 +205,19 @@ describe("AcknowledgementsScreen", () => {
 /** The short list, over `list`, with `featured` on top. */
 async function openFeatured(
   app: App,
-  { list = licences, featured = FEATURED, onOpenLicence = () => {}, onOpenAll = () => {} } = {},
+  {
+    list = licences,
+    featured = FEATURED,
+    onOpenLicence = () => {},
+    onOpenAll = () => {},
+    classNames,
+  }: {
+    list?: Acknowledgements;
+    featured?: FeaturedWork[];
+    onOpenLicence?: (entry: string) => void;
+    onOpenAll?: () => void;
+    classNames?: FeaturedAcknowledgementsClassNames;
+  } = {},
 ): Promise<void> {
   await app.renderInApp(
     <app.ui.FeaturedAcknowledgementsScreen
@@ -143,6 +229,7 @@ async function openFeatured(
         featured,
       })}
       title="Acknowledgements"
+      {...(classNames === undefined ? {} : { classNames })}
       labels={labels}
       allLabel={(count) => `All licences (${count})`}
       allNote="Every open-source package that ships inside the app."
@@ -204,6 +291,43 @@ describe("FeaturedAcknowledgementsScreen", () => {
 
     expect(onOpenAll).toHaveBeenCalledOnce();
     expect(screen.getByText("Every open-source package that ships inside the app.")).toBeTruthy();
+  });
+
+  test("puts each of classNames on its part, on both cards, over ui's own class", async () => {
+    const app = await launchApp();
+
+    await openFeatured(app, {
+      classNames: {
+        title: "font-serif",
+        card: "rounded-[22px] card-edge",
+        separator: "h-[0.5px]",
+        rowName: "text-[19px]",
+        rowCredit: "text-accent",
+      },
+    });
+
+    expect(screen.getByRole("heading").className).toContain("font-serif");
+    expect(screen.getAllByRole("list").map((card) => card.className)).toEqual([
+      "rounded-[22px] card-edge",
+      "rounded-[22px] card-edge",
+    ]);
+    expect(hairlines()).toEqual(["h-[0.5px]", "h-[0.5px]"]);
+    expect(screen.getByText("suncalc").className).toContain("text-[19px]");
+    expect(screen.getByText("All licences (5)").className).toContain("text-[19px]");
+    expect(screen.getByText("MIT").className).toContain("text-accent");
+  });
+
+  test("draws ui's own cards and title without classNames", async () => {
+    const app = await launchApp();
+
+    await openFeatured(app);
+
+    expect(screen.getByRole("heading").className).not.toContain("font-serif");
+    expect(screen.getAllByRole("list").map((card) => card.className)).toEqual([
+      "rounded-2xl",
+      "rounded-2xl",
+    ]);
+    expect(hairlines()).toEqual(["", ""]);
   });
 
   test("draws only the row to every licence without featured works", async () => {
