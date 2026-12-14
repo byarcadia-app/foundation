@@ -161,7 +161,7 @@ type AcknowledgementsConfig = {
   featured?: readonly FeaturedWork[];
   /**
    * Told once of a load that rejects or a list the schema refuses, with the operation
-   * `acknowledgements.load`; without it the error is rethrown on a later task.
+   * `load`; without it the error is rethrown on a later task.
    */
   onError?: UiErrorHandler;
 };

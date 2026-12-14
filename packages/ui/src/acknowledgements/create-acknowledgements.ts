@@ -7,7 +7,7 @@ import { acknowledgementsSchema } from "./schema.ts";
 import type { Acknowledgements } from "./schema.ts";
 
 /** What `onError` receives as `operation` when the list fails to load or to parse. */
-const LOAD_OPERATION = "acknowledgements.load";
+const LOAD_OPERATION = "load";
 
 /** A work the app is built on, shown on top of `FeaturedAcknowledgementsScreen`. */
 export type FeaturedWork = {
@@ -27,7 +27,7 @@ export type AcknowledgementsConfig = {
   featured?: readonly FeaturedWork[];
   /**
    * Told once of a load that rejects or a list the schema refuses, with the operation
-   * `acknowledgements.load`; without it the error is rethrown on a later task.
+   * `load`; without it the error is rethrown on a later task.
    */
   onError?: UiErrorHandler;
 };
@@ -90,13 +90,8 @@ export function createAcknowledgements({
   };
 }
 
-/** Where the list stands, which re-renders the screen once it settles. */
-export function useAcknowledgementsState(source: AcknowledgementsSource): AcknowledgementsState {
-  return useSyncExternalStore(source.subscribe, source.read);
-}
-
 /** The list a screen shows, or `undefined` while it loads and after it failed. */
 export function useAcknowledgements(source: AcknowledgementsSource): Acknowledgements | undefined {
-  const state = useAcknowledgementsState(source);
+  const state = useSyncExternalStore(source.subscribe, source.read);
   return state.status === "loaded" ? state.acknowledgements : undefined;
 }

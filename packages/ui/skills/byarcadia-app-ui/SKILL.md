@@ -345,16 +345,20 @@ of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `o
 has arrived; without an `onError` it is rethrown on a later task. `openOutside` reports a page iOS
 cannot open to the `onError` it takes, as `"openOutside"`, and drops it without one: it is the
 platform's answer, which nobody awaits. `openMail` reports a throw from `onUnavailable` as
-`"unavailable"`, and rethrows it on a later task without an `onError`. A throw from any `onError` is
+`"unavailable"`, and rethrows it on a later task without an `onError`. `createAcknowledgements`
+reports a `load` that rejects or throws, and a list `acknowledgementsSchema` refuses, to the
+`onError` it takes, as `"load"`, once for every screen that reads the list; it rethrows it on a later
+task without an `onError`. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
 pass `onError` in production. An app whose `Operation` union types `onError` lists
-`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"` and `"openOutside"`
-beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
+`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"`, `"openOutside"`
+and `"load"` beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
 `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`, `useIsAx`,
 `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
-`appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` read nothing
-from `UiProvider`; a `SettingsRow` reads it for its `icon` or
+`appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and
+`createAcknowledgements` read nothing from `UiProvider`; the Acknowledgements screens read it through
+`SettingsSheet`; a `SettingsRow` reads it for its `icon` or
 its ↗ alone. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`

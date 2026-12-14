@@ -199,7 +199,7 @@ export const acknowledgements = createAcknowledgements({
 | ---------- | -------- | ------------------------------------------------------------------------------------------------ |
 | `load`     | required | returns `licences.json` unparsed; called once, as the first screen opens                         |
 | `featured` | `[]`     | the works `FeaturedAcknowledgementsScreen` puts on top, in order; each `label` names it anywhere |
-| `onError`  | none     | told once of a load that rejects or a list the schema refuses, as `acknowledgements.load`        |
+| `onError`  | none     | told once of a load that rejects or a list the schema refuses, as `"load"`                       |
 
 Each screen takes the list, its `closeLabel`, `onClose` and `backLabel` as `SettingsSheet` takes
 them, and `labels`: the app's `credit(holder, licence)`, such as "© Meta Platforms, Inc. · MIT",
@@ -278,8 +278,8 @@ export default function Licence() {
 - `LicenceScreen` parses `entry` itself. Once the list holds no work there, such as for a link to
   a row an older build had, it renders `notFound` in place of the screen, or an empty sheet
   without it.
-- A list that fails to load or to parse goes to `onError` once, whichever screens read it, and the
-  screens stay empty: a list in the bundle fails the same way again, so there is no retry. Without
+- A list that fails to load or to parse goes to `onError` once, as `"load"`, whichever screens read
+  it, and the screens stay empty: a list in the bundle fails the same way again, so there is no retry. Without
   `onError` the error is rethrown on a later task.
 - `acknowledgementsSchema` is the schema of `licences.json`, and `Acknowledgements` its type, for a
   test of the app's own file. It refuses a work whose `text` points past `texts`.

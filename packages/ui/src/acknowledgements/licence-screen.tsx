@@ -5,7 +5,7 @@ import * as z from "zod/mini";
 import { SettingsSheet, SettingsTitle } from "#src/settings/settings-sheet.tsx";
 import { useLargeTitle } from "#src/settings/sheet-band.tsx";
 
-import { useAcknowledgementsState } from "./create-acknowledgements.ts";
+import { useAcknowledgements } from "./create-acknowledgements.ts";
 import type { AcknowledgementsSource } from "./create-acknowledgements.ts";
 import { creditOf, versionsOf } from "./labels.ts";
 import type { AcknowledgementsLabels, AcknowledgementsSheetProps } from "./labels.ts";
@@ -68,9 +68,8 @@ export function LicenceScreen({
   notFound,
   ...sheet
 }: LicenceScreenProps): ReactNode {
-  const state = useAcknowledgementsState(acknowledgements);
+  const list = useAcknowledgements(acknowledgements);
   const parsed = entrySchema.safeParse(entry);
-  const list = state.status === "loaded" ? state.acknowledgements : undefined;
   const work = parsed.success ? list?.works[Number(parsed.data)] : undefined;
 
   if (list !== undefined && work === undefined && notFound !== undefined) {

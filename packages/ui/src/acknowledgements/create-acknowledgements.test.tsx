@@ -100,14 +100,14 @@ describe("createAcknowledgements", () => {
     expect(screen.getByText("The MIT License (MIT)")).toBeTruthy();
   });
 
-  test("reports a load that rejects once, as acknowledgements.load, and leaves the screens empty", async () => {
+  test("reports a load that rejects once, as load, and leaves the screens empty", async () => {
     const app = await launchApp();
     const failure = new Error("Cannot find module licences.json");
     const load = vi.fn(() => Promise.reject(failure));
 
     await openBoth(app, app.ui.createAcknowledgements({ load, onError: app.errors.onError }));
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "acknowledgements.load" }]);
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "load" }]);
     expect(load).toHaveBeenCalledOnce();
     expect(rows()).toEqual([]);
   });
@@ -126,7 +126,7 @@ describe("createAcknowledgements", () => {
       }),
     );
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "acknowledgements.load" }]);
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "load" }]);
   });
 
   test("reports a list the schema refuses, and shows none of it", async () => {
@@ -140,9 +140,7 @@ describe("createAcknowledgements", () => {
       }),
     );
 
-    expect(app.errors.reported.map(({ operation }) => operation)).toEqual([
-      "acknowledgements.load",
-    ]);
+    expect(app.errors.reported.map(({ operation }) => operation)).toEqual(["load"]);
     expect(rows()).toEqual([]);
   });
 
