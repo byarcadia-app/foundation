@@ -939,7 +939,8 @@ const contact = () => {
 The screens that credit each open-source work inside the app: the list, one work's licence text,
 and an optional short list of the few works the app is built on in front of it. The app keeps its
 `licences.json`, which `bascripts licences` writes, its routes and its words; the Package parses
-the list and draws the screens on `SettingsSheet`, `SettingsSection` and `SettingsRow`.
+the list and draws the screens on `SettingsSheet`, `SettingsSection` and `SettingsRow`. Each screen's
+[content also comes without the sheet](#the-contents-without-the-sheet), for a frame of the app's own.
 
 `createAcknowledgements` takes a `load` that returns the file unparsed, once, as the first screen
 opens. A long list loads with a dynamic `import()`, so its text stays out of the app's start:
@@ -1080,6 +1081,67 @@ sides goes there, and what rounds or borders an end goes on `cardTop` or `cardBo
   }}
   {...props}
 />
+```
+
+### The contents without the sheet
+
+An app with navigation of its own, such as a tab that pushes these screens under the native header,
+draws a screen's content in its own frame. Each content is its screen without the sheet: no ×, no
+chevron, no band, no `bg-overlay` and no title. It needs no `UiProvider`.
+
+| content                           | the screen it is taken from      | the app's title                                    |
+| --------------------------------- | -------------------------------- | -------------------------------------------------- |
+| `AcknowledgementsContent`         | `AcknowledgementsScreen`         | `header`, a node over the list, 14 pt above it     |
+| `FeaturedAcknowledgementsContent` | `FeaturedAcknowledgementsScreen` | `header`, a node over the cards, 22 pt above them  |
+| `LicenceContent`                  | `LicenceScreen`                  | `renderHeader(name)`, 4 pt above the work's credit |
+
+A content takes what its screen takes, but for `title`, `closeLabel`, `onClose`, `backLabel` and
+`classNames.title`: the app styles the title it draws. `renderHeader` gets the name a person knows
+the work by, which the frame's title often needs.
+
+Each content is its own scroll view, a Reanimated `Animated.FlatList` for the list and an
+`Animated.ScrollView` for the other two, and takes these props of it:
+
+| prop                             | what it does                                                                |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `onScroll`                       | a plain handler, or a Reanimated one, such as one that brings the bar title |
+| `scrollEventThrottle`            | how often a plain handler is told                                           |
+| `contentInsetAdjustmentBehavior` | `"automatic"` under a native header or a tab bar                            |
+| `contentContainerClassName`      | the frame's gutter, top gap and bottom inset; a content has none of its own |
+| `contentContainerStyle`          | such as the height a floating header covers                                 |
+| `showsVerticalScrollIndicator`   | `false` hides the indicator                                                 |
+| `testID`                         | the automation id of the scroll view                                        |
+
+```tsx
+// src/modules/settings/licence-screen.tsx, a push under the native header
+export function Licence() {
+  const { t } = useTranslation();
+  const { entry } = useLocalSearchParams<{ entry: string }>();
+  const headerHeight = useHeaderHeight();
+  const [hasArrived, setHasArrived] = useState(false);
+
+  return (
+    <LicenceContent
+      acknowledgements={acknowledgements}
+      entry={entry}
+      labels={useAcknowledgementsLabels()}
+      standardNote={(name, licence) => t("acknowledgements.standard", { name, licence })}
+      notFound={<Redirect href="/settings/acknowledgements" />}
+      renderHeader={(name) => (
+        <>
+          <Stack.Screen options={{ headerTitle: hasArrived ? name : "" }} />
+          <SettingsTitle title={name} />
+        </>
+      )}
+      onScroll={(event) => {
+        setHasArrived(event.nativeEvent.contentOffset.y + headerHeight >= 56);
+      }}
+      scrollEventThrottle={16}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerClassName="px-4 pt-2 pb-8"
+    />
+  );
+}
 ```
 
 ## CrashScreen
@@ -1505,15 +1567,15 @@ peers ship native code or plain JavaScript the app's tests swap whole; a stand-i
 what the Package calls. `react-native-keyboard-controller` and `react-native-safe-area-context`
 each ship their own mock, under `jest/`, which the app's tests can take as their stand-in:
 
-| peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                                                                                                                              |
-| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout` and `selectable`, `ScrollView`, `useWindowDimensions` with `fontScale`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                                         |
-| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                                                                                                                    |
-| `react-native-reanimated`          | `Animated.View`, `Animated.FlatList` with `ListHeaderComponent`, `ListFooterComponent` and `ItemSeparatorComponent`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
-| `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                                                                                                                          |
-| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                                                                                                                            |
-| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                                                                                                                                                     |
+| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout` and `selectable`, `ScrollView`, `useWindowDimensions` with `fontScale`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                                                                |
+| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                                                                                                                                           |
+| `react-native-reanimated`          | `Animated.View`, `Animated.ScrollView`, `Animated.FlatList` with `ListHeaderComponent`, `ListFooterComponent` and `ItemSeparatorComponent`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
+| `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                                                                                                                                                   |
+| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 keyboard-controller's mock renders `KeyboardAwareScrollView` as the Jest `ScrollView` of
 `@react-native/jest-preset`. That `ScrollView`'s `getNativeScrollRef()` returns `undefined`. The

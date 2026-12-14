@@ -10,6 +10,8 @@ import type {
 import { WINDOW, hostRef, useHostElement } from "./react-native.tsx";
 import type { LayoutEvent } from "./react-native.tsx";
 import { makeMutable } from "./reanimated.ts";
+import { registerScroller } from "./scrollers.ts";
+import type { ScrollEvent } from "./scrollers.ts";
 
 export type RenderedScrollView = {
   className?: string | undefined;
@@ -20,9 +22,6 @@ export type RenderedScrollView = {
 
 /** The props of every `KeyboardAwareScrollView` rendered, in order. */
 export const renderedScrollViews: RenderedScrollView[] = [];
-
-/** The native scroll event, as Reanimated hands it to a worklet: no `nativeEvent` wrap. */
-type ScrollEvent = { contentOffset: { x: number; y: number } };
 
 type ScrollViewProps = RenderedScrollView & {
   children?: ReactNode;
@@ -36,28 +35,6 @@ type ScrollTarget = { y: number; animated?: boolean };
 
 /** Every `scrollTo` a scroll view's ref took, in order. */
 export const scrolledTo: ScrollTarget[] = [];
-
-type Scroller = Pick<ScrollViewProps, "onScroll" | "onContentSizeChange">;
-
-const scrollers = new WeakMap<Element, Scroller>();
-
-const scrollerOf = (element: Element): Scroller => {
-  const scroller = scrollers.get(element);
-  if (scroller === undefined) {
-    throw new Error("not a scroll view");
-  }
-  return scroller;
-};
-
-/** What iOS does as the person drags the scroll view drawn as `element` to `y`. */
-export function scrollContent(element: Element, y: number): void {
-  scrollerOf(element).onScroll?.({ contentOffset: { x: 0, y } });
-}
-
-/** What iOS does once the content of the scroll view drawn as `element` lays out `height` tall. */
-export function resizeContent(element: Element, height: number): void {
-  scrollerOf(element).onContentSizeChange?.(WINDOW.width, height);
-}
 
 /**
  * A scroll view drawn as two `div`s: the view, and its content container with that one's classes
@@ -94,7 +71,7 @@ export function KeyboardAwareScrollView({
       ref={(node) => {
         host.attach(node);
         if (node !== null) {
-          scrollers.set(node, { onScroll, onContentSizeChange });
+          registerScroller(node, { onScroll, onContentSizeChange });
         }
       }}
       data-testid="scroll-view"

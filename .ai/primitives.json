@@ -986,9 +986,9 @@
     },
     {
       "id": "ui-acknowledgements",
-      "name": "createAcknowledgements, AcknowledgementsScreen, LicenceScreen and FeaturedAcknowledgementsScreen",
+      "name": "createAcknowledgements, AcknowledgementsScreen, LicenceScreen, FeaturedAcknowledgementsScreen, AcknowledgementsContent, LicenceContent and FeaturedAcknowledgementsContent",
       "group": "ui",
-      "summary": "The app's licences.json parsed once with zod, its list, a licence's text and the short list, taking the app's classes",
+      "summary": "The app's licences.json parsed with zod, its lists and licence text, as sheets or in the app's own frame",
       "code": ["packages/ui/src/acknowledgements"],
       "docs": ["packages/ui/README.md#acknowledgements"]
     },

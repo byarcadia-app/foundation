@@ -5,7 +5,7 @@ import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
-import { scrollEventAt } from "#test/reanimated.ts";
+import { scrollEventAt } from "#test/scrollers.ts";
 import { launchApp } from "#test/session.tsx";
 
 import type { ScreenLayoutProps, ScreenScroll, ScreenScrollRef } from "./index.ts";

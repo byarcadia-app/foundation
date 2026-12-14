@@ -75,7 +75,9 @@ This skill ships inside the Package, so it describes the version installed in
   `createAcknowledgements` over the app's `licences.json`, and `AcknowledgementsScreen`,
   `LicenceScreen` and `FeaturedAcknowledgementsScreen` with the app's words and routes; no zod
   schema, list or paragraph wrapping of the app's own. A look of the app's own on them, such as a
-  serif title or a wider card radius, goes through each screen's `classNames`.
+  serif title or a wider card radius, goes through each screen's `classNames`. A frame of the app's
+  own, such as a tab's push under the native header, takes `AcknowledgementsContent`,
+  `LicenceContent` or `FeaturedAcknowledgementsContent` in place of the screen.
 - A screen in place of the app after a crash or a failed migration: `CrashScreen`, which reads no
   provider.
 
