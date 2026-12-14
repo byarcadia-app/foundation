@@ -6,7 +6,9 @@ export {
   FeaturedAcknowledgementsScreen,
 } from "./acknowledgements/acknowledgements-screen.tsx";
 export type {
+  AcknowledgementsClassNames,
   AcknowledgementsScreenProps,
+  FeaturedAcknowledgementsClassNames,
   FeaturedAcknowledgementsScreenProps,
 } from "./acknowledgements/acknowledgements-screen.tsx";
 export { createAcknowledgements } from "./acknowledgements/create-acknowledgements.ts";
@@ -21,7 +23,7 @@ export type {
   AcknowledgementsSheetProps,
 } from "./acknowledgements/labels.ts";
 export { LicenceScreen } from "./acknowledgements/licence-screen.tsx";
-export type { LicenceScreenProps } from "./acknowledgements/licence-screen.tsx";
+export type { LicenceClassNames, LicenceScreenProps } from "./acknowledgements/licence-screen.tsx";
 export { acknowledgementsSchema } from "./acknowledgements/schema.ts";
 export type { Acknowledgement, Acknowledgements } from "./acknowledgements/schema.ts";
 export { showDestructiveConfirm, showNotice, useAlerts } from "./alerts.ts";
@@ -100,8 +102,10 @@ export type { ScrollHeaderProps } from "./scroll-header.tsx";
 export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen-layout.types.ts";
 export { SettingsRow, SettingsSection, SwitchRow } from "./settings/settings-section.tsx";
 export type {
+  SettingsRowClassNames,
   SettingsRowProps,
   SettingsRowVariant,
+  SettingsSectionClassNames,
   SettingsSectionProps,
   SwitchRowProps,
 } from "./settings/settings-section.tsx";
@@ -111,6 +115,7 @@ export {
   settingsContentClasses,
 } from "./settings/settings-sheet.tsx";
 export type {
+  SettingsSheetClassNames,
   SettingsSheetGap,
   SettingsSheetProps,
   SettingsTitleProps,

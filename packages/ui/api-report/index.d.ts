@@ -196,15 +196,22 @@ declare const CONTENT: {
 type SettingsSheetGap = keyof typeof CONTENT;
 /** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
 export declare const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
+/** A sheet's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type SettingsSheetClassNames = {
+  /** The large title the sheet draws from `title`. */
+  title?: string | undefined;
+};
 /** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
 type SheetTitleSource = {
   /** The large title at the top of the content, which arrives small in the band. */
   title?: string;
   bandTitle?: never;
+  classNames?: SettingsSheetClassNames;
 } | {
   title?: never;
   /** The band's title, for a screen that draws its own large title. */
   bandTitle?: string;
+  classNames?: never;
 };
 type SheetScrolling = (SheetTitleSource & {
   /** The sheet renders the scroll view: the default. */
@@ -219,6 +226,7 @@ type SheetScrolling = (SheetTitleSource & {
   title?: never;
   /** The band's title, for the large title the content draws. */
   bandTitle?: string;
+  classNames?: never;
   gap?: never;
   keyboardBlock?: never;
 };
@@ -236,15 +244,17 @@ type SettingsSheetProps = SheetScrolling & {
 };
 type SettingsTitleProps = {
   title: string;
+  /** Merged over the title's own classes. */
+  className?: string | undefined;
 };
 /** The large title a screen of a `SettingsSheet` opens with. */
-export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
+export declare function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode;
 /**
  * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
  * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
  * reads `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
 type AcknowledgementsLabels = {
   /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
@@ -254,7 +264,31 @@ type AcknowledgementsLabels = {
 };
 /** The sheet an Acknowledgements screen draws its content in, as `SettingsSheet` takes it. */
 type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClose" | "backLabel">;
+/** The parts of the featured screen that take classes, merged over ui's own with HeroUI's `cn`. */
+type FeaturedAcknowledgementsClassNames = {
+  /** The large title. */
+  title?: string | undefined;
+  /** A card of rows. */
+  card?: string | undefined;
+  /** The hairline between two rows. */
+  separator?: string | undefined;
+  /** A row's name, or its label. */
+  rowName?: string | undefined;
+  /** A row's credit, with its versions. */
+  rowCredit?: string | undefined;
+};
+/**
+ * The parts of the full list that take classes. Its one card is drawn a slice per row, so `card`
+ * goes on every slice and what rounds an end of the card goes on `cardTop` or `cardBottom`.
+ */
+type AcknowledgementsClassNames = FeaturedAcknowledgementsClassNames & {
+  /** The first row's slice, over `card`. */
+  cardTop?: string | undefined;
+  /** The last row's slice, over `card`. */
+  cardBottom?: string | undefined;
+};
 type AcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  classNames?: AcknowledgementsClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
   /** The large title, such as "Acknowledgements" or "All licences". */
@@ -266,8 +300,9 @@ type AcknowledgementsScreenProps = AcknowledgementsSheetProps & {
   onOpenLicence: (entry: string) => void;
 };
 /** Every work that ships inside the app, each row opening its licence. */
-export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
+export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, classNames, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
 type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  classNames?: FeaturedAcknowledgementsClassNames;
   /** The app's list, from `createAcknowledgements`, with its `featured` works. */
   acknowledgements: AcknowledgementsSource;
   /** The large title, such as "Acknowledgements". */
@@ -283,8 +318,20 @@ type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & {
   onOpenAll: () => void;
 };
 /** The few works the app is built on, then the row that opens every licence. */
-export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, onOpenLicence, onOpenAll, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
+export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
+/** The licence screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type LicenceClassNames = {
+  /** The large title. */
+  title?: string | undefined;
+  /** The lines under the title: the work's credit and its versions. */
+  credit?: string | undefined;
+  /** The card the licence text sits in. */
+  licenceCard?: string | undefined;
+  /** Each paragraph of the licence text. */
+  licenceText?: string | undefined;
+};
 type LicenceScreenProps = AcknowledgementsSheetProps & {
+  classNames?: LicenceClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
   /** The route's `entry` param, as `onOpenLicence` handed it over; parsed here. */
@@ -305,7 +352,7 @@ type LicenceScreenProps = AcknowledgementsSheetProps & {
  * One work's full licence text. Each paragraph is its own selectable text, so a long press offers
  * iOS's Copy for that paragraph.
  */
-export declare function LicenceScreen({ acknowledgements, entry, labels, standardNote, notFound, ...sheet }: LicenceScreenProps): ReactNode;
+export declare function LicenceScreen({ acknowledgements, entry, labels, standardNote, notFound, classNames, ...sheet }: LicenceScreenProps): ReactNode;
 type NoticeContent = {
   title: string;
   message?: string;
@@ -774,8 +821,14 @@ type RowValue = {
 };
 /** How a row's title reads: `link` marks an action, such as "Restore purchase", in place of a place to go. */
 type SettingsRowVariant = "default" | "link";
+/** A row's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type SettingsRowClassNames = {
+  title?: string | undefined;
+  subtitle?: string | undefined;
+};
 type SettingsRowProps = RowValue & {
   title: string;
+  classNames?: SettingsRowClassNames;
   /** `link` draws the title in the theme's link colour; `default` by default. */
   variant?: SettingsRowVariant;
   /** Under the title, such as a reminder's "Morning and evening". */
@@ -797,7 +850,7 @@ type SettingsRowProps = RowValue & {
   accessibilityHint?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, variant, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
 type SwitchRowProps = {
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
@@ -814,7 +867,14 @@ type SwitchRowProps = {
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
 export declare function SwitchRow({ label, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+/** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type SettingsSectionClassNames = {
+  card?: string | undefined;
+  /** The hairline between two rows. */
+  separator?: string | undefined;
+};
 type SettingsSectionProps = {
+  classNames?: SettingsSectionClassNames;
   /** Over the card, in capitals. */
   title?: string;
   /** Under the card: what the section's rows do not say. */
@@ -823,7 +883,7 @@ type SettingsSectionProps = {
   children: ReactNode;
 };
 /** One card of rows, with an optional title over it and an optional note under it. */
-export declare function SettingsSection({ title, note, children }: SettingsSectionProps): ReactNode;
+export declare function SettingsSection({ title, note, classNames, children }: SettingsSectionProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;
@@ -916,4 +976,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsConfig, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsRowVariant, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

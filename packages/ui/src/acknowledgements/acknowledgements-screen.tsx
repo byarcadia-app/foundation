@@ -1,4 +1,4 @@
-import { Separator } from "heroui-native";
+import { cn, Separator } from "heroui-native";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
@@ -20,7 +20,33 @@ import type { AcknowledgementsLabels, AcknowledgementsSheetProps } from "./label
 import type { Acknowledgement } from "./schema.ts";
 import { featuredOf, labelOf, repeatedNames } from "./works.ts";
 
+/** The parts of the featured screen that take classes, merged over ui's own with HeroUI's `cn`. */
+export type FeaturedAcknowledgementsClassNames = {
+  /** The large title. */
+  title?: string | undefined;
+  /** A card of rows. */
+  card?: string | undefined;
+  /** The hairline between two rows. */
+  separator?: string | undefined;
+  /** A row's name, or its label. */
+  rowName?: string | undefined;
+  /** A row's credit, with its versions. */
+  rowCredit?: string | undefined;
+};
+
+/**
+ * The parts of the full list that take classes. Its one card is drawn a slice per row, so `card`
+ * goes on every slice and what rounds an end of the card goes on `cardTop` or `cardBottom`.
+ */
+export type AcknowledgementsClassNames = FeaturedAcknowledgementsClassNames & {
+  /** The first row's slice, over `card`. */
+  cardTop?: string | undefined;
+  /** The last row's slice, over `card`. */
+  cardBottom?: string | undefined;
+};
+
 export type AcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  classNames?: AcknowledgementsClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
   /** The large title, such as "Acknowledgements" or "All licences". */
@@ -50,14 +76,6 @@ function sliceOf(index: number, last: number): keyof typeof SLICE {
   return index === last ? "last" : "middle";
 }
 
-function RowSeparator(): ReactNode {
-  return (
-    <View className="bg-surface">
-      <Separator />
-    </View>
-  );
-}
-
 function Note({ text }: { text: string }): ReactNode {
   return <Text className="px-4 pt-1.5 text-[13px] leading-[18px] text-muted">{text}</Text>;
 }
@@ -69,6 +87,7 @@ type WorkRowProps = {
   labels: AcknowledgementsLabels;
   /** Whether the row names its versions, for a name the list holds more than once. */
   hasVersions: boolean;
+  classNames: FeaturedAcknowledgementsClassNames | undefined;
   onOpenLicence: (entry: string) => void;
 };
 
@@ -79,6 +98,7 @@ function WorkRow({
   index,
   labels,
   hasVersions,
+  classNames,
   onOpenLicence,
 }: WorkRowProps): ReactNode {
   const lines = [creditOf(work, labels), hasVersions ? versionsOf(work, labels) : undefined].filter(
@@ -89,6 +109,7 @@ function WorkRow({
     <SettingsRow
       title={label}
       subtitle={lines.join("\n")}
+      classNames={{ title: classNames?.rowName, subtitle: classNames?.rowCredit }}
       suffix="push"
       accessibilityLabel={[label, ...lines].join(", ")}
       onPress={() => {
@@ -106,6 +127,7 @@ function LicenceList({
   title,
   note,
   labels,
+  classNames,
   onOpenLicence,
 }: LicenceListProps): ReactNode {
   const list = useAcknowledgements(acknowledgements);
@@ -126,21 +148,30 @@ function LicenceList({
         <View
           className="pb-3.5"
           {...(onParentLayout === undefined ? {} : { onLayout: onParentLayout })}>
-          <SettingsTitle title={title} />
+          <SettingsTitle title={title} className={classNames?.title} />
         </View>
       }
       ListFooterComponent={
         list === undefined || note === undefined ? undefined : <Note text={note} />
       }
-      ItemSeparatorComponent={RowSeparator}
       renderItem={({ item, index }: { item: Acknowledgement; index: number }) => (
-        <View className={SLICE[sliceOf(index, last)]}>
+        <View
+          className={
+            cn(
+              SLICE[sliceOf(index, last)],
+              classNames?.card,
+              index === 0 && classNames?.cardTop,
+              index === last && classNames?.cardBottom,
+            ) ?? ""
+          }>
+          {index === 0 ? null : <Separator className={cn(classNames?.separator) ?? ""} />}
           <WorkRow
             label={labelOf(acknowledgements.featured, item.name)}
             work={item}
             index={index}
             labels={labels}
             hasVersions={repeated.has(item.name)}
+            classNames={classNames}
             onOpenLicence={onOpenLicence}
           />
         </View>
@@ -155,6 +186,7 @@ export function AcknowledgementsScreen({
   title,
   note,
   labels,
+  classNames,
   onOpenLicence,
   ...sheet
 }: AcknowledgementsScreenProps): ReactNode {
@@ -165,6 +197,7 @@ export function AcknowledgementsScreen({
         title={title}
         {...(note === undefined ? {} : { note })}
         labels={labels}
+        {...(classNames === undefined ? {} : { classNames })}
         onOpenLicence={onOpenLicence}
       />
     </SettingsSheet>
@@ -172,6 +205,7 @@ export function AcknowledgementsScreen({
 }
 
 export type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  classNames?: FeaturedAcknowledgementsClassNames;
   /** The app's list, from `createAcknowledgements`, with its `featured` works. */
   acknowledgements: AcknowledgementsSource;
   /** The large title, such as "Acknowledgements". */
@@ -196,6 +230,7 @@ export function FeaturedAcknowledgementsScreen({
   allNote,
   onOpenLicence,
   onOpenAll,
+  classNames,
   ...sheet
 }: FeaturedAcknowledgementsScreenProps): ReactNode {
   const list = useAcknowledgements(acknowledgements);
@@ -204,12 +239,14 @@ export function FeaturedAcknowledgementsScreen({
     [acknowledgements.featured, list],
   );
 
+  const sectionClassNames = { card: classNames?.card, separator: classNames?.separator };
+
   return (
-    <SettingsSheet {...sheet} title={title} gap="22">
+    <SettingsSheet {...sheet} title={title} classNames={{ title: classNames?.title }} gap="22">
       {list === undefined ? null : (
         <>
           {featured.length === 0 ? null : (
-            <SettingsSection>
+            <SettingsSection classNames={sectionClassNames}>
               {featured.map(({ label, work, index }) => (
                 <WorkRow
                   key={work.name}
@@ -218,13 +255,21 @@ export function FeaturedAcknowledgementsScreen({
                   index={index}
                   labels={labels}
                   hasVersions={false}
+                  classNames={classNames}
                   onOpenLicence={onOpenLicence}
                 />
               ))}
             </SettingsSection>
           )}
-          <SettingsSection {...(allNote === undefined ? {} : { note: allNote })}>
-            <SettingsRow title={allLabel(list.works.length)} suffix="push" onPress={onOpenAll} />
+          <SettingsSection
+            classNames={sectionClassNames}
+            {...(allNote === undefined ? {} : { note: allNote })}>
+            <SettingsRow
+              title={allLabel(list.works.length)}
+              classNames={{ title: classNames?.rowName }}
+              suffix="push"
+              onPress={onOpenAll}
+            />
           </SettingsSection>
         </>
       )}

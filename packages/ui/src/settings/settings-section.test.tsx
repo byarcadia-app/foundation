@@ -50,6 +50,29 @@ describe("SettingsSection", () => {
   });
 });
 
+describe("classNames on a section and its row", () => {
+  test("reach the card, the hairline, the title and the subtitle", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsSection classNames={{ card: "rounded-[22px]", separator: "h-[0.5px]" }}>
+        <ui.SettingsRow
+          key="a"
+          title="Morning"
+          subtitle="At sunrise"
+          classNames={{ title: "font-serif", subtitle: "text-accent" }}
+        />
+        <ui.SettingsRow key="b" title="Evening" />
+      </ui.SettingsSection>,
+    );
+
+    expect(screen.getByRole("list").className).toBe("rounded-[22px]");
+    expect(document.querySelector("hr")?.className).toBe("h-[0.5px]");
+    expect(classesOf("Morning")).toBe("text-[17px] leading-[22px] text-foreground font-serif");
+    expect(classesOf("At sunrise")).toBe("text-[13px] leading-[18px] text-accent");
+  });
+});
+
 describe("SettingsRow", () => {
   test("draws the title in the theme's link colour for an action row", async () => {
     const { ui, renderInApp } = await launchApp();

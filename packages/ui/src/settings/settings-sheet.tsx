@@ -1,3 +1,4 @@
+import { cn } from "heroui-native";
 import { useMemo } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Text } from "react-native";
@@ -24,17 +25,25 @@ export type SettingsSheetGap = keyof typeof CONTENT;
 /** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
 export const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
 
+/** A sheet's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+export type SettingsSheetClassNames = {
+  /** The large title the sheet draws from `title`. */
+  title?: string | undefined;
+};
+
 /** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
 type SheetTitleSource =
   | {
       /** The large title at the top of the content, which arrives small in the band. */
       title?: string;
       bandTitle?: never;
+      classNames?: SettingsSheetClassNames;
     }
   | {
       title?: never;
       /** The band's title, for a screen that draws its own large title. */
       bandTitle?: string;
+      classNames?: never;
     };
 
 type SheetScrolling =
@@ -52,6 +61,7 @@ type SheetScrolling =
       title?: never;
       /** The band's title, for the large title the content draws. */
       bandTitle?: string;
+      classNames?: never;
       gap?: never;
       keyboardBlock?: never;
     };
@@ -71,10 +81,12 @@ export type SettingsSheetProps = SheetScrolling & {
 
 export type SettingsTitleProps = {
   title: string;
+  /** Merged over the title's own classes. */
+  className?: string | undefined;
 };
 
 /** The large title a screen of a `SettingsSheet` opens with. */
-export function SettingsTitle({ title }: SettingsTitleProps): ReactNode {
+export function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode {
   const { largeTitle } = useLargeTitle();
 
   return (
@@ -82,7 +94,12 @@ export function SettingsTitle({ title }: SettingsTitleProps): ReactNode {
       {...largeTitle}
       accessibilityRole="header"
       maxFontSizeMultiplier={40 / 34}
-      className="px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground">
+      className={
+        cn(
+          "px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground",
+          className,
+        ) ?? ""
+      }>
       {title}
     </Text>
   );
@@ -96,6 +113,7 @@ export function SettingsTitle({ title }: SettingsTitleProps): ReactNode {
 export function SettingsSheet({
   title,
   bandTitle,
+  classNames,
   backLabel,
   closeLabel,
   onClose,
@@ -152,7 +170,9 @@ export function SettingsSheet({
           header={header}
           {...(keyboardBlock === undefined ? {} : { keyboardBlock })}
           contentContainerClassName={CONTENT[gap]}>
-          {title === undefined ? null : <SettingsTitle title={title} />}
+          {title === undefined ? null : (
+            <SettingsTitle title={title} className={classNames?.title} />
+          )}
           {children}
         </ScreenLayout>
       )}
