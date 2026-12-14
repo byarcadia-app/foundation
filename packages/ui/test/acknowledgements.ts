@@ -1,3 +1,5 @@
+import { screen } from "@testing-library/react";
+
 import type { Acknowledgement, Acknowledgements, AcknowledgementsLabels } from "#src/index.ts";
 
 /** A work of the list, MIT and with its own text unless `overrides` say otherwise. */
@@ -36,3 +38,12 @@ export const labels: AcknowledgementsLabels = {
   versions: (versions) =>
     `${versions.length === 1 ? "Version" : "Versions"} ${versions.join(", ")}`,
 };
+
+/** The content container of the scroll view drawn as `testId`. */
+export function containerOf(testId: string): Element {
+  const container = screen.getByTestId(testId).firstElementChild;
+  if (container === null) {
+    throw new Error("the scroll view draws no content container");
+  }
+  return container;
+}

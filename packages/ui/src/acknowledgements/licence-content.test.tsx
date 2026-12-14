@@ -3,7 +3,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { LicenceContentProps } from "#src/index.ts";
-import { labels, licences } from "#test/acknowledgements.ts";
+import { containerOf, labels, licences } from "#test/acknowledgements.ts";
 import { launchApp } from "#test/session.tsx";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
@@ -22,15 +22,6 @@ async function renderLicence(app: App, props: Partial<LicenceContentProps> = {})
     />,
   );
 }
-
-/** The content container of the scroll view drawn as `testId`. */
-const containerOf = (testId = "scroll-view"): Element => {
-  const container = screen.getByTestId(testId).firstElementChild;
-  if (container === null) {
-    throw new Error("the scroll view draws no content container");
-  }
-  return container;
-};
 
 describe("LicenceContent", () => {
   test("draws the credit and the text alone: no sheet, no title and no band", async () => {
@@ -51,7 +42,7 @@ describe("LicenceContent", () => {
 
     await renderLicence(app, { renderHeader: (name) => <h1>{name}</h1> });
 
-    const head = containerOf().firstElementChild;
+    const head = containerOf("scroll-view").firstElementChild;
     expect(head?.firstElementChild?.textContent).toBe("React Native");
     expect(head?.firstElementChild?.tagName).toBe("H1");
     expect(head?.children[1]?.textContent).toBe("© Meta Platforms, Inc. · MIT");
@@ -62,7 +53,7 @@ describe("LicenceContent", () => {
 
     await renderLicence(app, { contentContainerClassName: "px-4 pt-2 pb-8" });
 
-    expect(containerOf().className).toBe("gap-3.5 px-4 pt-2 pb-8");
+    expect(containerOf("scroll-view").className).toBe("gap-3.5 px-4 pt-2 pb-8");
   });
 
   test("hands the frame's scroll props to its scroll view", async () => {
@@ -91,7 +82,7 @@ describe("LicenceContent", () => {
 
     await renderLicence(app, { classNames: { licenceCard: "rounded-[22px]" } });
 
-    expect(containerOf().lastElementChild?.className).toContain("rounded-[22px]");
+    expect(containerOf("scroll-view").lastElementChild?.className).toContain("rounded-[22px]");
   });
 
   test("renders notFound in place of the content once the list holds no work at entry", async () => {
@@ -108,6 +99,6 @@ describe("LicenceContent", () => {
 
     await renderLicence(app, { entry: "9", renderHeader: (name) => <h1>{name}</h1> });
 
-    expect(containerOf().children).toHaveLength(0);
+    expect(containerOf("scroll-view").children).toHaveLength(0);
   });
 });

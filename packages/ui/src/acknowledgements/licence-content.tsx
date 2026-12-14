@@ -48,7 +48,7 @@ export type LicenceContentProps = AcknowledgementsScrollProps & {
 const entrySchema = z.string().check(z.regex(/^(0|[1-9]\d*)$/));
 
 /** The work at `entry`: `unread` while the list loads and after it failed. */
-export type Licence =
+export type LicenceState =
   | { status: "unread" }
   | { status: "missing" }
   | { status: "found"; label: string; work: Acknowledgement; text: string };
@@ -56,7 +56,7 @@ export type Licence =
 export function useLicence(
   acknowledgements: AcknowledgementsSource,
   entry: string | string[] | undefined,
-): Licence {
+): LicenceState {
   const list = useAcknowledgements(acknowledgements);
   if (list === undefined) {
     return { status: "unread" };

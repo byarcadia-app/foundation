@@ -1,15 +1,11 @@
 import type { ReactNode } from "react";
 
-import { useScreenScroll } from "#src/screen-scroll.ts";
-import {
-  SettingsSheet,
-  SettingsTitle,
-  settingsContentClasses,
-} from "#src/settings/settings-sheet.tsx";
+import { SettingsSheet, SettingsTitle } from "#src/settings/settings-sheet.tsx";
 
 import type { AcknowledgementsSheetProps } from "./labels.ts";
 import { LicenceContent, useLicence } from "./licence-content.tsx";
 import type { LicenceContentClassNames, LicenceContentProps } from "./licence-content.tsx";
+import { useSheetScroll } from "./use-sheet-scroll.ts";
 
 /** The licence screen's parts that take classes: the content's, and the large title. */
 export type LicenceClassNames = LicenceContentClassNames & {
@@ -31,17 +27,9 @@ export type LicenceScreenProps = AcknowledgementsSheetProps &
 function SheetLicence(
   props: Omit<LicenceContentProps, "onScroll" | "contentContainerStyle">,
 ): ReactNode {
-  const { onScroll, headerReserve } = useScreenScroll();
+  const scroll = useSheetScroll();
 
-  return (
-    <LicenceContent
-      {...props}
-      onScroll={onScroll}
-      contentContainerStyle={headerReserve}
-      contentContainerClassName={settingsContentClasses}
-      showsVerticalScrollIndicator={false}
-    />
-  );
+  return <LicenceContent {...props} {...scroll} showsVerticalScrollIndicator={false} />;
 }
 
 /**

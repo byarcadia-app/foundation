@@ -6,7 +6,7 @@ import type {
   AcknowledgementsContentProps,
   FeaturedAcknowledgementsContentProps,
 } from "#src/index.ts";
-import { labels, licences } from "#test/acknowledgements.ts";
+import { containerOf, labels, licences } from "#test/acknowledgements.ts";
 import { launchApp } from "#test/session.tsx";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
@@ -31,15 +31,6 @@ function scrollListener() {
   };
   return { offsets, onScroll };
 }
-
-/** The content container of the scroll view drawn as `testId`. */
-const containerOf = (testId: string): Element => {
-  const container = screen.getByTestId(testId).firstElementChild;
-  if (container === null) {
-    throw new Error("the scroll view draws no content container");
-  }
-  return container;
-};
 
 async function renderList(app: App, props: Partial<AcknowledgementsContentProps> = {}) {
   await app.renderInApp(

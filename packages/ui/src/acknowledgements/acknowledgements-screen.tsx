@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useScreenScroll } from "#src/screen-scroll.ts";
-import {
-  SettingsSheet,
-  SettingsTitle,
-  settingsContentClasses,
-} from "#src/settings/settings-sheet.tsx";
+import { SettingsSheet, SettingsTitle } from "#src/settings/settings-sheet.tsx";
 
 import {
   AcknowledgementsContent,
@@ -18,6 +13,7 @@ import type {
   FeaturedAcknowledgementsContentProps,
 } from "./acknowledgements-content.tsx";
 import type { AcknowledgementsSheetProps } from "./labels.ts";
+import { useSheetScroll } from "./use-sheet-scroll.ts";
 
 /** The featured screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 export type FeaturedAcknowledgementsClassNames = FeaturedAcknowledgementsContentClassNames & {
@@ -42,16 +38,7 @@ export type AcknowledgementsScreenProps = AcknowledgementsSheetProps &
 function SheetList(
   props: Omit<AcknowledgementsContentProps, "onScroll" | "contentContainerStyle">,
 ): ReactNode {
-  const { onScroll, headerReserve } = useScreenScroll();
-
-  return (
-    <AcknowledgementsContent
-      {...props}
-      onScroll={onScroll}
-      contentContainerStyle={headerReserve}
-      contentContainerClassName={settingsContentClasses}
-    />
-  );
+  return <AcknowledgementsContent {...props} {...useSheetScroll()} />;
 }
 
 /** Every work that ships inside the app, each row opening its licence. */
@@ -92,16 +79,10 @@ export type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps &
 function SheetFeatured(
   props: Omit<FeaturedAcknowledgementsContentProps, "onScroll" | "contentContainerStyle">,
 ): ReactNode {
-  const { onScroll, headerReserve } = useScreenScroll();
+  const scroll = useSheetScroll();
 
   return (
-    <FeaturedAcknowledgementsContent
-      {...props}
-      onScroll={onScroll}
-      contentContainerStyle={headerReserve}
-      contentContainerClassName={settingsContentClasses}
-      showsVerticalScrollIndicator={false}
-    />
+    <FeaturedAcknowledgementsContent {...props} {...scroll} showsVerticalScrollIndicator={false} />
   );
 }
 

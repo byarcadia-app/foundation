@@ -366,7 +366,8 @@ Each content is its own scroll view, a Reanimated `Animated.FlatList` for the li
 export function Licence() {
   const { t } = useTranslation();
   const { entry } = useLocalSearchParams<{ entry: string }>();
-  const { hasArrived, onScroll } = useTitleArrival();
+  const headerHeight = useHeaderHeight();
+  const [hasArrived, setHasArrived] = useState(false);
 
   return (
     <LicenceContent
@@ -375,8 +376,15 @@ export function Licence() {
       labels={useAcknowledgementsLabels()}
       standardNote={(name, licence) => t("acknowledgements.standard", { name, licence })}
       notFound={<Redirect href="/settings/acknowledgements" />}
-      renderHeader={(name) => <ScreenTitle title={name} hasArrived={hasArrived} />}
-      onScroll={onScroll}
+      renderHeader={(name) => (
+        <>
+          <Stack.Screen options={{ headerTitle: hasArrived ? name : "" }} />
+          <SettingsTitle title={name} />
+        </>
+      )}
+      onScroll={(event) => {
+        setHasArrived(event.nativeEvent.contentOffset.y + headerHeight >= 56);
+      }}
       scrollEventThrottle={16}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="px-4 pt-2 pb-8"
