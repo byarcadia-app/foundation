@@ -201,7 +201,7 @@ export function SettingsSection({
       <ListGroup className={cn("rounded-2xl", classNames?.card) ?? ""}>
         {rows.map((row, index) => (
           <Fragment key={isValidElement(row) ? row.key : index}>
-            {index > 0 ? <Separator className={cn(classNames?.separator) ?? ""} /> : null}
+            {index > 0 ? <Separator className={classNames?.separator ?? ""} /> : null}
             {row}
           </Fragment>
         ))}

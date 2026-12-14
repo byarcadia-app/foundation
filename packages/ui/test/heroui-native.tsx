@@ -66,7 +66,7 @@ export function useThemeColor(color: ThemeColor): string {
   return themeValue(color);
 }
 
-/** HeroUI's `cn`: the classes without the falsy ones, merged by tailwind-merge. */
+/** HeroUI's `cn` without its two class groups of its own: the classes, merged by tailwind-merge. */
 export function cn(...classes: (string | false | null | undefined)[]): string {
   return twMerge(classes.filter(Boolean).join(" "));
 }

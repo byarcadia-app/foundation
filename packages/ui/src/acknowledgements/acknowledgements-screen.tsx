@@ -87,7 +87,7 @@ type WorkRowProps = {
   labels: AcknowledgementsLabels;
   /** Whether the row names its versions, for a name the list holds more than once. */
   hasVersions: boolean;
-  classNames: FeaturedAcknowledgementsClassNames | undefined;
+  classNames: Pick<FeaturedAcknowledgementsClassNames, "rowName" | "rowCredit"> | undefined;
   onOpenLicence: (entry: string) => void;
 };
 
@@ -164,7 +164,7 @@ function LicenceList({
               index === last && classNames?.cardBottom,
             ) ?? ""
           }>
-          {index === 0 ? null : <Separator className={cn(classNames?.separator) ?? ""} />}
+          {index === 0 ? null : <Separator className={classNames?.separator ?? ""} />}
           <WorkRow
             label={labelOf(acknowledgements.featured, item.name)}
             work={item}
