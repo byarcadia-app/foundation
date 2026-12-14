@@ -1,5 +1,23 @@
 # @byarcadia-app/ui
 
+## 0.14.0
+
+### Minor Changes
+
+- 499dca4: The Acknowledgements screens take `classNames`, one per part, each merged over ui's own with HeroUI's
+  `cn`, so an app keeps its own look on them. `AcknowledgementsScreen` and
+  `FeaturedAcknowledgementsScreen` take `title`, `card`, `separator`, `rowName` and `rowCredit`, and
+  `AcknowledgementsScreen` also `cardTop` and `cardBottom` for the ends of its card. `LicenceScreen`
+  takes `title`, `credit`, `licenceCard` and `licenceText`. `SettingsSheet` takes `classNames.title`,
+  `SettingsSection` `classNames.card` and `classNames.separator`, `SettingsRow` `classNames.title` and
+  `classNames.subtitle`, and `SettingsTitle` `className`. An app that passes none draws as before.
+- f73dc50: `AcknowledgementsContent`, `FeaturedAcknowledgementsContent` and `LicenceContent` are the
+  Acknowledgements screens without the sheet, for a frame of the app's own, such as a tab's push under
+  the native header. Each scrolls itself and takes the scroll view's `onScroll`, `scrollEventThrottle`,
+  `contentInsetAdjustmentBehavior`, `contentContainerClassName`, `contentContainerStyle`,
+  `showsVerticalScrollIndicator` and `testID`. The app's title goes in the lists' `header`, and in
+  `LicenceContent`'s `renderHeader(name)`. The screens draw as before.
+
 ## 0.13.0
 
 ### Minor Changes
