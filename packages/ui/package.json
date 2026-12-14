@@ -63,7 +63,8 @@
     "react-native-worklets": "catalog:",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
-    "uniwind": "catalog:"
+    "uniwind": "catalog:",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "heroui-native": "^1.0.0",
@@ -73,6 +74,7 @@
     "react-native-reanimated": "^4.0.0",
     "react-native-safe-area-context": "^5.0.0",
     "react-native-worklets": ">=0.5.0",
-    "uniwind": "^1.0.0"
+    "uniwind": "^1.0.0",
+    "zod": "^4.0.0"
   }
 }

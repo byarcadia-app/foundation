@@ -4,6 +4,7 @@ import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ViewInstance, Vie
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
 import "react-native-keyboard-controller";
+import * as z from "zod/mini";
 /**
  * Carries a change to Reduce Motion after launch to Reanimated, which reads it once. It mounts
  * `ReducedMotionConfig` only while the setting differs from its launch value: a mounted one warns
@@ -122,6 +123,189 @@ type UiRouter = {
   /** A method, checked both ways, so a router typed by the app's own routes fits. */
   replace(href: UiHref): void;
 };
+/** One work that ships inside the app, such as a package, a font or a data file, with its licence. */
+type Acknowledgement = {
+  name: string;
+  /** Empty for a work that ships as a file, such as a city database. */
+  versions: string[];
+  /** The SPDX expression, such as `MIT` or `(MIT OR Apache-2.0)`. */
+  licence: string;
+  /** The copyright line of the text, without "Copyright"; `null` when the work names nobody. */
+  holder: string | null;
+  /** The index of the work's full text in `texts`. */
+  text: number;
+  /** The work ships no licence file, so its text is the licence's standard one. */
+  standard: boolean;
+};
+/** The app's `licences.json`, as `bascripts licences` writes it: every work, and the texts they share. */
+type Acknowledgements = {
+  works: Acknowledgement[];
+  texts: string[];
+};
+/** Parses `licences.json`; it refuses a work whose `text` points past `texts`. */
+export declare const acknowledgementsSchema: z.ZodMiniType<Acknowledgements, Acknowledgements>;
+/** A work the app is built on, shown on top of `FeaturedAcknowledgementsScreen`. */
+type FeaturedWork = {
+  /** The work's `name` in the list, such as `heroui-native`. */
+  name: string;
+  /** The name a person knows it by, such as "HeroUI Native", on every screen; `name` when absent. */
+  label?: string;
+};
+type AcknowledgementsConfig = {
+  /**
+   * Returns the app's `licences.json` unparsed, called once, as the first screen opens: a dynamic
+   * `import()` keeps a long list out of the app's start.
+   */
+  load: () => Promise<object>;
+  /** The few works the app is built on, in the order `FeaturedAcknowledgementsScreen` shows them. */
+  featured?: readonly FeaturedWork[];
+  /**
+   * Told once of a load that rejects or a list the schema refuses, with the operation
+   * `acknowledgements.load`; without it the error is rethrown on a later task.
+   */
+  onError?: UiErrorHandler;
+};
+/** Where the list stands: a failed one stays failed, since a list in the bundle fails the same way again. */
+type AcknowledgementsState = {
+  status: "loading";
+} | {
+  status: "loaded";
+  acknowledgements: Acknowledgements;
+} | {
+  status: "failed";
+};
+/** The app's list, which the Acknowledgements screens take; it loads on the first screen that reads it. */
+type AcknowledgementsSource = {
+  featured: readonly FeaturedWork[];
+  /** Where the list stands now. */
+  read: () => AcknowledgementsState;
+  /** Listens for the list to settle, and starts its load on the first call. */
+  subscribe: (listener: () => void) => () => void;
+};
+/** The app's acknowledgements list, loaded once and parsed with `acknowledgementsSchema`. */
+export declare function createAcknowledgements({ load, featured, onError }: AcknowledgementsConfig): AcknowledgementsSource;
+/** The sheet's gutter, then the gap between the content's children, as whole literals. */
+declare const CONTENT: {
+  readonly base: "px-4 pt-2";
+  readonly "14": "px-4 pt-2 gap-3.5";
+  readonly "18": "px-4 pt-2 gap-[18px]";
+  readonly "20": "px-4 pt-2 gap-5";
+  readonly "22": "px-4 pt-2 gap-[22px]";
+};
+/** The points between a sheet's children; `base` keeps the layout's own gap. */
+type SettingsSheetGap = keyof typeof CONTENT;
+/** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
+export declare const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
+/** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
+type SheetTitleSource = {
+  /** The large title at the top of the content, which arrives small in the band. */
+  title?: string;
+  bandTitle?: never;
+} | {
+  title?: never;
+  /** The band's title, for a screen that draws its own large title. */
+  bandTitle?: string;
+};
+type SheetScrolling = (SheetTitleSource & {
+  /** The sheet renders the scroll view: the default. */
+  scrolls?: undefined;
+  /** `base` by default. */
+  gap?: SettingsSheetGap;
+  /** The block holding a field and what belongs to it, kept whole above the keyboard. */
+  keyboardBlock?: RefObject<ViewInstance | null>;
+}) | {
+  /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
+  scrolls: "child";
+  title?: never;
+  /** The band's title, for the large title the content draws. */
+  bandTitle?: string;
+  gap?: never;
+  keyboardBlock?: never;
+};
+type SettingsSheetProps = SheetScrolling & {
+  /** VoiceOver's label of the ×, such as the app's "Close". */
+  closeLabel: string;
+  /** The ×, such as the app's `router.dismissTo("/")`. */
+  onClose: () => void;
+  /**
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
+   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   */
+  backLabel?: string;
+  children: ReactNode;
+};
+type SettingsTitleProps = {
+  title: string;
+};
+/** The large title a screen of a `SettingsSheet` opens with. */
+export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
+/**
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
+ * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
+ * reads `useScreenScroll()` for its own scroll view.
+ */
+export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
+/** The app's words for a work, which every Acknowledgements screen shows. */
+type AcknowledgementsLabels = {
+  /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
+  credit: (holder: string, licence: string) => string;
+  /** A work's versions, such as "Versions 0.81.0, 0.83.2", in the app's plural. */
+  versions: (versions: readonly string[]) => string;
+};
+/** The sheet an Acknowledgements screen draws its content in, as `SettingsSheet` takes it. */
+type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClose" | "backLabel">;
+type AcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  /** The app's list, from `createAcknowledgements`. */
+  acknowledgements: AcknowledgementsSource;
+  /** The large title, such as "Acknowledgements" or "All licences". */
+  title: string;
+  /** Under the list, such as what a row opens. */
+  note?: string;
+  labels: AcknowledgementsLabels;
+  /** A row's tap, with the `entry` param `LicenceScreen` reads back, such as `router.navigate`'s. */
+  onOpenLicence: (entry: string) => void;
+};
+/** Every work that ships inside the app, each row opening its licence. */
+export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
+type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & {
+  /** The app's list, from `createAcknowledgements`, with its `featured` works. */
+  acknowledgements: AcknowledgementsSource;
+  /** The large title, such as "Acknowledgements". */
+  title: string;
+  labels: AcknowledgementsLabels;
+  /** The row that opens every licence, such as "All licences (512)". */
+  allLabel: (count: number) => string;
+  /** Under the row that opens every licence. */
+  allNote?: string;
+  /** A featured row's tap, with the `entry` param `LicenceScreen` reads back. */
+  onOpenLicence: (entry: string) => void;
+  /** The tap on the row that opens every licence, such as to an `AcknowledgementsScreen`. */
+  onOpenAll: () => void;
+};
+/** The few works the app is built on, then the row that opens every licence. */
+export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, onOpenLicence, onOpenAll, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
+type LicenceScreenProps = AcknowledgementsSheetProps & {
+  /** The app's list, from `createAcknowledgements`. */
+  acknowledgements: AcknowledgementsSource;
+  /** The route's `entry` param, as `onOpenLicence` handed it over; parsed here. */
+  entry: string | string[] | undefined;
+  labels: AcknowledgementsLabels;
+  /**
+   * Over the text of a work that ships no copy of its licence, such as "suncalc names the MIT licence
+   * but ships no copy of it, so this is the licence's standard text."
+   */
+  standardNote: (name: string, licence: string) => string;
+  /**
+   * In place of the screen once the list holds no work at `entry`, such as expo-router's `Redirect`
+   * to the list; an empty sheet without it.
+   */
+  notFound?: ReactNode;
+};
+/**
+ * One work's full licence text. Each paragraph is its own selectable text, so a long press offers
+ * iOS's Copy for that paragraph.
+ */
+export declare function LicenceScreen({ acknowledgements, entry, labels, standardNote, notFound, ...sheet }: LicenceScreenProps): ReactNode;
 type NoticeContent = {
   title: string;
   message?: string;
@@ -640,67 +824,6 @@ type SettingsSectionProps = {
 };
 /** One card of rows, with an optional title over it and an optional note under it. */
 export declare function SettingsSection({ title, note, children }: SettingsSectionProps): ReactNode;
-/** The sheet's gutter, then the gap between the content's children, as whole literals. */
-declare const CONTENT: {
-  readonly base: "px-4 pt-2";
-  readonly "14": "px-4 pt-2 gap-3.5";
-  readonly "18": "px-4 pt-2 gap-[18px]";
-  readonly "20": "px-4 pt-2 gap-5";
-  readonly "22": "px-4 pt-2 gap-[22px]";
-};
-/** The points between a sheet's children; `base` keeps the layout's own gap. */
-type SettingsSheetGap = keyof typeof CONTENT;
-/** What a scroll view that is the content itself carries: the `sheet` gutter, bottom inset and top gap. */
-export declare const settingsContentClasses = "px-4 pt-2 pb-safe-offset-8";
-/** Where the title goes: drawn large by the sheet, or by the screen with the band's title alone. */
-type SheetTitleSource = {
-  /** The large title at the top of the content, which arrives small in the band. */
-  title?: string;
-  bandTitle?: never;
-} | {
-  title?: never;
-  /** The band's title, for a screen that draws its own large title. */
-  bandTitle?: string;
-};
-type SheetScrolling = (SheetTitleSource & {
-  /** The sheet renders the scroll view: the default. */
-  scrolls?: undefined;
-  /** `base` by default. */
-  gap?: SettingsSheetGap;
-  /** The block holding a field and what belongs to it, kept whole above the keyboard. */
-  keyboardBlock?: RefObject<ViewInstance | null>;
-}) | {
-  /** The content is itself the scroll view, with `settingsContentClasses` and its large title. */
-  scrolls: "child";
-  title?: never;
-  /** The band's title, for the large title the content draws. */
-  bandTitle?: string;
-  gap?: never;
-  keyboardBlock?: never;
-};
-type SettingsSheetProps = SheetScrolling & {
-  /** VoiceOver's label of the ×, such as the app's "Close". */
-  closeLabel: string;
-  /** The ×, such as the app's `router.dismissTo("/")`. */
-  onClose: () => void;
-  /**
-   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
-   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
-   */
-  backLabel?: string;
-  children: ReactNode;
-};
-type SettingsTitleProps = {
-  title: string;
-};
-/** The large title a screen of a `SettingsSheet` opens with. */
-export declare function SettingsTitle({ title }: SettingsTitleProps): ReactNode;
-/**
- * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
- * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
- */
-export declare function SettingsSheet({ title, bandTitle, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;
@@ -793,4 +916,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsRowVariant, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsConfig, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowProps, SettingsRowVariant, SettingsSectionProps, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

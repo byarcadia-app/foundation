@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -71,6 +71,10 @@ This skill ships inside the Package, so it describes the version installed in
   `onClose`. A sheet of another kind builds its header from `SheetBand` and `useSheetTitle`.
 - A rate, share or contact-support row: `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail`,
   `openOutside` and `appVersion`, with the app's App Store id, address and words.
+- An Acknowledgements screen, a licence's text or a short list of the works the app is built on:
+  `createAcknowledgements` over the app's `licences.json`, and `AcknowledgementsScreen`,
+  `LicenceScreen` and `FeaturedAcknowledgementsScreen` with the app's words and routes; no zod
+  schema, list or paragraph wrapping of the app's own.
 - A screen in place of the app after a crash or a failed migration: `CrashScreen`, which reads no
   provider.
 
@@ -124,7 +128,7 @@ never move one the app has.
 ## Install
 
 ```bash
-pnpm add @byarcadia-app/ui
+pnpm add @byarcadia-app/ui zod
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
@@ -151,6 +155,7 @@ pnpm expo install expo-blur expo-application
 | `react-native-safe-area-context`   | ^5.0.0  |
 | `react-native-worklets`            | >=0.5.0 |
 | `uniwind`                          | ^1.0.0  |
+| `zod`                              | ^4.0.0  |
 
 Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
 installs it.
@@ -322,7 +327,7 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a close, back or floating button, a word in the chrome, a glass control of its own, a `BackHeader` or a `goBackOrHome`.
 - [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, or adds onboarding or a deep link through a first-run gate.
-- [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, a screen of a page sheet, a rate, share or contact-support row, or a crash screen.
+- [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, a screen of a page sheet, a rate, share or contact-support row, an Acknowledgements screen or a licence's text, or a crash screen.
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
 - [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme or calls `Uniwind.setTheme`.
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.

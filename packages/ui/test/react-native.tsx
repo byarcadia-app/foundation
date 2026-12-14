@@ -271,7 +271,7 @@ export function Pressable({
   );
 }
 
-/** A `Text`, drawn as a `span` that keeps its class, line limit, header role and font scale cap. */
+/** A `Text`, drawn as a `span` that keeps its class, line limit, header role, font scale cap and selectability. */
 export function Text({
   children,
   className,
@@ -279,11 +279,13 @@ export function Text({
   accessibilityRole,
   accessibilityElementsHidden,
   maxFontSizeMultiplier,
+  selectable,
   onLayout,
 }: {
   children?: ReactNode;
   className?: string;
   numberOfLines?: number;
+  selectable?: boolean;
   accessibilityRole?: "header";
   accessibilityElementsHidden?: boolean;
   maxFontSizeMultiplier?: number;
@@ -299,7 +301,8 @@ export function Text({
       aria-hidden={accessibilityElementsHidden}
       className={className}
       data-number-of-lines={numberOfLines}
-      data-max-font-size-multiplier={maxFontSizeMultiplier}>
+      data-max-font-size-multiplier={maxFontSizeMultiplier}
+      data-selectable={selectable}>
       {children}
     </span>
   );
