@@ -37,7 +37,9 @@ the installed version, before you add or change a prop.
   `className`.
 - A colour is a theme token the app's `global.css` sets, never a value in the component: a HeroUI
   token when one fits, such as `link`, `accent` or `muted`.
-- A part HeroUI draws, such as `ListGroup.ItemSuffix`'s chevron, stays HeroUI's.
+- A part HeroUI draws stays HeroUI's by default. When an app's look needs another one, a Package may
+  take it through a slot, as the `chevron` of the Acknowledgements lists replaces the one
+  `ListGroup.ItemSuffix` draws.
 
 ## Tests, comments and names
 
