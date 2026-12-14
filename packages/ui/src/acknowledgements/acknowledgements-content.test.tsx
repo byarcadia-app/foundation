@@ -220,8 +220,8 @@ const bandWrapper = (): Element => {
   return wrapper;
 };
 
-/** The rows of a screen, without its ×. */
-const workRows = () => rows().filter((row) => row.getAttribute("aria-label") !== "Close");
+/** The rows of a screen's list, without its ×. */
+const listRows = () => rows().filter((row) => row.getAttribute("aria-label") !== "Close");
 
 describe("the screens built on the contents", () => {
   const screenProps = { closeLabel: "Close", onClose: () => {}, labels, onOpenLicence: () => {} };
@@ -240,7 +240,7 @@ describe("the screens built on the contents", () => {
     );
 
     expect(screen.getAllByTestId("app-chevron")).toHaveLength(licences.works.length);
-    expect(workRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(
+    expect(listRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(
       licences.works.length,
     );
   });
@@ -261,7 +261,7 @@ describe("the screens built on the contents", () => {
     );
 
     expect(screen.getAllByTestId("app-chevron")).toHaveLength(3);
-    expect(workRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(3);
+    expect(listRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(3);
   });
 
   test("draws the full list's content with the sheet's gutter under the band, which reads its scroll", async () => {
