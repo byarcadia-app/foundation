@@ -129,6 +129,16 @@ describe("SettingsRow", () => {
     expect(row("Share").querySelector('[data-slot="suffix"]')).toBeNull();
   });
 
+  test("merges the app's row class over its own", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsRow title="Rate" classNames={{ row: "py-3 active:opacity-60" }} />,
+    );
+
+    expect(row("Rate").className).toBe("min-h-[52px] gap-x-3 px-4 py-3 active:opacity-60");
+  });
+
   test("draws its icon at the head in accent", async () => {
     const app = await launchApp();
 

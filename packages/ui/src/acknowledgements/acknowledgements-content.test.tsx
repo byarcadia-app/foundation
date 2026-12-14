@@ -16,6 +16,11 @@ const FEATURED = [{ name: "suncalc" }, { name: "expo", label: "Expo" }];
 /** The title an app of its own puts over a content. */
 const APP_TITLE = "Licences";
 
+const rows = () => screen.getAllByRole("button");
+
+/** A chevron of the app's own, which every row draws in place of HeroUI's. */
+const APP_CHEVRON = <span data-testid="app-chevron" />;
+
 const press = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
@@ -118,6 +123,32 @@ describe("AcknowledgementsContent", () => {
     );
     expect(screen.getByText("suncalc").className).toContain("text-[19px]");
   });
+
+  test("ends each row with the app's chevron and puts its pressed class on the row", async () => {
+    const app = await launchApp();
+
+    await renderList(app, { chevron: APP_CHEVRON, classNames: { row: "active:opacity-60" } });
+
+    expect(screen.getAllByTestId("app-chevron")).toHaveLength(licences.works.length);
+    for (const row of rows()) {
+      expect(row.lastElementChild?.firstElementChild?.getAttribute("data-testid")).toBe(
+        "app-chevron",
+      );
+      expect(row.className).toBe("min-h-[52px] gap-x-3 px-4 py-2.5 active:opacity-60");
+    }
+    expect(document.querySelector('[data-slot="chevron"]')).toBeNull();
+  });
+
+  test("keeps HeroUI's chevron and no pressed class on a row without them", async () => {
+    const app = await launchApp();
+
+    await renderList(app);
+
+    for (const row of rows()) {
+      expect(row.querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(row.className).toBe("min-h-[52px] gap-x-3 px-4 py-2.5");
+    }
+  });
 });
 
 describe("FeaturedAcknowledgementsContent", () => {
@@ -135,6 +166,18 @@ describe("FeaturedAcknowledgementsContent", () => {
     expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.queryByTestId("scroll-header-title")).toBeNull();
+  });
+
+  test("gives the featured rows and the row to every licence the app's chevron and pressed class", async () => {
+    const app = await launchApp();
+
+    await renderFeatured(app, { chevron: APP_CHEVRON, classNames: { row: "active:opacity-60" } });
+
+    expect(screen.getAllByTestId("app-chevron")).toHaveLength(3);
+    for (const row of rows()) {
+      expect(row.className).toContain("active:opacity-60");
+    }
+    expect(document.querySelector('[data-slot="chevron"]')).toBeNull();
   });
 
   test("draws the app's header over the cards, 22 pt apart under the frame's classes", async () => {
@@ -177,8 +220,49 @@ const bandWrapper = (): Element => {
   return wrapper;
 };
 
+/** The rows of a screen, without its ×. */
+const workRows = () => rows().filter((row) => row.getAttribute("aria-label") !== "Close");
+
 describe("the screens built on the contents", () => {
   const screenProps = { closeLabel: "Close", onClose: () => {}, labels, onOpenLicence: () => {} };
+
+  test("hand the app's chevron and pressed class to the full list's rows", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.AcknowledgementsScreen
+        {...screenProps}
+        acknowledgements={source(app)}
+        title="All licences"
+        chevron={APP_CHEVRON}
+        classNames={{ row: "active:opacity-60" }}
+      />,
+    );
+
+    expect(screen.getAllByTestId("app-chevron")).toHaveLength(licences.works.length);
+    expect(workRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(
+      licences.works.length,
+    );
+  });
+
+  test("hand the app's chevron and pressed class to the short list's rows", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.FeaturedAcknowledgementsScreen
+        {...screenProps}
+        acknowledgements={source(app)}
+        title="Acknowledgements"
+        allLabel={(count) => `All licences (${count})`}
+        onOpenAll={() => {}}
+        chevron={APP_CHEVRON}
+        classNames={{ row: "active:opacity-60" }}
+      />,
+    );
+
+    expect(screen.getAllByTestId("app-chevron")).toHaveLength(3);
+    expect(workRows().filter((row) => row.className.includes("active:opacity-60"))).toHaveLength(3);
+  });
 
   test("draws the full list's content with the sheet's gutter under the band, which reads its scroll", async () => {
     const app = await launchApp();

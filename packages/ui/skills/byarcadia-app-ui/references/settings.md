@@ -55,7 +55,7 @@ hairline, each [merged over ui's own](#classnames).
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
 | `accessibilityRole`  | `"button"`  | `link` for a row that leaves the app, `switch` for one that toggles             |
-| `classNames`         | none        | `title` and `subtitle`, each [merged over ui's own](#classnames)                |
+| `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
 action, not a place to go. Its title reads `text-link`, HeroUI's `--link` token, which the app's
@@ -310,6 +310,7 @@ a look of its own, such as a serif title and 22 pt cards:
 | `cardTop`     | full list   | over `card` on the first row, such as the radius of the top   |
 | `cardBottom`  | full list   | over `card` on the last row, such as the radius of the bottom |
 | `separator`   | the lists   | the hairline between two rows                                 |
+| `row`         | the lists   | a row itself; an `active:` class holds while it is pressed    |
 | `rowName`     | the lists   | a row's title                                                 |
 | `rowCredit`   | the lists   | the line under a row's title: the credit and the versions     |
 | `credit`      | the licence | the lines under the title: the credit and the versions        |
@@ -328,6 +329,17 @@ sides goes there, and what rounds or borders an end goes on `cardTop` or `cardBo
     cardTop: "rounded-t-[22px] border-t-[0.5px]",
     cardBottom: "rounded-b-[22px] border-b-[0.5px]",
   }}
+  {...props}
+/>
+```
+
+Each list also takes `chevron`, a node that ends every row in place of HeroUI's chevron. With a
+`row` class it gives the rows the app's own look and press, such as a heavier SF Symbol and a dim:
+
+```tsx
+<AcknowledgementsScreen
+  chevron={<IconSymbol name="chevron.right" size={14} weight="semibold" color="muted" />}
+  classNames={{ row: "active:opacity-60" }}
   {...props}
 />
 ```
