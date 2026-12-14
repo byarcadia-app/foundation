@@ -49,6 +49,7 @@ export async function launchApp({
   const uniwind = await import("./uniwind.ts");
   const heroui = await import("./heroui-native.tsx");
   const keyboard = await import("./keyboard-controller.tsx");
+  const scrollers = await import("./scrollers.ts");
   const safeArea = await import("./safe-area-context.ts");
   const reanimated = await import("./reanimated.ts");
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
@@ -117,8 +118,8 @@ export async function launchApp({
     styleOf: reactNative.styleOf,
     scrolledTo: keyboard.scrolledTo,
     fireLayout: inAct(reactNative.fireLayout),
-    scrollContent: inAct(keyboard.scrollContent),
-    resizeContent: inAct(keyboard.resizeContent),
+    scrollContent: inAct(scrollers.scrollContent),
+    resizeContent: inAct(scrollers.resizeContent),
     focusInput: inAct(keyboard.focusInput),
     showKeyboard: inAct(keyboard.showKeyboard),
     settleKeyboard: inAct(keyboard.settleKeyboard),

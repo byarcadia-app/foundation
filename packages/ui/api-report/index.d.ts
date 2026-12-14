@@ -1,10 +1,10 @@
 import { ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
 import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
-import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ViewInstance, ViewProps } from "react-native";
+import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
-import "react-native-keyboard-controller";
 import * as z from "zod/mini";
+import "react-native-keyboard-controller";
 /**
  * Carries a change to Reduce Motion after launch to Reanimated, which reads it once. It mounts
  * `ReducedMotionConfig` only while the setting differs from its launch value: a mounted one warns
@@ -264,10 +264,26 @@ type AcknowledgementsLabels = {
 };
 /** The sheet an Acknowledgements screen draws its content in, as `SettingsSheet` takes it. */
 type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClose" | "backLabel">;
-/** The parts of the featured screen that take classes, merged over ui's own with HeroUI's `cn`. */
-type FeaturedAcknowledgementsClassNames = {
-  /** The large title. */
-  title?: string | undefined;
+/** What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds. */
+type ScreenScroll = {
+  /** For the `onScroll` of an `Animated.ScrollView` or `Animated.FlatList`. */
+  onScroll: ScrollHandlerProcessed;
+  /** For its content container: a floating header's measured height, once measured. */
+  headerReserve: {
+    paddingTop: number;
+  } | undefined;
+};
+/** What a `scrolls="child"` `ScreenLayout` hands its scroll view; it throws anywhere else. */
+export declare function useScreenScroll(): ScreenScroll;
+/** What an app's frame passes to the scroll view an Acknowledgements content renders. */
+type AcknowledgementsScrollProps = Pick<ScrollViewProps, "contentContainerStyle" | "contentInsetAdjustmentBehavior" | "scrollEventThrottle" | "showsVerticalScrollIndicator" | "testID"> & {
+  /** A plain handler, or a Reanimated one, such as `useScreenScroll()`'s. */
+  onScroll?: ScrollViewProps["onScroll"] | ScreenScroll["onScroll"];
+  /** The content container's classes: the frame's gutter, top gap and bottom inset. */
+  contentContainerClassName?: string;
+};
+/** The parts of the featured content that take classes, merged over ui's own with HeroUI's `cn`. */
+type FeaturedAcknowledgementsContentClassNames = {
   /** A card of rows. */
   card?: string | undefined;
   /** The hairline between two rows. */
@@ -281,61 +297,91 @@ type FeaturedAcknowledgementsClassNames = {
  * The parts of the full list that take classes. Its one card is drawn a slice per row, so `card`
  * goes on every slice and what rounds an end of the card goes on `cardTop` or `cardBottom`.
  */
-type AcknowledgementsClassNames = FeaturedAcknowledgementsClassNames & {
+type AcknowledgementsContentClassNames = FeaturedAcknowledgementsContentClassNames & {
   /** The first row's slice, over `card`. */
   cardTop?: string | undefined;
   /** The last row's slice, over `card`. */
   cardBottom?: string | undefined;
 };
-type AcknowledgementsScreenProps = AcknowledgementsSheetProps & {
-  classNames?: AcknowledgementsClassNames;
+type AcknowledgementsContentProps = AcknowledgementsScrollProps & {
+  classNames?: AcknowledgementsContentClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
-  /** The large title, such as "Acknowledgements" or "All licences". */
-  title: string;
+  /** Over the list, scrolling with it, such as the app's large title. */
+  header?: ReactNode;
   /** Under the list, such as what a row opens. */
   note?: string;
   labels: AcknowledgementsLabels;
-  /** A row's tap, with the `entry` param `LicenceScreen` reads back, such as `router.navigate`'s. */
+  /** A row's tap, with the `entry` param `LicenceContent` reads back, such as `router.navigate`'s. */
   onOpenLicence: (entry: string) => void;
 };
-/** Every work that ships inside the app, each row opening its licence. */
-export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, classNames, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
-type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & {
-  classNames?: FeaturedAcknowledgementsClassNames;
+/**
+ * Every work that ships inside the app, each row opening its licence: the list alone, which is its
+ * own scroll view, for a frame of the app's own.
+ */
+export declare function AcknowledgementsContent({ acknowledgements, header, note, labels, classNames, onOpenLicence, ...scroll }: AcknowledgementsContentProps): ReactNode;
+type FeaturedAcknowledgementsContentProps = AcknowledgementsScrollProps & {
+  classNames?: FeaturedAcknowledgementsContentClassNames;
   /** The app's list, from `createAcknowledgements`, with its `featured` works. */
   acknowledgements: AcknowledgementsSource;
-  /** The large title, such as "Acknowledgements". */
-  title: string;
+  /** Over the cards, scrolling with them, such as the app's large title. */
+  header?: ReactNode;
   labels: AcknowledgementsLabels;
   /** The row that opens every licence, such as "All licences (512)". */
   allLabel: (count: number) => string;
   /** Under the row that opens every licence. */
   allNote?: string;
-  /** A featured row's tap, with the `entry` param `LicenceScreen` reads back. */
+  /** A featured row's tap, with the `entry` param `LicenceContent` reads back. */
   onOpenLicence: (entry: string) => void;
-  /** The tap on the row that opens every licence, such as to an `AcknowledgementsScreen`. */
+  /** The tap on the row that opens every licence, such as to an `AcknowledgementsContent`. */
   onOpenAll: () => void;
+};
+/**
+ * The few works the app is built on, then the row that opens every licence: the short list alone,
+ * which is its own scroll view, for a frame of the app's own.
+ */
+export declare function FeaturedAcknowledgementsContent({ acknowledgements, header, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, contentContainerClassName, ...scroll }: FeaturedAcknowledgementsContentProps): ReactNode;
+/** The featured screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type FeaturedAcknowledgementsClassNames = FeaturedAcknowledgementsContentClassNames & {
+  /** The large title. */
+  title?: string | undefined;
+};
+/** The full list screen's parts that take classes: the content's, and the large title. */
+type AcknowledgementsClassNames = AcknowledgementsContentClassNames & {
+  /** The large title. */
+  title?: string | undefined;
+};
+type AcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<AcknowledgementsContentProps, "acknowledgements" | "note" | "labels" | "onOpenLicence"> & {
+  classNames?: AcknowledgementsClassNames;
+  /** The large title, such as "Acknowledgements" or "All licences". */
+  title: string;
+};
+/** Every work that ships inside the app, each row opening its licence. */
+export declare function AcknowledgementsScreen({ acknowledgements, title, note, labels, classNames, onOpenLicence, ...sheet }: AcknowledgementsScreenProps): ReactNode;
+type FeaturedAcknowledgementsScreenProps = AcknowledgementsSheetProps & Pick<FeaturedAcknowledgementsContentProps, "acknowledgements" | "labels" | "allLabel" | "allNote" | "onOpenLicence" | "onOpenAll"> & {
+  classNames?: FeaturedAcknowledgementsClassNames;
+  /** The large title, such as "Acknowledgements". */
+  title: string;
 };
 /** The few works the app is built on, then the row that opens every licence. */
 export declare function FeaturedAcknowledgementsScreen({ acknowledgements, title, labels, allLabel, allNote, onOpenLicence, onOpenAll, classNames, ...sheet }: FeaturedAcknowledgementsScreenProps): ReactNode;
-/** The licence screen's parts that take classes, merged over ui's own with HeroUI's `cn`. */
-type LicenceClassNames = {
-  /** The large title. */
-  title?: string | undefined;
-  /** The lines under the title: the work's credit and its versions. */
+/** The licence content's parts that take classes, merged over ui's own with HeroUI's `cn`. */
+type LicenceContentClassNames = {
+  /** The lines over the licence text: the work's credit and its versions. */
   credit?: string | undefined;
   /** The card the licence text sits in. */
   licenceCard?: string | undefined;
   /** Each paragraph of the licence text. */
   licenceText?: string | undefined;
 };
-type LicenceScreenProps = AcknowledgementsSheetProps & {
-  classNames?: LicenceClassNames;
+type LicenceContentProps = AcknowledgementsScrollProps & {
+  classNames?: LicenceContentClassNames;
   /** The app's list, from `createAcknowledgements`. */
   acknowledgements: AcknowledgementsSource;
   /** The route's `entry` param, as `onOpenLicence` handed it over; parsed here. */
   entry: string | string[] | undefined;
+  /** Over the credit, scrolling with it, given the work's name, such as the app's large title. */
+  renderHeader?: (name: string) => ReactNode;
   labels: AcknowledgementsLabels;
   /**
    * Over the text of a work that ships no copy of its licence, such as "suncalc names the MIT licence
@@ -343,8 +389,26 @@ type LicenceScreenProps = AcknowledgementsSheetProps & {
    */
   standardNote: (name: string, licence: string) => string;
   /**
-   * In place of the screen once the list holds no work at `entry`, such as expo-router's `Redirect`
-   * to the list; an empty sheet without it.
+   * In place of the content once the list holds no work at `entry`, such as expo-router's
+   * `Redirect` to the list; an empty scroll view without it.
+   */
+  notFound?: ReactNode;
+};
+/**
+ * One work's credit and full licence text, which is its own scroll view, for a frame of the app's
+ * own. Each paragraph is its own selectable text, so a long press offers iOS's Copy for it.
+ */
+export declare function LicenceContent({ acknowledgements, entry, renderHeader, labels, standardNote, notFound, classNames, contentContainerClassName, ...scroll }: LicenceContentProps): ReactNode;
+/** The licence screen's parts that take classes: the content's, and the large title. */
+type LicenceClassNames = LicenceContentClassNames & {
+  /** The large title. */
+  title?: string | undefined;
+};
+type LicenceScreenProps = AcknowledgementsSheetProps & Pick<LicenceContentProps, "acknowledgements" | "entry" | "labels" | "standardNote"> & {
+  classNames?: LicenceClassNames;
+  /**
+   * In place of the screen once the list holds no work at `entry`, such as expo-router's
+   * `Redirect` to the list; an empty sheet without it.
    */
   notFound?: ReactNode;
 };
@@ -776,17 +840,6 @@ export declare function screenContentClasses(padding: ScreenPadding, { flowHeade
  * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
  */
 export declare function ScreenLayout(props: ScreenLayoutProps): ReactNode;
-/** What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds. */
-type ScreenScroll = {
-  /** For the `onScroll` of an `Animated.ScrollView` or `Animated.FlatList`. */
-  onScroll: ScrollHandlerProcessed;
-  /** For its content container: a floating header's measured height, once measured. */
-  headerReserve: {
-    paddingTop: number;
-  } | undefined;
-};
-/** What a `scrolls="child"` `ScreenLayout` hands its scroll view; it throws anywhere else. */
-export declare function useScreenScroll(): ScreenScroll;
 /** The title and what goes with it: a header takes the title with them, or none of them. */
 type ScrollHeaderTitleProps = {
   /** Centred on the frame, on one line, arriving with the band. */
@@ -976,4 +1029,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };

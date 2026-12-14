@@ -939,7 +939,8 @@ const contact = () => {
 The screens that credit each open-source work inside the app: the list, one work's licence text,
 and an optional short list of the few works the app is built on in front of it. The app keeps its
 `licences.json`, which `bascripts licences` writes, its routes and its words; the Package parses
-the list and draws the screens on `SettingsSheet`, `SettingsSection` and `SettingsRow`.
+the list and draws the screens on `SettingsSheet`, `SettingsSection` and `SettingsRow`. Each screen's
+[content also comes without the sheet](#the-contents-without-the-sheet), for a frame of the app's own.
 
 `createAcknowledgements` takes a `load` that returns the file unparsed, once, as the first screen
 opens. A long list loads with a dynamic `import()`, so its text stays out of the app's start:
@@ -1080,6 +1081,59 @@ sides goes there, and what rounds or borders an end goes on `cardTop` or `cardBo
   }}
   {...props}
 />
+```
+
+### The contents without the sheet
+
+An app with navigation of its own, such as a tab that pushes these screens under the native header,
+draws a screen's content in its own frame. Each content is its screen without the sheet: no ×, no
+chevron, no band, no `bg-overlay` and no title. It needs no `UiProvider`.
+
+| content                           | the screen it is taken from      | the app's title                                    |
+| --------------------------------- | -------------------------------- | -------------------------------------------------- |
+| `AcknowledgementsContent`         | `AcknowledgementsScreen`         | `header`, a node over the list, 14 pt above it     |
+| `FeaturedAcknowledgementsContent` | `FeaturedAcknowledgementsScreen` | `header`, a node over the cards, 22 pt above them  |
+| `LicenceContent`                  | `LicenceScreen`                  | `renderHeader(name)`, 4 pt above the work's credit |
+
+A content takes what its screen takes, but for `title`, `closeLabel`, `onClose`, `backLabel` and
+`classNames.title`: the app styles the title it draws. `renderHeader` gets the name a person knows
+the work by, which the frame's title often needs.
+
+Each content is its own scroll view, a Reanimated `Animated.FlatList` for the list and an
+`Animated.ScrollView` for the other two, and takes these props of it:
+
+| prop                             | what it does                                                                |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `onScroll`                       | a plain handler, or a Reanimated one, such as one that brings the bar title |
+| `scrollEventThrottle`            | how often a plain handler is told                                           |
+| `contentInsetAdjustmentBehavior` | `"automatic"` under a native header or a tab bar                            |
+| `contentContainerClassName`      | the frame's gutter, top gap and bottom inset; a content has none of its own |
+| `contentContainerStyle`          | such as the height a floating header covers                                 |
+| `showsVerticalScrollIndicator`   | `false` hides the indicator                                                 |
+| `testID`                         | the automation id of the scroll view                                        |
+
+```tsx
+// src/modules/settings/licence-screen.tsx, a push under the native header
+export function Licence() {
+  const { t } = useTranslation();
+  const { entry } = useLocalSearchParams<{ entry: string }>();
+  const { hasArrived, onScroll } = useTitleArrival();
+
+  return (
+    <LicenceContent
+      acknowledgements={acknowledgements}
+      entry={entry}
+      labels={useAcknowledgementsLabels()}
+      standardNote={(name, licence) => t("acknowledgements.standard", { name, licence })}
+      notFound={<Redirect href="/settings/acknowledgements" />}
+      renderHeader={(name) => <ScreenTitle title={name} hasArrived={hasArrived} />}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerClassName="px-4 pt-2 pb-8"
+    />
+  );
+}
 ```
 
 ## CrashScreen

@@ -1,15 +1,17 @@
 import { Fragment } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
-type FlatListProps<Item> = {
+import { hostRef } from "./react-native.tsx";
+import { scrollerProps } from "./scroll-view.tsx";
+import type { ScrollProps } from "./scroll-view.tsx";
+
+type FlatListProps<Item> = ScrollProps & {
   data: readonly Item[];
   renderItem: (info: { item: Item; index: number }) => ReactNode;
   keyExtractor: (item: Item, index: number) => string;
   ListHeaderComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
   ItemSeparatorComponent?: ComponentType;
-  contentContainerClassName?: string;
-  contentContainerStyle?: { paddingTop: number } | undefined;
 };
 
 /** `Animated.FlatList`, drawn whole: the header, each item with a separator between two, the footer. */
@@ -22,11 +24,13 @@ export function FlatList<Item>({
   ItemSeparatorComponent: Separator,
   contentContainerClassName,
   contentContainerStyle,
+  ...scroll
 }: FlatListProps<Item>): ReactElement {
   return (
-    <div data-testid="flat-list">
+    <div {...scrollerProps(scroll, "flat-list")}>
       <div
         className={contentContainerClassName}
+        ref={hostRef(undefined, contentContainerStyle)}
         data-padding-top={contentContainerStyle?.paddingTop}>
         {ListHeaderComponent}
         {data.map((item, index) => (
