@@ -642,6 +642,9 @@ importers:
       uniwind:
         specifier: 'catalog:'
         version: 1.14.0(9550b3d839d2b9fedd660fa543ecc44b)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
   tools/anti-slop:
     dependencies:

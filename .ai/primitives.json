@@ -985,6 +985,14 @@
       "docs": ["packages/ui/README.md#help-links"]
     },
     {
+      "id": "ui-acknowledgements",
+      "name": "createAcknowledgements, AcknowledgementsScreen, LicenceScreen and FeaturedAcknowledgementsScreen",
+      "group": "ui",
+      "summary": "The app's licences.json loaded once and parsed with zod, its list, a licence's text and the short list in front of it",
+      "code": ["packages/ui/src/acknowledgements"],
+      "docs": ["packages/ui/README.md#acknowledgements"]
+    },
+    {
       "id": "ui-crash-screen",
       "name": "CrashScreen",
       "group": "ui",

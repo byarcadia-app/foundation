@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
+import { FlatList } from "./flat-list.tsx";
 import { View } from "./react-native.tsx";
 
 export const ReduceMotion = { System: "system", Always: "always", Never: "never" } as const;
@@ -202,6 +203,6 @@ export function interpolate(value: number, input: number[], output: number[]): n
   return outMin + progress * (outMax - outMin);
 }
 
-const Animated = { View };
+const Animated = { View, FlatList };
 
 export default Animated;

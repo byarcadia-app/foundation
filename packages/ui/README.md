@@ -7,8 +7,8 @@ and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol t
 theme, HeroUI's button with a haptic on each press, a back header, the native
 [notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the
 [first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome), the
-[rows and sheet of a settings screen](#settings), the [help links](#help-links) and a
-[crash screen](#crashscreen).
+[rows and sheet of a settings screen](#settings), the [help links](#help-links), the
+[Acknowledgements screens](#acknowledgements) and a [crash screen](#crashscreen).
 `UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, an
 optional `expo-blur` module, its expo-router `router`, the words of its alert buttons and an
 optional `onError`, and each component reads them from it. The Package colours only through the theme's tokens and runs on iOS alone. It
@@ -19,7 +19,7 @@ also holds the app's [haptics](#haptics), its [colour scheme](#color-scheme) and
 ## Install
 
 ```bash
-pnpm add @byarcadia-app/ui
+pnpm add @byarcadia-app/ui zod
 pnpm expo install expo-glass-effect expo-haptics expo-symbols react-native-keyboard-controller
 ```
 
@@ -42,6 +42,7 @@ pnpm expo install expo-blur expo-application
 | `react-native-safe-area-context`   | ^5.0.0  |
 | `react-native-worklets`            | >=0.5.0 |
 | `uniwind`                          | ^1.0.0  |
+| `zod`                              | ^4.0.0  |
 
 Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
 installs it.
@@ -918,6 +919,122 @@ const contact = () => {
 - A share calls React Native's `Share.share` with the app's message and `storeUrl`; the Package
   adds nothing to it.
 
+## Acknowledgements
+
+The screens that credit each open-source work inside the app: the list, one work's licence text,
+and an optional short list of the few works the app is built on in front of it. The app keeps its
+`licences.json`, which `bascripts licences` writes, its routes and its words; the Package parses
+the list and draws the screens on `SettingsSheet`, `SettingsSection` and `SettingsRow`.
+
+`createAcknowledgements` takes a `load` that returns the file unparsed, once, as the first screen
+opens. A long list loads with a dynamic `import()`, so its text stays out of the app's start:
+
+```ts
+// src/modules/settings/acknowledgements.ts
+import { createAcknowledgements } from "@byarcadia-app/ui";
+
+import { captureException } from "@/infra/error-reporting";
+
+export const acknowledgements = createAcknowledgements({
+  load: async () => (await import("../../../assets/acknowledgements/licences.json")).default,
+  featured: [
+    { name: "suncalc" },
+    { name: "heroui-native", label: "HeroUI Native" },
+    { name: "expo", label: "Expo" },
+  ],
+  onError: captureException,
+});
+```
+
+| option     | default  | what it does                                                                                     |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `load`     | required | returns `licences.json` unparsed; called once, as the first screen opens                         |
+| `featured` | `[]`     | the works `FeaturedAcknowledgementsScreen` puts on top, in order; each `label` names it anywhere |
+| `onError`  | none     | told once of a load that rejects or a list the schema refuses, as `"load"`                       |
+
+Each screen takes the list, its `closeLabel`, `onClose` and `backLabel` as `SettingsSheet` takes
+them, and `labels`: the app's `credit(holder, licence)`, such as "© Meta Platforms, Inc. · MIT",
+and `versions(versions)`, such as "Versions 0.81.0, 0.83.2", in the app's plural. A row's tap calls
+the app's `onOpenLicence` with the `entry` param the licence route reads back, so the routes stay
+the app's:
+
+```tsx
+// src/modules/settings/acknowledgements-labels.ts
+export function useAcknowledgementsLabels(): AcknowledgementsLabels {
+  const { t } = useTranslation();
+  return {
+    credit: (holder, licence) => t("acknowledgements.credit", { holder, licence }),
+    versions: (versions) =>
+      t("acknowledgements.versions", { count: versions.length, versions: versions.join(", ") }),
+  };
+}
+
+// src/app/settings/acknowledgements/index.tsx
+export default function Acknowledgements() {
+  const { t } = useTranslation();
+  const router = useRouter();
+
+  return (
+    <AcknowledgementsScreen
+      acknowledgements={acknowledgements}
+      title={t("acknowledgements.title")}
+      note={t("acknowledgements.note")}
+      labels={useAcknowledgementsLabels()}
+      backLabel={t("settings.backTo", { screen: t("about.title") })}
+      closeLabel={t("settings.close")}
+      onClose={() => router.dismissTo("/")}
+      onOpenLicence={(entry) =>
+        router.navigate({ pathname: "/settings/acknowledgements/[entry]", params: { entry } })
+      }
+    />
+  );
+}
+
+// src/app/settings/acknowledgements/[entry].tsx
+export default function Licence() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { entry } = useLocalSearchParams<{ entry: string }>();
+
+  return (
+    <LicenceScreen
+      acknowledgements={acknowledgements}
+      entry={entry}
+      labels={useAcknowledgementsLabels()}
+      standardNote={(name, licence) => t("acknowledgements.standard", { name, licence })}
+      notFound={<Redirect href="/settings/acknowledgements" />}
+      backLabel={t("settings.back")}
+      closeLabel={t("settings.close")}
+      onClose={() => router.dismissTo("/")}
+    />
+  );
+}
+```
+
+| screen                           | what it draws                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `AcknowledgementsScreen`         | every work, its credit under its name, as one card in a list that is the sheet's scroll view; `note` under the list |
+| `LicenceScreen`                  | one work's name, credit and versions, `standardNote` over a standard text, then the text in paragraphs              |
+| `FeaturedAcknowledgementsScreen` | the `featured` works, then a row labelled `allLabel(count)` that calls `onOpenAll`, with `allNote` under it         |
+
+- An app with a short list renders `FeaturedAcknowledgementsScreen` at its index route, and its
+  `onOpenAll` navigates to a route of its own, such as `all`, that renders
+  `AcknowledgementsScreen`.
+- A row names a work by its `featured` label, or else its `name`. A name the list holds more than
+  once, one entry per licence text, shows its versions on each row, and a featured one opens the
+  entry of its newest version.
+- The licence text wraps to the screen: the line breaks of a text hard-wrapped at 80 columns become
+  spaces, a blank line parts two paragraphs, and a copyright notice or a list item keeps its own
+  line. Each paragraph is its own selectable text, so a long press offers iOS's Copy for it.
+- `LicenceScreen` parses `entry` itself. Once the list holds no work there, such as for a link to
+  a row an older build had, it renders `notFound` in place of the screen, or an empty sheet
+  without it.
+- A list that fails to load or to parse goes to `onError` once, as `"load"`, whichever screens read
+  it, and the screens stay empty: a list in the bundle fails the same way again, so there is no retry. Without
+  `onError` the error is rethrown on a later task.
+- `acknowledgementsSchema` is the schema of `licences.json`, and `Acknowledgements` its type, for a
+  test of the app's own file. It refuses a work whose `text` points past `texts`.
+
 ## CrashScreen
 
 `CrashScreen` stands in place of the app when nothing else can render, such as the root error
@@ -1300,16 +1417,20 @@ of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `o
 has arrived; without an `onError` it is rethrown on a later task. `openOutside` reports a page iOS
 cannot open to the `onError` it takes, as `"openOutside"`, and drops it without one: it is the
 platform's answer, which nobody awaits. `openMail` reports a throw from `onUnavailable` as
-`"unavailable"`, and rethrows it on a later task without an `onError`. A throw from any `onError` is
+`"unavailable"`, and rethrows it on a later task without an `onError`. `createAcknowledgements`
+reports a `load` that rejects or throws, and a list `acknowledgementsSchema` refuses, to the
+`onError` it takes, as `"load"`, once for every screen that reads the list; it rethrows it on a later
+task without an `onError`. A throw from any `onError` is
 rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
 treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
 pass `onError` in production. An app whose `Operation` union types `onError` lists
-`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"` and `"openOutside"`
-beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
+`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"`, `"openOutside"`
+and `"load"` beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
 `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`, `useIsAx`,
 `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
-`appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail` and `openOutside` read nothing
-from `UiProvider`; a `SettingsRow` reads it for its `icon` or
+`appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and
+`createAcknowledgements` read nothing from `UiProvider`; the Acknowledgements screens read it through
+`SettingsSheet`; a `SettingsRow` reads it for its `icon` or
 its ↗ alone. Any other component or hook used outside it throws on its first render:
 `IconButton is used outside UiProvider. Render UiProvider once, inside HeroUINativeProvider in the
 root layout.` It is a setup error for the developer, never shown to the person. `ScrollHeader`
@@ -1337,15 +1458,15 @@ peers ship native code or plain JavaScript the app's tests swap whole; a stand-i
 what the Package calls. `react-native-keyboard-controller` and `react-native-safe-area-context`
 each ship their own mock, under `jest/`, which the app's tests can take as their stand-in:
 
-| peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                      |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                          |
-| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout`, `ScrollView`, `useWindowDimensions` with `fontScale`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`      |
-| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                |
-| `react-native-reanimated`          | `Animated.View`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
-| `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                      |
-| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                        |
-| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                    |
+| peer                               | the Package calls                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heroui-native`                    | `Button` with `hitSlop`, `Button.Label` with a `className`, `Typography` with `type`, `color`, `weight` and `numberOfLines`, `ListGroup` with `Item`, `ItemPrefix` and `ItemSuffix`, `Separator`, `Switch` with `isSelected` and `onSelectedChange`, `cn` and `useThemeColor`                                                                                                                                                                              |
+| `react-native`                     | `Alert.alert`, `Linking.openURL`, `View`, `Pressable` with `hitSlop`, `Text` with `onLayout` and `selectable`, `ScrollView`, `useWindowDimensions` with `fontScale`, `measureInWindow()` on a `View` and on the scroll host `getNativeScrollRef()` returns, and `AccessibilityInfo`: `isReduceMotionEnabled`, `isReduceTransparencyEnabled` and `addEventListener`                                                                                         |
+| `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme` and `useUniwind`, for `theme` and `hasAdaptiveThemes`                                                                                                                                                                                                                                                                                                                    |
+| `react-native-reanimated`          | `Animated.View`, `Animated.FlatList` with `ListHeaderComponent`, `ListFooterComponent` and `ItemSeparatorComponent`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
+| `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                                                                                                                          |
+| `react-native-keyboard-controller` | `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                                                                                                                            |
+| `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 keyboard-controller's mock renders `KeyboardAwareScrollView` as the Jest `ScrollView` of
 `@react-native/jest-preset`. That `ScrollView`'s `getNativeScrollRef()` returns `undefined`. The
@@ -1412,6 +1533,13 @@ The settings rows and sheet, the help links and `CrashScreen` come from Daylight
 row `src/modules/settings/usage-row.tsx` draws, and takes the icon of Grateful Me's switch rows.
 In the Package each row, the sheet and the crash screen take their words through props, the sheet
 its close action through `onClose` and the help links their addresses as parameters.
+
+The Acknowledgements screens come from Daylight Arc at `95db3ec`:
+`src/modules/settings/acknowledgements.ts`, `acknowledgements-screen.tsx`, `all-licences-screen.tsx`,
+`licence-screen.tsx`, `featured.ts` and `licence-text.ts`, with the paragraph rule of Cardpost's
+`src/modules/settings/licence-text.ts` at `60e5396`, which keeps a list item on its own line. In the
+Package the app passes its loader, its featured works, its words and its navigation, and the
+TanStack Query cache Daylight Arc loads the list through becomes a store of the Package's own.
 
 `useIsAx`, `useStacked` and the spring helpers come from Daylight Arc at `c8cac39b`:
 `src/shared/hooks/use-is-ax.ts` and `use-stacked.ts`, and `src/shared/utils/spring.ts`. The spring's

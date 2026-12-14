@@ -1,6 +1,29 @@
 export { ReduceMotionBridge } from "./accessibility/reduce-motion-bridge.tsx";
 export { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
 export { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
+export {
+  AcknowledgementsScreen,
+  FeaturedAcknowledgementsScreen,
+} from "./acknowledgements/acknowledgements-screen.tsx";
+export type {
+  AcknowledgementsScreenProps,
+  FeaturedAcknowledgementsScreenProps,
+} from "./acknowledgements/acknowledgements-screen.tsx";
+export { createAcknowledgements } from "./acknowledgements/create-acknowledgements.ts";
+export type {
+  AcknowledgementsConfig,
+  AcknowledgementsSource,
+  AcknowledgementsState,
+  FeaturedWork,
+} from "./acknowledgements/create-acknowledgements.ts";
+export type {
+  AcknowledgementsLabels,
+  AcknowledgementsSheetProps,
+} from "./acknowledgements/labels.ts";
+export { LicenceScreen } from "./acknowledgements/licence-screen.tsx";
+export type { LicenceScreenProps } from "./acknowledgements/licence-screen.tsx";
+export { acknowledgementsSchema } from "./acknowledgements/schema.ts";
+export type { Acknowledgement, Acknowledgements } from "./acknowledgements/schema.ts";
 export { showDestructiveConfirm, showNotice, useAlerts } from "./alerts.ts";
 export type { Alerts, ConfirmContent, NoticeContent } from "./alerts.ts";
 export { BackHeader } from "./back-header.tsx";
