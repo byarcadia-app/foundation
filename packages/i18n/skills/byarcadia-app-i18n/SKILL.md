@@ -90,7 +90,7 @@ import { initReactI18next } from "react-i18next";
 import en from "./en/translation.json";
 import pl from "./pl/translation.json";
 
-export const { initOptions, getDeviceLanguage, isSupportedLanguage } = createI18n({
+export const { initOptions, getDeviceLanguage, getDeviceRegion, isSupportedLanguage } = createI18n({
   resources: { en: { translation: en }, pl: { translation: pl } },
   fallbackLanguage: "en",
   pluralRules: { en: englishPluralRule, pl: polishPluralRule },
@@ -138,6 +138,7 @@ It returns:
 | --------------------------- | --------------------------------------------------------------------- |
 | `initOptions()`             | the options for the app's `init`, in the device's language            |
 | `getDeviceLanguage()`       | the first device language the app supports, the fallback otherwise    |
+| `getDeviceRegion()`         | the region code of the first device locale, such as `"PL"`, or `null` |
 | `isSupportedLanguage(code)` | narrows a code, such as `i18n.language`, to a language of `resources` |
 
 <!-- /README.md#createi18n -->
