@@ -25,11 +25,16 @@
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
+    "./anti-slop": "./dist/anti-slop.js",
     "./layers": "./dist/layers.js",
+    "./testing": "./dist/testing.js",
     "./package.json": "./package.json"
   },
   "scripts": {
     "build": "vp pack"
+  },
+  "dependencies": {
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

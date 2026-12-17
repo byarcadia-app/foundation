@@ -288,3 +288,69 @@ with oxlint's `--type-check`. A TypeScript config needs Node 22.18.0 or later, w
 types. An oxlint that lacks a rule the preset names refuses the config with
 `Rule '<name>' not found in plugin '<plugin>'`. oxlint 1.76.0 refuses it so: it has no
 `react/no-deriving-state-in-effects` and no `react/rule-suppression`.
+
+## A Package candidate: `packageCandidateOverrides`
+
+A Package candidate is a folder of `src/` that imports nothing from the app (foundation ADR 0013): the
+app passes what it needs through `create<Name>`. `packageCandidateOverrides` from `./layers` returns
+one override per folder that refuses `@/…` and any `../…` path, and holds the import bans and
+`ownerPatterns` too, since it replaces the Layers' whole `no-restricted-imports` rule. Put it after
+`layerOverrides`.
+
+```ts
+import { layerOverrides, packageCandidateOverrides } from "@byarcadia-app/oxlint-config/layers";
+
+const overrides = [
+  ...layerOverrides(map),
+  ...packageCandidateOverrides({ folders: ["src/modules/print-layout/"], owners, docs }),
+];
+```
+
+## The anti-slop preset: `./anti-slop`
+
+`antiSlop` returns the `jsPlugins` entry and the 30 `anti-slop/*` rules every Consumer App turns on.
+The app passes the owner of the database (`no-database-open-outside-client`) and the files where a
+raw color is legal (`no-raw-color` off, as an override).
+
+```ts
+import { antiSlop } from "@byarcadia-app/oxlint-config/anti-slop";
+
+const slop = antiSlop({ databaseOwner: "src/db/client.ts", rawColorOff: ["app.config.ts"] });
+
+export default defineConfig({
+  extends: [oxlintConfig],
+  jsPlugins: slop.jsPlugins,
+  rules: { ...slop.rules },
+  overrides: [...layers, ...slop.overrides],
+});
+```
+
+## The layers test harness: `./testing`
+
+oxlint keeps the last matching override's rule whole, so only a run of the installed oxlint over real
+files shows which import an app's config refuses. `lintImports(config, imports)` writes one fixture
+file per `file` of `imports`, runs oxlint over them with the `no-restricted-imports` rule of the
+config's overrides alone, and returns one verdict per import: `ok` holds when the import is refused
+with a message that contains `refused`, or let through when `refused` is absent. An import takes an
+optional `name`, for a pair that takes only some names. It runs the app's own `oxlint` peer.
+
+```ts
+import { lintImports, type Import } from "@byarcadia-app/oxlint-config/testing";
+import { describe, expect, it } from "vitest";
+
+import config from "./oxlint.config.mts";
+
+const imports: readonly Import[] = [
+  { file: "src/shared/up.ts", from: "@/app/routes", refused: "src/shared/ imports only" },
+  { file: "src/modules/reminder/pair.ts", from: "@/modules/today", name: "setChosenDate" },
+];
+
+describe("oxlint.config.mts", () => {
+  it.each(lintImports(config, imports).map((verdict) => [verdict.title, verdict] as const))(
+    "%s",
+    (_title, verdict) => {
+      expect(verdict.ok, JSON.stringify(verdict.refusals)).toBe(true);
+    },
+  );
+});
+```
