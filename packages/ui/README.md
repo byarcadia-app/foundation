@@ -7,7 +7,8 @@ and a text capsule on iOS 26 Liquid Glass with a HeroUI fallback, an SF Symbol t
 theme, HeroUI's button with a haptic on each press, a back header, the native
 [notice and confirm alerts](#alerts), a [guarded write](#useguardedwrite), and the
 [first-run gate](#first-run) with its deep-link guard and [`goBackOrHome`](#gobackorhome), the
-[rows and sheet of a settings screen](#settings), the [help links](#help-links), the
+[rows and sheet of a settings screen](#settings), the [help links](#help-links), a
+[swipe pager](#swipepager) for onboarding, the
 [Acknowledgements screens](#acknowledgements) and a [crash screen](#crashscreen).
 `UiProvider` takes the app's haptics, its `expo-glass-effect` and `expo-symbols` modules, an
 optional `expo-blur` module, its expo-router `router`, the words of its alert buttons and an
@@ -32,18 +33,18 @@ pnpm expo install expo-blur expo-application
 
 ## Peers
 
-| peer dependency                    | version             |
-| ---------------------------------- | ------------------- |
-| `heroui-native`                    | ^1.0.0              |
-| `react`                            | ^19.0.0             |
-| `react-native`                     | >= 0.88             |
-| `react-native-gesture-handler`     | ^2.28.0 \|\| ^3.0.0 |
-| `react-native-keyboard-controller` | ^1.21.0             |
-| `react-native-reanimated`          | ^4.0.0              |
-| `react-native-safe-area-context`   | ^5.0.0              |
-| `react-native-worklets`            | >=0.5.0             |
-| `uniwind`                          | ^1.0.0              |
-| `zod`                              | ^4.0.0              |
+| peer dependency                    | version |
+| ---------------------------------- | ------- |
+| `heroui-native`                    | ^1.0.0  |
+| `react`                            | ^19.0.0 |
+| `react-native`                     | >= 0.88 |
+| `react-native-gesture-handler`     | ^3.0.0  |
+| `react-native-keyboard-controller` | ^1.21.0 |
+| `react-native-reanimated`          | ^4.0.0  |
+| `react-native-safe-area-context`   | ^5.0.0  |
+| `react-native-worklets`            | >=0.5.0 |
+| `uniwind`                          | ^1.0.0  |
+| `zod`                              | ^4.0.0  |
 
 Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
 installs it, and HeroUI Native lists `react-native-gesture-handler`, so an app on HeroUI already
@@ -1034,6 +1035,55 @@ It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabe
 It sets no placement of its own: it sits where `UiProviders`' `toastPlacement` puts every toast,
 HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there.
 
+## SwipePager
+
+Pages side by side, for an onboarding or any flow a person swipes through. The pages follow the
+finger, a third of the way past the first and the last, and settle with the 0.4 s spring that does
+not bounce. A flick, 0.4 pt/ms or faster, turns one page however short
+it is, and bounces slightly. A slow release lands on the nearest page.
+
+```tsx
+// src/modules/onboarding/onboarding-screen.tsx
+import { SwipePager } from "@byarcadia-app/ui";
+import { useAnimatedRef } from "react-native-reanimated";
+
+const [page, setPage] = useState(0);
+const sunArea = useAnimatedRef<View>();
+
+<SwipePager
+  page={page}
+  onPageChange={setPage}
+  claims={[{ page: 0, area: sunArea }]}
+  testID="onboarding.pager">
+  <ArcPage key="arc" sunArea={sunArea} />
+  <BandsPage key="bands" />
+  <WidgetsPage key="widgets" />
+</SwipePager>;
+```
+
+- Each child is a page, as wide as the pager. VoiceOver reads the page shown alone.
+- `page` is the app's: a "Continue" button sets it, and the pager settles there without calling
+  `onPageChange` back. A swipe calls `onPageChange` with the page it lands on, the page it started
+  from too when it lands back there. A throw from it reaches `UiProvider`'s `onError` as
+  `"ui.swipePager.pageChange"`, and the pager still lands.
+- A finger that moves 10 pt sideways takes the pan; one that moves 10 pt up or down first leaves it
+  to a scroll view on the page.
+- Under Reduce Motion the pages do not follow the finger and nothing springs: a 40 pt swipe or a
+  flick turns one page, and every change of page, a swipe's or the app's, cross-fades over 200 ms.
+  The fade runs with `ReduceMotion.Never`, as it is the Reduce Motion form itself.
+- It renders no route and holds no words: the dots, the buttons and their labels stay in the app's
+  screen.
+
+### Claims
+
+A view of the app's on a page, such as a slider, keeps its own touches through `claims`. Each claim
+names the page the view sits on and an `AnimatedRef` set on the view. A touch that starts inside
+the view's box on screen, while its page shows, never turns the page; the view's own gesture takes
+it. A claim on another page, or on a view with no box on screen yet, keeps nothing.
+
+The pager measures each claimed view as the touch begins, on the UI thread, so a view that moves,
+such as one that draws in, keeps its touches wherever it stands.
+
 ## Palette colours
 
 `usePaletteColor(token)` reads a palette token of the app's theme, such as `--color-accent`, as a
@@ -1728,7 +1778,7 @@ each ship their own mock, under `jest/`, which the app's tests can take as their
 | `uniwind`                          | `withUniwind`, in auto mode and with a manual `style` mapping, `Uniwind.setTheme`, `useUniwind`, for `theme` and `hasAdaptiveThemes`, and `useCSSVariable` with one name and with a list                                                                                                                                                                                                                                                                                          |
 | `react-native-reanimated`          | `Animated.View`, `Animated.ScrollView`, `Animated.FlatList` with `ListHeaderComponent`, `ListFooterComponent` and `ItemSeparatorComponent`, `useSharedValue`, `useDerivedValue`, `useAnimatedScrollHandler`, `useAnimatedStyle`, `useAnimatedReaction`, `makeMutable`, `withTiming`, `interpolate`, `Extrapolation`, and `get()` and `set()` on a shared value; `ReduceMotion`, `ReducedMotionConfig` and `useReducedMotion`, all in its own mock, `react-native-reanimated/mock` |
 | `react-native-worklets`            | `scheduleOnRN`, in its own mock, `react-native-worklets/src/mock`                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `react-native-gesture-handler`     | `GestureHandlerRootView` with `style`, which its own `react-native-gesture-handler/jestSetup` mocks                                                                                                                                                                                                                                                                                                                                                                               |
+| `react-native-gesture-handler`     | `GestureHandlerRootView` with `style`, `GestureDetector`, `usePanGesture` with `testID`, `activeOffsetX`, `failOffsetY`, `onBegin`, `onActivate`, `onUpdate` and `onDeactivate`, and `GestureStateManager.fail`, which its own `react-native-gesture-handler/jestSetup` mocks at the native module                                                                                                                                                                                |
 | `react-native-keyboard-controller` | `KeyboardProvider`, `KeyboardAwareScrollView` with `getNativeScrollRef()` and `scrollTo()` on its ref, `KeyboardStickyView`, `KeyboardEvents.addListener()` and `remove()` on the subscription it returns, `useReanimatedFocusedInput` and `useReanimatedKeyboardAnimation`, with `get()` on the `input` and `progress` they return                                                                                                                                               |
 | `react-native-safe-area-context`   | `useSafeAreaInsets`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
@@ -1813,6 +1863,10 @@ holds the same provider, sections and row, and the list form of `usePaletteColor
 `src/modules/today/arc-colors.ts`. In the Package each takes the app's words, addresses, version
 source, analytics calls and stored value through props, `UndoToast` its placement from
 `UiProviders`, and each failure goes to `onError` under a `UiOperation` tag.
+
+`SwipePager` comes from Daylight Arc at `44d2912`: `src/modules/onboarding/pager.tsx` and
+`pager-rules.ts`. Cardpost's `pager.tsx` takes the same Reduce Motion numbers. In the Package the
+pages come as children, and `claims` stands in for the sun's `ownerOfGesture`.
 
 `useIsAx`, `useStacked` and the spring helpers come from Daylight Arc at `c8cac39b`:
 `src/shared/hooks/use-is-ax.ts` and `use-stacked.ts`, and `src/shared/utils/spring.ts`. The spring's

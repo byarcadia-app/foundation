@@ -1,6 +1,6 @@
-import { ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
+import { AnimatedRef, ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
 import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
-import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, ViewInstance, ViewProps } from "react-native";
+import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, View, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
 import * as z from "zod/mini";
@@ -69,7 +69,7 @@ export declare function createHaptics(config: HapticsConfig): Haptics;
  * Every `operation` the Package passes to an `onError`, as `ui.<unit>.<event>`: the export that
  * reports, then the app's callback without `on` (ADR 0007) or the call that failed.
  */
-type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.titleArrivedChange" | "ui.openMail.unavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.undoToast.undo" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
+type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.titleArrivedChange" | "ui.openMail.unavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.swipePager.pageChange" | "ui.undoToast.undo" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -1110,6 +1110,32 @@ type UiProvidersProps = UiProviderProps & {
  * HeroUI's animations off, the press scale with them. The app adds no safe-area provider.
  */
 export declare function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement;
+/** A view of the app's that keeps a touch from the pager while its page shows. */
+type PagerClaim = {
+  /** The page the view sits on, from 0. */
+  readonly page: number;
+  /** The view: a touch that starts inside its box on screen never turns the page. */
+  readonly area: AnimatedRef<View>;
+};
+type SwipePagerProps = {
+  /** The pages, one child each, in order. */
+  children: ReactNode;
+  /** The page shown, from 0. A new value from the app, such as a "Continue" press, settles there. */
+  page: number;
+  /** A swipe has landed on `page`. A throw goes to `UiProvider`'s `onError`. */
+  onPageChange: (page: number) => void;
+  /** The app's own views on the pages, such as a slider, whose touches the pager leaves alone. */
+  claims?: readonly PagerClaim[];
+  /** The pager's frame, on top of `flex-1 overflow-hidden`. */
+  className?: string;
+  /** On the frame and on its pan, which gesture-handler's `getByGestureTestId` finds in a test. */
+  testID?: string;
+};
+/**
+ * Pages side by side that follow the finger and settle with a spring, a slight bounce after a flick.
+ * Under Reduce Motion a 40 pt swipe or a flick cross-fades to the next page, and nothing springs.
+ */
+export declare function SwipePager({ children, page, onPageChange, claims, className, testID }: SwipePagerProps): ReactNode;
 /** How long a toast such as "Removed Kate · Undo" stays, in milliseconds: its `duration`. */
 export declare const UNDO_MS = 6e3;
 type UndoToastProps = ToastComponentProps & {
@@ -1136,4 +1162,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };

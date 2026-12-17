@@ -18,6 +18,7 @@ import {
 import type { GlassGates } from "./app-modules.tsx";
 
 type Launch = GlassGates & {
+  isReduceMotionEnabled?: boolean;
   isReduceTransparencyEnabled?: boolean;
   /** The theme Uniwind paints. */
   theme?: "light" | "dark";
@@ -36,6 +37,7 @@ type Launch = GlassGates & {
  * setting it read for the whole session, so each test loads the Package and its stand-ins fresh.
  */
 export async function launchApp({
+  isReduceMotionEnabled = false,
   isReduceTransparencyEnabled = false,
   theme = "light",
   insets = {},
@@ -52,6 +54,9 @@ export async function launchApp({
   const scrollers = await import("./scrollers.ts");
   const safeArea = await import("./safe-area-context.ts");
   const reanimated = await import("./reanimated.ts");
+  const gestures = await import("./gesture-handler.tsx");
+  reactNative.setSystemSetting("reduceMotionChanged", isReduceMotionEnabled);
+  reanimated.launchWithReduceMotion(isReduceMotionEnabled);
   reactNative.setSystemSetting("reduceTransparencyChanged", isReduceTransparencyEnabled);
   uniwind.paintTheme(theme);
   safeArea.setDeviceInsets(insets);
@@ -121,6 +126,16 @@ export async function launchApp({
     View: reactNative.View,
     windowSize: reactNative.WINDOW,
     makeMutable: reanimated.makeMutable,
+    /** Every `withTiming` and `withSpring` started since launch, in order. */
+    startedAnimations: reanimated.startedAnimations,
+    /** A finger pans across the last pan gesture rendered; whether it activated. */
+    pan: (gesture: Parameters<typeof gestures.pan>[0]): boolean => {
+      let hasActivated = false;
+      act(() => {
+        hasActivated = gestures.pan(gesture);
+      });
+      return hasActivated;
+    },
     placeInWindow: reactNative.placeInWindow,
     styleOf: reactNative.styleOf,
     scrolledTo: keyboard.scrolledTo,

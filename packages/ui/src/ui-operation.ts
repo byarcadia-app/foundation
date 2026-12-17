@@ -13,6 +13,7 @@ export type UiOperation =
   | "ui.openMail.unavailable"
   | "ui.openOutside.open"
   | "ui.helpSection.share"
+  | "ui.swipePager.pageChange"
   | "ui.undoToast.undo"
   | "ui.usageSwitch.turnOn"
   | "ui.usageSwitch.turnOff";

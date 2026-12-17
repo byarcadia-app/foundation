@@ -112,6 +112,8 @@ type HostElement = {
   attach: (element: Element | null) => void;
   /** Answers on a later task with the frame the view has by then; a view never placed throws. */
   measureInWindow: (callback: WindowCallback) => void;
+  /** The frame now, as Reanimated's `measure` reads it on the UI thread; a view never placed has none. */
+  windowRect: () => Rect | undefined;
 };
 
 /** How many `measureInWindow` calls wait for their answer. */
@@ -152,6 +154,7 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
         callback(rect.x, rect.y, rect.width, rect.height);
       }, 0);
     },
+    windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
   };
 }
 
@@ -219,7 +222,10 @@ export function View({
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
-  useImperativeHandle(ref, () => ({ measureInWindow: host.measureInWindow }));
+  useImperativeHandle(ref, () => ({
+    measureInWindow: host.measureInWindow,
+    windowRect: host.windowRect,
+  }));
   return (
     <div
       ref={(node) => {
