@@ -100,6 +100,29 @@ export declare function deviceHourCycle(): "h12" | "h23";
  * `6:47 AM`. 06:46:29 reads 06:46 and 06:46:30 reads 06:47.
  */
 export declare function timeLabel(language: string, date: Date, options: TimeLabelOptions): string;
+/** How `shortDayMonthLabel` treats the year. */
+type ShortDayMonthLabelOptions = {
+  /** `"other"` adds the year outside the year of `now`, `"never"` leaves it out. Defaults to `"other"`. */
+  year?: "other" | "never";
+  /** The moment the current year is read from. Defaults to the time of the call. */
+  now?: Date;
+};
+/** A birthday: the month from 1 to 12, the day, and the year when it is known. */
+type BirthdayParts = {
+  month: number;
+  day: number;
+  year?: number;
+};
+/**
+ * The day and the short month in the device's time zone: `Nov 1`, `1 lis`. The year follows
+ * outside the year of `now`, `Nov 1, 2025`, unless `options.year` is `"never"`.
+ */
+export declare function shortDayMonthLabel(language: string, date: Date, options?: ShortDayMonthLabelOptions): string;
+/**
+ * A birthday as the day and the short month, with the year when it is known: `Mar 4`,
+ * `Mar 4, 1990`. The parts are read in UTC, so no time zone moves the day.
+ */
+export declare function birthdayLabel(language: string, birthday: BirthdayParts): string;
 /** The words for the days a label names ahead, already translated into the app's language. */
 interface UpcomingDayLabels {
   today: string;
@@ -124,4 +147,4 @@ type UpcomingDayLabelOptions = {
  * An earlier day reads as today.
  */
 export declare function upcomingDayLabel(language: string, date: Date, labels: UpcomingDayLabels, { timeZone, now }?: UpcomingDayLabelOptions): string;
-export type { DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
+export type { BirthdayParts, DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, ShortDayMonthLabelOptions, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
