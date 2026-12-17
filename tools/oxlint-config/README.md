@@ -308,7 +308,7 @@ const overrides = [
 
 ## The anti-slop preset: `./anti-slop`
 
-`antiSlop` returns the `jsPlugins` entry and the 30 `anti-slop/*` rules every Consumer App turns on.
+`antiSlop` returns the `jsPlugins` entry and the `anti-slop/*` rules every Consumer App turns on.
 The app passes the owner of the database (`no-database-open-outside-client`) and the files where a
 raw color is legal (`no-raw-color` off, as an override).
 

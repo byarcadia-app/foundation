@@ -397,6 +397,10 @@ export type PackageCandidates = {
  */
 export const packageCandidateOverrides = (candidates: PackageCandidates): OxlintOverride[] =>
   candidates.folders.map((folder) => {
+    if (!folder.endsWith("/")) {
+      throw new Error(`packageCandidateOverrides names a folder with its trailing /: ${folder}`);
+    }
+
     const bans = importBans();
 
     return {

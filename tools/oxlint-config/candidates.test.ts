@@ -53,6 +53,12 @@ describe("packageCandidateOverrides", () => {
     ).toEqual([["src/a/**"], ["src/b/**"]]);
   });
 
+  it("throws on a folder without its trailing /", () => {
+    expect(() => packageCandidateOverrides({ folders: ["src/a"], owners, docs })).toThrow(
+      "trailing /",
+    );
+  });
+
   it("names the docs in its messages", () => {
     const [override] = packageCandidateOverrides({ folders: ["src/a/"], owners, docs });
 
