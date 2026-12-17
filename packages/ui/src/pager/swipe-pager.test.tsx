@@ -138,6 +138,16 @@ describe("SwipePager", () => {
     expect(reported).toEqual([1, 0]);
   });
 
+  test("takes a release at 0.4 pt/ms as a flick, and one just slower as a slow release", async () => {
+    const app = await launchApp();
+    const { reported } = await renderPager(app);
+
+    app.pan({ translationX: -30, velocityX: -399 });
+    app.pan({ translationX: -30, velocityX: -400 });
+
+    expect(reported).toEqual([0, 1]);
+  });
+
   test("follows the finger a third of the way past either end, and keeps the first and the last page", async () => {
     const app = await launchApp();
     const { reported, trackStyle } = await renderPager(app);

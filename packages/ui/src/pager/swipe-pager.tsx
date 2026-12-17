@@ -79,6 +79,7 @@ export function SwipePager({
   /** The page the pager stands at or settles on. */
   const target = useSharedValue(page);
   const start = useSharedValue(0);
+  /** The pan's handler tag, which a claimed touch fails from `onBegin`. */
   const pagerTag = useSharedValue(-1);
   /** The last page a swipe reported: `page` coming back as it needs no settle, the track is there. */
   const reported = useRef(page);
