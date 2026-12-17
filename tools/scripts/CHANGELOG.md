@@ -1,5 +1,11 @@
 # @byarcadia-app/scripts
 
+## 0.7.1
+
+### Patch Changes
+
+- 2015d9b: Fix the README's `store shots-export` command to `pnpm --package=playwright@1.65.1 dlx bascripts store shots-export`, which runs. `store price-levels` loads an app's `.ts` rule without Node's `MODULE_TYPELESS_PACKAGE_JSON` warning.
+
 ## 0.7.0
 
 ### Minor Changes
