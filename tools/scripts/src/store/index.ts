@@ -1,5 +1,5 @@
-// The public surface of `@byarcadia-app/scripts/store`: the modules `bascripts store pricing`, `store price-levels` and `store shots-export` are built
-// on, for an app that derives its prices itself. The app and the command share one copy of them, so they cannot drift.
+// The public surface of `@byarcadia-app/scripts/store`: the modules the `store` commands are built on,
+// for an app that derives its own prices or tests its own Board.
 
 export { appIdOf } from "./app.ts";
 export { ASC_VERSION, AscError, ascWith, spawnAsc } from "./asc.ts";

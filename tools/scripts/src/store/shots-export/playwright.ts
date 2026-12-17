@@ -78,7 +78,7 @@ export function loadPlaywright(): Playwright {
     }
   }
   throw new Refusal(
-    `needs Playwright ${PLAYWRIGHT_VERSION}: run it as \`pnpm dlx playwright@${PLAYWRIGHT_VERSION} bascripts store shots-export\``,
+    `needs Playwright ${PLAYWRIGHT_VERSION}: run it under \`pnpm dlx playwright@${PLAYWRIGHT_VERSION}\``,
   );
 }
 
