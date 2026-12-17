@@ -181,7 +181,7 @@ and does not shorten the text: a line clamp on the text still decides where it e
 `letterOf(text)` returns the folded first letter of `text` in upper case, so `Łódź` is `L`, and `#`
 when that first character is not a letter: a digit, a symbol, a space or an empty text.
 
-`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, items }`
+`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, data }`
 per letter, where `letter(item)` returns the text whose first letter files the item.
 
 - It never sorts: pass `items` already in order. Sections come in the order each letter first
@@ -191,7 +191,7 @@ per letter, where `letter(item)` returns the text whose first letter files the i
 
 ```ts
 sectionsByLetter(["Ala", "Łódź", "Adam", "9 lives"], (name) => name);
-// [{ letter: "A", items: ["Ala", "Adam"] }, { letter: "L", items: ["Łódź"] }, { letter: "#", items: ["9 lives"] }]
+// [{ letter: "A", data: ["Ala", "Adam"] }, { letter: "L", data: ["Łódź"] }, { letter: "#", data: ["9 lives"] }]
 ```
 
 <!-- /README.md#letterof-and-sectionsbyletter -->

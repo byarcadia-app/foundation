@@ -30,10 +30,10 @@ describe("sectionsByLetter", () => {
 
   it("groups items by folded first letter, in order of first appearance", () => {
     expect(sectionsByLetter(["Ala", "Łódź", "Adam", "Lublin", "9 lives", "Zoe"], name)).toEqual([
-      { letter: "A", items: ["Ala", "Adam"] },
-      { letter: "L", items: ["Łódź", "Lublin"] },
-      { letter: "#", items: ["9 lives"] },
-      { letter: "Z", items: ["Zoe"] },
+      { letter: "A", data: ["Ala", "Adam"] },
+      { letter: "L", data: ["Łódź", "Lublin"] },
+      { letter: "#", data: ["9 lives"] },
+      { letter: "Z", data: ["Zoe"] },
     ]);
   });
 
@@ -41,7 +41,7 @@ describe("sectionsByLetter", () => {
     const people = [{ name: "Ewa" }, { name: "Ela" }];
 
     expect(sectionsByLetter(people, (person) => person.name)).toEqual([
-      { letter: "E", items: people },
+      { letter: "E", data: people },
     ]);
   });
 });
