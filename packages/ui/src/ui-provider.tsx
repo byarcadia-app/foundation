@@ -10,6 +10,7 @@ import type {
   BlurModule,
   GlassEffectModule,
   GlassViewProps,
+  ReportError,
   SymbolsModule,
   UiErrorHandler,
   UiRouter,
@@ -29,8 +30,9 @@ export type UiProviderProps = {
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
-   * Told of a failure the Package catches, such as a write `useGuardedWrite` guards; the shape of
-   * `error-reporting`'s `captureException`, so the app passes it straight in.
+   * Told of a failure the Package catches, with a `UiOperation` or the name of a write
+   * `useGuardedWrite` guards; the shape of `error-reporting`'s `captureException`, so the app passes
+   * it straight in.
    */
   onError?: UiErrorHandler;
   /** The press of the Package's HeroUI pressables; HeroUI's own when absent, native on glass. */
@@ -51,7 +53,7 @@ type UiContextValue = {
   haptics: Haptics;
   router: UiRouter;
   labels: AlertLabels;
-  onError: UiErrorHandler | undefined;
+  onError: ReportError | undefined;
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
   BlurView: BlurModule["BlurView"] | undefined;
@@ -114,7 +116,7 @@ export function UiProvider({
  * The app's `onError` from `UiProvider`, or `undefined` when the app passed none or the caller sits
  * outside the provider, as the accessibility hooks do in a root layout.
  */
-export function useUiErrorHandler(): UiErrorHandler | undefined {
+export function useUiErrorHandler(): ReportError | undefined {
   return useContext(UiContext)?.onError;
 }
 

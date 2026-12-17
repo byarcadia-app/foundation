@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 
 import { rethrowLater } from "#src/rethrow-later.ts";
+import type { UiOperation } from "#src/ui-operation.ts";
 import { useUiErrorHandler } from "#src/ui-provider.tsx";
 
 /** The event React Native fires when a setting changes, which names the setting here. */
@@ -13,9 +14,9 @@ const reads: Record<SettingEvent, () => Promise<boolean>> = {
 };
 
 /** What `UiProvider`'s `onError` receives as `operation` when a read of the setting rejects. */
-const operations: Record<SettingEvent, string> = {
-  reduceMotionChanged: "reduceMotion",
-  reduceTransparencyChanged: "reduceTransparency",
+const operations: Record<SettingEvent, UiOperation> = {
+  reduceMotionChanged: "ui.reduceMotion.read",
+  reduceTransparencyChanged: "ui.reduceTransparency.read",
 };
 
 /**

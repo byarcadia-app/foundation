@@ -1,11 +1,12 @@
 # Color scheme
 
-Part of the `byarcadia-app-ui` skill. Read it to add a colour scheme picker or to read the scheme in a screen.
+Part of the `byarcadia-app-ui` skill. Read it to add a colour scheme picker, to read the scheme in a screen, or to read a palette colour for a native prop.
 
 ## Contents
 
 - [Color scheme](#color-scheme)
   - [useColorScheme](#usecolorscheme)
+- [Palette colours](#palette-colours)
 
 <!-- README.md#color-scheme -->
 
@@ -101,3 +102,30 @@ changes:
   `dark:` class follows the scheme without it.
 
 <!-- /README.md#color-scheme -->
+
+<!-- README.md#palette-colours -->
+
+## Palette colours
+
+`usePaletteColor(token)` reads a palette token of the app's theme, such as `--color-accent`, as a
+string, for a native prop no class reaches: a header's title colour, the tab bar's tint, a
+`ScrollView`'s `backgroundColor`. It follows light and dark, and answers `undefined` for a token the
+theme does not set, or one that is no colour: a missing token paints nothing, never a guess.
+
+```tsx
+const tint = usePaletteColor("--color-accent");
+
+<Stack.Screen options={{ headerTintColor: tint }} />;
+```
+
+`usePaletteColors(tokens)` reads several at once, in their order, for a drawing such as an SVG.
+Declare `tokens` once, outside the component: Uniwind hands back stale values for one render when
+the list changes.
+
+```tsx
+const ICON_TOKENS = ["--color-icon-bg", "--color-icon-mark"] as const;
+
+const [background, mark] = usePaletteColors(ICON_TOKENS);
+```
+
+<!-- /README.md#palette-colours -->

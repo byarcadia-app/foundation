@@ -352,3 +352,25 @@ export const Linking = {
       : Promise.reject(new Error(`Unable to open URL: ${url}`));
   },
 };
+
+export type SharedContent = { message: string; url?: string };
+
+/** Every share the share sheet was asked for since the stand-in loaded, in order. */
+export const shared: SharedContent[] = [];
+
+let shareFailure: Error | undefined;
+
+/** The share sheet rejects the next shares with `failure`, or opens them again with `undefined`. */
+export function setShareFailure(failure: Error | undefined): void {
+  shareFailure = failure;
+}
+
+/** The slice of react-native's `Share` that the Package calls. */
+export const Share = {
+  share: (content: SharedContent): Promise<{ action: string }> => {
+    shared.push(content);
+    return shareFailure === undefined
+      ? Promise.resolve({ action: "sharedAction" })
+      : Promise.reject(shareFailure);
+  },
+};

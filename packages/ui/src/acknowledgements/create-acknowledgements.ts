@@ -2,12 +2,13 @@ import { useSyncExternalStore } from "react";
 
 import { reportThrow } from "#src/rethrow-later.ts";
 import type { UiErrorHandler } from "#src/ui-modules.ts";
+import type { UiOperation } from "#src/ui-operation.ts";
 
 import { acknowledgementsSchema } from "./schema.ts";
 import type { Acknowledgements } from "./schema.ts";
 
 /** What `onError` receives as `operation` when the list fails to load or to parse. */
-const LOAD_OPERATION = "load";
+const LOAD_OPERATION: UiOperation = "ui.acknowledgements.load";
 
 /** A work the app is built on, shown on top of `FeaturedAcknowledgementsScreen`. */
 export type FeaturedWork = {
@@ -27,7 +28,7 @@ export type AcknowledgementsConfig = {
   featured?: readonly FeaturedWork[];
   /**
    * Told once of a load that rejects or a list the schema refuses, with the operation
-   * `load`; without it the error is rethrown on a later task.
+   * `ui.acknowledgements.load`; without it the error is rethrown on a later task.
    */
   onError?: UiErrorHandler;
 };

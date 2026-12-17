@@ -61,6 +61,30 @@ export const Uniwind = {
   },
 } satisfies Pick<typeof RealUniwind, "setTheme">;
 
+type Variables = Record<string, string | number>;
+
+let variables: Record<SystemScheme, Variables> = { light: {}, dark: {} };
+
+/** The values the app's theme sets for its CSS variables, in light and in dark. */
+export function setCSSVariables(next: Record<SystemScheme, Variables>): void {
+  variables = next;
+}
+
+const variableIn = (theme: ThemeName, name: string): string | number | undefined =>
+  theme === "dark" ? variables.dark[name] : variables.light[name];
+
+/** `useCSSVariable` as Uniwind runs it: the value in the theme it paints, which it follows. */
+export function useCSSVariable(name: string): string | number | undefined;
+export function useCSSVariable(names: string[]): (string | number | undefined)[];
+export function useCSSVariable(
+  names: string | string[],
+): string | number | undefined | (string | number | undefined)[] {
+  const theme = useSyncExternalStore(subscribe, () => currentTheme);
+  return Array.isArray(names)
+    ? names.map((name) => variableIn(theme, name))
+    : variableIn(theme, names);
+}
+
 export const useUniwind: typeof realUseUniwind = () => ({
   theme: useSyncExternalStore(subscribe, () => currentTheme),
   hasAdaptiveThemes: useSyncExternalStore(subscribe, () => hasAdaptiveThemes),
@@ -73,6 +97,7 @@ export function launchUniwind(scheme: SystemScheme): void {
   reportedScheme = scheme;
   currentTheme = scheme;
   hasAdaptiveThemes = true;
+  variables = { light: {}, dark: {} };
   listeners.clear();
 }
 

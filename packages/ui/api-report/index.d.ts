@@ -2,7 +2,7 @@ import { ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-nat
 import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
 import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
-import { Button as Button$1, ButtonRootProps, ThemeColor } from "heroui-native";
+import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
 import * as z from "zod/mini";
 import "react-native-keyboard-controller";
 /**
@@ -21,6 +21,55 @@ export declare function useReduceMotion(): boolean;
  * answer starts at `false`: a one-frame flash costs a person who wants the effect nothing.
  */
 export declare function useReduceTransparency(): boolean;
+/**
+ * The calls the Package makes on the app's expo-haptics module, which the app passes in whole.
+ * Methods are checked both ways, so the SDK's calls fit though they take optional enums, not
+ * strings.
+ */
+type HapticsModule = {
+  ImpactFeedbackStyle: {
+    readonly Light: string;
+    readonly Medium: string;
+    readonly Heavy: string;
+  };
+  NotificationFeedbackType: {
+    readonly Success: string;
+    readonly Warning: string;
+    readonly Error: string;
+  };
+  impactAsync(style?: string): Promise<void>;
+  notificationAsync(type?: string): Promise<void>;
+  selectionAsync(): Promise<void>;
+};
+type HapticsConfig = {
+  /** The app's module: `import * as Haptics from "expo-haptics"`. */
+  haptics: HapticsModule;
+  /** Reads the app's haptics switch, at each call. */
+  isEnabled: () => boolean;
+  /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
+  onError?: (cause: unknown, context: {
+    operation: HapticsOperation;
+  }) => void;
+};
+/** Each call plays its haptic while the switch is on, and returns at once. */
+type Haptics = {
+  light: () => void;
+  medium: () => void;
+  heavy: () => void;
+  success: () => void;
+  warning: () => void;
+  error: () => void;
+  selection: () => void;
+};
+/** The call whose haptic expo-haptics rejected, as on a build without its native module. */
+type HapticsOperation = `ui.haptics.${keyof Haptics}`;
+/** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
+export declare function createHaptics(config: HapticsConfig): Haptics;
+/**
+ * Every `operation` the Package passes to an `onError`, as `ui.<unit>.<event>`: the export that
+ * reports, then what failed. An app's `Operation` union includes it whole.
+ */
+type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.onTitleArrivedChange" | "ui.openMail.onUnavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -108,14 +157,12 @@ type AlertLabels = {
   confirm: string;
 };
 /**
- * The app's `onError`, such as `error-reporting`'s `captureException`. Checked both ways, so a
- * handler typed with the app's own union of operations fits where the Package passes a string.
+ * The app's `onError`, such as `error-reporting`'s `captureException`. A handler typed with the
+ * app's own `Operation` fits once that union includes `UiOperation`.
  */
-type UiErrorHandler = {
-  bivarianceHack(cause: unknown, context: {
-    operation: string;
-  }): void;
-}["bivarianceHack"];
+type UiErrorHandler = (cause: unknown, context: {
+  operation: UiOperation;
+}) => void;
 /** The calls the Package makes on the app's expo-router `router`. */
 type UiRouter = {
   canGoBack: () => boolean;
@@ -161,7 +208,7 @@ type AcknowledgementsConfig = {
   featured?: readonly FeaturedWork[];
   /**
    * Told once of a load that rejects or a list the schema refuses, with the operation
-   * `load`; without it the error is rethrown on a later task.
+   * `ui.acknowledgements.load`; without it the error is rethrown on a later task.
    */
   onError?: UiErrorHandler;
 };
@@ -572,50 +619,6 @@ type ColorSchemeControls = {
   };
 };
 export declare function createColorScheme(storage: ColorSchemeStorage): ColorSchemeControls;
-/**
- * The calls the Package makes on the app's expo-haptics module, which the app passes in whole.
- * Methods are checked both ways, so the SDK's calls fit though they take optional enums, not
- * strings.
- */
-type HapticsModule = {
-  ImpactFeedbackStyle: {
-    readonly Light: string;
-    readonly Medium: string;
-    readonly Heavy: string;
-  };
-  NotificationFeedbackType: {
-    readonly Success: string;
-    readonly Warning: string;
-    readonly Error: string;
-  };
-  impactAsync(style?: string): Promise<void>;
-  notificationAsync(type?: string): Promise<void>;
-  selectionAsync(): Promise<void>;
-};
-type HapticsConfig = {
-  /** The app's module: `import * as Haptics from "expo-haptics"`. */
-  haptics: HapticsModule;
-  /** Reads the app's haptics switch, at each call. */
-  isEnabled: () => boolean;
-  /** Called with each haptic the SDK rejects; without it, a rejection is dropped. */
-  onError?: (cause: unknown, context: {
-    operation: HapticsOperation;
-  }) => void;
-};
-/** Each call plays its haptic while the switch is on, and returns at once. */
-type Haptics = {
-  light: () => void;
-  medium: () => void;
-  heavy: () => void;
-  success: () => void;
-  warning: () => void;
-  error: () => void;
-  selection: () => void;
-};
-/** The call whose haptic expo-haptics rejected, as on a build without its native module. */
-type HapticsOperation = keyof Haptics;
-/** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
-export declare function createHaptics(config: HapticsConfig): Haptics;
 /** The calls the Package makes on the app's expo-application module, which the app passes in whole. */
 type ApplicationModule = {
   nativeApplicationVersion: string | null;
@@ -762,6 +765,20 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
+/** A palette token, such as `--color-accent`. */
+type PaletteToken = `--${string}`;
+/**
+ * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
+ * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
+ * the theme does not set.
+ */
+export declare function usePaletteColor(token: PaletteToken): string | undefined;
+/**
+ * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
+ * constant list declared once, outside the component: Uniwind hands back stale values for one
+ * render when the list changes.
+ */
+export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /**
  * Back, or home when nothing is under this screen: a deep link opens it alone in the stack, where
  * `back()` does nothing and a back button would be dead.
@@ -945,6 +962,59 @@ type SettingsSectionProps = {
 };
 /** One card of rows, with an optional title over it and an optional note under it. */
 export declare function SettingsSection({ title, note, classNames, children }: SettingsSectionProps): ReactNode;
+type AppFooterProps = {
+  /** The app's module, `import * as Application from "expo-application"`. */
+  application: ApplicationModule;
+  /** The first line, given the version and the build, such as "Cardpost 1.4 (37)". */
+  versionLabel: (version: AppVersion) => string;
+  /** The second line, the maker, such as "Made by byArcadia". */
+  maker: string;
+};
+/** The lines Settings and About end with: the name with its version and build, and the maker. */
+export declare function AppFooter({ application, versionLabel, maker }: AppFooterProps): ReactNode;
+/** The app's words for `HelpSection`: the Package ships no language. */
+type HelpSectionLabels = {
+  rate: string;
+  share: string;
+  /** The text a share carries beside the App Store link. */
+  shareMessage: string;
+  contact: string;
+  /** VoiceOver's hint on a row that leaves the app, such as "Opens outside the app". */
+  opensOutside: string;
+  mailSubject: string;
+  /** The mail's body, given the version and the build as `1.4 (37)`. */
+  mailBody: (version: string) => string;
+  /** The notice's title when no mail account answers; its message is the address. */
+  noMail: string;
+};
+type HelpSectionProps = {
+  /** The address Contact support writes to. */
+  supportAddress: string;
+  /** The app's App Store id: Rate and Share are not shown without it. */
+  appStoreId?: string | undefined;
+  /** The app's module, `import * as Application from "expo-application"`, for the mail's version. */
+  application: ApplicationModule;
+  labels: HelpSectionLabels;
+};
+/** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
+export declare function HelpSection({ supportAddress, appStoreId, application, labels }: HelpSectionProps): ReactNode;
+type UsageSwitchProps = {
+  /** The row's words, such as "Share anonymous usage". */
+  label: string;
+  /** What VoiceOver adds after the name and the state. */
+  hint?: string;
+  /** The stored value, such as the app's `analyticsEnabled` entry. */
+  value: boolean;
+  /** The app's call that turns analytics on, which writes `value` before its first await. */
+  onTurnOn: () => Promise<void>;
+  /** The app's call that turns analytics off, which writes `value` before its first await. */
+  onTurnOff: () => Promise<void>;
+};
+/**
+ * The "Share anonymous usage" switch, a bare row the app puts in its own `SettingsSection`. It moves
+ * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
+ */
+export declare function UsageSwitch({ label, hint, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;
@@ -1017,8 +1087,9 @@ type UiProviderProps = {
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
-   * Told of a failure the Package catches, such as a write `useGuardedWrite` guards; the shape of
-   * `error-reporting`'s `captureException`, so the app passes it straight in.
+   * Told of a failure the Package catches, with a `UiOperation` or the name of a write
+   * `useGuardedWrite` guards; the shape of `error-reporting`'s `captureException`, so the app passes
+   * it straight in.
    */
   onError?: UiErrorHandler;
   /** The press of the Package's HeroUI pressables; HeroUI's own when absent, native on glass. */
@@ -1027,6 +1098,32 @@ type UiProviderProps = {
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
 export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+type UiProvidersProps = UiProviderProps & {
+  /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
+  toastPlacement?: "top" | "bottom";
+};
+/**
+ * The providers of the app's root, outermost first: the gesture root, which a toast's swipe needs,
+ * `ReduceMotionBridge`, keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns
+ * HeroUI's animations off, the press scale with them. The app adds no safe-area provider.
+ */
+export declare function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement;
+/** How long a toast such as "Removed Kate · Undo" stays, in milliseconds: its `duration`. */
+export declare const UNDO_MS = 6e3;
+type UndoToastProps = ToastComponentProps & {
+  /** What the person just did, such as "Removed Kate". */
+  label: string;
+  /** The action's words, such as "Undo". */
+  actionLabel: string;
+  /** Told once the action hides the toast. */
+  onUndo: () => void;
+};
+/**
+ * A HeroUI toast with one action, such as "Removed Kate · Undo": the action hides the toast, then
+ * calls `onUndo`. At the accessibility text sizes the action drops under the label, as a side by
+ * side one would squeeze the label to a letter a line.
+ */
+export declare function UndoToast({ label, actionLabel, onUndo, ...toast }: UndoToastProps): ReactNode;
 /**
  * One write in flight per hook instance, not per screen, and one door for what a failed one reports
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
@@ -1037,4 +1134,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiProviderProps, UiRouter };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };

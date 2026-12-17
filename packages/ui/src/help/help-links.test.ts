@@ -94,7 +94,9 @@ describe("openMail", () => {
       onError: app.errors.onError,
     });
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "unavailable" }]);
+    expect(app.errors.reported).toEqual([
+      { cause: failure, operation: "ui.openMail.onUnavailable" },
+    ]);
   });
 
   test("rethrows a throw from onUnavailable on a later task without onError", async () => {
@@ -138,7 +140,7 @@ describe("openOutside", () => {
     expect(errors.reported).toEqual([
       {
         cause: new Error("Unable to open URL: itms-apps://apps.apple.com/app/id1"),
-        operation: "openOutside",
+        operation: "ui.openOutside.open",
       },
     ]);
   });

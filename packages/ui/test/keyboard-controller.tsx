@@ -196,3 +196,8 @@ export function hideKeyboard(): void {
   keyboardAnimation.height.set(0);
   emit("keyboardWillHide", 0);
 }
+
+/** keyboard-controller's provider, drawn as a `div` around the app. */
+export function KeyboardProvider({ children }: { children?: ReactNode }): ReactElement {
+  return <div data-testid="keyboard-provider">{children}</div>;
+}

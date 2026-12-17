@@ -25,6 +25,9 @@ This skill ships inside the Package, so it describes the version installed in
   and call `useScreenScroll()` in the list, which feeds the offset: no `scrollOffset` by hand.
 - A screen that opens scrolled to a point: `scrollRef` and `onContentSizeChange` on its
   `ScreenLayout`. A `scrolls="child"` layout needs no `ScrollView` of the screen's own for the ref.
+- The providers of the root layout: `UiProviders`, which nests the gesture root,
+  `ReduceMotionBridge`, `KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`; no file of the
+  app's own that nests them by hand.
 - The press of every button: `pressFeedback` on `UiProvider` once, not an `animation` prop repeated
   at each call site.
 - A close, back or floating action button: `IconButton`, in place of `GlassView` from
@@ -69,8 +72,18 @@ This skill ships inside the Package, so it describes the version installed in
   beside a row label VoiceOver reads twice. The screen that composes them stays in the app.
 - A screen of a page sheet such as Settings: `SettingsSheet`, with the app's `closeLabel` and
   `onClose`. A sheet of another kind builds its header from `SheetBand` and `useSheetTitle`.
-- A rate, share or contact-support row: `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail`,
-  `openOutside` and `appVersion`, with the app's App Store id, address and words.
+- Rate, Share and Contact support: `HelpSection`, with the app's App Store id, support address,
+  `expo-application` and words. A row of the app's own calls `reviewUrl`, `storeUrl`,
+  `supportMailUrl`, `openMail`, `openOutside` and `appVersion` itself.
+- The "Share anonymous usage" switch: `UsageSwitch`, with the stored value and the app's two
+  analytics calls, in a `SettingsSection` of the app's own. The version and maker lines under
+  Settings or About: `AppFooter`.
+- A toast that undoes a removal, such as "Removed Kate · Undo": `UndoToast` as the `component` of
+  HeroUI's `toast.show`, with `UNDO_MS` as its `duration`; no `Toast` with an action built by hand.
+- A palette colour for a native prop no class reaches, such as a header tint: `usePaletteColor`,
+  or `usePaletteColors` over a constant list; no `useCSSVariable` parsed by hand.
+- The app's `Operation` union of error-reporting: `UiOperation` in it, whole, never the Package's
+  tags retyped one by one.
 - An Acknowledgements screen, a licence's text or a short list of the works the app is built on:
   `createAcknowledgements` over the app's `licences.json`, and `AcknowledgementsScreen`,
   `LicenceScreen` and `FeaturedAcknowledgementsScreen` with the app's words and routes; no zod
@@ -96,7 +109,7 @@ never move one the app has.
    - the root layout, `src/app/_layout.tsx` or `app/_layout.tsx`, and the providers it renders;
    - the CSS entry Uniwind compiles, `cssEntryFile` in `metro.config.js`;
    - `package.json`, for `heroui-native`, `uniwind`, `react-native-reanimated`,
-     `react-native-worklets`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`, `expo-blur` and
+     `react-native-worklets`, `react-native-gesture-handler`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`, `expo-blur` and
      `react-native-keyboard-controller`;
    - each use of `GlassView`, `SymbolView`, `BlurView`, `expo-haptics`, `Uniwind.setTheme`,
      `AccessibilityInfo` and an icon-only HeroUI `Button`;
@@ -107,18 +120,19 @@ never move one the app has.
    Then prebuild and rebuild the development build.
 3. Import `@byarcadia-app/ui/styles` in the CSS entry, after `heroui-native/styles`.
 4. Create the app's `haptics` once, with `createHaptics`, as `references/haptics.md` shows.
-5. Render `UiProvider` once, inside `HeroUINativeProvider`, with the app's `haptics`, its two modules
+5. Render `UiProviders` once, in the root layout, with the app's `haptics`, its two modules
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
    expo-router's `router`, the translated `labels` of the alert buttons, if the app reports
-   errors its `onError`, and, if its design sets one press, `pressFeedback`. `HeroUINativeProvider` renders inside
-   keyboard-controller's `KeyboardProvider`.
+   errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
+   `toastPlacement`. Add `UiOperation` to the app's `Operation` union. Drop the app's own
+   `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
    translated label of its button. Give each screen a `ScreenLayout` with the `padding` of its
    shape, and move its CTA into `footer`. Replace each hand-built blur band over a floating header
    with `ScrollHeader`, and drop the `scrollOffset` that fed it.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
-   root layout, and render `ReduceMotionBridge` there, as `references/color-scheme.md` and `references/accessibility.md` show.
+   root layout, as `references/color-scheme.md` shows. `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
    `useGuardedWrite`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
    index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
@@ -148,20 +162,22 @@ pnpm expo install expo-blur expo-application
 
 ## Peers
 
-| peer dependency                    | version |
-| ---------------------------------- | ------- |
-| `heroui-native`                    | ^1.0.0  |
-| `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.88 |
-| `react-native-keyboard-controller` | ^1.21.0 |
-| `react-native-reanimated`          | ^4.0.0  |
-| `react-native-safe-area-context`   | ^5.0.0  |
-| `react-native-worklets`            | >=0.5.0 |
-| `uniwind`                          | ^1.0.0  |
-| `zod`                              | ^4.0.0  |
+| peer dependency                    | version             |
+| ---------------------------------- | ------------------- |
+| `heroui-native`                    | ^1.0.0              |
+| `react`                            | ^19.0.0             |
+| `react-native`                     | >= 0.88             |
+| `react-native-gesture-handler`     | ^2.28.0 \|\| ^3.0.0 |
+| `react-native-keyboard-controller` | ^1.21.0             |
+| `react-native-reanimated`          | ^4.0.0              |
+| `react-native-safe-area-context`   | ^5.0.0              |
+| `react-native-worklets`            | >=0.5.0             |
+| `uniwind`                          | ^1.0.0              |
+| `zod`                              | ^4.0.0              |
 
 Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
-installs it.
+installs it, and HeroUI Native lists `react-native-gesture-handler`, so an app on HeroUI already
+installs that one.
 
 <!-- /README.md#peers -->
 
@@ -194,50 +210,52 @@ Package's components use are compiled:
 @import "@byarcadia-app/ui/styles";
 ```
 
-The app builds its `Haptics` with `createHaptics` (Haptics), and renders `UiProvider`
-once, inside `HeroUINativeProvider`, which renders inside keyboard-controller's `KeyboardProvider`:
+The app builds its `Haptics` with `createHaptics` (Haptics), and renders `UiProviders` once, in
+the root layout. It nests the providers of the app's root, outermost first: react-native-gesture-handler's
+`GestureHandlerRootView`, which a toast's swipe needs, `ReduceMotionBridge`, keyboard-controller's
+`KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`:
 
 ```tsx
-// src/app/_layout.tsx
-import { UiProvider } from "@byarcadia-app/ui";
+// src/providers/ui-providers.tsx
+import { UiProviders as Providers } from "@byarcadia-app/ui";
 import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import * as Symbols from "expo-symbols";
-import { HeroUINativeProvider } from "heroui-native";
-import { KeyboardProvider } from "react-native-keyboard-controller";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Easing } from "react-native-reanimated";
 
 import { captureException } from "@/infra/error-reporting";
 import { haptics } from "@/infra/haptics";
-import i18n from "@/localization";
 
 const PRESS = { scale: 0.97, duration: 160, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
-export default function RootLayout() {
+export function UiProviders({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+
   return (
-    <KeyboardProvider>
-      <HeroUINativeProvider>
-        <UiProvider
-          haptics={haptics}
-          glassEffect={GlassEffect}
-          symbols={Symbols}
-          blur={Blur}
-          router={router}
-          labels={{
-            done: i18n.t("common.done"),
-            cancel: i18n.t("common.cancel"),
-            confirm: i18n.t("common.confirm"),
-          }}
-          onError={captureException}
-          pressFeedback={PRESS}>
-          <Stack />
-        </UiProvider>
-      </HeroUINativeProvider>
-    </KeyboardProvider>
+    <Providers
+      haptics={haptics}
+      glassEffect={GlassEffect}
+      symbols={Symbols}
+      blur={Blur}
+      router={router}
+      labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
+      onError={captureException}
+      pressFeedback={PRESS}
+      toastPlacement="bottom">
+      {children}
+    </Providers>
   );
 }
 ```
+
+`UiProviders` takes every prop of `UiProvider`, and `toastPlacement`, where HeroUI's toasts sit:
+`top` or `bottom`, HeroUI's `top` when absent. Under Reduce Motion it sets HeroUI's
+`animation: "disable-all"`, so every HeroUI animation stops, the press scale with them. An app
+that renders a provider of its own between these renders `UiProvider` itself, inside
+`HeroUINativeProvider`, which renders inside `KeyboardProvider`.
 
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
@@ -245,7 +263,8 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 
 `labels` is the app's words for the three alert buttons: the Package ships no language. `onError` is
 optional and takes `(cause, { operation })`, the shape of `error-reporting`'s `captureException`, so
-the app passes one straight to the other; `useGuardedWrite` is what calls it. `blur` is optional:
+the app passes one straight to the other, once its `Operation` union includes `UiOperation`
+([Errors](#errors)). `blur` is optional:
 only `ScrollHeader` reads it, and an app without one installs no `expo-blur`.
 
 `UiProvider` reads both of expo-glass-effect's gates once, as it mounts: neither changes while the
@@ -329,10 +348,10 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a close, back or floating button, a word in the chrome, a glass control of its own, a `BackHeader` or a `goBackOrHome`.
-- [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, or adds onboarding or a deep link through a first-run gate.
-- [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, a screen of a page sheet, a rate, share or contact-support row, an Acknowledgements screen or a licence's text, or a crash screen.
+- [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding or a deep link through a first-run gate.
+- [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, the help card, the usage switch or the footer, a screen of a page sheet, a rate, share or contact-support row, an Acknowledgements screen or a licence's text, or a crash screen.
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
-- [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme or calls `Uniwind.setTheme`.
+- [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme, calls `Uniwind.setTheme`, or reads a palette colour for a native prop.
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.
 - [`references/dynamic-type-and-springs.md`](references/dynamic-type-and-springs.md): open it when a screen lays out differently at the accessibility text sizes, stacks a row's values, or moves something by a spring after a gesture.
 
@@ -340,23 +359,39 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 
 ## Errors
 
-The Package reports a failure to the app's `onError` and shows the person a notice for one thing
-alone: a write that `useGuardedWrite` guards throws. A haptic the SDK rejects goes to the `onError`
-of `createHaptics`, and a rejected read of a system setting to `UiProvider`'s `onError`; without an
-`onError`, or above `UiProvider`, that rejection is dropped. A throw from `ScrollHeader`'s
-`onTitleArrivedChange` goes to `UiProvider`'s `onError` as `"titleArrivedChange"`, once the title
-has arrived; without an `onError` it is rethrown on a later task. `openOutside` reports a page iOS
-cannot open to the `onError` it takes, as `"openOutside"`, and drops it without one: it is the
-platform's answer, which nobody awaits. `openMail` reports a throw from `onUnavailable` as
-`"unavailable"`, and rethrows it on a later task without an `onError`. `createAcknowledgements`
-reports a `load` that rejects or throws, and a list `acknowledgementsSchema` refuses, to the
-`onError` it takes, as `"load"`, once for every screen that reads the list; it rethrows it on a later
-task without an `onError`. A throw from any `onError` is
-rethrown on a later task, never lost and never an unhandled rejection. React Native's global handler
-treats a rethrow as fatal, and in a release build it ends the app once Sentry has sent the event, so
-pass `onError` in production. An app whose `Operation` union types `onError` lists
-`"reduceMotion"`, `"reduceTransparency"`, `"titleArrivedChange"`, `"unavailable"`, `"openOutside"`
-and `"load"` beside the operations of its guarded writes. `ScreenLayout`, `CrashScreen`, `SettingsSection`,
+Every `onError` of the Package takes `(cause, { operation })`, and `operation` is a
+`UiOperation`: a tag `ui.<unit>.<event>`, the export that reports, then what failed. An app's
+`Operation` union includes `UiOperation` whole, so its `captureException` fits each `onError` and a
+new tag in a later version reaches its type check:
+
+```ts
+// src/infra/error-reporting/operation.ts
+import type { UiOperation } from "@byarcadia-app/ui";
+
+export type Operation = "database.migrate" | "person.create" | UiOperation;
+```
+
+| `operation`                                          | when                                                                                                                                          | without `onError` |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `ui.haptics.light` … `ui.haptics.selection`          | expo-haptics rejects a haptic; to `createHaptics`' `onError`                                                                                  | dropped           |
+| `ui.reduceMotion.read`, `ui.reduceTransparency.read` | iOS rejects the read of the setting                                                                                                           | dropped           |
+| `ui.scrollHeader.onTitleArrivedChange`               | `ScrollHeader`'s `onTitleArrivedChange` throws                                                                                                | rethrown later    |
+| `ui.openOutside.open`                                | iOS cannot open `openOutside`'s page, or `HelpSection`'s Rate                                                                                 | dropped           |
+| `ui.openMail.onUnavailable`                          | `openMail`'s `onUnavailable` throws                                                                                                           | rethrown later    |
+| `ui.helpSection.share`                               | the share sheet of `HelpSection`'s Share rejects                                                                                              | dropped           |
+| `ui.usageSwitch.turnOn`, `ui.usageSwitch.turnOff`    | `UsageSwitch`'s `onTurnOn` or `onTurnOff` rejects                                                                                             | rethrown later    |
+| `ui.acknowledgements.load`                           | `createAcknowledgements`' `load` rejects or throws, or the schema refuses the list; to its own `onError`, once for every screen that reads it | rethrown later    |
+
+A write `useGuardedWrite` guards is the one failure the Package also shows the person a notice for:
+it reaches `UiProvider`'s `onError` with the write's own name, the operation the app passes the
+hook, beside the `UiOperation` tags. A haptic goes to the `onError` of `createHaptics`; the
+Acknowledgements list, `openMail` and `openOutside` to the `onError` each takes, which a component
+of the Package fills from `UiProvider`'s; every other tag to `UiProvider`'s. A rejection dropped
+without `onError` is the platform's answer, which nobody awaits; a throw of the app's own callback
+is rethrown on a later task. A throw from any `onError` is rethrown on a later task, never lost and
+never an unhandled rejection. React Native's global handler treats a rethrow as fatal, and in a
+release build it ends the app once Sentry has sent the event, so pass `onError` in production.
+`ScreenLayout`, `CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`, `usePaletteColors`,
 `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`, `useIsAx`,
 `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`,
 `appVersion`, `reviewUrl`, `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and

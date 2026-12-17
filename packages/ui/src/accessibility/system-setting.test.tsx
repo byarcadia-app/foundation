@@ -33,7 +33,9 @@ describe("a rejected read of a system setting", () => {
     await app.renderInApp(<Probe />);
 
     expect(isReduceTransparency).toBe(true);
-    expect(app.errors.reported).toEqual([{ cause: readFailure, operation: "reduceTransparency" }]);
+    expect(app.errors.reported).toEqual([
+      { cause: readFailure, operation: "ui.reduceTransparency.read" },
+    ]);
   });
 
   test("reaches onError as reduceMotion", async () => {
@@ -47,7 +49,9 @@ describe("a rejected read of a system setting", () => {
 
     await app.renderInApp(<Probe />);
 
-    expect(app.errors.reported).toEqual([{ cause: readFailure, operation: "reduceMotion" }]);
+    expect(app.errors.reported).toEqual([
+      { cause: readFailure, operation: "ui.reduceMotion.read" },
+    ]);
   });
 
   test("is dropped when the UiProvider holds no onError, and the hook keeps its value and follows changes", async () => {

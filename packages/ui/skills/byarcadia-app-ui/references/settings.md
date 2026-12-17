@@ -1,6 +1,6 @@
 # Settings, help links, Acknowledgements and the crash screen
 
-Part of the `byarcadia-app-ui` skill. Read it to add a settings screen, a row or a switch row, a screen of a page sheet such as Settings, a rate, share or contact-support row, the Acknowledgements screens and a licence's text, or a screen that stands in place of the app after a crash.
+Part of the `byarcadia-app-ui` skill. Read it to add a settings screen, a row or a switch row, the help card, the usage switch or the footer, a screen of a page sheet such as Settings, a rate, share or contact-support row, the Acknowledgements screens and a licence's text, or a screen that stands in place of the app after a crash.
 
 ## Contents
 
@@ -77,6 +77,70 @@ on the switch, calls `onToggle` with the value the person asks for, then plays t
 The row shows what `value` holds, so an `onToggle` that asks first, such as for Face ID, leaves the
 switch where it was until it writes.
 
+### HelpSection, AppFooter and UsageSwitch
+
+Three parts every Settings screen of the apps draws alike. Each takes the app's words, addresses
+and values through props; the Package holds no copy, no env and no storage key. The screen that
+composes them stays in the app.
+
+```tsx
+// src/modules/settings/settings-screen.tsx
+import * as Application from "expo-application";
+
+<HelpSection
+  supportAddress={SUPPORT_EMAIL}
+  appStoreId={env.appStoreId}
+  application={Application}
+  labels={{
+    rate: t("settings.help.rate"),
+    share: t("settings.help.share"),
+    shareMessage: t("settings.help.shareMessage"),
+    contact: t("settings.help.contact"),
+    opensOutside: t("settings.opensOutside"),
+    mailSubject: t("settings.help.subject"),
+    mailBody: (version) => t("settings.help.body", { version }),
+    noMail: t("settings.help.noMail"),
+  }}
+/>
+<SettingsSection note={t("settings.usage.note")}>
+  <UsageSwitch
+    key="usage"
+    label={t("settings.usage.title")}
+    value={isAnalyticsEnabled}
+    onTurnOn={turnAnalyticsOn}
+    onTurnOff={turnAnalyticsOff}
+  />
+</SettingsSection>
+<AppFooter
+  application={Application}
+  versionLabel={(version) => t("settings.footer.version", version)}
+  maker={t("settings.footer.byArcadia")}
+/>
+```
+
+`HelpSection` is a card of three rows: Rate, which opens the App Store's review page; Share, which
+opens the share sheet with `shareMessage` and the App Store page; and Contact support, a mail to
+`supportAddress` whose body names the version and the build. Rate and Share are not shown without
+an `appStoreId`. Rate and Contact support are links that leave the app, with the ↗ and
+`opensOutside` as VoiceOver's hint. With no mail account, Contact support shows a notice titled
+`noMail` with the address, through `useAlerts`.
+
+| `HelpSection` prop | what it does                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `supportAddress`   | the address Contact support writes to                                                  |
+| `appStoreId`       | the app's App Store id; Rate and Share are not shown without it                        |
+| `application`      | the app's `expo-application` module, for the version and build in the mail             |
+| `labels`           | the rows' words, `shareMessage`, `opensOutside`, the mail's subject and body, `noMail` |
+
+`UsageSwitch` is the "Share anonymous usage" switch, a bare row the app puts in a
+`SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored
+value, and calls `onTurnOn` or `onTurnOff`. The app's two calls write the stored value before their
+first await, so the switch flips at once, and a flush that fails offline leaves it off. A rejection
+of either goes to `UiProvider`'s `onError`. It takes an optional `hint`, as `SwitchRow` does.
+
+`AppFooter` is the two lines Settings and About end with: `versionLabel`, given the installed
+version and build, such as "Cardpost 1.4 (37)", and `maker`. It reads no provider.
+
 ### classNames
 
 A part that takes a class merges it over ui's own with HeroUI's `cn`: a class takes the place of
@@ -141,8 +205,9 @@ double tap then opens one sheet or screen, not two.
 
 ## Help links
 
-The calls behind the rows that speak to the app's maker: rate, share and contact support. The app
-passes its App Store id, its support address and its words; the Package holds none.
+The calls behind the rows that speak to the app's maker: rate, share and contact support, which
+[`HelpSection`](#helpsection-appfooter-and-usageswitch) draws. A row of the app's own calls them
+itself. The app passes its App Store id, its support address and its words; the Package holds none.
 
 ```tsx
 // src/modules/settings/help-section.tsx

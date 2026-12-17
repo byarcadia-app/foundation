@@ -1,4 +1,9 @@
-import type { ButtonRootProps, PressableFeedbackProps, ThemeColor } from "heroui-native";
+import type {
+  ButtonRootProps,
+  HeroUINativeConfig,
+  PressableFeedbackProps,
+  ThemeColor,
+} from "heroui-native";
 import type { ReactElement, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -246,3 +251,50 @@ export function Switch({
     />
   );
 }
+
+/** The `config` of every `HeroUINativeProvider` rendered, in order. */
+export const renderedProviderConfigs: HeroUINativeConfig[] = [];
+
+/** HeroUI's provider, which keeps its `config`. */
+export function HeroUINativeProvider({
+  config = {},
+  children,
+}: {
+  config?: HeroUINativeConfig;
+  children?: ReactNode;
+}): ReactElement {
+  renderedProviderConfigs.push(config);
+  return <div data-testid="heroui-provider">{children}</div>;
+}
+
+type ToastStandInProps = { className?: string; children?: ReactNode };
+
+/** HeroUI's `Toast`, drawn as a `div` that keeps its classes. */
+function ToastRoot({ className, children }: ToastStandInProps): ReactElement {
+  return (
+    <div role="alert" className={className}>
+      {children}
+    </div>
+  );
+}
+
+/** HeroUI's `Toast.Title`. */
+function ToastTitle({ className, children }: ToastStandInProps): ReactElement {
+  return <span className={className}>{children}</span>;
+}
+
+/** HeroUI's `Toast.Action`: a button with its classes. */
+function ToastAction({
+  className,
+  children,
+  onPress,
+}: ToastStandInProps & { onPress?: () => void }): ReactElement {
+  return (
+    <button type="button" className={className} onClick={onPress}>
+      {children}
+    </button>
+  );
+}
+
+export const Toast: typeof ToastRoot & { Title: typeof ToastTitle; Action: typeof ToastAction } =
+  Object.assign(ToastRoot, { Title: ToastTitle, Action: ToastAction });

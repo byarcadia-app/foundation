@@ -1,11 +1,12 @@
 # Alerts, guarded writes and first run
 
-Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destructive confirm, a write behind a tap that can fail, or a first-run flow such as onboarding.
+Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destructive confirm, a write behind a tap that can fail, an undo toast after a removal, or a first-run flow such as onboarding.
 
 ## Contents
 
 - [Alerts](#alerts)
 - [useGuardedWrite](#useguardedwrite)
+- [UndoToast](#undotoast)
 - [First run](#first-run)
 
 <!-- README.md#alerts -->
@@ -70,6 +71,39 @@ const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t(
 - After the failure the next call runs: a tap retries.
 
 <!-- /README.md#useguardedwrite -->
+
+<!-- README.md#undotoast -->
+
+## UndoToast
+
+A HeroUI toast with one action, such as "Removed Kate · Undo". A tap on the action hides the toast,
+then calls `onUndo`. At the accessibility text sizes the action drops under the label, as a side by
+side one would squeeze the label to a letter a line. `UNDO_MS`, 6000, is how long it stays.
+
+```tsx
+// src/modules/people/use-remove-person.tsx
+import { UNDO_MS, UndoToast } from "@byarcadia-app/ui";
+import { useToast } from "heroui-native";
+
+const { toast } = useToast();
+
+toast.show({
+  duration: UNDO_MS,
+  component: (props) => (
+    <UndoToast
+      {...props}
+      label={t("people.removed", { name })}
+      actionLabel={t("common.undo")}
+      onUndo={() => void restore(removed)}
+    />
+  ),
+});
+```
+
+It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabel` and `onUndo`.
+Where it sits comes from `UiProviders`' `toastPlacement`.
+
+<!-- /README.md#undotoast -->
 
 <!-- README.md#first-run -->
 

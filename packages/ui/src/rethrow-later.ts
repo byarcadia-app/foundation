@@ -1,4 +1,5 @@
 import type { UiErrorHandler } from "./ui-modules.ts";
+import type { UiOperation } from "./ui-operation.ts";
 
 /**
  * Hands an error the Package has no one to report to over to React Native's global handler, and
@@ -17,7 +18,7 @@ export function rethrowLater(cause: unknown): void {
 export function reportThrow(
   onError: UiErrorHandler | undefined,
   cause: unknown,
-  operation: string,
+  operation: UiOperation,
 ): void {
   if (onError === undefined) {
     rethrowLater(cause);
@@ -28,4 +29,14 @@ export function reportThrow(
   } catch (thrown) {
     rethrowLater(thrown);
   }
+}
+
+/** A `.catch` for a promise nobody else awaits: its rejection goes as `reportThrow` sends a throw. */
+export function reportRejection(
+  onError: UiErrorHandler | undefined,
+  operation: UiOperation,
+): (cause: unknown) => void {
+  return (cause) => {
+    reportThrow(onError, cause, operation);
+  };
 }

@@ -38,7 +38,7 @@ export type Haptics = {
 };
 
 /** The call whose haptic expo-haptics rejected, as on a build without its native module. */
-export type HapticsOperation = keyof Haptics;
+export type HapticsOperation = `ui.haptics.${keyof Haptics}`;
 
 /** Plays expo-haptics' feedback behind the app's own switch, read at each call. */
 export function createHaptics(config: HapticsConfig): Haptics {
@@ -65,12 +65,16 @@ export function createHaptics(config: HapticsConfig): Haptics {
   };
 
   return {
-    light: whileEnabled("light", () => haptics.impactAsync(impact.Light)),
-    medium: whileEnabled("medium", () => haptics.impactAsync(impact.Medium)),
-    heavy: whileEnabled("heavy", () => haptics.impactAsync(impact.Heavy)),
-    success: whileEnabled("success", () => haptics.notificationAsync(notification.Success)),
-    warning: whileEnabled("warning", () => haptics.notificationAsync(notification.Warning)),
-    error: whileEnabled("error", () => haptics.notificationAsync(notification.Error)),
-    selection: whileEnabled("selection", () => haptics.selectionAsync()),
+    light: whileEnabled("ui.haptics.light", () => haptics.impactAsync(impact.Light)),
+    medium: whileEnabled("ui.haptics.medium", () => haptics.impactAsync(impact.Medium)),
+    heavy: whileEnabled("ui.haptics.heavy", () => haptics.impactAsync(impact.Heavy)),
+    success: whileEnabled("ui.haptics.success", () =>
+      haptics.notificationAsync(notification.Success),
+    ),
+    warning: whileEnabled("ui.haptics.warning", () =>
+      haptics.notificationAsync(notification.Warning),
+    ),
+    error: whileEnabled("ui.haptics.error", () => haptics.notificationAsync(notification.Error)),
+    selection: whileEnabled("ui.haptics.selection", () => haptics.selectionAsync()),
   };
 }

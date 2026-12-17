@@ -74,7 +74,8 @@ the person changes the setting. On Android it is always `false`: React Native an
 
 ### ReduceMotionBridge
 
-`<ReduceMotionBridge />` renders nothing on screen. Render it once, in the root layout.
+`<ReduceMotionBridge />` renders nothing on screen. `UiProviders` renders it; an app that renders
+`UiProvider` alone renders it once, in the root layout.
 
 Reanimated reads Reduce Motion once, at launch, so its animations on the default
 `ReduceMotion.System` keep the launch value. While the setting differs from that value, the bridge
