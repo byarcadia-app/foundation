@@ -1,5 +1,11 @@
 # @byarcadia-app/dates
 
+## 0.11.0
+
+### Minor Changes
+
+- d1080f8: Add `shortDayMonthLabel` and `birthdayLabel`. `shortDayMonthLabel` writes the day and the short month, with the year outside the current one or never. `birthdayLabel` writes a birthday of a month, a day and an optional year in UTC, so no time zone moves the day.
+
 ## 0.10.0
 
 ### Minor Changes
