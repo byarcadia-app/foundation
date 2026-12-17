@@ -1,5 +1,16 @@
 # @byarcadia-app/search
 
+## 0.3.0
+
+### Minor Changes
+
+- 88bc324: **Breaking:** `LetterSection<T>` holds its rows in `data`, not `items`, so `sectionsByLetter` output is a React Native `SectionList` section as it stands.
+
+  ```diff
+  - section.items
+  + section.data
+  ```
+
 ## 0.2.0
 
 ### Minor Changes
