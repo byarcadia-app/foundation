@@ -2,9 +2,10 @@ import { createContext, useContext, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { withUniwind } from "uniwind";
 
-import type { Haptics } from "./haptics/create-haptics.ts";
-import { toScaleAnimation } from "./press-feedback.ts";
-import type { PressFeedback, HeroScale } from "./press-feedback.ts";
+import { toScaleAnimation } from "#src/buttons/press-feedback.ts";
+import type { PressFeedback, HeroScale } from "#src/buttons/press-feedback.ts";
+import type { Haptics } from "#src/haptics/create-haptics.ts";
+
 import type {
   AlertLabels,
   BlurModule,

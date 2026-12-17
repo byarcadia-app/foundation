@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import { reportThrow } from "#src/rethrow-later.ts";
-import type { UiErrorHandler } from "#src/ui-modules.ts";
-import type { UiOperation } from "#src/ui-operation.ts";
-import { useUi } from "#src/ui-provider.tsx";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import type { UiErrorHandler } from "#src/provider/ui-modules.ts";
+import type { UiOperation } from "#src/provider/ui-operation.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SwitchRow } from "./settings-section.tsx";
 

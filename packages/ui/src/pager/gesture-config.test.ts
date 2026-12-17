@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vite-plus/test";
 
-const srcDir = fileURLToPath(new URL("./", import.meta.url));
+const srcDir = fileURLToPath(new URL("../", import.meta.url));
 
 /** Every non-test source file under `src`. */
 function sourceFiles(dir: string): string[] {

@@ -1,6 +1,6 @@
 import type { ScrollViewProps } from "react-native";
 
-import type { ScreenScroll } from "#src/screen-scroll.ts";
+import type { ScreenScroll } from "#src/screen/screen-scroll.ts";
 
 /** What an app's frame passes to the scroll view an Acknowledgements content renders. */
 export type AcknowledgementsScrollProps = Pick<

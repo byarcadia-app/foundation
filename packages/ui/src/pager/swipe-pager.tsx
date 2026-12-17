@@ -20,8 +20,8 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
 import { springConfig } from "#src/motion/spring.ts";
 import type { Spring } from "#src/motion/spring.ts";
-import { reportThrow } from "#src/rethrow-later.ts";
-import { useUiErrorHandler } from "#src/ui-provider.tsx";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import { useUiErrorHandler } from "#src/provider/ui-provider.tsx";
 
 import { isInsideAny, pageAfterRelease, rubberBand } from "./release.ts";
 import type { Frame } from "./release.ts";

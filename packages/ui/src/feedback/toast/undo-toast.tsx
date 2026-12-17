@@ -3,8 +3,8 @@ import type { ToastComponentProps } from "heroui-native";
 import type { ReactNode } from "react";
 
 import { useIsAx } from "#src/dynamic-type/use-is-ax.ts";
-import { reportThrow } from "#src/rethrow-later.ts";
-import { useUiErrorHandler } from "#src/ui-provider.tsx";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import { useUiErrorHandler } from "#src/provider/ui-provider.tsx";
 
 /** How long a toast such as "Removed Kate · Undo" stays, in milliseconds: its `duration`. */
 export const UNDO_MS = 6000;

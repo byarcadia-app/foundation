@@ -48,6 +48,12 @@ the installed version, before you add or change a prop.
 - A comment says what the code cannot.
 - Names use [`GLOSSARY.md`](GLOSSARY.md) terms, and a change that contradicts an ADR says so.
 
+## Layout
+
+- Each file of a Package's `src/` lives in the folder of its unit, named for what the unit is to the
+  app, as `screen/`, `buttons/` and `settings/` are in `ui`. The root of `src/` holds the entry and
+  its test, nothing else. A new unit gets a folder, not a flat file beside the entry.
+
 ## Docs and releases
 
 - A Package skill covers when to use it, setup, errors and migration; a changeset says whether the

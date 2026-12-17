@@ -4,8 +4,9 @@ import type { ReactElement } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
-import { ReduceMotionBridge } from "./accessibility/reduce-motion-bridge.tsx";
-import { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
+import { ReduceMotionBridge } from "#src/accessibility/reduce-motion-bridge.tsx";
+import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
+
 import { UiProvider } from "./ui-provider.tsx";
 import type { UiProviderProps } from "./ui-provider.tsx";
 

@@ -5,10 +5,9 @@ import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
+import type { ScreenLayoutProps, ScreenScroll, ScreenScrollRef } from "#src/index.ts";
 import { scrollEventAt } from "#test/scrollers.ts";
 import { launchApp } from "#test/session.tsx";
-
-import type { ScreenLayoutProps, ScreenScroll, ScreenScrollRef } from "./index.ts";
 
 /** The padding classes on the node that holds the element with `testID`, in order. */
 const paddingAround = (testID: string): string[] =>

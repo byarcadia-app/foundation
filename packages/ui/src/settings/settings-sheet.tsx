@@ -4,9 +4,9 @@ import type { ReactNode, RefObject } from "react";
 import { Text } from "react-native";
 import type { ViewInstance } from "react-native";
 
-import { IconButton } from "#src/icon-button.tsx";
-import { ScreenLayout } from "#src/screen-layout.tsx";
-import { useUi } from "#src/ui-provider.tsx";
+import { IconButton } from "#src/buttons/icon-button.tsx";
+import { useUi } from "#src/provider/ui-provider.tsx";
+import { ScreenLayout } from "#src/screen/screen-layout.tsx";
 
 import { LargeTitleProvider, SheetBand, useLargeTitle, useSheetTitle } from "./sheet-band.tsx";
 

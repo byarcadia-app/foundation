@@ -4,12 +4,13 @@ import { Button, cn, useThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import type { SymbolWeight } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
+import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
+
 import { IconSymbol } from "./icon-symbol.tsx";
 import { appPressProps } from "./press-feedback.ts";
-import type { SymbolWeight } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
-import { usePaintedScheme } from "./use-painted-scheme.ts";
 
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 export type IconButtonSize = "icon" | "fab";

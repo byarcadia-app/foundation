@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 
-import { rethrowLater } from "#src/rethrow-later.ts";
-import type { UiOperation } from "#src/ui-operation.ts";
-import { useUiErrorHandler } from "#src/ui-provider.tsx";
+import { rethrowLater } from "#src/provider/rethrow-later.ts";
+import type { UiOperation } from "#src/provider/ui-operation.ts";
+import { useUiErrorHandler } from "#src/provider/ui-provider.tsx";
 
 /** The event React Native fires when a setting changes, which names the setting here. */
 export type SettingEvent = "reduceMotionChanged" | "reduceTransparencyChanged";

@@ -11,13 +11,13 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, onTestFinished, test } from "vite-plus/test";
 
 /** The Package's directory, which `pnpm pack` ships from. */
-const packageDir = fileURLToPath(new URL("../", import.meta.url));
+const packageDir = fileURLToPath(new URL("../../", import.meta.url));
 
 /** Resolves a module as Uniwind resolves it, so the test compiles with Uniwind's own Tailwind. */
 const fromUniwind = createRequire(createRequire(packageDir).resolve("uniwind/package.json"));
@@ -67,12 +67,13 @@ function appWithPackage(): string {
   mkdirSync(join(installed, "dist"), { recursive: true });
   cpSync(join(packageDir, "package.json"), join(installed, "package.json"));
   cpSync(join(packageDir, "styles.css"), join(installed, "styles.css"));
-  // The modules in subfolders hold no class literal.
-  const sources = readdirSync(join(packageDir, "src"), { withFileTypes: true }).filter(
-    (entry) => entry.isFile() && !entry.name.includes(".test."),
-  );
-  for (const { name } of sources) {
-    cpSync(join(packageDir, "src", name), join(installed, "dist", name.replace(/\.tsx?$/, ".js")));
+  const sources = readdirSync(join(packageDir, "src"), { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && !entry.name.includes(".test."))
+    .map((entry) => relative(join(packageDir, "src"), join(entry.parentPath, entry.name)));
+  for (const name of sources) {
+    const target = join(installed, "dist", name.replace(/\.tsx?$/, ".js"));
+    mkdirSync(dirname(target), { recursive: true });
+    cpSync(join(packageDir, "src", name), target);
   }
 
   const tailwind = dirname(fromUniwind.resolve("tailwindcss/package.json"));

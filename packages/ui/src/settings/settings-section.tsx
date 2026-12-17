@@ -3,8 +3,8 @@ import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-import { IconSymbol } from "#src/icon-symbol.tsx";
-import { useUi } from "#src/ui-provider.tsx";
+import { IconSymbol } from "#src/buttons/icon-symbol.tsx";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 /** The glyph at the head of a row. */
 const ROW_ICON_SIZE = 19;

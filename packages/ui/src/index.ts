@@ -42,14 +42,14 @@ export type { LicenceClassNames, LicenceScreenProps } from "./acknowledgements/l
 export { acknowledgementsSchema } from "./acknowledgements/schema.ts";
 export type { Acknowledgement, Acknowledgements } from "./acknowledgements/schema.ts";
 export type { AcknowledgementsScrollProps } from "./acknowledgements/scroll-props.ts";
-export { showDestructiveConfirm, showNotice, useAlerts } from "./alerts.ts";
-export type { Alerts, ConfirmContent, NoticeContent } from "./alerts.ts";
-export { BackHeader } from "./back-header.tsx";
-export type { BackHeaderProps } from "./back-header.tsx";
-export { Button } from "./button.tsx";
-export type { ButtonProps } from "./button.tsx";
-export { CrashScreen } from "./crash-screen.tsx";
-export type { CrashScreenProps } from "./crash-screen.tsx";
+export { showDestructiveConfirm, showNotice, useAlerts } from "./feedback/alerts.ts";
+export type { Alerts, ConfirmContent, NoticeContent } from "./feedback/alerts.ts";
+export { BackHeader } from "./screen/back-header.tsx";
+export type { BackHeaderProps } from "./screen/back-header.tsx";
+export { Button } from "./buttons/button.tsx";
+export type { ButtonProps } from "./buttons/button.tsx";
+export { CrashScreen } from "./feedback/crash-screen.tsx";
+export type { CrashScreenProps } from "./feedback/crash-screen.tsx";
 export { COLOR_SCHEMES, createColorScheme } from "./color-scheme/create-color-scheme.ts";
 export type {
   ColorScheme,
@@ -77,14 +77,18 @@ export type {
   OpenMailOptions,
   SupportMail,
 } from "./help/help-links.ts";
-export { createRedirectSystemPath, FirstRunGate } from "./first-run.tsx";
-export type { FirstRunGateProps, RedirectSystemPathConfig, SystemPathEvent } from "./first-run.tsx";
+export { createRedirectSystemPath, FirstRunGate } from "./navigation/first-run.tsx";
+export type {
+  FirstRunGateProps,
+  RedirectSystemPathConfig,
+  SystemPathEvent,
+} from "./navigation/first-run.tsx";
 export { useIsAx } from "./dynamic-type/use-is-ax.ts";
 export { useStacked } from "./dynamic-type/use-stacked.ts";
 export type { Stacked, TextLayoutEvent } from "./dynamic-type/use-stacked.ts";
 export { isAtRest, springConfig, springStep } from "./motion/spring.ts";
 export type { Spring, SpringState } from "./motion/spring.ts";
-export { CapsuleButton, GlassChromeDisc, IconButton } from "./icon-button.tsx";
+export { CapsuleButton, GlassChromeDisc, IconButton } from "./buttons/icon-button.tsx";
 export type {
   CapsuleButtonProps,
   CapsuleButtonVariant,
@@ -92,9 +96,9 @@ export type {
   IconButtonProps,
   IconButtonSize,
   IconButtonVariant,
-} from "./icon-button.tsx";
-export { IconSymbol } from "./icon-symbol.tsx";
-export type { IconSymbolProps } from "./icon-symbol.tsx";
+} from "./buttons/icon-button.tsx";
+export { IconSymbol } from "./buttons/icon-symbol.tsx";
+export type { IconSymbolProps } from "./buttons/icon-symbol.tsx";
 export { usePaletteColor, usePaletteColors } from "./palette/use-palette-color.ts";
 export type { PaletteToken } from "./palette/use-palette-color.ts";
 export type {
@@ -109,16 +113,20 @@ export type {
   UiErrorHandler,
   UiHref,
   UiRouter,
-} from "./ui-modules.ts";
-export type { UiOperation } from "./ui-operation.ts";
-export { goBackOrHome, useGoBackOrHome } from "./navigation.ts";
-export type { PressFeedback } from "./press-feedback.ts";
-export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";
-export { useScreenScroll } from "./screen-scroll.ts";
-export type { ScreenScroll } from "./screen-scroll.ts";
-export { ScrollHeader } from "./scroll-header.tsx";
-export type { ScrollHeaderProps } from "./scroll-header.tsx";
-export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen-layout.types.ts";
+} from "./provider/ui-modules.ts";
+export type { UiOperation } from "./provider/ui-operation.ts";
+export { goBackOrHome, useGoBackOrHome } from "./navigation/navigation.ts";
+export type { PressFeedback } from "./buttons/press-feedback.ts";
+export { ScreenLayout, screenContentClasses } from "./screen/screen-layout.tsx";
+export { useScreenScroll } from "./screen/screen-scroll.ts";
+export type { ScreenScroll } from "./screen/screen-scroll.ts";
+export { ScrollHeader } from "./screen/scroll-header.tsx";
+export type { ScrollHeaderProps } from "./screen/scroll-header.tsx";
+export type {
+  ScreenLayoutProps,
+  ScreenPadding,
+  ScreenScrollRef,
+} from "./screen/screen-layout.types.ts";
 export { SettingsRow, SettingsSection, SwitchRow } from "./settings/settings-section.tsx";
 export { AppFooter } from "./settings/app-footer.tsx";
 export type { AppFooterProps } from "./settings/app-footer.tsx";
@@ -152,14 +160,14 @@ export type {
   SheetBandProps,
   SheetTitle,
 } from "./settings/sheet-band.tsx";
-export { UiProvider } from "./ui-provider.tsx";
-export type { UiProviderProps } from "./ui-provider.tsx";
-export { UiProviders } from "./ui-providers.tsx";
-export type { UiProvidersProps } from "./ui-providers.tsx";
+export { UiProvider } from "./provider/ui-provider.tsx";
+export type { UiProviderProps } from "./provider/ui-provider.tsx";
+export { UiProviders } from "./provider/ui-providers.tsx";
+export type { UiProvidersProps } from "./provider/ui-providers.tsx";
 export { SwipePager } from "./pager/swipe-pager.tsx";
 export type { PagerClaim, SwipePagerProps } from "./pager/swipe-pager.tsx";
-export { UNDO_MS, UndoToast } from "./toast/undo-toast.tsx";
-export type { UndoToastProps } from "./toast/undo-toast.tsx";
-export { useGuardedWrite } from "./use-guarded-write.ts";
-export { useKeyboardSqueeze } from "./use-keyboard-block.ts";
-export { useLiquidGlass } from "./use-liquid-glass.ts";
+export { UNDO_MS, UndoToast } from "./feedback/toast/undo-toast.tsx";
+export type { UndoToastProps } from "./feedback/toast/undo-toast.tsx";
+export { useGuardedWrite } from "./feedback/use-guarded-write.ts";
+export { useKeyboardSqueeze } from "./screen/use-keyboard-block.ts";
+export { useLiquidGlass } from "./buttons/use-liquid-glass.ts";

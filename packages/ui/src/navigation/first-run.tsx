@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import type { UiHref } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
+import type { UiHref } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 export type FirstRunGateProps = {
   /** The app's read of its first-run flag, such as onboarding done. Synchronous, read once. */

@@ -1,5 +1,5 @@
-import type { UiHref, UiRouter } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
+import type { UiHref, UiRouter } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 /**
  * Back, or home when nothing is under this screen: a deep link opens it alone in the stack, where

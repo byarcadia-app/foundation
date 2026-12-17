@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 
-import { IconButton } from "#src/icon-button.tsx";
-import { ScrollHeader } from "#src/scroll-header.tsx";
+import { IconButton } from "#src/buttons/icon-button.tsx";
+import { ScrollHeader } from "#src/screen/scroll-header.tsx";
 
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose =

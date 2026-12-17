@@ -4,8 +4,9 @@ import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 
+import { useUi } from "#src/provider/ui-provider.tsx";
+
 import { mergeAppPress } from "./press-feedback.ts";
-import { useUi } from "./ui-provider.tsx";
 
 export type ButtonProps = ButtonRootProps & {
   /** A function only: HeroUI's prop also admits a Reanimated `SharedValue`, which nothing can call. */

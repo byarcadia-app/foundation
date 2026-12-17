@@ -1,4 +1,4 @@
-import { rethrowLater } from "#src/rethrow-later.ts";
+import { rethrowLater } from "#src/provider/rethrow-later.ts";
 
 /**
  * The calls the Package makes on the app's expo-haptics module, which the app passes in whole.

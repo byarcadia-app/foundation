@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Share } from "react-native";
 
-import { useAlerts } from "#src/alerts.ts";
+import { useAlerts } from "#src/feedback/alerts.ts";
 import {
   appVersion,
   openMail,
@@ -11,8 +11,8 @@ import {
   supportMailUrl,
 } from "#src/help/help-links.ts";
 import type { ApplicationModule } from "#src/help/help-links.ts";
-import { reportThrow } from "#src/rethrow-later.ts";
-import { useUi } from "#src/ui-provider.tsx";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SettingsRow, SettingsSection } from "./settings-section.tsx";
 
