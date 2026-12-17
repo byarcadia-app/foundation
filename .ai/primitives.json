@@ -870,11 +870,13 @@
     },
     {
       "id": "ui-provider",
-      "name": "UiProvider",
+      "name": "UiProvider, UiProviders and UiOperation",
       "group": "ui",
-      "summary": "Takes the app's haptics, modules, router, labels, onError and press; reads both glass gates once; throws outside it",
+      "summary": "The app's haptics, modules, router, labels, onError and press; UiProviders nests the root around it; UiOperation tags",
       "code": [
         "packages/ui/src/ui-provider.tsx",
+        "packages/ui/src/ui-providers.tsx",
+        "packages/ui/src/ui-operation.ts",
         "packages/ui/src/ui-modules.ts",
         "packages/ui/src/press-feedback.ts"
       ],
@@ -962,17 +964,21 @@
     },
     {
       "id": "ui-settings",
-      "name": "SettingsSection, SettingsRow, SwitchRow, SettingsSheet and SheetBand",
+      "name": "SettingsSection, SettingsRow, SwitchRow, SettingsSheet, SheetBand, HelpSection, AppFooter and UsageSwitch",
       "group": "ui",
-      "summary": "A settings screen's cards of rows, a row that is its switch, and a page sheet's band with its arriving large title",
+      "summary": "Settings cards and rows, a switch row, a page sheet's band, and the help card, footer and usage switch every app draws",
       "code": [
         "packages/ui/src/settings/settings-section.tsx",
         "packages/ui/src/settings/settings-sheet.tsx",
-        "packages/ui/src/settings/sheet-band.tsx"
+        "packages/ui/src/settings/sheet-band.tsx",
+        "packages/ui/src/settings/help-section.tsx",
+        "packages/ui/src/settings/app-footer.tsx",
+        "packages/ui/src/settings/usage-switch.tsx"
       ],
       "docs": [
         "packages/ui/README.md#settings",
         "packages/ui/README.md#settingssheet",
+        "packages/ui/README.md#helpsection-appfooter-and-usageswitch",
         "docs/adr/0013-daylight-arc-is-the-source-app.md"
       ]
     },
@@ -991,6 +997,22 @@
       "summary": "The app's licences.json parsed with zod, its lists and licence text, as sheets or in the app's own frame",
       "code": ["packages/ui/src/acknowledgements"],
       "docs": ["packages/ui/README.md#acknowledgements"]
+    },
+    {
+      "id": "ui-undo-toast",
+      "name": "UndoToast and UNDO_MS",
+      "group": "ui",
+      "summary": "A HeroUI toast with one action that hides it, then undoes; the action drops under the label at the accessibility sizes",
+      "code": ["packages/ui/src/toast/undo-toast.tsx"],
+      "docs": ["packages/ui/README.md#undotoast"]
+    },
+    {
+      "id": "ui-palette-color",
+      "name": "usePaletteColor and usePaletteColors",
+      "group": "ui",
+      "summary": "A theme token, or a constant list of them, as strings for a native prop; undefined for a token the theme does not set",
+      "code": ["packages/ui/src/palette/use-palette-color.ts"],
+      "docs": ["packages/ui/README.md#palette-colours"]
     },
     {
       "id": "ui-crash-screen",

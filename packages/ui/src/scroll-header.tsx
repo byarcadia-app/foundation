@@ -15,6 +15,7 @@ import { useReduceTransparency } from "./accessibility/use-reduce-transparency.t
 import { HeaderScrollContext } from "./header-scroll.ts";
 import { appPressProps } from "./press-feedback.ts";
 import { reportThrow } from "./rethrow-later.ts";
+import type { UiOperation } from "./ui-operation.ts";
 import { useUi } from "./ui-provider.tsx";
 import { usePaintedScheme } from "./use-painted-scheme.ts";
 
@@ -40,7 +41,7 @@ const BLUR_INTENSITY = 24;
 const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 /** What `UiProvider`'s `onError` receives as `operation` when `onTitleArrivedChange` throws. */
-const TITLE_ARRIVED_OPERATION = "titleArrivedChange";
+const TITLE_ARRIVED_OPERATION: UiOperation = "ui.scrollHeader.titleArrivedChange";
 
 /** The title and what goes with it: a header takes the title with them, or none of them. */
 type ScrollHeaderTitleProps = {

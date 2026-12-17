@@ -95,6 +95,8 @@ export type {
 } from "./icon-button.tsx";
 export { IconSymbol } from "./icon-symbol.tsx";
 export type { IconSymbolProps } from "./icon-symbol.tsx";
+export { usePaletteColor, usePaletteColors } from "./palette/use-palette-color.ts";
+export type { PaletteToken } from "./palette/use-palette-color.ts";
 export type {
   AlertLabels,
   BlurModule,
@@ -108,6 +110,7 @@ export type {
   UiHref,
   UiRouter,
 } from "./ui-modules.ts";
+export type { UiOperation } from "./ui-operation.ts";
 export { goBackOrHome, useGoBackOrHome } from "./navigation.ts";
 export type { PressFeedback } from "./press-feedback.ts";
 export { ScreenLayout, screenContentClasses } from "./screen-layout.tsx";
@@ -117,6 +120,12 @@ export { ScrollHeader } from "./scroll-header.tsx";
 export type { ScrollHeaderProps } from "./scroll-header.tsx";
 export type { ScreenLayoutProps, ScreenPadding, ScreenScrollRef } from "./screen-layout.types.ts";
 export { SettingsRow, SettingsSection, SwitchRow } from "./settings/settings-section.tsx";
+export { AppFooter } from "./settings/app-footer.tsx";
+export type { AppFooterProps } from "./settings/app-footer.tsx";
+export { HelpSection } from "./settings/help-section.tsx";
+export type { HelpSectionLabels, HelpSectionProps } from "./settings/help-section.tsx";
+export { UsageSwitch } from "./settings/usage-switch.tsx";
+export type { UsageSwitchProps } from "./settings/usage-switch.tsx";
 export type {
   SettingsRowClassNames,
   SettingsRowProps,
@@ -145,6 +154,10 @@ export type {
 } from "./settings/sheet-band.tsx";
 export { UiProvider } from "./ui-provider.tsx";
 export type { UiProviderProps } from "./ui-provider.tsx";
+export { UiProviders } from "./ui-providers.tsx";
+export type { UiProvidersProps } from "./ui-providers.tsx";
+export { UNDO_MS, UndoToast } from "./toast/undo-toast.tsx";
+export type { UndoToastProps } from "./toast/undo-toast.tsx";
 export { useGuardedWrite } from "./use-guarded-write.ts";
 export { useKeyboardSqueeze } from "./use-keyboard-block.ts";
 export { useLiquidGlass } from "./use-liquid-glass.ts";

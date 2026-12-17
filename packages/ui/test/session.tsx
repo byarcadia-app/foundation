@@ -100,6 +100,13 @@ export async function launchApp({
     shownAlerts: reactNative.shownAlerts,
     openedUrls: reactNative.openedUrls,
     setCanOpenUrls: reactNative.setCanOpenUrls,
+    shared: reactNative.shared,
+    setShareFailure: reactNative.setShareFailure,
+    /** The person picks a text size; a component reads it on its next render. */
+    setFontScale: reactNative.setFontScale,
+    renderedProviderConfigs: heroui.renderedProviderConfigs,
+    /** The app's theme sets its CSS variables; a hook reads them on its next render. */
+    setCSSVariables: uniwind.setCSSVariables,
     renderInApp,
     renderedButtons: heroui.renderedButtons,
     renderedPressableFeedbacks: heroui.renderedPressableFeedbacks,

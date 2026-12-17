@@ -2,6 +2,7 @@ import { Linking } from "react-native";
 
 import { reportThrow } from "#src/rethrow-later.ts";
 import type { UiErrorHandler } from "#src/ui-modules.ts";
+import type { UiOperation } from "#src/ui-operation.ts";
 
 /** The calls the Package makes on the app's expo-application module, which the app passes in whole. */
 export type ApplicationModule = {
@@ -49,9 +50,9 @@ export function supportMailUrl({ address, subject, body, version }: SupportMail)
 }
 
 /** What `onError` receives as `operation` when `onUnavailable` throws, as ADR 0007 names it. */
-const UNAVAILABLE_OPERATION = "unavailable";
+const UNAVAILABLE_OPERATION: UiOperation = "ui.openMail.unavailable";
 /** What `onError` receives as `operation` when iOS cannot open `openOutside`'s page. */
-const OPEN_OUTSIDE_OPERATION = "openOutside";
+const OPEN_OUTSIDE_OPERATION: UiOperation = "ui.openOutside.open";
 
 export type OpenMailOptions = {
   /**

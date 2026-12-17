@@ -107,7 +107,9 @@ describe("createAcknowledgements", () => {
 
     await openBoth(app, app.ui.createAcknowledgements({ load, onError: app.errors.onError }));
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "load" }]);
+    expect(app.errors.reported).toEqual([
+      { cause: failure, operation: "ui.acknowledgements.load" },
+    ]);
     expect(load).toHaveBeenCalledOnce();
     expect(rows()).toEqual([]);
   });
@@ -126,7 +128,9 @@ describe("createAcknowledgements", () => {
       }),
     );
 
-    expect(app.errors.reported).toEqual([{ cause: failure, operation: "load" }]);
+    expect(app.errors.reported).toEqual([
+      { cause: failure, operation: "ui.acknowledgements.load" },
+    ]);
   });
 
   test("reports a list the schema refuses, and shows none of it", async () => {
@@ -140,7 +144,9 @@ describe("createAcknowledgements", () => {
       }),
     );
 
-    expect(app.errors.reported.map(({ operation }) => operation)).toEqual(["load"]);
+    expect(app.errors.reported.map(({ operation }) => operation)).toEqual([
+      "ui.acknowledgements.load",
+    ]);
     expect(rows()).toEqual([]);
   });
 

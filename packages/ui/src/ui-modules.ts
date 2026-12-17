@@ -1,6 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ColorValue, ViewProps } from "react-native";
 
+import type { UiOperation } from "./ui-operation.ts";
+
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -120,10 +122,16 @@ export type AlertLabels = {
 };
 
 /**
- * The app's `onError`, such as `error-reporting`'s `captureException`. Checked both ways, so a
- * handler typed with the app's own union of operations fits where the Package passes a string.
+ * The app's `onError`, such as `error-reporting`'s `captureException`. A handler typed with the
+ * app's own `Operation` fits once that union includes `UiOperation`.
  */
-export type UiErrorHandler = {
+export type UiErrorHandler = (cause: unknown, context: { operation: UiOperation }) => void;
+
+/**
+ * `onError` as `UiProvider` holds it: `useGuardedWrite` hands it the app's own write name beside a
+ * `UiOperation`. Checked both ways, so the app's `UiErrorHandler` fits.
+ */
+export type ReportError = {
   bivarianceHack(cause: unknown, context: { operation: string }): void;
 }["bivarianceHack"];
 

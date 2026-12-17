@@ -85,8 +85,8 @@ describe("a haptic", () => {
     await settle();
 
     expect(reported).toEqual([
-      { operation: "light", cause: failure },
-      { operation: "selection", cause: failure },
+      { operation: "ui.haptics.light", cause: failure },
+      { operation: "ui.haptics.selection", cause: failure },
     ]);
   });
 
