@@ -35,7 +35,7 @@ pnpm add -D -E @byarcadia-app/scripts
     "store:shots-sync": "bascripts store shots",
     "store:pricing": "bascripts store pricing",
     "store:price-levels": "bascripts store price-levels",
-    "store:shots": "pnpm dlx playwright@1.65.1 bascripts store shots-export"
+    "store:shots": "pnpm --package=playwright@1.65.1 dlx bascripts store shots-export"
   }
 }
 ```
@@ -300,7 +300,7 @@ It runs on macOS, where SF Pro resolves, under the pinned Playwright, and takes 
 
 ```sh
 pnpm dlx playwright@1.65.1 install chromium-headless-shell
-pnpm dlx playwright@1.65.1 bascripts store shots-export
+pnpm --package=playwright@1.65.1 dlx bascripts store shots-export
 ```
 
 It refuses before it writes when the Canvas runtime cache in `.cache/canvas/` is missing, a Board is

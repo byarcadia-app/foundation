@@ -1,8 +1,10 @@
 // Holds the derivation of `store price-levels` to Example's prices and economies typed by hand.
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { copyFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, it } from "vite-plus/test";
 
@@ -140,5 +142,17 @@ describe("main", () => {
     assert.match(lacking.stderr, /must export the functions verdictOf, territoryStyle and snap/);
     const missing = await run(["--rule", join(root, "nowhere.ts")], root);
     assert.match(missing.stderr, /nowhere.ts is missing/);
+  });
+  it("loads an app's .ts rule from a typeless package without Node's warning", () => {
+    const root = app();
+    write(join(root, "package.json"), "{}");
+    const loader = fileURLToPath(new URL("./rule.ts", import.meta.url));
+    const script = `const { loadRule } = await import(${JSON.stringify(loader)});
+      await loadRule(${JSON.stringify(join(root, "scripts/store/pricing/rule.ts"))}, ${JSON.stringify(root)});`;
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+      encoding: "utf8",
+    });
+    assert.doesNotMatch(result.stderr, /MODULE_TYPELESS_PACKAGE_JSON/);
+    assert.equal(result.status, 0);
   });
 });

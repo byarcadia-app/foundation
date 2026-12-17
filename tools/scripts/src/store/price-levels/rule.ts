@@ -69,21 +69,44 @@ const verdictSchema = z.discriminatedUnion("kind", [
 const styleSchema = z.object({ unit: z.number(), ending: z.number() });
 const centsSchema = z.number();
 
+const TYPELESS = "MODULE_TYPELESS_PACKAGE_JSON";
+
+/** Imports `href` and reads its exports, with Node's typeless-package warning held back: an app's `.ts` rule sits in a package that sets no `type`. */
+async function importQuietly(href: string): Promise<ReturnType<typeof moduleShape.safeParse>> {
+  const original = Object.getOwnPropertyDescriptor(process, "emitWarning") ?? {};
+  const emit = process.emitWarning.bind(process);
+  Object.defineProperty(process, "emitWarning", {
+    configurable: true,
+    writable: true,
+    value: (...args: Parameters<typeof process.emitWarning>): void => {
+      const [, options] = args;
+      if (options instanceof Object && "code" in options && options.code === TYPELESS) {
+        return;
+      }
+      emit(...args);
+    },
+  });
+  try {
+    return moduleShape.safeParse(await import(href));
+  } finally {
+    Object.defineProperty(process, "emitWarning", original);
+  }
+}
+
 /** The rule the module at `path` exports, each result parsed as the command reads it, or a refusal naming what is wrong. */
 export async function loadRule(path: string, root: string): Promise<Rule> {
   const shown = shownPath(root, path);
   if (!existsSync(path)) {
     throw new Refusal(`${shown} is missing: the price-level rule is the app's own (--rule <file>)`);
   }
-  let loaded: unknown;
+  let exported: Awaited<ReturnType<typeof importQuietly>>;
   try {
-    loaded = await import(pathToFileURL(path).href);
+    exported = await importQuietly(pathToFileURL(path).href);
   } catch (error) {
     throw new Refusal(
       `${shown} cannot be imported: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  const exported = moduleShape.safeParse(loaded);
   if (!exported.success) {
     throw new Refusal(`${shown} must export the functions verdictOf, territoryStyle and snap`);
   }
