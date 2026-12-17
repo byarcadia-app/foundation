@@ -30,13 +30,3 @@ export function reportThrow(
     rethrowLater(thrown);
   }
 }
-
-/** A `.catch` for a promise nobody else awaits: its rejection goes as `reportThrow` sends a throw. */
-export function reportRejection(
-  onError: UiErrorHandler | undefined,
-  operation: UiOperation,
-): (cause: unknown) => void {
-  return (cause) => {
-    reportThrow(onError, cause, operation);
-  };
-}

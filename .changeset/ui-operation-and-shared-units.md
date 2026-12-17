@@ -28,8 +28,8 @@
 | `load`                | `ui.acknowledgements.load`                                       |
 | `reduceMotion`        | `ui.reduceMotion.read`                                           |
 | `reduceTransparency`  | `ui.reduceTransparency.read`                                     |
-| `titleArrivedChange`  | `ui.scrollHeader.onTitleArrivedChange`                           |
-| `unavailable`         | `ui.openMail.onUnavailable`                                      |
+| `titleArrivedChange`  | `ui.scrollHeader.titleArrivedChange`                             |
+| `unavailable`         | `ui.openMail.unavailable`                                        |
 | `openOutside`         | `ui.openOutside.open`                                            |
 
 A Sentry search or alert on an old tag moves to the new one.

@@ -1,9 +1,27 @@
 import type { ReactNode } from "react";
 
-import { reportRejection } from "#src/rethrow-later.ts";
+import { reportThrow } from "#src/rethrow-later.ts";
+import type { UiErrorHandler } from "#src/ui-modules.ts";
+import type { UiOperation } from "#src/ui-operation.ts";
 import { useUi } from "#src/ui-provider.tsx";
 
 import { SwitchRow } from "./settings-section.tsx";
+
+/** Runs the app's call, and sends a throw or a rejection of it on as `reportThrow` does. */
+function callReported(
+  call: () => Promise<void>,
+  onError: UiErrorHandler | undefined,
+  operation: UiOperation,
+): void {
+  const report = (cause: unknown) => {
+    reportThrow(onError, cause, operation);
+  };
+  try {
+    call().catch(report);
+  } catch (cause) {
+    report(cause);
+  }
+}
 
 export type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
@@ -38,9 +56,9 @@ export function UsageSwitch({
       value={value}
       onToggle={(next) => {
         if (next) {
-          onTurnOn().catch(reportRejection(onError, "ui.usageSwitch.turnOn"));
+          callReported(onTurnOn, onError, "ui.usageSwitch.turnOn");
         } else {
-          onTurnOff().catch(reportRejection(onError, "ui.usageSwitch.turnOff"));
+          callReported(onTurnOff, onError, "ui.usageSwitch.turnOff");
         }
       }}
     />

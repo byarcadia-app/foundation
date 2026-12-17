@@ -41,6 +41,27 @@ describe("UndoToast", () => {
     expect(calls).toEqual(["hide", "undo"]);
   });
 
+  test("reports a throwing onUndo as ui.undoToast.undo, once the toast hides", async () => {
+    const app = await launchApp();
+    const failure = new Error("restore failed");
+    const hide = vi.fn();
+
+    await app.renderInApp(
+      <app.ui.UndoToast
+        {...toastProps(app, hide)}
+        label="Removed Kate"
+        actionLabel="Undo"
+        onUndo={() => {
+          throw failure;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(hide).toHaveBeenCalledOnce();
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "ui.undoToast.undo" }]);
+  });
+
   test("sets the action beside the label, and under it at the accessibility sizes", async () => {
     const app = await launchApp();
     const element = (

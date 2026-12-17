@@ -30,6 +30,8 @@ export type HelpSectionLabels = {
   mailBody: (version: string) => string;
   /** The notice's title when no mail account answers; its message is the address. */
   noMail: string;
+  /** The notice's button, such as "OK"; `UiProvider`'s `done` label when absent. */
+  noMailDismiss?: string;
 };
 
 export type HelpSectionProps = {
@@ -61,7 +63,11 @@ export function HelpSection({
     });
     void openMail(url, {
       onUnavailable: () => {
-        showNotice({ title: labels.noMail, message: supportAddress });
+        showNotice({
+          title: labels.noMail,
+          message: supportAddress,
+          ...(labels.noMailDismiss === undefined ? {} : { dismissText: labels.noMailDismiss }),
+        });
       },
       ...(onError === undefined ? {} : { onError }),
     });

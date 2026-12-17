@@ -123,7 +123,7 @@ opens the share sheet with `shareMessage` and the App Store page; and Contact su
 `supportAddress` whose body names the version and the build. Rate and Share are not shown without
 an `appStoreId`. Rate and Contact support are links that leave the app, with the ↗ and
 `opensOutside` as VoiceOver's hint. With no mail account, Contact support shows a notice titled
-`noMail` with the address, through `useAlerts`.
+`noMail` with the address, through `useAlerts`, its button `noMailDismiss` or `UiProvider`'s `done`.
 
 | `HelpSection` prop | what it does                                                                           |
 | ------------------ | -------------------------------------------------------------------------------------- |

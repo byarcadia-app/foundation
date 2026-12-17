@@ -41,7 +41,7 @@ const BLUR_INTENSITY = 24;
 const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 /** What `UiProvider`'s `onError` receives as `operation` when `onTitleArrivedChange` throws. */
-const TITLE_ARRIVED_OPERATION: UiOperation = "ui.scrollHeader.onTitleArrivedChange";
+const TITLE_ARRIVED_OPERATION: UiOperation = "ui.scrollHeader.titleArrivedChange";
 
 /** The title and what goes with it: a header takes the title with them, or none of them. */
 type ScrollHeaderTitleProps = {

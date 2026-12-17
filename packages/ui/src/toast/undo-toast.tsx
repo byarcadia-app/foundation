@@ -3,6 +3,8 @@ import type { ToastComponentProps } from "heroui-native";
 import type { ReactNode } from "react";
 
 import { useIsAx } from "#src/dynamic-type/use-is-ax.ts";
+import { reportThrow } from "#src/rethrow-later.ts";
+import { useUiErrorHandler } from "#src/ui-provider.tsx";
 
 /** How long a toast such as "Removed Kate · Undo" stays, in milliseconds: its `duration`. */
 export const UNDO_MS = 6000;
@@ -12,7 +14,7 @@ export type UndoToastProps = ToastComponentProps & {
   label: string;
   /** The action's words, such as "Undo". */
   actionLabel: string;
-  /** Told once the action hides the toast. */
+  /** Told once the action hides the toast; a throw goes to `UiProvider`'s `onError`. */
   onUndo: () => void;
 };
 
@@ -23,6 +25,7 @@ export type UndoToastProps = ToastComponentProps & {
  */
 export function UndoToast({ label, actionLabel, onUndo, ...toast }: UndoToastProps): ReactNode {
   const isAx = useIsAx();
+  const onError = useUiErrorHandler();
 
   return (
     <Toast {...toast} className={isAx ? "gap-2" : "flex-row items-center gap-3"}>
@@ -31,7 +34,11 @@ export function UndoToast({ label, actionLabel, onUndo, ...toast }: UndoToastPro
         className={isAx ? "h-auto min-h-11 self-end" : ""}
         onPress={() => {
           toast.hide();
-          onUndo();
+          try {
+            onUndo();
+          } catch (cause) {
+            reportThrow(onError, cause, "ui.undoToast.undo");
+          }
         }}>
         {actionLabel}
       </Toast.Action>

@@ -120,4 +120,21 @@ describe("HelpSection", () => {
     ]);
     expect(app.errors.reported).toEqual([]);
   });
+
+  test("names the notice's button with noMailDismiss", async () => {
+    const app = await launchApp();
+    app.setCanOpenUrls(false);
+
+    await app.renderInApp(
+      <app.ui.HelpSection
+        supportAddress="help@byarcadia.app"
+        application={application}
+        labels={{ ...labels, noMailDismiss: "OK" }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Contact support" }));
+    await settle();
+
+    expect(app.shownAlerts.map(({ buttons }) => buttons.map(({ text }) => text))).toEqual([["OK"]]);
+  });
 });

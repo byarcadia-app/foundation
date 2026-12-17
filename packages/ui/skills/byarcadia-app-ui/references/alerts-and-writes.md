@@ -101,7 +101,8 @@ toast.show({
 ```
 
 It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabel` and `onUndo`.
-Where it sits comes from `UiProviders`' `toastPlacement`.
+It sets no placement of its own: it sits where `UiProviders`' `toastPlacement` puts every toast,
+HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there.
 
 <!-- /README.md#undotoast -->
 

@@ -67,9 +67,9 @@ type HapticsOperation = `ui.haptics.${keyof Haptics}`;
 export declare function createHaptics(config: HapticsConfig): Haptics;
 /**
  * Every `operation` the Package passes to an `onError`, as `ui.<unit>.<event>`: the export that
- * reports, then what failed. An app's `Operation` union includes it whole.
+ * reports, then the app's callback without `on` (ADR 0007) or the call that failed.
  */
-type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.onTitleArrivedChange" | "ui.openMail.onUnavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
+type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.titleArrivedChange" | "ui.openMail.unavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.undoToast.undo" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -986,6 +986,8 @@ type HelpSectionLabels = {
   mailBody: (version: string) => string;
   /** The notice's title when no mail account answers; its message is the address. */
   noMail: string;
+  /** The notice's button, such as "OK"; `UiProvider`'s `done` label when absent. */
+  noMailDismiss?: string;
 };
 type HelpSectionProps = {
   /** The address Contact support writes to. */
@@ -1115,7 +1117,7 @@ type UndoToastProps = ToastComponentProps & {
   label: string;
   /** The action's words, such as "Undo". */
   actionLabel: string;
-  /** Told once the action hides the toast. */
+  /** Told once the action hides the toast; a throw goes to `UiProvider`'s `onError`. */
   onUndo: () => void;
 };
 /**

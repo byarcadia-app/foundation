@@ -50,7 +50,7 @@ export function supportMailUrl({ address, subject, body, version }: SupportMail)
 }
 
 /** What `onError` receives as `operation` when `onUnavailable` throws, as ADR 0007 names it. */
-const UNAVAILABLE_OPERATION: UiOperation = "ui.openMail.onUnavailable";
+const UNAVAILABLE_OPERATION: UiOperation = "ui.openMail.unavailable";
 /** What `onError` receives as `operation` when iOS cannot open `openOutside`'s page. */
 const OPEN_OUTSIDE_OPERATION: UiOperation = "ui.openOutside.open";
 

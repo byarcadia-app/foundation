@@ -94,9 +94,7 @@ describe("openMail", () => {
       onError: app.errors.onError,
     });
 
-    expect(app.errors.reported).toEqual([
-      { cause: failure, operation: "ui.openMail.onUnavailable" },
-    ]);
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "ui.openMail.unavailable" }]);
   });
 
   test("rethrows a throw from onUnavailable on a later task without onError", async () => {

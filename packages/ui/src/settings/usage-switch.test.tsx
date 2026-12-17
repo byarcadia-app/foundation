@@ -72,4 +72,23 @@ describe("UsageSwitch", () => {
       { cause: failure, operation: "ui.usageSwitch.turnOff" },
     ]);
   });
+
+  test("reports a call that throws before it returns a promise", async () => {
+    const app = await launchApp();
+    const failure = new Error("not configured");
+
+    await app.renderInApp(
+      <app.ui.UsageSwitch
+        label="Share anonymous usage"
+        value={false}
+        onTurnOn={() => {
+          throw failure;
+        }}
+        onTurnOff={() => Promise.resolve()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("switch"));
+
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "ui.usageSwitch.turnOn" }]);
+  });
 });

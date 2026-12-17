@@ -360,7 +360,8 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 ## Errors
 
 Every `onError` of the Package takes `(cause, { operation })`, and `operation` is a
-`UiOperation`: a tag `ui.<unit>.<event>`, the export that reports, then what failed. An app's
+`UiOperation`: a tag `ui.<unit>.<event>`, the export that reports, then the app's callback that
+threw, named without `on`, or the call that failed. An app's
 `Operation` union includes `UiOperation` whole, so its `captureException` fits each `onError` and a
 new tag in a later version reaches its type check:
 
@@ -375,11 +376,12 @@ export type Operation = "database.migrate" | "person.create" | UiOperation;
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | `ui.haptics.light` … `ui.haptics.selection`          | expo-haptics rejects a haptic; to `createHaptics`' `onError`                                                                                  | dropped           |
 | `ui.reduceMotion.read`, `ui.reduceTransparency.read` | iOS rejects the read of the setting                                                                                                           | dropped           |
-| `ui.scrollHeader.onTitleArrivedChange`               | `ScrollHeader`'s `onTitleArrivedChange` throws                                                                                                | rethrown later    |
+| `ui.scrollHeader.titleArrivedChange`                 | `ScrollHeader`'s `onTitleArrivedChange` throws                                                                                                | rethrown later    |
 | `ui.openOutside.open`                                | iOS cannot open `openOutside`'s page, or `HelpSection`'s Rate                                                                                 | dropped           |
-| `ui.openMail.onUnavailable`                          | `openMail`'s `onUnavailable` throws                                                                                                           | rethrown later    |
+| `ui.openMail.unavailable`                            | `openMail`'s `onUnavailable` throws                                                                                                           | rethrown later    |
 | `ui.helpSection.share`                               | the share sheet of `HelpSection`'s Share rejects                                                                                              | dropped           |
 | `ui.usageSwitch.turnOn`, `ui.usageSwitch.turnOff`    | `UsageSwitch`'s `onTurnOn` or `onTurnOff` rejects                                                                                             | rethrown later    |
+| `ui.undoToast.undo`                                  | `UndoToast`'s `onUndo` throws                                                                                                                 | rethrown later    |
 | `ui.acknowledgements.load`                           | `createAcknowledgements`' `load` rejects or throws, or the schema refuses the list; to its own `onError`, once for every screen that reads it | rethrown later    |
 
 A write `useGuardedWrite` guards is the one failure the Package also shows the person a notice for:

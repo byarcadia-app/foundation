@@ -475,7 +475,7 @@ describe("ScrollHeader's title", () => {
       app.scrollContent(scrollView(), 28);
 
       expect(app.errors.reported).toEqual([
-        { cause: failure, operation: "ui.scrollHeader.onTitleArrivedChange" },
+        { cause: failure, operation: "ui.scrollHeader.titleArrivedChange" },
       ]);
       expect(title().getAttribute("data-pointer-events")).toBe("box-none");
       expect(() => vi.runOnlyPendingTimers()).not.toThrow();
