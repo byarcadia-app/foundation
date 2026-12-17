@@ -1,5 +1,17 @@
 # @byarcadia-app/search
 
+## 0.2.0
+
+### Minor Changes
+
+- 036d912: `letterOf` and `sectionsByLetter` group an ordered list under the folded first letter of a name, so
+  `Łódź` files under `L` and anything that is not a letter under `#`. The `LetterSection<T>` type
+  describes a section.
+
+  ```ts
+  sectionsByLetter(names, (name) => name); // [{ letter: "A", items: [...] }, ...]
+  ```
+
 ## 0.1.4
 
 ### Patch Changes
