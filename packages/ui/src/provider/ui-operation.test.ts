@@ -6,7 +6,7 @@ import type {
   UiErrorHandler,
   UiOperation,
   UiProviderProps,
-} from "./index.ts";
+} from "#src/index.ts";
 
 /** An app's union that includes `UiOperation` beside its own writes, as error-reporting types it. */
 type AppOperation = "person.create" | "settings.openUrl" | UiOperation;

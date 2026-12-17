@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-import { reportThrow } from "#src/rethrow-later.ts";
-import type { UiErrorHandler } from "#src/ui-modules.ts";
-import type { UiOperation } from "#src/ui-operation.ts";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import type { UiErrorHandler } from "#src/provider/ui-modules.ts";
+import type { UiOperation } from "#src/provider/ui-operation.ts";
 
 import { acknowledgementsSchema } from "./schema.ts";
 import type { Acknowledgements } from "./schema.ts";

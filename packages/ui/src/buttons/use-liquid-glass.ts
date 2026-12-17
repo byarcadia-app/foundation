@@ -1,6 +1,6 @@
-import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
-import { useUi } from "./ui-provider.tsx";
-import type { StyledGlassView } from "./ui-provider.tsx";
+import { useReduceTransparency } from "#src/accessibility/use-reduce-transparency.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
+import type { StyledGlassView } from "#src/provider/ui-provider.tsx";
 
 type LiquidGlass = {
   /** Whether Liquid Glass renders now. */

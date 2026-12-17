@@ -1,4 +1,4 @@
-import { useScreenScroll } from "#src/screen-scroll.ts";
+import { useScreenScroll } from "#src/screen/screen-scroll.ts";
 import { settingsContentClasses } from "#src/settings/settings-sheet.tsx";
 
 import type { AcknowledgementsScrollProps } from "./scroll-props.ts";

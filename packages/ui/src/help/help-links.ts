@@ -1,8 +1,8 @@
 import { Linking } from "react-native";
 
-import { reportThrow } from "#src/rethrow-later.ts";
-import type { UiErrorHandler } from "#src/ui-modules.ts";
-import type { UiOperation } from "#src/ui-operation.ts";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import type { UiErrorHandler } from "#src/provider/ui-modules.ts";
+import type { UiOperation } from "#src/provider/ui-operation.ts";
 
 /** The calls the Package makes on the app's expo-application module, which the app passes in whole. */
 export type ApplicationModule = {

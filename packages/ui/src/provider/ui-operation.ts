@@ -1,4 +1,4 @@
-import type { HapticsOperation } from "./haptics/create-haptics.ts";
+import type { HapticsOperation } from "#src/haptics/create-haptics.ts";
 
 /**
  * Every `operation` the Package passes to an `onError`, as `ui.<unit>.<event>`: the export that

@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Alert } from "react-native";
 
-import type { AlertLabels } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
+import type { AlertLabels } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 export type NoticeContent = {
   title: string;

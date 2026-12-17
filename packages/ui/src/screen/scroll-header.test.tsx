@@ -3,9 +3,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
+import type { ScreenPadding, ScrollHeaderProps } from "#src/index.ts";
 import { launchApp } from "#test/session.tsx";
-
-import type { ScreenPadding, ScrollHeaderProps } from "./index.ts";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
 type Launch = Parameters<typeof launchApp>[0];

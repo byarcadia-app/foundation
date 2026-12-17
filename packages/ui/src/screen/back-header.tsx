@@ -2,11 +2,11 @@ import { cn } from "heroui-native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { IconButton } from "./icon-button.tsx";
-import type { IconButtonVariant } from "./icon-button.tsx";
-import { goBackOrHome } from "./navigation.ts";
-import type { UiHref } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
+import { IconButton } from "#src/buttons/icon-button.tsx";
+import type { IconButtonVariant } from "#src/buttons/icon-button.tsx";
+import { goBackOrHome } from "#src/navigation/navigation.ts";
+import type { UiHref } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 export type BackHeaderProps = {
   /** An SF Symbol name; `xmark` with the `default` variant closes a surface instead. */

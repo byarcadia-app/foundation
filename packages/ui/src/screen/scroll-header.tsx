@@ -10,14 +10,15 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { useReduceMotion } from "./accessibility/use-reduce-motion.ts";
-import { useReduceTransparency } from "./accessibility/use-reduce-transparency.ts";
+import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
+import { useReduceTransparency } from "#src/accessibility/use-reduce-transparency.ts";
+import { appPressProps } from "#src/buttons/press-feedback.ts";
+import { reportThrow } from "#src/provider/rethrow-later.ts";
+import type { UiOperation } from "#src/provider/ui-operation.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
+import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
+
 import { HeaderScrollContext } from "./header-scroll.ts";
-import { appPressProps } from "./press-feedback.ts";
-import { reportThrow } from "./rethrow-later.ts";
-import type { UiOperation } from "./ui-operation.ts";
-import { useUi } from "./ui-provider.tsx";
-import { usePaintedScheme } from "./use-painted-scheme.ts";
 
 /**
  * The scroll over which the band reaches full opacity. Under `BackHeader`'s 8 pt foot, content

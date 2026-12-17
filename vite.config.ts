@@ -139,7 +139,7 @@ export default defineConfig({
       },
       {
         // These two wrap HeroUI's `Button` into the one the rule sends everyone else to.
-        files: ["packages/ui/src/button.tsx", "packages/ui/src/icon-button.tsx"],
+        files: ["packages/ui/src/buttons/button.tsx", "packages/ui/src/buttons/icon-button.tsx"],
         rules: {
           "no-restricted-imports": "off",
         },

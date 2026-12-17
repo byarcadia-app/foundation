@@ -2,8 +2,8 @@ import { useThemeColor } from "heroui-native";
 import type { ThemeColor } from "heroui-native";
 import type { ReactNode } from "react";
 
-import type { SymbolWeight } from "./ui-modules.ts";
-import { useUi } from "./ui-provider.tsx";
+import type { SymbolWeight } from "#src/provider/ui-modules.ts";
+import { useUi } from "#src/provider/ui-provider.tsx";
 
 export type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
