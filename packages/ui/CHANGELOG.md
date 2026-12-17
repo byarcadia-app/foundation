@@ -1,5 +1,11 @@
 # @byarcadia-app/ui
 
+## 0.17.1
+
+### Patch Changes
+
+- fc3880f: `SwipePager` bundles with Metro for iOS again: its pan gesture config holds no spread, which the Worklets Babel plugin rejects in a gesture hook.
+
 ## 0.17.0
 
 ### Minor Changes
