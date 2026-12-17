@@ -71,3 +71,42 @@ describe("the resources", () => {
     ).not.toThrow();
   });
 });
+
+/** The region the app reads on a device whose locales carry `regionCodes`, preferred first. */
+function inRegion(...regionCodes: (string | null | undefined)[]): string | null {
+  return createI18n({
+    resources,
+    fallbackLanguage: "en",
+    pluralRules,
+    getLocales: () => regionCodes.map((regionCode) => ({ languageCode: "en", regionCode })),
+  }).getDeviceRegion();
+}
+
+describe("getDeviceRegion", () => {
+  it("reads the region of the first locale", () => {
+    expect(inRegion("PL", "US")).toBe("PL");
+  });
+
+  it("is null when the first locale names no region", () => {
+    expect(inRegion(null, "US")).toBeNull();
+    expect(inRegion(undefined)).toBeNull();
+  });
+
+  it("is null on a device with no locale", () => {
+    expect(inRegion()).toBeNull();
+  });
+
+  it("reads getLocales again on each call", () => {
+    let region = "PL";
+    const { getDeviceRegion } = createI18n({
+      resources,
+      fallbackLanguage: "en",
+      pluralRules,
+      getLocales: () => [{ languageCode: "en", regionCode: region }],
+    });
+
+    expect(getDeviceRegion()).toBe("PL");
+    region = "US";
+    expect(getDeviceRegion()).toBe("US");
+  });
+});

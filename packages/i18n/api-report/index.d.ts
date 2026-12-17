@@ -16,6 +16,7 @@ export declare const polishPluralRule: PluralRule;
 /** A locale as `getLocales` from `expo-localization` reports it. */
 type DeviceLocale = {
   readonly languageCode: string | null;
+  readonly regionCode?: string | null | undefined;
 };
 type I18nConfig<Language extends string> = {
   /** The bundles, by a bare, lowercase language code, such as `pl`; each key is a supported language. */
@@ -35,6 +36,8 @@ type I18n<Language extends string> = {
    * native text; the fallback language when they hold none.
    */
   getDeviceLanguage: () => Language;
+  /** The region code of the device's first locale, such as `"US"` or `"PL"`; `null` when it has none. */
+  getDeviceRegion: () => string | null;
   /** Whether `code`, such as `i18n.language`, names a language the resources hold. */
   isSupportedLanguage: (code: string | null | undefined) => code is Language;
 };
