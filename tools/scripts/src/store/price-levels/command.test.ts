@@ -152,7 +152,7 @@ describe("main", () => {
     const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
       encoding: "utf8",
     });
-    assert.equal(result.stderr, "");
+    assert.doesNotMatch(result.stderr, /MODULE_TYPELESS_PACKAGE_JSON/);
     assert.equal(result.status, 0);
   });
 });

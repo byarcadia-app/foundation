@@ -73,25 +73,23 @@ const TYPELESS = "MODULE_TYPELESS_PACKAGE_JSON";
 
 /** Imports `href` and reads its exports, with Node's typeless-package warning held back: an app's `.ts` rule sits in a package that sets no `type`. */
 async function importQuietly(href: string): Promise<ReturnType<typeof moduleShape.safeParse>> {
-  const original = Object.getOwnPropertyDescriptor(process, "emitWarning");
+  const original = Object.getOwnPropertyDescriptor(process, "emitWarning") ?? {};
   const emit = process.emitWarning.bind(process);
   Object.defineProperty(process, "emitWarning", {
     configurable: true,
     writable: true,
-    value: (warning: string | Error, options?: { code?: string }): void => {
-      if (options?.code !== TYPELESS) {
-        emit(warning, options);
+    value: (...args: Parameters<typeof process.emitWarning>): void => {
+      const [, options] = args;
+      if (options instanceof Object && "code" in options && options.code === TYPELESS) {
+        return;
       }
+      emit(...args);
     },
   });
   try {
     return moduleShape.safeParse(await import(href));
   } finally {
-    if (original) {
-      Object.defineProperty(process, "emitWarning", original);
-    } else {
-      Reflect.deleteProperty(process, "emitWarning");
-    }
+    Object.defineProperty(process, "emitWarning", original);
   }
 }
 
