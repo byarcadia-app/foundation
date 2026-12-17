@@ -137,7 +137,7 @@ export function SwipePager({
   }, [page, width, target, settle]);
 
   const pan = usePanGesture({
-    ...(testID === undefined ? {} : { testID }),
+    testID,
     activeOffsetX: [-PAGE_SLOP, PAGE_SLOP],
     failOffsetY: [-PAGE_SLOP, PAGE_SLOP],
     onBegin: (event) => {
