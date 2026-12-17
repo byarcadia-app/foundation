@@ -1156,6 +1156,14 @@
       "docs": ["packages/search/README.md#matchranges", "packages/search/README.md#excerptaround"]
     },
     {
+      "id": "search-letter-sections",
+      "name": "letterOf and sectionsByLetter",
+      "group": "search",
+      "summary": "Files an ordered list under the folded first letter of a name, # for what is no letter",
+      "code": ["packages/search/src/letter-sections.ts"],
+      "docs": ["packages/search/README.md#letterof-and-sectionsbyletter"]
+    },
+    {
       "id": "search-skill",
       "name": "The search Package skill",
       "group": "search",
