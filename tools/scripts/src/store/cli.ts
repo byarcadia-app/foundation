@@ -3,9 +3,11 @@
 
 import { live, type Tools } from "./apply.ts";
 import { main as listing } from "./listing/sync.ts";
+import { main as priceLevels } from "./price-levels/command.ts";
 import { allowSlowPages } from "./pricing/schedule.ts";
 import { main as pricing } from "./pricing/sync.ts";
 import { repositoryRoot, runScript } from "./script.ts";
+import { main as shotsExport } from "./shots-export/command.ts";
 import { main as shots } from "./shots/sync.ts";
 
 type StoreCommand = (argv: string[], tools: Tools, root: string) => Promise<void>;
@@ -13,6 +15,11 @@ type StoreCommand = (argv: string[], tools: Tools, root: string) => Promise<void
 const STORE_COMMANDS: Record<string, StoreCommand> = {
   listing,
   shots,
+  "shots-export": (argv, _tools, root) => shotsExport(argv, root),
+  "price-levels": (argv, tools, root) => {
+    allowSlowPages();
+    return priceLevels(argv, tools, root);
+  },
   pricing: (argv, tools, root) => {
     allowSlowPages();
     return pricing(argv, tools, root);

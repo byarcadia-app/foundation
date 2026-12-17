@@ -3,8 +3,9 @@
 The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin each: `mcp setup`
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
 writes the declaration files the typecheck reads, `licences` writes and checks the acknowledgements
-file, and `store listing`, `store shots` and `store pricing` sync the app's store data with App
-Store Connect. Each is a script the next app would write again.
+file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
+Store Connect, `store price-levels` derives the prices the app's price rule sets, and `store
+shots-export` renders the Store shots. Each is a script the next app would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
@@ -32,7 +33,9 @@ pnpm add -D -E @byarcadia-app/scripts
     "acknowledgements:check": "bascripts licences --check",
     "store:listing": "bascripts store listing",
     "store:shots-sync": "bascripts store shots",
-    "store:pricing": "bascripts store pricing"
+    "store:pricing": "bascripts store pricing",
+    "store:price-levels": "bascripts store price-levels",
+    "store:shots": "pnpm dlx playwright@1.65.1 bascripts store shots-export"
   }
 }
 ```
@@ -167,7 +170,7 @@ field, such as `assets/acknowledgements/project.json: works.0.files: Too small`.
 
 ## `bascripts store`
 
-The three `store` commands keep the app's store data in git and sync it with App Store Connect
+The `listing`, `shots` and `pricing` commands keep the app's store data in git and sync it with App Store Connect
 through `asc`. Each prints a plan by default, `--check` exits 1 on a finding, a drift or a refusal,
 and `--confirm` applies it after a `y` at a terminal, so an agent and CI never write to the store.
 A refusal and a failed `asc` call print `store <command> — <why>` and exit 1; a bad flag does too.
@@ -250,7 +253,7 @@ bytes, so a drift is a difference of names. The locales come from `store/listing
 
 The rules: one to ten 6.9" `<NN>-<slug>.png` per locale, optionally `duo/` and `universal.png`, each
 a PNG at its size, the same file names in every locale. `--offline` runs these rules alone.
-Rendering the shots stays with the app.
+`store shots-export` renders them.
 
 ### `bascripts store pricing`
 
@@ -264,13 +267,55 @@ way, and the app's own price stays free. Only the prices by hand reach the store
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
 whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
 unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
-default. `--offline` checks only the shape of the file. How the file's numbers come to be stays
-with the app.
+default. `--offline` checks only the shape of the file. `store price-levels` derives its numbers.
+
+### `bascripts store price-levels`
+
+`bascripts store price-levels [--write] [--prices <file>] [--rule <file>] [--app <id>]` prints the
+prices the app's price-level rule sets, from the World Bank's price levels and income groups of the
+editions `priceLevels.years` pins (read through Our World in Data) and Apple's equalized prices and
+price points (read through `asc`). It prints how they differ from `store/pricing/prices.json`;
+`--write` writes them there, the anchor's price kept. The prices are the app's, or the in-app
+purchase's when the file names `inAppPurchase`. `bascripts store pricing` then prints the plan.
+
+The Tool holds no threshold and no anchor. The numbers are the file's `priceLevels`: `anchor`,
+`floor`, `keepAbove`, `windows` and `years`. The policy is the app's own module,
+`scripts/store/pricing/rule.ts` or the file `--rule` names, which exports three pure functions:
+
+| export                                      | gives                                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `verdictOf(economy, anchor, numbers)`       | a `Verdict`: `priced` with its factor, `high-income`, `near-apple` or `no-data`   |
+| `territoryStyle(equalized, ladder, target)` | the `Style` a territory writes prices in, from Apple's price and its price points |
+| `snap({ target, style }, ladder, windows)`  | the price point, in cents, the target snaps to                                    |
+
+A module without them is a refusal. The command needs the network for the World Bank and Our World
+in Data, and `asc` at `ASC_VERSION`.
+
+### `bascripts store shots-export`
+
+`bascripts store shots-export` renders every Store shot of the app's Board, `store/Shots.dc.html`
+under `docs/design/boards/`, in Chrome into `store/shots/<locale>/`: the 6.9" and iPhone Duo
+screenshots at 3x and the universal asset at 2x. The locales come from `store/listing/listing.json`.
+It runs on macOS, where SF Pro resolves, under the pinned Playwright, and takes no flag:
+
+```sh
+pnpm dlx playwright@1.65.1 install chromium-headless-shell
+pnpm dlx playwright@1.65.1 bascripts store shots-export
+```
+
+It refuses before it writes when the Canvas runtime cache in `.cache/canvas/` is missing, a Board is
+not the one the Canvas lists, a Board throws, a shot is not the size App Store Connect takes or the
+Board's Store shots do not hold (`shotFiles`). The new set replaces `store/shots/` in one rename.
+
+It names no font. A Board drawn in system fonts loads none, so the export needs no network. A Board
+that links a Google Fonts stylesheet must load every face it declares: a face that fails or errors is
+a refusal, and a stylesheet that names a font kit in place of the family's static files is asked
+again, then refused.
 
 ## `@byarcadia-app/scripts/store`
 
-An app that derives its prices itself reads the store through the modules `bascripts store pricing`
-and `bascripts store shots` are built on, so the app and the commands cannot drift on the pinned
+An app that derives its prices itself reads the store through the modules `bascripts store pricing`,
+`store price-levels` and `store shots-export` are built on, so the app and the commands cannot drift on the pinned
 `asc` version, on how a price ladder is read, on the shape of `prices.json` or on what a Store shot
 must be.
 
@@ -300,8 +345,12 @@ import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/s
 | `pngProblems(bytes, size?)`                       | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
 | `sha256Of(bytes)`                                 | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
 
-The price-level rule that derives `prices.json`, its data and the export that renders the Store
-shots are not exported.
+| `readEconomies(years)`, `economiesOf`, `economyOf`, `valuesOf`, `parseCsv`, `LEVELS`, `INCOMES` | the World Bank's price levels and income groups as `Economy` by territory, and the readers they are made of |
+| `derive(prices, equalized, readers, rule)`, `differences(current, next)` | the prices a `Rule` sets over Apple's equalized prices, and the lines that say how two sets differ |
+| `Rule`, `RuleNumbers`, `Economy`, `Verdict`, `Style`, `loadRule(path, root)`, `RULE` | the rule an app passes in, its types, the loader of the app's module and its default path |
+| `shotFiles`, `sizeOf`, `canvasPathOf`, `parseManifest`, `boardDrift`, `previewWidthOf`, `loadsGoogleFonts`, `loadsStaticFonts` | the export's pure rules, for an app to test a Board against |
+
+The price-level rule itself, its thresholds and its anchor are the app's and are not exported.
 
 ## `@byarcadia-app/scripts/store/testing`
 
@@ -328,9 +377,9 @@ every call as one line.
 
 - **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has
   `claude` and `asc`. The command pins none of them but `asc`, to its version.
-- **The store data.** The app writes `store/` and owns the pricing policy that derives
-  `prices.json`, and the export that renders the Store shots. The schema, the readers and the
-  checks of those files come from the Package.
+- **The store data.** The app writes `store/` and owns the price-level rule: its numbers in
+  `prices.json` and its policy in `scripts/store/pricing/rule.ts`. The schema, the readers, the
+  checks and both commands that run on them come from the Package.
 - **Which servers.** The list is the stack's. An app that registers a server of its own runs
   `claude mcp add` for it.
 - **Running it.** It is a command, not a hook: the app's `prepare` script decides when to sync the
