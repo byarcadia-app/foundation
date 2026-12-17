@@ -380,3 +380,47 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
 
   return [...layers, ...pairs, ...owners, ...files, ...exportStarOverrides(map)];
 };
+
+export type PackageCandidates = {
+  /** Each Package candidate's folder of `src/`, with its trailing `/`. */
+  readonly folders: readonly string[];
+  /** A package and the one folder of `src/` that imports it, as `layerOverrides` takes it. */
+  readonly owners: Owners;
+  /** The doc of the import rules, named in the messages. */
+  readonly docs: string;
+};
+
+/**
+ * The override of each Package candidate: it imports nothing from the app (`@/…` or a `../…` path).
+ * It replaces the Layers' whole rule, so it holds the import and owner bans too; put it after
+ * `layerOverrides`.
+ */
+export const packageCandidateOverrides = (candidates: PackageCandidates): OxlintOverride[] =>
+  candidates.folders.map((folder) => {
+    if (!folder.endsWith("/")) {
+      throw new Error(`packageCandidateOverrides names a folder with its trailing /: ${folder}`);
+    }
+
+    const bans = importBans();
+
+    return {
+      files: [`${folder}**`],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: bans.paths,
+            patterns: [
+              ...bans.patterns,
+              {
+                // `@/`, or a relative path with any `..`, such as `./../x` or `./sub/../../x`.
+                regex: "^(@/|\\.\\.(/|$)|\\.\\.?/(.*/)?\\.\\.(/|$))",
+                message: `A Package candidate imports nothing from the app: take it through create<Name>'s options (${candidates.docs}).`,
+              },
+              ...ownerPatterns(candidates.owners, folder, candidates.docs),
+            ],
+          },
+        ],
+      },
+    };
+  });

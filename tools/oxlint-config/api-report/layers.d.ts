@@ -44,4 +44,18 @@ export type Owners = Readonly<Record<string, string>>;
  */
 export declare const ownerPatterns: (owners: Owners, path: string, docs: string) => Pattern[];
 export declare const layerOverrides: (map: LayerMap) => OxlintOverride[];
+export type PackageCandidates = {
+  /** Each Package candidate's folder of `src/`, with its trailing `/`. */
+  readonly folders: readonly string[];
+  /** A package and the one folder of `src/` that imports it, as `layerOverrides` takes it. */
+  readonly owners: Owners;
+  /** The doc of the import rules, named in the messages. */
+  readonly docs: string;
+};
+/**
+ * The override of each Package candidate: it imports nothing from the app (`@/…` or a `../…` path).
+ * It replaces the Layers' whole rule, so it holds the import and owner bans too; put it after
+ * `layerOverrides`.
+ */
+export declare const packageCandidateOverrides: (candidates: PackageCandidates) => OxlintOverride[];
 export type { Pattern };
