@@ -4,7 +4,7 @@ Text search for Expo apps that holds accented text: `foldForSearch` folds text s
 "Łódź" and "strasse" finds "Straße", `matchRanges` says where a folded query sits in the text a person
 wrote, so the app can mark it, and `excerptAround` shifts a long text so the first hit is near its
 top. `letterOf` and `sectionsByLetter` group an ordered list under the folded first letter of a name.
-The app passes strings in and gets strings and index ranges back. The Package is plain
+The app passes strings in and gets strings, index ranges and sections back. The Package is plain
 JavaScript, with no vendor SDK behind it.
 
 ## Install

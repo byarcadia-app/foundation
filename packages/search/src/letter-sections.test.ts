@@ -10,6 +10,8 @@ describe("letterOf", () => {
     ["a folded Polish letter", "Łódź", "L"],
     ["an accented letter", "Élodie", "E"],
     ["a ligature that folds to two letters", "Æsir", "A"],
+    ["a sharp s that folds to two letters", "Straße", "S"],
+    ["a letter outside Latin", "Жук", "Ж"],
     ["a digit", "7 Eleven", "#"],
     ["a symbol", "@home", "#"],
     ["a leading space", " anna", "#"],
