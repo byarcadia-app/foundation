@@ -11,7 +11,7 @@ export declare function excerptAround(value: string, needle: string, lead: numbe
 export declare function foldForSearch(value: string): string;
 type LetterSection<T> = {
   letter: string;
-  items: T[];
+  data: T[];
 };
 /** The section a name belongs to: its folded first letter in upper case, `#` when it is no letter. */
 export declare function letterOf(text: string): string;

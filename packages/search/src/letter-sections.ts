@@ -4,7 +4,7 @@ const LETTER = /^\p{L}$/u;
 
 export type LetterSection<T> = {
   letter: string;
-  items: T[];
+  data: T[];
 };
 
 /** The section a name belongs to: its folded first letter in upper case, `#` when it is no letter. */
@@ -30,12 +30,12 @@ export function sectionsByLetter<T>(
     let section = byLetter.get(key);
 
     if (section === undefined) {
-      section = { letter: key, items: [] };
+      section = { letter: key, data: [] };
       byLetter.set(key, section);
       sections.push(section);
     }
 
-    section.items.push(item);
+    section.data.push(item);
   }
 
   return sections;
