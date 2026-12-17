@@ -155,9 +155,73 @@ export function useAnimatedReaction<T>(
   });
 }
 
+/** The fields of a `withTiming` or `withSpring` config the Package passes. */
+type AnimationConfig = {
+  duration?: number;
+  easing?: (progress: number) => number;
+  reduceMotion?: Mode;
+  mass?: number;
+  stiffness?: number;
+  damping?: number;
+  velocity?: number;
+};
+
+/** An animation a component started, in order: its kind, where it ends and how it gets there. */
+export type StartedAnimation = {
+  kind: "timing" | "spring";
+  target: unknown;
+  config: AnimationConfig | undefined;
+};
+
+/** Every `withTiming` and `withSpring` started since the stand-in loaded. */
+export const startedAnimations: StartedAnimation[] = [];
+
 /** Animations end at once. */
-export function withTiming<T>(target: T): T {
+export function withTiming<T>(target: T, config?: AnimationConfig): T {
+  startedAnimations.push({ kind: "timing", target, config });
   return target;
+}
+
+/** Springs end at once too. */
+export function withSpring<T>(target: T, config?: AnimationConfig): T {
+  startedAnimations.push({ kind: "spring", target, config });
+  return target;
+}
+
+/** Every animation ends at once, so there is none to cancel. */
+export function cancelAnimation(_value: SharedValue): void {}
+
+export const Easing = {
+  ease: (progress: number): number => progress,
+  out:
+    (easing: (progress: number) => number) =>
+    (progress: number): number =>
+      1 - easing(1 - progress),
+};
+
+type Measurable = {
+  windowRect?: () => { x: number; y: number; width: number; height: number } | undefined;
+};
+
+/** A ref a `measure` reads, set by the view it is handed to. */
+export function useAnimatedRef(): { current: Measurable | null } {
+  return useRef<Measurable | null>(null);
+}
+
+/** The view's box on screen, read at once as the UI thread does; `null` before it is laid out. */
+export function measure(ref: { current: Measurable | null }): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pageX: number;
+  pageY: number;
+} | null {
+  const rect = ref.current?.windowRect?.();
+  if (rect === undefined) {
+    return null;
+  }
+  return { x: 0, y: 0, width: rect.width, height: rect.height, pageX: rect.x, pageY: rect.y };
 }
 
 export const Extrapolation = { CLAMP: "clamp" } as const;

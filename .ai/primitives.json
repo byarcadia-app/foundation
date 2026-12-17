@@ -1007,6 +1007,14 @@
       "docs": ["packages/ui/README.md#undotoast"]
     },
     {
+      "id": "ui-swipe-pager",
+      "name": "SwipePager",
+      "group": "ui",
+      "summary": "Pages that follow the finger and settle with a spring, cross-fade under Reduce Motion; claims keep an app view's touch",
+      "code": ["packages/ui/src/pager"],
+      "docs": ["packages/ui/README.md#swipepager"]
+    },
+    {
       "id": "ui-palette-color",
       "name": "usePaletteColor and usePaletteColors",
       "group": "ui",

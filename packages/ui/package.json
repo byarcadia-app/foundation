@@ -70,7 +70,7 @@
     "heroui-native": "^1.0.0",
     "react": "^19.0.0",
     "react-native": ">=0.88",
-    "react-native-gesture-handler": "^2.28.0 || ^3.0.0",
+    "react-native-gesture-handler": "^3.0.0",
     "react-native-keyboard-controller": "^1.21.0",
     "react-native-reanimated": "^4.0.0",
     "react-native-safe-area-context": "^5.0.0",

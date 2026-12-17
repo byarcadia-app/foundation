@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -54,6 +54,10 @@ This skill ships inside the Package, so it describes the version installed in
 - A first-run flow such as onboarding: `FirstRunGate` as the index route and
   `createRedirectSystemPath` as `redirectSystemPath` in `+native-intent.tsx`. Every link goes through
   the gate, and the root layout holds no conditional wrapper.
+- Pages a person swipes through, such as onboarding: `SwipePager`, with the app's `page` and
+  `onPageChange`; no pager of the app's own, no `ScrollView` with `pagingEnabled`, and no Reduce
+  Motion branch at the call site. A view on a page that keeps its own touches, such as a slider,
+  goes in `claims`, never in a gesture relation of the app's own with the pager.
 - A haptic on a tap: `createHaptics` once, in the app's `src/infra/haptics/index.ts`, and its calls
   from each tap. Every haptic then follows the app's switch, which a direct `expo-haptics` call
   skips.
@@ -162,18 +166,18 @@ pnpm expo install expo-blur expo-application
 
 ## Peers
 
-| peer dependency                    | version             |
-| ---------------------------------- | ------------------- |
-| `heroui-native`                    | ^1.0.0              |
-| `react`                            | ^19.0.0             |
-| `react-native`                     | >= 0.88             |
-| `react-native-gesture-handler`     | ^2.28.0 \|\| ^3.0.0 |
-| `react-native-keyboard-controller` | ^1.21.0             |
-| `react-native-reanimated`          | ^4.0.0              |
-| `react-native-safe-area-context`   | ^5.0.0              |
-| `react-native-worklets`            | >=0.5.0             |
-| `uniwind`                          | ^1.0.0              |
-| `zod`                              | ^4.0.0              |
+| peer dependency                    | version |
+| ---------------------------------- | ------- |
+| `heroui-native`                    | ^1.0.0  |
+| `react`                            | ^19.0.0 |
+| `react-native`                     | >= 0.88 |
+| `react-native-gesture-handler`     | ^3.0.0  |
+| `react-native-keyboard-controller` | ^1.21.0 |
+| `react-native-reanimated`          | ^4.0.0  |
+| `react-native-safe-area-context`   | ^5.0.0  |
+| `react-native-worklets`            | >=0.5.0 |
+| `uniwind`                          | ^1.0.0  |
+| `zod`                              | ^4.0.0  |
 
 Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
 installs it, and HeroUI Native lists `react-native-gesture-handler`, so an app on HeroUI already
@@ -353,6 +357,7 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
 - [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme, calls `Uniwind.setTheme`, or reads a palette colour for a native prop.
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.
+- [`references/swipe-pager.md`](references/swipe-pager.md): open it when the app adds onboarding or other pages a person swipes through, or a view on such a page that keeps its own touches.
 - [`references/dynamic-type-and-springs.md`](references/dynamic-type-and-springs.md): open it when a screen lays out differently at the accessibility text sizes, stacks a row's values, or moves something by a spring after a gesture.
 
 <!-- README.md#errors -->
