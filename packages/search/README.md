@@ -3,7 +3,8 @@
 Text search for Expo apps that holds accented text: `foldForSearch` folds text so "lodz" finds
 "Łódź" and "strasse" finds "Straße", `matchRanges` says where a folded query sits in the text a person
 wrote, so the app can mark it, and `excerptAround` shifts a long text so the first hit is near its
-top. The app passes strings in and gets strings and index ranges back. The Package is plain
+top. `letterOf` and `sectionsByLetter` group an ordered list under the folded first letter of a name.
+The app passes strings in and gets strings, index ranges and sections back. The Package is plain
 JavaScript, with no vendor SDK behind it.
 
 ## Install
@@ -111,6 +112,24 @@ and does not shorten the text: a line clamp on the text still decides where it e
   `lead` characters of the top.
 - The excerpt opens on the first word after the cut, never past the hit.
 - With no space between the cut and the hit, it cuts exactly `lead` characters before the hit.
+
+## letterOf and sectionsByLetter
+
+`letterOf(text)` returns the folded first letter of `text` in upper case, so `Łódź` is `L`, and `#`
+when that first character is not a letter: a digit, a symbol, a space or an empty text.
+
+`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, items }`
+per letter, where `letter(item)` returns the text whose first letter files the item.
+
+- It never sorts: pass `items` already in order. Sections come in the order each letter first
+  appears, and so do the items inside one.
+- `ß` folds to `ss`, so `Straße` files under `S`. A letter outside Latin, such as `Ж`, files under
+  itself.
+
+```ts
+sectionsByLetter(["Ala", "Łódź", "Adam", "9 lives"], (name) => name);
+// [{ letter: "A", items: ["Ala", "Adam"] }, { letter: "L", items: ["Łódź"] }, { letter: "#", items: ["9 lives"] }]
+```
 
 ## Errors
 

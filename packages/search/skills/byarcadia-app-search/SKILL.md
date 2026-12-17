@@ -15,6 +15,7 @@ README.
   Spanish, Portuguese or Scandinavian.
 - A result that marks the characters the query matched.
 - A clamped text, such as a card, that shows a long entry from the first hit.
+- An ordered list, such as contacts or countries, grouped under its first letter, `Łódź` under `L`.
 
 A list filtered on a server, or on a database's own full-text index, folds there: the Package folds
 on the device only. Ranking, fuzzy matching and typo tolerance are out of the Package's reach.
@@ -39,6 +40,7 @@ never move one the app has.
    keystroke and each row once, when the data loads.
 4. Mark a hit with `matchRanges(text, foldedQuery)` and cut a snippet with
    `excerptAround(text, foldedQuery, lead)`. Both take the folded query.
+   Group an ordered list under its first letters with `sectionsByLetter(items, getName)`.
 5. Run the app's type check and tests, then the app. Search for a word with `ł`, one with `ß` and
    one with a combining accent.
 
@@ -171,6 +173,28 @@ and does not shorten the text: a line clamp on the text still decides where it e
 - With no space between the cut and the hit, it cuts exactly `lead` characters before the hit.
 
 <!-- /README.md#excerptaround -->
+
+<!-- README.md#letterof-and-sectionsbyletter -->
+
+## letterOf and sectionsByLetter
+
+`letterOf(text)` returns the folded first letter of `text` in upper case, so `Łódź` is `L`, and `#`
+when that first character is not a letter: a digit, a symbol, a space or an empty text.
+
+`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, items }`
+per letter, where `letter(item)` returns the text whose first letter files the item.
+
+- It never sorts: pass `items` already in order. Sections come in the order each letter first
+  appears, and so do the items inside one.
+- `ß` folds to `ss`, so `Straße` files under `S`. A letter outside Latin, such as `Ж`, files under
+  itself.
+
+```ts
+sectionsByLetter(["Ala", "Łódź", "Adam", "9 lives"], (name) => name);
+// [{ letter: "A", items: ["Ala", "Adam"] }, { letter: "L", items: ["Łódź"] }, { letter: "#", items: ["9 lives"] }]
+```
+
+<!-- /README.md#letterof-and-sectionsbyletter -->
 
 <!-- README.md#errors -->
 

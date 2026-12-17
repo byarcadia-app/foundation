@@ -9,6 +9,17 @@ export declare function excerptAround(value: string, needle: string, lead: numbe
  * "Straße". Three whole-string passes rather than a loop over characters.
  */
 export declare function foldForSearch(value: string): string;
+type LetterSection<T> = {
+  letter: string;
+  items: T[];
+};
+/** The section a name belongs to: its folded first letter in upper case, `#` when it is no letter. */
+export declare function letterOf(text: string): string;
+/**
+ * `items`, already in order, split into one section per letter of `letter(item)`, in the order each
+ * letter first appears. It never sorts: the caller's order is the section order.
+ */
+export declare function sectionsByLetter<T>(items: readonly T[], letter: (item: T) => string): LetterSection<T>[];
 type TextRange = {
   start: number;
   end: number;
@@ -18,4 +29,4 @@ type TextRange = {
  * wrote rather than the ones the comparison ran on. `needle` arrives already folded.
  */
 export declare function matchRanges(value: string, needle: string): TextRange[];
-export {};
+export type { LetterSection };
