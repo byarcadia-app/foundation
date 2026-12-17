@@ -101,7 +101,8 @@ export function EntryDate({ date }: { date: Date }) {
   one season. `now` defaults to the time of the call.
 - `birthdayLabel(language, { month, day, year? })` takes the month from 1 to 12 and reads the parts
   in UTC, so no time zone moves the day. With no `year` it reads against a leap year, so
-  `{ month: 2, day: 29 }` is `Feb 29`; with one it adds it, `Mar 4, 1990`.
+  `{ month: 2, day: 29 }` is `Feb 29`; with one it adds it, `Mar 4, 1990`. A day the calendar
+  lacks, such as 30 February, throws a `RangeError`.
 - Polish declines a weekday after a preposition, and `Intl` names it only in the nominative. A
   sentence that puts a date after a preposition takes `dayMonthLabel`.
 

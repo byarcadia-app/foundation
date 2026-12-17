@@ -37,12 +37,17 @@ export function shortDayMonthLabel(
 
 /**
  * A birthday as the day and the short month, with the year when it is known: `Mar 4`,
- * `Mar 4, 1990`. The parts are read in UTC, so no time zone moves the day.
+ * `Mar 4, 1990`. The parts are read in UTC, so no time zone moves the day. A day the calendar
+ * lacks, such as 30 February, throws a `RangeError`.
  */
 export function birthdayLabel(language: string, birthday: BirthdayParts): string {
   const date = new Date(0);
 
   date.setUTCFullYear(birthday.year ?? ANCHOR_YEAR, birthday.month - 1, birthday.day);
+
+  if (date.getUTCMonth() !== birthday.month - 1 || date.getUTCDate() !== birthday.day) {
+    throw new RangeError(`Not a day of the calendar: ${birthday.month}/${birthday.day}`);
+  }
 
   return new Intl.DateTimeFormat(language, {
     day: "numeric",

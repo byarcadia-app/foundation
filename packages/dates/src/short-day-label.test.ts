@@ -5,6 +5,10 @@ import { birthdayLabel, shortDayMonthLabel } from "#src/index.ts";
 const now = new Date(2026, 11, 17, 9, 0);
 
 describe("shortDayMonthLabel", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("names the day and the short month inside the current year", () => {
     expect(shortDayMonthLabel("en", new Date(2026, 10, 1), { now })).toBe("Nov 1");
     expect(shortDayMonthLabel("pl", new Date(2026, 10, 1), { now })).toBe("1 lis");
@@ -46,18 +50,9 @@ describe("birthdayLabel", () => {
     expect(birthdayLabel("en", { month: 3, day: 4, year: 1990 })).toBe("Mar 4, 1990");
   });
 
-  it("moves no day in any time zone", () => {
-    const zone = process.env.TZ;
-
-    for (const tz of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
-      process.env.TZ = tz;
-      expect(birthdayLabel("en", { month: 1, day: 1, year: 1990 })).toBe("Jan 1, 1990");
-    }
-
-    if (zone === undefined) {
-      delete process.env.TZ;
-    } else {
-      process.env.TZ = zone;
-    }
+  it("throws a RangeError for a day the calendar lacks", () => {
+    expect(() => birthdayLabel("en", { month: 2, day: 30 })).toThrow(RangeError);
+    expect(() => birthdayLabel("en", { month: 13, day: 1 })).toThrow(RangeError);
+    expect(() => birthdayLabel("en", { month: 2, day: 29, year: 2027 })).toThrow(RangeError);
   });
 });

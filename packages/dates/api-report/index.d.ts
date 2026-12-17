@@ -120,7 +120,8 @@ type BirthdayParts = {
 export declare function shortDayMonthLabel(language: string, date: Date, options?: ShortDayMonthLabelOptions): string;
 /**
  * A birthday as the day and the short month, with the year when it is known: `Mar 4`,
- * `Mar 4, 1990`. The parts are read in UTC, so no time zone moves the day.
+ * `Mar 4, 1990`. The parts are read in UTC, so no time zone moves the day. A day the calendar
+ * lacks, such as 30 February, throws a `RangeError`.
  */
 export declare function birthdayLabel(language: string, birthday: BirthdayParts): string;
 /** The words for the days a label names ahead, already translated into the app's language. */
