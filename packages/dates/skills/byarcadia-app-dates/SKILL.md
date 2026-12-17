@@ -133,14 +133,16 @@ export function EntryDate({ date }: { date: Date }) {
 
 ## Labels
 
-| export                                     | `en`                 | `pl`                     |
-| ------------------------------------------ | -------------------- | ------------------------ |
-| `fullDateLabel(language, date)`            | `Sunday, November 1` | `niedziela, 1 listopada` |
-| `dayMonthLabel(language, date)`            | `November 1`         | `1 listopada`            |
-| `dayMonthYearLabel(language, date)`        | `November 1, 2026`   | `1 listopada 2026`       |
-| `weekdayDayMonthYearLabel(language, date)` | `Mon, June 21, 2027` | `pon., 21 czerwca 2027`  |
-| `monthLabel(language, date, now?)`         | `November`           | `listopad`               |
-| `monthYearLabel(language, date)`           | `November 2026`      | `listopad 2026`          |
+| export                                         | `en`                 | `pl`                     |
+| ---------------------------------------------- | -------------------- | ------------------------ |
+| `fullDateLabel(language, date)`                | `Sunday, November 1` | `niedziela, 1 listopada` |
+| `dayMonthLabel(language, date)`                | `November 1`         | `1 listopada`            |
+| `dayMonthYearLabel(language, date)`            | `November 1, 2026`   | `1 listopada 2026`       |
+| `weekdayDayMonthYearLabel(language, date)`     | `Mon, June 21, 2027` | `pon., 21 czerwca 2027`  |
+| `monthLabel(language, date, now?)`             | `November`           | `listopad`               |
+| `monthYearLabel(language, date)`               | `November 2026`      | `listopad 2026`          |
+| `shortDayMonthLabel(language, date, options?)` | `Nov 1`              | `1 lis`                  |
+| `birthdayLabel(language, birthday)`            | `Mar 4`              | `4 mar`                  |
 
 - `language` is i18next's active language, `i18n.language`, not the device's: an app shown in
   Polish on an English phone names its months in Polish.
@@ -153,6 +155,13 @@ export function EntryDate({ date }: { date: Date }) {
 - `Intl` names a Polish weekday or month in lower case. `sentenceCase(label, language)` capitalises
   the label's first letter by the language's rules, for a label that opens a line: `listopad`
   becomes `Listopad`, and in Turkish `i` becomes `İ`.
+- `shortDayMonthLabel` writes the short month and adds the year outside the year of
+  `options.now`, `Nov 1, 2025`. `options.year: "never"` leaves the year out, for a list that reads
+  one season. `now` defaults to the time of the call.
+- `birthdayLabel(language, { month, day, year? })` takes the month from 1 to 12 and reads the parts
+  in UTC, so no time zone moves the day. With no `year` it reads against a leap year, so
+  `{ month: 2, day: 29 }` is `Feb 29`; with one it adds it, `Mar 4, 1990`. A day the calendar
+  lacks, such as 30 February, throws a `RangeError`.
 - Polish declines a weekday after a preposition, and `Intl` names it only in the nominative. A
   sentence that puts a date after a preposition takes `dayMonthLabel`.
 

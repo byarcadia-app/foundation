@@ -23,5 +23,7 @@ export { relativeDayLabel } from "./relative-day-label.ts";
 export type { RelativeDayLabels } from "./relative-day-label.ts";
 export { deviceHourCycle, timeLabel } from "./time-label.ts";
 export type { TimeLabelOptions } from "./time-label.ts";
+export { birthdayLabel, shortDayMonthLabel } from "./short-day-label.ts";
+export type { BirthdayParts, ShortDayMonthLabelOptions } from "./short-day-label.ts";
 export { upcomingDayLabel } from "./upcoming-day-label.ts";
 export type { UpcomingDayLabelOptions, UpcomingDayLabels } from "./upcoming-day-label.ts";
