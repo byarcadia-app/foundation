@@ -7,6 +7,7 @@ import {
   DUO_DIR,
   DUO_LANDSCAPE_SIZE,
   DUO_SIZE,
+  sameOrientation,
   SHOT_SIZE,
   type Size,
   UNIVERSAL,
@@ -37,7 +38,7 @@ export function duoMixed(shots: readonly { file: string; size: Size }[]): string
     return [];
   }
   return duo
-    .filter(({ size }) => size !== first.size)
+    .filter(({ size }) => !sameOrientation(size, first.size))
     .map(
       ({ file, size }) =>
         `${file} is ${size.width} × ${size.height}, but ${first.file} is ${first.size.width} × ${first.size.height}: the Duo shots hold one orientation`,
