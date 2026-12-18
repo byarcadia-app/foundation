@@ -7,8 +7,10 @@ import { join } from "node:path";
 
 import {
   DUO_DIR,
-  DUO_SIZE,
+  DUO_SIZES,
   pngProblems,
+  pngSize,
+  sameOrientation,
   SHOT_SIZE,
   type Size,
   UNIVERSAL,
@@ -21,7 +23,7 @@ export const MAX_SHOTS = 10;
 
 const NAME = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.png$/u;
 
-export type ShotRule = "folder" | "locales" | "name" | "count" | "png";
+export type ShotRule = "folder" | "locales" | "name" | "count" | "png" | "orientation";
 export type ShotFinding = { path: string; rule: ShotRule; detail: string };
 
 export const formatShotFinding = ({ path, rule, detail }: ShotFinding): string =>
@@ -45,7 +47,11 @@ export function shotNamesIn(dir: string): string[] {
   return (entriesIn(dir) ?? []).filter((name) => NAME.test(name) && isFile(join(dir, name)));
 }
 
-/** A set of one to ten `NN-slug` PNGs in `dir`: its findings, and the paths below the locale it holds. */
+/**
+ * A set of one to ten `NN-slug` PNGs in `dir`: its findings, the paths below the locale it holds, and
+ * its size. A set taking several sizes, the Duo ones, is in the orientation of its first shot; a shot
+ * in another one is a finding of its own.
+ */
 function checkSet({
   dir,
   path,
@@ -55,11 +61,17 @@ function checkSet({
   dir: string;
   path: (name: string) => string;
   entries: string[];
-  size: Size;
-}): { findings: ShotFinding[]; held: string[] } {
+  size: Size | readonly Size[];
+}): { findings: ShotFinding[]; held: string[]; size: Size } {
   const findings: ShotFinding[] = [];
   const held: string[] = [];
   const shots = entries.filter((name) => NAME.test(name) && isFile(join(dir, name)));
+  const sizes: readonly Size[] = "width" in size ? [size] : size;
+  const first = shots[0] === undefined ? null : pngSize(readFileSync(join(dir, shots[0])));
+  const set =
+    first === null
+      ? (sizes[0] ?? SHOT_SIZE)
+      : (sizes.find((it) => sameOrientation(it, first)) ?? sizes[0] ?? SHOT_SIZE);
   if (shots.length === 0 || shots.length > MAX_SHOTS) {
     findings.push({
       path: path("").replace(/\/$/u, ""),
@@ -70,15 +82,28 @@ function checkSet({
   for (const name of shots) {
     held.push(path(name));
     const bytes = readFileSync(join(dir, name));
-    for (const detail of pngProblems(bytes, size)) {
+    const own = pngSize(bytes);
+    const other = sizes.find((it) => own?.width === it.width && own.height === it.height);
+    if (other !== undefined && other !== set) {
+      findings.push({
+        path: path(name),
+        rule: "orientation",
+        detail: `${other.width} × ${other.height}, but ${path(shots[0] ?? "")} is ${set.width} × ${set.height}: one folder holds one orientation`,
+      });
+      continue;
+    }
+    for (const detail of pngProblems(bytes, set)) {
       findings.push({ path: path(name), rule: "png", detail });
     }
   }
-  return { findings, held };
+  return { findings, held, size: set };
 }
 
 /** One locale's folder: its findings, and the paths below it that the other locales must hold too. */
-function checkLocale(shots: string, locale: string): { findings: ShotFinding[]; held: string[] } {
+function checkLocale(
+  shots: string,
+  locale: string,
+): { findings: ShotFinding[]; held: string[]; duo: Size | null } {
   const dir = join(shots, locale);
   const entries = entriesIn(dir) ?? [];
   const extra = entries.filter((name) => name === DUO_DIR || name === UNIVERSAL);
@@ -101,6 +126,7 @@ function checkLocale(shots: string, locale: string): { findings: ShotFinding[]; 
     size: SHOT_SIZE,
   });
   const held = [...phone.held];
+  let duoSize: Size | null = null;
   findings.push(...phone.findings);
   if (extra.includes(DUO_DIR) && isDir(join(dir, DUO_DIR))) {
     const duoDir = join(dir, DUO_DIR);
@@ -116,8 +142,9 @@ function checkLocale(shots: string, locale: string): { findings: ShotFinding[]; 
       dir: duoDir,
       path: (name) => `${locale}/${DUO_DIR}/${name}`,
       entries: duoEntries,
-      size: DUO_SIZE,
+      size: DUO_SIZES,
     });
+    duoSize = duo.held.length > 0 ? duo.size : null;
     held.push(...duo.held);
     findings.push(...duo.findings);
   }
@@ -127,7 +154,7 @@ function checkLocale(shots: string, locale: string): { findings: ShotFinding[]; 
       findings.push({ path: `${locale}/${UNIVERSAL}`, rule: "png", detail });
     }
   }
-  return { findings, held: held.map((path) => path.slice(locale.length + 1)) };
+  return { findings, held: held.map((path) => path.slice(locale.length + 1)), duo: duoSize };
 }
 
 /** Every finding the Store shots under `shots` hold against the rules for the Listing's `locales`. */
@@ -143,6 +170,7 @@ export function checkShots(shots: string, locales: readonly string[]): ShotFindi
     }
   }
   const held = new Map<string, string[]>();
+  const duos = new Map<string, Size>();
   for (const locale of locales) {
     if (!isDir(join(shots, locale))) {
       findings.push({ path: locale, rule: "locales", detail: "a Listing locale with no folder" });
@@ -151,6 +179,19 @@ export function checkShots(shots: string, locales: readonly string[]): ShotFindi
     const checked = checkLocale(shots, locale);
     findings.push(...checked.findings);
     held.set(locale, checked.held);
+    if (checked.duo !== null) {
+      duos.set(locale, checked.duo);
+    }
+  }
+  const [duoLocale, duoReference] = [...duos][0] ?? [];
+  for (const [locale, size] of duos) {
+    if (duoReference !== undefined && !sameOrientation(size, duoReference)) {
+      findings.push({
+        path: `${locale}/${DUO_DIR}`,
+        rule: "orientation",
+        detail: `${size.width} × ${size.height}, but ${duoLocale}/${DUO_DIR} is ${duoReference.width} × ${duoReference.height}: every locale holds one orientation`,
+      });
+    }
   }
   // Every locale holds the Store shots of the first locale that has any.
   const [reference, expected] = [...held].find(([, names]) => names.length > 0) ?? [];

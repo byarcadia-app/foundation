@@ -5,6 +5,7 @@ import * as z from "zod/mini";
 
 import {
   DUO_DIR,
+  DUO_LANDSCAPE_SIZE,
   DUO_SIZE,
   SHOT_SIZE,
   type Size,
@@ -12,12 +13,35 @@ import {
   UNIVERSAL_SIZE,
 } from "#src/store/shots/rules.ts";
 
-/** The size of a Store shot by its path below its locale's folder. */
-export function sizeOf(path: string): Size {
+/**
+ * The size of a Store shot by its path below its locale's folder. A Duo shot is landscape when the
+ * Board draws it `drawn` px wide and tall as the landscape size, portrait otherwise.
+ */
+export function sizeOf(path: string, drawn?: Size): Size {
   if (path === UNIVERSAL) {
     return UNIVERSAL_SIZE;
   }
-  return path.startsWith(`${DUO_DIR}/`) ? DUO_SIZE : SHOT_SIZE;
+  if (!path.startsWith(`${DUO_DIR}/`)) {
+    return SHOT_SIZE;
+  }
+  const landscape =
+    drawn?.width === DUO_LANDSCAPE_SIZE.width && drawn.height === DUO_LANDSCAPE_SIZE.height;
+  return landscape ? DUO_LANDSCAPE_SIZE : DUO_SIZE;
+}
+
+/** The problems of Duo shots in both orientations: one `duo/` folder holds one, in every locale. */
+export function duoMixed(shots: readonly { file: string; size: Size }[]): string[] {
+  const duo = shots.filter(({ file }) => file.includes(`/${DUO_DIR}/`));
+  const [first] = duo;
+  if (first === undefined) {
+    return [];
+  }
+  return duo
+    .filter(({ size }) => size !== first.size)
+    .map(
+      ({ file, size }) =>
+        `${file} is ${size.width} × ${size.height}, but ${first.file} is ${first.size.width} × ${first.size.height}: the Duo shots hold one orientation`,
+    );
 }
 
 /** The Canvas's file of a Board: `boards/` holds the files below `project/` (docs/design/README.md). */

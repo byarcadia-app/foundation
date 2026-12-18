@@ -21,7 +21,7 @@ import * as z from "zod/mini";
 
 import { loadSettings, LISTING } from "#src/store/listing/rules.ts";
 import { Refusal } from "#src/store/script.ts";
-import { pngProblems, sha256Of, UNIVERSAL } from "#src/store/shots/rules.ts";
+import { pngProblems, sha256Of, type Size, UNIVERSAL } from "#src/store/shots/rules.ts";
 
 import {
   type Browser,
@@ -41,6 +41,7 @@ import {
   type Manifest,
   parseManifest,
   previewWidthOf,
+  duoMixed,
   shotFiles,
   sizeOf,
 } from "./rules.ts";
@@ -62,11 +63,12 @@ const VIEWPORT_HEIGHT = 1500;
 const SCALES = [3, 2] as const;
 type Scale = (typeof SCALES)[number];
 const scaleOf = (file: string): Scale => (file.endsWith(`/${UNIVERSAL}`) ? 2 : 3);
-/** The part of the page a pinned shot fills: its size in points, at the page's corner. */
-function clipOf(file: string): Clip {
-  const { width, height } = sizeOf(file.slice(file.indexOf("/") + 1));
+/** A rendered Store shot and the size it was drawn at. */
+type Shot = { file: string; size: Size };
+/** The part of the page a pinned shot fills: `size` in points, at the page's corner. */
+function clipOf(file: string, size: Size): Clip {
   const scale = scaleOf(file);
-  return { x: 0, y: 0, width: width / scale, height: height / scale };
+  return { x: 0, y: 0, width: size.width / scale, height: size.height / scale };
 }
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -147,7 +149,7 @@ async function render({
   out: string;
   scale: Scale;
   webFonts: boolean;
-}): Promise<string[]> {
+}): Promise<Shot[]> {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const refuseOnErrors = (): void => {
@@ -211,14 +213,20 @@ async function render({
   if ("problems" in plan) {
     throw new Refusal(`the Board's Store shots do not hold:\n  ${plan.problems.join("\n  ")}`);
   }
-  const files = plan.files.filter((file) => scaleOf(file) === scale);
-  for (const file of files) {
+  const shots: Shot[] = [];
+  for (const file of plan.files.filter((it) => scaleOf(it) === scale)) {
     const path = join(out, file);
     mkdirSync(dirname(path), { recursive: true });
     const id = JSON.stringify(file.slice(0, -".png".length));
-    // The clip is the size App Store Connect takes; the pinned shot must fill it exactly.
-    const clip = clipOf(file);
+    // The clip is the size App Store Connect takes; the pinned shot must fill it exactly. A Duo
+    // shot's orientation is the Board's: the rect it draws decides which Duo size is taken.
     const { x, y, width, height } = rectSchema.parse(await page.evaluate(`${PIN}(${id}, true)`));
+    const size = sizeOf(file.slice(file.indexOf("/") + 1), {
+      width: width * scale,
+      height: height * scale,
+    });
+    const clip = clipOf(file, size);
+    shots.push({ file, size });
     if (x !== clip.x || y !== clip.y || width !== clip.width || height !== clip.height) {
       throw new Refusal(
         `${file}: the shot is ${width} × ${height} pt at (${x}, ${y}), not ${clip.width} × ${clip.height} at the page's corner`,
@@ -234,7 +242,7 @@ async function render({
     await page.evaluate(`${PIN}(${id}, false)`);
   }
   refuseOnErrors();
-  return files;
+  return shots;
 }
 
 /** Runs the command on the app at `root`. */
@@ -277,7 +285,7 @@ export async function main(argv: string[], root: string): Promise<void> {
         `Chromium does not start (${why}): run \`pnpm dlx playwright@${PLAYWRIGHT_VERSION} install chromium-headless-shell\``,
       );
     }
-    const files: string[] = [];
+    const rendered: Shot[] = [];
     try {
       // One page per scale, as a page has one device scale factor.
       for (const scale of SCALES) {
@@ -287,7 +295,7 @@ export async function main(argv: string[], root: string): Promise<void> {
           locale: "en-US",
           timezoneId: "UTC",
         });
-        files.push(
+        rendered.push(
           ...(await render({ page, url: `${origin}/${BOARD}`, locales, out, scale, webFonts })),
         );
         await page.close();
@@ -295,11 +303,12 @@ export async function main(argv: string[], root: string): Promise<void> {
     } finally {
       await browser.close();
     }
-    const problems = files.flatMap((file) =>
-      pngProblems(readFileSync(join(out, file)), sizeOf(file.slice(file.indexOf("/") + 1))).map(
-        (problem) => `${file}: ${problem}`,
+    const problems = [
+      ...duoMixed(rendered),
+      ...rendered.flatMap(({ file, size }) =>
+        pngProblems(readFileSync(join(out, file)), size).map((problem) => `${file}: ${problem}`),
       ),
-    );
+    ];
     if (problems.length > 0) {
       throw new Refusal(
         `a Store shot is not one App Store Connect takes:\n  ${problems.join("\n  ")}`,
@@ -318,7 +327,7 @@ export async function main(argv: string[], root: string): Promise<void> {
     renameSync(staging, shots);
     rmSync(replaced, { recursive: true, force: true });
     console.log(
-      `store shots-export — ${files.length} Store shots of ${BOARD} in ${SHOTS}/: ${locales.join(", ")}`,
+      `store shots-export — ${rendered.length} Store shots of ${BOARD} in ${SHOTS}/: ${locales.join(", ")}`,
     );
   } finally {
     server.close();

@@ -53,6 +53,7 @@ export const SETS: readonly SetSpec[] = [
     files: shotNamesIn,
     required: true,
   },
+  // Portrait and landscape Duo sizes share one placement group, so the portrait one names it.
   {
     type: SCREENSHOT,
     size: DUO_SIZE,
