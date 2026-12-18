@@ -18,6 +18,7 @@ export {
 export type { Prices } from "./pricing/prices.ts";
 export {
   DUO_DIR,
+  DUO_LANDSCAPE_SIZE,
   DUO_SIZE,
   pngProblems,
   SHOT_SIZE,

@@ -252,7 +252,9 @@ in App Store Connect. A shot uploads once to the App Asset Library under its nam
 bytes, so a drift is a difference of names. The locales come from `store/listing/listing.json`.
 
 The rules: one to ten 6.9" `<NN>-<slug>.png` per locale, optionally `duo/` and `universal.png`, each
-a PNG at its size, the same file names in every locale. `--offline` runs these rules alone.
+a PNG at its size, the same file names in every locale. A `duo/` folder holds the iPhone Duo shots
+in one orientation, landscape 2853 × 2007 or portrait 2007 × 2853, the same in every locale; both
+sizes go in one placement group, as `asc asset-library specs` lists them. `--offline` runs these rules alone.
 `store shots-export` renders them.
 
 ### `bascripts store pricing`
@@ -295,7 +297,7 @@ in Data, and `asc` at `ASC_VERSION`.
 
 `bascripts store shots-export` renders every Store shot of the app's Board, `store/Shots.dc.html`
 under `docs/design/boards/`, in Chrome into `store/shots/<locale>/`: the 6.9" and iPhone Duo
-screenshots at 3x and the universal asset at 2x. The locales come from `store/listing/listing.json`.
+screenshots (in the orientation the Board draws them) at 3x and the universal asset at 2x. The locales come from `store/listing/listing.json`.
 It runs on macOS, where SF Pro resolves, under the pinned Playwright, and takes no flag:
 
 ```sh
@@ -323,27 +325,27 @@ must be.
 import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/store";
 ```
 
-| export                                            | what it does                                                                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`         | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
-| `Asc`, `Runner`, `Exit`, `AscError`               | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
-| `readLadder(asc, priced, territory)`              | a territory's price points, cheapest first, as `Point[]`                                                                      |
-| `Priced`                                          | what a schedule prices: `{ app }` or `{ inAppPurchase }`, each its App Store Connect id                                       |
-| `pointAt(ladder, territory, price)`               | the price point of a price in that ladder, or a `Refusal`                                                                     |
-| `readEqualized(asc, point, priced?)`              | Apple's equalized prices of a price point, in cents, by territory; an in-app purchase's point takes `priced`                  |
-| `allowSlowPages()`                                | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
-| `appIdOf(app, root)`                              | the app's id from `app`, else `eas.json` under `root`                                                                         |
-| `Refusal`, `runScript(name, main)`, `shownPath`   | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
-| `repositoryRoot(cwd)`                             | the git top level of `cwd`                                                                                                    |
-| `PRICES`, `pricesSchema`, `Prices`                | the path of `prices.json` under the root, its zod schema and the type it parses to                                            |
-| `loadPrices(path, root)`                          | the file's prices, or each finding that breaks its shape: `{ prices }` or `{ findings }`                                      |
-| `requirePrices(path, root)`                       | the file's prices, or a `Refusal` naming each finding                                                                         |
-| `writePrices(path, prices)`                       | writes the file with its territories in alphabetical order, the order `loadPrices` holds it to                                |
-| `toCents(amount)`                                 | a decimal price such as `19.99` as whole cents                                                                                |
-| `SHOT_SIZE`, `DUO_SIZE`, `UNIVERSAL_SIZE`, `Size` | the size of the 6.9" shots, of the iPhone Duo shots and of the universal creative asset                                       |
-| `DUO_DIR`, `UNIVERSAL`                            | a locale's folder of Duo shots and its universal asset's file name                                                            |
-| `pngProblems(bytes, size?)`                       | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
-| `sha256Of(bytes)`                                 | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
+| export                                                                  | what it does                                                                                                                  |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`                               | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
+| `Asc`, `Runner`, `Exit`, `AscError`                                     | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
+| `readLadder(asc, priced, territory)`                                    | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `Priced`                                                                | what a schedule prices: `{ app }` or `{ inAppPurchase }`, each its App Store Connect id                                       |
+| `pointAt(ladder, territory, price)`                                     | the price point of a price in that ladder, or a `Refusal`                                                                     |
+| `readEqualized(asc, point, priced?)`                                    | Apple's equalized prices of a price point, in cents, by territory; an in-app purchase's point takes `priced`                  |
+| `allowSlowPages()`                                                      | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
+| `appIdOf(app, root)`                                                    | the app's id from `app`, else `eas.json` under `root`                                                                         |
+| `Refusal`, `runScript(name, main)`, `shownPath`                         | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
+| `repositoryRoot(cwd)`                                                   | the git top level of `cwd`                                                                                                    |
+| `PRICES`, `pricesSchema`, `Prices`                                      | the path of `prices.json` under the root, its zod schema and the type it parses to                                            |
+| `loadPrices(path, root)`                                                | the file's prices, or each finding that breaks its shape: `{ prices }` or `{ findings }`                                      |
+| `requirePrices(path, root)`                                             | the file's prices, or a `Refusal` naming each finding                                                                         |
+| `writePrices(path, prices)`                                             | writes the file with its territories in alphabetical order, the order `loadPrices` holds it to                                |
+| `toCents(amount)`                                                       | a decimal price such as `19.99` as whole cents                                                                                |
+| `SHOT_SIZE`, `DUO_SIZE`, `DUO_LANDSCAPE_SIZE`, `UNIVERSAL_SIZE`, `Size` | the size of the 6.9" shots, of the portrait and landscape iPhone Duo shots and of the universal creative asset                |
+| `DUO_DIR`, `UNIVERSAL`                                                  | a locale's folder of Duo shots and its universal asset's file name                                                            |
+| `pngProblems(bytes, size?)`                                             | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
+| `sha256Of(bytes)`                                                       | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
 
 | `readEconomies(years)`, `economiesOf`, `economyOf`, `valuesOf`, `parseCsv`, `LEVELS`, `INCOMES` | the World Bank's price levels and income groups as `Economy` by territory, and the readers they are made of |
 | `derive(prices, equalized, readers, rule)`, `differences(current, next)` | the prices a `Rule` sets over Apple's equalized prices, and the lines that say how two sets differ |

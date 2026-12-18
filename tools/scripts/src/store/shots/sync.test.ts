@@ -42,6 +42,11 @@ const refData = {
             compatiblePlacementTypes: ["APP_SCREENSHOT"],
           },
           {
+            specId: "sduol",
+            dimensions: exactly(2853, 2007),
+            compatiblePlacementTypes: ["APP_SCREENSHOT"],
+          },
+          {
             specId: "suni",
             dimensions: exactly(5244, 2950),
             compatiblePlacementTypes: [SEARCH, HEADER],
@@ -53,7 +58,7 @@ const refData = {
             acceptsAssetCategories: ["APP_SCREENSHOTS_AND_PREVIEWS"],
             specMappings: [
               { placementGroupId: GROUP, specs: ["s69"] },
-              { placementGroupId: DUO_GROUP, specs: ["sduo"] },
+              { placementGroupId: DUO_GROUP, specs: ["sduo", "sduol"] },
             ],
           },
           ...[HEADER, SEARCH].map((placementTypeId) => ({
@@ -73,6 +78,7 @@ const editable = {
 const BYTES = png();
 const NAMES = ["01-lock.png", "02-home.png"].map((file) => uploadedName(file, BYTES));
 const DUO_BYTES = png({ width: 2007, height: 2853 });
+const DUO_LANDSCAPE_BYTES = png({ width: 2853, height: 2007 });
 const UNIVERSAL_BYTES = png({ width: 5244, height: 2950 });
 
 /** A placement of an image by its file name, or of a video by its id. */
@@ -100,13 +106,13 @@ type Store = {
 type Logged = Run & { calls: string[] };
 
 /** The Store shots of the Example Listing: each locale holds the same two files, and with `full` an iPhone Duo set and the universal asset. */
-function folder(full = false): { shots: string; listing: string } {
+function folder(full = false, duo: Uint8Array = DUO_BYTES): { shots: string; listing: string } {
   const shots = temporaryDirectory();
   for (const locale of LOCALES) {
     for (const file of ["01-lock.png", "02-home.png"]) {
       writePng(join(shots, locale, file), BYTES);
       if (full) {
-        writePng(join(shots, locale, "duo", file), DUO_BYTES);
+        writePng(join(shots, locale, "duo", file), duo);
       }
     }
     if (full) {
@@ -313,6 +319,15 @@ describe("store shots", () => {
     expect(result.stdout).toContain(
       "an apply makes 23 call(s): 3 upload(s), 0 delete(s), 16 create(s), 4 reorder(s)",
     );
+    expect(writes(result)).toEqual([]);
+  });
+  it("plans a landscape iPhone Duo set in the same placement group as a portrait one", async () => {
+    const duo = ["01-lock.png", "02-home.png"].map((file) =>
+      uploadedName(`duo-${file}`, DUO_LANDSCAPE_BYTES),
+    );
+    const result = await run([], { ...held, dirs: folder(true, DUO_LANDSCAPE_BYTES) });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain(`pl · iPhone Duo screenshots — missing: ${duo[0]}, ${duo[1]}`);
     expect(writes(result)).toEqual([]);
   });
   it("--confirm places the universal asset in both slots from one upload, and the iPhone Duo set", async () => {

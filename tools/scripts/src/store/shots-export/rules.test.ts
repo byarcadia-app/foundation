@@ -3,10 +3,17 @@
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { DUO_SIZE, SHOT_SIZE, UNIVERSAL_SIZE } from "#src/store/shots/rules.ts";
+import {
+  DUO_LANDSCAPE_SIZE,
+  DUO_SIZE,
+  SHOT_SIZE,
+  type Size,
+  UNIVERSAL_SIZE,
+} from "#src/store/shots/rules.ts";
 
 import {
   boardDrift,
+  duoMixed,
   loadsGoogleFonts,
   loadsStaticFonts,
   parseManifest,
@@ -92,6 +99,34 @@ describe("sizeOf", () => {
     expect(sizeOf("01-lock.png")).toBe(SHOT_SIZE);
     expect(sizeOf("duo/01-lock.png")).toBe(DUO_SIZE);
     expect(sizeOf("universal.png")).toBe(UNIVERSAL_SIZE);
+  });
+  it("reads a Duo shot's orientation from the size the Board draws", () => {
+    expect(sizeOf("duo/01-lock.png", { width: 2007, height: 2853 })).toBe(DUO_SIZE);
+    expect(sizeOf("duo/01-lock.png", { width: 2853, height: 2007 })).toBe(DUO_LANDSCAPE_SIZE);
+  });
+});
+
+const shot = (file: string, size: Size): { file: string; size: Size } => ({ file, size });
+
+describe("duoMixed", () => {
+  it("takes one orientation in every locale", () => {
+    expect(
+      duoMixed([
+        shot("en-US/01-lock.png", SHOT_SIZE),
+        shot("en-US/duo/01-lock.png", DUO_LANDSCAPE_SIZE),
+        shot("pl/duo/01-lock.png", DUO_LANDSCAPE_SIZE),
+      ]),
+    ).toEqual([]);
+  });
+  it("names a Duo shot in the other orientation", () => {
+    expect(
+      duoMixed([
+        shot("en-US/duo/01-lock.png", DUO_SIZE),
+        shot("pl/duo/01-lock.png", DUO_LANDSCAPE_SIZE),
+      ]),
+    ).toEqual([
+      "pl/duo/01-lock.png is 2853 × 2007, but en-US/duo/01-lock.png is 2007 × 2853: the Duo shots hold one orientation",
+    ]);
   });
 });
 

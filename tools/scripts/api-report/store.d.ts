@@ -84,8 +84,10 @@ type Size = {
 };
 /** App Store Connect's 6.9" iPhone size, which it scales down to the smaller iPhones. */
 export declare const SHOT_SIZE: Size;
-/** The iPhone Duo inner display: no other size scales into it. */
+/** The iPhone Duo inner display, portrait: no other size scales into it. */
 export declare const DUO_SIZE: Size;
+/** The iPhone Duo inner display, landscape: the size an unfolded Duo runs an app in. */
+export declare const DUO_LANDSCAPE_SIZE: Size;
 /** The universal creative asset: one image for the product page header and the search results. */
 export declare const UNIVERSAL_SIZE: Size;
 /** A locale's folder of iPhone Duo screenshots, beside its 6.9" ones. */
@@ -199,8 +201,11 @@ type Readers = {
 export declare function derive(prices: Prices, equalized: Map<string, number>, { economyAt, ladder, rule }: Readers): Derived;
 /** The lines that say how `next` differs from `current`: `IND — Apple's → 149.00`. */
 export declare function differences(current: Record<string, string>, next: Record<string, string>): string[];
-/** The size of a Store shot by its path below its locale's folder. */
-export declare function sizeOf(path: string): Size;
+/**
+ * The size of a Store shot by its path below its locale's folder. A Duo shot is landscape when the
+ * Board draws it `drawn` px wide and tall as the landscape size, portrait otherwise.
+ */
+export declare function sizeOf(path: string, drawn?: Size): Size;
 /** The Canvas's file of a Board: `boards/` holds the files below `project/` (docs/design/README.md). */
 export declare const canvasPathOf: (boardPath: string) => string;
 /** The `sha256` of each file the Canvas's `list_files` reply names, by its path on the Canvas. */

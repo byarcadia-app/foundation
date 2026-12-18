@@ -124,6 +124,41 @@ describe("checkShots on the iPhone Duo set and the universal asset", () => {
     const dir = full((root) => writePng(join(root, "pl", "duo", "01-lock.png")));
     expect(lines(dir)).toEqual(["pl/duo/01-lock.png — png: 1320 × 2868, not 2007 × 2853"]);
   });
+  it("passes a landscape iPhone Duo set in every locale", () => {
+    const dir = full((root) => {
+      for (const locale of SETTINGS.locales) {
+        writePng(join(root, locale, "duo", "01-lock.png"), png({ width: 2853, height: 2007 }));
+      }
+    });
+    expect(lines(dir)).toEqual([]);
+  });
+  it("turns red on a landscape set of another size", () => {
+    const dir = full((root) => {
+      for (const locale of SETTINGS.locales) {
+        writePng(join(root, locale, "duo", "01-lock.png"), png({ width: 2853, height: 2008 }));
+      }
+    });
+    expect(lines(dir)[0]).toBe("en-US/duo/01-lock.png — png: 2853 × 2008, not 2853 × 2007");
+  });
+  it("turns red on a folder that mixes both orientations", () => {
+    const dir = full((root) => {
+      writePng(join(root, "pl", "duo", "02-home.png"), png({ width: 2853, height: 2007 }));
+      for (const locale of SETTINGS.locales.filter((name) => name !== "pl")) {
+        writePng(join(root, locale, "duo", "02-home.png"), png({ width: 2007, height: 2853 }));
+      }
+    });
+    expect(lines(dir)).toEqual([
+      "pl/duo/02-home.png — orientation: 2853 × 2007, but pl/duo/01-lock.png is 2007 × 2853: one folder holds one orientation",
+    ]);
+  });
+  it("turns red on locales whose duo/ folders differ in orientation", () => {
+    const dir = full((root) =>
+      writePng(join(root, "pl", "duo", "01-lock.png"), png({ width: 2853, height: 2007 })),
+    );
+    expect(lines(dir)).toEqual([
+      "pl/duo — orientation: 2853 × 2007, but en-US/duo is 2007 × 2853: every locale holds one orientation",
+    ]);
+  });
   it("turns red on a universal asset of another size or with alpha", () => {
     const dir = full((root) =>
       writePng(

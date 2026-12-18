@@ -27,6 +27,7 @@ import {
   ascWith,
   allowSlowPages,
   DUO_DIR,
+  DUO_LANDSCAPE_SIZE,
   DUO_SIZE,
   loadPrices,
   pngProblems,
@@ -58,6 +59,7 @@ describe("the ./store subpath", () => {
       "ASC_VERSION",
       "AscError",
       "DUO_DIR",
+      "DUO_LANDSCAPE_SIZE",
       "DUO_SIZE",
       "INCOMES",
       "LEVELS",
@@ -229,10 +231,10 @@ describe("the prices file", () => {
 
 describe("the shot checks", () => {
   it("gives each set its size, folder and file name", () => {
-    const sizes: Size[] = [SHOT_SIZE, DUO_SIZE, UNIVERSAL_SIZE];
+    const sizes: Size[] = [SHOT_SIZE, DUO_SIZE, DUO_LANDSCAPE_SIZE, UNIVERSAL_SIZE];
     assert.deepEqual(
       sizes.map(({ width, height }) => `${width} × ${height}`),
-      ["1320 × 2868", "2007 × 2853", "5244 × 2950"],
+      ["1320 × 2868", "2007 × 2853", "2853 × 2007", "5244 × 2950"],
     );
     assert.equal(DUO_DIR, "duo");
     assert.equal(UNIVERSAL, "universal.png");
