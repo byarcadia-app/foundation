@@ -2,4 +2,4 @@
 "@byarcadia-app/store-review": patch
 ---
 
-The type declarations list the same exports in a new order, and a shared declaration chunk can carry a new name. No API changes.
+The type declarations list the same exports in a new order. No API changes.
