@@ -1,4 +1,4 @@
-import type { LocationModule, LocationPermissionResponse } from "#src/location-module.ts";
+import type { LocationModule, LocationPermissionResponse } from "#src/location/location-module.ts";
 
 export const GRANTED: LocationPermissionResponse = {
   granted: true,

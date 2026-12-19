@@ -1,4 +1,4 @@
-export { createDataFile } from "./create-data-file.ts";
+export { createDataFile } from "#src/data-file/create-data-file.ts";
 export type {
   DataExportDirectory,
   DataExportFile,
@@ -7,5 +7,5 @@ export type {
   DataFile,
   DataFileConfig,
   ExportDataFileOptions,
-} from "./create-data-file.ts";
-export type { DataFileImport } from "./parse-data-file.ts";
+} from "#src/data-file/create-data-file.ts";
+export type { DataFileImport } from "#src/data-file/parse-data-file.ts";

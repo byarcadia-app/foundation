@@ -242,8 +242,8 @@
       "group": "error-reporting",
       "summary": "Options for the app's Sentry.init with privacy defaults; the scrub strips query params, extra and unlisted breadcrumbs",
       "code": [
-        "packages/error-reporting/src/sentry-options.ts",
-        "packages/error-reporting/src/scrub.ts"
+        "packages/error-reporting/src/sentry-options/sentry-options.ts",
+        "packages/error-reporting/src/sentry-options/scrub.ts"
       ],
       "docs": [
         "packages/error-reporting/README.md#createsentryoptions",
@@ -255,7 +255,7 @@
       "name": "createErrorReporter",
       "group": "error-reporting",
       "summary": "captureException and reportRejection, tagged by the app's own Operation union; development logs instead",
-      "code": ["packages/error-reporting/src/error-reporter.ts"],
+      "code": ["packages/error-reporting/src/reporter/error-reporter.ts"],
       "docs": ["packages/error-reporting/README.md#createerrorreporter"]
     },
     {
@@ -263,7 +263,10 @@
       "name": "createErrorBoundary",
       "group": "error-reporting",
       "summary": "The root layout's ErrorBoundary: reports the render error once and draws the app's renderError",
-      "code": ["packages/error-reporting/src/error-boundary.ts"],
+      "code": [
+        "packages/error-reporting/src/boundary/error-boundary.ts",
+        "packages/error-reporting/src/errors/rethrow-later.ts"
+      ],
       "docs": ["packages/error-reporting/README.md#createerrorboundary"]
     },
     {
@@ -296,7 +299,7 @@
       "name": "createStorage and the registry",
       "group": "storage",
       "summary": "Reads, writes and a hook over the app's MMKV instance, each value parsed with its entry's schema or read as its default",
-      "code": ["packages/storage/src/create-storage.ts"],
+      "code": ["packages/storage/src/registry/create-storage.ts"],
       "docs": [
         "packages/storage/README.md#createstorage",
         "packages/storage/README.md#reading-and-writing"
@@ -332,7 +335,10 @@
       "name": "createAnalytics and the registry",
       "group": "analytics",
       "summary": "A typed track, describePerson and screens over the app's client, built only while its switch is on; off, on, reset",
-      "code": ["packages/analytics/src/create-analytics.ts", "packages/analytics/src/registry.ts"],
+      "code": [
+        "packages/analytics/src/tracking/create-analytics.ts",
+        "packages/analytics/src/registry/registry.ts"
+      ],
       "docs": [
         "packages/analytics/README.md#createanalytics",
         "packages/analytics/README.md#tracking",
@@ -345,7 +351,7 @@
       "name": "The before_send allowlist",
       "group": "analytics",
       "summary": "Drops events outside the registry, cuts props to their spec, the SDK's own and route templates, stamps the environment",
-      "code": ["packages/analytics/src/before-send.ts"],
+      "code": ["packages/analytics/src/allowlist/before-send.ts"],
       "docs": [
         "packages/analytics/README.md#the-clients-options",
         "packages/analytics/README.md#the-allowlist"
@@ -381,7 +387,7 @@
       "name": "createI18n and the init options",
       "group": "i18n",
       "summary": "The options for the app's own init in the device's language, and the languages its resources hold",
-      "code": ["packages/i18n/src/create-i18n.ts"],
+      "code": ["packages/i18n/src/language/create-i18n.ts"],
       "docs": ["packages/i18n/README.md#createi18n", "packages/i18n/README.md#the-init-options"]
     },
     {
@@ -389,7 +395,7 @@
       "name": "The bundle types SameKeys and HasPluralForms",
       "group": "i18n",
       "summary": "Type-only checks that a language bundle holds the keys and plural forms of the source bundle",
-      "code": ["packages/i18n/src/bundle-types.ts"],
+      "code": ["packages/i18n/src/bundles/bundle-types.ts"],
       "docs": ["packages/i18n/README.md#checking-bundles-at-compile-time"]
     },
     {
@@ -397,7 +403,7 @@
       "name": "The plural rules and their shim",
       "group": "i18n",
       "summary": "English and Polish rules, and the Intl.PluralRules shim installed where the engine cannot count a language",
-      "code": ["packages/i18n/src/plural-rules.ts"],
+      "code": ["packages/i18n/src/plurals/plural-rules.ts"],
       "docs": ["packages/i18n/README.md#plural-rules"]
     },
     {
@@ -418,7 +424,10 @@
       "name": "createStoreReview and the ask",
       "group": "store-review",
       "summary": "Decides at the call whether an ask is due, 122 days apart, and asks a second later while the app is active",
-      "code": ["packages/store-review/src/create-store-review.ts"],
+      "code": [
+        "packages/store-review/src/ask/create-store-review.ts",
+        "packages/store-review/src/errors/report-error.ts"
+      ],
       "docs": [
         "packages/store-review/README.md#createstorereview",
         "packages/store-review/README.md#when-it-asks",
@@ -430,7 +439,7 @@
       "name": "The days opened option",
       "group": "store-review",
       "summary": "Counts the distinct days the app opened and holds the first ask until the count is reached",
-      "code": ["packages/store-review/src/days-opened.ts"],
+      "code": ["packages/store-review/src/days-opened/days-opened.ts"],
       "docs": ["packages/store-review/README.md#days-opened"]
     },
     {
@@ -831,8 +840,9 @@
       "group": "biometrics",
       "summary": "Takes the app's expo-local-authentication; a throw reads as false and reaches onError; the passcode stays a fallback",
       "code": [
-        "packages/biometrics/src/create-biometrics.ts",
-        "packages/biometrics/src/local-authentication-module.ts"
+        "packages/biometrics/src/unlock/create-biometrics.ts",
+        "packages/biometrics/src/unlock/local-authentication-module.ts",
+        "packages/biometrics/src/errors/report-error.ts"
       ],
       "docs": [
         "packages/biometrics/README.md#createbiometrics",
@@ -846,7 +856,7 @@
       "name": "useBiometricLock",
       "group": "biometrics",
       "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
-      "code": ["packages/biometrics/src/create-biometrics.ts"],
+      "code": ["packages/biometrics/src/unlock/create-biometrics.ts"],
       "docs": ["packages/biometrics/README.md#usebiometriclock"]
     },
     {
@@ -1141,7 +1151,7 @@
       "name": "createDataFile: the file format and its export",
       "group": "data-export",
       "summary": "Declares the file format once; writes a temp file, opens the share sheet, deletes its directory in finally",
-      "code": ["packages/data-export/src/create-data-file.ts"],
+      "code": ["packages/data-export/src/data-file/create-data-file.ts"],
       "docs": [
         "packages/data-export/README.md#createdatafile",
         "packages/data-export/README.md#errors"
@@ -1152,7 +1162,7 @@
       "name": "importDataFile",
       "group": "data-export",
       "summary": "Picks a JSON file and reads it by version: readable, older, newer, unreadable or canceled",
-      "code": ["packages/data-export/src/parse-data-file.ts"],
+      "code": ["packages/data-export/src/data-file/parse-data-file.ts"],
       "docs": ["packages/data-export/README.md#importdatafile"]
     },
     {
@@ -1185,7 +1195,7 @@
       "name": "foldForSearch",
       "group": "search",
       "summary": "Folds accents, case and letters like ł and ß so both sides of a comparison meet",
-      "code": ["packages/search/src/fold.ts"],
+      "code": ["packages/search/src/folding/fold.ts"],
       "docs": ["packages/search/README.md#foldforsearch"]
     },
     {
@@ -1193,7 +1203,10 @@
       "name": "matchRanges and excerptAround",
       "group": "search",
       "summary": "Where a folded query sits in the text a person wrote, as source indexes, and the text shifted to open near the first hit",
-      "code": ["packages/search/src/match-ranges.ts", "packages/search/src/excerpt-around.ts"],
+      "code": [
+        "packages/search/src/matches/match-ranges.ts",
+        "packages/search/src/matches/excerpt-around.ts"
+      ],
       "docs": ["packages/search/README.md#matchranges", "packages/search/README.md#excerptaround"]
     },
     {
@@ -1201,7 +1214,7 @@
       "name": "letterOf and sectionsByLetter",
       "group": "search",
       "summary": "Files an ordered list under the folded first letter of a name, # for what is no letter",
-      "code": ["packages/search/src/letter-sections.ts"],
+      "code": ["packages/search/src/letter-sections/letter-sections.ts"],
       "docs": ["packages/search/README.md#letterof-and-sectionsbyletter"]
     },
     {
@@ -1309,9 +1322,9 @@
       "group": "device-location",
       "summary": "Takes the app's expo-location whole: a fresh permission read, a request from a tap, one timed reading",
       "code": [
-        "packages/device-location/src/create-device-location.ts",
-        "packages/device-location/src/location-module.ts",
-        "packages/device-location/src/permission.ts"
+        "packages/device-location/src/location/create-device-location.ts",
+        "packages/device-location/src/location/location-module.ts",
+        "packages/device-location/src/access/permission.ts"
       ],
       "docs": [
         "packages/device-location/README.md#the-permission",
@@ -1325,9 +1338,9 @@
       "group": "device-location",
       "summary": "Reads the permission on mount and on each return to the foreground; only the latest read sets the state",
       "code": [
-        "packages/device-location/src/use-location-permission.ts",
-        "packages/device-location/src/create-latest-read.ts",
-        "packages/device-location/src/report-error.ts"
+        "packages/device-location/src/permission-state/use-location-permission.ts",
+        "packages/device-location/src/permission-state/create-latest-read.ts",
+        "packages/device-location/src/errors/report-error.ts"
       ],
       "docs": [
         "packages/device-location/README.md#uselocationpermission",

@@ -1,12 +1,12 @@
-export { createErrorBoundary } from "./error-boundary.ts";
+export { createErrorBoundary } from "#src/boundary/error-boundary.ts";
 export type {
   ErrorBoundaryConfig,
   ErrorBoundaryProps,
   RenderErrorProps,
-} from "./error-boundary.ts";
+} from "#src/boundary/error-boundary.ts";
 
-export { createErrorReporter } from "./error-reporter.ts";
-export type { ErrorReporter } from "./error-reporter.ts";
+export { createErrorReporter } from "#src/reporter/error-reporter.ts";
+export type { ErrorReporter } from "#src/reporter/error-reporter.ts";
 
-export { createSentryOptions } from "./sentry-options.ts";
-export type { SentryOptionsConfig } from "./sentry-options.ts";
+export { createSentryOptions } from "#src/sentry-options/sentry-options.ts";
+export type { SentryOptionsConfig } from "#src/sentry-options/sentry-options.ts";
