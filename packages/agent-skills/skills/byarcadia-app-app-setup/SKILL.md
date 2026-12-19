@@ -262,6 +262,13 @@ skill: `infra/error-reporting/` with its `init.ts`, `infra/storage/`, `infra/col
 `infra/analytics/` and `infra/query-client/`. The i18next instance lives in `src/localization/`, the
 database gate in `src/db/`, and `UiProviders` and `QueryProvider` in `src/providers/`.
 
+The app's `src/providers/ui-providers.tsx` renders `ui`'s `UiProviders` and passes it
+`headerShownContext={HeaderShownContext}`, from `expo-router/react-navigation`, which `ScreenLayout`
+reads. The `byarcadia-app-ui` skill holds the whole file. `ScreenLayout` draws no root view, so each
+`Stack` draws its screens' background: it takes `ui`'s `useScreenOptions()` in its `screenOptions`,
+beside the app's own
+([ADR 0021](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0021-screen-layout-draws-no-root-view.md)).
+
 `src/app/_layout.tsx` starts them in this order:
 
 ```tsx
@@ -269,6 +276,7 @@ database gate in `src/db/`, and `UiProviders` and `QueryProvider` in `src/provid
 import "@/infra/error-reporting/init";
 import "@/localization";
 import "@/global.css";
+import { useScreenOptions } from "@byarcadia-app/ui";
 import { Stack, useSegments } from "expo-router";
 
 import { DatabaseGate } from "@/db";
@@ -285,12 +293,13 @@ startAnalytics();
 
 export default function RootLayout() {
   useScreenTracking(useSegments());
+  const screenOptions = useScreenOptions();
 
   return (
     <UiProviders>
       <DatabaseGate>
         <QueryProvider>
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack screenOptions={{ ...screenOptions, headerShown: false }} />
         </QueryProvider>
       </DatabaseGate>
     </UiProviders>
