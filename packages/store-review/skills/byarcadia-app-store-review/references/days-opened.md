@@ -26,7 +26,7 @@ export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
 useEffect(() => watchDaysOpened(), []);
 ```
 
-- `storage` has the shape of the last-ask `storage`: `read(): readonly string[]`, an empty list for
+- `storage` has the shape of the last-ask `storage` of [createStoreReview](asking.md#createstorereview): `read(): readonly string[]`, an empty list for
   none, and `write(days: readonly string[])`. The app keeps it as an entry of its storage registry,
   an array of strings, `[]` by default.
 - `watchDaysOpened()` counts today now and at every return to the foreground, and returns its

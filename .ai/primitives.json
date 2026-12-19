@@ -1354,6 +1354,7 @@
         "packages/device-location/src/access/permission.ts"
       ],
       "docs": [
+        "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#createdevicelocation",
         "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#the-permission",
         "packages/device-location/skills/byarcadia-app-device-location/references/position.md#readposition",
         "packages/device-location/README.md#errors"

@@ -88,7 +88,8 @@ export function HapticsSwitch() {
 The Package shows nothing and reports nothing. A write the schema refuses throws from `setStored`
 and from the setter of `useStored`, and the app catches it where it writes. A stored value that
 will not read gives the entry's default, never an error, as Reading and writing in
-`references/registry.md` says.
+`references/registry.md` says. A schema that throws on its own, with an async refinement or a
+transform that throws, still throws from the read.
 
 ## Testing
 

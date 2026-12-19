@@ -150,7 +150,6 @@ passes one straight to the other. It hears five operations:
   rethrown. Nothing showed, so the next call asks.
 - A throw from `storage.write`, `onAsked` or `daysOpened.storage` is the app's own. Without `onError` it is rethrown on a
   later task, where React Native's global handler, and Sentry with it, receives it.
-
 - A throw from `onError` itself is rethrown on a later task, and the ask carries on.
 - A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`.
 

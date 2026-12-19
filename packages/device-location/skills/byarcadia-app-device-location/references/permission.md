@@ -2,6 +2,13 @@
 
 Part of the `byarcadia-app-device-location` skill. Read it to ask for the location permission or show it.
 
+## createDeviceLocation
+
+`createDeviceLocation({ location, onError? })` takes the fields the Setup section of `SKILL.md`
+lists, and returns `{ readLocationPermission, requestLocationPermission, readPosition,
+useLocationPermission }`. The first two and the hook are below;
+[readPosition](position.md#readposition) takes the position.
+
 ## The permission
 
 `readLocationPermission()` and `requestLocationPermission()` resolve a `LocationPermission`:
