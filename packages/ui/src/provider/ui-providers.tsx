@@ -19,9 +19,9 @@ export type UiProvidersProps = UiProviderProps & {
 };
 
 /**
- * The providers of the app's root, outermost first: the gesture root, which a toast's swipe needs,
- * `ReduceMotionBridge`, keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns
- * HeroUI's animations off, the press scale with them. The app adds no safe-area provider.
+ * The providers of the app's root, outermost first: the gesture root, `ReduceMotionBridge`,
+ * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
+ * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
 export function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement {
   const isReduceMotion = useReduceMotion();

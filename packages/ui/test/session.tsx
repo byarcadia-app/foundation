@@ -28,6 +28,8 @@ type Launch = GlassGates & {
   hasBlur?: boolean;
   /** The app's press, handed to `UiProvider`; none by default. */
   pressFeedback?: PressFeedback;
+  /** Whether the app leaves the buttons' press haptics on; it sets nothing by default. */
+  hasPressHaptics?: boolean;
   /** The app's `onError`, handed to `UiProvider`: the fake by default, or none. */
   onError?: "fake" | "none" | ((cause: unknown, context: { operation: string }) => void);
 };
@@ -43,6 +45,7 @@ export async function launchApp({
   insets = {},
   hasBlur = true,
   pressFeedback,
+  hasPressHaptics,
   onError = "fake",
   ...gates
 }: Launch = {}) {
@@ -80,6 +83,7 @@ export async function launchApp({
         symbols={symbols}
         {...(hasBlur ? { blur } : {})}
         {...(pressFeedback === undefined ? {} : { pressFeedback })}
+        {...(hasPressHaptics === undefined ? {} : { hasPressHaptics })}
         router={router}
         headerShownContext={headerShownContext}
         labels={alertLabels}

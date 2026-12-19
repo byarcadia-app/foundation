@@ -11,6 +11,7 @@ import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
 import { IconSymbol } from "./icon-symbol.tsx";
 import { appPressProps } from "./press-feedback.ts";
 import { useLiquidGlassView } from "./use-liquid-glass.ts";
+import { usePressDim } from "./use-press-dim.ts";
 
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 export type IconButtonSize = "icon" | "fab";
@@ -105,7 +106,8 @@ export function IconButton({
   className,
   testID,
 }: IconButtonProps): ReactNode {
-  const { haptics, pressScale } = useUi("IconButton");
+  const { pressHaptics, pressScale } = useUi("IconButton");
+  const { dimClassName, dimProps } = usePressDim();
   const glass = useLiquidGlassView("IconButton");
   const accentColor = useThemeColor("accent");
   const borderColor = useThemeColor("border");
@@ -116,7 +118,7 @@ export function IconButton({
   const hasHairline = variant === "default";
 
   const handlePress = () => {
-    haptics[haptic]();
+    pressHaptics[haptic]();
     onPress?.();
   };
 
@@ -164,10 +166,17 @@ export function IconButton({
       isIconOnly
       variant={BUTTON_VARIANT[variant]}
       className={
-        cn(sizeClassName, "rounded-full", hasHairline && "border border-border", className) ?? ""
+        cn(
+          sizeClassName,
+          "rounded-full",
+          hasHairline && "border border-border",
+          className,
+          dimClassName,
+        ) ?? ""
       }
       isDisabled={isDisabled}
       {...appPressProps(pressScale)}
+      {...dimProps}
       onPress={handlePress}
       accessibilityLabel={accessibilityLabel}
       testID={testID}>
@@ -219,7 +228,8 @@ export function CapsuleButton({
   className,
   testID,
 }: CapsuleButtonProps): ReactNode {
-  const { haptics, pressScale } = useUi("CapsuleButton");
+  const { pressHaptics, pressScale } = useUi("CapsuleButton");
+  const { dimClassName, dimProps } = usePressDim();
   const glass = useLiquidGlassView("CapsuleButton");
   const accentColor = useThemeColor("accent");
   const borderColor = useThemeColor("border");
@@ -230,7 +240,7 @@ export function CapsuleButton({
   const spokenLabel = accessibilityLabel === undefined ? {} : { accessibilityLabel };
 
   const handlePress = () => {
-    haptics.light();
+    pressHaptics.light();
     onPress?.();
   };
 
@@ -271,10 +281,16 @@ export function CapsuleButton({
       size="sm"
       hitSlop={CAPSULE.hitSlop}
       className={
-        cn("h-9 rounded-full px-4", hasHairline && "border border-border", className) ?? ""
+        cn(
+          "h-9 rounded-full px-4",
+          hasHairline && "border border-border",
+          className,
+          dimClassName,
+        ) ?? ""
       }
       isDisabled={isDisabled}
       {...appPressProps(pressScale)}
+      {...dimProps}
       onPress={handlePress}
       {...spokenLabel}
       testID={testID}>

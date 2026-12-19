@@ -21,13 +21,21 @@ export type RenderedButton = {
   testID?: string;
 };
 
-type ButtonProps = RenderedButton & { children?: ReactNode; onPress?: () => void };
+type PressSteps = { onPressIn?: () => void; onPressOut?: () => void };
+
+type ButtonProps = RenderedButton & PressSteps & { children?: ReactNode; onPress?: () => void };
 
 /** The props of every HeroUI `Button` rendered, in order. */
 export const renderedButtons: RenderedButton[] = [];
 
 /** HeroUI's `Button` as the app sees it: a disabled one takes no press, and its label names it. */
-function ButtonRoot({ children, onPress, ...props }: ButtonProps): ReactElement {
+function ButtonRoot({
+  children,
+  onPress,
+  onPressIn,
+  onPressOut,
+  ...props
+}: ButtonProps): ReactElement {
   renderedButtons.push(props);
   return (
     <button
@@ -37,6 +45,8 @@ function ButtonRoot({ children, onPress, ...props }: ButtonProps): ReactElement 
       aria-disabled={props.isDisabled}
       data-testid={props.testID}
       data-heroui-variant={props.variant}
+      onPointerDown={onPressIn}
+      onPointerUp={onPressOut}
       onClick={() => {
         if (props.isDisabled !== true) {
           onPress?.();
@@ -81,20 +91,23 @@ export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["an
 /** The props of every HeroUI `PressableFeedback` rendered, in order. */
 export const renderedPressableFeedbacks: RenderedPressableFeedback[] = [];
 
-type PressableFeedbackStandInProps = RenderedPressableFeedback & {
-  children?: ReactNode;
-  className?: string;
-  onPress?: () => void;
-  accessibilityRole?: "button";
-  accessibilityLabel?: string;
-  testID?: string;
-};
+type PressableFeedbackStandInProps = RenderedPressableFeedback &
+  PressSteps & {
+    children?: ReactNode;
+    className?: string;
+    onPress?: () => void;
+    accessibilityRole?: "button";
+    accessibilityLabel?: string;
+    testID?: string;
+  };
 
 /** HeroUI's `PressableFeedback`: a button that keeps its press animation and its label. */
 export function PressableFeedback({
   children,
   className,
   onPress,
+  onPressIn,
+  onPressOut,
   accessibilityLabel,
   testID,
   ...props
@@ -108,6 +121,8 @@ export function PressableFeedback({
       className={className}
       aria-label={accessibilityLabel}
       data-testid={testID}
+      onPointerDown={onPressIn}
+      onPointerUp={onPressOut}
       onClick={onPress}>
       {children}
     </button>

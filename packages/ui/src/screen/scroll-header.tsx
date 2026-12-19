@@ -1,4 +1,4 @@
-import { PressableFeedback, Typography } from "heroui-native";
+import { cn, PressableFeedback, Typography } from "heroui-native";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -13,6 +13,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
 import { useReduceTransparency } from "#src/accessibility/use-reduce-transparency.ts";
 import { appPressProps } from "#src/buttons/press-feedback.ts";
+import { usePressDim } from "#src/buttons/use-press-dim.ts";
 import { reportThrow } from "#src/provider/rethrow-later.ts";
 import type { UiOperation } from "#src/provider/ui-operation.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
@@ -77,7 +78,8 @@ export function ScrollHeader({
   titleArrivalOffset = 0,
   children,
 }: ScrollHeaderProps): ReactNode {
-  const { haptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
+  const { pressHaptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
+  const { dimClassName, dimProps } = usePressDim();
   const scroll = useContext(HeaderScrollContext);
   if (scroll === null) {
     throw new Error(
@@ -150,7 +152,7 @@ export function ScrollHeader({
   });
 
   const handleTitlePress = () => {
-    haptics.light();
+    pressHaptics.light();
     onTitlePress?.();
   };
 
@@ -209,8 +211,9 @@ export function ScrollHeader({
             titleText({ ...spokenTitle, ...titleId, accessibilityRole: "header" })
           ) : (
             <PressableFeedback
-              className="min-h-11 min-w-11 items-center justify-center"
+              className={cn("min-h-11 min-w-11 items-center justify-center", dimClassName) ?? ""}
               {...appPressProps(pressScale)}
+              {...dimProps}
               onPress={handleTitlePress}
               accessibilityRole="button"
               {...spokenTitle}

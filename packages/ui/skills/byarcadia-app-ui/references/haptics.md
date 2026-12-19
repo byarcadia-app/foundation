@@ -74,6 +74,19 @@ export function HapticsSwitch() {
 | `error()`     | `notificationAsync(NotificationFeedbackType.Error)`   |
 | `selection()` | `selectionAsync()`                                    |
 
+## Press haptics
+
+`Button`, `IconButton`, `CapsuleButton` and a `ScrollHeader` title that takes a tap play a haptic on
+each press. An app that plays its own haptic where the screen changes turns them all off once:
+
+```tsx
+<UiProviders {...props} hasPressHaptics={false} />
+```
+
+The app's own calls still play, and so does the tick of a `SwitchRow`, which comes with its change.
+
+## Rules of the calls
+
 - The Package keeps no key of its own. The switch's default lives in the app's storage, so the
   settings switch and every haptic read the same value.
 - Each call reads `isEnabled()` first and plays nothing while it is `false`. A switch turned off

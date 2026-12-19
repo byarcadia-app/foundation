@@ -152,10 +152,11 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 
 - A disabled button takes no press, so it plays no haptic.
 - The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
+  [`hasPressHaptics={false}`](haptics.md#press-haptics) on the provider turns it off.
 - `IconButton` plays its own haptic, by size, and `CapsuleButton` the `light` one; neither wraps
   `Button`.
-- `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
-  nothing calls.
+- `onPress`, `onPressIn` and `onPressOut` take a function alone: HeroUI's props also admit a
+  Reanimated `SharedValue`, which nothing calls.
 - It presses at the app's [`pressFeedback`](#press-feedback). An `animation.scale` object on the call site
   merges over it field by field, its `timingConfig` too; `highlight` and `ripple` pass as given.
   `animation={false}`, `"disabled"`, `"disable-all"`, `scale: false` and `feedbackVariant="none"`
@@ -186,8 +187,8 @@ const PRESS = { scale: 0.97, duration: 160, easing: Easing.bezier(0.23, 1, 0.32,
 
 - The press has the same depth at every width. HeroUI deepens a narrow press by `300 / width`, so
   0.97 would reach 0.80 on a 44 pt button; with `pressFeedback` the Package turns that off.
-- Under Reduce Motion the scale jumps without animating, as HeroUI's does: Reanimated's
-  `ReduceMotion.System`, which `ReduceMotionBridge` keeps live.
+- Under Reduce Motion nothing scales: HeroUI turns its scale and its highlight off together. These
+  pressables dim to 60% while the finger is down instead, at once, with or without `pressFeedback`.
 - Liquid Glass keeps its own native press: `IconButton` and `CapsuleButton` on glass take none.
 - Without `pressFeedback`, each pressable presses as HeroUI does by default: 0.985 over 300 ms,
   deepened by width.
