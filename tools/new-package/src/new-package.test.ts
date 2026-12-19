@@ -18,6 +18,19 @@ test("copies the template into packages/<name>, with the name in place of the pl
   expect(read(root, "packages/widgets/src/index.ts")).toBe('export const name = "widgets";\n');
 });
 
+test("puts the name in place of the placeholder in a path too, as a Package skill's folder needs", () => {
+  const root = repository();
+  const skill = "skills/byarcadia-app-package-name/SKILL.md";
+  write(root, `templates/package/${skill}`, "name: byarcadia-app-package-name\n");
+
+  newPackage(root, "widgets");
+
+  expect(read(root, "packages/widgets/skills/byarcadia-app-widgets/SKILL.md")).toBe(
+    "name: byarcadia-app-widgets\n",
+  );
+  expect(existsSync(join(root, "packages/widgets", skill))).toBe(false);
+});
+
 test("adds the template's group and Primitive to the catalogue, renamed, and leaves them out of the copy", () => {
   const root = repository();
 

@@ -7,7 +7,34 @@
       "group": "package-name",
       "summary": "The entry point, manifest, build and test config",
       "code": ["packages/package-name"],
-      "docs": ["packages/package-name/README.md#setup", "packages/package-name/README.md#errors"]
+      "docs": [
+        "packages/package-name/README.md#install",
+        "packages/package-name/README.md#peers",
+        "packages/package-name/README.md#setup",
+        "packages/package-name/README.md#errors"
+      ]
+    },
+    {
+      "id": "package-name-example",
+      "name": "example",
+      "group": "package-name",
+      "summary": "Returns the value it takes",
+      "code": ["packages/package-name/src/example"],
+      "docs": [
+        "packages/package-name/skills/byarcadia-app-package-name/references/example.md#example"
+      ]
+    },
+    {
+      "id": "package-name-skill",
+      "name": "The package-name Package skill",
+      "group": "package-name",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, the docs of each export, errors, migration",
+      "code": ["packages/package-name/skills"],
+      "docs": [
+        "packages/package-name/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
     }
   ]
 }

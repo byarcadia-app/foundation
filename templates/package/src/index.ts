@@ -1,1 +1,1 @@
-export { example } from "./example.ts";
+export { example } from "./example/example.ts";
