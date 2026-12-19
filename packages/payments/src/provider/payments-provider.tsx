@@ -12,14 +12,19 @@ import {
 } from "react";
 import type { CustomerInfo, MakePurchaseResult, PurchasesPackage } from "react-native-purchases";
 
-import { errors, operations, type PaymentsError, type PaymentsOperation } from "#src/errors.ts";
-import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "#src/types.ts";
+import {
+  errors,
+  operations,
+  type PaymentsError,
+  type PaymentsOperation,
+} from "#src/errors/errors.ts";
 
 import {
   PaymentsInternalsContext,
   type PaymentsInternals,
   type PendingAction,
 } from "./internals.ts";
+import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "./types.ts";
 
 const hasCode = (error: unknown, code: string): error is { code: string } =>
   typeof error === "object" && error !== null && "code" in error && error.code === code;

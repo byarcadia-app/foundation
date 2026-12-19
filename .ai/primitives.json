@@ -133,11 +133,7 @@
       "name": "PaymentsProvider and usePayments",
       "group": "payments",
       "summary": "Takes the app's configured purchases, waits for it, guards the key, tracks the entitlement, reports via callbacks",
-      "code": [
-        "packages/payments/src/provider",
-        "packages/payments/src/types.ts",
-        "packages/payments/src/test-store-key.ts"
-      ],
+      "code": ["packages/payments/src/provider"],
       "docs": [
         "packages/payments/README.md#paymentsprovider",
         "packages/payments/README.md#usepayments",
@@ -149,7 +145,11 @@
       "name": "Offering and paywall hooks",
       "group": "payments",
       "summary": "useOfferings loads offerings; usePaywall drives the paywalls; usePurchaseFlow purchases and restores anywhere",
-      "code": ["packages/payments/src/hooks"],
+      "code": [
+        "packages/payments/src/offerings",
+        "packages/payments/src/paywall",
+        "packages/payments/src/purchase-flow"
+      ],
       "docs": ["packages/payments/README.md#hooks", "packages/payments/README.md#a-lifetime-unlock"]
     },
     {
@@ -157,7 +157,7 @@
       "name": "Errors",
       "group": "payments",
       "summary": "The PaymentsError codes the hooks hold, and the operations the provider and the hooks report through onError",
-      "code": ["packages/payments/src/errors.ts"],
+      "code": ["packages/payments/src/errors"],
       "docs": ["packages/payments/README.md#errors"]
     },
     {
@@ -501,11 +501,9 @@
       "group": "reminders",
       "summary": "Reads and requests the permission, stores the rhythm, and schedules it and the trial notice in one queue",
       "code": [
-        "packages/reminders/src/create-reminders.ts",
-        "packages/reminders/src/notifications.ts",
-        "packages/reminders/src/queue.ts",
-        "packages/reminders/src/schedule.ts",
-        "packages/reminders/src/use-reminder-permission.ts"
+        "packages/reminders/src/reminders",
+        "packages/reminders/src/notifications",
+        "packages/reminders/src/rhythm"
       ],
       "docs": [
         "packages/reminders/README.md#createreminders",
@@ -518,7 +516,7 @@
       "name": "applyTrialNotice, the trial-end notice",
       "group": "reminders",
       "summary": "Schedules one notice a day before a trial ends, with the night rule, in the rhythm's queue, under its own id",
-      "code": ["packages/reminders/src/trial-notice.ts"],
+      "code": ["packages/reminders/src/trial-notice"],
       "docs": ["packages/reminders/README.md#trial-notice"]
     },
     {
@@ -526,7 +524,7 @@
       "name": "createNotificationTap, the tap on a notification",
       "group": "reminders",
       "summary": "Counts a tap once, follows only the app's href, waits for the first-run gate, and clears the response first",
-      "code": ["packages/reminders/src/notification-tap.ts"],
+      "code": ["packages/reminders/src/notification-tap"],
       "docs": ["packages/reminders/README.md#notification-tap"]
     },
     {
@@ -534,7 +532,7 @@
       "name": "The rhythm and its stored schema",
       "group": "reminders",
       "summary": "The cadences, weekdays and wall-clock time of a rhythm, the helpers that edit one, and the zod schema it is stored with",
-      "code": ["packages/reminders/src/reminder.ts", "packages/reminders/src/schema.ts"],
+      "code": ["packages/reminders/src/days"],
       "docs": ["packages/reminders/README.md#rhythms"]
     },
     {
@@ -555,7 +553,7 @@
       "name": "The calendar",
       "group": "dates",
       "summary": "Compares, starts and shifts days, weeks and months in the device's time zone, counting from local midnight",
-      "code": ["packages/dates/src/calendar.ts"],
+      "code": ["packages/dates/src/calendar/calendar.ts"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#calendar"]
     },
     {
@@ -564,9 +562,9 @@
       "group": "dates",
       "summary": "Names a date or a month in the app's language, a day behind as today or yesterday, a day ahead as today or tomorrow",
       "code": [
-        "packages/dates/src/labels.ts",
-        "packages/dates/src/relative-day-label.ts",
-        "packages/dates/src/upcoming-day-label.ts"
+        "packages/dates/src/labels/labels.ts",
+        "packages/dates/src/labels/relative-day-label.ts",
+        "packages/dates/src/labels/upcoming-day-label.ts"
       ],
       "docs": [
         "packages/dates/skills/byarcadia-app-dates/references/date-labels.md#labels",
@@ -579,7 +577,7 @@
       "name": "The time of day",
       "group": "dates",
       "summary": "Reads the wall clock of an instant in an IANA time zone, rounded to the minute, on the device's hour cycle",
-      "code": ["packages/dates/src/time-label.ts"],
+      "code": ["packages/dates/src/time-label"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/time-of-day.md#time-of-day"]
     },
     {
@@ -587,7 +585,7 @@
       "name": "The duration labels",
       "group": "dates",
       "summary": "Writes and speaks a span of seconds and its signed change in en, de and pl, with their plural forms",
-      "code": ["packages/dates/src/duration-label.ts", "packages/dates/src/unit-words.ts"],
+      "code": ["packages/dates/src/duration"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/durations.md#durations"]
     },
     {
@@ -603,7 +601,7 @@
       "name": "The month segment",
       "group": "dates",
       "summary": "Writes a month as YYYY-MM and reads one back, null for anything else",
-      "code": ["packages/dates/src/month-segment.ts"],
+      "code": ["packages/dates/src/calendar/month-segment.ts"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#month-segment"]
     },
     {
@@ -611,7 +609,7 @@
       "name": "The day segment",
       "group": "dates",
       "summary": "Writes a day as YYYY-MM-DD and reads one back, null for anything else",
-      "code": ["packages/dates/src/day-segment.ts"],
+      "code": ["packages/dates/src/calendar/day-segment.ts"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#day-segment"]
     },
     {
@@ -749,11 +747,7 @@
       "name": "createDatabase and Db",
       "group": "database",
       "summary": "Turns on foreign keys and WAL on the app's connection, returns its Drizzle database; Db types query functions",
-      "code": [
-        "packages/database/src/create-database.ts",
-        "packages/database/src/db.ts",
-        "packages/database/src/pragmas.ts"
-      ],
+      "code": ["packages/database/src/database"],
       "docs": [
         "packages/database/README.md#setup",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
@@ -764,7 +758,7 @@
       "name": "MigrationGate",
       "group": "database",
       "summary": "Holds the app's tree back until its migrations and seed have run; reports a failure to onError and draws renderError",
-      "code": ["packages/database/src/migration-gate.tsx"],
+      "code": ["packages/database/src/migration-gate"],
       "docs": [
         "packages/database/README.md#the-migration-gate",
         "packages/database/README.md#errors",
@@ -776,10 +770,7 @@
       "name": "queryClientOptions and useAppStateFocus",
       "group": "database",
       "summary": "QueryClient options for a local database: no retry, stale at once, any network; AppState drives focusManager",
-      "code": [
-        "packages/database/src/query-client-options.ts",
-        "packages/database/src/use-app-state-focus.ts"
-      ],
+      "code": ["packages/database/src/query-client"],
       "docs": [
         "packages/database/README.md#reads",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"

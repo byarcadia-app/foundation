@@ -1,4 +1,4 @@
-export { createReminders } from "./create-reminders.ts";
+export { createReminders } from "./reminders/create-reminders.ts";
 export type {
   DatedOnlyReminders,
   DatedOnlyRemindersConfig,
@@ -6,8 +6,8 @@ export type {
   Reminders,
   RemindersConfig,
   RemindersWithTrialNotice,
-} from "./create-reminders.ts";
-export type { ReminderStorage } from "./rhythm.ts";
+} from "./reminders/create-reminders.ts";
+export type { ReminderStorage } from "./rhythm/rhythm.ts";
 
 export type {
   ReminderNotifications,
@@ -15,13 +15,13 @@ export type {
   ReminderRequest,
   ReminderTrigger,
   ReminderTriggerTypes,
-} from "./notifications.ts";
+} from "./notifications/notifications.ts";
 
-export type { RemindersOnError, RemindersOperation } from "./report-error.ts";
+export type { RemindersOnError, RemindersOperation } from "./errors/report-error.ts";
 
-export type { ReminderPermissionState } from "./use-reminder-permission.ts";
+export type { ReminderPermissionState } from "./reminders/use-reminder-permission.ts";
 
-export type { DatedReminder, DatedWindow } from "./dated-reminders.ts";
+export type { DatedReminder, DatedWindow } from "./dated-reminders/dated-reminders.ts";
 
 export {
   REMINDER_CADENCES,
@@ -30,17 +30,17 @@ export {
   rhythmCovers,
   WEEKDAYS,
   withWeekday,
-} from "./reminder.ts";
-export type { ReminderCadence, ReminderSetting, ReminderTime, Weekday } from "./reminder.ts";
+} from "./days/reminder.ts";
+export type { ReminderCadence, ReminderSetting, ReminderTime, Weekday } from "./days/reminder.ts";
 
-export { reminderSettingSchema } from "./schema.ts";
+export { reminderSettingSchema } from "./days/schema.ts";
 
-export { createNotificationTap } from "./notification-tap.ts";
+export { createNotificationTap } from "./notification-tap/notification-tap.ts";
 export type {
   NotificationTapConfig,
   NotificationTapNotifications,
   NotificationTapResponse,
-} from "./notification-tap.ts";
+} from "./notification-tap/notification-tap.ts";
 
 export type {
   ApplyTrialNotice,
@@ -49,4 +49,4 @@ export type {
   TrialNoticeRequest,
   TrialNoticeSetting,
   TrialNoticeTriggerTypes,
-} from "./trial-notice.ts";
+} from "./trial-notice/trial-notice.ts";

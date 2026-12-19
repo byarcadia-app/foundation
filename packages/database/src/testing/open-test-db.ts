@@ -4,8 +4,8 @@ import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
-import type { Db } from "#src/db.ts";
-import { FOREIGN_KEYS_ON } from "#src/pragmas.ts";
+import type { Db } from "#src/database/db.ts";
+import { FOREIGN_KEYS_ON } from "#src/database/pragmas.ts";
 
 import { durableStorage } from "./durable-storage.ts";
 
