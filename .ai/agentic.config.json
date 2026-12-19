@@ -32,7 +32,10 @@
       "markdown-budget": {
         "budgets": [
           { "glob": "docs/agents/*.md", "maxBytes": 6144 },
-          { "glob": "GLOSSARY.md", "maxBytes": 8192 }
+          { "glob": "GLOSSARY.md", "maxBytes": 8192 },
+          { "glob": "packages/*/README.md", "maxBytes": 12288 },
+          { "glob": "packages/*/skills/*/SKILL.md", "maxBytes": 24576 },
+          { "glob": "packages/*/skills/*/references/*.md", "maxBytes": 24576 }
         ]
       },
       "markdown-refs": true,

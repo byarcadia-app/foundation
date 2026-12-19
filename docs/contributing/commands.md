@@ -77,8 +77,9 @@ Its Checks then each judge the tree:
   on the line above. `tools/anti-slop/upstream/` is exempt: it stays byte-identical to upstream.
 - `decision-records`: the ADRs are numbered with no gap, and each has a title and a `status`
   ([`docs/agents/domain.md`](../agents/domain.md)).
-- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes, and `GLOSSARY.md` within
-  8192; no markdown file has a line limit.
+- `markdown-budget`: each doc in `docs/agents/` stays within 6144 bytes, `GLOSSARY.md` within 8192,
+  a Package README within 12288, and a Package skill's `SKILL.md` and each of its Topic files within
+  24576; no markdown file has a line limit.
 - `file-size-ratchet`: a file of code stays within its group's line limit: 500 for source, 2000 for
   tests. A file over it may only shrink from the count `.ai/file-size-ratchet.baseline.json`
   records; `pnpm exec dw-sdlc gate --update-baseline` tightens it.
