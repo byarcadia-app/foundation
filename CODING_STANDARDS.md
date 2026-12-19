@@ -52,12 +52,22 @@ the installed version, before you add or change a prop.
 
 - Each file of a Package's `src/` lives in the folder of its unit, named for what the unit is to the
   app, as `screen/`, `buttons/` and `settings/` are in `ui`. The root of `src/` holds the entry and
-  its test, nothing else. A new unit gets a folder, not a flat file beside the entry.
+  its test, nothing else. A new unit gets a folder, not a flat file beside the entry. The rule holds
+  for every Package, however small.
+- No folder is named for a kind of file, such as `hooks/`, `types/` or `utils/`.
+- A type lives in the unit that defines it, never in a file of shared types.
+- A Package's errors and its report policy are a unit of their own, `errors/`, not a kind of file.
+- The folder of an extra entry, such as `testing/`, `metro/` or `react/`, is named for that entry of
+  `exports`.
+- A test fake goes in `src/testing/` or `test/` by who uses it
+  ([Test fakes](docs/contributing/adding-a-package.md#test-fakes)).
 
 ## Docs and releases
 
-- A Package skill covers when to use it, setup, errors and migration; a changeset says whether the
-  change breaks.
+- A Package skill covers when to use it, setup, errors and migration, and documents each export once,
+  in a Topic file the README links to
+  ([ADR 0020](docs/adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md)).
+- A changeset says whether the change breaks.
 
 ## Authoring standards
 

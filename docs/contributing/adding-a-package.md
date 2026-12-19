@@ -10,13 +10,16 @@ The copy, `packages/<name>/`, is a private Package named `@byarcadia-app/<name>`
 `pnpm check` before its first edit ([`new-package`](../../tools/new-package/README.md#usage)). It holds
 the `package.json` fields, `imports` and `exports` of every Package, a `tsconfig.json` that
 references one config for `src` and one for the tests, a `vite.config.ts` whose `pack` spreads
-`base` from `../../pack.base.ts`, one test, and a README skeleton. Its group and Primitive go into
+`base` from `../../pack.base.ts`, a `src/` with one unit folder and its test beside the entry, a
+README skeleton, and a Package skill with one Topic file. Its group and Primitives go into
 `.ai/primitives.json`. CI copies the template and runs the Gate on the copy, so the template stays
 one the Gate accepts. From the copy:
 
-1. Replace `example`, its test and its README section with the Package's API. Code reaches a parent
-   directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#` specifier
-   carries its extension; lint enforces both. A file beside the importer is imported as `./name.ts`,
+1. Replace the `example/` unit, its test, its Topic file, its row in the README's Exports table and
+   its Primitive with the Package's API, and name the Topic file after the task it covers. Each unit gets a folder of its own
+   ([Layout](../../CODING_STANDARDS.md#layout)). Code reaches a parent directory as
+   `#src/paywall/use-offerings.ts`, never as `../`, and every relative or `#` specifier carries its
+   extension; lint enforces both. A file beside the importer is imported as `./name.ts`,
    never through its `imports` alias (`#src/name.ts` from `src/`, `#test/name.ts` from `test/`); lint
    enforces that too. A `test/` directory takes a `#test/*` entry in `imports`. `tsconfig.src.json`
    extends `../../tsconfig.package.json`. `tsconfig.test.json` extends
@@ -29,18 +32,19 @@ one the Gate accepts. From the copy:
    bundle anything from `node_modules`. Their `devDependencies` take the version the `catalog` of
    `pnpm-workspace.yaml` pins, as `catalog:`. React's and React Native's follow the oldest Expo SDK
    the Packages support ([The versions a Package is tested on](#the-versions-a-package-is-tested-on)).
-4. When the Package has a native peer, one that ships native code for iOS or Android, ship its fakes
-   as a `./testing` entry: `src/testing/index.ts`, a second `entry` of its `pack`. A Consumer App's
-   test config points the peer's name at it, and so does the Package's own. So the entry imports
-   only types from the native peer it fakes: a value import would resolve to the entry itself. Lint
+4. When a Consumer App's tests need a fake of the Package's native peer, one that ships native code
+   for iOS or Android, ship it as a `./testing` entry ([Test fakes](#test-fakes)):
+   `src/testing/index.ts`, a second `entry` of its `pack`. The app's test config points the
+   peer's name at it, and so does the Package's own. So the entry imports only types from the native
+   peer it fakes: a value import would resolve to the entry itself. Lint
    holds it. `database`'s `open-test-db.ts` imports `drizzle-orm` values, rightly: `drizzle-orm` is
    no native peer. It imports no test
-   runner either, and the build refuses one as it refuses any undeclared dependency. `payments`
-   shows the setup in its README's Testing section. A peer that ships its own test mock, such as
+   runner either, and the build refuses one as it refuses any undeclared dependency. The Testing
+   docs of `payments` show the setup. A peer that ships its own test mock, such as
    `react-native-reanimated`, gets no fake: the app's tests swap it for that mock, and the Package's
-   README lists what it calls, as `ui` does. A peer of plain JavaScript, such as
+   docs list what it calls, as `ui`'s do. A peer of plain JavaScript, such as
    `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
-   stand in for it, and the Package's README lists what it calls, as `ui` does.
+   stand in for it, and the Package's docs list what it calls, as `ui`'s do.
    A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
    `openTestDb` does: a `tsconfig.testing.json` extends `../../tsconfig.package.json` and checks it
    with Node's types, and its `pack` keeps
@@ -53,9 +57,10 @@ one the Gate accepts. From the copy:
    The Package and `tools/bundle-check` both list it as `catalog:` in their `devDependencies`. So
    the release's Metro bundle resolves the version the Package's tests run
    ([`bundle-check`](../../tools/bundle-check/README.md#the-fixture)).
-7. Write its Package skill, `skills/byarcadia-app-<name>/SKILL.md`, and give it a Primitive (see
-   [A Package skill](#a-package-skill)).
-8. In its README and skill, install each Expo SDK module, an `expo-*` package, with
+7. Write its Package skill: `skills/byarcadia-app-<name>/SKILL.md` and its Topic files (see
+   [A Package skill](#a-package-skill)). Each unit's Primitive points at the Topic file that
+   documents it.
+8. In its README and Package skill, install each Expo SDK module, an `expo-*` package, with
    `pnpm expo install`, so its version follows the app's Expo SDK, and every other dependency with
    `pnpm add`. The Gate fails on a `pnpm add`, `pnpm i` or `pnpm install` of an `expo-*` module
    ([The Gate](commands.md#the-gate)).
@@ -64,19 +69,21 @@ one the Gate accepts. From the copy:
 
 Every Package README, and the template's, opens with a title and a paragraph on what the Package
 does for an Expo app: the vendor SDK it builds on, what the app passes in, and what it gets back.
-Its sections follow, in this order:
+The README is the entry page; each export is documented once, in a Topic file of the Package skill
+([ADR 0020](../adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md)). Its sections
+follow, in this order:
 
-| section              | holds                                                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `## Install`         | the `pnpm add` line                                                                                                                         |
-| `## Peers`           | the table of peer dependencies and their ranges                                                                                             |
-| `## Setup`           | the app installs and initializes the vendor SDK once, then passes it in ([ADR 0007](../adr/0007-the-consumer-app-owns-every-vendor-sdk.md)) |
-| a section per export | what each export, or group of exports, takes and returns, and the cases a caller meets                                                      |
-| `## Errors`          | each error the Package throws or passes to `onError`: whether the app reports it or shows it, and the message                               |
-| `## Testing`         | the `./testing` entry and how an app's tests use it, or why the Package needs none                                                          |
-| `## Agent skill`     | the skill the tarball ships                                                                                                                 |
-| `## Source`          | the Source App's commit, as plain text, and the files the code is read from ([ADR 0013](../adr/0013-daylight-arc-is-the-source-app.md))     |
-| `## License`         | `MIT`                                                                                                                                       |
+| section          | holds                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `## Install`     | the `pnpm add` line                                                                                                                         |
+| `## Peers`       | the table of peer dependencies and their ranges                                                                                             |
+| `## Setup`       | the app installs and initializes the vendor SDK once, then passes it in ([ADR 0007](../adr/0007-the-consumer-app-owns-every-vendor-sdk.md)) |
+| `## Exports`     | a table with a row per export: its name, one sentence on what it does, and a link to its Topic file                                         |
+| `## Errors`      | each error the Package throws or passes to `onError`: whether the app reports it or shows it, and the message                               |
+| `## Testing`     | one paragraph on what an app's tests use, the `./testing` entry or a fake of their own, and a link to the Topic file that shows it          |
+| `## Agent skill` | the skill the tarball ships                                                                                                                 |
+| `## Source`      | the Source App's commit, as plain text, and the files the code is read from ([ADR 0013](../adr/0013-daylight-arc-is-the-source-app.md))     |
+| `## License`     | `MIT`                                                                                                                                       |
 
 A README keeps a section it has nothing to say for, with one line that says so.
 
@@ -84,6 +91,13 @@ An example in a README or a skill names its file by its path in the Layers of a 
 as `// src/infra/storage/index.ts`, and imports what another example names or what the Layers hold
 ([ADR 0012](../adr/0012-consumer-apps-lay-out-src-in-layers.md)). The ADR's Consequences say how an
 import is written. The `## Source` section keeps the Source App's own paths.
+
+## Test fakes
+
+Who uses a fake decides where it lives:
+
+- a Consumer App's tests need it: `src/testing/`, behind a `./testing` entry in `exports`;
+- only the Package's own tests use it: `test/`, which never ships.
 
 ## The versions a Package is tested on
 
@@ -139,20 +153,35 @@ skill with no setup of its own. It says:
   that kind of file, never moving one the app has;
 - which of its errors the app reports and which it shows, and how each becomes a message;
 - how to migrate between versions: by the **Breaking:** entries of `CHANGELOG.md`, which `files`
-  ships beside it.
+  ships beside it;
+- which Topic file to open for which task, one pointer line per file.
 
-The parts that repeat the README are copies of README sections that `.ai/primitives.json` points
-to, between markers that `pnpm exec dw-sdlc check skill-sections --write` fills; the Gate's
-`skill-sections` Check fails when one differs from the README ([The Gate](commands.md#the-gate)). Edit the README, never the
-copy. The `payments` skill is the example to follow.
+`SKILL.md` repeats four README sections, Install, Peers, Setup and Errors, between markers that
+`pnpm exec dw-sdlc check skill-sections --write` fills; the Gate's `skill-sections` Check fails when
+one differs from the README ([The Gate](commands.md#the-gate)).
+A Primitive's docs in `.ai/primitives.json` name each of the four. Edit the README, never the copy.
+An anchor link in a copied section targets a heading that both files hold, and the section names a
+Topic file as plain text: its relative path differs between the two. The template's skill shows the
+shape.
 
-A `SKILL.md` stays within 500 lines. Where it would pass that, each section only one branch needs
-goes to `skills/<skill>/references/<topic>.md`, one level deep, with its README markers. `SKILL.md`
-holds one pointer line per reference file, naming when to open it, and a reference file over 100
-lines opens with a table of contents. A link in a copied section targets a heading of the same
-file, so a README link into a section that lives in another file is plain text.
+A `SKILL.md` stays within 500 lines. Where it would pass that, what only one task needs moves to the
+Topic file of that task.
 
 So that an agent working in foundation reads and tries the skill before it ships, the Package adds
 a link `.claude/skills/byarcadia-app-<name>` to `../../packages/<name>/skills/byarcadia-app-<name>`.
 The `agents-map` Check accepts it through its `workspaceSkills` option
 ([The Gate](commands.md#the-gate)).
+
+### Topic files
+
+The docs of each export live in a Topic file, `skills/<skill>/references/<topic>.md`, one level deep
+([ADR 0020](../adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md)). Every Package
+with exports has at least one.
+
+- A Topic file covers one task of the app, such as the swipe pager or the haptics of `ui`, and the
+  exports that task uses. It is cut by task, never by export, and one that mixes two tasks is split.
+- It says what each export takes and returns, and the cases a caller meets.
+- It holds no README markers: it is the source of what it says.
+- Its pointer line in `SKILL.md` says when to open it.
+- It links to a section of another Topic file by a relative link.
+- One over 100 lines opens with a table of contents.

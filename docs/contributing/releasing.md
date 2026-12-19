@@ -38,9 +38,9 @@ Package and in a Tool alike:
   `@deprecated` minor before it, while no Consumer App installs that Package. Once a
   Consumer App installs it, the `@deprecated` rule above holds for it again. The **Breaking:**
   changeset names the export that goes away and its replacement.
-- **An unstable export** carries `@alpha` or `@beta` in its doc comment. The README labels it
-  `alpha` or `beta` where it documents the export. It may break in any minor, with no deprecation
-  step. Its changeset still opens with **Breaking:**.
+- **An unstable export** carries `@alpha` or `@beta` in its doc comment. A Package's
+  Topic file, or a Tool's README, labels it `alpha` or `beta` where it documents the export. It may
+  break in any minor, with no deprecation step. Its changeset still opens with **Breaking:**.
 - **A peer range that drops a version it accepted** is a breaking change too: a Consumer App on
   that version has to move it with the unit. anti-slop's exact `oxlint` peer drops one on every
   move (ADR 0008).

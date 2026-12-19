@@ -787,9 +787,17 @@
       "id": "new-package-tool",
       "name": "new-package Tool and the Package template",
       "group": "new-package",
-      "summary": "The template a Package starts from, and the command that copies it into packages/, renamed, with its Primitive",
+      "summary": "The template a Package starts from, and the command that copies it into packages/, renamed, with its Primitives",
       "code": ["tools/new-package", "templates/package"],
-      "docs": ["tools/new-package/README.md#usage", "docs/contributing/adding-a-package.md"]
+      "docs": [
+        "tools/new-package/README.md#usage",
+        "templates/package/README.md#install",
+        "templates/package/README.md#peers",
+        "templates/package/README.md#setup",
+        "templates/package/README.md#errors",
+        "docs/contributing/adding-a-package.md",
+        "docs/adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md"
+      ]
     },
     {
       "id": "biometrics-package",

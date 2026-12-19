@@ -4,12 +4,12 @@ import { dirname, join, relative } from "node:path";
 import { parseManifest } from "@byarcadia-app/tool-shared/units";
 import * as z from "zod/mini";
 
-/** The name the template holds wherever a Package's own name goes. */
+/** The name the template holds, in a file or in its path, wherever a Package's own name goes. */
 const placeholder = "package-name";
 
 const template = "templates/package";
 
-/** The template's group and Primitive, which go into the catalogue rather than into the copy. */
+/** The template's group and Primitives, which go into the catalogue rather than into the copy. */
 const templatePrimitives = "primitives.json";
 
 const catalogueFile = ".ai/primitives.json";
@@ -81,7 +81,7 @@ function serialize({ version, groups, primitives }: Catalogue): string {
 
 /**
  * Copies the template into `packages/<name>`, with `name` in place of the placeholder, and adds the
- * template's group and Primitive to the catalogue. Reads everything before it writes, so a refusal
+ * template's group and Primitives to the catalogue. Reads everything before it writes, so a refusal
  * or a failed read writes nothing. Returns the paths it wrote, for the formatter.
  */
 export function newPackage(root: string, name: string): string[] {
@@ -102,7 +102,7 @@ export function newPackage(root: string, name: string): string[] {
     .map((entry) => relative(join(root, template), join(entry.parentPath, entry.name)))
     .filter((file) => file !== templatePrimitives)
     .map((file) => ({
-      path: join(root, target, file),
+      path: join(root, target, file.replaceAll(placeholder, name)),
       content: readFileSync(join(root, template, file), "utf8").replaceAll(placeholder, name),
     }));
   for (const { path, content } of copies) {

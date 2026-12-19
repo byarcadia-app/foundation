@@ -28,10 +28,11 @@ import { example } from "@byarcadia-app/package-name";
 example("hello");
 ```
 
-## example
+## Exports
 
-`example(value)` returns `value`. A section per export, or per group of exports, says what each one
-takes and returns, and the cases a caller meets.
+| export    | what it does                | docs                                                               |
+| --------- | --------------------------- | ------------------------------------------------------------------ |
+| `example` | Returns the value it takes. | [Example](skills/byarcadia-app-package-name/references/example.md) |
 
 ## Errors
 
@@ -40,14 +41,21 @@ The Package reports nothing and shows nothing. Each error it throws, or passes t
 
 ## Testing
 
-Which fakes the app's tests pass in, or the `./testing` entry that ships them, and what each one
-holds.
+What the app's tests use: the `./testing` entry, or a fake of their own.
+[Testing](skills/byarcadia-app-package-name/references/example.md#testing) shows it.
 
 ## Agent skill
 
 The Package ships a Package skill for the Consumer App's coding agent,
 `skills/byarcadia-app-package-name/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
-app, the errors, and the migration between versions, for the version installed.
+app, the docs of each export, the errors, and the migration between versions, for the version
+installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.10.0 sync -a claude-code -y
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skill.
 
 ## Source
 
