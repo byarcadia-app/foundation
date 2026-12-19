@@ -140,6 +140,7 @@ export type {
   SettingsRowVariant,
   SettingsSectionClassNames,
   SettingsSectionProps,
+  SwitchRowClassNames,
   SwitchRowProps,
 } from "./settings/settings-section.tsx";
 export {
