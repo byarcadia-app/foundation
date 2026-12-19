@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-payments` skill. Read it to test a paywall or a restore.
 
-<!-- README.md#testing -->
-
 ## Testing
 
 `@byarcadia-app/payments/testing` gives a test the `purchases` a `PaymentsProvider` takes.
@@ -65,5 +63,3 @@ the real SDK at its root, outside the provider. The module also exports the SDK'
 | `purchasesError(code)`                                   | what the SDK throws for `code`; `PURCHASE_CANCELLED_ERROR` is a cancel                               |
 | `eligibility(productId, status)`                         | the eligibility answer for one product                                                               |
 | `freeWeek`, `discountedFirstMonth`                       | intro prices: a free trial, and a paid first month                                                   |
-
-<!-- /README.md#testing -->

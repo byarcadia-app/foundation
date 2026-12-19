@@ -109,7 +109,8 @@
         "packages/payments/README.md#install",
         "packages/payments/README.md#peers",
         "packages/payments/README.md#setup",
-        "packages/payments/README.md#store-setup",
+        "packages/payments/README.md#errors",
+        "packages/payments/skills/byarcadia-app-payments/references/store-setup.md",
         "packages/payments/CHANGELOG.md",
         "docs/adr/0013-daylight-arc-is-the-source-app.md",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
@@ -135,9 +136,8 @@
       "summary": "Takes the app's configured purchases, waits for it, guards the key, tracks the entitlement, reports via callbacks",
       "code": ["packages/payments/src/provider"],
       "docs": [
-        "packages/payments/README.md#paymentsprovider",
-        "packages/payments/README.md#usepayments",
-        "packages/payments/README.md#events"
+        "packages/payments/skills/byarcadia-app-payments/references/provider.md",
+        "packages/payments/skills/byarcadia-app-payments/references/events.md"
       ]
     },
     {
@@ -150,7 +150,10 @@
         "packages/payments/src/paywall",
         "packages/payments/src/purchase-flow"
       ],
-      "docs": ["packages/payments/README.md#hooks", "packages/payments/README.md#a-lifetime-unlock"]
+      "docs": [
+        "packages/payments/skills/byarcadia-app-payments/references/paywall.md",
+        "packages/payments/skills/byarcadia-app-payments/references/lifetime.md"
+      ]
     },
     {
       "id": "payments-errors",
@@ -166,7 +169,10 @@
       "group": "payments",
       "summary": "createFakePurchases, a fresh fake purchases per test, and the fixtures, for the Package and a Consumer App",
       "code": ["packages/payments/src/testing"],
-      "docs": ["packages/payments/README.md#testing", "docs/contributing/adding-a-package.md"]
+      "docs": [
+        "packages/payments/skills/byarcadia-app-payments/references/testing.md",
+        "docs/contributing/adding-a-package.md"
+      ]
     },
     {
       "id": "anti-slop-package",
@@ -479,7 +485,8 @@
         "packages/reminders/README.md#install",
         "packages/reminders/README.md#peers",
         "packages/reminders/README.md#setup",
-        "packages/reminders/README.md#testing",
+        "packages/reminders/README.md#errors",
+        "packages/reminders/skills/byarcadia-app-reminders/references/testing.md",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
@@ -506,9 +513,9 @@
         "packages/reminders/src/rhythm"
       ],
       "docs": [
-        "packages/reminders/README.md#createreminders",
-        "packages/reminders/README.md#permission",
-        "packages/reminders/README.md#scheduling"
+        "packages/reminders/skills/byarcadia-app-reminders/references/rhythm.md",
+        "packages/reminders/skills/byarcadia-app-reminders/references/permission.md",
+        "packages/reminders/skills/byarcadia-app-reminders/references/dated-reminders.md"
       ]
     },
     {
@@ -517,7 +524,7 @@
       "group": "reminders",
       "summary": "Schedules one notice a day before a trial ends, with the night rule, in the rhythm's queue, under its own id",
       "code": ["packages/reminders/src/trial-notice"],
-      "docs": ["packages/reminders/README.md#trial-notice"]
+      "docs": ["packages/reminders/skills/byarcadia-app-reminders/references/trial-notice.md"]
     },
     {
       "id": "reminders-notification-tap",
@@ -525,7 +532,7 @@
       "group": "reminders",
       "summary": "Counts a tap once, follows only the app's href, waits for the first-run gate, and clears the response first",
       "code": ["packages/reminders/src/notification-tap"],
-      "docs": ["packages/reminders/README.md#notification-tap"]
+      "docs": ["packages/reminders/skills/byarcadia-app-reminders/references/notification-tap.md"]
     },
     {
       "id": "reminders-rhythm",
@@ -533,7 +540,7 @@
       "group": "reminders",
       "summary": "The cadences, weekdays and wall-clock time of a rhythm, the helpers that edit one, and the zod schema it is stored with",
       "code": ["packages/reminders/src/days"],
-      "docs": ["packages/reminders/README.md#rhythms"]
+      "docs": ["packages/reminders/skills/byarcadia-app-reminders/references/rhythm.md"]
     },
     {
       "id": "dates-package",
@@ -720,12 +727,11 @@
         "packages/database/README.md#install",
         "packages/database/README.md#peers",
         "packages/database/README.md#setup",
-        "packages/database/README.md#migrations",
-        "packages/database/README.md#drizzle-studio",
-        "packages/database/README.md#query-functions",
-        "packages/database/README.md#a-full-wipe",
-        "packages/database/README.md#lint",
-        "packages/database/README.md#testing",
+        "packages/database/README.md#errors",
+        "packages/database/skills/byarcadia-app-database/references/queries.md",
+        "packages/database/skills/byarcadia-app-database/references/wipe.md",
+        "packages/database/skills/byarcadia-app-database/references/lint.md",
+        "packages/database/skills/byarcadia-app-database/references/drizzle-studio.md",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
@@ -760,7 +766,7 @@
       "summary": "Holds the app's tree back until its migrations and seed have run; reports a failure to onError and draws renderError",
       "code": ["packages/database/src/migration-gate"],
       "docs": [
-        "packages/database/README.md#the-migration-gate",
+        "packages/database/skills/byarcadia-app-database/references/migration-gate.md",
         "packages/database/README.md#errors",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
@@ -772,7 +778,7 @@
       "summary": "QueryClient options for a local database: no retry, stale at once, any network; AppState drives focusManager",
       "code": ["packages/database/src/query-client"],
       "docs": [
-        "packages/database/README.md#reads",
+        "packages/database/skills/byarcadia-app-database/references/reads.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
@@ -783,7 +789,7 @@
       "summary": "openTestDb: node:sqlite dressed as Drizzle's durable-sqlite storage, at the app's latest migration",
       "code": ["packages/database/src/testing"],
       "docs": [
-        "packages/database/README.md#testing",
+        "packages/database/skills/byarcadia-app-database/references/testing.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
@@ -794,7 +800,7 @@
       "summary": "withMigrations: adds sql to Metro's source extensions and a hash of the .sql migrations to its cacheVersion",
       "code": ["packages/database/src/metro"],
       "docs": [
-        "packages/database/README.md#migrations",
+        "packages/database/skills/byarcadia-app-database/references/migrations.md",
         "docs/adr/0013-daylight-arc-is-the-source-app.md"
       ]
     },

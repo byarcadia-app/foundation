@@ -9,8 +9,6 @@ Part of the `byarcadia-app-reminders` skill. Read it to schedule reminders whose
   - [Dated reminders](#dated-reminders)
 - [Wire a dated reminder](#wire-a-dated-reminder)
 
-<!-- README.md#scheduling -->
-
 ## Scheduling
 
 `applyReminder(setting, isPermissionGranted)` is the one writer of reminders. Each call states the
@@ -136,8 +134,6 @@ export const { applyDatedReminders, requestReminderPermission, useReminderPermis
   `DatedOnlyReminders<Content>`; with `trialNotice`, `DatedOnlyRemindersWithTrialNotice<Content>`.
 - The window still counts as held any trigger under `<idPrefix>rhythm-`, such as one an earlier
   version of the app scheduled, and nothing cancels it.
-
-<!-- /README.md#scheduling -->
 
 ## Wire a dated reminder
 

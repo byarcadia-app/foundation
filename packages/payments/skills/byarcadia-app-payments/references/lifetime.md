@@ -3,8 +3,6 @@
 Part of the `byarcadia-app-payments` skill. Read it to sell a Lifetime unlock: set it up in the
 store, and sell it on the main paywall or the rescue paywall.
 
-<!-- README.md#a-lifetime-unlock -->
-
 ## A Lifetime unlock
 
 A Lifetime unlock is a one-time purchase that grants the app's entitlement with no end date: the
@@ -64,5 +62,3 @@ const buyLifetime = (): Promise<PurchaseOutcome> =>
 
 Offer a Lifetime unlock to a person without Pro. A subscriber who buys one keeps paying for the
 subscription: neither the store nor RevenueCat cancels it, and the Package has no upgrade flow.
-
-<!-- /README.md#a-lifetime-unlock -->

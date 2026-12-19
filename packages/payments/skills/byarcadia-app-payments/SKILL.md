@@ -6,7 +6,8 @@ description: "@byarcadia-app/payments: RevenueCat in-app purchases as hooks over
 # @byarcadia-app/payments
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/payments`. Its README sections are copied from that version's README, here and in `references/`.
+`node_modules/@byarcadia-app/payments`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -42,11 +43,12 @@ never move one the app has.
 2. Install with pnpm, as the Install section below shows. `react-native-purchases` is a native module,
    so the development build needs a rebuild before it runs.
 3. Configure RevenueCat at module scope in the root layout. RevenueCat's own sample configures in a
-   `useEffect`, which runs too late here: see `PaymentsProvider` below. RevenueCat gives each store
+   `useEffect`, which runs too late here: see [Start-up](references/provider.md#start-up). RevenueCat gives each store
    its own public key; an app on both stores picks one by `Platform.OS`.
 4. Render `PaymentsProvider` around every screen that calls a hook of the Package. A callback that
    needs a context, such as an analytics hook, needs its provider above `PaymentsProvider`.
-5. Ask the owner for what only the RevenueCat dashboard knows:
+5. Ask the owner for what only the RevenueCat dashboard knows, set up as
+   [`references/store-setup.md`](references/store-setup.md) says:
    - `entitlementName`, case-sensitive;
    - the offering identifiers when they are not `default` and `rescue`.
 6. Add the key to `.env.local` as `EXPO_PUBLIC_REVENUECAT_KEY=`, and the empty variable to
@@ -156,79 +158,6 @@ dashboard and store setup.
 
 <!-- /README.md#setup -->
 
-<!-- README.md#paymentsprovider -->
-
-## PaymentsProvider
-
-| prop              | type                                    | default                                    |
-| ----------------- | --------------------------------------- | ------------------------------------------ |
-| `entitlementName` | `string`                                | required                                   |
-| `offerings`       | `{ default?: string; rescue?: string }` | `{ default: "default", rescue: "rescue" }` |
-| `devOverride`     | `boolean`                               | none: the store decides                    |
-| `callbacks`       | see below                               | none                                       |
-
-| callback                | called with                                                           | when                                                                                             |
-| ----------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `onError`               | the `cause` and `{ operation }` ([Errors](#errors))                   | each failure of the provider or a hook                                                           |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }` | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore    |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` (Events)    | each event a hook tracks                                                                         |
-| `onPurchaseApproved`    | nothing                                                               | once, when customer info grants the entitlement while a purchase that resolved `"pending"` waits |
-
-`onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
-
-Callbacks may be passed inline: the latest ones receive every event, and a new callbacks object
-never starts the provider again. A new `entitlementName` takes effect with the next customer info.
-
-### Start-up
-
-The provider never configures RevenueCat. Once it mounts, it:
-
-1. awaits `purchases.isConfigured()`. When it resolves `false`, the provider reports `INIT_FAILED`,
-   whose `cause` says to configure the SDK before rendering `PaymentsProvider`. When the
-   check throws, `INIT_FAILED` carries what it threw. Either way `initError` holds the error,
-   `isReady` stays `false`, and the provider goes no further.
-2. listens for the SDK's customer info updates and sets `isReady`. `useOfferings` starts loading.
-3. reads customer info with `purchases.getCustomerInfo()`. When the listener delivers customer info
-   first, the read's answer is dropped. A read that fails reports `CUSTOMER_INFO_FAILED`, and unless
-   customer info arrived meanwhile, `customerInfoError` holds it until some does.
-
-The provider checks once per mount. Rendered before the app's `Purchases.configure` call, it stays
-failed until it mounts again, and `useOfferings` loads nothing. So configure at module scope, as
-above: a parent's `useEffect` runs after the provider's own. On unmount the provider removes its
-listener.
-
-### Customer info
-
-Each customer info that arrives sets these fields of `usePayments()`, then calls
-`onCustomerInfoUpdated`:
-
-| field                  | from the customer info                                              |
-| ---------------------- | ------------------------------------------------------------------- |
-| `isPro`                | the entitlement named `entitlementName` is in `entitlements.active` |
-| `isInTrial`            | that entitlement's `periodType` is `TRIAL`                          |
-| `isLifetime`           | `isPro`, and that entitlement's `expirationDate` is `null`          |
-| `expirationDate`       | that entitlement's `expirationDate`, or `null` without one          |
-| `willRenew`            | that entitlement's `willRenew`, or `null` without the entitlement   |
-| `managementURL`        | its `managementURL`                                                 |
-| `isCustomerInfoLoaded` | `true`                                                              |
-| `customerInfoError`    | `null`                                                              |
-
-### devOverride
-
-In a development build, where `__DEV__` is `true`, `devOverride` stands in for the store. `isPro`
-takes its value, `isCustomerInfoLoaded` is `true`, `isInTrial` and `isLifetime` are `false`, and
-`expirationDate` and `willRenew` are `null`. `undefined` leaves the store to decide. The provider still reads customer
-info. A Release build ignores the prop, so an override the app stored never grants Pro there.
-
-### A Test Store key in a Release build
-
-`isTestStoreKeyInRelease(apiKey)` is `true` for a RevenueCat Test Store key (`test_…`) in a Release
-build, where RevenueCat aborts the app it configures with one. Skip `Purchases.configure` then: the
-provider reports `INIT_FAILED`, `useOfferings` stops loading with that error and the paywall gets no
-offers, but the app launches.
-
-<!-- /README.md#paymentsprovider -->
-
 ## Turn errors into messages
 
 Pass `onError` through `shouldReportPaymentsError`, as the Setup's `reportPayments` does. With
@@ -308,6 +237,9 @@ A purchase the person cancels resolves `"cancelled"`, and `"busy"` needs no mess
 
 ## References
 
+- [`references/store-setup.md`](references/store-setup.md): open it when the app's products, offerings or entitlement are not set up in RevenueCat and App Store Connect.
+- [`references/provider.md`](references/provider.md): open it when the app renders `PaymentsProvider`, reads the entitlement or handles a start-up that fails.
+- [`references/paywall.md`](references/paywall.md): open it when the app loads offerings, builds a paywall, or purchases or restores.
 - [`references/events.md`](references/events.md): open it when the app sends a purchase, restore or paywall event to its analytics.
 - [`references/lifetime.md`](references/lifetime.md): open it when the app sells a Lifetime unlock, in the store or on a paywall.
 - [`references/testing.md`](references/testing.md): open it when the app tests a paywall, a purchase or a restore.
@@ -381,161 +313,5 @@ keeps `"monthly" | "annual"`, so dashboards hold. `usePayments().expirationDate`
 3. Follow the changelog from 0.1.0 up, as above: 0.3.0 moves `apiKey` and `logLevel` out of the
    provider into the app's own `Purchases.configure` call, and renames the restore events.
 
-<!-- README.md#hooks -->
-
-## Hooks
-
-Every hook must be used inside `PaymentsProvider`.
-
-### usePayments
-
-| field                  | meaning                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                    |
-| `isLifetime`           | the entitlement has no end date: the person bought a Lifetime unlock                    |
-| `isReady`              | the app configured RevenueCat, and the provider listens to it                           |
-| `isCustomerInfoLoaded` | customer info has arrived, so `isPro` and `isInTrial` are known                         |
-| `expirationDate`       | when the entitlement ends, in ISO 8601; `null` without one, and `null` with no end date |
-| `willRenew`            | the entitlement renews; `false` once cancelled, `null` without one                      |
-| `initError`            | the `INIT_FAILED` error when the provider could not start                               |
-| `customerInfoError`    | the start-up read's `CUSTOMER_INFO_FAILED`; `null` once customer info arrives           |
-| `managementURL`        | the store's subscription management page; `null` without an active subscription         |
-
-`expirationDate` is `null` in two cases: with `isPro` `false`, the person has no entitlement; with
-`isPro` `true`, the entitlement has no end date, and `isLifetime` is `true`. `willRenew` does not tell
-a Lifetime unlock apart, as RevenueCat's SDKs disagree on its value for one: read `isLifetime`.
-
-`usePayments` holds entitlement state only. A purchase and a restore go through
-[`usePurchaseFlow`](#usepurchaseflow).
-
-Customer info may never arrive: offline on a fresh install, the start-up read fails with
-`CUSTOMER_INFO_FAILED`. So wait for `isCustomerInfoLoaded` where the entitlement decides what to
-show, such as a screen for Pro, and never before the whole app renders.
-
-### useOfferings
-
-```tsx
-const { isLoading, error, refetch, monthlyOffer, annualOffer, annualHasTrial } = useOfferings();
-```
-
-It loads once the provider is ready, from the offerings the provider's `offerings` prop names. Two
-options: `refetchKey` (`string | number`) loads again when it changes, and `lateAfterMs` (`number`)
-sets how long a load runs before `isLate` turns `true`.
-
-| field                              | meaning                                                                                                                                                  |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isLoading`                        | `true` from the first render until the first load settles, and during each later load; `false` at once when the provider failed to start                 |
-| `isLate`                           | a load has run `lateAfterMs` without settling, such as a price that never comes offline; `refetch` counts again; `false` without the option              |
-| `error`                            | the provider's `initError`, or else the last load's `OFFERINGS_FAILED`, which a load that succeeds clears                                                |
-| `refetch`                          | loads again, such as from a retry button                                                                                                                 |
-| `monthlyOffer`, `annualOffer`      | the `MONTHLY` and `ANNUAL` packages of the default offering                                                                                              |
-| `lifetimeOffer`                    | the `LIFETIME` package of the default offering                                                                                                           |
-| `rescueOffer`                      | the `ANNUAL` package of the rescue offering                                                                                                              |
-| `rescueLifetimeOffer`              | the `LIFETIME` package of the rescue offering                                                                                                            |
-| `monthlyHasTrial`                  | this person can still get the monthly plan's free trial                                                                                                  |
-| `annualHasTrial`                   | this person can still get the annual plan's free trial                                                                                                   |
-| `annualDiscountPercentage`         | how much the annual plan saves over a year of the monthly plan, floored; `undefined` when it saves nothing or a price is missing                         |
-| `rescueOffsetDiscountPercentage`   | how much the rescue offer saves over the annual plan, floored; `undefined` when it saves nothing or a price is missing                                   |
-| `rescueLifetimeDiscountPercentage` | how much `rescueLifetimeOffer` saves over `lifetimeOffer`, from each product's `price`, floored; `undefined` when it saves nothing or a price is missing |
-
-A load that fails reaches `onError` as `"offerings"` and keeps the offers of the last load that
-succeeded. A plan has a free trial when its product's introductory price is 0. On iOS the hook
-then asks the store with `Purchases.checkTrialOrIntroductoryPriceEligibility`, and only an
-`ELIGIBLE` answer counts: `INELIGIBLE`, `UNKNOWN`, no answer or a failed check mean no trial. A
-failed check reaches `onError` as `"trialEligibility"`, and the offers still load. Elsewhere the
-SDK cannot tell, so the free introductory price alone decides. The rescue offers and the Lifetime
-unlocks have no trial flag, and the hook never asks the store about them.
-
-### usePaywall
-
-One hook drives both paywalls. `variant` picks the main paywall, with a monthly and an annual plan,
-or the rescue paywall, which offers one discounted package: the annual plan or a Lifetime unlock.
-
-```tsx
-const { monthlyOffer, annualOffer, rescueOffer } = useOfferings();
-
-const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurchasePackage } =
-  usePaywall({
-    variant: "main",
-    monthlyOffer,
-    annualOffer,
-    termsUrl: "https://example.com/terms",
-    privacyUrl: "https://example.com/privacy",
-  });
-
-const rescue = usePaywall({ variant: "rescue", rescueOffer });
-```
-
-| option                        | meaning                                                                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `variant`                     | `"main"` or `"rescue"`                                                                                                  |
-| `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` while the chosen plan has no offer              |
-| `rescueOffer`                 | `"rescue"`: the package to sell, `rescueOffer` or `rescueLifetimeOffer`; a purchase resolves `"failed"` until it is set |
-| `onClose`                     | the close button was pressed                                                                                            |
-| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`                                            |
-
-| field                                              | meaning                                                                                  |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `isPurchasing`                                     | a purchase or a restore runs, from this screen or another                                |
-| `handlePurchasePackage`                            | buys the chosen plan, or the rescue package; resolves a `PurchaseOutcome`                |
-| `handleRestorePurchases`                           | restores, with the source `"paywall"` or `"rescue_paywall"`; resolves a `RestoreOutcome` |
-| `handleClosePress`                                 | calls `onClose`                                                                          |
-| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl` when set                                                |
-| `subscriptionType`, `handleSubscriptionTypeChange` | `"main"` only: the chosen plan, `"annual"` at first, and the call that picks             |
-
-Each handler tracks its event before it acts, a legal link's event even without its URL, and every
-event carries `is_rescue_offer`. A purchase and a restore are `usePurchaseFlow`'s: the outcome and
-the events are the ones it names, and the paywall adds no callback for them. A purchase with no offer
-for the chosen plan resolves `"failed"` with no store call, event or `onError`. The rescue paywall
-names its plan from the package's type: `"rescue"` for an `ANNUAL` package, `"rescue_lifetime"` for
-a `LIFETIME` one.
-
-### usePurchaseFlow
-
-```tsx
-const { purchase, restore, pending } = usePurchaseFlow<RestoreSource>("settings");
-
-const outcome = await restore();
-if (outcome === "nothingFound") {
-  showNotice(t("restore.nothingFound"));
-}
-```
-
-The one way to purchase or restore. `purchase(pack, plan)` takes a `PurchasesPackage` and the plan,
-which feeds the purchase events: `"monthly"`, `"annual"` or `"lifetime"` from the default offering,
-`"rescue"` or `"rescue_lifetime"` from the rescue offering. `restore()` takes nothing; the
-`source` the hook got feeds the restore events. Both resolve a named outcome and never reject.
-`pending` is `"purchase"`, `"restore"` or `null`.
-
-| action     | outcome          | when                                                                 | event tracked after the start | `onError`                                                  |
-| ---------- | ---------------- | -------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| `purchase` | `"purchased"`    | the store completed it and the entitlement is active                 | `paywall_purchase_success`    | none                                                       |
-| `purchase` | `"pending"`      | the store holds it for approval, such as Ask to Buy                  | `paywall_purchase_pending`    | none                                                       |
-| `purchase` | `"cancelled"`    | the person cancelled                                                 | `paywall_purchase_cancelled`  | none                                                       |
-| `purchase` | `"failed"`       | the store threw, or completed it with the entitlement still inactive | `paywall_purchase_failed`     | `"purchase"`: `PURCHASE_FAILED` or `PURCHASE_NOT_ENTITLED` |
-| `restore`  | `"restored"`     | the entitlement comes back                                           | `restore_purchases_success`   | none                                                       |
-| `restore`  | `"nothingFound"` | the store answered without the entitlement                           | `restore_failed`              | none                                                       |
-| `restore`  | `"failed"`       | the store threw                                                      | `restore_failed`              | `"restore"`: `RESTORE_FAILED`                              |
-| either     | `"busy"`         | another purchase or restore runs                                     | none                          | none                                                       |
-
-An action runs in this order: `pending` is set, the start event (`paywall_purchase_package` or
-`restore_purchases`) is tracked, the store is called, customer info is applied (the app's
-`onCustomerInfoUpdated`), the outcome is named and a failure reaches `onError`, the outcome event is
-tracked, `pending` clears, and the promise resolves.
-
-A `"pending"` purchase has not granted the entitlement. With Ask to Buy a parent approves it later,
-maybe on another device; the transaction then arrives through the SDK's listener, `isPro` turns
-`true`, and the provider calls `onPurchaseApproved` once. A purchase or restore that grants the
-entitlement first answers the person, and the callback is not called. The app shows the person a
-waiting state for `"pending"`, never a failure.
-
-One purchase or restore runs at a time under a `PaymentsProvider`, from any screen. A call while one
-runs, even two taps in one frame or a restore from a second screen while the paywall purchases,
-resolves `"busy"` at once: no store call, no event, no app callback and no `onError`. Show the
-person nothing for `"busy"`; the action that runs shows its own state, and `pending` says so.
-
-Each call names `RestoreSource`, the app's union of the sources it restores from, the one its
-`onTrackEvent` handler is typed with (Events). TypeScript refuses a `source` outside it,
-and any `source` in a call that names no union. `PurchaseOutcome` and `RestoreOutcome` are exported.
-
-<!-- /README.md#hooks -->
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.
