@@ -74,6 +74,19 @@ on the switch, calls `onToggle` with the value the person asks for, then plays t
 The row shows what `value` holds, so an `onToggle` that asks first, such as for Face ID, leaves the
 switch where it was until it writes.
 
+Its `classNames` take `row`, `title` and `switch`, each [merged over ui's own](#classnames). `switch`
+is the root of HeroUI's `Switch`, which is 48 × 24 pt; the thumb keeps its size.
+
+```tsx
+<SwitchRow
+  key="wifi"
+  label={t("settings.row.wifiOnly")}
+  classNames={{ row: "min-h-[50px]", switch: "h-[31px] w-[51px]" }}
+  value={isWifiOnly}
+  onToggle={setWifiOnly}
+/>
+```
+
 ### HelpSection, AppFooter and UsageSwitch
 
 Three parts every Settings screen of the apps draws alike. Each takes the app's words, addresses

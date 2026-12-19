@@ -11,9 +11,10 @@ type Ui = Awaited<ReturnType<typeof launchApp>>["ui"];
 const row = (title: string): HTMLElement =>
   screen.getByRole("button", { name: new RegExp(`^${title}`) });
 
-/** The text of each part of a row, in order. */
 /** The classes of the element that holds `text`. */
 const classesOf = (text: string): string => screen.getByText(text).className;
+
+/** The text of each part of a row, in order. */
 
 const texts = (element: HTMLElement) => [...element.children].map((child) => child.textContent);
 
@@ -228,6 +229,33 @@ describe("SwitchRow", () => {
     expect(told).toEqual([true, false]);
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
     expect(app.haptics.played).toEqual(["selection", "selection"]);
+  });
+
+  test("hands the app's classes to the row, the title and the switch", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SwitchRow
+        label="Wi-Fi only"
+        classNames={{ row: "min-h-[50px]", title: "font-serif", switch: "h-[31px] w-[51px]" }}
+        value={false}
+        onToggle={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("switch").className).toBe("gap-x-3 px-4 py-2.5 min-h-[50px]");
+    expect(classesOf("Wi-Fi only")).toBe("text-[17px] leading-[22px] text-foreground font-serif");
+    expect(screen.getByTestId("switch").className).toBe("h-[31px] w-[51px]");
+  });
+
+  test("keeps the default classes, and adds none to the switch, without classNames", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SwitchRow label="Wi-Fi only" value={false} onToggle={() => {}} />);
+
+    expect(screen.getByRole("switch").className).toBe("min-h-[52px] gap-x-3 px-4 py-2.5");
+    expect(classesOf("Wi-Fi only")).toBe("text-[17px] leading-[22px] text-foreground");
+    expect(screen.getByTestId("switch").className).toBe("");
   });
 
   test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
