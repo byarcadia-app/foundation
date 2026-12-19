@@ -1,6 +1,6 @@
 import type { PostHogOptions } from "posthog-react-native";
 
-import type { CaptureEvent } from "#src/before-send.ts";
+import type { CaptureEvent } from "#src/allowlist/before-send.ts";
 import type { AnalyticsClient } from "#src/index.ts";
 
 /** A slice of what the SDK stamps on every event before `before_send` sees it. */

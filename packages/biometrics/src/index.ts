@@ -1,9 +1,9 @@
-export { createBiometrics } from "./create-biometrics.ts";
+export { createBiometrics } from "#src/unlock/create-biometrics.ts";
 export type {
   BiometricLock,
   BiometricLockOptions,
   Biometrics,
   BiometricsConfig,
   BiometricsOperation,
-} from "./create-biometrics.ts";
-export type { LocalAuthenticationModule } from "./local-authentication-module.ts";
+} from "#src/unlock/create-biometrics.ts";
+export type { LocalAuthenticationModule } from "#src/unlock/local-authentication-module.ts";

@@ -1,10 +1,10 @@
-export { createDeviceLocation } from "./create-device-location.ts";
+export { createDeviceLocation } from "#src/location/create-device-location.ts";
 export type {
   DeviceLocation,
   DeviceLocationConfig,
   PositionReading,
-} from "./create-device-location.ts";
-export type { LocationModule, LocationPermissionResponse } from "./location-module.ts";
-export type { LocationPermission } from "./permission.ts";
-export type { DeviceLocationOnError, DeviceLocationOperation } from "./report-error.ts";
-export type { LocationPermissionState } from "./use-location-permission.ts";
+} from "#src/location/create-device-location.ts";
+export type { LocationModule, LocationPermissionResponse } from "#src/location/location-module.ts";
+export type { LocationPermission } from "#src/access/permission.ts";
+export type { DeviceLocationOnError, DeviceLocationOperation } from "#src/errors/report-error.ts";
+export type { LocationPermissionState } from "#src/permission-state/use-location-permission.ts";
