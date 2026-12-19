@@ -45,7 +45,26 @@ seven days old, as a dependency is ([ADR 0004](../../docs/adr/0004-dependencies-
 A skill joins the field when every byArcadia app uses it and a rule of `byarcadia-app-stack-rules`
 must win over it. A skill one app uses, or one that needs no rule over it, the app adds itself.
 
-## byarcadia-app-stack-rules
+## Exports
+
+The Package has no exports: it holds no code.
+
+## Errors
+
+The Package throws nothing: it holds no code. A `sync` that cannot fetch a commit says so and leaves
+the skills it had.
+
+## Testing
+
+The Package needs no fakes: it holds no code. The Gate's `skill-sections` Check reads its skills,
+and its `agents-map` Check reads the link to `byarcadia-app-stack-rules`.
+
+## Agent skill
+
+The Package ships `skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside
+`CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+
+### byarcadia-app-stack-rules
 
 The Package's own skill, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
 their advice clashes with this one's, the rules win:
@@ -60,7 +79,7 @@ their advice clashes with this one's, the rules win:
 - an agent never sends a skill's feedback to its vendor;
 - a skill's advice to start in Expo Go is skipped.
 
-## byarcadia-app-app-setup
+### byarcadia-app-app-setup
 
 The Package's skill for a new Consumer App, `skills/byarcadia-app-app-setup/`. There is no starter
 repository and no generator ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)):
@@ -77,21 +96,6 @@ The agent side, the agentic config, the Gate, the References and the `.claude` r
 `docs/adr/`, is the `writing-for-agents` and `domain-modeling` skills. The skill points at them and
 holds none of it. It does hold one command: the install of the `mattpocock/skills` engineering
 skills at a pinned commit, since the app adds them itself. Each Package's setup stays in that Package's skill.
-
-## Errors
-
-The Package throws nothing: it holds no code. A `sync` that cannot fetch a commit says so and leaves
-the skills it had.
-
-## Testing
-
-The Package needs no fakes: it holds no code. The Gate's `skill-sections` Check reads its skills,
-and its `agents-map` Check reads the link to `byarcadia-app-stack-rules`.
-
-## Agent skill
-
-The Package ships `skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside
-`CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ## Source
 

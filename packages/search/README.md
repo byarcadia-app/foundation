@@ -57,79 +57,15 @@ export function SearchResult({ text, query }: { text: string; query: string }) {
 }
 ```
 
-## foldForSearch
+## Exports
 
-`foldForSearch(value)` returns `value` folded for a comparison: decomposed, stripped of combining
-marks, with the letters decomposition leaves alone and the typographic apostrophes folded by hand,
-and lower-cased. Fold both sides of a comparison.
-
-| character           | folds to |
-| ------------------- | -------- |
-| `ł` `Ł`             | `l`      |
-| `ß` `ẞ`             | `ss`     |
-| `œ` `Œ`             | `oe`     |
-| `æ` `Æ`             | `ae`     |
-| `ø` `Ø`             | `o`      |
-| `đ` `Đ` `ð` `Ð`     | `d`      |
-| `þ` `Þ`             | `th`     |
-| `ı`                 | `i`      |
-| `ħ` `Ħ`             | `h`      |
-| `ə` `Ə`             | `e`      |
-| `‘` `’` `ʻ` `ʼ` `ʿ` | `'`      |
-| any accent mark     | removed  |
-
-- A composed `ó` and a decomposed `o` plus U+0301 fold the same.
-- iOS writes `’` for an apostrophe when smart punctuation is on, so `N’Djamena` and `n'djamena`
-  fold the same.
-- The folded text is not always as long as the source: `ß` becomes `ss`. An index into the folded
-  text is not one into the source. Ask `matchRanges` for the source's.
-- Folding runs three passes over the whole string, never a loop over characters, so it is cheap
-  enough for every row of a list. Fold the search index when the data loads, not on each keystroke.
-
-## matchRanges
-
-`matchRanges(value, needle)` returns `{ start, end }[]`: where the folded `needle` sits in the
-unfolded `value`, as indexes into `value`, so the app marks the characters a person wrote.
-
-- `needle` arrives already folded, with `foldForSearch`. An unfolded needle with a capital or an
-  accent finds nothing.
-- An empty `needle` and a `needle` with no hit return `[]`.
-- Hits are consecutive and never overlap: `aa` in `aaa` is one hit.
-- A needle that ends inside one source character covers it whole: `stras` in `Straße` marks
-  `Straß`, never half of `ß`.
-- An emoji is two UTF-16 units and a range covers both. A combining mark after a hit's last base
-  letter belongs to the hit.
-- The function folds `value` character by character to keep the map back to the source, which costs
-  more than `foldForSearch`. Call it for the rows on screen, never for every row of a long list.
-
-## excerptAround
-
-`excerptAround(value, needle, lead)` returns `value` shifted so the first hit of the folded `needle`
-sits about `lead` characters from the top, with `…` standing for what was cut. It moves the window
-and does not shorten the text: a line clamp on the text still decides where it ends.
-
-- It returns `value` unchanged when `needle` is empty, has no hit, or its first hit starts within
-  `lead` characters of the top.
-- The excerpt opens on the first word after the cut, never past the hit.
-- With no space between the cut and the hit, it cuts exactly `lead` characters before the hit.
-
-## letterOf and sectionsByLetter
-
-`letterOf(text)` returns the folded first letter of `text` in upper case, so `Łódź` is `L`, and `#`
-when that first character is not a letter: a digit, a symbol, a space or an empty text.
-
-`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, data }`
-per letter, where `letter(item)` returns the text whose first letter files the item.
-
-- It never sorts: pass `items` already in order. Sections come in the order each letter first
-  appears, and so do the items inside one.
-- `ß` folds to `ss`, so `Straße` files under `S`. A letter outside Latin, such as `Ж`, files under
-  itself.
-
-```ts
-sectionsByLetter(["Ala", "Łódź", "Adam", "9 lives"], (name) => name);
-// [{ letter: "A", data: ["Ala", "Adam"] }, { letter: "L", data: ["Łódź"] }, { letter: "#", data: ["9 lives"] }]
-```
+| export             | what it does                       | docs                                                                         |
+| ------------------ | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `foldForSearch`    | Folds text for a comparison.       | [Folding text](skills/byarcadia-app-search/references/folding.md)            |
+| `matchRanges`      | Says where a query sits in a text. | [Marking hits](skills/byarcadia-app-search/references/marking-hits.md)       |
+| `excerptAround`    | Shifts a text to its first hit.    | [Marking hits](skills/byarcadia-app-search/references/marking-hits.md)       |
+| `letterOf`         | Gives a text's first letter.       | [Letter sections](skills/byarcadia-app-search/references/letter-sections.md) |
+| `sectionsByLetter` | Splits items into letter sections. | [Letter sections](skills/byarcadia-app-search/references/letter-sections.md) |
 
 ## Errors
 
@@ -139,12 +75,12 @@ a string with nothing to fold, returns a value as for any other string.
 ## Testing
 
 The Package has no `./testing` entry: it calls no native module, so a test calls each function as
-any other. Its own tests hold Grateful Me's expected values, typed by hand.
+any other, as [Testing](skills/byarcadia-app-search/references/folding.md#testing) says.
 
 ## Agent skill
 
 The Package ships its Package skill for the Consumer App's coding agent,
-`skills/byarcadia-app-search/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app,
+`skills/byarcadia-app-search/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the docs of each export,
 which function a search needs, and the migration between versions, for the version installed. Link
 it into the app's `.agents/skills/` and `.claude/skills/` once:
 
