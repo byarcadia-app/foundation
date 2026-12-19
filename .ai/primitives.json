@@ -284,6 +284,7 @@
         "packages/storage/README.md#install",
         "packages/storage/README.md#peers",
         "packages/storage/README.md#setup",
+        "packages/storage/README.md#errors",
         "docs/adr/0009-foundation-parses-with-zod.md"
       ]
     },
@@ -306,8 +307,8 @@
       "summary": "Reads, writes and a hook over the app's MMKV instance, each value parsed with its entry's schema or read as its default",
       "code": ["packages/storage/src/registry/create-storage.ts"],
       "docs": [
-        "packages/storage/README.md#createstorage",
-        "packages/storage/README.md#reading-and-writing"
+        "packages/storage/skills/byarcadia-app-storage/references/registry.md#createstorage",
+        "packages/storage/skills/byarcadia-app-storage/references/registry.md#reading-and-writing"
       ]
     },
     {
@@ -373,6 +374,7 @@
         "packages/i18n/README.md#install",
         "packages/i18n/README.md#peers",
         "packages/i18n/README.md#setup",
+        "packages/i18n/README.md#errors",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
@@ -394,7 +396,10 @@
       "group": "i18n",
       "summary": "The options for the app's own init in the device's language, and the languages its resources hold",
       "code": ["packages/i18n/src/language/create-i18n.ts"],
-      "docs": ["packages/i18n/README.md#createi18n", "packages/i18n/README.md#the-init-options"]
+      "docs": [
+        "packages/i18n/skills/byarcadia-app-i18n/references/languages.md#createi18n",
+        "packages/i18n/skills/byarcadia-app-i18n/references/languages.md#the-init-options"
+      ]
     },
     {
       "id": "i18n-bundle-types",
@@ -402,7 +407,9 @@
       "group": "i18n",
       "summary": "Type-only checks that a language bundle holds the keys and plural forms of the source bundle",
       "code": ["packages/i18n/src/bundles/bundle-types.ts"],
-      "docs": ["packages/i18n/README.md#checking-bundles-at-compile-time"]
+      "docs": [
+        "packages/i18n/skills/byarcadia-app-i18n/references/bundle-checks.md#checking-bundles-at-compile-time"
+      ]
     },
     {
       "id": "i18n-plural-rules",
@@ -410,7 +417,7 @@
       "group": "i18n",
       "summary": "English and Polish rules, and the Intl.PluralRules shim installed where the engine cannot count a language",
       "code": ["packages/i18n/src/plurals/plural-rules.ts"],
-      "docs": ["packages/i18n/README.md#plural-rules"]
+      "docs": ["packages/i18n/skills/byarcadia-app-i18n/references/plurals.md#plural-rules"]
     },
     {
       "id": "store-review-package",
@@ -435,8 +442,8 @@
         "packages/store-review/src/errors/report-error.ts"
       ],
       "docs": [
-        "packages/store-review/README.md#createstorereview",
-        "packages/store-review/README.md#when-it-asks",
+        "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#createstorereview",
+        "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#when-it-asks",
         "packages/store-review/README.md#errors"
       ]
     },
@@ -446,7 +453,9 @@
       "group": "store-review",
       "summary": "Counts the distinct days the app opened and holds the first ask until the count is reached",
       "code": ["packages/store-review/src/days-opened/days-opened.ts"],
-      "docs": ["packages/store-review/README.md#days-opened"]
+      "docs": [
+        "packages/store-review/skills/byarcadia-app-store-review/references/days-opened.md#days-opened"
+      ]
     },
     {
       "id": "store-review-skill",
@@ -1160,7 +1169,7 @@
         "packages/data-export/README.md#install",
         "packages/data-export/README.md#peers",
         "packages/data-export/README.md#setup",
-        "packages/data-export/README.md#testing",
+        "packages/data-export/skills/byarcadia-app-data-export/references/testing.md#testing",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
@@ -1172,7 +1181,7 @@
       "summary": "Declares the file format once; writes a temp file, opens the share sheet, deletes its directory in finally",
       "code": ["packages/data-export/src/data-file/create-data-file.ts"],
       "docs": [
-        "packages/data-export/README.md#createdatafile",
+        "packages/data-export/skills/byarcadia-app-data-export/references/exporting.md#createdatafile",
         "packages/data-export/README.md#errors"
       ]
     },
@@ -1182,7 +1191,9 @@
       "group": "data-export",
       "summary": "Picks a JSON file and reads it by version: readable, older, newer, unreadable or canceled",
       "code": ["packages/data-export/src/data-file/parse-data-file.ts"],
-      "docs": ["packages/data-export/README.md#importdatafile"]
+      "docs": [
+        "packages/data-export/skills/byarcadia-app-data-export/references/importing.md#importdatafile"
+      ]
     },
     {
       "id": "data-export-skill",
@@ -1215,7 +1226,7 @@
       "group": "search",
       "summary": "Folds accents, case and letters like ł and ß so both sides of a comparison meet",
       "code": ["packages/search/src/folding/fold.ts"],
-      "docs": ["packages/search/README.md#foldforsearch"]
+      "docs": ["packages/search/skills/byarcadia-app-search/references/folding.md#foldforsearch"]
     },
     {
       "id": "search-match",
@@ -1226,7 +1237,10 @@
         "packages/search/src/matches/match-ranges.ts",
         "packages/search/src/matches/excerpt-around.ts"
       ],
-      "docs": ["packages/search/README.md#matchranges", "packages/search/README.md#excerptaround"]
+      "docs": [
+        "packages/search/skills/byarcadia-app-search/references/marking-hits.md#matchranges",
+        "packages/search/skills/byarcadia-app-search/references/marking-hits.md#excerptaround"
+      ]
     },
     {
       "id": "search-letter-sections",
@@ -1234,7 +1248,9 @@
       "group": "search",
       "summary": "Files an ordered list under the folded first letter of a name, # for what is no letter",
       "code": ["packages/search/src/letter-sections/letter-sections.ts"],
-      "docs": ["packages/search/README.md#letterof-and-sectionsbyletter"]
+      "docs": [
+        "packages/search/skills/byarcadia-app-search/references/letter-sections.md#letterof-and-sectionsbyletter"
+      ]
     },
     {
       "id": "search-skill",
@@ -1319,7 +1335,7 @@
         "packages/device-location/README.md#install",
         "packages/device-location/README.md#peers",
         "packages/device-location/README.md#setup",
-        "packages/device-location/README.md#testing",
+        "packages/device-location/skills/byarcadia-app-device-location/references/testing.md#testing",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
@@ -1346,8 +1362,9 @@
         "packages/device-location/src/access/permission.ts"
       ],
       "docs": [
-        "packages/device-location/README.md#the-permission",
-        "packages/device-location/README.md#readposition",
+        "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#createdevicelocation",
+        "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#the-permission",
+        "packages/device-location/skills/byarcadia-app-device-location/references/position.md#readposition",
         "packages/device-location/README.md#errors"
       ]
     },
@@ -1362,7 +1379,7 @@
         "packages/device-location/src/errors/report-error.ts"
       ],
       "docs": [
-        "packages/device-location/README.md#uselocationpermission",
+        "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#uselocationpermission",
         "packages/device-location/README.md#errors"
       ]
     }

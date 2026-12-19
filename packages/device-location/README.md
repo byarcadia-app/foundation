@@ -61,56 +61,18 @@ export const {
 | `location` | `LocationModule`                           | the app's module: `import * as Location from "expo-location"` |
 | `onError`  | `(cause, { operation }) => void`, optional | called for a read nobody awaits; pass it in production        |
 
-## The permission
+## Exports
 
-`readLocationPermission()` and `requestLocationPermission()` resolve a `LocationPermission`:
-
-| value      | meaning                                                                            |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `granted`  | the app may read the position                                                      |
-| `notAsked` | the person was never asked, or an Allow Once has expired                           |
-| `denied`   | the person refused, or Screen Time restricts it: the system reports both as denied |
-
-- `readLocationPermission()` asks the system every time and caches nothing, since Settings can change
-  the answer between two calls. It rejects when the system would not answer, and never calls
-  `onError`: the caller holds the promise.
-- `requestLocationPermission()` shows the system dialog, so call it only from a person's tap. When
-  the permission is granted, or the system no longer asks, it shows no dialog and resolves the
-  permission as it stands.
-
-```tsx
-const allow = async () => {
-  if ((await requestLocationPermission()) === "denied") {
-    Linking.openSettings();
-  }
-};
-```
-
-## useLocationPermission
-
-`useLocationPermission()` returns `{ permission, refresh }`:
-
-- `permission` is `null` until the first read answers, then a `LocationPermission`.
-- The hook reads on mount and at every return to the foreground, so a change made in Settings
-  reaches the screen.
-- `refresh()` reads again, as after the app's own request, and resolves what it read. Only the
-  latest read sets the state: an older read that answers late leaves it alone.
-
-## readPosition
-
-`readPosition({ timeoutMs })` takes one approximate reading, and only with the permission. It
-resolves a `PositionReading`:
-
-| `status`       | holds                   | when                                                             |
-| -------------- | ----------------------- | ---------------------------------------------------------------- |
-| `read`         | `latitude`, `longitude` | the permission was granted before and after the reading          |
-| `noPermission` |                         | the permission was missing before, during or right after reading |
-
-- `timeoutMs` bounds all of it, the permission reads included. It rejects with an `Error` that says
-  the reading timed out, so a reading with no fix never holds the next one back.
-- It rejects with the SDK's own error when the phone has no position, or when the permission would
-  not read after a failed reading.
-- A reading refused because the permission just went is `noPermission`, not a failure.
+| export                 | what it does                         | docs                                                                                     |
+| ---------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `createDeviceLocation` | Turns expo-location into four calls. | [The location permission](skills/byarcadia-app-device-location/references/permission.md) |
+| `createFakeLocation`   | Fakes expo-location in a test.       | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `GRANTED`              | A granted permission response.       | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `NOT_ASKED`            | A never-asked permission response.   | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `DENIED`               | A denied permission response.        | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `ALLOW_ONCE_EXPIRED`   | An expired Allow Once response.      | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `RESTRICTED`           | A Screen Time restricted response.   | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
+| `WARSAW`               | The position the fake reads.         | [Testing](skills/byarcadia-app-device-location/references/testing.md)                    |
 
 ## Errors
 
@@ -129,44 +91,13 @@ passes one straight to the other. It hears one operation:
 
 ## Testing
 
-`@byarcadia-app/device-location/testing` gives a test the module `createDeviceLocation` takes.
-`createFakeLocation(permission)` returns a fresh one on every call, so a screen renders on Node
-without the native module and without `vi.mock`. It imports no test runner. The app swaps
-`react-native` itself, as any React Native test on Node does. A test starts it from a permission
-response, sets what the dialog and the reading answer, and passes it in:
-
-```ts
-import {
-  createFakeLocation,
-  GRANTED,
-  NOT_ASKED,
-  WARSAW,
-} from "@byarcadia-app/device-location/testing";
-
-it("reads the position once the person allows it", async () => {
-  const location = createFakeLocation(NOT_ASKED);
-  location.answer = GRANTED;
-  const { requestLocationPermission, readPosition } = createDeviceLocation({ location });
-
-  await requestLocationPermission();
-
-  await expect(readPosition({ timeoutMs: 10_000 })).resolves.toEqual({ status: "read", ...WARSAW });
-});
-```
-
-| export                                                                   | holds                                                                        |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `GRANTED`, `NOT_ASKED`, `DENIED`                                         | permission responses; `ALLOW_ONCE_EXPIRED` and `RESTRICTED` name two of them |
-| `WARSAW`                                                                 | the position the fake reads                                                  |
-| `createFakeLocation(permission)`                                         | the module                                                                   |
-| `fake.permission`, `fake.answer`, `fake.position`, `fake.readPermission` | what a read, the dialog and a reading answer: set them                       |
-| `fake.requests`                                                          | how many times the dialog showed                                             |
+`@byarcadia-app/device-location/testing` gives a test a fake of expo-location, so a screen renders
+on Node without the native module. [Testing](skills/byarcadia-app-device-location/references/testing.md) shows it.
 
 ## Agent skill
 
 The Package ships its Package skill for the Consumer App's coding agent,
-`skills/byarcadia-app-device-location/`, beside `CHANGELOG.md`. It covers the setup in an Expo
-Router app, the errors, tests over the `./testing` fake, and the migration between versions, for the
+`skills/byarcadia-app-device-location/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the docs of each export, the errors, tests over the `./testing` fake, and the migration between versions, for the
 version installed. Link it into the app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash

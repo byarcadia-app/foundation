@@ -6,8 +6,8 @@ description: "@byarcadia-app/data-export: a versioned JSON file a person exports
 # @byarcadia-app/data-export
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/data-export`. Its README sections below are copied from that
-version's README.
+`node_modules/@byarcadia-app/data-export`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -131,73 +131,11 @@ export async function importData() {
 
 <!-- /README.md#setup -->
 
-<!-- README.md#createdatafile -->
+## Topic files
 
-## createDataFile
-
-`createDataFile({ fileSystem, version, schema, older? })` returns `{ exportDataFile, importDataFile }`.
-
-| field        | type                   |                                                                                               |
-| ------------ | ---------------------- | --------------------------------------------------------------------------------------------- |
-| `fileSystem` | module                 | the app's expo-file-system module, whole: `Directory`, `File`, `Paths.cache`, `pickFileAsync` |
-| `version`    | `number`               | the version of the shape the app writes, a whole number                                       |
-| `schema`     | zod 4 schema           | the current payload only, an object; no `version` or `exportedAt`                             |
-| `older`      | zod 4 schema, optional | the whole file an earlier version wrote; a union when there are several                       |
-
-Schemas come through `zod/v4/core`, so any zod 4 schema works, `zod/mini` included.
-
-### The envelope
-
-The Package owns the envelope `{ version, exportedAt }`. It writes it ahead of the payload and
-strips it before `schema` sees the file, so `schema` describes the payload and nothing else. A
-`version` or `exportedAt` in the payload is overwritten on export and stripped on import, so
-`schema` must not declare either field.
-
-### exportDataFile
-
-`exportDataFile({ fileName, payload, now? })` takes:
-
-| field      | type              |                                                                                 |
-| ---------- | ----------------- | ------------------------------------------------------------------------------- |
-| `fileName` | `string`          | the name the person sees in the share sheet, `.json` included                   |
-| `payload`  | `z.input<schema>` | the app's data; a `Map`, or a typed shape of an older version, fails to compile |
-| `now`      | `Date`, optional  | the time written as `exportedAt`; defaults to now                               |
-
-- The file holds `{ version, exportedAt, ...payload }` as indented JSON.
-- The file keeps the name the app gave it, in a directory of its own inside the cache, unique to
-  the call. Two exports of one file name never delete each other's file. The file is not encrypted,
-  so the Package deletes the whole directory in a `finally`, once the sheet closes, whether the
-  share succeeded or threw. The copies that remain are the ones the person chose to keep.
-- It resolves `{ shared: boolean }`: `true` when the person shared the file, `false` when they
-  dismissed the sheet. Android reports every close as a share. The app tracks the event, if it has
-  one.
-
-<!-- /README.md#createdatafile -->
-
-<!-- README.md#importdatafile -->
-
-## importDataFile
-
-`importDataFile()` opens the system picker for a JSON file and resolves one of:
-
-| result                       | when                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------- |
-| `{ kind: "canceled" }`       | the person backed out of the picker                                                 |
-| `{ kind: "readable", data }` | the file's `version` is the current one and `schema` parses its payload             |
-| `{ kind: "older", data }`    | any other file that `older` parses whole                                            |
-| `{ kind: "newer" }`          | the file's `version` is a whole number greater than the current one                 |
-| `{ kind: "unreadable" }`     | the text is not JSON, or the schema refuses the file, or there is no `older` for it |
-
-- A file of a later version reads as `newer` before any schema sees it, so an app that has not
-  updated says "update", never "damaged".
-- `data` of `readable` is the output of `schema`, so a `transform` or a default applies. `data` of
-  `older` is the output of `older` for the whole file; its `version` need not be a number, as a
-  first shape's `"1.0"` was. Turning it into the current shape stays the app's.
-- A file parses whole or not at all: a partly damaged backup is suspect, and no part of it is
-  returned.
-- `exportedAt` is not in the result.
-
-<!-- /README.md#importdatafile -->
+- [`references/exporting.md`](references/exporting.md): open it when the app declares the file with `createDataFile`, changes its version or schema, or calls `exportDataFile`.
+- [`references/importing.md`](references/importing.md): open it when the app calls `importDataFile` or handles one of its results.
+- [`references/testing.md`](references/testing.md): open it when the app tests an export or an import.
 
 <!-- README.md#errors -->
 
@@ -226,3 +164,6 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.

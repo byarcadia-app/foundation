@@ -86,65 +86,11 @@ export async function importData() {
 }
 ```
 
-## createDataFile
+## Exports
 
-`createDataFile({ fileSystem, version, schema, older? })` returns `{ exportDataFile, importDataFile }`.
-
-| field        | type                   |                                                                                               |
-| ------------ | ---------------------- | --------------------------------------------------------------------------------------------- |
-| `fileSystem` | module                 | the app's expo-file-system module, whole: `Directory`, `File`, `Paths.cache`, `pickFileAsync` |
-| `version`    | `number`               | the version of the shape the app writes, a whole number                                       |
-| `schema`     | zod 4 schema           | the current payload only, an object; no `version` or `exportedAt`                             |
-| `older`      | zod 4 schema, optional | the whole file an earlier version wrote; a union when there are several                       |
-
-Schemas come through `zod/v4/core`, so any zod 4 schema works, `zod/mini` included.
-
-### The envelope
-
-The Package owns the envelope `{ version, exportedAt }`. It writes it ahead of the payload and
-strips it before `schema` sees the file, so `schema` describes the payload and nothing else. A
-`version` or `exportedAt` in the payload is overwritten on export and stripped on import, so
-`schema` must not declare either field.
-
-### exportDataFile
-
-`exportDataFile({ fileName, payload, now? })` takes:
-
-| field      | type              |                                                                                 |
-| ---------- | ----------------- | ------------------------------------------------------------------------------- |
-| `fileName` | `string`          | the name the person sees in the share sheet, `.json` included                   |
-| `payload`  | `z.input<schema>` | the app's data; a `Map`, or a typed shape of an older version, fails to compile |
-| `now`      | `Date`, optional  | the time written as `exportedAt`; defaults to now                               |
-
-- The file holds `{ version, exportedAt, ...payload }` as indented JSON.
-- The file keeps the name the app gave it, in a directory of its own inside the cache, unique to
-  the call. Two exports of one file name never delete each other's file. The file is not encrypted,
-  so the Package deletes the whole directory in a `finally`, once the sheet closes, whether the
-  share succeeded or threw. The copies that remain are the ones the person chose to keep.
-- It resolves `{ shared: boolean }`: `true` when the person shared the file, `false` when they
-  dismissed the sheet. Android reports every close as a share. The app tracks the event, if it has
-  one.
-
-## importDataFile
-
-`importDataFile()` opens the system picker for a JSON file and resolves one of:
-
-| result                       | when                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------- |
-| `{ kind: "canceled" }`       | the person backed out of the picker                                                 |
-| `{ kind: "readable", data }` | the file's `version` is the current one and `schema` parses its payload             |
-| `{ kind: "older", data }`    | any other file that `older` parses whole                                            |
-| `{ kind: "newer" }`          | the file's `version` is a whole number greater than the current one                 |
-| `{ kind: "unreadable" }`     | the text is not JSON, or the schema refuses the file, or there is no `older` for it |
-
-- A file of a later version reads as `newer` before any schema sees it, so an app that has not
-  updated says "update", never "damaged".
-- `data` of `readable` is the output of `schema`, so a `transform` or a default applies. `data` of
-  `older` is the output of `older` for the whole file; its `version` need not be a number, as a
-  first shape's `"1.0"` was. Turning it into the current shape stays the app's.
-- A file parses whole or not at all: a partly damaged backup is suspect, and no part of it is
-  returned.
-- `exportedAt` is not in the result.
+| export           | what it does                            | docs                                                                       |
+| ---------------- | --------------------------------------- | -------------------------------------------------------------------------- |
+| `createDataFile` | Declares the file's version and schema. | [Exporting data](skills/byarcadia-app-data-export/references/exporting.md) |
 
 ## Errors
 
@@ -158,24 +104,13 @@ handler, and shows its own message.
 
 ## Testing
 
-The Package ships no `./testing` entry: it reaches the file system only through the module the app
-passes in, and `react-native` only for `Share`. In the app's tests, pass an object of type
-`DataExportFileSystem` in place of expo-file-system, and let the app's `react-native` stand-in
-answer `Share.share`.
-
-| call                 | the Package passes or reads                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `Paths.cache`        | the directory it hands to `new Directory(Paths.cache, name)`                                  |
-| `new Directory`      | reads `exists`; calls `create()` and `delete()`; its name is unique per export                |
-| `new File`           | `new File(directory, fileName)`; reads `uri`; calls `create({ overwrite: true })` and `write` |
-| `File.pickFileAsync` | `{ mimeTypes: ["application/json"] }`; reads `canceled` and `result.text()`                   |
-| `Share.share`        | `{ url: file.uri }`; reads `action` against `Share.sharedAction`                              |
+The Package ships no `./testing` entry: a test passes an object of its own in place of
+expo-file-system. [Testing](skills/byarcadia-app-data-export/references/testing.md) lists what it holds.
 
 ## Agent skill
 
 The Package ships its Package skill for the Consumer App's coding agent,
-`skills/byarcadia-app-data-export/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router
-app, the errors and the migration between versions, for the version installed. Link it into the
+`skills/byarcadia-app-data-export/`, beside `CHANGELOG.md`. It covers the setup in an Expo Router app, the docs of each export, the errors and the migration between versions, for the version installed. Link it into the
 app's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash

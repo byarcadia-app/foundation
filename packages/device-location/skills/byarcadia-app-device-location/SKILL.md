@@ -6,8 +6,8 @@ description: "@byarcadia-app/device-location: the location permission and one bo
 # @byarcadia-app/device-location
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/device-location`. Its README sections below are copied from that
-version's README.
+`node_modules/@byarcadia-app/device-location`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -106,68 +106,11 @@ export const {
 
 <!-- /README.md#setup -->
 
-<!-- README.md#the-permission -->
+## Topic files
 
-## The permission
-
-`readLocationPermission()` and `requestLocationPermission()` resolve a `LocationPermission`:
-
-| value      | meaning                                                                            |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `granted`  | the app may read the position                                                      |
-| `notAsked` | the person was never asked, or an Allow Once has expired                           |
-| `denied`   | the person refused, or Screen Time restricts it: the system reports both as denied |
-
-- `readLocationPermission()` asks the system every time and caches nothing, since Settings can change
-  the answer between two calls. It rejects when the system would not answer, and never calls
-  `onError`: the caller holds the promise.
-- `requestLocationPermission()` shows the system dialog, so call it only from a person's tap. When
-  the permission is granted, or the system no longer asks, it shows no dialog and resolves the
-  permission as it stands.
-
-```tsx
-const allow = async () => {
-  if ((await requestLocationPermission()) === "denied") {
-    Linking.openSettings();
-  }
-};
-```
-
-<!-- /README.md#the-permission -->
-
-<!-- README.md#uselocationpermission -->
-
-## useLocationPermission
-
-`useLocationPermission()` returns `{ permission, refresh }`:
-
-- `permission` is `null` until the first read answers, then a `LocationPermission`.
-- The hook reads on mount and at every return to the foreground, so a change made in Settings
-  reaches the screen.
-- `refresh()` reads again, as after the app's own request, and resolves what it read. Only the
-  latest read sets the state: an older read that answers late leaves it alone.
-
-<!-- /README.md#uselocationpermission -->
-
-<!-- README.md#readposition -->
-
-## readPosition
-
-`readPosition({ timeoutMs })` takes one approximate reading, and only with the permission. It
-resolves a `PositionReading`:
-
-| `status`       | holds                   | when                                                             |
-| -------------- | ----------------------- | ---------------------------------------------------------------- |
-| `read`         | `latitude`, `longitude` | the permission was granted before and after the reading          |
-| `noPermission` |                         | the permission was missing before, during or right after reading |
-
-- `timeoutMs` bounds all of it, the permission reads included. It rejects with an `Error` that says
-  the reading timed out, so a reading with no fix never holds the next one back.
-- It rejects with the SDK's own error when the phone has no position, or when the permission would
-  not read after a failed reading.
-- A reading refused because the permission just went is `noPermission`, not a failure.
-
-<!-- /README.md#readposition -->
+- [`references/permission.md`](references/permission.md): open it when the app asks for the location permission, reads it or shows it in settings.
+- [`references/position.md`](references/position.md): open it when the app takes the phone's position.
+- [`references/testing.md`](references/testing.md): open it when the app tests code that reads the permission or the position.
 
 <!-- README.md#errors -->
 
@@ -188,45 +131,6 @@ passes one straight to the other. It hears one operation:
 
 <!-- /README.md#errors -->
 
-<!-- README.md#testing -->
-
-## Testing
-
-`@byarcadia-app/device-location/testing` gives a test the module `createDeviceLocation` takes.
-`createFakeLocation(permission)` returns a fresh one on every call, so a screen renders on Node
-without the native module and without `vi.mock`. It imports no test runner. The app swaps
-`react-native` itself, as any React Native test on Node does. A test starts it from a permission
-response, sets what the dialog and the reading answer, and passes it in:
-
-```ts
-import {
-  createFakeLocation,
-  GRANTED,
-  NOT_ASKED,
-  WARSAW,
-} from "@byarcadia-app/device-location/testing";
-
-it("reads the position once the person allows it", async () => {
-  const location = createFakeLocation(NOT_ASKED);
-  location.answer = GRANTED;
-  const { requestLocationPermission, readPosition } = createDeviceLocation({ location });
-
-  await requestLocationPermission();
-
-  await expect(readPosition({ timeoutMs: 10_000 })).resolves.toEqual({ status: "read", ...WARSAW });
-});
-```
-
-| export                                                                   | holds                                                                        |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `GRANTED`, `NOT_ASKED`, `DENIED`                                         | permission responses; `ALLOW_ONCE_EXPIRED` and `RESTRICTED` name two of them |
-| `WARSAW`                                                                 | the position the fake reads                                                  |
-| `createFakeLocation(permission)`                                         | the module                                                                   |
-| `fake.permission`, `fake.answer`, `fake.position`, `fake.readPermission` | what a read, the dialog and a reading answer: set them                       |
-| `fake.requests`                                                          | how many times the dialog showed                                             |
-
-<!-- /README.md#testing -->
-
 ## Migrate between versions
 
 The changelog is the migration guide, and it ships in the Package:
@@ -240,3 +144,6 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.

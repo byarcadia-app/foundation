@@ -6,8 +6,8 @@ description: "@byarcadia-app/search: text folding for search, match marking and 
 # @byarcadia-app/search
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/search`. Its README sections below are copied from that version's
-README.
+`node_modules/@byarcadia-app/search`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -106,95 +106,11 @@ export function SearchResult({ text, query }: { text: string; query: string }) {
 
 <!-- /README.md#setup -->
 
-<!-- README.md#foldforsearch -->
+## Topic files
 
-## foldForSearch
-
-`foldForSearch(value)` returns `value` folded for a comparison: decomposed, stripped of combining
-marks, with the letters decomposition leaves alone and the typographic apostrophes folded by hand,
-and lower-cased. Fold both sides of a comparison.
-
-| character           | folds to |
-| ------------------- | -------- |
-| `ł` `Ł`             | `l`      |
-| `ß` `ẞ`             | `ss`     |
-| `œ` `Œ`             | `oe`     |
-| `æ` `Æ`             | `ae`     |
-| `ø` `Ø`             | `o`      |
-| `đ` `Đ` `ð` `Ð`     | `d`      |
-| `þ` `Þ`             | `th`     |
-| `ı`                 | `i`      |
-| `ħ` `Ħ`             | `h`      |
-| `ə` `Ə`             | `e`      |
-| `‘` `’` `ʻ` `ʼ` `ʿ` | `'`      |
-| any accent mark     | removed  |
-
-- A composed `ó` and a decomposed `o` plus U+0301 fold the same.
-- iOS writes `’` for an apostrophe when smart punctuation is on, so `N’Djamena` and `n'djamena`
-  fold the same.
-- The folded text is not always as long as the source: `ß` becomes `ss`. An index into the folded
-  text is not one into the source. Ask `matchRanges` for the source's.
-- Folding runs three passes over the whole string, never a loop over characters, so it is cheap
-  enough for every row of a list. Fold the search index when the data loads, not on each keystroke.
-
-<!-- /README.md#foldforsearch -->
-
-<!-- README.md#matchranges -->
-
-## matchRanges
-
-`matchRanges(value, needle)` returns `{ start, end }[]`: where the folded `needle` sits in the
-unfolded `value`, as indexes into `value`, so the app marks the characters a person wrote.
-
-- `needle` arrives already folded, with `foldForSearch`. An unfolded needle with a capital or an
-  accent finds nothing.
-- An empty `needle` and a `needle` with no hit return `[]`.
-- Hits are consecutive and never overlap: `aa` in `aaa` is one hit.
-- A needle that ends inside one source character covers it whole: `stras` in `Straße` marks
-  `Straß`, never half of `ß`.
-- An emoji is two UTF-16 units and a range covers both. A combining mark after a hit's last base
-  letter belongs to the hit.
-- The function folds `value` character by character to keep the map back to the source, which costs
-  more than `foldForSearch`. Call it for the rows on screen, never for every row of a long list.
-
-<!-- /README.md#matchranges -->
-
-<!-- README.md#excerptaround -->
-
-## excerptAround
-
-`excerptAround(value, needle, lead)` returns `value` shifted so the first hit of the folded `needle`
-sits about `lead` characters from the top, with `…` standing for what was cut. It moves the window
-and does not shorten the text: a line clamp on the text still decides where it ends.
-
-- It returns `value` unchanged when `needle` is empty, has no hit, or its first hit starts within
-  `lead` characters of the top.
-- The excerpt opens on the first word after the cut, never past the hit.
-- With no space between the cut and the hit, it cuts exactly `lead` characters before the hit.
-
-<!-- /README.md#excerptaround -->
-
-<!-- README.md#letterof-and-sectionsbyletter -->
-
-## letterOf and sectionsByLetter
-
-`letterOf(text)` returns the folded first letter of `text` in upper case, so `Łódź` is `L`, and `#`
-when that first character is not a letter: a digit, a symbol, a space or an empty text.
-
-`sectionsByLetter(items, letter)` splits `items` into `LetterSection<T>[]`, one `{ letter, data }`
-per letter, where `letter(item)` returns the text whose first letter files the item.
-
-- It never sorts: pass `items` already in order. Sections come in the order each letter first
-  appears, and so do the items inside one.
-- `ß` folds to `ss`, so `Straße` files under `S`. A letter outside Latin, such as `Ж`, files under
-  itself.
-
-```ts
-sectionsByLetter(["Ala", "Łódź", "Adam", "9 lives"], (name) => name);
-// [{ letter: "A", data: ["Ala", "Adam"] }, { letter: "L", data: ["Łódź"] }, { letter: "#", data: ["9 lives"] }]
-```
-
-<!-- /README.md#letterof-and-sectionsbyletter -->
+- [`references/folding.md`](references/folding.md): open it when the app filters or compares text, or tests code that does.
+- [`references/marking-hits.md`](references/marking-hits.md): open it when the app highlights a query in a result or shows a snippet around a hit.
+- [`references/letter-sections.md`](references/letter-sections.md): open it when the app groups a list under letters.
 
 <!-- README.md#errors -->
 
@@ -218,3 +134,6 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.

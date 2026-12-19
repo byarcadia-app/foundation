@@ -6,8 +6,8 @@ description: "@byarcadia-app/store-review: the App Store and Google Play rating 
 # @byarcadia-app/store-review
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/store-review`. Its README sections below are copied from that
-version's README.
+`node_modules/@byarcadia-app/store-review`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -39,7 +39,7 @@ never move one the app has.
 4. Ask the owner which moments may ask: where the app calls the ask, and the rule `isEligible`
    returns there. Pick a moment that went well, not launch. Ask too whether a person must have
    opened the app on a few days first: that is `daysOpened`, with an array-of-strings entry in the
-   storage registry and a `watchDaysOpened()` call at launch, as [Days opened](#days-opened) shows.
+   storage registry and a `watchDaysOpened()` call at launch, as [Days opened](references/days-opened.md#days-opened) shows.
    When the days opened are the only rule, pass no `isEligible`.
 5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate. Pass
    `onError: captureException`, and with `@byarcadia-app/error-reporting` add the Package's five
@@ -126,98 +126,10 @@ const finish = () => {
 
 <!-- /README.md#setup -->
 
-<!-- README.md#createstorereview -->
+## Topic files
 
-## createStoreReview
-
-`createStoreReview(config)` returns `{ askForStoreReviewIfDue, watchDaysOpened }`:
-
-| field              | type                                       |                                                                                                                 |
-| ------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `isAvailableAsync` | `() => Promise<boolean>`                   | `isAvailableAsync` from expo-store-review                                                                       |
-| `requestReview`    | `() => Promise<void>`                      | `requestReview` from expo-store-review                                                                          |
-| `isEligible`       | `() => boolean`, optional                  | the app's own rule for whether the moment may ask at all; without it, every moment may                          |
-| `storage`          | `{ read, write }`                          | the time of the last ask, in epoch milliseconds: `read(): number \| null`, `null` for none; `write(at: number)` |
-| `daysOpened`       | `{ count, storage }`, optional             | the distinct days the app must have been opened before the first ask; see [Days opened](#days-opened)           |
-| `onAsked`          | `() => void`, optional                     | called once an ask is spent                                                                                     |
-| `onError`          | `(cause, { operation }) => void`, optional | called with each failure, under its operation; pass it in production                                            |
-
-- `isEligible` holds what only the app knows: a count of saved moments, a later day than another
-  one-time sheet, a Premium state. The Package adds the 122 days between asks.
-- An app whose only rule is `daysOpened` passes no `isEligible`: the ask then waits only on the
-  days opened and the 122 days between asks.
-- The Package keeps no key of its own. To make the next call ask in a development build, clear the
-  stored time, and make `isEligible()` true when the app passes it.
-- `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.
-
-<!-- /README.md#createstorereview -->
-
-<!-- README.md#days-opened -->
-
-## Days opened
-
-An app that wants a person to have opened it on a few days before the first ask passes `daysOpened`:
-
-```ts
-export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
-  // ...
-  daysOpened: {
-    count: 3,
-    storage: {
-      read: () => getStored("daysOpened"),
-      write: (days) => {
-        setStored("daysOpened", [...days]);
-      },
-    },
-  },
-});
-```
-
-```tsx
-// the root layout
-useEffect(() => watchDaysOpened(), []);
-```
-
-- `storage` has the shape of the last-ask `storage`: `read(): readonly string[]`, an empty list for
-  none, and `write(days: readonly string[])`. The app keeps it as an entry of its storage registry,
-  an array of strings, `[]` by default.
-- `watchDaysOpened()` counts today now and at every return to the foreground, and returns its
-  unsubscribe. Call it once, at launch. Without `daysOpened` it records nothing.
-- A day is the device's calendar day, `YYYY-MM-DD`, and counts once. The list stops growing at
-  `count`, so storage holds at most that many keys.
-- An ask is due only once the list holds `count` days. The Package checks it before `isEligible`,
-  when the app passes one, then adds the 122 days between asks.
-- A throw from `daysOpened.storage` while it records a day goes to `onError` as `daysOpened`, or
-  without `onError` is rethrown on a later task. A throw from `storage.read` at an ask reaches the
-  caller of `askForStoreReviewIfDue`.
-
-<!-- /README.md#days-opened -->
-
-<!-- README.md#when-it-asks -->
-
-## When it asks
-
-`askForStoreReviewIfDue()` decides at the call and asks a second later:
-
-- An ask is due when the days opened reach `daysOpened.count` and `isEligible()` is true, each
-  only when the app passes it, and no ask went out in the last 122 days. iOS shows the prompt at
-  most three times in 365 days and ignores every call past that; 3 × 122 = 366, so the three
-  showings spread over the year.
-- The prompt follows 1 s after the call, never inside it. StoreKit says not to ask in response to
-  a button tap, and Expo not to ask from a button or while the person navigates.
-- Whether it is due is read at the call, so a moment that stops being eligible within the second
-  still asks.
-- At that second it asks only while `AppState.currentState` is `active` and `isAvailableAsync()`
-  resolves `true`: never on TestFlight, nor on Android without the Play Store.
-- An ask is spent once `requestReview` returns: the Package keeps the time of the call for the life
-  of the factory, writes it through `storage.write`, then calls `onAsked`. iOS never says whether
-  the prompt showed. The next call finds the ask spent, whether or not the write went through.
-- An ask skipped at that second, or a `requestReview` or `isAvailableAsync` that rejects, spends
-  nothing, and the next call asks again. iOS throws without a foreground scene, Android when Play's
-  review flow fails.
-- One ask waits at a time, so a double tap asks once.
-
-<!-- /README.md#when-it-asks -->
+- [`references/asking.md`](references/asking.md): open it when the app calls `createStoreReview` or `askForStoreReviewIfDue`, asks why the prompt did not show, or tests the ask.
+- [`references/days-opened.md`](references/days-opened.md): open it when a person must have opened the app on a few days before the first ask.
 
 <!-- README.md#errors -->
 
@@ -238,9 +150,6 @@ passes one straight to the other. It hears five operations:
   rethrown. Nothing showed, so the next call asks.
 - A throw from `storage.write`, `onAsked` or `daysOpened.storage` is the app's own. Without `onError` it is rethrown on a
   later task, where React Native's global handler, and Sentry with it, receives it.
-- Once `requestReview` returns, the ask is spent whatever the storage does: the Package keeps the
-  time of the ask for the life of the factory, and an ask is due only when both it and the stored
-  time are 122 days old.
 - A throw from `onError` itself is rethrown on a later task, and the ask carries on.
 - A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`.
 
@@ -262,3 +171,6 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.
