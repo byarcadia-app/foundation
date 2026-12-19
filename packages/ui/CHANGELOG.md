@@ -1,5 +1,13 @@
 # @byarcadia-app/ui
 
+## 0.17.3
+
+### Patch Changes
+
+- cd01eca: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-ui/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+
 ## 0.17.2
 
 ### Patch Changes

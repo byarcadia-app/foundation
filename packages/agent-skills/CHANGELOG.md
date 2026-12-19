@@ -1,5 +1,11 @@
 # @byarcadia-app/agent-skills
 
+## 0.4.4
+
+### Patch Changes
+
+- f0a8188: The README follows the outline of every Package README, with its two skills under Agent skill.
+
 ## 0.4.3
 
 ### Patch Changes
