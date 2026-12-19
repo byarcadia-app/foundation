@@ -1,0 +1,44 @@
+# Providers
+
+Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` or `UiProvider`, their props, or to find why a component throws outside them.
+
+## UiProviders and UiProvider
+
+`UiProviders` nests the providers of the app's root, outermost first: react-native-gesture-handler's
+`GestureHandlerRootView`, which a toast's swipe needs, `ReduceMotionBridge`, keyboard-controller's
+`KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`. It takes every prop of `UiProvider`,
+and `toastPlacement`, where HeroUI's toasts sit: `top` or `bottom`, HeroUI's `top` when absent.
+Under Reduce Motion it sets HeroUI's `animation: "disable-all"`, so every HeroUI animation stops,
+the press scale with them. An app that renders a provider of its own between these renders
+`UiProvider` itself, inside `HeroUINativeProvider`, which renders inside `KeyboardProvider`.
+
+The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
+feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
+wiring of its own, and never mounts a `SafeAreaProvider`.
+
+| prop                                          | what the app passes                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router`                 |
+| `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                              |
+| `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                             |
+| `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                   |
+| `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows |
+
+The Package ships no language. Uniwind scans no `node_modules`, so the stylesheet's `@source` points
+it at the Package's build. The Expo modules' versions follow the app's Expo SDK. Without a new
+development build, `react-native-keyboard-controller` fails as the app launches. `UiProvider` reads both of expo-glass-effect's gates once, as it
+mounts: neither changes while the app runs. A component of the Package that calls `openMail` or
+`openOutside`, or reads the Acknowledgements list, fills their `onError` from `UiProvider`'s.
+
+## What reads UiProvider
+
+`ScreenLayout`, `CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`,
+`usePaletteColors`, `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`,
+`useIsAx`, `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`,
+`showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`, `appVersion`, `reviewUrl`,
+`storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and `createAcknowledgements` read nothing
+from `UiProvider`; the Acknowledgements screens read it through `SettingsSheet`; a `SettingsRow`
+reads it for its `icon` or its ↗ alone. Any other component or hook used outside it throws on its
+first render: `IconButton is used outside UiProvider. Render UiProvider once, inside
+HeroUINativeProvider in the root layout.` It is a setup error for the developer, never shown to the
+person.

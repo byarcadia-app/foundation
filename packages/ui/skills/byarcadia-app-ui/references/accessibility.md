@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to gate motion or glass on Reduce Motion or Reduce Transparency.
 
-<!-- README.md#accessibility -->
-
 ## Accessibility
 
 Reduce Motion and Reduce Transparency, live. React Native answers each setting asynchronously, and
@@ -47,7 +45,7 @@ person changes the setting.
 - Each mount reads `AccessibilityInfo.isReduceMotionEnabled()` and listens for
   `reduceMotionChanged`. A change heard while the read is in flight wins over its answer.
 - A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
-  hook as `"reduceMotion"`. Called above `UiProvider`, as in the root layout, or with no `onError`,
+  hook as `"ui.reduceMotion.read"`. Called above `UiProvider`, as in the root layout, or with no `onError`,
   the rejection is dropped, and the hook still follows `reduceMotionChanged`.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts from Reanimated's `useReducedMotion()`, the value at launch.
@@ -64,7 +62,7 @@ the person changes the setting. On Android it is always `false`: React Native an
 - Each mount reads `AccessibilityInfo.isReduceTransparencyEnabled()` and listens for
   `reduceTransparencyChanged`. A change heard while the read is in flight wins over its answer.
 - A read that rejects keeps the last value and reaches the `onError` of the `UiProvider` above the
-  hook as `"reduceTransparency"`. Called above `UiProvider`, or with no `onError`, the rejection is
+  hook as `"ui.reduceTransparency.read"`. Called above `UiProvider`, or with no `onError`, the rejection is
   dropped, and the hook still follows `reduceTransparencyChanged`.
 - The hook keeps the last value it read or heard for the session, and a mount starts from it. Before
   the first answer, a mount starts at `false`: a one-frame flash of the effect costs a person who
@@ -85,5 +83,3 @@ right one again.
 
 It mounts nothing while the setting holds its launch value: a mounted `ReducedMotionConfig` logs a
 warning on every development launch.
-
-<!-- /README.md#accessibility -->

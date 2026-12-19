@@ -24,6 +24,10 @@ _Avoid_: client, host app, user
 The agent skill `byarcadia-app-<name>` a Package ships in its tarball under `skills/`, for the coding agent of a Consumer App, so it describes the version installed.
 _Avoid_: package docs, agent docs, the Package's agent skill
 
+**Topic file**:
+The part of a Package skill that covers one task of the app and the exports it uses; the README of its Package links to it.
+_Avoid_: reference, package docs
+
 **Layer**:
 One top-level folder of a Consumer App's `src/`, such as `infra/` or `modules/`, that imports only from the Layers below it. `docs/adr/0012-consumer-apps-lay-out-src-in-layers.md` lists the eight, their direction and where a file goes.
 _Avoid_: tier, slice, level
