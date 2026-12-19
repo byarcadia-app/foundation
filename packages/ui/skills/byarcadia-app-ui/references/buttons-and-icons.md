@@ -156,7 +156,7 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
   `Button`.
 - `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
   nothing calls.
-- It presses at the app's [`pressFeedback`](../SKILL.md#setup). An `animation.scale` object on the call site
+- It presses at the app's [`pressFeedback`](#press-feedback). An `animation.scale` object on the call site
   merges over it field by field, its `timingConfig` too; `highlight` and `ripple` pass as given.
   `animation={false}`, `"disabled"`, `"disable-all"`, `scale: false` and `feedbackVariant="none"`
   turn the press off.

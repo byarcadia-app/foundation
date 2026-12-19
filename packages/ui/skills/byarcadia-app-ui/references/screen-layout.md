@@ -275,7 +275,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   screen sets none of them, only where the title starts to arrive.
 - Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
   render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
-  render that passes it (Errors).
+  render that passes it ([Setup errors](#setup-errors)).
 
 ### Setup errors
 

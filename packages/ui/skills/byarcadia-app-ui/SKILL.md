@@ -14,14 +14,15 @@ from that version's README.
 Take the Package's export in place of code of the app's own:
 
 - A screen or a page sheet: `ScreenLayout`, whose slots take the insets and the keyboard; a blurred
-  header over scrolling content: `ScrollHeader`.
+  header over scrolling content: `ScrollHeader`. No `useSafeAreaInsets().right` or `px-safe` of the
+  app's own.
 - The root layout's providers: `UiProviders`.
 - A close, back or floating button: `IconButton`; a word in the chrome: `CapsuleButton`; other glass
   chrome: `GlassChromeDisc`; a labelled button: `Button`, not HeroUI's; an SF Symbol: `IconSymbol`.
 - A back row or a back that a deep link may strand: `BackHeader`, `goBackOrHome`.
 - A notice or a destructive confirm: `useAlerts`, not `Alert.alert`; a write behind a tap:
-  `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`.
-- Pages a person swipes through: `SwipePager`.
+  `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
+- Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `UsageSwitch`
   and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
 - A haptic: `createHaptics`, not `expo-haptics`; the colour scheme: `createColorScheme`, not
@@ -29,7 +30,7 @@ Take the Package's export in place of code of the app's own:
 - Reduce Motion, Reduce Transparency, large text and springs: `useReduceMotion`,
   `useReduceTransparency`, `useIsAx`, `useStacked` and `springConfig`.
 - An element an automation tool drives: its `testID`, not its translated label.
-- A palette colour for a native prop: `usePaletteColor`; the app's error tags: `UiOperation`, whole.
+- A palette colour for a native prop: `usePaletteColor`, not `useCSSVariable` parsed by hand; the app's error tags: `UiOperation`, whole.
 
 Content, cards, forms and lists stay plain HeroUI. Glass is for chrome that floats above content.
 
@@ -175,10 +176,6 @@ export function UiProviders({ children }: { children: ReactNode }) {
 }
 ```
 
-`onError` takes what `error-reporting`'s `captureException` takes, once the app's `Operation` union
-includes `UiOperation` ([Errors](#errors)). `labels` are the app's words for the alert buttons, and
-`blur` is for `ScrollHeader` alone.
-
 <!-- /README.md#setup -->
 
 ## Topic files
@@ -200,16 +197,9 @@ includes `UiOperation` ([Errors](#errors)). `labels` are the app's words for the
 
 ## Errors
 
-Every `onError` takes `(cause, { operation })`, and `operation` is a `UiOperation`: a tag
-`ui.<unit>.<event>`. Include `UiOperation` whole in the app's `Operation` union, so a new tag
-reaches its type check:
-
-```ts
-// src/infra/error-reporting/operation.ts
-import type { UiOperation } from "@byarcadia-app/ui";
-
-export type Operation = "database.migrate" | "person.create" | UiOperation;
-```
+Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureException` does.
+`operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
+`Operation` union.
 
 | `operation`                          | when                                | without `onError` |
 | ------------------------------------ | ----------------------------------- | ----------------- |
@@ -217,11 +207,12 @@ export type Operation = "database.migrate" | "person.create" | UiOperation;
 | `ui.reduceMotion.read`               | iOS rejects the read                | dropped           |
 | `ui.reduceTransparency.read`         | iOS rejects the read                | dropped           |
 | `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                | iOS cannot open the page            | dropped           |
+| `ui.openOutside.open`                | iOS cannot open a page or Rate      | dropped           |
 | `ui.openMail.unavailable`            | `onUnavailable` throws              | rethrown          |
 | `ui.helpSection.share`               | the share sheet rejects             | dropped           |
 | `ui.usageSwitch.turnOn`              | `onTurnOn` rejects                  | rethrown          |
 | `ui.usageSwitch.turnOff`             | `onTurnOff` rejects                 | rethrown          |
+| `ui.swipePager.pageChange`           | `onPageChange` throws               | rethrown          |
 | `ui.undoToast.undo`                  | `onUndo` throws                     | rethrown          |
 | `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
 
@@ -232,7 +223,8 @@ their own; every other tag goes to `UiProvider`'s. A "rethrown" throw, and a thr
 `onError`, is raised on a later task, which ends a release build, so pass `onError` in production.
 
 A component or hook that needs `UiProvider` and renders outside it throws a setup error for the
-developer; so do a misplaced `ScrollHeader` or `useScreenScroll`, and a bad `titleArrivalOffset`.
+developer; so do a misplaced `ScrollHeader` or `useScreenScroll`, a `ScrollHeader` with no `blur`, and a bad
+`titleArrivalOffset`.
 
 <!-- /README.md#errors -->
 

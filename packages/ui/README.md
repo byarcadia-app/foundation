@@ -1,11 +1,8 @@
 # @byarcadia-app/ui
 
-The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native): screen
-frame and keyboard, Liquid Glass buttons, SF Symbols, alerts and guarded writes, first run,
-settings and Acknowledgements screens, haptics, colour scheme and accessibility. The app passes its
-`Haptics`, `expo-glass-effect`, `expo-symbols`, `router`, alert labels and, optionally,
-`expo-blur` and `onError`, and gets components that read them. The Package colours only through the
-theme's tokens and runs on iOS alone.
+The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native). The app
+passes its `Haptics`, its Expo modules, `router` and alert labels, and gets screens, buttons,
+alerts and settings that read them. It colours through theme tokens and runs on iOS alone.
 
 ## Install
 
@@ -95,61 +92,84 @@ export function UiProviders({ children }: { children: ReactNode }) {
 }
 ```
 
-`onError` takes what `error-reporting`'s `captureException` takes, once the app's `Operation` union
-includes `UiOperation` ([Errors](#errors)). `labels` are the app's words for the alert buttons, and
-`blur` is for `ScrollHeader` alone.
-
 ## Exports
 
-Each Topic file covers one task.
+<!-- oxfmt-ignore -->
+| export | what it does | docs |
+| --- | --- | --- |
+| `UiProviders` | Nests the root's providers. | [root] |
+| `UiProvider` | Hands the app's modules to the Package. | [root] |
+| `ScreenLayout` | Frames a screen with insets and footer. | [layout] |
+| `screenContentClasses` | Holds the classes of screen content. | [layout] |
+| `useScreenScroll` | Feeds a list's scroll to the header. | [layout] |
+| `useKeyboardSqueeze` | Tells how far the keyboard squeezes. | [layout] |
+| `ScrollHeader` | Blurs a header over scrolled content. | [layout] |
+| `IconButton` | Draws an icon button on Liquid Glass. | [btn] |
+| `CapsuleButton` | Draws a word on Liquid Glass. | [btn] |
+| `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
+| `useLiquidGlass` | Tells whether glass renders. | [btn] |
+| `IconSymbol` | Draws an SF Symbol in a theme colour. | [btn] |
+| `Button` | Adds a haptic to HeroUI's button. | [btn] |
+| `BackHeader` | Draws a screen's back row. | [btn] |
+| `goBackOrHome` | Goes back, or home. | [btn] |
+| `useGoBackOrHome` | Binds goBackOrHome to the app's router. | [btn] |
+| `useAlerts` | Gives the alerts with the app's labels. | [alert] |
+| `showNotice` | Shows a native notice. | [alert] |
+| `showDestructiveConfirm` | Asks to confirm a destructive act. | [alert] |
+| `useGuardedWrite` | Allows one write in flight. | [alert] |
+| `UndoToast` | Offers to undo a removal. | [alert] |
+| `UNDO_MS` | Sets how long the undo toast stays. | [alert] |
+| `FirstRunGate` | Routes a first run to onboarding. | [alert] |
+| `createRedirectSystemPath` | Guards deep links with the gate. | [alert] |
+| `SettingsSection` | Draws a card of settings rows. | [set] |
+| `SettingsRow` | Draws one settings row. | [set] |
+| `SwitchRow` | Draws a row with a switch. | [set] |
+| `SettingsSheet` | Frames a screen of a page sheet. | [set] |
+| `SettingsTitle` | Draws the sheet's large title. | [set] |
+| `settingsContentClasses` | Holds the classes of sheet content. | [set] |
+| `SheetBand` | Draws the header band of a sheet. | [set] |
+| `useSheetTitle` | Fades a title into the band. | [set] |
+| `useLargeTitle` | Gives a large title's props. | [set] |
+| `HelpSection` | Draws Rate, Share and Contact rows. | [set] |
+| `AppFooter` | Draws the version and maker lines. | [set] |
+| `UsageSwitch` | Switches anonymous usage sharing. | [set] |
+| `reviewUrl` | Builds the App Store review link. | [set] |
+| `storeUrl` | Builds the App Store page link. | [set] |
+| `supportMailUrl` | Builds the support mail link. | [set] |
+| `openMail` | Opens a mail, or says it cannot. | [set] |
+| `openOutside` | Opens a page outside the app. | [set] |
+| `appVersion` | Reads the app's version. | [set] |
+| `CrashScreen` | Stands in for a crashed app. | [set] |
+| `createAcknowledgements` | Holds the app's licence list. | [ack] |
+| `acknowledgementsSchema` | Parses the licence list. | [ack] |
+| `AcknowledgementsScreen` | Lists the licences. | [ack] |
+| `LicenceScreen` | Shows one licence's text. | [ack] |
+| `FeaturedAcknowledgementsScreen` | Lists the featured works. | [ack] |
+| `AcknowledgementsContent` | Lists the licences with no sheet. | [ack] |
+| `LicenceContent` | Shows a licence with no sheet. | [ack] |
+| `FeaturedAcknowledgementsContent` | Lists featured works with no sheet. | [ack] |
+| `SwipePager` | Swipes through pages. | [pager] |
+| `createHaptics` | Plays haptics behind the app's switch. | [hap] |
+| `createColorScheme` | Stores and paints the colour scheme. | [color] |
+| `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |
+| `usePaletteColor` | Reads a theme colour for a native prop. | [color] |
+| `usePaletteColors` | Reads a list of theme colours. | [color] |
+| `useReduceMotion` | Reads Reduce Motion, live. | [a11y] |
+| `useReduceTransparency` | Reads Reduce Transparency, live. | [a11y] |
+| `ReduceMotionBridge` | Keeps Reanimated's setting live. | [a11y] |
+| `useIsAx` | Tells an accessibility text size. | [type] |
+| `useStacked` | Tells when a row's values stack. | [type] |
+| `springConfig` | Gives Reanimated a spring. | [type] |
+| `springStep` | Steps a spring by hand. | [type] |
+| `isAtRest` | Tells whether a spring settled. | [type] |
 
-| export                                        | what it does                       | docs        |
-| --------------------------------------------- | ---------------------------------- | ----------- |
-| `UiProviders`, `UiProvider`                   | The providers of the root layout.  | [providers] |
-| `ScreenLayout`, `screenContentClasses`        | Screen frame, footer, keyboard.    | [layout]    |
-| `useScreenScroll`, `useKeyboardSqueeze`       | Scroll and keyboard hooks.         | [layout]    |
-| `ScrollHeader`                                | A blurred header.                  | [layout]    |
-| `IconButton`, `CapsuleButton`                 | An icon or a word on Liquid Glass. | [buttons]   |
-| `GlassChromeDisc`, `useLiquidGlass`           | Glass chrome of the app's own.     | [buttons]   |
-| `IconSymbol`                                  | An SF Symbol tinted by the theme.  | [buttons]   |
-| `Button`                                      | HeroUI's button with a haptic.     | [buttons]   |
-| `BackHeader`                                  | A back row.                        | [buttons]   |
-| `goBackOrHome`, `useGoBackOrHome`             | A back that leads out.             | [buttons]   |
-| `useAlerts`, `showNotice`                     | A native notice.                   | [alerts]    |
-| `showDestructiveConfirm`                      | A destructive confirm.             | [alerts]    |
-| `useGuardedWrite`                             | One guarded write.                 | [alerts]    |
-| `UndoToast`, `UNDO_MS`                        | An undo toast.                     | [alerts]    |
-| `FirstRunGate`, `createRedirectSystemPath`    | First run and its deep-link guard. | [alerts]    |
-| `SettingsSection`, `SettingsRow`, `SwitchRow` | The cards and rows of settings.    | [settings]  |
-| `SettingsSheet`, `SettingsTitle`              | The screen of a page sheet.        | [settings]  |
-| `settingsContentClasses`                      | The sheet's content classes.       | [settings]  |
-| `SheetBand`, `useSheetTitle`, `useLargeTitle` | The header of another sheet.       | [settings]  |
-| `HelpSection`, `AppFooter`, `UsageSwitch`     | Help, footer, usage rows.          | [settings]  |
-| `reviewUrl`, `storeUrl`, `appVersion`         | Store links and the app version.   | [settings]  |
-| `supportMailUrl`, `openMail`, `openOutside`   | Mail and pages outside the app.    | [settings]  |
-| `CrashScreen`                                 | The crash screen.                  | [settings]  |
-| `createAcknowledgements`                      | The store of the licence list.     | [ack]       |
-| `acknowledgementsSchema`                      | The schema of the licence list.    | [ack]       |
-| `AcknowledgementsScreen`, `LicenceScreen`     | The licence list and one text.     | [ack]       |
-| `FeaturedAcknowledgementsScreen`              | The works the app is built on.     | [ack]       |
-| `AcknowledgementsContent`, `LicenceContent`   | Those two with no sheet.           | [ack]       |
-| `FeaturedAcknowledgementsContent`             | The works with no sheet.           | [ack]       |
-| `SwipePager`                                  | Pages a person swipes through.     | [pager]     |
-| `createHaptics`                               | Haptics behind the app's switch.   | [haptics]   |
-| `createColorScheme`, `COLOR_SCHEMES`          | The stored colour scheme.          | [color]     |
-| `usePaletteColor`, `usePaletteColors`         | A colour for a native prop.        | [color]     |
-| `useReduceMotion`, `useReduceTransparency`    | The live accessibility settings.   | [a11y]      |
-| `ReduceMotionBridge`                          | Live Reanimated setting.           | [a11y]      |
-| `useIsAx`, `useStacked`                       | Large text layout.                 | [type]      |
-| `springConfig`, `springStep`, `isAtRest`      | Springs that follow a gesture.     | [type]      |
-
-[providers]: skills/byarcadia-app-ui/references/providers.md
+[root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
-[buttons]: skills/byarcadia-app-ui/references/buttons-and-icons.md
-[alerts]: skills/byarcadia-app-ui/references/alerts-and-writes.md
-[settings]: skills/byarcadia-app-ui/references/settings.md
+[btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
+[alert]: skills/byarcadia-app-ui/references/alerts-and-writes.md
+[set]: skills/byarcadia-app-ui/references/settings.md
 [ack]: skills/byarcadia-app-ui/references/acknowledgements.md
-[haptics]: skills/byarcadia-app-ui/references/haptics.md
+[hap]: skills/byarcadia-app-ui/references/haptics.md
 [color]: skills/byarcadia-app-ui/references/color-scheme.md
 [a11y]: skills/byarcadia-app-ui/references/accessibility.md
 [type]: skills/byarcadia-app-ui/references/dynamic-type-and-springs.md
@@ -158,16 +178,9 @@ Each Topic file covers one task.
 
 ## Errors
 
-Every `onError` takes `(cause, { operation })`, and `operation` is a `UiOperation`: a tag
-`ui.<unit>.<event>`. Include `UiOperation` whole in the app's `Operation` union, so a new tag
-reaches its type check:
-
-```ts
-// src/infra/error-reporting/operation.ts
-import type { UiOperation } from "@byarcadia-app/ui";
-
-export type Operation = "database.migrate" | "person.create" | UiOperation;
-```
+Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureException` does.
+`operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
+`Operation` union.
 
 | `operation`                          | when                                | without `onError` |
 | ------------------------------------ | ----------------------------------- | ----------------- |
@@ -175,11 +188,12 @@ export type Operation = "database.migrate" | "person.create" | UiOperation;
 | `ui.reduceMotion.read`               | iOS rejects the read                | dropped           |
 | `ui.reduceTransparency.read`         | iOS rejects the read                | dropped           |
 | `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                | iOS cannot open the page            | dropped           |
+| `ui.openOutside.open`                | iOS cannot open a page or Rate      | dropped           |
 | `ui.openMail.unavailable`            | `onUnavailable` throws              | rethrown          |
 | `ui.helpSection.share`               | the share sheet rejects             | dropped           |
 | `ui.usageSwitch.turnOn`              | `onTurnOn` rejects                  | rethrown          |
 | `ui.usageSwitch.turnOff`             | `onTurnOff` rejects                 | rethrown          |
+| `ui.swipePager.pageChange`           | `onPageChange` throws               | rethrown          |
 | `ui.undoToast.undo`                  | `onUndo` throws                     | rethrown          |
 | `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
 
@@ -190,7 +204,8 @@ their own; every other tag goes to `UiProvider`'s. A "rethrown" throw, and a thr
 `onError`, is raised on a later task, which ends a release build, so pass `onError` in production.
 
 A component or hook that needs `UiProvider` and renders outside it throws a setup error for the
-developer; so do a misplaced `ScrollHeader` or `useScreenScroll`, and a bad `titleArrivalOffset`.
+developer; so do a misplaced `ScrollHeader` or `useScreenScroll`, a `ScrollHeader` with no `blur`, and a bad
+`titleArrivalOffset`.
 
 ## Testing
 
@@ -199,26 +214,30 @@ The Package ships no `./testing` entry: a test passes fakes of the app's modules
 
 ## Agent skill
 
-The Package ships its Package skill for the Consumer App's coding agent, `skills/byarcadia-app-ui/`,
-beside `CHANGELOG.md`. It holds the Topic files, the setup and the migration between versions, for the version installed.
-Link it into the app's `.agents/skills/` and `.claude/skills/` once:
+The tarball ships `skills/byarcadia-app-ui/` for the Consumer App's coding agent. Link it once:
 
 ```bash
 pnpm dlx skills@1.10.0 sync -a claude-code -y
 ```
 
-The link into `node_modules` follows each install.
-
 ## Source
 
-Grateful Me at `2776e746`: the buttons, `screen-layout/`, `back-header.tsx`, `navigation.ts`, the
-guarded write, alerts and first-run gate, and the rules in `docs/agents/`; at `7093192f`: haptics,
-colour scheme and accessibility; at `a97c2ec6`: `post-scroll-header.tsx`. Daylight Arc at
-`c8cac39b`: the settings rows and sheet, help links, `CrashScreen`, `use-is-ax.ts`,
-`use-stacked.ts` and `spring.ts`; at `95db3ec`: the Acknowledgements screens, with Cardpost's
-`licence-text.ts` at `60e5396`; at `44d2912`: `onboarding/pager.tsx`. Cardpost: `undo-toast.tsx`,
-`use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`, `app-footer.tsx` and
-`usage-section.tsx`. `CapsuleButton` is new to Foundation.
+- Grateful Me at `2776e746`: `icon-button.tsx`, `icon-symbol.tsx`, `button.tsx`, `back-header.tsx`,
+  `screen-layout/`, `navigation.ts`, `use-guarded-write.ts`, `alerts.ts`, `index.tsx`,
+  `+native-intent.tsx`, `system-path.ts` and the rules in `docs/agents/`.
+- Grateful Me at `7093192f`: `haptics.ts`, `color-scheme.ts`, `use-color-scheme.ts`,
+  `use-reduce-motion.ts`, `use-reduce-transparency.ts` and `app-provider.tsx`; at `a97c2ec6`:
+  `post-scroll-header.tsx`.
+- Daylight Arc at `c8cac39b`: `settings-section.tsx`, `settings-sheet.tsx`, `sheet-band.tsx`,
+  `help-rows.ts`, `links.ts`, `open-outside.ts`, `app-version.ts`, `usage-row.tsx`,
+  `crash-screen.tsx`, `database-error.tsx`, `use-is-ax.ts`, `use-stacked.ts` and `spring.ts`; at
+  `95db3ec`: `acknowledgements*.ts(x)`, `all-licences-screen.tsx`, `licence-screen.tsx`,
+  `featured.ts` and `licence-text.ts`; at `44d2912`: `pager.tsx` and `pager-rules.ts`;
+  `arc-colors.ts`.
+- Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
+  `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
+- New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
+  `pressFeedback`, `titleAccessibilityLabel` and `onTitleArrivedChange`.
 
 ## License
 

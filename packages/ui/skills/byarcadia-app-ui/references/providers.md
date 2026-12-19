@@ -16,15 +16,17 @@ The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAre
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
 wiring of its own, and never mounts a `SafeAreaProvider`.
 
-| prop                                          | what the app passes                                                         |
-| --------------------------------------------- | --------------------------------------------------------------------------- |
-| `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router` |
-| `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`              |
-| `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                             |
-| `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes   |
-| `pressFeedback`, optional                     | one press for the whole app, as `buttons-and-icons.md` shows                |
+| prop                                          | what the app passes                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router`                 |
+| `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                              |
+| `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                             |
+| `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                   |
+| `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows |
 
-The Package ships no language. `UiProvider` reads both of expo-glass-effect's gates once, as it
+The Package ships no language. Uniwind scans no `node_modules`, so the stylesheet's `@source` points
+it at the Package's build. The Expo modules' versions follow the app's Expo SDK. Without a new
+development build, `react-native-keyboard-controller` fails as the app launches. `UiProvider` reads both of expo-glass-effect's gates once, as it
 mounts: neither changes while the app runs. A component of the Package that calls `openMail` or
 `openOutside`, or reads the Acknowledgements list, fills their `onError` from `UiProvider`'s.
 
