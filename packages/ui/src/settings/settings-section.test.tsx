@@ -15,7 +15,6 @@ const row = (title: string): HTMLElement =>
 const classesOf = (text: string): string => screen.getByText(text).className;
 
 /** The text of each part of a row, in order. */
-
 const texts = (element: HTMLElement) => [...element.children].map((child) => child.textContent);
 
 describe("SettingsSection", () => {
