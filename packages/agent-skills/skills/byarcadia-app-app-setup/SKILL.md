@@ -262,20 +262,11 @@ skill: `infra/error-reporting/` with its `init.ts`, `infra/storage/`, `infra/col
 `infra/analytics/` and `infra/query-client/`. The i18next instance lives in `src/localization/`, the
 database gate in `src/db/`, and `UiProviders` and `QueryProvider` in `src/providers/`.
 
-The app's `src/providers/ui-providers.tsx` renders `ui`'s `UiProviders`, and among its props passes
-expo-router's `HeaderShownContext`, which `ScreenLayout` reads. The `byarcadia-app-ui` skill holds
-the whole file:
-
-```tsx
-// src/providers/ui-providers.tsx
-import { HeaderShownContext } from "expo-router/react-navigation";
-
-// `Providers` is ui's `UiProviders`, and `props` holds the rest of what it takes.
-<Providers {...props} headerShownContext={HeaderShownContext} />;
-```
-
-`ScreenLayout` draws no root view, so the `Stack` draws each screen's background: it takes `ui`'s
-`useScreenOptions()` in its `screenOptions`, beside the app's own
+The app's `src/providers/ui-providers.tsx` renders `ui`'s `UiProviders` and passes it
+`headerShownContext={HeaderShownContext}`, from `expo-router/react-navigation`, which `ScreenLayout`
+reads. The `byarcadia-app-ui` skill holds the whole file. `ScreenLayout` draws no root view, so each
+`Stack` draws its screens' background: it takes `ui`'s `useScreenOptions()` in its `screenOptions`,
+beside the app's own
 ([ADR 0021](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0021-screen-layout-draws-no-root-view.md)).
 
 `src/app/_layout.tsx` starts them in this order:
