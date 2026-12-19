@@ -6,8 +6,8 @@ description: "@byarcadia-app/error-reporting: Sentry error reporting that keeps 
 # @byarcadia-app/error-reporting
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/error-reporting`. Its README sections below are copied from that
-version's README.
+`node_modules/@byarcadia-app/error-reporting`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -18,7 +18,7 @@ version's README.
 
 Call `@sentry/react-native` directly for the rest of Sentry: its Expo config plugin and Metro
 config, source maps, and any option `createSentryOptions` leaves unset. The app owns the
-SDK, so every Sentry call stays in reach; [What the scrub keeps](#what-the-scrub-keeps) says what
+SDK, so every Sentry call stays in reach; `references/sentry-options.md` says what
 each one sends.
 
 ## Set it up in an Expo Router app
@@ -49,17 +49,17 @@ never move one the app has.
    breadcrumbs, which reach Sentry only once the app lists `touch` or `ui.multiClick`, or the app
    start span, once it turns tracing on, and remove it only when the owner asks.
 5. Declare the app's `Operation` union and create the reporter, in `src/infra/error-reporting/index.ts`,
-   as [The Operation union](#the-operation-union) says.
+   as `references/reporting.md` says.
 6. Leave `keptBreadcrumbCategories` at `["expo.updates"]` unless the owner names another category,
    after a check that it carries nothing a person wrote or touched.
 7. Ask the owner for the DSN, and the Sentry organization and project the config plugin uploads
    source maps to. Add the DSN to `.env.local` as `EXPO_PUBLIC_SENTRY_DSN=`, and the environment as
    `EXPO_PUBLIC_ENVIRONMENT=`, and the empty variables to `.env.example` when the app has one. An
    EAS build reads them from the EAS environment its build profile names in `eas.json`.
-8. Report what fails out of sight, as [Turn errors into messages](#turn-errors-into-messages) says:
+8. Report what fails out of sight, as `references/reporting.md` says:
    each `catch` that recovers, each promise nobody awaits, each other Package's `onError`, and the
    root layout's `ErrorBoundary`, which `createErrorBoundary` builds as
-   [createErrorBoundary](#createerrorboundary) shows. Add `"render"` to the `Operation` union, and
+   `references/crash-screen.md` shows. Add `"render"` to the `Operation` union, and
    hide the splash screen in `onReported`.
 9. Run the app's type check, then the app: in development each report logs
    `[sentry] <operation>` with the cause. A Release build with a DSN sends it to Sentry.
@@ -153,169 +153,31 @@ does add serves nothing this setup sends:
   neither `tracesSampleRate` nor `tracesSampler`, so tracing stays off.
 - Its feedback provider draws Sentry's feedback form, which the app does not show.
 
-`createErrorBoundary` catches the render errors, as [createErrorBoundary](#createerrorboundary)
-shows.
+`createErrorBoundary` catches the render errors, as
+`references/crash-screen.md` shows.
 
 <!-- /README.md#setup -->
 
-## The Operation union
+## Topic files
 
-The union is the app's own list of what can fail, and each report's only tag. Keep it in
-`src/infra/error-reporting/index.ts`, beside the reporter:
+- [`references/sentry-options.md`](references/sentry-options.md): open it when the app changes `Sentry.init` or a breadcrumb category, or asks what an event carries to Sentry.
+- [`references/reporting.md`](references/reporting.md): open it when the app reports a caught error, a rejected promise or another Package's `onError`, or adds an operation.
+- [`references/crash-screen.md`](references/crash-screen.md): open it when the app adds or changes its root `ErrorBoundary` or crash screen.
+- [`references/testing.md`](references/testing.md): open it when the app tests code that reports an error.
 
-- Name each operation of the app's own `<area>.<action>`, in kebab case, such as `post.create`
-  or `settings.export-data`. One name is one place in the app, so a Sentry search by tag finds it.
-- List a Package's operations by the Package's own bare names, such as `"purchase"` and
-  `"restore"` of `@byarcadia-app/payments`. Its `onError(cause, { operation })` goes straight to
-  `captureException` ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)), so a report carries the name the Package gave it. Each
-  Package's Errors section lists its operations.
-- Add the operation to the union first; TypeScript refuses `captureException` with a name the
-  union lacks.
-- An operation never carries a value: no id, no count, no text. The cause and its stack say the
-  rest.
-- The root layout's `ErrorBoundary`, an Expo Router export that renders in place of the layout,
-  reports with an operation of its own, such as `render`.
+<!-- README.md#errors -->
 
-<!-- README.md#createerrorreporter -->
+## Errors
 
-## createErrorReporter
-
-`createErrorReporter<Operation>()` returns an `ErrorReporter<Operation>`:
-
-| function                                 | what it does                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| `captureException(cause, { operation })` | reports `cause` to Sentry with the tag `operation`               |
-| `reportRejection(operation)`             | returns a `.catch` handler that calls `captureException` with it |
-
-- An operation is a tag, never a message: a fixed list cannot carry what a person wrote.
-- An `Error` keeps its stack. Any other thrown value is reported as an `Error` with the message
-  `A thrown non-Error value`, without the value, which may be a person's text.
-- In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
-  instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
-
-<!-- /README.md#createerrorreporter -->
-
-<!-- README.md#createerrorboundary -->
-
-## createErrorBoundary
-
-`createErrorBoundary({ reporter, renderError, onReported })` returns the component a root layout
-exports as expo-router's `ErrorBoundary`. It reports the render error once, under the operation
-`render`, and draws the app's `renderError`. The Package draws no UI of its own.
-
-| option        | type                               |                                                                           |
-| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| `reporter`    | `ErrorReporter<"render">`          | the app's reporter, whose `Operation` union includes `"render"`           |
-| `renderError` | `({ error, retry }) => ReactNode`  | the app's crash screen                                                    |
-| `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
-
-```tsx
-// src/app/_layout.tsx
-import { createErrorBoundary } from "@byarcadia-app/error-reporting";
-import * as SplashScreen from "expo-splash-screen";
-
-import { captureException, CrashScreen, reportRejection } from "@/infra/error-reporting";
-
-export const ErrorBoundary = createErrorBoundary({
-  reporter: { captureException, reportRejection },
-  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
-  onReported: () => {
-    void SplashScreen.hideAsync();
-  },
-});
-```
-
-- The boundary renders in place of the root layout, so no provider of the layout stands above
-  `renderError`: draw it with React Native primitives, and read nothing from a context.
-- The report goes out in a layout effect, in the commit that mounts the screen, before any
-  `useEffect` of the screen. A re-render with the same error, and StrictMode's second effect run,
-  report nothing; a new error reports again.
-- `retry` calls expo-router's retry. A rejection is reported under `render` through
-  `reportRejection`, so the screen awaits nothing.
-- The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
-  it; the splash overlay and the crash copy are the app's.
-- `onReported` runs also when `captureException` throws, so the splash hides whether or not Sentry
-  works. A throw from `captureException` or from `onReported` is rethrown on a later task, where
-  React Native's global handler, and Sentry with it, receives it, and the crash screen still draws.
-
-<!-- /README.md#createerrorboundary -->
-
-<!-- README.md#createsentryoptions -->
-
-## createSentryOptions
-
-| parameter                  | type                  |                                                   |
-| -------------------------- | --------------------- | ------------------------------------------------- |
-| `dsn`                      | `string \| undefined` | Sentry stays off without one                      |
-| `environment`              | `string`              | the environment each event carries                |
-| `keptBreadcrumbCategories` | `readonly string[]`   | the categories a breadcrumb needs to reach Sentry |
-
-It returns `ReactNativeOptions` with:
-
-| option                      | value                           | why                                                          |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------ |
-| `enabled`                   | `!__DEV__ && dsn !== undefined` | development logs instead of reporting                        |
-| `sampleRate`                | `1`                             | every error is sent                                          |
-| `sendDefaultPii`            | unset, which is off             | integrations attach no personal data                         |
-| `attachScreenshot`          | `false`                         | the screen shows what a person wrote                         |
-| `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device |
-| `enableAutoSessionTracking` | `true`                          | release health counts crash-free sessions                    |
-| `beforeSend`                | the scrub                       | see below                                                    |
-| `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                    |
-
-Every other option is the app's: spread the result into `Sentry.init` and add it. An app that sets
-its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
-
-### The scrub
-
-`beforeSend` changes each event before it leaves the device:
-
-- It strips the `params:` tail Drizzle appends to a failed query, from the message and from each
-  exception value. The params are what a person wrote.
-- It drops `extra`.
-- It keeps only the breadcrumbs whose category is listed.
-
-`beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
-recorded.
-
-The Setup lists only `expo.updates`. The SDK builds that category from its own strings.
-`sentry.event` repeats the previous event's message. The other categories can carry what a person
-typed or touched.
-
-<!-- /README.md#createsentryoptions -->
-
-## What the scrub keeps
-
-The scrub strips the three things [The scrub](#the-scrub) above lists, and keeps the rest as the app and the SDK
-set it: the rest of each message and exception value, the stack, every tag, `contexts`, `user`, and
-the breadcrumbs of the listed categories. So what the app puts into an event reaches Sentry:
-
-- An `Error` the app throws keeps its message. Never write what a person typed into one; name the
-  failure, and let the operation say where.
-- `Sentry.setTag`, `Sentry.setContext` and `Sentry.setUser` reach every later event. Set none of
-  them with a person's text, a name or an email.
-- Context passed as `extra`, such as `Sentry.captureException(error, { extra })`, never arrives. A
-  report that needs to say more names a narrower operation.
-
-## Turn errors into messages
-
-`captureException` reports and shows nothing; the person sees only what the app renders. Decide per
-failure:
-
-- Report a failure the person cannot fix and the app recovers from: a write that failed, a native
-  call that threw, a promise nobody awaits through `reportRejection`. Show the app's own message,
-  from its i18n strings, when the person has something to do, such as retry.
-- Show a failure the person can fix, such as being offline, without reporting it: it says nothing
-  about the code.
-- Pass another Package's `onError` straight to `captureException`, as
-  [ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md) says: `onError: captureException`. The report carries the cause and the
-  Package's bare operation, such as `"purchase"`, which the app's `Operation` union lists.
-- The root `ErrorBoundary`, built by `createErrorBoundary`, reports the render error, then renders
-  the app's crash screen with a retry. It renders in place of the root layout, so no provider of the
-  layout stands above it.
-- Throw an `Error`, never another value, so the report keeps its message and stack.
+The Package shows nothing. `captureException` and `reportRejection` send an error to Sentry tagged
+with its operation. In development, `__DEV__`, they log
+`[sentry] <operation>` with the cause and send nothing. An `Error` keeps its stack; any other
+thrown value is reported as an `Error` with the message `A thrown non-Error value`, without the
+value, which may be a person's text (`references/reporting.md`).
 
 The Package throws nothing of its own.
+
+<!-- /README.md#errors -->
 
 ## Migrate between versions
 
@@ -332,3 +194,6 @@ The changelog is the migration guide, and it ships in the Package:
 5. A version that moves the `@sentry/react-native` peer to a new major says so under **Breaking:**.
    Move Sentry with it.
 6. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.

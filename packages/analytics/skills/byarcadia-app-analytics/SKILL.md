@@ -6,8 +6,8 @@ description: "@byarcadia-app/analytics: typed PostHog analytics, where one regis
 # @byarcadia-app/analytics
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/analytics`. Its README sections below are copied from that version's
-README.
+`node_modules/@byarcadia-app/analytics`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -50,7 +50,7 @@ never move one the app has.
 
 3. Store the switch as an entry of the app's storage, on by default, as the Setup section shows.
 4. Create `src/infra/analytics/index.ts` with `createAnalytics`, the registry inline in the call, or
-   in a file beside it when the app tests it, as [Testing](#testing) shows. Ask the owner for:
+   in a file beside it when the app tests it, as `references/testing.md` shows. Ask the owner for:
    - the project's API key, and its host: `https://eu.i.posthog.com` or `https://us.i.posthog.com`;
    - the events to send, each with its props, and the person properties.
 5. Call `startAnalytics()` at module scope in the root layout, and
@@ -63,9 +63,9 @@ never move one the app has.
    `EXPO_PUBLIC_ENVIRONMENT=`, and the empty variables to `.env.example` when the app has one. An
    EAS build reads them from the EAS environment its build profile names in `eas.json`.
 8. Track the events of every other Package, as
-   [Events from another Package](#events-from-another-package) shows.
+   `references/tracking.md` shows.
 9. Point the settings switch at `turnAnalyticsOff` and `turnAnalyticsOn`, and a data wipe at
-   `resetAnalytics`, as [The switch](#the-switch) says.
+   `resetAnalytics`, as `references/switch.md` says.
 10. Run the app's type check, then the app: in development each `track` logs `[analytics] <event>`
     with its props. PostHog's activity view shows what passed the allowlist.
 
@@ -199,255 +199,25 @@ out:
 
 <!-- /README.md#setup -->
 
-<!-- README.md#createanalytics -->
+## Topic files
 
-## createAnalytics
+- [`references/registry.md`](references/registry.md): open it when the app declares an event, a prop or a person property, changes the client's options, or misses one in PostHog.
+- [`references/tracking.md`](references/tracking.md): open it when the app tracks an event or a screen, describes the person, or wires another Package's `onTrackEvent`.
+- [`references/switch.md`](references/switch.md): open it when the app adds the settings switch, or wipes its data.
+- [`references/testing.md`](references/testing.md): open it when the app tests its registry or the allowlist.
 
-`createAnalytics(config)` returns an `Analytics`, typed by the registry:
+<!-- README.md#errors -->
 
-| field              | type                                    |                                                                                 |
-| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------- |
-| `events`           | `Record<event, Record<prop, PropSpec>>` | every event the app sends and the props each carries                            |
-| `personProperties` | `Record<prop, PropSpec>`                | stamped on every later event and set on the profile                             |
-| `environment`      | `string`                                | stamped on every event                                                          |
-| `storage`          | `{ read, write }`                       | the switch in the app's storage: `read(): boolean`, `write(isEnabled: boolean)` |
-| `createClient`     | `(options) => PostHog \| null`          | builds the app's client from the options, `null` if none                        |
+## Errors
 
-A `PropSpec` is one of three kinds, and there is no `string` kind, so free text has no type to
-arrive in:
+The Package shows nothing. Tracking never fails where the person sees it.
 
-| spec                                    | value                    |
-| --------------------------------------- | ------------------------ |
-| `{ kind: "oneOf", values: ["a", "b"] }` | one of the listed values |
-| `{ kind: "boolean" }`                   | `true` or `false`        |
-| `{ kind: "integer" }`                   | a whole number           |
-
-- Declare the registry inline in the call, or as a constant `as const`, so each `oneOf` keeps its
-  values as literals.
-- A prop name keeps one kind across the events and the person properties: PostHog types a
-  property once per project. `createAnalytics` throws on a second kind.
-- No prop may be named `environment`: the allowlist stamps it on every event, and
-  `createAnalytics` throws on one.
-- `analytics_opted_out`, which `turnAnalyticsOff` sends, is the Package's own; the registry needs
-  no entry for it.
-
-### The client's options
-
-`createClient` receives `PostHogOptions` with:
-
-| option                      | value         | why                                                |
-| --------------------------- | ------------- | -------------------------------------------------- |
-| `personProfiles`            | `"always"`    | a profile per install, on the SDK's random id      |
-| `captureAppLifecycleEvents` | `true`        | installs, updates and opens, without the deep link |
-| `enableSessionReplay`       | `false`       | the screen shows what a person wrote               |
-| `disableSurveys`            | `true`        | no survey requests                                 |
-| `preloadFeatureFlags`       | `false`       | remote flags send the IP and the install's id      |
-| `sendFeatureFlagEvent`      | `false`       | as above                                           |
-| `disableRemoteFeatureFlags` | `true`        | as above, and a reset makes no request             |
-| `before_send`               | the allowlist | see below                                          |
-
-`host` and every other option are the app's: spread the options into `new PostHog` and add them.
-An app that sets its own `before_send` replaces the allowlist.
-
-<!-- /README.md#createanalytics -->
-
-## The registry decides what leaves the device
-
-The registry is the one list of what the app sends. `track` accepts only its events, and the
-allowlist, the client's `before_send`, drops every other event the client captures. So no event
-reaches PostHog that a review of the registry has not seen:
-
-- An event the app captures with the client itself, `posthog.capture("x")`, is dropped unless the
-  registry declares `x`. So is each of PostHog's own events outside [The allowlist](#the-allowlist),
-  such as `$identify` or `$autocapture`.
-- A prop the registry does not declare for that event, or for the person, is cut, and so is a value
-  its spec rejects: `1.5` for an `integer`, a string outside a `oneOf`. The event still goes.
-- A dropped event and a cut prop raise nothing, and the development log prints before the
-  allowlist runs. An event or a prop missing from PostHog points at the registry first.
-
-To add an event, declare it with its props in the registry, then call `track`; TypeScript refuses a
-`track` call before the registry has it.
-
-### Events from another Package
-
-A Package never imports this one: it hands each event to an `onTrackEvent` callback, typed by its
-own event map. Its events reach PostHog only through `track`, so the registry declares each one with
-its props, or the allowlist drops it.
-
-- `track` takes one event name at a time. A handler that receives any of the Package's events
-  switches on the name, with one `case` per event, so TypeScript narrows its params.
-- Every prop the registry declares is on every call, and is one of the three kinds: a `oneOf` takes
-  only its listed values. A Package's params fit when the registry lists every value they take.
-
-`@byarcadia-app/payments` types its events to fit. Its Events section lists each event with its
-params and shows the handler; declare each param in the registry as the kind that section names, a
-`oneOf` or a `boolean`. The handler then passes each event to `track` as it arrives:
-
-```ts
-type RestoreSource = "settings";
-
-export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): void {
-  switch (name) {
-    case "paywall_purchase_package":
-      track(name, params);
-      break;
-    case "restore_purchases":
-      track(name, params);
-      break;
-    // one case for each other event of PaymentsEventMap
-  }
-}
-```
-
-`PaymentsEvent` comes from `@byarcadia-app/payments`. The provider takes
-`callbacks={{ onTrackEvent: trackPayments }}`, and each `usePurchaseFlow<RestoreSource>` call names
-a source of the same union.
-
-<!-- README.md#tracking -->
-
-## Tracking
-
-| function                      | what it does                                                   |
-| ----------------------------- | -------------------------------------------------------------- |
-| `startAnalytics()`            | builds the client once, while the switch is on                 |
-| `track(event, props)`         | sends a registry event with the props it declares, all of them |
-| `describePerson(properties)`  | stamps them on every later event and sets them on the profile  |
-| `useScreenTracking(segments)` | sends a `$screen` per route, named by its template             |
-
-- `track` takes no props for an event that declares none.
-- In development, `__DEV__`, `track` also calls `console.info` with `[analytics] <event>` and the
-  props. It still sends.
+- `createAnalytics` throws on a registry it refuses: a prop name that takes a second kind, and a prop
+  named `environment`. It runs at module scope, so the app fails at its first launch in development.
+  Fix the registry; there is nothing to report.
 - Before the client is built, or without one, each call sends nothing and throws nothing.
-- A screen's name is its segments joined, groups kept: `(app)/post/[id]`, never the pathname. Pass
-  `useSegments()` from `expo-router`; a segment that is not a template sends nothing.
-
-### The allowlist
-
-`before_send` changes each event before it leaves the device:
-
-- It drops any event other than the registry's, `analytics_opted_out`, PostHog's five lifecycle
-  events, `$screen` and `$set`.
-- It cuts each prop to what the registry declares for that event or the person, with a value its
-  spec accepts, plus the props the SDK stamps itself, such as `$lib`, `$app_version` and `$locale`.
-  A prop a later SDK adds is cut until the Package names it.
-- `Application Updated` keeps `previous_version` and `previous_build`. The other lifecycle events,
-  `Application Opened` among them, lose every prop of their own: its `url` is the deep link.
-- `$screen_name` stays only as a route template.
-- `$set` carries only the declared person properties, and `$set_once` is dropped.
-- It stamps `environment` last, so the app's value wins. `register()` would wait for the SDK's
-  init, which the install and open events do not.
-
-<!-- /README.md#tracking -->
-
-<!-- README.md#the-switch -->
-
-## The switch
-
-| function             | what it does                                                                      |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `turnAnalyticsOff()` | writes the switch off, sends and flushes `analytics_opted_out`, then opts out     |
-| `turnAnalyticsOn()`  | writes the switch on, builds the client the launch did not, and opts back in      |
-| `resetAnalytics()`   | flushes, then gives the install a new id, and opts out again if the switch is off |
-
-- Both turns write the switch before their first `await`, so the settings switch moves at once.
-- `turnAnalyticsOff` opts out when the flush fails offline, then rejects with the failure. The
-  next launch builds no client.
-- `resetAnalytics` keeps the install's build and version, so the lifecycle events do not fire as
-  a fresh install. It keeps the described person properties too. A flush that fails offline does
-  not hold it back: the queue leaves under the new id.
-- A data wipe that clears the app's storage keeps the switch: read it before the wipe and write
-  it back after.
-
-<!-- /README.md#the-switch -->
-
-<!-- README.md#testing -->
-
-## Testing
-
-The Package ships no `./testing` entry: it takes the PostHog client from a function the app passes,
-and only types from `posthog-react-native`. So `createAnalytics` loads in a Node test, such as
-vitest's, with no React Native and no mock of the SDK. The app's own `src/infra/analytics/index.ts`
-does import the SDK, which loads React Native. To test the registry, move it out of that call into a
-file beside it:
-
-```ts
-// src/infra/analytics/registry.ts
-export const events = {
-  post_saved: {
-    is_first: { kind: "boolean" },
-    surface: { kind: "oneOf", values: ["onboarding", "composer"] },
-    area_count: { kind: "integer" },
-  },
-  post_deleted: {},
-} as const;
-
-export const personProperties = { is_premium: { kind: "boolean" } } as const;
-```
-
-`index.ts` imports both from `./registry` and passes them to `createAnalytics`, and so does the test,
-which returns a fake client from `createClient`. A fake that passes each event through
-`before_send`, as the SDK does, tests the allowlist too:
-
-```ts
-// src/infra/analytics/registry.test.ts
-import { createAnalytics } from "@byarcadia-app/analytics";
-import { expect, it } from "vitest";
-
-import { events, personProperties } from "./registry";
-
-it("sends a saved post with its props", () => {
-  const sent: unknown[] = [];
-  const { startAnalytics, track } = createAnalytics({
-    events,
-    personProperties,
-    environment: "test",
-    storage: { read: () => true, write: () => undefined },
-    createClient: (options) => {
-      const [allowlist] = [options.before_send ?? []].flat();
-      return {
-        capture: (event, properties) => {
-          sent.push(allowlist?.({ event, properties: { ...properties } }));
-        },
-        flush: async () => undefined,
-        optIn: async () => undefined,
-        optOut: async () => undefined,
-        register: async () => undefined,
-        reset: () => undefined,
-        screen: async () => undefined,
-        setPersonProperties: () => undefined,
-      };
-    },
-  });
-  startAnalytics();
-
-  track("post_saved", { is_first: true, surface: "composer", area_count: 2 });
-
-  expect(sent).toEqual([
-    {
-      event: "post_saved",
-      properties: { is_first: true, surface: "composer", area_count: 2, environment: "test" },
-    },
-  ]);
-});
-```
-
-- The allowlist returns `null` for an event it drops.
-- `track` sends nothing before `startAnalytics()`, which builds the client only while `storage.read`
-  returns `true`.
-- Without a `__DEV__` global, as in Node, `track` logs nothing. Where a test sets it to `true`,
-  `track` also calls `console.info`.
-
-<!-- /README.md#testing -->
-
-## Turn errors into messages
-
-Tracking never fails where the person sees it, as [Tracking](#tracking) says. What remains:
-
-- `createAnalytics` throws on a registry it refuses, as [createAnalytics](#createanalytics) lists.
-  It runs at module scope, so the app fails at its first launch in development. Fix the registry;
-  there is nothing to report.
-- `turnAnalyticsOff` rejects when the flush fails, offline for one. The switch is off by then and
-  the client opted out, so the person needs no message: drop the rejection, as the Setup's
+- `turnAnalyticsOff` rejects with the failure of a flush that fails offline, after it has written the
+  switch off and opted out, so the person needs no message: drop the rejection, as the Setup's
   `AnalyticsSwitch` does.
 - `turnAnalyticsOn` rejects when a function the app passed throws, `createClient` or `storage.write`
   among them, or the SDK's `optIn` rejects. The `AnalyticsSwitch` drops this one too. An app with
@@ -456,6 +226,8 @@ Tracking never fails where the person sees it, as [Tracking](#tracking) says. Wh
   `Operation` union.
 - `resetAnalytics` goes on when its flush fails, offline for one, so a data wipe still gives the
   install a new id. The wipe awaits it, and reports a rejection as above.
+
+<!-- /README.md#errors -->
 
 ## Migrate between versions
 
@@ -472,3 +244,6 @@ The changelog is the migration guide, and it ships in the Package:
 5. A change to what the allowlist keeps, such as an SDK prop it names, changes what PostHog
    receives: check the insights and dashboards that read it.
 6. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.
