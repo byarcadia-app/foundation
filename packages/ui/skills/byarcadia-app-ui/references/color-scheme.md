@@ -8,8 +8,6 @@ Part of the `byarcadia-app-ui` skill. Read it to add a colour scheme picker, to 
   - [useColorScheme](#usecolorscheme)
 - [Palette colours](#palette-colours)
 
-<!-- README.md#color-scheme -->
-
 ## Color scheme
 
 `createColorScheme(storage)` keeps the person's colour scheme, light, dark or the system's, in the
@@ -101,10 +99,6 @@ changes:
 - Read `isDark` where a class cannot reach: a native prop, a blur tint, the status bar. A
   `dark:` class follows the scheme without it.
 
-<!-- /README.md#color-scheme -->
-
-<!-- README.md#palette-colours -->
-
 ## Palette colours
 
 `usePaletteColor(token)` reads a palette token of the app's theme, such as `--color-accent`, as a
@@ -127,5 +121,3 @@ const ICON_TOKENS = ["--color-icon-bg", "--color-icon-mark"] as const;
 
 const [background, mark] = usePaletteColors(ICON_TOKENS);
 ```
-
-<!-- /README.md#palette-colours -->

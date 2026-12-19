@@ -9,10 +9,9 @@ Part of the `byarcadia-app-ui` skill. Read it to add a screen, a footer CTA, a p
   - [The side insets](#the-side-insets)
   - [Scrolling](#scrolling)
   - [ScrollHeader](#scrollheader)
-  - [The keyboard](#the-keyboard)
+  - [Setup errors](#setup-errors)
+- [The keyboard](#the-keyboard)
   - [Traps](#traps)
-
-<!-- README.md#screenlayout -->
 
 ## ScreenLayout
 
@@ -278,6 +277,17 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
   render that passes it (Errors).
 
+### Setup errors
+
+`ScrollHeader` throws two errors on its first render: outside a floating `ScreenLayout` header,
+`ScrollHeader is used outside a floating ScreenLayout header.`, and with no `blur` in `UiProvider`,
+`ScrollHeader needs the app's expo-blur.` It throws a third on any render whose
+`titleArrivalOffset` is negative, `NaN` or infinite, naming the value it got:
+`ScrollHeader's titleArrivalOffset is -1. Pass the scroll at which the title starts to arrive: a
+finite number of points, 0 or more.` `useScreenScroll` throws anywhere but in the child of a
+`scrolls="child"` `ScreenLayout`: `useScreenScroll is used outside a ScreenLayout with
+scrolls="child".` All four are errors for the developer, never shown to the person.
+
 ### The keyboard
 
 - The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
@@ -313,5 +323,3 @@ Outside a `keyboardBlock`, `useKeyboardSqueeze()` reads 0.
   `offset` adds the value to the inset, to clear something else, such as the tab bar.
 - The app mounts no `SafeAreaProvider`: expo-router mounts it, and `HeroUINativeProvider` feeds its
   insets to Uniwind.
-
-<!-- /README.md#screenlayout -->

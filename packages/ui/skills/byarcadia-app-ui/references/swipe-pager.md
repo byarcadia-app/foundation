@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to add pages a person swipes through, such as onboarding, or to keep a touch on a page from turning it.
 
-<!-- README.md#swipepager -->
-
 ## SwipePager
 
 Pages side by side, for an onboarding or any flow a person swipes through. The pages follow the
@@ -52,5 +50,3 @@ it. A claim on another page, or on a view with no box on screen yet, keeps nothi
 
 The pager measures each claimed view as the touch begins, on the UI thread, so a view that moves,
 such as one that draws in, keeps its touches wherever it stands.
-
-<!-- /README.md#swipepager -->

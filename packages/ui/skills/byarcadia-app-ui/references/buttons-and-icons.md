@@ -1,4 +1,4 @@
-# IconButton, BackHeader, test ids and goBackOrHome
+# Buttons, icons, BackHeader, test ids and goBackOrHome
 
 Part of the `byarcadia-app-ui` skill. Read it to add a close, back or floating button, a capsule or glass chrome of the app's own, a `BackHeader`, or a back that a deep link may leave with nothing under it.
 
@@ -7,11 +7,12 @@ Part of the `byarcadia-app-ui` skill. Read it to add a close, back or floating b
 - [IconButton](#iconbutton)
   - [CapsuleButton](#capsulebutton)
   - [GlassChromeDisc and useLiquidGlass](#glasschromedisc-and-useliquidglass)
+- [IconSymbol](#iconsymbol)
+- [Button](#button)
+- [Press feedback](#press-feedback)
 - [BackHeader](#backheader)
 - [Test ids](#test-ids)
 - [goBackOrHome](#gobackorhome)
-
-<!-- README.md#iconbutton -->
 
 ## IconButton
 
@@ -118,9 +119,80 @@ glass cannot render, the disc is the surface behind a hairline.
 `useLiquidGlass()` returns whether Liquid Glass renders now: both gates hold and Reduce
 Transparency is off. The app's own chrome reads it to choose its path the way the button does.
 
-<!-- /README.md#iconbutton -->
+## IconSymbol
 
-<!-- README.md#backheader -->
+`<IconSymbol name size weight color />` renders an SF Symbol through the app's `SymbolView`, tinted
+with a HeroUI theme colour. `tintColor` is a native prop no class reaches, so the Package reads the
+colour's value with HeroUI's `useThemeColor`, and the symbol follows the theme and its colour
+scheme.
+
+```tsx
+<IconSymbol name="checkmark" size={18} color="accent" />
+```
+
+| prop     | default        | what it does                              |
+| -------- | -------------- | ----------------------------------------- |
+| `name`   | required       | the SF Symbol name                        |
+| `size`   | `24`           | the point size, scaled natively           |
+| `weight` | `"regular"`    | the symbol's weight                       |
+| `color`  | `"foreground"` | a HeroUI `ThemeColor`, never a raw colour |
+
+## Button
+
+`Button` is HeroUI's `Button`, its props untouched, with the provider's `haptics.light()` on each
+press, before the app's `onPress`. `Button.Label` is HeroUI's, beside it. A filled call to action
+is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, never from
+`heroui-native`.
+
+```tsx
+<Button onPress={() => router.push("/post/new")}>
+  <Button.Label>{t("home.cta")}</Button.Label>
+</Button>
+```
+
+- A disabled button takes no press, so it plays no haptic.
+- The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
+- `IconButton` plays its own haptic, by size, and `CapsuleButton` the `light` one; neither wraps
+  `Button`.
+- `onPress` takes a function alone: HeroUI's prop also admits a Reanimated `SharedValue`, which
+  nothing calls.
+- It presses at the app's [`pressFeedback`](../SKILL.md#setup). An `animation.scale` object on the call site
+  merges over it field by field, its `timingConfig` too; `highlight` and `ripple` pass as given.
+  `animation={false}`, `"disabled"`, `"disable-all"`, `scale: false` and `feedbackVariant="none"`
+  turn the press off.
+
+## Press feedback
+
+`pressFeedback` is optional and sets the press of every HeroUI pressable once, for the whole app.
+HeroUI's own config can only turn every animation off, and it reads the press per component, from
+each one's `animation` prop. `UiProvider` takes the app's value, and the Package hands it to
+[`Button`](#button), to the fallback and `plain` variant of `IconButton`, to
+`CapsuleButton`'s fallback and to a `ScrollHeader` title that takes a tap.
+
+```tsx
+// src/providers/ui-providers.tsx
+import { Easing } from "react-native-reanimated";
+
+const PRESS = { scale: 0.97, duration: 160, easing: Easing.bezier(0.23, 1, 0.32, 1) };
+
+<UiProviders {...props} pressFeedback={PRESS} />;
+```
+
+| field      | what it does                                                        |
+| ---------- | ------------------------------------------------------------------- |
+| `scale`    | the scale while pressed, such as `0.97`                             |
+| `duration` | the milliseconds to that scale and back                             |
+| `easing`   | a Reanimated easing; HeroUI's `Easing.out(Easing.ease)` when absent |
+
+- The press has the same depth at every width. HeroUI deepens a narrow press by `300 / width`, so
+  0.97 would reach 0.80 on a 44 pt button; with `pressFeedback` the Package turns that off.
+- Under Reduce Motion the scale jumps without animating, as HeroUI's does: Reanimated's
+  `ReduceMotion.System`, which `ReduceMotionBridge` keeps live.
+- Liquid Glass keeps its own native press: `IconButton` and `CapsuleButton` on glass take none.
+- Without `pressFeedback`, each pressable presses as HeroUI does by default: 0.985 over 300 ms,
+  deepened by width.
+- `UiProvider` reads the three fields, not the object, so an object written inline re-renders no
+  pressable.
 
 ## BackHeader
 
@@ -153,10 +225,6 @@ glyph on the background, never over content.
 - The row pads a disc 16 pt from the screen's edge, and a `plain` glyph 8 pt, since the glyph sits
   inside its 44 pt box.
 
-<!-- /README.md#backheader -->
-
-<!-- README.md#test-ids -->
-
 ## Test ids
 
 Every interactive component takes `testID` and forwards it to the native element an automation tool
@@ -179,10 +247,6 @@ stands on; the element is its role in that surface, never its label. A scenario 
 by a translated label, so a change of language or of copy never breaks it. An id repeated in a
 list takes the row's key as a third part: `places.row.<id>`.
 
-<!-- /README.md#test-ids -->
-
-<!-- README.md#gobackorhome -->
-
 ## goBackOrHome
 
 `goBackOrHome(router, homeHref = "/")` goes back, or replaces with `homeHref` when nothing is under
@@ -199,5 +263,3 @@ const goBackOrHome = useGoBackOrHome("/(app)/(tabs)");
 ```
 
 `BackHeader` calls `goBackOrHome` with its `fallbackHref`.
-
-<!-- /README.md#gobackorhome -->

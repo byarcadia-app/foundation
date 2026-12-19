@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to lay a row out differently at the accessibility text sizes, or to move something by a spring.
 
-<!-- README.md#dynamic-type -->
-
 ## Dynamic Type
 
 Two hooks for a screen that lays out differently at the accessibility text sizes. The Package holds
@@ -65,10 +63,6 @@ function SunRow({ title, rise }: { title: string; rise: string }) {
   group's layout. It tells the hook that the native layout has a new size, which `fontScale`
   reports sooner than the layout does.
 
-<!-- /README.md#dynamic-type -->
-
-<!-- README.md#springs -->
-
 ## Springs
 
 `springConfig`, `springStep` and `isAtRest` for motion that follows a gesture. A spring is
@@ -94,5 +88,3 @@ offset.set(withSpring(0, { ...springConfig({ damping: 0.8 }), velocity }));
 that a hook moves frame by frame, outside Reanimated's own animation, calls it with the frame's
 duration until `isAtRest` is `true`. All three are worklets: call them from the UI thread as well as
 from React.
-
-<!-- /README.md#springs -->

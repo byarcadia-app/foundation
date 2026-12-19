@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to add a haptic on a tap or change the app's haptics switch.
 
-<!-- README.md#haptics -->
-
 ## Haptics
 
 `createHaptics(config)` turns the app's [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)
@@ -93,5 +91,3 @@ export function HapticsSwitch() {
 - A throw from the app's own `isEnabled` reaches the caller of the haptic, which then plays nothing.
   A throw from `onError` is rethrown on a later task, where React Native's global handler, and
   Sentry with it, receives it; it is never an unhandled promise rejection.
-
-<!-- /README.md#haptics -->

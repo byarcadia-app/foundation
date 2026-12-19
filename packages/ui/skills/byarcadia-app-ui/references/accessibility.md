@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to gate motion or glass on Reduce Motion or Reduce Transparency.
 
-<!-- README.md#accessibility -->
-
 ## Accessibility
 
 Reduce Motion and Reduce Transparency, live. React Native answers each setting asynchronously, and
@@ -85,5 +83,3 @@ right one again.
 
 It mounts nothing while the setting holds its launch value: a mounted `ReducedMotionConfig` logs a
 warning on every development launch.
-
-<!-- /README.md#accessibility -->

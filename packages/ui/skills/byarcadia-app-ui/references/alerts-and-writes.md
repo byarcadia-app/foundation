@@ -9,8 +9,6 @@ Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destru
 - [UndoToast](#undotoast)
 - [First run](#first-run)
 
-<!-- README.md#alerts -->
-
 ## Alerts
 
 `showNotice` and `showDestructiveConfirm` open the system's own alert, not HeroUI's `Dialog`, which
@@ -42,10 +40,6 @@ showDestructiveConfirm({
   async work in the caller, inside [`useGuardedWrite`](#useguardedwrite).
 - A notice has one button, `dismissText`; a confirm has two.
 
-<!-- /README.md#alerts -->
-
-<!-- README.md#useguardedwrite -->
-
 ## useGuardedWrite
 
 `useGuardedWrite(operation, notice)` returns a function that runs one write at a time and reports
@@ -69,10 +63,6 @@ const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t(
   The error is rethrown on a later task, where React Native's global handler, and Sentry with it,
   receives it.
 - After the failure the next call runs: a tap retries.
-
-<!-- /README.md#useguardedwrite -->
-
-<!-- README.md#undotoast -->
 
 ## UndoToast
 
@@ -103,10 +93,6 @@ toast.show({
 It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabel` and `onUndo`.
 It sets no placement of its own: it sits where `UiProviders`' `toastPlacement` puts every toast,
 HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there.
-
-<!-- /README.md#undotoast -->
-
-<!-- README.md#first-run -->
 
 ## First run
 
@@ -152,5 +138,3 @@ export const redirectSystemPath = createRedirectSystemPath({
 
 A warm link is dropped because `gateHref` would stack the first run over the screen on show.
 `+native-intent.tsx` runs outside React, so the guard takes no router.
-
-<!-- /README.md#first-run -->
