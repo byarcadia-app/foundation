@@ -129,8 +129,10 @@ export function SettingsRow({
 
 /** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
 export type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
-  /** The root of HeroUI's `Switch`, such as its size; the thumb keeps its own. */
+  /** The root of HeroUI's `Switch`, such as its size. */
   switch?: string | undefined;
+  /** The thumb of HeroUI's `Switch`, such as its size. */
+  thumb?: string | undefined;
 };
 
 export type SwitchRowProps = {
@@ -180,8 +182,9 @@ export function SwitchRow({
           isSelected={value}
           onSelectedChange={toggle}
           accessible={false}
-          className={classNames?.switch ?? ""}
-        />
+          className={classNames?.switch ?? ""}>
+          <Switch.Thumb className={classNames?.thumb ?? ""} />
+        </Switch>
       }
     />
   );

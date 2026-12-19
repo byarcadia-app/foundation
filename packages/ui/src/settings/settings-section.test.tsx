@@ -230,13 +230,18 @@ describe("SwitchRow", () => {
     expect(app.haptics.played).toEqual(["selection", "selection"]);
   });
 
-  test("hands the app's classes to the row, the title and the switch", async () => {
+  test("hands the app's classes to the row, the title, the switch and its thumb", async () => {
     const { ui, renderInApp } = await launchApp();
 
     await renderInApp(
       <ui.SwitchRow
         label="Wi-Fi only"
-        classNames={{ row: "min-h-[50px]", title: "font-serif", switch: "h-[31px] w-[51px]" }}
+        classNames={{
+          row: "min-h-[50px]",
+          title: "font-serif",
+          switch: "h-[31px] w-[51px]",
+          thumb: "h-[27px] w-[27px]",
+        }}
         value={false}
         onToggle={() => {}}
       />,
@@ -245,9 +250,10 @@ describe("SwitchRow", () => {
     expect(screen.getByRole("switch").className).toBe("gap-x-3 px-4 py-2.5 min-h-[50px]");
     expect(classesOf("Wi-Fi only")).toBe("text-[17px] leading-[22px] text-foreground font-serif");
     expect(screen.getByTestId("switch").className).toBe("h-[31px] w-[51px]");
+    expect(screen.getByTestId("switch-thumb").className).toBe("h-[27px] w-[27px]");
   });
 
-  test("keeps the default classes, and adds none to the switch, without classNames", async () => {
+  test("keeps the default classes, and adds none to the switch or its thumb, without classNames", async () => {
     const { ui, renderInApp } = await launchApp();
 
     await renderInApp(<ui.SwitchRow label="Wi-Fi only" value={false} onToggle={() => {}} />);
@@ -255,6 +261,7 @@ describe("SwitchRow", () => {
     expect(screen.getByRole("switch").className).toBe("min-h-[52px] gap-x-3 px-4 py-2.5");
     expect(classesOf("Wi-Fi only")).toBe("text-[17px] leading-[22px] text-foreground");
     expect(screen.getByTestId("switch").className).toBe("");
+    expect(screen.getByTestId("switch-thumb").className).toBe("");
   });
 
   test("throws an error that names it and UiProvider when rendered outside the provider", async () => {

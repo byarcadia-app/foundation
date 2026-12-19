@@ -231,14 +231,16 @@ type SwitchStandInProps = {
   onSelectedChange?: (isSelected: boolean) => void;
   accessible?: boolean;
   className?: string;
+  children?: ReactNode;
 };
 
 /** HeroUI's `Switch`: it shows its state, takes a tap of its own, and hides from VoiceOver on `accessible={false}`. */
-export function Switch({
+function SwitchRoot({
   isSelected = false,
   onSelectedChange,
   accessible,
   className,
+  children,
 }: SwitchStandInProps): ReactElement {
   return (
     <span
@@ -250,10 +252,18 @@ export function Switch({
         // A touch goes to the innermost pressable alone, as React Native hands it.
         event.stopPropagation();
         onSelectedChange?.(!isSelected);
-      }}
-    />
+      }}>
+      {children}
+    </span>
   );
 }
+
+/** HeroUI's `Switch.Thumb`, which keeps the classes it is given. */
+function SwitchThumb({ className }: { className?: string }): ReactElement {
+  return <span data-testid="switch-thumb" className={className} />;
+}
+
+export const Switch = Object.assign(SwitchRoot, { Thumb: SwitchThumb });
 
 /** The `config` of every `HeroUINativeProvider` rendered, in order. */
 export const renderedProviderConfigs: HeroUINativeConfig[] = [];
