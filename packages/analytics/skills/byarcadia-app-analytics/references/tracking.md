@@ -44,9 +44,10 @@ its props, or the allowlist drops it.
 - Every prop the registry declares is on every call, and is one of the three kinds: a `oneOf` takes
   only its listed values. A Package's params fit when the registry lists every value they take.
 
-`@byarcadia-app/payments` types its events to fit. Its Events section lists each event with its
-params and shows the handler; declare each param in the registry as the kind that section names, a
-`oneOf` or a `boolean`. The handler then passes each event to `track` as it arrives:
+`@byarcadia-app/payments` types its events to fit. The Events section of its Package skill's Topic
+file, `references/events.md`, lists each event with its params and shows the handler; declare each
+param in the registry as the kind that section names, a `oneOf` or a `boolean`. The handler then
+passes each event to `track` as it arrives:
 
 ```ts
 type RestoreSource = "settings";

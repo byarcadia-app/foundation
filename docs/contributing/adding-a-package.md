@@ -69,7 +69,8 @@ one the Gate accepts. From the copy:
 
 Every Package README, and the template's, opens with a title and a paragraph on what the Package
 does for an Expo app: the vendor SDK it builds on, what the app passes in, and what it gets back.
-The README is the entry page; each export is documented once, in a Topic file of the Package skill
+The README is the entry page, within 12288 bytes (`markdown-budget`); each export is documented once,
+in a Topic file of the Package skill
 ([ADR 0020](../adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md)). Its sections
 follow, in this order:
 
@@ -164,8 +165,8 @@ An anchor link in a copied section targets a heading that both files hold, and t
 Topic file as plain text: its relative path differs between the two. The template's skill shows the
 shape.
 
-A `SKILL.md` stays within 500 lines. Where it would pass that, what only one task needs moves to the
-Topic file of that task.
+A `SKILL.md` stays within 24576 bytes, the Gate's `markdown-budget` Check. Where it would pass that,
+what only one task needs moves to the Topic file of that task.
 
 So that an agent working in foundation reads and tries the skill before it ships, the Package adds
 a link `.claude/skills/byarcadia-app-<name>` to `../../packages/<name>/skills/byarcadia-app-<name>`.
@@ -184,4 +185,5 @@ with exports has at least one.
 - It holds no README markers: it is the source of what it says.
 - Its pointer line in `SKILL.md` says when to open it.
 - It links to a section of another Topic file by a relative link.
+- It stays within 24576 bytes (`markdown-budget`); one that would pass that is split by task.
 - One over 100 lines opens with a table of contents.

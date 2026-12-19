@@ -721,7 +721,7 @@
       "id": "database-package",
       "name": "database Package",
       "group": "database",
-      "summary": "Drizzle on the app's connection: entries, manifest, configs, test stand-ins, and the README's rules for the app's side",
+      "summary": "Drizzle on the app's connection: entries, manifest, configs, test stand-ins, app-side rules in Topic files",
       "code": ["packages/database"],
       "docs": [
         "packages/database/README.md#install",
