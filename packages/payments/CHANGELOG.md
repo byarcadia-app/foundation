@@ -1,5 +1,13 @@
 # @byarcadia-app/payments
 
+## 0.9.1
+
+### Patch Changes
+
+- 004169e: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-payments/references/`. The README is the entry page: its Exports table links each export to its docs.
+- 7db6026: The type declarations list the same exports in a new order, and a shared declaration chunk can carry a new name. No API changes.
+
 ## 0.9.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @byarcadia-app/reminders
 
+## 0.6.5
+
+### Patch Changes
+
+- 004169e: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-reminders/references/`. The README is the entry page: its Exports table links each export to its docs.
+- 7db6026: The type declarations list the same exports in a new order. No API changes.
+
 ## 0.6.4
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @byarcadia-app/biometrics
 
+## 0.3.5
+
+### Patch Changes
+
+- 8980a15: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-biometrics/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+- 7db6026: The type declarations list the same exports in a new order. No API changes.
+
 ## 0.3.4
 
 ### Patch Changes

@@ -1,5 +1,64 @@
 # @byarcadia-app/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 576a89c: `UiProvider` and `UiProviders` take `hasPressHaptics`. `false` silences the haptic that `Button`,
+  `IconButton`, `CapsuleButton` and a `ScrollHeader` title play on each press, for an app that plays its
+  own where the screen changes. Without it they play as before.
+
+  Under Reduce Motion those pressables dim while pressed. HeroUI turns its highlight off there together
+  with the scale, so a press showed nothing. Liquid Glass keeps its native press.
+
+- cd9d3e6: **Breaking:** `ScreenLayout` draws no root view, so a native large title collapses, and the app's
+  `Stack` draws the screen's background.
+
+  `UiProvider` and `UiProviders` require `headerShownContext`, and `ScreenLayout` throws outside them.
+  Under a native header its scroll view takes iOS's insets.
+
+  ```diff
+  + import { HeaderShownContext } from "expo-router/react-navigation";
+
+  - <UiProviders {...modules}>
+  + <UiProviders {...modules} headerShownContext={HeaderShownContext}>
+  ```
+
+  ```diff
+  - <Stack />
+  + <Stack screenOptions={useScreenOptions()} />
+  ```
+
+  `className` and `testID` go to the scroll view, or to the content of a screen that does not scroll,
+  not to a root view. Move a class that laid out the root to `contentContainerClassName`.
+
+  `screenContentClasses` takes `nativeHeader`, and an Acknowledgements content takes `className`.
+  A `SettingsSheet` with `scrolls="child"` keeps its colour once the child spreads `useScreenScroll()`.
+
+  Under `scrolls="child"`, `useScreenScroll()` returns everything the child scroll view takes, and
+  `headerReserve` is `contentContainerStyle`:
+
+  ```diff
+  - const { onScroll, headerReserve } = useScreenScroll();
+  - <Animated.FlatList
+  -   onScroll={onScroll}
+  -   contentContainerStyle={headerReserve}
+  -   contentContainerClassName={screenContentClasses("sheet")}
+  - />
+  + const scroll = useScreenScroll();
+  + <Animated.FlatList {...scroll} />
+  ```
+
+- cb5ce78: `SwitchRow` takes `classNames` with `row`, `title`, `switch` and `thumb`, so the app sets the size of
+  the row, its title, the switch and its thumb. The entry exports their type, `SwitchRowClassNames`.
+  Without them the row and the switch look the same.
+
+### Patch Changes
+
+- cd01eca: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-ui/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+
 ## 0.17.2
 
 ### Patch Changes
