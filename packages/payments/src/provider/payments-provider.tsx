@@ -18,13 +18,15 @@ import {
   type PaymentsError,
   type PaymentsOperation,
 } from "#src/errors/errors.ts";
+import type { PaymentsEvent } from "#src/events/events.ts";
+import type { PurchaseOutcome, RestoreOutcome } from "#src/purchase-flow/use-purchase-flow.ts";
 
+import type { PaymentsConfig } from "./config.ts";
 import {
   PaymentsInternalsContext,
   type PaymentsInternals,
   type PendingAction,
 } from "./internals.ts";
-import type { PaymentsConfig, PaymentsEvent, PurchaseOutcome, RestoreOutcome } from "./types.ts";
 
 const hasCode = (error: unknown, code: string): error is { code: string } =>
   typeof error === "object" && error !== null && "code" in error && error.code === code;

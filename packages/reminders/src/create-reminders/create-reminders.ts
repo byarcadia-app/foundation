@@ -1,12 +1,12 @@
 import { createApplyDatedReminders } from "#src/dated-reminders/dated-reminders.ts";
 import type { ApplyDatedReminders } from "#src/dated-reminders/dated-reminders.ts";
-import type { Weekday } from "#src/days/reminder.ts";
 import type { RemindersOnError } from "#src/errors/report-error.ts";
 import type {
   ReminderNotifications,
   ReminderPermission,
   ReminderTriggerTypes,
 } from "#src/notifications/notifications.ts";
+import type { Weekday } from "#src/rhythm/reminder.ts";
 import { createRhythm } from "#src/rhythm/rhythm.ts";
 import type { ReminderStorage, Rhythm } from "#src/rhythm/rhythm.ts";
 import { replaceTrialNotice } from "#src/trial-notice/trial-notice.ts";

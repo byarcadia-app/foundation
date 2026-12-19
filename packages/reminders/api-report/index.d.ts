@@ -96,6 +96,12 @@ type DatedWindow<Content> = (permission: {
 }) => readonly DatedReminder<Content>[] | null;
 /** The one writer of the dated window; `"replaced"` is a call a newer one replaced before its turn. */
 type ApplyDatedReminders<Content> = (compute: DatedWindow<Content>) => Promise<number | "replaced">;
+/** What a read or a callback nobody awaits was doing when it failed. */
+type RemindersOperation = "readPermission" | "tap";
+/** The app's reporter, such as Sentry's `captureException`; its shape is `error-reporting`'s. */
+type RemindersOnError = (cause: unknown, context: {
+  operation: RemindersOperation;
+}) => void;
 /** The four rhythms. `notNow` is an answer too: the person declined, and nothing is scheduled. */
 export declare const REMINDER_CADENCES: readonly ["daily", "selectedDays", "weekly", "notNow"];
 type ReminderCadence = (typeof REMINDER_CADENCES)[number];
@@ -139,12 +145,6 @@ export declare function withWeekday(setting: ReminderSetting, weekday: Weekday):
  */
 export declare function reminderTimeToDate({ hour, minute }: ReminderTime): Date;
 export declare function reminderTimeFromDate(date: Date): ReminderTime;
-/** What a read or a callback nobody awaits was doing when it failed. */
-type RemindersOperation = "readPermission" | "tap";
-/** The app's reporter, such as Sentry's `captureException`; its shape is `error-reporting`'s. */
-type RemindersOnError = (cause: unknown, context: {
-  operation: RemindersOperation;
-}) => void;
 /** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */
 type ReminderStorage = {
   read: () => ReminderSetting | null;

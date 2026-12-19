@@ -1,15 +1,15 @@
 import { n as LocationPermissionResponse, t as LocationModule } from "./location-module-ld4FczlT.js";
-/**
- * What the person has allowed. Denied and Restricted are one state: the system reports both as
- * denied. An Allow Once that has expired is back to `notAsked`.
- */
-type LocationPermission = "notAsked" | "granted" | "denied";
 /** What a read nobody awaits was doing when it failed. */
 type DeviceLocationOperation = "readPermission";
 /** The app's reporter, such as Sentry's `captureException`. */
 type DeviceLocationOnError = (cause: unknown, context: {
   operation: DeviceLocationOperation;
 }) => void;
+/**
+ * What the person has allowed. Denied and Restricted are one state: the system reports both as
+ * denied. An Allow Once that has expired is back to `notAsked`.
+ */
+type LocationPermission = "notAsked" | "granted" | "denied";
 type LocationPermissionState = {
   /** `null` until the first read answers. */
   permission: LocationPermission | null;

@@ -134,7 +134,7 @@
       "name": "PaymentsProvider and usePayments",
       "group": "payments",
       "summary": "Takes the app's configured purchases, waits for it, guards the key, tracks the entitlement, reports via callbacks",
-      "code": ["packages/payments/src/provider"],
+      "code": ["packages/payments/src/provider", "packages/payments/src/events"],
       "docs": [
         "packages/payments/skills/byarcadia-app-payments/references/provider.md",
         "packages/payments/skills/byarcadia-app-payments/references/events.md"
@@ -508,9 +508,10 @@
       "group": "reminders",
       "summary": "Reads and requests the permission, stores the rhythm, and schedules it and the trial notice in one queue",
       "code": [
-        "packages/reminders/src/reminders",
+        "packages/reminders/src/create-reminders",
         "packages/reminders/src/notifications",
-        "packages/reminders/src/rhythm"
+        "packages/reminders/src/rhythm/rhythm.ts",
+        "packages/reminders/src/rhythm/schedule.ts"
       ],
       "docs": [
         "packages/reminders/skills/byarcadia-app-reminders/references/rhythm.md",
@@ -539,7 +540,10 @@
       "name": "The rhythm and its stored schema",
       "group": "reminders",
       "summary": "The cadences, weekdays and wall-clock time of a rhythm, the helpers that edit one, and the zod schema it is stored with",
-      "code": ["packages/reminders/src/days"],
+      "code": [
+        "packages/reminders/src/rhythm/reminder.ts",
+        "packages/reminders/src/rhythm/schema.ts"
+      ],
       "docs": ["packages/reminders/skills/byarcadia-app-reminders/references/rhythm.md"]
     },
     {
@@ -1356,7 +1360,7 @@
       "code": [
         "packages/device-location/src/location/create-device-location.ts",
         "packages/device-location/src/location/location-module.ts",
-        "packages/device-location/src/access/permission.ts"
+        "packages/device-location/src/permission/permission.ts"
       ],
       "docs": [
         "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#createdevicelocation",
@@ -1371,8 +1375,8 @@
       "group": "device-location",
       "summary": "Reads the permission on mount and on each return to the foreground; only the latest read sets the state",
       "code": [
-        "packages/device-location/src/permission-state/use-location-permission.ts",
-        "packages/device-location/src/permission-state/create-latest-read.ts",
+        "packages/device-location/src/permission/use-location-permission.ts",
+        "packages/device-location/src/permission/create-latest-read.ts",
         "packages/device-location/src/errors/report-error.ts"
       ],
       "docs": [

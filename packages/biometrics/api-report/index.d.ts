@@ -1,3 +1,5 @@
+/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
+type BiometricsOperation = "canAuthenticate" | "authenticate";
 /** The calls the Package makes on the app's expo-local-authentication module, which it passes in whole. */
 type LocalAuthenticationModule = {
   hasHardwareAsync: () => Promise<boolean>;
@@ -9,8 +11,6 @@ type LocalAuthenticationModule = {
     success: boolean;
   }>;
 };
-/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
-type BiometricsOperation = "canAuthenticate" | "authenticate";
 type BiometricsConfig = {
   /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */
   localAuthentication: LocalAuthenticationModule;

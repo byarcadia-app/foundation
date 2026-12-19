@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { LocationPermission } from "#src/access/permission.ts";
-
 import { createLatestRead } from "./create-latest-read.ts";
+import type { LocationPermission } from "./permission.ts";
 
 /** A read that starts as many answers as the test hands out, each settled by the test. */
 function startedReads() {

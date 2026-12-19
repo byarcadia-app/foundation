@@ -2,8 +2,10 @@ import { type Context, createContext, use } from "react";
 import type { PurchasesPackage } from "react-native-purchases";
 
 import type { PaymentsError } from "#src/errors/errors.ts";
+import type { PaymentsEvent } from "#src/events/events.ts";
+import type { PurchaseOutcome, RestoreOutcome } from "#src/purchase-flow/use-purchase-flow.ts";
 
-import type { PaymentsEvent, PaymentsPurchases, PurchaseOutcome, RestoreOutcome } from "./types.ts";
+import type { PaymentsPurchases } from "./config.ts";
 
 /** What the provider hands the hooks of this Package and no one else. */
 export type PaymentsInternals = {

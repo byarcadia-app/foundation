@@ -9,16 +9,16 @@ type DaysOpenedConfig = {
   count: number;
   storage: DaysOpenedStorage;
 };
-/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
-type StoreReviewStorage = {
-  read: () => number | null;
-  write: (at: number) => void;
-};
 /**
  * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
  * `onAsked`, or the app's `daysOpened.storage` while it records a day.
  */
 type StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked" | "daysOpened";
+/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
+type StoreReviewStorage = {
+  read: () => number | null;
+  write: (at: number) => void;
+};
 type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
   isAvailableAsync: () => Promise<boolean>;

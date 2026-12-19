@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
-import type { LocationPermission } from "#src/access/permission.ts";
-
 import { createLatestRead } from "./create-latest-read.ts";
+import type { LocationPermission } from "./permission.ts";
 
 export type LocationPermissionState = {
   /** `null` until the first read answers. */

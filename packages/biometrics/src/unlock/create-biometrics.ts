@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { createReport } from "#src/errors/report-error.ts";
+import type { BiometricsOperation } from "#src/errors/report-error.ts";
 
 import type { LocalAuthenticationModule } from "./local-authentication-module.ts";
-
-/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
-export type BiometricsOperation = "canAuthenticate" | "authenticate";
 
 export type BiometricsConfig = {
   /** The app's module: `import * as LocalAuthentication from "expo-local-authentication"`. */

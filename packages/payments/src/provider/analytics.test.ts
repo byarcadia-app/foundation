@@ -3,7 +3,7 @@ import { describe, expectTypeOf, it } from "vite-plus/test";
 
 import { usePurchaseFlow } from "#src/purchase-flow/use-purchase-flow.ts";
 
-import type { PaymentsConfig } from "./types.ts";
+import type { PaymentsConfig } from "./config.ts";
 
 /** The sources an app restores from beyond the two paywalls. */
 type AppRestoreSource = "settings";
