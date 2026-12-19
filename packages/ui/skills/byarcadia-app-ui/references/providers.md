@@ -9,21 +9,23 @@ Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` 
 `KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`. It takes every prop of `UiProvider`,
 and `toastPlacement`, where HeroUI's toasts sit: `top` or `bottom`, HeroUI's `top` when absent.
 Under Reduce Motion it sets HeroUI's `animation: "disable-all"`, so every HeroUI animation stops,
-the press scale with them. An app that renders a provider of its own between these renders
-`UiProvider` itself, inside `HeroUINativeProvider`, which renders inside `KeyboardProvider`.
+the press scale with them, and a button of the Package dims while pressed instead. An app that
+renders a provider of its own between these renders `UiProvider` itself, inside
+`HeroUINativeProvider`, which renders inside `KeyboardProvider`.
 
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
 wiring of its own, and never mounts a `SafeAreaProvider`.
 
-| prop                                          | what the app passes                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router`                 |
-| `headerShownContext`                          | `HeaderShownContext` from `expo-router/react-navigation`, which `ScreenLayout` reads        |
-| `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                              |
-| `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                             |
-| `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                   |
-| `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows |
+| prop                                          | what the app passes                                                                             |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router`                     |
+| `headerShownContext`                          | `HeaderShownContext` from `expo-router/react-navigation`, which `ScreenLayout` reads            |
+| `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                                  |
+| `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                                 |
+| `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                       |
+| `hasPressHaptics`, optional                   | `false` to silence the haptic of each press, as [Press haptics](haptics.md#press-haptics) shows |
+| `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows     |
 
 The Package ships no language. Uniwind scans no `node_modules`, so the stylesheet's `@source` points
 it at the Package's build. The Expo modules' versions follow the app's Expo SDK. Without a new

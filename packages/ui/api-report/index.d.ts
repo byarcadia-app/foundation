@@ -589,8 +589,10 @@ type BackHeaderProps = {
 /** The row above a standalone screen: the back chevron, and whatever the screen puts opposite it. */
 export declare function BackHeader({ icon, variant, fallbackHref, accessibilityLabel, testID, onPress, side, children }: BackHeaderProps): ReactNode;
 type ButtonProps = ButtonRootProps & {
-  /** A function only: HeroUI's prop also admits a Reanimated `SharedValue`, which nothing can call. */
+  /** Functions only: HeroUI's props also admit a Reanimated `SharedValue`, which nothing can call. */
   onPress?: (event: GestureResponderEvent) => void;
+  onPressIn?: (event: GestureResponderEvent) => void;
+  onPressOut?: (event: GestureResponderEvent) => void;
 };
 /**
  * HeroUI's `Button` with the provider's light haptic and `pressFeedback` on each press. A disabled
@@ -1119,6 +1121,11 @@ export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onT
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
+  /**
+   * Whether the Package's buttons play a haptic on each press; `true` when absent. `false` is for an
+   * app that plays its own haptic where the screen changes.
+   */
+  hasPressHaptics?: boolean;
   /** The app's module: `import * as GlassEffect from "expo-glass-effect"`. */
   glassEffect: GlassEffectModule;
   /** The app's module: `import * as Symbols from "expo-symbols"`. */
@@ -1145,15 +1152,15 @@ type UiProviderProps = {
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
   toastPlacement?: "top" | "bottom";
 };
 /**
- * The providers of the app's root, outermost first: the gesture root, which a toast's swipe needs,
- * `ReduceMotionBridge`, keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns
- * HeroUI's animations off, the press scale with them. The app adds no safe-area provider.
+ * The providers of the app's root, outermost first: the gesture root, `ReduceMotionBridge`,
+ * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
+ * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
 export declare function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement;
 /** A view of the app's that keeps a touch from the pager while its page shows. */

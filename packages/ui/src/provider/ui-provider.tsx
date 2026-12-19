@@ -20,6 +20,11 @@ import type {
 export type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
+  /**
+   * Whether the Package's buttons play a haptic on each press; `true` when absent. `false` is for an
+   * app that plays its own haptic where the screen changes.
+   */
+  hasPressHaptics?: boolean;
   /** The app's module: `import * as GlassEffect from "expo-glass-effect"`. */
   glassEffect: GlassEffectModule;
   /** The app's module: `import * as Symbols from "expo-symbols"`. */
@@ -55,8 +60,15 @@ type ResolvedGlass = {
   View: StyledGlassView;
 };
 
+/** The haptics a press may play. */
+type PressHaptics = Pick<Haptics, "light" | "medium">;
+
+const SILENT_PRESS: PressHaptics = { light: () => {}, medium: () => {} };
+
 type UiContextValue = {
   haptics: Haptics;
+  /** The app's haptics for a button's press, silent when the app turned them off. */
+  pressHaptics: PressHaptics;
   router: UiRouter;
   headerShownContext: Context<boolean>;
   labels: AlertLabels;
@@ -82,6 +94,7 @@ function resolveGlass(glassEffect: GlassEffectModule): ResolvedGlass {
 /** Hands the app's haptics, modules and router to every component of the Package. */
 export function UiProvider({
   haptics,
+  hasPressHaptics = true,
   glassEffect,
   symbols,
   blur,
@@ -106,6 +119,7 @@ export function UiProvider({
   const value = useMemo(
     () => ({
       haptics,
+      pressHaptics: hasPressHaptics ? haptics : SILENT_PRESS,
       router,
       headerShownContext,
       labels,
@@ -117,6 +131,7 @@ export function UiProvider({
     }),
     [
       haptics,
+      hasPressHaptics,
       router,
       headerShownContext,
       labels,

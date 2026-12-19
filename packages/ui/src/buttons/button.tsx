@@ -1,5 +1,5 @@
 // The `Button` the rule sends an app to: HeroUI's, wrapped with the haptic and the app's press.
-import { Button as HeroButton } from "heroui-native";
+import { Button as HeroButton, cn } from "heroui-native";
 import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
@@ -7,17 +7,21 @@ import type { GestureResponderEvent } from "react-native";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { mergeAppPress } from "./press-feedback.ts";
+import { usePressDim } from "./use-press-dim.ts";
 
 export type ButtonProps = ButtonRootProps & {
-  /** A function only: HeroUI's prop also admits a Reanimated `SharedValue`, which nothing can call. */
+  /** Functions only: HeroUI's props also admit a Reanimated `SharedValue`, which nothing can call. */
   onPress?: (event: GestureResponderEvent) => void;
+  onPressIn?: (event: GestureResponderEvent) => void;
+  onPressOut?: (event: GestureResponderEvent) => void;
 };
 
 function HapticButton(props: ButtonProps): ReactNode {
-  const { haptics, pressScale } = useUi("Button");
+  const { pressHaptics, pressScale } = useUi("Button");
+  const { dimClassName, dimProps } = usePressDim(props);
 
   const onPress = (event: GestureResponderEvent) => {
-    haptics.light();
+    pressHaptics.light();
     props.onPress?.(event);
   };
 
@@ -26,8 +30,17 @@ function HapticButton(props: ButtonProps): ReactNode {
   }
 
   const animation = mergeAppPress(props.animation, pressScale);
+  const isPressOff = animation === false || animation === "disabled" || animation === "disable-all";
   return (
-    <HeroButton {...props} {...(animation === undefined ? {} : { animation })} onPress={onPress} />
+    <HeroButton
+      {...props}
+      {...(animation === undefined ? {} : { animation })}
+      {...(isPressOff ? {} : dimProps)}
+      {...(isPressOff || dimClassName === false
+        ? {}
+        : { className: cn(props.className, dimClassName) ?? "" })}
+      onPress={onPress}
+    />
   );
 }
 
