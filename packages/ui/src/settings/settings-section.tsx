@@ -127,7 +127,14 @@ export function SettingsRow({
   );
 }
 
+/** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
+export type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
+  /** The root of HeroUI's `Switch`, such as its size; the thumb keeps its own. */
+  switch?: string | undefined;
+};
+
 export type SwitchRowProps = {
+  classNames?: SwitchRowClassNames;
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
   /** What VoiceOver adds after the name and the state, such as what the switch changes. */
@@ -143,7 +150,14 @@ export type SwitchRowProps = {
  * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
-export function SwitchRow({ label, hint, icon, value, onToggle }: SwitchRowProps): ReactNode {
+export function SwitchRow({
+  label,
+  classNames,
+  hint,
+  icon,
+  value,
+  onToggle,
+}: SwitchRowProps): ReactNode {
   const { haptics } = useUi("SwitchRow");
 
   const toggle = () => {
@@ -154,13 +168,21 @@ export function SwitchRow({ label, hint, icon, value, onToggle }: SwitchRowProps
   return (
     <SettingsRow
       title={label}
+      classNames={{ row: classNames?.row, title: classNames?.title }}
       {...(icon === undefined ? {} : { icon })}
       {...(hint === undefined ? {} : { accessibilityHint: hint })}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       onPress={toggle}
       // The row is the control; the switch is its picture.
-      control={<Switch isSelected={value} onSelectedChange={toggle} accessible={false} />}
+      control={
+        <Switch
+          isSelected={value}
+          onSelectedChange={toggle}
+          accessible={false}
+          className={classNames?.switch ?? ""}
+        />
+      }
     />
   );
 }

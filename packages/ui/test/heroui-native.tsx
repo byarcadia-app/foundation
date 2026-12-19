@@ -230,6 +230,7 @@ type SwitchStandInProps = {
   isSelected?: boolean;
   onSelectedChange?: (isSelected: boolean) => void;
   accessible?: boolean;
+  className?: string;
 };
 
 /** HeroUI's `Switch`: it shows its state, takes a tap of its own, and hides from VoiceOver on `accessible={false}`. */
@@ -237,10 +238,12 @@ export function Switch({
   isSelected = false,
   onSelectedChange,
   accessible,
+  className,
 }: SwitchStandInProps): ReactElement {
   return (
     <span
       data-testid="switch"
+      className={className}
       data-selected={isSelected}
       aria-hidden={accessible === false}
       onClick={(event) => {
