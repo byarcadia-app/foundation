@@ -1,5 +1,13 @@
 # @byarcadia-app/agent-skills
 
+## 0.4.4
+
+### Patch Changes
+
+- fd6384a: The `byarcadia-app-app-setup` skill passes `headerShownContext` to `UiProviders` and `useScreenOptions()` to the root
+  `Stack`, so a new app type-checks and draws the theme background.
+- f0a8188: The README follows the outline of every Package README, with its two skills under Agent skill.
+
 ## 0.4.3
 
 ### Patch Changes

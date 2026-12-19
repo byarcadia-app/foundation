@@ -1,5 +1,13 @@
 # @byarcadia-app/dates
 
+## 0.11.1
+
+### Patch Changes
+
+- 8980a15: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-dates/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+
 ## 0.11.0
 
 ### Minor Changes
