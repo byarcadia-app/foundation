@@ -2,8 +2,6 @@
 
 Part of the `byarcadia-app-payments` skill. Read it to send the Package's events to the app's analytics.
 
-<!-- README.md#events -->
-
 ## Events
 
 `onTrackEvent` receives each event with its params, as `PaymentsEventMap` types them. A handler
@@ -45,5 +43,3 @@ export function trackPayments(...[name, params]: PaymentsEvent<RestoreSource>): 
 
 `PaymentsProvider` takes the union from the handler, `callbacks={{ onTrackEvent: trackPayments }}`.
 An inline handler names it on the provider: `<PaymentsProvider<RestoreSource> …>`.
-
-<!-- /README.md#events -->

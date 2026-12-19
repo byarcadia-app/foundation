@@ -6,7 +6,8 @@ description: "@byarcadia-app/reminders: local reminders on the app's own expo-no
 # @byarcadia-app/reminders
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/reminders`. Its README sections are copied from that version's README, here and in `references/`.
+`node_modules/@byarcadia-app/reminders`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -53,7 +54,7 @@ never move one the app has.
    layout, and report its rejection.
 6. Ask the owner for the reminder's copy and whether any weekday says something else. `content`
    returns it, from the app's i18n strings.
-7. Wire the screens as [Build the permission flow](#build-the-permission-flow) says.
+7. Wire the screens as [Build the permission flow](references/permission.md#build-the-permission-flow) says.
 8. Run the app's type check, then the app on a device: a weekly reminder a minute ahead fires.
 
 An app whose only reminder is a dated window, such as a golden hour reminder, has no rhythm: it
@@ -161,138 +162,14 @@ rescheduleStoredReminder().catch(report);
 
 <!-- /README.md#setup -->
 
-<!-- README.md#createreminders -->
-
-## createReminders
-
-| field           | type                                                |                                                                 |
-| --------------- | --------------------------------------------------- | --------------------------------------------------------------- |
-| `notifications` | `ReminderNotifications`                             | the app's `import * as Notifications from "expo-notifications"` |
-| `idPrefix`      | `string`                                            | the app's one prefix; its ids are in "Ids and the queue"        |
-| `content`       | `(weekday) => content`                              | the rhythm's: what the notification on that weekday shows       |
-| `storage`       | `{ read: () => setting; write: (setting) => void }` | the rhythm's: where it lives; `null` is no rhythm               |
-| `trialNotice`   | `{ href: string }`                                  | optional; adds `applyTrialNotice`; `href` is where a tap lands  |
-| `onError`       | `(cause, { operation }) => void`                    | optional; reports the reads nobody awaits                       |
-
-- `createReminders` throws on an empty `idPrefix`: every identifier starts with one, so a cancel
-  would reach all of the app's notifications. A notification the app schedules itself takes a
-  prefix of its own.
-- `content` and `storage` come together or not at all. An app with only the dated window leaves
-  both out, and its object has no `applyReminder` and no `rescheduleStoredReminder`; see "Dated
-  reminders". Passing one without the other is a type error.
-- `content` is typed as the SDK types it, and read each time a rhythm is scheduled, never cached.
-  When what it returns depends on the app's state, apply the rhythm again once that state changes.
-- `reminderSettingSchema` parses a stored rhythm, for the app's storage registry; its input type is
-  `ReminderSetting` too. A value it rejects reads as the entry's default, so a corrupt store means
-  no reminder rather than an error.
-
-It returns:
-
-| function                                      | what it does                                                                                  |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `readReminderPermission()`                    | what iOS reports, `{ granted, canAskAgain }`; never shows the dialog                          |
-| `hasReminderPermission()`                     | `granted` alone                                                                               |
-| `requestReminderPermission()`                 | shows iOS's dialog while iOS can still ask, and resolves the answer                           |
-| `applyReminder(setting, isPermissionGranted)` | only with a rhythm: stores it, cancels its reminders, and schedules it with the permission    |
-| `rescheduleStoredReminder()`                  | only with a rhythm: schedules the stored one again, with the permission it reads, in its turn |
-| `applyDatedReminders(compute)`                | the one writer of the dated window: computes it with the permission it reads, in its turn     |
-| `applyTrialNotice(call)`                      | only with `trialNotice`: the one writer of the trial notice                                   |
-| `useReminderPermission()`                     | `{ permission, refresh }`, read on mount and on every return to the foreground                |
-
-<!-- /README.md#createreminders -->
-
-## Build the permission flow
-
-The person decides, on a tap; the app reads everything else. The Permission section below holds
-the rules; this is the procedure, in the one place it lives:
-
-1. Render the screen that offers the reminder from `useReminderPermission().permission`: `null`
-   while it reads, `granted`, a refusal iOS can still ask about, or `canAskAgain: false`.
-2. Make the button that turns a reminder on call `requestReminderPermission()`, then
-   `applyReminder(setting, granted)` with its answer. A refusal still stores the rhythm. The rhythm
-   picker calls `applyReminder` with the permission the screen holds.
-3. With `canAskAgain: false` the button opens Settings, `Linking.openSettings()`, in place of the
-   dialog.
-4. Mount the grant replay of the Permission section once, in a layout every signed-in screen shares,
-   so a grant made in Settings schedules the stored rhythm. A dated window is applied again there
-   too.
-5. Report a rejection of `applyReminder` or `rescheduleStoredReminder` with its cause: it is a
-   native failure, and the person has nothing to act on. With `@byarcadia-app/error-reporting`, use
-   an operation of the app's own `Operation` union, such as `"reminder.reschedule"`.
-
-<!-- README.md#permission -->
-
-## Permission
-
-Only a person's tap shows iOS's dialog: call `requestReminderPermission()` from the button that
-turns a reminder on, never from a launch or a "Next". Everything else reads.
-
-- It resolves `true` without the dialog once the permission is granted.
-- With `canAskAgain: false`, iOS shows no dialog, and asking would return the old refusal without
-  saying it never asked. It resolves `false` without calling the SDK; send the person to Settings.
-- The `permission` of `useReminderPermission()` is `null` until the first read answers. The hook
-  reads again on every return to the foreground, so a grant made in Settings reaches the screen as
-  the person comes back. An unchanged answer keeps its identity, and `refresh()` reads on demand.
-
-A grant made in Settings schedules nothing by itself. Apply the stored rhythm once it lands:
-
-```tsx
-const { permission } = useReminderPermission();
-const wasGranted = useRef<boolean | null>(null);
-
-useEffect(() => {
-  if (permission === null) {
-    return;
-  }
-  if (wasGranted.current === false && permission.granted) {
-    rescheduleStoredReminder().catch(report);
-  }
-  wasGranted.current = permission.granted;
-}, [permission]);
-```
-
-<!-- /README.md#permission -->
-
-<!-- README.md#rhythms -->
-
-## Rhythms
-
-A `ReminderSetting` is a cadence, a `time` and what that cadence needs:
-
-| cadence        | needs                        | schedules                                       |
-| -------------- | ---------------------------- | ----------------------------------------------- |
-| `daily`        | nothing                      | one daily trigger, or one weekly trigger a day  |
-| `selectedDays` | `days`, a list of `WEEKDAYS` | one weekly trigger per day, in the week's order |
-| `weekly`       | `day`, a weekday or `null`   | one weekly trigger, or none while `day` is null |
-| `notNow`       | nothing                      | nothing: the person declined                    |
-
-- One trigger carries one content. So `daily` is one daily trigger while `content` returns the same
-  for all seven weekdays, and seven weekly triggers once one day differs, such as a Sunday review.
-  Content is compared as the JSON the native module receives.
-- `time` is wall-clock local time, `{ hour, minute }`, with no timezone. A trigger fires in the zone
-  the device is in, so 20:00 stays 20:00 after a flight.
-- `WEEKDAYS` starts on Monday. The Package numbers each day as the weekly trigger does, 1 for Sunday
-  to 7 for Saturday.
-
-Helpers for the screens that edit a rhythm:
-
-| function                     | returns                                                                     |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `rhythmCovers(setting, day)` | whether the rhythm reminds on `day`; `null`, no answer yet, reminds on none |
-| `withWeekday(setting, day)`  | the one rhythm with `day` added: `notNow` becomes `weekly` on that day      |
-| `reminderTimeToDate(time)`   | the time on today's date, for a time picker that takes a `Date`             |
-| `reminderTimeFromDate(date)` | the `{ hour, minute }` of the date a picker returns                         |
-
-`withWeekday` keeps `daily`, adds the day to `selectedDays`, and turns a `weekly` on another day
-into `selectedDays` of both. A rhythm with no answer yet starts from
-`{ cadence: "notNow", time }`.
-
-<!-- /README.md#rhythms -->
-
 ## References
 
+- [`references/rhythm.md`](references/rhythm.md): open it when the app creates its reminders, schedules a rhythm or builds a screen that edits one.
+- [`references/permission.md`](references/permission.md): open it when the app asks for or shows the notification permission, or a grant in Settings schedules nothing.
 - [`references/dated-reminders.md`](references/dated-reminders.md): open it when a reminder's time or text changes each day, the queue of ids needs a rule, or the app has no rhythm.
-- [`references/trial-notice-and-tap.md`](references/trial-notice-and-tap.md): open it when the app adds a trial-end notice or a screen a tap on a notification opens.
+- [`references/trial-notice.md`](references/trial-notice.md): open it when the app adds a trial-end notice.
+- [`references/notification-tap.md`](references/notification-tap.md): open it when a tap on a notification opens a screen.
+- [`references/testing.md`](references/testing.md): open it when the app tests code that uses the reminders.
 
 ## Migrate between versions
 
@@ -309,3 +186,6 @@ The changelog is the migration guide, and it ships in the Package:
 5. A change to `reminderSettingSchema` names how a rhythm stored by the older version reads. Check
    the app's stored entry against it.
 6. Run the app's type check and tests, then the app.
+
+The export docs sit in the Topic files, not in the README: what a link or a note places there,
+under an export's name, is in the Topic file above that covers it, or in Setup or Errors.

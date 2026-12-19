@@ -1,33 +1,16 @@
-# Scheduling and dated reminders
+# Dated reminders
 
-Part of the `byarcadia-app-reminders` skill. Read it to schedule reminders whose time or text changes each day, and to wire one into the app.
+Part of the `byarcadia-app-reminders` skill. Read it to schedule reminders whose time or text changes each day, to wire one into the app, or to
+see how the Package's ids and queue are shared.
 
 ## Contents
 
-- [Scheduling](#scheduling)
-  - [Ids and the queue](#ids-and-the-queue)
-  - [Dated reminders](#dated-reminders)
+- [Ids and the queue](#ids-and-the-queue)
+- [Dated reminders](#dated-reminders)
+  - [An app with no rhythm](#an-app-with-no-rhythm)
 - [Wire a dated reminder](#wire-a-dated-reminder)
 
-<!-- README.md#scheduling -->
-
-## Scheduling
-
-`applyReminder(setting, isPermissionGranted)` is the one writer of reminders. Each call states the
-whole rhythm:
-
-1. It writes `setting` to the storage first, before the permission counts: a denial keeps the
-   person's answer, which the launch and a later grant schedule.
-2. It cancels every scheduled notification whose identifier starts with `<idPrefix>rhythm-`, and
-   only those.
-3. It schedules the rhythm when `setting` is not `null` and the permission is granted.
-
-Calls run one after another, in the order they were made, so two quick changes leave the second
-rhythm scheduled. `rescheduleStoredReminder()` applies the stored rhythm on launch, because iOS drops
-scheduled notifications on a restore, a reinstall or past its limit of 64. It never shows the
-dialog, and with no stored rhythm it touches nothing.
-
-### Ids and the queue
+## Ids and the queue
 
 The app declares `idPrefix` once. The Package splits the id space under it:
 
@@ -45,7 +28,7 @@ serial queue: each step waits for the one before it. A step that rejects, such a
 rejects to its own caller and the queue runs on. The queue has no timeout, so a step whose SDK call
 never settles holds every step after it.
 
-### Dated reminders
+## Dated reminders
 
 A rhythm repeats one time with one content per weekday. A reminder whose time or text changes from
 day to day, such as one before each day's golden hour, is a window of dated reminders instead. The
@@ -112,7 +95,7 @@ after it.
 - A rhythm or a trial notice applied after the window takes slots the window already holds. iOS
   then drops the window's furthest days, and the next call of the window counts again.
 
-#### An app with no rhythm
+### An app with no rhythm
 
 An app whose only reminder is the dated window states no rhythm: its config has no `content` and
 no `storage`.
@@ -137,12 +120,9 @@ export const { applyDatedReminders, requestReminderPermission, useReminderPermis
 - The window still counts as held any trigger under `<idPrefix>rhythm-`, such as one an earlier
   version of the app scheduled, and nothing cancels it.
 
-<!-- /README.md#scheduling -->
-
 ## Wire a dated reminder
 
-Do this when the reminder's time or text changes from day to day. "Dated reminders" in the
-Scheduling section above holds the code.
+Do this when the reminder's time or text changes from day to day. [Dated reminders](#dated-reminders) above holds the code.
 
 1. Read how the app computes each day's date and copy, and where it keeps the person's setting for
    the reminder. The Package stores no window.
