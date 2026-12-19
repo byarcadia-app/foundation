@@ -23,6 +23,9 @@ Under a native header its scroll view takes iOS's insets.
 `className` and `testID` go to the scroll view, or to the content of a screen that does not scroll,
 not to a root view. Move a class that laid out the root to `contentContainerClassName`.
 
+`screenContentClasses` takes `nativeHeader`, and an Acknowledgements content takes `className`.
+A `SettingsSheet` with `scrolls="child"` keeps its colour once the child spreads `useScreenScroll()`.
+
 Under `scrolls="child"`, `useScreenScroll()` returns everything the child scroll view takes, and
 `headerReserve` is `contentContainerStyle`:
 

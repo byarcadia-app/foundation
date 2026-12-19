@@ -84,6 +84,9 @@ it: check from a cold launch, since Fast Refresh can remount a screen into a sta
 A screen with a `background` or a flow `header` does not collapse a large title: each is drawn ahead
 of the scroll view.
 
+The native header is the screen's header: a `header` of the layout gets no inset under one and lies
+behind a transparent bar, so a screen takes one or the other.
+
 Under a native header, offsets start at the negative of iOS's top inset: `scrollOffset` reports
 them, and `scrollRef` and `keyboardBlock` measure from the screen's top edge, under the header.
 
@@ -100,8 +103,8 @@ becomes a 16 pt gap, and the footer takes the inset:
 | `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
 | `sheet`      | a page sheet                       | `px-4 pb-safe-offset-8`                   | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
 
-- Under a native header, the content of a scroll view takes no top inset, and `pb-8`, or `tabbed`'s
-  `pb-24`, in place of the bottom inset.
+- Under a native header, the content of a scroll view takes no top inset. Its bottom inset becomes
+  `pb-24` for `tabbed`, none for `pager` and `pb-8` for the rest.
 - `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
   the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
 - `step` has no top inset: the header above its pager took it.

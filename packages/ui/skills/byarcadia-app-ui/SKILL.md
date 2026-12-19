@@ -114,6 +114,8 @@ pnpm expo install expo-blur expo-application
 | `uniwind`                          | ^1.0.0  |
 | `zod`                              | ^4.0.0  |
 
+Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
+
 <!-- /README.md#peers -->
 
 <!-- README.md#setup -->
@@ -123,10 +125,10 @@ pnpm expo install expo-blur expo-application
 Install HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says,
-then the packages of Install. The app owns every SDK: the Package never imports `expo-glass-effect`,
+then the packages of Install. The Package never imports `expo-glass-effect`,
 `expo-haptics`, `expo-symbols` or `expo-blur`
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-`react-native-keyboard-controller` is native: prebuild and make a new development build.
+`react-native-keyboard-controller` is native: rebuild the development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
 
@@ -140,7 +142,7 @@ Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Packa
 ```
 
 Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once in the root layout,
-for the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
+in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
 
 ```tsx
 // src/providers/ui-providers.tsx

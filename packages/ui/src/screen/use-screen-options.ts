@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { usePaletteColor } from "./use-palette-color.ts";
+import { usePaletteColor } from "#src/palette/use-palette-color.ts";
 
 /** The part of expo-router's screen options that draws a screen's background. */
 export type ScreenOptions = { contentStyle: { backgroundColor: string | undefined } };
