@@ -1,12 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.package.dom-tests.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
-    "types": ["node"],
     // The fixture's `migrations.js` is drizzle-kit's, as in the app: tests import it, unchecked.
-    "allowJs": true,
-    // Tests and their helpers never ship as declarations.
-    "isolatedDeclarations": false
-  },
-  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "test", "vite.config.ts"]
+    "allowJs": true
+  }
 }
