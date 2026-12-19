@@ -1,5 +1,14 @@
 # @byarcadia-app/store-review
 
+## 0.5.1
+
+### Patch Changes
+
+- f0a8188: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-store-review/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+- 7db6026: The type declarations list the same exports in a new order. No API changes.
+
 ## 0.5.0
 
 ### Minor Changes

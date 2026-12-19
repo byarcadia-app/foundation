@@ -1,5 +1,13 @@
 # @byarcadia-app/i18n
 
+## 0.4.1
+
+### Patch Changes
+
+- f0a8188: Each export is documented in a Topic file of the Package skill, under
+  `skills/byarcadia-app-i18n/references/`. The README holds no export docs: it is the entry page, and
+  its Exports table links each export to its Topic file.
+
 ## 0.4.0
 
 ### Minor Changes
