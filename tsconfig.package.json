@@ -1,0 +1,8 @@
+{
+  // The source config of every Package and of the Package template: the Hermes base over `src`,
+  // without the tests. `${configDir}` is the directory of the config that extends this one.
+  "extends": "./tsconfig.base.json",
+  "include": ["${configDir}/src"],
+  // One of the two test bases checks the tests, with the types they need.
+  "exclude": ["${configDir}/src/**/*.test.ts", "${configDir}/src/**/*.test.tsx"]
+}

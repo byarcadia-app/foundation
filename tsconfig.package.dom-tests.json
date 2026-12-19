@@ -1,0 +1,13 @@
+{
+  // The test config of a Package whose tests run under happy-dom.
+  "extends": "./tsconfig.package.node-tests.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": [
+    "${configDir}/src/**/*.test.ts",
+    "${configDir}/src/**/*.test.tsx",
+    "${configDir}/test",
+    "${configDir}/vite.config.ts"
+  ]
+}

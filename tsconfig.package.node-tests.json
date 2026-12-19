@@ -1,0 +1,10 @@
+{
+  // The test config of a Package whose tests run on Node.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Tests and their helpers never ship as declarations.
+    "isolatedDeclarations": false
+  },
+  "include": ["${configDir}/src/**/*.test.ts", "${configDir}/test", "${configDir}/vite.config.ts"]
+}

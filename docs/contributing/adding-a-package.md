@@ -18,9 +18,11 @@ one the Gate accepts. From the copy:
    directory as `#src/hooks/use-thing.ts`, never as `../`, and every relative or `#` specifier
    carries its extension; lint enforces both. A file beside the importer is imported as `./name.ts`,
    never through its `imports` alias (`#src/name.ts` from `src/`, `#test/name.ts` from `test/`); lint
-   enforces that too. A `test/` directory takes a `#test/*` entry in `imports`. An option only the
-   tests need, such as DOM types, goes in `tsconfig.test.json`: the type check uses the options of
-   the config that includes a file.
+   enforces that too. A `test/` directory takes a `#test/*` entry in `imports`. `tsconfig.src.json`
+   extends `../../tsconfig.package.json`. `tsconfig.test.json` extends
+   `../../tsconfig.package.node-tests.json`, or `../../tsconfig.package.dom-tests.json` when the
+   tests run under happy-dom. Each adds only what the Package alone needs, such as `types` or
+   `paths`: the type check uses the options of the config that includes a file.
 2. Fill the README skeleton, section by section ([The README outline](#the-readme-outline)). Open
    the summary of its Primitive with what the Package does.
 3. Declare React, React Native and native modules as `peerDependencies`; the build refuses to
@@ -40,7 +42,8 @@ one the Gate accepts. From the copy:
    `uniwind`, is no native peer and gets no fake either: a fake of the Package's calls alone cannot
    stand in for it, and the Package's README lists what it calls, as `ui` does.
    A `./testing` entry may also hold what the app's tests call directly on Node, as `database`'s
-   `openTestDb` does: a `tsconfig.testing.json` checks it with Node's types, and its `pack` keeps
+   `openTestDb` does: a `tsconfig.testing.json` extends `../../tsconfig.package.json` and checks it
+   with Node's types, and its `pack` keeps
    `node:` imports external.
 5. After a change to the entries, run `pnpm build` and commit the `exports` the build writes into
    `package.json`.

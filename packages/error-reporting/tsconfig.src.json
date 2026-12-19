@@ -1,10 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.package.json",
   "compilerOptions": {
     // The code runs under React Native, whose types declare `__DEV__` and `console`.
     "types": ["react-native"]
-  },
-  "include": ["src"],
-  // Tests run under happy-dom; tsconfig.test.json checks them with the DOM types they need.
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+  }
 }

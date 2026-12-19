@@ -1,6 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "include": ["src"],
+  "extends": "../../tsconfig.package.json",
   // The `./testing` and `./metro` entries run on Node: tsconfig.testing.json checks them with Node's types.
   "exclude": ["src/testing", "src/metro", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }
