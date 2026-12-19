@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
+import type { PaymentsEventMap } from "#src/events/events.ts";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
-import type { PaymentsEventMap, PurchaseOutcome, RestoreOutcome } from "#src/provider/types.ts";
 import { usePurchaseFlow } from "#src/purchase-flow/use-purchase-flow.ts";
+import type { PurchaseOutcome, RestoreOutcome } from "#src/purchase-flow/use-purchase-flow.ts";
 
 type SubscriptionType = "monthly" | "annual";
 

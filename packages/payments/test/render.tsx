@@ -1,8 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
+import type { PaymentsConfig } from "#src/provider/config.ts";
 import { PaymentsProvider } from "#src/provider/payments-provider.tsx";
-import type { PaymentsConfig } from "#src/provider/types.ts";
 import { ENTITLEMENT } from "#src/testing/index.ts";
 
 import { purchases } from "./spied-purchases.ts";

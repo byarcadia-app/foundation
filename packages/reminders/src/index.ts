@@ -1,4 +1,4 @@
-export { createReminders } from "./reminders/create-reminders.ts";
+export { createReminders } from "./create-reminders/create-reminders.ts";
 export type {
   DatedOnlyReminders,
   DatedOnlyRemindersConfig,
@@ -6,7 +6,7 @@ export type {
   Reminders,
   RemindersConfig,
   RemindersWithTrialNotice,
-} from "./reminders/create-reminders.ts";
+} from "./create-reminders/create-reminders.ts";
 export type { ReminderStorage } from "./rhythm/rhythm.ts";
 
 export type {
@@ -19,7 +19,7 @@ export type {
 
 export type { RemindersOnError, RemindersOperation } from "./errors/report-error.ts";
 
-export type { ReminderPermissionState } from "./reminders/use-reminder-permission.ts";
+export type { ReminderPermissionState } from "./create-reminders/use-reminder-permission.ts";
 
 export type { DatedReminder, DatedWindow } from "./dated-reminders/dated-reminders.ts";
 
@@ -30,10 +30,10 @@ export {
   rhythmCovers,
   WEEKDAYS,
   withWeekday,
-} from "./days/reminder.ts";
-export type { ReminderCadence, ReminderSetting, ReminderTime, Weekday } from "./days/reminder.ts";
+} from "./rhythm/reminder.ts";
+export type { ReminderCadence, ReminderSetting, ReminderTime, Weekday } from "./rhythm/reminder.ts";
 
-export { reminderSettingSchema } from "./days/schema.ts";
+export { reminderSettingSchema } from "./rhythm/schema.ts";
 
 export { createNotificationTap } from "./notification-tap/notification-tap.ts";
 export type {

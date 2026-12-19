@@ -3,8 +3,8 @@ import { Platform } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
 import { errors, type PaymentsError } from "#src/errors/errors.ts";
+import type { PaymentsPurchases } from "#src/provider/config.ts";
 import { usePaymentsInternals } from "#src/provider/internals.ts";
-import type { PaymentsPurchases } from "#src/provider/types.ts";
 import { usePayments } from "#src/provider/use-payments.ts";
 
 type UseOfferingsOptions = {

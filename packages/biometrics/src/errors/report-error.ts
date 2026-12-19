@@ -1,4 +1,7 @@
-import type { BiometricsConfig, BiometricsOperation } from "#src/unlock/create-biometrics.ts";
+import type { BiometricsConfig } from "#src/unlock/create-biometrics.ts";
+
+/** The Package's call whose SDK call threw, as on a build without the native module; it resolved `false`. */
+export type BiometricsOperation = "canAuthenticate" | "authenticate";
 
 /**
  * Hands each SDK throw to `onError`, or drops it without one. A throw from `onError` has no one to

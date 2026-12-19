@@ -1,9 +1,9 @@
-import { permissionOf } from "#src/access/permission.ts";
-import type { LocationPermission } from "#src/access/permission.ts";
 import { createReportOnce } from "#src/errors/report-error.ts";
 import type { DeviceLocationOnError } from "#src/errors/report-error.ts";
-import { createUseLocationPermission } from "#src/permission-state/use-location-permission.ts";
-import type { LocationPermissionState } from "#src/permission-state/use-location-permission.ts";
+import { permissionOf } from "#src/permission/permission.ts";
+import type { LocationPermission } from "#src/permission/permission.ts";
+import { createUseLocationPermission } from "#src/permission/use-location-permission.ts";
+import type { LocationPermissionState } from "#src/permission/use-location-permission.ts";
 
 import type { LocationModule } from "./location-module.ts";
 

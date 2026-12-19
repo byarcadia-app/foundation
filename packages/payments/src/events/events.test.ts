@@ -1,15 +1,10 @@
 import type Purchases from "react-native-purchases";
 import { describe, expectTypeOf, it } from "vite-plus/test";
 
+import type { PaymentsConfig, PaymentsPurchases } from "#src/provider/config.ts";
 import type { FakePurchases } from "#src/testing/index.ts";
 
-import type {
-  PaymentsConfig,
-  PaymentsEvent,
-  PaymentsEventMap,
-  PaymentsEventParams,
-  PaymentsPurchases,
-} from "./types.ts";
+import type { PaymentsEvent, PaymentsEventMap, PaymentsEventParams } from "./events.ts";
 
 type OnTrackEvent = NonNullable<
   NonNullable<PaymentsConfig<"settings">["callbacks"]>["onTrackEvent"]

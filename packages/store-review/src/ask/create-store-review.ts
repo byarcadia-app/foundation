@@ -3,23 +3,13 @@ import { AppState } from "react-native";
 import { hasReachedCount, withDayOpened } from "#src/days-opened/days-opened.ts";
 import type { DaysOpenedConfig } from "#src/days-opened/days-opened.ts";
 import { createReport } from "#src/errors/report-error.ts";
+import type { StoreReviewOperation } from "#src/errors/report-error.ts";
 
 /** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
 export type StoreReviewStorage = {
   read: () => number | null;
   write: (at: number) => void;
 };
-
-/**
- * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
- * `onAsked`, or the app's `daysOpened.storage` while it records a day.
- */
-export type StoreReviewOperation =
-  | "isAvailable"
-  | "requestReview"
-  | "write"
-  | "asked"
-  | "daysOpened";
 
 export type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */

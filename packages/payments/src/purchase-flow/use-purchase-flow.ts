@@ -1,7 +1,16 @@
 import type { PurchasesPackage } from "react-native-purchases";
 
+import type { PaymentsEventMap } from "#src/events/events.ts";
 import { type PendingAction, usePaymentsInternals } from "#src/provider/internals.ts";
-import type { PaymentsEventMap, PurchaseOutcome, RestoreOutcome } from "#src/provider/types.ts";
+
+/**
+ * How a purchase ends: `"pending"` when the store waits for approval, such as Ask to Buy, and
+ * `"busy"` when another purchase or restore already runs, so nothing started.
+ */
+export type PurchaseOutcome = "purchased" | "pending" | "cancelled" | "failed" | "busy";
+
+/** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
+export type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
 
 /** A plan of the default offering, or of the rescue offering: `"rescue"` is its annual plan. */
 type Plan = "monthly" | "annual" | "lifetime" | "rescue" | "rescue_lifetime";

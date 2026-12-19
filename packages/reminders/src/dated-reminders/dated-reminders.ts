@@ -1,8 +1,8 @@
+import type { WriterContext } from "#src/create-reminders/queue.ts";
 import type {
   ReminderNotifications,
   ReminderTriggerTypes,
 } from "#src/notifications/notifications.ts";
-import type { WriterContext } from "#src/reminders/queue.ts";
 import type {
   TrialNoticeContent,
   TrialNoticeNotifications,

@@ -1,4 +1,4 @@
-import { a as PaymentsPurchases, c as PaymentsError, i as PaymentsEventParams, l as PaymentsErrorCode, n as PaymentsEvent, o as PurchaseOutcome, r as PaymentsEventMap, s as RestoreOutcome, t as PaymentsConfig, u as PaymentsOperation } from "./types-t5igqNFr.js";
+import { a as PaymentsEventParams, c as PaymentsOperation, i as PaymentsEventMap, n as PaymentsPurchases, o as PaymentsError, r as PaymentsEvent, s as PaymentsErrorCode, t as PaymentsConfig } from "./config-CKFDWZFU.js";
 import { JSX, ReactNode } from "react";
 import { PurchasesPackage } from "react-native-purchases";
 type PaymentsContextValue = {
@@ -74,6 +74,30 @@ type UseOfferingsResult = {
  * and the savings between plans. Loading from the first render until everything has arrived.
  */
 export declare const useOfferings: (options?: UseOfferingsOptions) => UseOfferingsResult;
+type PendingAction = "purchase" | "restore";
+/**
+ * How a purchase ends: `"pending"` when the store waits for approval, such as Ask to Buy, and
+ * `"busy"` when another purchase or restore already runs, so nothing started.
+ */
+type PurchaseOutcome = "purchased" | "pending" | "cancelled" | "failed" | "busy";
+/** How a restore ends: `"nothingFound"` is a store that answered without the entitlement. */
+type RestoreOutcome = "restored" | "nothingFound" | "failed" | "busy";
+/** A plan of the default offering, or of the rescue offering: `"rescue"` is its annual plan. */
+type Plan = "monthly" | "annual" | "lifetime" | "rescue" | "rescue_lifetime";
+type PurchaseFlow = {
+  /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
+  purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;
+  /** Restores purchases; the hook's `source` feeds the restore events. Never rejects. */
+  restore: () => Promise<RestoreOutcome>;
+  /** The action that runs under the provider, from any screen. */
+  pending: PendingAction | null;
+};
+/**
+ * The one way to purchase or restore: each action resolves a named outcome and never rejects. A call
+ * while another runs under the provider resolves `"busy"`. `source` is one of the app's `Source`
+ * union and goes on each restore event.
+ */
+export declare const usePurchaseFlow: <Source extends string = never>(source: NoInfer<Source>) => PurchaseFlow;
 type SubscriptionType = "monthly" | "annual";
 type SharedPaywallOptions = {
   onClose?: () => void;
@@ -113,23 +137,6 @@ type MainPaywallResult = {
  */
 export declare function usePaywall(options: MainPaywallOptions): MainPaywallResult;
 export declare function usePaywall(options: RescuePaywallOptions): PaywallActions;
-type PendingAction = "purchase" | "restore";
-/** A plan of the default offering, or of the rescue offering: `"rescue"` is its annual plan. */
-type Plan = "monthly" | "annual" | "lifetime" | "rescue" | "rescue_lifetime";
-type PurchaseFlow = {
-  /** Buys `pack`; `plan` feeds the purchase events. Never rejects. */
-  purchase: (pack: PurchasesPackage, plan: Plan) => Promise<PurchaseOutcome>;
-  /** Restores purchases; the hook's `source` feeds the restore events. Never rejects. */
-  restore: () => Promise<RestoreOutcome>;
-  /** The action that runs under the provider, from any screen. */
-  pending: PendingAction | null;
-};
-/**
- * The one way to purchase or restore: each action resolves a named outcome and never rejects. A call
- * while another runs under the provider resolves `"busy"`. `source` is one of the app's `Source`
- * union and goes on each restore event.
- */
-export declare const usePurchaseFlow: <Source extends string = never>(source: NoInfer<Source>) => PurchaseFlow;
 /**
  * Whether an `onError` failure belongs in the app's error reports, by the README's policy: a read
  * that failed offline and a failed trial check pass, and so does a start that failed because the

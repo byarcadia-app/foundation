@@ -1,10 +1,10 @@
-import type { ReminderSetting, Weekday } from "#src/days/reminder.ts";
+import type { WriterContext } from "#src/create-reminders/queue.ts";
 import type {
   ReminderNotifications,
   ReminderTriggerTypes,
 } from "#src/notifications/notifications.ts";
-import type { WriterContext } from "#src/reminders/queue.ts";
 
+import type { ReminderSetting, Weekday } from "./reminder.ts";
 import { reminderRequests } from "./schedule.ts";
 
 /** Where the app keeps the rhythm the person last agreed to; `null` is no rhythm. */

@@ -15,12 +15,6 @@ export { shouldReportPaymentsError } from "./errors/report-policy.ts";
 export type { PaymentsError, PaymentsErrorCode, PaymentsOperation } from "./errors/errors.ts";
 
 // Types
-export type {
-  PaymentsConfig,
-  PaymentsEvent,
-  PaymentsEventMap,
-  PaymentsEventParams,
-  PaymentsPurchases,
-  PurchaseOutcome,
-  RestoreOutcome,
-} from "./provider/types.ts";
+export type { PaymentsConfig, PaymentsPurchases } from "./provider/config.ts";
+export type { PaymentsEvent, PaymentsEventMap, PaymentsEventParams } from "./events/events.ts";
+export type { PurchaseOutcome, RestoreOutcome } from "./purchase-flow/use-purchase-flow.ts";

@@ -1,6 +1,7 @@
-import { remindedWeekdays } from "#src/days/reminder.ts";
-import type { ReminderSetting, Weekday } from "#src/days/reminder.ts";
 import type { ReminderRequest, ReminderTriggerTypes } from "#src/notifications/notifications.ts";
+
+import { remindedWeekdays } from "./reminder.ts";
+import type { ReminderSetting, Weekday } from "./reminder.ts";
 
 /**
  * A weekly trigger's `weekday` is 1 for Sunday to 7 for Saturday, while `WEEKDAYS` starts on Monday.
