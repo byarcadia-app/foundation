@@ -5,7 +5,7 @@ export {
   sameDayMonthsBefore,
   shiftMonth,
   startOfWeek,
-} from "./calendar.ts";
+} from "./calendar/calendar.ts";
 export {
   dayMonthLabel,
   dayMonthYearLabel,
@@ -14,16 +14,16 @@ export {
   monthYearLabel,
   sentenceCase,
   weekdayDayMonthYearLabel,
-} from "./labels.ts";
-export { dayOfSegment, daySegment } from "./day-segment.ts";
-export { durationChangeLabel, durationLabel } from "./duration-label.ts";
-export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration-label.ts";
-export { monthOfSegment, monthSegment } from "./month-segment.ts";
-export { relativeDayLabel } from "./relative-day-label.ts";
-export type { RelativeDayLabels } from "./relative-day-label.ts";
-export { deviceHourCycle, timeLabel } from "./time-label.ts";
-export type { TimeLabelOptions } from "./time-label.ts";
-export { birthdayLabel, shortDayMonthLabel } from "./short-day-label.ts";
-export type { BirthdayParts, ShortDayMonthLabelOptions } from "./short-day-label.ts";
-export { upcomingDayLabel } from "./upcoming-day-label.ts";
-export type { UpcomingDayLabelOptions, UpcomingDayLabels } from "./upcoming-day-label.ts";
+} from "./labels/labels.ts";
+export { dayOfSegment, daySegment } from "./calendar/day-segment.ts";
+export { durationChangeLabel, durationLabel } from "./duration/duration-label.ts";
+export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration/duration-label.ts";
+export { monthOfSegment, monthSegment } from "./calendar/month-segment.ts";
+export { relativeDayLabel } from "./labels/relative-day-label.ts";
+export type { RelativeDayLabels } from "./labels/relative-day-label.ts";
+export { deviceHourCycle, timeLabel } from "./time-label/time-label.ts";
+export type { TimeLabelOptions } from "./time-label/time-label.ts";
+export { birthdayLabel, shortDayMonthLabel } from "./labels/short-day-label.ts";
+export type { BirthdayParts, ShortDayMonthLabelOptions } from "./labels/short-day-label.ts";
+export { upcomingDayLabel } from "./labels/upcoming-day-label.ts";
+export type { UpcomingDayLabelOptions, UpcomingDayLabels } from "./labels/upcoming-day-label.ts";

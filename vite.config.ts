@@ -156,7 +156,7 @@ export default defineConfig({
         // a malformed answer does. `isCurrent` and `isActive` flip in effect cleanups, which narrowing
         // cannot see.
         files: [
-          "packages/payments/src/hooks/use-offerings.ts",
+          "packages/payments/src/offerings/use-offerings.ts",
           "packages/payments/src/provider/payments-provider.tsx",
         ],
         rules: {

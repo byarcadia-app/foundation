@@ -4,7 +4,7 @@ import type {
   PurchasesOfferings,
 } from "react-native-purchases";
 
-import type { PaymentsPurchases } from "#src/types.ts";
+import type { PaymentsPurchases } from "#src/provider/types.ts";
 
 import {
   customerInfo as freshCustomerInfo,
