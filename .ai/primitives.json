@@ -1130,9 +1130,9 @@
     },
     {
       "id": "ui-screen-layout",
-      "name": "ScreenLayout, screenContentClasses, useScreenScroll and useKeyboardSqueeze",
+      "name": "ScreenLayout, useScreenOptions, screenContentClasses, useScreenScroll and useKeyboardSqueeze",
       "group": "ui",
-      "summary": "A screen's frame: insets per shape, a footer that rides the keyboard, a header, a FAB, a background, a scroll ref",
+      "summary": "A screen's frame with no root view, so a large title collapses: insets, a footer, a header, a FAB",
       "code": [
         "packages/ui/src/screen/screen-layout.tsx",
         "packages/ui/src/screen/screen-layout.types.ts",
@@ -1140,9 +1140,13 @@
         "packages/ui/src/screen/footer-layer.tsx",
         "packages/ui/src/screen/scroll-fade.tsx",
         "packages/ui/src/screen/use-keyboard-block.ts",
-        "packages/ui/src/screen/header-scroll.ts"
+        "packages/ui/src/screen/header-scroll.ts",
+        "packages/ui/src/palette/use-screen-options.ts"
       ],
-      "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#screenlayout"]
+      "docs": [
+        "packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#screenlayout",
+        "docs/adr/0021-screen-layout-draws-no-root-view.md"
+      ]
     },
     {
       "id": "ui-scroll-header",

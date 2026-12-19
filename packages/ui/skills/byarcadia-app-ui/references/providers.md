@@ -19,6 +19,7 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 | prop                                          | what the app passes                                                                         |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `haptics`, `glassEffect`, `symbols`, `router` | its `createHaptics` result, both Expo modules whole, expo-router's `router`                 |
+| `headerShownContext`                          | `HeaderShownContext` from `expo-router/react-navigation`, which `ScreenLayout` reads        |
 | `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                              |
 | `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                             |
 | `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                   |
@@ -32,8 +33,8 @@ mounts: neither changes while the app runs. A component of the Package that call
 
 ## What reads UiProvider
 
-`ScreenLayout`, `CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`,
-`usePaletteColors`, `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`,
+`CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`,
+`usePaletteColors`, `useScreenOptions`, `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`,
 `useIsAx`, `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`,
 `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`, `appVersion`, `reviewUrl`,
 `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and `createAcknowledgements` read nothing

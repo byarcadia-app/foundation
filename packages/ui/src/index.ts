@@ -101,6 +101,8 @@ export { IconSymbol } from "./buttons/icon-symbol.tsx";
 export type { IconSymbolProps } from "./buttons/icon-symbol.tsx";
 export { usePaletteColor, usePaletteColors } from "./palette/use-palette-color.ts";
 export type { PaletteToken } from "./palette/use-palette-color.ts";
+export { useScreenOptions } from "./palette/use-screen-options.ts";
+export type { ScreenOptions } from "./palette/use-screen-options.ts";
 export type {
   AlertLabels,
   BlurModule,

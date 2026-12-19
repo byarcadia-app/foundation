@@ -11,8 +11,8 @@ const NO_SIDE_INSETS: SideInsets = { left: 0, right: 0 };
 type ScreenSides = {
   /** What each slot stands in by from the screen's sides. */
   sideInsets: SideInsets;
-  /** For the screen's root: set only where the root's width decides the insets. */
-  onRootLayout: ((event: LayoutChangeEvent) => void) | undefined;
+  /** For a view as wide as the screen: set only where that width decides the insets. */
+  onScreenLayout: ((event: LayoutChangeEvent) => void) | undefined;
 };
 
 /**
@@ -25,7 +25,7 @@ export function useSideInsets(isSheet: boolean): ScreenSides {
   const { width: windowWidth } = useWindowDimensions();
   const [sheetWidth, setSheetWidth] = useState<number | null>(null);
 
-  const onRootLayout = isSheet
+  const onScreenLayout = isSheet
     ? (event: LayoutChangeEvent) => {
         setSheetWidth(event.nativeEvent.layout.width);
       }
@@ -42,5 +42,5 @@ export function useSideInsets(isSheet: boolean): ScreenSides {
     return { left: Math.max(left - margin, 0), right: Math.max(right - margin, 0) };
   }, [isSheet, sheetWidth, left, right, windowWidth]);
 
-  return { sideInsets, onRootLayout };
+  return { sideInsets, onScreenLayout };
 }

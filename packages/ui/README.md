@@ -1,7 +1,7 @@
 # @byarcadia-app/ui
 
 The layer byArcadia's iOS apps build on [HeroUI Native](https://heroui.com/docs/native). The app
-passes its `Haptics`, its Expo modules, `router` and alert labels, and gets screens, buttons,
+passes its `Haptics`, its Expo modules, `router`, `HeaderShownContext` and alert labels, and gets screens, buttons,
 alerts and settings that read them. It colours through theme tokens and runs on iOS alone.
 
 ## Install
@@ -33,10 +33,6 @@ pnpm expo install expo-blur expo-application
 | `uniwind`                          | ^1.0.0  |
 | `zod`                              | ^4.0.0  |
 
-Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
-installs it, and HeroUI Native lists `react-native-gesture-handler`, so an app on HeroUI already
-installs that one.
-
 ## Setup
 
 Install HeroUI Native and Uniwind as
@@ -45,7 +41,7 @@ Install HeroUI Native and Uniwind as
 then the packages of Install. The app owns every SDK: the Package never imports `expo-glass-effect`,
 `expo-haptics`, `expo-symbols` or `expo-blur`
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-`react-native-keyboard-controller` is a native module: run a prebuild and a new development build.
+`react-native-keyboard-controller` is native: prebuild and make a new development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
 
@@ -58,8 +54,8 @@ Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Packa
 @import "@byarcadia-app/ui/styles";
 ```
 
-Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once, in the root layout,
-in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
+Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once in the root layout,
+for the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
 
 ```tsx
 // src/providers/ui-providers.tsx
@@ -67,6 +63,7 @@ import { UiProviders as Providers } from "@byarcadia-app/ui";
 import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
 import { router } from "expo-router";
+import { HeaderShownContext } from "expo-router/react-navigation";
 import * as Symbols from "expo-symbols";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -84,6 +81,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
       symbols={Symbols}
       blur={Blur}
       router={router}
+      headerShownContext={HeaderShownContext}
       labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
       onError={captureException}>
       {children}
@@ -100,6 +98,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `UiProviders` | Nests the root's providers. | [root] |
 | `UiProvider` | Hands the app's modules to the Package. | [root] |
 | `ScreenLayout` | Frames a screen with insets and footer. | [layout] |
+| `useScreenOptions` | Gives the Stack the screen background. | [layout] |
 | `screenContentClasses` | Holds the classes of screen content. | [layout] |
 | `useScreenScroll` | Feeds a list's scroll to the header. | [layout] |
 | `useKeyboardSqueeze` | Tells how far the keyboard squeezes. | [layout] |

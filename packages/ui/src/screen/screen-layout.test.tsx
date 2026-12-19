@@ -3,7 +3,7 @@ import { cloneElement, createRef } from "react";
 import type { RefObject } from "react";
 import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
-import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+import { describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import type { ScreenLayoutProps, ScreenScroll, ScreenScrollRef } from "#src/index.ts";
 import { scrollEventAt } from "#test/scrollers.ts";
@@ -71,9 +71,9 @@ describe("ScreenLayout", () => {
   test.each(SHAPES)(
     "$padding puts its insets on the content and lifts the FAB by its own",
     async ({ padding, content, fab }) => {
-      const { ui } = await launchApp();
+      const { ui, renderInApp } = await launchApp();
 
-      render(
+      await renderInApp(
         <ui.ScreenLayout padding={padding} fab={<span data-testid="fab" />}>
           <span data-testid="content" />
         </ui.ScreenLayout>,
@@ -87,9 +87,9 @@ describe("ScreenLayout", () => {
   test.each(SHAPES)(
     "$padding hands the bottom inset to the footer and keeps a gap above it",
     async ({ padding, footed, footer }) => {
-      const { ui } = await launchApp();
+      const { ui, renderInApp } = await launchApp();
 
-      render(
+      await renderInApp(
         <ui.ScreenLayout padding={padding} footer={<span data-testid="footer" />}>
           <span data-testid="content" />
         </ui.ScreenLayout>,
@@ -103,7 +103,7 @@ describe("ScreenLayout", () => {
   test("the footer rides the keyboard and drops the home indicator's inset as it lifts", async () => {
     const app = await launchApp({ insets: { top: 59, bottom: 34 } });
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
         <span />
       </app.ui.ScreenLayout>,
@@ -113,9 +113,9 @@ describe("ScreenLayout", () => {
   });
 
   test("footerClassName joins the footer's classes and leaves its inset in place", async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
+    await renderInApp(
       <ui.ScreenLayout
         padding="standalone"
         footer={<span data-testid="footer" />}
@@ -130,7 +130,7 @@ describe("ScreenLayout", () => {
   test("a footer passed as false renders no footer and keeps the content's bottom inset", async () => {
     const app = await launchApp();
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone" footer={false}>
         <span data-testid="content" />
       </app.ui.ScreenLayout>,
@@ -141,9 +141,9 @@ describe("ScreenLayout", () => {
   });
 
   test("a flow header takes the bare inset above the content, which drops its top inset", async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
+    await renderInApp(
       <ui.ScreenLayout padding="standalone" header={<span data-testid="header" />}>
         <span data-testid="content" />
       </ui.ScreenLayout>,
@@ -157,9 +157,9 @@ describe("ScreenLayout", () => {
   });
 
   test("a floating header lies over the content, which keeps its top inset", async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
+    await renderInApp(
       <ui.ScreenLayout
         padding="standalone"
         headerMode="floating"
@@ -178,22 +178,22 @@ describe("ScreenLayout", () => {
   });
 
   test("a floating header passed as false renders no header layer and keeps the top inset", async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
-      <ui.ScreenLayout padding="standalone" headerMode="floating" header={false} testID="screen">
+    await renderInApp(
+      <ui.ScreenLayout padding="standalone" headerMode="floating" header={false}>
         <span data-testid="content" />
       </ui.ScreenLayout>,
     );
 
-    expect(screen.getByTestId("screen").querySelector(".pt-safe")).toBeNull();
+    expect(document.querySelector(".pt-safe")).toBeNull();
     expect(paddingAround("content")).toEqual(["px-4", "pt-safe-offset-4", "pb-safe-offset-8"]);
   });
 
   test("the content scrolls in a keyboard-aware scroll view by default", async () => {
     const app = await launchApp();
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone">
         <span data-testid="content" />
       </app.ui.ScreenLayout>,
@@ -206,7 +206,7 @@ describe("ScreenLayout", () => {
   test("scrolls={false} renders no scroll view and puts the insets on the screen itself", async () => {
     const app = await launchApp();
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="step" scrolls={false}>
         <span data-testid="content" />
       </app.ui.ScreenLayout>,
@@ -217,18 +217,30 @@ describe("ScreenLayout", () => {
     expect(paddingAround("content")).toEqual(["px-6", "pb-safe-offset-8"]);
   });
 
-  test('scrolls="child" renders no scroll view and leaves every inset to the child', async () => {
+  test('scrolls="child" renders no scroll view and hands the child everything for its own', async () => {
     const app = await launchApp();
+    const { List, read } = childReader(app);
 
-    render(
-      <app.ui.ScreenLayout padding="tabbed" scrolls="child" contentContainerClassName="bg-surface">
-        <span data-testid="content" />
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding="tabbed"
+        scrolls="child"
+        className="bg-surface"
+        contentContainerClassName="gap-2"
+        testID="list">
+        <List />
       </app.ui.ScreenLayout>,
     );
 
     expect(screen.queryByTestId("scroll-view")).toBeNull();
     expect(app.renderedScrollViews).toEqual([]);
-    expect(classesAround("content")).toEqual(["flex-1", "bg-surface"]);
+    expect(read()).toMatchObject({ className: "bg-surface", testID: "list" });
+    expect(paddingOf(read()?.contentContainerClassName ?? "")).toEqual([
+      "px-4",
+      "pt-safe-offset-4",
+      "pb-safe-offset-24",
+    ]);
+    expect(read()?.contentContainerClassName.split(" ")).toContain("gap-2");
   });
 
   test.each(SHAPES)(
@@ -262,9 +274,9 @@ describe("ScreenLayout", () => {
   )(
     "$padding with flowHeader=$flowHeader and footer=$footer: the scaffold's content and screenContentClasses agree",
     async ({ padding, flowHeader, footer }) => {
-      const { ui } = await launchApp();
+      const { ui, renderInApp } = await launchApp();
 
-      render(
+      await renderInApp(
         <ui.ScreenLayout
           padding={padding}
           header={flowHeader ? <span /> : undefined}
@@ -280,9 +292,9 @@ describe("ScreenLayout", () => {
   );
 
   test('under scrolls="child" a flow header and the child clear the status bar once', async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
+    await renderInApp(
       <ui.ScreenLayout padding="tabbed" scrolls="child" header={<span data-testid="header" />}>
         <span
           data-testid="list"
@@ -296,12 +308,11 @@ describe("ScreenLayout", () => {
   });
 
   test("the background renders behind the content and every other slot", async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
 
-    render(
+    const { container } = await renderInApp(
       <ui.ScreenLayout
         padding="standalone"
-        testID="screen"
         header={<span data-testid="header" />}
         footer={<span data-testid="footer" />}
         fab={<span data-testid="fab" />}
@@ -310,7 +321,7 @@ describe("ScreenLayout", () => {
       </ui.ScreenLayout>,
     );
 
-    expect(screen.getByTestId("screen").firstElementChild).toBe(screen.getByTestId("background"));
+    expect(container.firstElementChild).toBe(screen.getByTestId("background"));
   });
 
   test("takes every pair of scrolls and headerMode, and a scroll ref only where it scrolls itself", async () => {
@@ -359,6 +370,145 @@ describe("ScreenLayout", () => {
   });
 });
 
+/** A child scroll view that keeps what `useScreenScroll` last handed it. */
+const childReader = (app: Awaited<ReturnType<typeof launchApp>>) => {
+  const reads = vi.fn<(scroll: ScreenScroll) => void>();
+  const List = () => {
+    reads(app.ui.useScreenScroll());
+    return <span data-testid="list" />;
+  };
+  return { List, read: (): ScreenScroll | undefined => reads.mock.lastCall?.[0] };
+};
+
+/** A screen's content, which a `scrolls="child"` layout takes for its scroll view. */
+const Content = () => <span data-testid="content" />;
+
+describe("ScreenLayout under the screen", () => {
+  const Slots = { footer: <span />, fab: <span /> };
+
+  test.each([true, false, "child"] as const)(
+    "with scrolls=%s draws no View between the screen and the scroll view or content",
+    async (scrolls) => {
+      const app = await launchApp();
+
+      const { container } = await app.renderInApp(
+        <app.ui.ScreenLayout
+          padding="standalone"
+          scrolls={scrolls}
+          footer={Slots.footer}
+          fab={Slots.fab}>
+          <Content />
+        </app.ui.ScreenLayout>,
+      );
+
+      const content = screen.getByTestId("content");
+      const first =
+        scrolls === true
+          ? scrollView()
+          : scrolls === false
+            ? (content.parentElement ?? content)
+            : content;
+      expect(container.firstElementChild).toBe(first);
+    },
+  );
+
+  test("under a native header the scroll view takes iOS's insets and no top inset", async () => {
+    const app = await launchApp({ insets: { top: 59 } });
+
+    await app.renderInApp(
+      <app.headerShownContext value>
+        <app.ui.ScreenLayout padding="standalone">
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>
+      </app.headerShownContext>,
+    );
+
+    expect(scrollView().getAttribute("data-content-inset-adjustment")).toBe("automatic");
+    expect(paddingAround("content")).toEqual(["px-4", "pb-8"]);
+  });
+
+  test("without a native header iOS adjusts no inset", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="standalone">
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(scrollView().getAttribute("data-content-inset-adjustment")).toBe("never");
+  });
+
+  test("hands a child scroll view iOS's insets under a native header", async () => {
+    const app = await launchApp();
+    const { List, read } = childReader(app);
+
+    await app.renderInApp(
+      <app.headerShownContext value>
+        <app.ui.ScreenLayout padding="tabbed" scrolls="child">
+          <List />
+        </app.ui.ScreenLayout>
+      </app.headerShownContext>,
+    );
+
+    expect(read()?.contentInsetAdjustmentBehavior).toBe("automatic");
+    expect(paddingOf(read()?.contentContainerClassName ?? "")).toEqual(["px-4", "pb-24"]);
+  });
+
+  test("ends the scroll view at the footer's top edge", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(classesAround("footer")).toEqual(expect.arrayContaining(["absolute", "bottom-0"]));
+    app.fireLayout(viewAround("footer"), { height: 104 });
+
+    expect(app.styleOf(scrollView())).toEqual({ marginBottom: 104 });
+  });
+
+  test("puts className and testID on the scroll view, or on the content that does not scroll", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="standalone" className="bg-overlay" testID="scrolling">
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding="standalone"
+        scrolls={false}
+        className="bg-overlay"
+        testID="still">
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(screen.getByTestId("scrolling").className.split(" ")).toContain("bg-overlay");
+    expect(screen.getByTestId("still").className.split(" ")).toContain("bg-overlay");
+  });
+});
+
+describe("useScreenOptions", () => {
+  test("draws each screen of the Stack on the theme's background", async () => {
+    const app = await launchApp();
+    app.setCSSVariables({ light: { "--color-background": "the-app-background" }, dark: {} });
+    let options: unknown;
+    const Layout = () => {
+      options = app.ui.useScreenOptions();
+      return null;
+    };
+
+    render(<Layout />);
+
+    expect(options).toEqual({ contentStyle: { backgroundColor: "the-app-background" } });
+  });
+});
+
 describe("useKeyboardSqueeze", () => {
   test("outside a keyboard block a field gives up no points", async () => {
     const { ui } = await launchApp();
@@ -400,7 +550,7 @@ describe("ScreenLayout's floating header", () => {
   test("reserves its measured height as the content's top padding, and nothing before", async () => {
     const app = await launchApp({ insets: { top: 59 } });
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout
         padding="standalone"
         headerMode="floating"
@@ -425,7 +575,7 @@ describe("ScreenLayout's floating header", () => {
   test("reserves its measured height over content that does not scroll", async () => {
     const app = await launchApp({ insets: { top: 59 } });
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout
         padding="standalone"
         scrolls={false}
@@ -448,7 +598,7 @@ describe("ScreenLayout's scrollOffset", () => {
     const app = await launchApp();
     const scrollOffset = app.makeMutable(0);
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone" scrollOffset={scrollOffset}>
         <span />
       </app.ui.ScreenLayout>,
@@ -481,7 +631,7 @@ const opacityOfFade = (app: App): ViewStyle["opacity"] => {
 /** A footed screen whose viewport is 700 pt tall over content `contentHeight` tall. */
 const renderFootedScreen = async (contentHeight: number): Promise<App> => {
   const app = await launchApp();
-  render(
+  await app.renderInApp(
     <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
       <span />
     </app.ui.ScreenLayout>,
@@ -527,7 +677,7 @@ describe("ScreenLayout's scroll fade", () => {
 
   test("renders nowhere the scaffold does not scroll", async () => {
     const app = await launchApp();
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout
         padding="standalone"
         scrolls={false}
@@ -576,7 +726,7 @@ describe("ScreenLayout's keyboardBlock", () => {
       return null;
     };
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout
         padding="standalone"
         keyboardBlock={block}
@@ -739,9 +889,9 @@ describe("ScreenLayout in a sheet", () => {
   test.each(["flow", "floating"] as const)(
     "puts a %s header at the sheet's top edge, with no inset",
     async (headerMode) => {
-      const { ui } = await launchApp({ insets: { top: 59 } });
+      const { ui, renderInApp } = await launchApp({ insets: { top: 59 } });
 
-      render(
+      await renderInApp(
         <ui.ScreenLayout
           padding="sheet"
           headerMode={headerMode}
@@ -770,6 +920,15 @@ const NO_MARGINS = { marginLeft: undefined, marginRight: undefined };
 
 const FULL_SCREEN_SHAPES = ["tabbed", "standalone", "pager", "step"] as const;
 
+/** The view that hands a sheet its laid-out width. */
+const sheetRuler = (): Element => {
+  const ruler = document.querySelector(".inset-0");
+  if (ruler === null) {
+    throw new Error("the sheet renders no view to measure");
+  }
+  return ruler;
+};
+
 /** The same side margins on each slot a sheet test renders. */
 const onEachSlot = <Margins,>(margins: Margins) => ({
   header: margins,
@@ -787,7 +946,6 @@ const renderSheet = async (headerMode: "flow" | "floating", width?: number) => {
   await app.renderInApp(
     <app.ui.ScreenLayout
       padding="sheet"
-      testID="sheet"
       headerMode={headerMode}
       header={<span data-testid="header" />}
       footer={<span data-testid="footer" />}
@@ -796,7 +954,7 @@ const renderSheet = async (headerMode: "flow" | "floating", width?: number) => {
     </app.ui.ScreenLayout>,
   );
   if (width !== undefined) {
-    app.fireLayout(screen.getByTestId("sheet"), { width });
+    app.fireLayout(sheetRuler(), { width });
   }
   return {
     header: sideMarginsOf(app, viewAround("header")),
@@ -812,7 +970,7 @@ describe("ScreenLayout's side insets", () => {
     async (padding) => {
       const app = await launchApp({ insets: DUO_INSETS });
 
-      render(
+      await app.renderInApp(
         <app.ui.ScreenLayout padding={padding}>
           <span data-testid="content" />
         </app.ui.ScreenLayout>,
@@ -828,7 +986,7 @@ describe("ScreenLayout's side insets", () => {
     async (padding) => {
       const app = await launchApp({ insets: DUO_INSETS });
 
-      render(
+      await app.renderInApp(
         <app.ui.ScreenLayout
           padding={padding}
           header={<span data-testid="header" />}
@@ -844,20 +1002,30 @@ describe("ScreenLayout's side insets", () => {
     },
   );
 
-  test.each([false, "child"] as const)(
-    "with scrolls=%s the content's frame takes the side insets",
-    async (scrolls) => {
-      const app = await launchApp({ insets: DUO_INSETS });
+  test("with scrolls={false} the content takes the side insets", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
 
-      render(
-        <app.ui.ScreenLayout padding="standalone" scrolls={scrolls}>
-          <span data-testid="content" />
-        </app.ui.ScreenLayout>,
-      );
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="standalone" scrolls={false}>
+        <span data-testid="content" />
+      </app.ui.ScreenLayout>,
+    );
 
-      expect(sideMarginsOf(app, viewAround("content"))).toEqual(DUO_MARGINS);
-    },
-  );
+    expect(sideMarginsOf(app, viewAround("content"))).toEqual(DUO_MARGINS);
+  });
+
+  test('with scrolls="child" the child\'s content takes the side insets', async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+    const { List, read } = childReader(app);
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="standalone" scrolls="child">
+        <List />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(read()?.contentContainerStyle).toEqual(DUO_MARGINS);
+  });
 
   test("a floating header's row takes the side insets while its band runs to the screen's edges", async () => {
     const app = await launchApp({ insets: { ...DUO_INSETS, left: 20 } });
@@ -887,7 +1055,7 @@ describe("ScreenLayout's side insets", () => {
   test("the footer's fade and its keyboard layer run to the screen's edges", async () => {
     const app = await launchApp({ insets: { ...DUO_INSETS, left: 20 } });
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
         <span />
       </app.ui.ScreenLayout>,
@@ -914,12 +1082,12 @@ describe("ScreenLayout's side insets", () => {
 
   test("a sheet pads by its overlap though React Native measures it at the window's edge", async () => {
     const app = await launchApp({ insets: DUO_INSETS });
-    render(
-      <app.ui.ScreenLayout padding="sheet" testID="sheet" header={<span data-testid="header" />}>
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="sheet" header={<span data-testid="header" />}>
         <span />
       </app.ui.ScreenLayout>,
     );
-    const sheet = screen.getByTestId("sheet");
+    const sheet = sheetRuler();
     // Fabric measures from its own tree, which knows nothing of where iOS presents the sheet.
     app.placeInWindow(sheet, { x: 0, width: 377 });
     app.fireLayout(sheet, { width: 377 });
@@ -938,16 +1106,16 @@ describe("ScreenLayout's side insets", () => {
   test("a sheet laid out before the side insets arrive pads by its overlap once they do", async () => {
     const app = await launchApp();
     const sheetScreen = (
-      <app.ui.ScreenLayout padding="sheet" testID="sheet" header={<span data-testid="header" />}>
+      <app.ui.ScreenLayout padding="sheet" header={<span data-testid="header" />}>
         <span />
       </app.ui.ScreenLayout>
     );
-    const { rerender } = render(sheetScreen);
-    app.fireLayout(screen.getByTestId("sheet"), { width: 377 });
+    const { rerender } = await app.renderInApp(sheetScreen);
+    app.fireLayout(sheetRuler(), { width: 377 });
 
     app.setDeviceInsets(DUO_INSETS);
     // A new element of the same screen, so React renders it again rather than skip it.
-    rerender(cloneElement(sheetScreen));
+    rerender(app.inProvider(cloneElement(sheetScreen)));
 
     expect(sideMarginsOf(app, viewAround("header"))).toEqual({ marginLeft: 0, marginRight: 76 });
   });
@@ -961,7 +1129,7 @@ describe("ScreenLayout's side insets", () => {
   test("pager leaves its content edge to edge, as each step page takes the insets", async () => {
     const app = await launchApp({ insets: DUO_INSETS });
 
-    render(
+    await app.renderInApp(
       <app.ui.ScreenLayout padding="pager" scrolls={false}>
         <span data-testid="pages" />
       </app.ui.ScreenLayout>,
@@ -971,19 +1139,14 @@ describe("ScreenLayout's side insets", () => {
   });
 });
 
-/** What the child scroll view of a `scrolls="child"` layout last read from `useScreenScroll`. */
-type ChildRead = { current: ScreenScroll | undefined };
+type ChildRead = () => ScreenScroll | undefined;
 
 const renderChildScroll = async (
   headerMode: "flow" | "floating",
   scrollOffset?: SharedValue<number>,
 ): Promise<App & { read: ChildRead }> => {
   const app = await launchApp({ insets: { top: 59 } });
-  const read: ChildRead = { current: undefined };
-  const List = () => {
-    read.current = app.ui.useScreenScroll();
-    return <span data-testid="list" />;
-  };
+  const { List, read } = childReader(app);
   await app.renderInApp(
     <app.ui.ScreenLayout
       padding="sheet"
@@ -1006,10 +1169,11 @@ const renderChildScroll = async (
 };
 
 const childScroll = (read: ChildRead): ScreenScroll => {
-  if (read.current === undefined) {
+  const current = read();
+  if (current === undefined) {
     throw new Error("the child never read useScreenScroll");
   }
-  return read.current;
+  return current;
 };
 
 /** What iOS does as the person drags the child scroll view to `y`, through the handler it took. */
@@ -1027,12 +1191,11 @@ describe('ScreenLayout\'s floating header over scrolls="child"', () => {
       throw new Error("no header layer");
     }
 
-    expect(childScroll(app.read).headerReserve).toBeUndefined();
+    expect(childScroll(app.read).contentContainerStyle).toBeUndefined();
 
     app.fireLayout(headerLayer, { height: 60 });
 
-    expect(childScroll(app.read).headerReserve).toEqual({ paddingTop: 60 });
-    expect(app.styleOf(viewAround("list"))).toEqual({});
+    expect(childScroll(app.read).contentContainerStyle).toEqual({ paddingTop: 60 });
   });
 
   test("fades the band in as the child scrolls under it", async () => {
@@ -1050,7 +1213,7 @@ describe('ScreenLayout\'s floating header over scrolls="child"', () => {
     const scrollOffset = (await launchApp()).makeMutable(0);
     const app = await renderChildScroll("flow", scrollOffset);
 
-    expect(childScroll(app.read).headerReserve).toBeUndefined();
+    expect(childScroll(app.read).contentContainerStyle).toBeUndefined();
 
     scrollChild(app.read, 120);
 
@@ -1060,19 +1223,19 @@ describe('ScreenLayout\'s floating header over scrolls="child"', () => {
 
 describe("useScreenScroll", () => {
   test('throws outside a ScreenLayout with scrolls="child"', async () => {
-    const { ui } = await launchApp();
+    const { ui, renderInApp } = await launchApp();
     const List = () => {
       ui.useScreenScroll();
       return null;
     };
 
-    expect(() =>
-      render(
+    await expect(
+      renderInApp(
         <ui.ScreenLayout padding="sheet">
           <List />
         </ui.ScreenLayout>,
       ),
-    ).toThrow(/useScreenScroll is used outside a ScreenLayout with scrolls="child"/);
+    ).rejects.toThrow(/useScreenScroll is used outside a ScreenLayout with scrolls="child"/);
   });
 });
 
@@ -1080,7 +1243,7 @@ const renderScrollable = async (headerMode: "flow" | "floating") => {
   const app = await launchApp({ insets: { top: 59 } });
   const scrollRef = createRef<ScreenScrollRef>();
   const sizes: [number, number][] = [];
-  render(
+  await app.renderInApp(
     <app.ui.ScreenLayout
       padding="sheet"
       headerMode={headerMode}

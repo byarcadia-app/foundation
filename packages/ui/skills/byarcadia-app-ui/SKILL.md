@@ -60,7 +60,7 @@ never move one the app has.
 4. Create the app's `haptics` once, with `createHaptics`, as `references/haptics.md` shows.
 5. Render `UiProviders` once, in the root layout, with the app's `haptics`, its two modules
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
-   expo-router's `router`, the translated `labels` of the alert buttons, if the app reports
+   expo-router's `router` and `HeaderShownContext` as `headerShownContext`, the translated `labels` of the alert buttons, if the app reports
    errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
    `toastPlacement`. Add `UiOperation` to the app's `Operation` union. Drop the app's own
    `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
@@ -68,7 +68,8 @@ never move one the app has.
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
    translated label of its button. Give each screen a `ScreenLayout` with the `padding` of its
    shape, and move its CTA into `footer`. Replace each hand-built blur band over a floating header
-   with `ScrollHeader`, and drop the `scrollOffset` that fed it.
+   with `ScrollHeader`, and drop the `scrollOffset` that fed it. Pass `useScreenOptions()` to each
+   `Stack` as its `screenOptions`.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
    root layout, as `references/color-scheme.md` shows. `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
@@ -113,10 +114,6 @@ pnpm expo install expo-blur expo-application
 | `uniwind`                          | ^1.0.0  |
 | `zod`                              | ^4.0.0  |
 
-Reanimated 4 lists `react-native-worklets` as its own peer, so an app on Reanimated 4 already
-installs it, and HeroUI Native lists `react-native-gesture-handler`, so an app on HeroUI already
-installs that one.
-
 <!-- /README.md#peers -->
 
 <!-- README.md#setup -->
@@ -129,7 +126,7 @@ Install HeroUI Native and Uniwind as
 then the packages of Install. The app owns every SDK: the Package never imports `expo-glass-effect`,
 `expo-haptics`, `expo-symbols` or `expo-blur`
 ([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-`react-native-keyboard-controller` is a native module: run a prebuild and a new development build.
+`react-native-keyboard-controller` is native: prebuild and make a new development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
 
@@ -142,8 +139,8 @@ Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Packa
 @import "@byarcadia-app/ui/styles";
 ```
 
-Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once, in the root layout,
-in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
+Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once in the root layout,
+for the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
 
 ```tsx
 // src/providers/ui-providers.tsx
@@ -151,6 +148,7 @@ import { UiProviders as Providers } from "@byarcadia-app/ui";
 import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
 import { router } from "expo-router";
+import { HeaderShownContext } from "expo-router/react-navigation";
 import * as Symbols from "expo-symbols";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -168,6 +166,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
       symbols={Symbols}
       blur={Blur}
       router={router}
+      headerShownContext={HeaderShownContext}
       labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
       onError={captureException}>
       {children}
@@ -241,6 +240,22 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+### `ScreenLayout` with no root view
+
+The version that exports `useScreenOptions` draws no root view in `ScreenLayout`.
+
+1. Pass `headerShownContext={HeaderShownContext}`, from `expo-router/react-navigation`, to
+   `UiProviders` or `UiProvider`. `ScreenLayout` now throws outside it, in the app's tests too.
+2. Give each `Stack` the background: `screenOptions={{ ...useScreenOptions(), ...yours }}`.
+3. `className` paints the scroll view, or the content that does not scroll, no longer a root behind
+   every slot. Move a class that laid out the root, such as a padding, to
+   `contentContainerClassName`.
+4. `testID` names the same element as `className`, so a test that measures or queries the screen's
+   root finds the scroll view.
+5. Under `scrolls="child"`, spread `useScreenScroll()` on the child scroll view. It replaces
+   `headerReserve` with `contentContainerStyle`, and hands over `contentContainerClassName`, the
+   footer's `style`, `className` and `testID`, which no view around the child takes.
 
 The README holds no export docs: what a link or a note places there, under an export's name, is in
 the Topic file above that covers it.

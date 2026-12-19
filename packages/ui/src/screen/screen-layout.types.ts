@@ -34,7 +34,7 @@ type ScreenScrolling =
       headerMode?: ScreenHeaderMode;
     }
   | {
-      /** The content is itself a scroll view, with `screenContentClasses` and `useScreenScroll`. */
+      /** The content is itself a scroll view, which spreads `useScreenScroll`. */
       scrolls: "child";
       headerMode?: ScreenHeaderMode;
     };
@@ -55,9 +55,11 @@ export type ScreenLayoutProps = ScreenScrolling & {
   fab?: ReactNode;
   /** A layer behind the content, which scrolls over it: the app's glow or scene. */
   background?: ReactNode;
+  /** On the scroll view, or on the content where the screen does not scroll. */
   className?: string;
   contentContainerClassName?: string;
   /** Merged over the footer's gutter, never its inset: `*-safe-*` classes do not merge. */
   footerClassName?: string;
+  /** On the scroll view, or on the content where the screen does not scroll. */
   testID?: string;
 };

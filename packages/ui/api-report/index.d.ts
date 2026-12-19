@@ -1,5 +1,5 @@
 import { AnimatedRef, ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
-import { ComponentType, ReactElement, ReactNode, RefObject } from "react";
+import { ComponentType, Context, ReactElement, ReactNode, RefObject } from "react";
 import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, View, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
@@ -311,14 +311,30 @@ type AcknowledgementsLabels = {
 };
 /** The sheet an Acknowledgements screen draws its content in, as `SettingsSheet` takes it. */
 type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClose" | "backLabel">;
-/** What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds. */
+/**
+ * What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds, to spread on an
+ * `Animated.ScrollView` or `Animated.FlatList`.
+ */
 type ScreenScroll = {
-  /** For the `onScroll` of an `Animated.ScrollView` or `Animated.FlatList`. */
   onScroll: ScrollHandlerProcessed;
-  /** For its content container: a floating header's measured height, once measured. */
-  headerReserve: {
-    paddingTop: number;
+  /** A floating header's measured height and the side insets. */
+  contentContainerStyle: {
+    paddingTop?: number;
+    marginLeft?: number;
+    marginRight?: number;
   } | undefined;
+  /** The shape's padding and the layout's `contentContainerClassName`. */
+  contentContainerClassName: string;
+  /** `automatic` under a native header, which collapses a large title; `never` elsewhere. */
+  contentInsetAdjustmentBehavior: "automatic" | "never";
+  /** Ends the scroll view at the footer's top edge. */
+  style?: {
+    marginBottom: number;
+  };
+  /** The layout's own. */
+  className?: string;
+  /** The layout's own. */
+  testID?: string;
 };
 /** What a `scrolls="child"` `ScreenLayout` hands its scroll view; it throws anywhere else. */
 export declare function useScreenScroll(): ScreenScroll;
@@ -326,6 +342,8 @@ export declare function useScreenScroll(): ScreenScroll;
 type AcknowledgementsScrollProps = Pick<ScrollViewProps, "contentContainerStyle" | "contentInsetAdjustmentBehavior" | "scrollEventThrottle" | "showsVerticalScrollIndicator" | "testID"> & {
   /** A plain handler, or a Reanimated one, such as `useScreenScroll()`'s. */
   onScroll?: ScrollViewProps["onScroll"] | ScreenScroll["onScroll"];
+  /** The scroll view's own classes, such as a sheet's colour. */
+  className?: string;
   /** The content container's classes: the frame's gutter, top gap and bottom inset. */
   contentContainerClassName?: string;
 };
@@ -779,6 +797,17 @@ export declare function usePaletteColor(token: PaletteToken): string | undefined
  * render when the list changes.
  */
 export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
+/** The part of expo-router's screen options that draws a screen's background. */
+type ScreenOptions = {
+  contentStyle: {
+    backgroundColor: string | undefined;
+  };
+};
+/**
+ * The `screenOptions` of the app's `Stack`, which draws the background of each screen: a
+ * `ScreenLayout` has no root view to draw it on.
+ */
+export declare function useScreenOptions(): ScreenOptions;
 /**
  * Back, or home when nothing is under this screen: a deep link opens it alone in the stack, where
  * `back()` does nothing and a back button would be dead.
@@ -824,7 +853,7 @@ type ScreenScrolling = {
   scrolls: false;
   headerMode?: ScreenHeaderMode;
 } | {
-  /** The content is itself a scroll view, with `screenContentClasses` and `useScreenScroll`. */
+  /** The content is itself a scroll view, which spreads `useScreenScroll`. */
   scrolls: "child";
   headerMode?: ScreenHeaderMode;
 };
@@ -844,23 +873,27 @@ type ScreenLayoutProps = ScreenScrolling & {
   fab?: ReactNode;
   /** A layer behind the content, which scrolls over it: the app's glow or scene. */
   background?: ReactNode;
+  /** On the scroll view, or on the content where the screen does not scroll. */
   className?: string;
   contentContainerClassName?: string;
   /** Merged over the footer's gutter, never its inset: `*-safe-*` classes do not merge. */
   footerClassName?: string;
+  /** On the scroll view, or on the content where the screen does not scroll. */
   testID?: string;
 };
 /**
  * The content padding of a shape. The scaffold puts it on its own content; a child that is itself
- * the scroll view (`scrolls="child"`) carries it on its content container.
+ * the scroll view (`scrolls="child"`) takes it from `useScreenScroll`.
  */
-export declare function screenContentClasses(padding: ScreenPadding, { flowHeader, footer }?: {
+export declare function screenContentClasses(padding: ScreenPadding, { flowHeader, footer, nativeHeader }?: {
   flowHeader?: boolean;
   footer?: boolean;
+  nativeHeader?: boolean;
 }): string;
 /**
  * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
- * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
+ * header, a FAB and a background. It draws no root view, so the scroll view stands first in the
+ * screen and a native large title collapses; the `Stack` draws the screen's background.
  */
 export declare function ScreenLayout(props: ScreenLayoutProps): ReactNode;
 /** The title and what goes with it: a header takes the title with them, or none of them. */
@@ -1094,6 +1127,11 @@ type UiProviderProps = {
   blur?: BlurModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
+  /**
+   * The app's `HeaderShownContext` from `expo-router/react-navigation`: `ScreenLayout` reads from it
+   * whether the screen sits under a native header.
+   */
+  headerShownContext: Context<boolean>;
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
@@ -1107,7 +1145,7 @@ type UiProviderProps = {
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
   toastPlacement?: "top" | "bottom";
@@ -1170,4 +1208,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };

@@ -203,9 +203,9 @@ double tap then opens one sheet or screen, not two.
   hide the large title from VoiceOver while the band's holds it. A large title inside a wrapper
   puts `onParentLayout` from `useLargeTitle()` on the wrapper, so the wrapper's offset counts.
   `SettingsTitle` takes a `className`, [merged over](#classnames) its own.
-- With `scrolls: "child"`, the content is the scroll view: it carries `settingsContentClasses`, the
-  sheet's gutter and bottom inset, calls `useScreenScroll()`, and draws its own large title. It
-  takes no `title` or `gap`.
+- With `scrolls: "child"`, the content is the scroll view: it spreads `useScreenScroll()`, whose
+  `className` paints it on the sheet's colour, carries `settingsContentClasses`, the sheet's gutter
+  and bottom inset, over the spread, and draws its own large title. It takes no `title` or `gap`.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and

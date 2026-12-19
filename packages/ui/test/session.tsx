@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react";
-import { StrictMode } from "react";
+import { createContext, StrictMode } from "react";
 import type { ReactElement } from "react";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
@@ -68,27 +68,29 @@ export async function launchApp({
   const haptics = createFakeHaptics();
   const router = createFakeRouter();
   const errors = createFakeErrors();
+  /** expo-router's `HeaderShownContext`, which each native stack sets for its screens. */
+  const headerShownContext = createContext(false);
 
   /** Renders `element` inside `UiProvider` and, when `strict`, `StrictMode`, once iOS has answered the settings' first reads. */
+  const inProvider = (element: ReactElement) => (
+    <>
+      <ui.UiProvider
+        haptics={haptics}
+        glassEffect={glassEffect}
+        symbols={symbols}
+        {...(hasBlur ? { blur } : {})}
+        {...(pressFeedback === undefined ? {} : { pressFeedback })}
+        router={router}
+        headerShownContext={headerShownContext}
+        labels={alertLabels}
+        {...(onError === "none" ? {} : { onError: onError === "fake" ? errors.onError : onError })}>
+        {element}
+      </ui.UiProvider>
+      <router.Host />
+    </>
+  );
   const renderInApp = async (element: ReactElement, { strict = false } = {}) => {
-    const app = (
-      <>
-        <ui.UiProvider
-          haptics={haptics}
-          glassEffect={glassEffect}
-          symbols={symbols}
-          {...(hasBlur ? { blur } : {})}
-          {...(pressFeedback === undefined ? {} : { pressFeedback })}
-          router={router}
-          labels={alertLabels}
-          {...(onError === "none"
-            ? {}
-            : { onError: onError === "fake" ? errors.onError : onError })}>
-          {element}
-        </ui.UiProvider>
-        <router.Host />
-      </>
-    );
+    const app = inProvider(element);
     const result = render(strict ? <StrictMode>{app}</StrictMode> : app);
     await act(async () => {});
     return result;
@@ -101,6 +103,7 @@ export async function launchApp({
     blur,
     haptics,
     router,
+    headerShownContext,
     errors,
     shownAlerts: reactNative.shownAlerts,
     openedUrls: reactNative.openedUrls,
@@ -113,6 +116,8 @@ export async function launchApp({
     /** The app's theme sets its CSS variables; a hook reads them on its next render. */
     setCSSVariables: uniwind.setCSSVariables,
     renderInApp,
+    /** `element` as `renderInApp` wraps it, for a `rerender`. */
+    inProvider,
     renderedButtons: heroui.renderedButtons,
     renderedPressableFeedbacks: heroui.renderedPressableFeedbacks,
     renderedScrollViews: keyboard.renderedScrollViews,
