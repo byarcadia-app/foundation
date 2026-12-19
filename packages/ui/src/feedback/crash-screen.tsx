@@ -7,7 +7,7 @@ import { withUniwind } from "uniwind";
 /** A third-party view: Uniwind's wrap turns `className` into `style`. */
 const StyledSafeAreaView = withUniwind(SafeAreaView);
 
-/** The scroll view takes the top and bottom ones natively, the axis it scrolls. */
+/** The scroll view takes the top and bottom edges natively, on the axis it scrolls. */
 const SIDE_EDGES: readonly Edge[] = ["left", "right"];
 
 export type CrashScreenProps = {
