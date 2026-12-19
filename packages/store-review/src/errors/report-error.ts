@@ -1,4 +1,4 @@
-import type { StoreReviewOperation } from "#src/ask/create-store-review.ts";
+import type { StoreReviewConfig, StoreReviewOperation } from "#src/ask/create-store-review.ts";
 
 const SDK_OPERATIONS: ReadonlySet<StoreReviewOperation> = new Set(["isAvailable", "requestReview"]);
 
@@ -14,10 +14,10 @@ function rethrowLater(cause: unknown): void {
  * app's bug, and is dropped; a throw from the app's own `storage.write` or `onAsked` is rethrown.
  */
 export function createReport(
-  onError: ((cause: unknown, context: { operation: StoreReviewOperation }) => void) | undefined,
+  config: Pick<StoreReviewConfig, "onError">,
 ): (cause: unknown, operation: StoreReviewOperation) => void {
   return (cause, operation) => {
-    if (!onError) {
+    if (!config.onError) {
       if (!SDK_OPERATIONS.has(operation)) {
         rethrowLater(cause);
       }
@@ -25,7 +25,7 @@ export function createReport(
     }
 
     try {
-      onError(cause, { operation });
+      config.onError(cause, { operation });
     } catch (thrown) {
       rethrowLater(thrown);
     }

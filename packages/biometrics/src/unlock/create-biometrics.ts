@@ -133,7 +133,7 @@ function useLock(
 /** Biometric unlock over the app's own expo-local-authentication module. */
 export function createBiometrics(config: BiometricsConfig): Biometrics {
   const { localAuthentication } = config;
-  const report = createReport(config.onError);
+  const report = createReport(config);
 
   // A throw reads as `false`: the app leaves its content open, the safe way to be wrong.
   const canAuthenticate = async () => {

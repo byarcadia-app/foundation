@@ -70,7 +70,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
   // The time of the last ask this factory made: once the prompt returned the ask is spent, even when
   // the app's storage cannot keep it.
   let askedAt: number | null = null;
-  const report = createReport(config.onError);
+  const report = createReport(config);
 
   const isDue = (now: number) => {
     const { daysOpened } = config;
