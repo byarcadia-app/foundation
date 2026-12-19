@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { Context, ReactElement, ReactNode } from "react";
 import { withUniwind } from "uniwind";
 
 import { toScaleAnimation } from "#src/buttons/press-feedback.ts";
@@ -28,6 +28,11 @@ export type UiProviderProps = {
   blur?: BlurModule;
   /** The app's expo-router `router`. */
   router: UiRouter;
+  /**
+   * The app's `HeaderShownContext` from `expo-router/react-navigation`: `ScreenLayout` reads from it
+   * whether the screen sits under a native header.
+   */
+  headerShownContext: Context<boolean>;
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
@@ -53,6 +58,7 @@ type ResolvedGlass = {
 type UiContextValue = {
   haptics: Haptics;
   router: UiRouter;
+  headerShownContext: Context<boolean>;
   labels: AlertLabels;
   onError: ReportError | undefined;
   glass: ResolvedGlass;
@@ -80,6 +86,7 @@ export function UiProvider({
   symbols,
   blur,
   router,
+  headerShownContext,
   labels,
   onError,
   pressFeedback,
@@ -100,6 +107,7 @@ export function UiProvider({
     () => ({
       haptics,
       router,
+      headerShownContext,
       labels,
       onError,
       glass,
@@ -107,7 +115,17 @@ export function UiProvider({
       BlurView: blur?.BlurView,
       pressScale,
     }),
-    [haptics, router, labels, onError, glass, symbols.SymbolView, blur?.BlurView, pressScale],
+    [
+      haptics,
+      router,
+      headerShownContext,
+      labels,
+      onError,
+      glass,
+      symbols.SymbolView,
+      blur?.BlurView,
+      pressScale,
+    ],
   );
 
   return <UiContext value={value}>{children}</UiContext>;

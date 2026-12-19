@@ -1,5 +1,5 @@
 import { cn } from "heroui-native";
-import { useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
@@ -9,10 +9,13 @@ import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
+import { useUi } from "#src/provider/ui-provider.tsx";
+
 import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
+import type { ScreenScroll } from "./screen-scroll.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import { useSideInsets } from "./side-insets.ts";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
@@ -57,6 +60,9 @@ const TOP_INSET = {
   sheet: "",
 } satisfies Record<ScreenPadding, string>;
 
+/** `TOP_INSET` under a native header, where iOS insets the scroll view itself. */
+const NO_TOP_INSET = "";
+
 /**
  * Whether a header sits at the bare top inset, `pt-safe`, which a floating band climbs out of by
  * the inset's height; a sheet's header sits at its top edge.
@@ -80,6 +86,18 @@ const BOTTOM_INSET = {
   step: { bare: "pb-safe-offset-8", footed: "pb-4" },
   sheet: { bare: "pb-safe-offset-8", footed: "pb-4" },
 } satisfies Record<ScreenPadding, { bare: string; footed: string }>;
+
+/**
+ * `bare` under a native header, where iOS adds the bottom safe area to the scroll view itself:
+ * the shape's own room above it, and nothing twice.
+ */
+const BOTTOM_ROOM = {
+  tabbed: "pb-24",
+  standalone: "pb-8",
+  pager: "",
+  step: "pb-8",
+  sheet: "pb-8",
+} satisfies Record<ScreenPadding, string>;
 
 /**
  * The footer carries the gutter its content may not. Under a CTA the inset is `or`, never
@@ -106,24 +124,30 @@ const KEYBOARD_GAP = 8;
 
 /**
  * The content padding of a shape. The scaffold puts it on its own content; a child that is itself
- * the scroll view (`scrolls="child"`) carries it on its content container.
+ * the scroll view (`scrolls="child"`) takes it from `useScreenScroll`.
  */
 export function screenContentClasses(
   padding: ScreenPadding,
-  { flowHeader = false, footer = false }: { flowHeader?: boolean; footer?: boolean } = {},
+  {
+    flowHeader = false,
+    footer = false,
+    nativeHeader = false,
+  }: { flowHeader?: boolean; footer?: boolean; nativeHeader?: boolean } = {},
 ): string {
+  const bare = nativeHeader ? BOTTOM_ROOM[padding] : BOTTOM_INSET[padding].bare;
   return (
     cn(
       GUTTER[padding],
-      flowHeader ? "" : TOP_INSET[padding],
-      BOTTOM_INSET[padding][footer ? "footed" : "bare"],
+      flowHeader || nativeHeader ? NO_TOP_INSET : TOP_INSET[padding],
+      footer ? BOTTOM_INSET[padding].footed : bare,
     ) ?? ""
   );
 }
 
 /**
  * A screen's frame: its insets per shape, the keyboard, a footer that rides it, a flow or floating
- * header, a FAB and a background. The README's ScreenLayout section holds the shapes and the traps.
+ * header, a FAB and a background. It draws no root view, so the scroll view stands first in the
+ * screen and a native large title collapses; the `Stack` draws the screen's background.
  */
 export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const {
@@ -144,8 +168,10 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   } = props;
   const ownScroll = props.scrolls === false || props.scrolls === "child" ? undefined : props;
 
+  const { headerShownContext } = useUi("ScreenLayout");
+  const hasNativeHeader = useContext(headerShownContext);
   const { top, bottom } = useSafeAreaInsets();
-  const { sideInsets, onRootLayout } = useSideInsets(padding === "sheet");
+  const { sideInsets, onScreenLayout } = useSideInsets(padding === "sheet");
   const [footerHeight, setFooterHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -153,14 +179,16 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const hasFooter = Boolean(footer);
   const isHeaderFloating = hasHeader && headerMode === "floating";
   const hasFlowHeader = hasHeader && !isHeaderFloating;
-  const headerTakesInset = HEADER_TAKES_INSET[padding];
+  const headerTakesInset = HEADER_TAKES_INSET[padding] && !hasNativeHeader;
   const headerInset = headerTakesInset ? "pt-safe" : "";
 
+  // A screen that does not scroll gets no inset from iOS, under a native header too.
   const contentClasses = cn(
     "gap-6",
     screenContentClasses(padding, {
       flowHeader: hasFlowHeader,
       footer: hasFooter,
+      nativeHeader: hasNativeHeader && scrolls !== false,
     }),
     contentContainerClassName,
   );
@@ -190,6 +218,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         ? undefined
         : { ...contentMargin, ...headerReserve },
     [headerReserve, contentMargin],
+  );
+
+  // The footer is absolute, so what scrolls or stands above it ends at its measured top edge.
+  const footerRoom = useMemo(
+    () => (hasFooter && footerHeight > 0 ? { marginBottom: footerHeight } : undefined),
+    [hasFooter, footerHeight],
   );
 
   /** The footer's own inset collapses while lifted, so only the rest still covers the input. */
@@ -246,7 +280,29 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     () => ({ offset: scrollY, insets: { top: headerTakesInset ? top : 0, ...sideInsets } }),
     [scrollY, headerTakesInset, top, sideInsets],
   );
-  const childScroll = useMemo(() => ({ onScroll, headerReserve }), [onScroll, headerReserve]);
+  const insetAdjustment = hasNativeHeader ? "automatic" : "never";
+  // No `gap-6`, which would space a list's rows.
+  const childContentClassName =
+    cn(
+      screenContentClasses(padding, {
+        flowHeader: hasFlowHeader,
+        footer: hasFooter,
+        nativeHeader: hasNativeHeader,
+      }),
+      contentContainerClassName,
+    ) ?? "";
+  const childScroll = useMemo<ScreenScroll>(
+    () => ({
+      onScroll,
+      contentContainerStyle: contentStyle,
+      contentContainerClassName: childContentClassName,
+      contentInsetAdjustmentBehavior: insetAdjustment,
+      ...(footerRoom === undefined ? {} : { style: footerRoom }),
+      ...(className === undefined ? {} : { className }),
+      ...(testID === undefined ? {} : { testID }),
+    }),
+    [onScroll, contentStyle, childContentClassName, insetAdjustment, footerRoom, className, testID],
+  );
 
   const onContentSizeChange = (width: number, height: number) => {
     contentHeight.set(height);
@@ -254,10 +310,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   };
 
   return (
-    <View
-      className={cn("flex-1 bg-background", className) ?? ""}
-      onLayout={onRootLayout}
-      testID={testID}>
+    <>
       {/* First, so it lies under every other slot. */}
       {background}
 
@@ -271,7 +324,9 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         <StyledKeyboardAwareScrollView
           ref={scrollViewRef}
           bottomOffset={keyboardCover}
-          className="flex-1"
+          className={cn("flex-1", className) ?? ""}
+          style={footerRoom}
+          testID={testID}
           contentContainerClassName={cn("grow", contentClasses) ?? ""}
           contentContainerStyle={contentStyle}
           onScroll={readsScroll ? onScroll : undefined}
@@ -287,22 +342,29 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
                 }
               : undefined
           }
-          // The insets above are the scaffold's; iOS adding its own would count the top one twice.
-          contentInsetAdjustmentBehavior="never"
+          // Without a native header the insets above are the scaffold's; iOS adding its own would
+          // count the top one twice. Under one, only iOS's collapse a large title.
+          contentInsetAdjustmentBehavior={insetAdjustment}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <KeyboardSqueezeContext value={squeeze}>{children}</KeyboardSqueezeContext>
         </StyledKeyboardAwareScrollView>
       ) : scrolls === "child" ? (
-        // The child is the scroll view, so the reserve goes inside it, through `useScreenScroll`.
-        <View className={cn("flex-1", contentContainerClassName) ?? ""} style={contentMargin}>
-          <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
-        </View>
+        // The child is the scroll view, so everything for it goes through `useScreenScroll`.
+        <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
       ) : (
-        <View className={cn("flex-1", contentClasses) ?? ""} style={contentStyle}>
+        <View
+          className={cn("flex-1", contentClasses, className) ?? ""}
+          style={{ ...contentStyle, ...footerRoom }}
+          testID={testID}>
           {children}
         </View>
+      )}
+
+      {/* A sheet's width, for its side insets; after the content, which must stand first. */}
+      {onScreenLayout === undefined ? null : (
+        <View className="absolute inset-0" pointerEvents="none" onLayout={onScreenLayout} />
       )}
 
       {/* Over the content, and `box-none` so a drag between the chrome's nodes still scrolls. */}
@@ -318,7 +380,9 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
       {hasFooter ? (
         <StyledKeyboardStickyView
-          className={cn(FOOTER_PADDING[padding], footerClassName) ?? ""}
+          className={
+            cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) ?? ""
+          }
           style={sideMargin}
           offset={{ opened: bottom }}
           onLayout={onFooterLayout}>
@@ -337,6 +401,6 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
           {fab}
         </View>
       ) : null}
-    </View>
+    </>
   );
 }

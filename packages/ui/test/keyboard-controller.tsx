@@ -18,6 +18,7 @@ export type RenderedScrollView = {
   contentContainerClassName?: string | undefined;
   contentContainerStyle?: ViewStyle | undefined;
   bottomOffset?: number | undefined;
+  contentInsetAdjustmentBehavior?: string | undefined;
 };
 
 /** The props of every `KeyboardAwareScrollView` rendered, in order. */
@@ -29,6 +30,8 @@ type ScrollViewProps = RenderedScrollView & {
   onScroll?: ((event: ScrollEvent) => void) | undefined;
   onLayout?: ((event: LayoutEvent) => void) | undefined;
   onContentSizeChange?: ((width: number, height: number) => void) | undefined;
+  style?: ViewStyle | undefined;
+  testID?: string | undefined;
 };
 
 type ScrollTarget = { y: number; animated?: boolean };
@@ -51,14 +54,18 @@ export function KeyboardAwareScrollView({
   onScroll,
   onLayout,
   onContentSizeChange,
+  contentInsetAdjustmentBehavior,
+  style,
+  testID,
 }: ScrollViewProps): ReactElement {
   renderedScrollViews.push({
     className,
     contentContainerClassName,
     contentContainerStyle,
     bottomOffset,
+    contentInsetAdjustmentBehavior,
   });
-  const host = useHostElement(onLayout, undefined);
+  const host = useHostElement(onLayout, style);
   useImperativeHandle(ref, () => ({
     getNativeScrollRef: () => ({ measureInWindow: host.measureInWindow }),
     scrollTo: (target: ScrollTarget) => {
@@ -74,7 +81,8 @@ export function KeyboardAwareScrollView({
           registerScroller(node, { onScroll, onContentSizeChange });
         }
       }}
-      data-testid="scroll-view"
+      data-testid={testID ?? "scroll-view"}
+      data-content-inset-adjustment={contentInsetAdjustmentBehavior}
       className={className}>
       <div ref={hostRef(undefined, contentContainerStyle)} className={contentContainerClassName}>
         {children}

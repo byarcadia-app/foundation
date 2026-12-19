@@ -195,6 +195,7 @@ Each content is its own scroll view, a Reanimated `Animated.FlatList` for the li
 | `contentContainerClassName`      | the frame's gutter, top gap and bottom inset; a content has none of its own |
 | `contentContainerStyle`          | such as the height a floating header covers                                 |
 | `showsVerticalScrollIndicator`   | `false` hides the indicator                                                 |
+| `className`                      | the scroll view's own classes, such as a sheet's colour                     |
 | `testID`                         | the automation id of the scroll view                                        |
 
 ```tsx

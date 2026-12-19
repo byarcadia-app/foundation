@@ -88,7 +88,8 @@ describe("useGuardedWrite", () => {
   });
 
   test("shows the notice when the app passes no onError", async () => {
-    const { ui, shownAlerts, glassEffect, symbols, haptics, router } = await launchApp();
+    const { ui, shownAlerts, glassEffect, symbols, haptics, router, headerShownContext } =
+      await launchApp();
     let guard: ReturnType<typeof ui.useGuardedWrite> | undefined;
     const Probe = () => {
       guard = ui.useGuardedWrite("saveEntry", notice);
@@ -100,6 +101,7 @@ describe("useGuardedWrite", () => {
         glassEffect={glassEffect}
         symbols={symbols}
         router={router}
+        headerShownContext={headerShownContext}
         labels={alertLabels}>
         <Probe />
       </ui.UiProvider>,
@@ -111,7 +113,8 @@ describe("useGuardedWrite", () => {
   });
 
   test("shows the notice and settles when onError throws, and rethrows its error on a later task", async () => {
-    const { ui, shownAlerts, glassEffect, symbols, haptics, router } = await launchApp();
+    const { ui, shownAlerts, glassEffect, symbols, haptics, router, headerShownContext } =
+      await launchApp();
     const reporterBug = new Error("the reporter is down");
     let guard: ReturnType<typeof ui.useGuardedWrite> | undefined;
     const Probe = () => {
@@ -124,6 +127,7 @@ describe("useGuardedWrite", () => {
         glassEffect={glassEffect}
         symbols={symbols}
         router={router}
+        headerShownContext={headerShownContext}
         labels={alertLabels}
         onError={() => {
           throw reporterBug;

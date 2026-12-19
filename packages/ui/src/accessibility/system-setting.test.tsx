@@ -73,6 +73,7 @@ describe("a rejected read of a system setting", () => {
         glassEffect={app.glassEffect}
         symbols={app.symbols}
         router={app.router}
+        headerShownContext={app.headerShownContext}
         labels={alertLabels}>
         <Probe />
       </app.ui.UiProvider>,
@@ -127,6 +128,7 @@ describe("a rejected read of a system setting", () => {
         glassEffect={app.glassEffect}
         symbols={app.symbols}
         router={app.router}
+        headerShownContext={app.headerShownContext}
         labels={alertLabels}
         onError={() => {
           throw handlerFailure;

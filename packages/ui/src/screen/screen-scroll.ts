@@ -2,12 +2,26 @@ import { createContext, useContext } from "react";
 import type { Context } from "react";
 import type { ScrollHandlerProcessed } from "react-native-reanimated";
 
-/** What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds. */
+/**
+ * What a `scrolls="child"` `ScreenLayout` hands the scroll view it holds, to spread on an
+ * `Animated.ScrollView` or `Animated.FlatList`.
+ */
 export type ScreenScroll = {
-  /** For the `onScroll` of an `Animated.ScrollView` or `Animated.FlatList`. */
   onScroll: ScrollHandlerProcessed;
-  /** For its content container: a floating header's measured height, once measured. */
-  headerReserve: { paddingTop: number } | undefined;
+  /** A floating header's measured height and the side insets. */
+  contentContainerStyle:
+    | { paddingTop?: number; marginLeft?: number; marginRight?: number }
+    | undefined;
+  /** The shape's padding and the layout's `contentContainerClassName`. */
+  contentContainerClassName: string;
+  /** `automatic` under a native header, which collapses a large title; `never` elsewhere. */
+  contentInsetAdjustmentBehavior: "automatic" | "never";
+  /** Ends the scroll view at the footer's top edge. */
+  style?: { marginBottom: number };
+  /** The layout's own. */
+  className?: string;
+  /** The layout's own. */
+  testID?: string;
 };
 
 export const ScreenScrollContext: Context<ScreenScroll | null> = createContext<ScreenScroll | null>(

@@ -18,6 +18,10 @@ Part of the `byarcadia-app-ui` skill. Read it to add a screen, a footer CTA, a p
 `<ScreenLayout padding />` is a screen's frame: the safe-area insets of its shape, the keyboard, and
 the slots around the content. A screen computes no inset of its own.
 
+It draws no root view: its slots are the screen's own children, so the scroll view, its own or the
+child's, stands first in the screen and a native large title collapses. It reads `UiProvider`, and
+the app's `Stack` draws the screen's [background](#the-screen-background).
+
 ```tsx
 <ScreenLayout
   padding="standalone"
@@ -41,13 +45,50 @@ the slots around the content. A screen computes no inset of its own.
 | `keyboardBlock`             |          | a ref on the block kept whole above the lifted footer, below          |
 | `fab`                       |          | floating chrome at the bottom right, above every other slot           |
 | `background`                |          | a layer behind the content and every other slot                       |
-| `className`                 |          | on the screen's root, which paints `bg-background`                    |
+| `className`                 |          | on the scroll view, or on the content that does not scroll            |
 | `contentContainerClassName` |          | merged over the content's classes                                     |
 | `footerClassName`           |          | merged over the footer's gutter, never its inset                      |
-| `testID`                    |          | on the screen's root                                                  |
+| `testID`                    |          | on the scroll view, or on the content that does not scroll            |
 
 `header`, `footer`, `fab` and `background` are props, never children: a child scrolls away with
 the content. The content stacks its children 24 pt apart (`gap-6`).
+
+### The screen background
+
+The `Stack` owns the screen's background. `useScreenOptions()` returns its `screenOptions`: a
+`contentStyle` with the theme's `--color-background`, live in light and dark.
+
+```tsx
+function Layout() {
+  const screenOptions = useScreenOptions();
+  return <Stack screenOptions={screenOptions} />;
+}
+```
+
+A screen or a stack with a colour of its own, such as a sheet on `bg-overlay`, passes `className`.
+It paints the scroll view, which ends at a footer's top edge, or the content that does not scroll.
+
+### Native headers
+
+Under a native header the scroll view takes `contentInsetAdjustmentBehavior="automatic"`, so iOS
+insets it, and the scaffold adds no top inset and no bottom safe area to the content of a scroll
+view. Elsewhere it takes `"never"` and the insets of the shape. The scaffold reads whether there is
+a header from the `headerShownContext` of `UiProvider`, so the screen passes nothing:
+
+```tsx
+<Stack.Screen name="index" options={{ headerShown: true, headerLargeTitleEnabled: true }} />
+```
+
+A large title collapses only when the scroll view is the screen's first view, and only iOS can show
+it: check from a cold launch, since Fast Refresh can remount a screen into a state that collapses.
+A screen with a `background` or a flow `header` does not collapse a large title: each is drawn ahead
+of the scroll view.
+
+The native header is the screen's header: a `header` of the layout gets no inset under one and lies
+behind a transparent bar, so a screen takes one or the other.
+
+Under a native header, offsets start at the negative of iOS's top inset: `scrollOffset` reports
+them, and `scrollRef` and `keyboardBlock` measure from the screen's top edge, under the header.
 
 ### The screen shapes
 
@@ -62,6 +103,8 @@ becomes a 16 pt gap, and the footer takes the inset:
 | `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
 | `sheet`      | a page sheet                       | `px-4 pb-safe-offset-8`                   | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
 
+- Under a native header, the content of a scroll view takes no top inset. Its bottom inset becomes
+  `pb-24` for `tabbed`, none for `pager` and `pb-8` for the rest.
 - `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
   the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
 - `step` has no top inset: the header above its pager took it.
@@ -86,14 +129,14 @@ under the system UI.
 - `pager`'s content takes no side inset, so its pages run edge to edge. Each `step` page takes it.
 - The content's margin lands on the scaffold's content container, so its scroll view still runs to
   the screen's edges and a drag beside the content still scrolls. Under `scrolls={false}` it lands
-  on the content's view, and under `scrolls="child"` on the frame of the child scroll view, so the
-  child's content container takes only `screenContentClasses`.
+  on the content's view, and under `scrolls="child"` in the `contentContainerStyle` of
+  `useScreenScroll()`.
 - What paints behind the slots runs to the screen's edges: the `background`, a `ScrollHeader`'s
   band, and the footer's fade and keyboard layer.
 - A `sheet` takes only its own overlap with the side insets. Inside a page sheet the safe area is
   still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
   from the status bar. iOS centres a sheet in the window, so the scaffold takes the sheet's width
-  from its layout and pads each side by how far the centred sheet runs under that side's inset: on
+  from the layout of a view that spans the screen and pads each side by how far the centred sheet runs under that side's inset: on
   iPhone Duo's outer display, a sheet at x 8–458 in a window 466 pt wide pads its right side by
   76 pt. React Native's `measureInWindow` cannot place a sheet: it measures from its own view tree,
   which puts the sheet at the window's left edge. Until the sheet is laid out, it takes no inset.
@@ -108,24 +151,8 @@ under the system UI.
 - `scrolls={false}` suits a screen that must not move, such as a pager or a centred empty state.
   The content's insets land on a plain view.
 - `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
-  renders no scroll view and applies no top or bottom inset and no gutter: a frame with them would
-  clip what scrolls inside it. The child's frame takes only the
-  [side insets](#the-side-insets). The child carries `screenContentClasses(padding, { flowHeader, footer })` on its
-  content container: the padding the scaffold puts on its own content. `flowHeader` drops the top
-  inset, which the header row takes; `footer` swaps the bottom inset for the gap.
-
-```tsx
-<ScreenLayout
-  padding="standalone"
-  scrolls="child"
-  header={<BackHeader accessibilityLabel={t("goBack")} />}>
-  <FlatList
-    data={entries}
-    renderItem={renderEntry}
-    contentContainerClassName={screenContentClasses("standalone", { flowHeader: true })}
-  />
-</ScreenLayout>
-```
+  renders no scroll view and no view around the child, so the child spreads `useScreenScroll()` on
+  its own, which carries what the scaffold puts on its scroll view.
 
 `headerMode="floating"` lays the header over the content, which reserves the header's measured
 height and passes under it as it scrolls. It suits content meant to run under the chrome. Its
@@ -133,26 +160,25 @@ header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, o
 buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
 content's offset, for a header of the app's own that reacts to it.
 
-Under `scrolls="child"` the scroll view is the child's, so the scaffold hands it what it would put
-on its own: `useScreenScroll()`, called in the child, returns `{ onScroll, headerReserve }`.
-`onScroll` is a Reanimated scroll handler, so the child is an `Animated.FlatList` or an
-`Animated.ScrollView`; it feeds `scrollOffset` and a floating header's band. `headerReserve` is the
-style that reserves a floating header's measured height, for the child's content container:
-`undefined` under a flow header, and until the header is measured, so the first frame keeps the
-shape's top inset. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+`useScreenScroll()`, called in the child of a `scrolls="child"` layout, returns:
+
+| key                              | what the child scroll view does with it                                 |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `onScroll`                       | a Reanimated handler, so the child is an `Animated` list or scroll view |
+| `contentContainerStyle`          | reserves a floating header's height and the side insets                 |
+| `contentContainerClassName`      | the shape's padding and the layout's `contentContainerClassName`        |
+| `contentInsetAdjustmentBehavior` | `"automatic"` under a native header, `"never"` elsewhere                |
+| `style`                          | ends the scroll view at the footer's top edge                           |
+| `className`, `testID`            | the layout's own, when it has them                                      |
+
+`contentContainerStyle` is `undefined` with nothing to reserve, so a floating header's first frame
+keeps the shape's top inset. A child that sets one of these keys itself merges its value in after
+the spread. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
 
 ```tsx
 function Licences() {
-  const { onScroll, headerReserve } = useScreenScroll();
-  return (
-    <Animated.FlatList
-      data={licences}
-      renderItem={renderLicence}
-      onScroll={onScroll}
-      contentContainerClassName={screenContentClasses("sheet")}
-      contentContainerStyle={headerReserve}
-    />
-  );
+  const scroll = useScreenScroll();
+  return <Animated.FlatList data={licences} renderItem={renderLicence} {...scroll} />;
 }
 
 <ScreenLayout padding="sheet" scrolls="child" headerMode="floating" header={<SheetBar />}>

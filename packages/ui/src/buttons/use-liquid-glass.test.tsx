@@ -15,6 +15,7 @@ async function renderGlassHook(launch: Launch) {
       glassEffect={app.glassEffect}
       symbols={app.symbols}
       router={app.router}
+      headerShownContext={app.headerShownContext}
       labels={alertLabels}>
       {children}
     </app.ui.UiProvider>
@@ -75,6 +76,7 @@ describe("useLiquidGlass", () => {
         glassEffect={glassEffect}
         symbols={app.symbols}
         router={app.router}
+        headerShownContext={app.headerShownContext}
         labels={alertLabels}>
         {children}
       </app.ui.UiProvider>

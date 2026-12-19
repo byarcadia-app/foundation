@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { createContext } from "react";
 import { describe, expect, test } from "vite-plus/test";
 
 import {
@@ -23,6 +24,7 @@ async function renderProviders(app: App, toastPlacement?: "top" | "bottom") {
       glassEffect={createFakeGlassEffect()}
       symbols={createFakeSymbols()}
       router={createFakeRouter()}
+      headerShownContext={createContext(false)}
       labels={alertLabels}
       {...(toastPlacement === undefined ? {} : { toastPlacement })}>
       <app.ui.Button>
