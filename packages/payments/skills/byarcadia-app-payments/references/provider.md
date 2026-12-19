@@ -38,7 +38,7 @@ The provider never configures RevenueCat. Once it mounts, it:
 
 The provider checks once per mount. Rendered before the app's `Purchases.configure` call, it stays
 failed until it mounts again, and `useOfferings` loads nothing. So configure at module scope, as
-above: a parent's `useEffect` runs after the provider's own. On unmount the provider removes its
+[Setup](../SKILL.md#setup) does: a parent's `useEffect` runs after the provider's own. On unmount the provider removes its
 listener.
 
 ### Customer info

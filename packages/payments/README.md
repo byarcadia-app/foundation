@@ -75,7 +75,8 @@ export default function RootLayout() {
 }
 ```
 
-Read the entitlement on any screen below it:
+`trackPayments` is the app's analytics handler, which `references/events.md` of the Package skill
+shows. Read the entitlement on any screen below it:
 
 ```tsx
 import { usePayments } from "@byarcadia-app/payments";

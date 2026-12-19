@@ -71,3 +71,22 @@ Helpers for the screens that edit a rhythm:
 `withWeekday` keeps `daily`, adds the day to `selectedDays`, and turns a `weekly` on another day
 into `selectedDays` of both. A rhythm with no answer yet starts from
 `{ cadence: "notNow", time }`.
+
+## Scheduling
+
+`applyReminder(setting, isPermissionGranted)` is the one writer of reminders. Each call states the
+whole rhythm:
+
+1. It writes `setting` to the storage first, before the permission counts: a denial keeps the
+   person's answer, which the launch and a later grant schedule.
+2. It cancels every scheduled notification whose identifier starts with `<idPrefix>rhythm-`, and
+   only those.
+3. It schedules the rhythm when `setting` is not `null` and the permission is granted.
+
+Calls run one after another, in the order they were made, so two quick changes leave the second
+rhythm scheduled. `rescheduleStoredReminder()` applies the stored rhythm on launch, because iOS drops
+scheduled notifications on a restore, a reinstall or past its limit of 64. It never shows the
+dialog, and with no stored rhythm it touches nothing.
+
+The rhythm shares its id space and its queue with the dated window and the trial notice:
+[Ids and the queue](dated-reminders.md#ids-and-the-queue).

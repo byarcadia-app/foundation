@@ -59,7 +59,7 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
 - `PRAGMA journal_mode = WAL`.
 
 It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development (see Drizzle Studio).
+Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the Package skill shows.
 
 ## Exports
 

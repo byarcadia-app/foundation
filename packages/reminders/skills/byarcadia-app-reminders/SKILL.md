@@ -164,7 +164,7 @@ rescheduleStoredReminder().catch(report);
 
 ## References
 
-- [`references/rhythm.md`](references/rhythm.md): open it when the app creates its reminders or builds a screen that edits a rhythm.
+- [`references/rhythm.md`](references/rhythm.md): open it when the app creates its reminders, schedules a rhythm or builds a screen that edits one.
 - [`references/permission.md`](references/permission.md): open it when the app asks for or shows the notification permission, or a grant in Settings schedules nothing.
 - [`references/dated-reminders.md`](references/dated-reminders.md): open it when a reminder's time or text changes each day, the queue of ids needs a rule, or the app has no rhythm.
 - [`references/trial-notice.md`](references/trial-notice.md): open it when the app adds a trial-end notice.
@@ -187,5 +187,5 @@ The changelog is the migration guide, and it ships in the Package:
    the app's stored entry against it.
 6. Run the app's type check and tests, then the app.
 
-The README holds no export docs: what a link or a note places there, under an export's name, is in
-the Topic file above that covers it.
+The export docs sit in the Topic files, not in the README: what a link or a note places there,
+under an export's name, is in the Topic file above that covers it, or in Setup or Errors.

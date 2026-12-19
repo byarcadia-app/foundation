@@ -145,7 +145,8 @@ export default function RootLayout() {
 }
 ```
 
-Read the entitlement on any screen below it:
+`trackPayments` is the app's analytics handler, which `references/events.md` of the Package skill
+shows. Read the entitlement on any screen below it:
 
 ```tsx
 import { usePayments } from "@byarcadia-app/payments";
@@ -313,5 +314,5 @@ keeps `"monthly" | "annual"`, so dashboards hold. `usePayments().expirationDate`
 3. Follow the changelog from 0.1.0 up, as above: 0.3.0 moves `apiKey` and `logLevel` out of the
    provider into the app's own `Purchases.configure` call, and renames the restore events.
 
-The README holds no export docs: what a link or a note places there, under an export's name, is in
-the Topic file above that covers it.
+The export docs sit in the Topic files, not in the README: what a link or a note places there,
+under an export's name, is in the Topic file above that covers it, or in Setup or Errors.

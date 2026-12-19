@@ -117,7 +117,7 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
 - `PRAGMA journal_mode = WAL`.
 
 It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development (see Drizzle Studio).
+Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the Package skill shows.
 
 <!-- /README.md#setup -->
 
@@ -148,5 +148,5 @@ The changelog is the migration guide, and it ships in the Package:
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 6. Run the app's type check and tests, then the app.
 
-The README holds no export docs: what a link or a note places there, under an export's name, is in
-the Topic file above that covers it.
+The export docs sit in the Topic files, not in the README: what a link or a note places there,
+under an export's name, is in the Topic file above that covers it, or in Setup or Errors.
