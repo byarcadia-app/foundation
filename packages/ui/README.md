@@ -1333,8 +1333,9 @@ export function Licence() {
 
 `CrashScreen` stands in place of the app when nothing else can render, such as the root error
 boundary or a failed migration. It reads no provider, since none may stand above it: React Native
-primitives, coloured through the theme's tokens. It scrolls at accessibility text sizes, inside the
-safe area iOS adjusts for.
+primitives and the native `SafeAreaView` of `react-native-safe-area-context`, coloured through the
+theme's tokens. Its content stays clear of the safe area, centred beside a side inset such as
+iPhone Duo's rail, and scrolls at accessibility text sizes.
 
 ```tsx
 // src/app/_layout.tsx

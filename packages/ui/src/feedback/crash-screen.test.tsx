@@ -37,7 +37,7 @@ describe("CrashScreen", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  test("scrolls at accessibility text sizes, inside the safe area iOS adjusts for", async () => {
+  test("scrolls at accessibility text sizes, inside the top and bottom insets iOS adjusts for", async () => {
     const { ui } = await launchApp();
 
     render(<ui.CrashScreen title="Something went wrong" message="Your data is safe." />);
@@ -46,5 +46,19 @@ describe("CrashScreen", () => {
       contentInsetAdjustment: "automatic",
       alwaysBounceVertical: "false",
     });
+  });
+
+  test.each([
+    { side: "a right", insets: { right: 84 }, padding: { paddingLeft: 0, paddingRight: 84 } },
+    { side: "a left", insets: { left: 84 }, padding: { paddingLeft: 84, paddingRight: 0 } },
+    { side: "no", insets: { bottom: 34 }, padding: { paddingLeft: 0, paddingRight: 0 } },
+  ])("lays its content out in the room left by $side side inset", async ({ insets, padding }) => {
+    const { ui, styleOf } = await launchApp({ insets });
+
+    render(<ui.CrashScreen title="Something went wrong" message="Your data is safe." />);
+
+    const room = screen.getByTestId("safe-area-view");
+    expect(styleOf(room)).toEqual(padding);
+    expect(room.contains(screen.getByRole("heading"))).toBe(true);
   });
 });

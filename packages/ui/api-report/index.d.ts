@@ -592,8 +592,8 @@ type CrashScreenProps = {
 };
 /**
  * A screen in place of the app, such as a root error boundary's or a failed migration's. It reads
- * no provider, since none may stand above it: React Native primitives, colours from the theme's
- * tokens. The scroll view takes the safe area natively and scrolls at accessibility text sizes.
+ * no provider, since none may stand above it: native views, colours from the theme's tokens. It
+ * stays clear of the safe area and scrolls at accessibility text sizes.
  */
 export declare function CrashScreen({ title, message, retry }: CrashScreenProps): ReactNode;
 /** The choices a picker offers, in its order. `system` is no choice: the scheme follows the system. */

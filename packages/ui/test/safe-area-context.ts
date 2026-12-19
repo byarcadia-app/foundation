@@ -1,7 +1,13 @@
+import { createElement } from "react";
+import type { ReactElement } from "react";
 import type {
+  Edge,
   EdgeInsets,
+  SafeAreaViewProps,
   useSafeAreaInsets as realUseSafeAreaInsets,
 } from "react-native-safe-area-context";
+
+import { View } from "./react-native.tsx";
 
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -13,3 +19,17 @@ export function setDeviceInsets(next: Partial<EdgeInsets>): void {
 }
 
 export const useSafeAreaInsets: typeof realUseSafeAreaInsets = () => insets;
+
+/**
+ * The native `SafeAreaView`, which pads the listed edges by the insets it reads itself, so it needs
+ * no provider above it. The Package hands it `edges` as a list, never a record.
+ */
+export function SafeAreaView({
+  edges = ["top", "right", "bottom", "left"],
+  children,
+}: Omit<SafeAreaViewProps, "edges"> & { edges?: readonly Edge[] }): ReactElement {
+  const style = Object.fromEntries(
+    edges.map((edge) => [`padding${edge.charAt(0).toUpperCase()}${edge.slice(1)}`, insets[edge]]),
+  );
+  return createElement(View, { testID: "safe-area-view", style }, children);
+}
