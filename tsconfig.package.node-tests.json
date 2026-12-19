@@ -6,5 +6,10 @@
     // Tests and their helpers never ship as declarations.
     "isolatedDeclarations": false
   },
-  "include": ["${configDir}/src/**/*.test.ts", "${configDir}/test", "${configDir}/vite.config.ts"]
+  "include": [
+    "${configDir}/src/**/*.test.ts",
+    "${configDir}/src/**/*.test.tsx",
+    "${configDir}/test",
+    "${configDir}/vite.config.ts"
+  ]
 }

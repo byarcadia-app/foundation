@@ -21,7 +21,7 @@ one the Gate accepts. From the copy:
    enforces that too. A `test/` directory takes a `#test/*` entry in `imports`. `tsconfig.src.json`
    extends `../../tsconfig.package.json`. `tsconfig.test.json` extends
    `../../tsconfig.package.node-tests.json`, or `../../tsconfig.package.dom-tests.json` when the
-   tests run under happy-dom. Each adds only what the Package alone needs, such as `types` or
+   tests need the DOM types, as happy-dom tests do. Each adds only what the Package alone needs, such as `types` or
    `paths`: the type check uses the options of the config that includes a file.
 2. Fill the README skeleton, section by section ([The README outline](#the-readme-outline)). Open
    the summary of its Primitive with what the Package does.

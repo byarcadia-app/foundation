@@ -1,13 +1,7 @@
 {
-  // The test config of a Package whose tests run under happy-dom.
+  // The test config of a Package whose tests need the DOM types, as happy-dom tests do.
   "extends": "./tsconfig.package.node-tests.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"]
-  },
-  "include": [
-    "${configDir}/src/**/*.test.ts",
-    "${configDir}/src/**/*.test.tsx",
-    "${configDir}/test",
-    "${configDir}/vite.config.ts"
-  ]
+  }
 }
