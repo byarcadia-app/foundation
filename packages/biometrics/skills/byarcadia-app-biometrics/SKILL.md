@@ -6,8 +6,8 @@ description: "@byarcadia-app/biometrics: biometric unlock on the app's own expo-
 # @byarcadia-app/biometrics
 
 This skill ships inside the Package, so it describes the version installed in
-`node_modules/@byarcadia-app/biometrics`. Its README sections below are copied from that version's
-README.
+`node_modules/@byarcadia-app/biometrics`. Its Install, Peers, Setup and Errors sections are copied
+from that version's README.
 
 ## When to reach for it
 
@@ -177,87 +177,11 @@ export function BiometricLockSwitch() {
 
 <!-- /README.md#setup -->
 
-<!-- README.md#createbiometrics -->
+## Topic files
 
-## createBiometrics
-
-`createBiometrics(config)` returns a `Biometrics`:
-
-| field                 | type                                       |                                                                                      |
-| --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `localAuthentication` | `LocalAuthenticationModule`                | the app's module: `import * as LocalAuthentication from "expo-local-authentication"` |
-| `onError`             | `(cause, { operation }) => void`, optional | called with each SDK call that throws                                                |
-
-- `LocalAuthenticationModule` holds only the three calls the Package makes: `hasHardwareAsync`,
-  `isEnrolledAsync` and `authenticateAsync`. expo-local-authentication's module passes as it is.
-- Create it once, at module scope, and export its calls: the hooks it returns are the app's hooks.
-
-<!-- /README.md#createbiometrics -->
-
-<!-- README.md#checking-the-device -->
-
-## Checking the device
-
-| call                         | returns                                                        |
-| ---------------------------- | -------------------------------------------------------------- |
-| `canAuthenticate()`          | `Promise<boolean>`: the hardware **and** an enrolled biometric |
-| `useBiometricAvailability()` | `boolean \| null`: `null` while the device answers             |
-
-- A sensor with nothing enrolled can never pass the prompt, so it reads `false`.
-- A throw from the SDK reads `false`, so the app hides its switch and leaves the content open, the
-  safe way to be wrong. The throw reaches `onError` (see [Errors](#errors)).
-- `useBiometricAvailability` asks once, when it mounts. The answer arrives within milliseconds; a
-  caller that treats `null` as "not yet" decides nothing on it.
-
-<!-- /README.md#checking-the-device -->
-
-<!-- README.md#authenticate -->
-
-## authenticate
-
-`authenticate(promptMessage)` shows the system prompt with the app's text and resolves
-`Promise<boolean>`:
-
-- `true` only on a success. A cancel, a failed match, a lockout and a throw all resolve `false`;
-  only the throw reaches `onError`.
-- The device passcode stays a fallback (`disableDeviceFallback: false`), so a person whose face is
-  not recognised is never locked out.
-- `promptMessage` must not be empty: expo-local-authentication throws on an empty one, which
-  resolves `false`.
-
-<!-- /README.md#authenticate -->
-
-<!-- README.md#usebiometriclock -->
-
-## useBiometricLock
-
-`useBiometricLock(options)` returns a `BiometricLock`:
-
-| option          | type            |                                                       |
-| --------------- | --------------- | ----------------------------------------------------- |
-| `promptMessage` | `string`        | what the system prompt says, in the app's language    |
-| `isEnabled`     | `() => boolean` | reads the lock switch from the app's storage, at once |
-
-| field         | type         |                                               |
-| ------------- | ------------ | --------------------------------------------- |
-| `isLocked`    | `boolean`    | the app covers its content while it is `true` |
-| `isPrompting` | `boolean`    | the system prompt is open                     |
-| `unlock`      | `() => void` | prompts again, as from a button on the cover  |
-
-- `isLocked` starts from `isEnabled()`, read synchronously at the first render, so no frame of the
-  content paints before the cover. A lock that starts locked prompts at once.
-- A success unlocks. A cancel or a failure keeps it locked until `unlock()` or the next return to
-  the foreground.
-- When the app moves to `inactive` or `background`, the lock reads `isEnabled()` and locks while it
-  is `true`. `inactive` covers the app switcher and Control Center, so the content is covered before
-  iOS takes the snapshot shown there. The switch is read at each move; nothing subscribes to it.
-- When the app returns to `active` locked, it prompts.
-- The prompt moves the app to `inactive` itself. While it is open, and for 300 ms after it settles,
-  the lock ignores the app's moves, so it never re-locks under its own prompt, and a cancel does not
-  bring the prompt straight back. `unlock()` does nothing in that time either.
-- The Package keeps no key. The app writes the switch itself, as its settings switch does.
-
-<!-- /README.md#usebiometriclock -->
+- [`references/device-and-prompt.md`](references/device-and-prompt.md): open it when the app creates its biometric calls, shows an option only where the device can unlock, or prompts before an action.
+- [`references/app-lock.md`](references/app-lock.md): open it when the app adds or changes its lock or the cover over its content.
+- [`references/testing.md`](references/testing.md): open it when the app tests code that calls the Package.
 
 <!-- README.md#errors -->
 
@@ -289,30 +213,6 @@ passes one straight to the other:
 
 <!-- /README.md#errors -->
 
-<!-- README.md#testing -->
-
-## Testing
-
-The Package ships no `./testing` entry: it reaches the SDK only through the module the app passes
-in. In the app's tests, pass a fake in its place that holds what this table lists:
-
-| member              | the Package calls it with                         | and reads                           |
-| ------------------- | ------------------------------------------------- | ----------------------------------- |
-| `hasHardwareAsync`  | nothing                                           | a `boolean`                         |
-| `isEnrolledAsync`   | nothing                                           | a `boolean`                         |
-| `authenticateAsync` | `{ promptMessage, disableDeviceFallback: false }` | `success`, a `boolean`, and no more |
-
-```ts
-const localAuthentication: LocalAuthenticationModule = {
-  hasHardwareAsync: () => Promise.resolve(true),
-  isEnrolledAsync: () => Promise.resolve(true),
-  authenticateAsync: () => Promise.resolve({ success: false }),
-};
-const biometrics = createBiometrics({ localAuthentication });
-```
-
-<!-- /README.md#testing -->
-
 ## Migrate between versions
 
 The changelog is the migration guide, and it ships in the Package:
@@ -326,3 +226,6 @@ The changelog is the migration guide, and it ships in the Package:
 4. An export marked `@deprecated` names its replacement in its doc comment, and goes away in a
    later minor. Replace each use; `typescript/no-deprecated` in the app's lint lists them.
 5. Run the app's type check and tests, then the app.
+
+The README holds no export docs: what a link or a note places there, under an export's name, is in
+the Topic file above that covers it.

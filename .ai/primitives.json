@@ -221,7 +221,8 @@
       "docs": [
         "packages/error-reporting/README.md#install",
         "packages/error-reporting/README.md#peers",
-        "packages/error-reporting/README.md#setup"
+        "packages/error-reporting/README.md#setup",
+        "packages/error-reporting/README.md#errors"
       ]
     },
     {
@@ -246,8 +247,8 @@
         "packages/error-reporting/src/sentry-options/scrub.ts"
       ],
       "docs": [
-        "packages/error-reporting/README.md#createsentryoptions",
-        "packages/error-reporting/README.md#the-scrub"
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#createsentryoptions",
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub"
       ]
     },
     {
@@ -256,7 +257,9 @@
       "group": "error-reporting",
       "summary": "captureException and reportRejection, tagged by the app's own Operation union; development logs instead",
       "code": ["packages/error-reporting/src/reporter/error-reporter.ts"],
-      "docs": ["packages/error-reporting/README.md#createerrorreporter"]
+      "docs": [
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/reporting.md#createerrorreporter"
+      ]
     },
     {
       "id": "error-reporting-boundary",
@@ -267,7 +270,9 @@
         "packages/error-reporting/src/boundary/error-boundary.ts",
         "packages/error-reporting/src/errors/rethrow-later.ts"
       ],
-      "docs": ["packages/error-reporting/README.md#createerrorboundary"]
+      "docs": [
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/crash-screen.md#createerrorboundary"
+      ]
     },
     {
       "id": "storage-package",
@@ -315,6 +320,7 @@
         "packages/analytics/README.md#install",
         "packages/analytics/README.md#peers",
         "packages/analytics/README.md#setup",
+        "packages/analytics/README.md#errors",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
@@ -340,10 +346,10 @@
         "packages/analytics/src/registry/registry.ts"
       ],
       "docs": [
-        "packages/analytics/README.md#createanalytics",
-        "packages/analytics/README.md#tracking",
-        "packages/analytics/README.md#the-switch",
-        "packages/analytics/README.md#testing"
+        "packages/analytics/skills/byarcadia-app-analytics/references/registry.md#createanalytics",
+        "packages/analytics/skills/byarcadia-app-analytics/references/tracking.md#tracking",
+        "packages/analytics/skills/byarcadia-app-analytics/references/switch.md#the-switch",
+        "packages/analytics/skills/byarcadia-app-analytics/references/testing.md#testing"
       ]
     },
     {
@@ -353,8 +359,8 @@
       "summary": "Drops events outside the registry, cuts props to their spec, the SDK's own and route templates, stamps the environment",
       "code": ["packages/analytics/src/allowlist/before-send.ts"],
       "docs": [
-        "packages/analytics/README.md#the-clients-options",
-        "packages/analytics/README.md#the-allowlist"
+        "packages/analytics/skills/byarcadia-app-analytics/references/registry.md#the-clients-options",
+        "packages/analytics/skills/byarcadia-app-analytics/references/tracking.md#the-allowlist"
       ]
     },
     {
@@ -541,7 +547,7 @@
       "group": "dates",
       "summary": "Compares, starts and shifts days, weeks and months in the device's time zone, counting from local midnight",
       "code": ["packages/dates/src/calendar.ts"],
-      "docs": ["packages/dates/README.md#calendar"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#calendar"]
     },
     {
       "id": "dates-labels",
@@ -554,9 +560,9 @@
         "packages/dates/src/upcoming-day-label.ts"
       ],
       "docs": [
-        "packages/dates/README.md#labels",
-        "packages/dates/README.md#relativedaylabel",
-        "packages/dates/README.md#upcomingdaylabel"
+        "packages/dates/skills/byarcadia-app-dates/references/date-labels.md#labels",
+        "packages/dates/skills/byarcadia-app-dates/references/date-labels.md#relativedaylabel",
+        "packages/dates/skills/byarcadia-app-dates/references/date-labels.md#upcomingdaylabel"
       ]
     },
     {
@@ -565,7 +571,7 @@
       "group": "dates",
       "summary": "Reads the wall clock of an instant in an IANA time zone, rounded to the minute, on the device's hour cycle",
       "code": ["packages/dates/src/time-label.ts"],
-      "docs": ["packages/dates/README.md#time-of-day"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/time-of-day.md#time-of-day"]
     },
     {
       "id": "dates-duration-labels",
@@ -573,7 +579,7 @@
       "group": "dates",
       "summary": "Writes and speaks a span of seconds and its signed change in en, de and pl, with their plural forms",
       "code": ["packages/dates/src/duration-label.ts", "packages/dates/src/unit-words.ts"],
-      "docs": ["packages/dates/README.md#durations"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/durations.md#durations"]
     },
     {
       "id": "dates-use-now",
@@ -581,7 +587,7 @@
       "group": "dates",
       "summary": "The present as a Date, renewed at the turn of each minute and at every return to the foreground, from the ./react entry",
       "code": ["packages/dates/src/react"],
-      "docs": ["packages/dates/README.md#usenow"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/time-of-day.md#usenow"]
     },
     {
       "id": "dates-month-segment",
@@ -589,7 +595,7 @@
       "group": "dates",
       "summary": "Writes a month as YYYY-MM and reads one back, null for anything else",
       "code": ["packages/dates/src/month-segment.ts"],
-      "docs": ["packages/dates/README.md#month-segment"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#month-segment"]
     },
     {
       "id": "dates-day-segment",
@@ -597,7 +603,7 @@
       "group": "dates",
       "summary": "Writes a day as YYYY-MM-DD and reads one back, null for anything else",
       "code": ["packages/dates/src/day-segment.ts"],
-      "docs": ["packages/dates/README.md#day-segment"]
+      "docs": ["packages/dates/skills/byarcadia-app-dates/references/calendar.md#day-segment"]
     },
     {
       "id": "dates-skill",
@@ -818,7 +824,7 @@
         "packages/biometrics/README.md#install",
         "packages/biometrics/README.md#peers",
         "packages/biometrics/README.md#setup",
-        "packages/biometrics/README.md#testing",
+        "packages/biometrics/README.md#errors",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md"
       ]
     },
@@ -845,9 +851,9 @@
         "packages/biometrics/src/errors/report-error.ts"
       ],
       "docs": [
-        "packages/biometrics/README.md#createbiometrics",
-        "packages/biometrics/README.md#checking-the-device",
-        "packages/biometrics/README.md#authenticate",
+        "packages/biometrics/skills/byarcadia-app-biometrics/references/device-and-prompt.md#createbiometrics",
+        "packages/biometrics/skills/byarcadia-app-biometrics/references/device-and-prompt.md#checking-the-device",
+        "packages/biometrics/skills/byarcadia-app-biometrics/references/device-and-prompt.md#authenticate",
         "packages/biometrics/README.md#errors"
       ]
     },
@@ -857,7 +863,9 @@
       "group": "biometrics",
       "summary": "Covers the content from the first render while the app's switch is on, again on each background, and prompts on return",
       "code": ["packages/biometrics/src/unlock/create-biometrics.ts"],
-      "docs": ["packages/biometrics/README.md#usebiometriclock"]
+      "docs": [
+        "packages/biometrics/skills/byarcadia-app-biometrics/references/app-lock.md#usebiometriclock"
+      ]
     },
     {
       "id": "ui-package",

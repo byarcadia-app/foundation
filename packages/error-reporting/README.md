@@ -85,104 +85,22 @@ does add serves nothing this setup sends:
   neither `tracesSampleRate` nor `tracesSampler`, so tracing stays off.
 - Its feedback provider draws Sentry's feedback form, which the app does not show.
 
-`createErrorBoundary` catches the render errors, as [createErrorBoundary](#createerrorboundary)
-shows.
+`createErrorBoundary` catches the render errors, as
+`references/crash-screen.md` shows.
 
-## createSentryOptions
+## Exports
 
-| parameter                  | type                  |                                                   |
-| -------------------------- | --------------------- | ------------------------------------------------- |
-| `dsn`                      | `string \| undefined` | Sentry stays off without one                      |
-| `environment`              | `string`              | the environment each event carries                |
-| `keptBreadcrumbCategories` | `readonly string[]`   | the categories a breadcrumb needs to reach Sentry |
+<!-- oxfmt-ignore -->
+| export | what it does | docs |
+| --- | --- | --- |
+| `createSentryOptions` | Builds the options of the app's `Sentry.init`, with the scrub. | [options] |
+| `createErrorReporter` | Reports an error tagged with one of the app's operations. | [report] |
+| `createErrorBoundary` | Builds the root layout's `ErrorBoundary`. | [crash] |
 
-It returns `ReactNativeOptions` with:
-
-| option                      | value                           | why                                                          |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------ |
-| `enabled`                   | `!__DEV__ && dsn !== undefined` | development logs instead of reporting                        |
-| `sampleRate`                | `1`                             | every error is sent                                          |
-| `sendDefaultPii`            | unset, which is off             | integrations attach no personal data                         |
-| `attachScreenshot`          | `false`                         | the screen shows what a person wrote                         |
-| `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device |
-| `enableAutoSessionTracking` | `true`                          | release health counts crash-free sessions                    |
-| `beforeSend`                | the scrub                       | see below                                                    |
-| `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                    |
-
-Every other option is the app's: spread the result into `Sentry.init` and add it. An app that sets
-its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
-
-### The scrub
-
-`beforeSend` changes each event before it leaves the device:
-
-- It strips the `params:` tail Drizzle appends to a failed query, from the message and from each
-  exception value. The params are what a person wrote.
-- It drops `extra`.
-- It keeps only the breadcrumbs whose category is listed.
-
-`beforeBreadcrumb` drops a breadcrumb whose category is not listed, or that has none, as it is
-recorded.
-
-The Setup lists only `expo.updates`. The SDK builds that category from its own strings.
-`sentry.event` repeats the previous event's message. The other categories can carry what a person
-typed or touched.
-
-## createErrorReporter
-
-`createErrorReporter<Operation>()` returns an `ErrorReporter<Operation>`:
-
-| function                                 | what it does                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| `captureException(cause, { operation })` | reports `cause` to Sentry with the tag `operation`               |
-| `reportRejection(operation)`             | returns a `.catch` handler that calls `captureException` with it |
-
-- An operation is a tag, never a message: a fixed list cannot carry what a person wrote.
-- An `Error` keeps its stack. Any other thrown value is reported as an `Error` with the message
-  `A thrown non-Error value`, without the value, which may be a person's text.
-- In development, `__DEV__`, it calls `console.log` with `[sentry] <operation>` and the cause
-  instead of reporting. `console.error` and `console.warn` would raise LogBox over the screen.
-
-## createErrorBoundary
-
-`createErrorBoundary({ reporter, renderError, onReported })` returns the component a root layout
-exports as expo-router's `ErrorBoundary`. It reports the render error once, under the operation
-`render`, and draws the app's `renderError`. The Package draws no UI of its own.
-
-| option        | type                               |                                                                           |
-| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| `reporter`    | `ErrorReporter<"render">`          | the app's reporter, whose `Operation` union includes `"render"`           |
-| `renderError` | `({ error, retry }) => ReactNode`  | the app's crash screen                                                    |
-| `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
-
-```tsx
-// src/app/_layout.tsx
-import { createErrorBoundary } from "@byarcadia-app/error-reporting";
-import * as SplashScreen from "expo-splash-screen";
-
-import { captureException, CrashScreen, reportRejection } from "@/infra/error-reporting";
-
-export const ErrorBoundary = createErrorBoundary({
-  reporter: { captureException, reportRejection },
-  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
-  onReported: () => {
-    void SplashScreen.hideAsync();
-  },
-});
-```
-
-- The boundary renders in place of the root layout, so no provider of the layout stands above
-  `renderError`: draw it with React Native primitives, and read nothing from a context.
-- The report goes out in a layout effect, in the commit that mounts the screen, before any
-  `useEffect` of the screen. A re-render with the same error, and StrictMode's second effect run,
-  report nothing; a new error reports again.
-- `retry` calls expo-router's retry. A rejection is reported under `render` through
-  `reportRejection`, so the screen awaits nothing.
-- The native splash screen stays up after a crash in the layout. `onReported` is where the app hides
-  it; the splash overlay and the crash copy are the app's.
-- `onReported` runs also when `captureException` throws, so the splash hides whether or not Sentry
-  works. A throw from `captureException` or from `onReported` is rethrown on a later task, where
-  React Native's global handler, and Sentry with it, receives it, and the crash screen still draws.
+[options]: skills/byarcadia-app-error-reporting/references/sentry-options.md
+[report]: skills/byarcadia-app-error-reporting/references/reporting.md
+[crash]: skills/byarcadia-app-error-reporting/references/crash-screen.md
+[testing]: skills/byarcadia-app-error-reporting/references/testing.md
 
 ## Errors
 
@@ -190,13 +108,14 @@ The Package shows nothing. `captureException` and `reportRejection` send an erro
 with its operation. In development, `__DEV__`, they log
 `[sentry] <operation>` with the cause and send nothing. An `Error` keeps its stack; any other
 thrown value is reported as an `Error` with the message `A thrown non-Error value`, without the
-value, which may be a person's text (see [createErrorReporter](#createerrorreporter)).
+value, which may be a person's text (`references/reporting.md`).
+
+The Package throws nothing of its own.
 
 ## Testing
 
-The Package ships no `./testing` entry. Its own tests replace `@sentry/react-native` with a fake and
-set `__DEV__` to `false`, and an app's tests do the same to see the call: with `__DEV__` true the
-reporter only logs. The boundary's tests render it with React Testing Library under happy-dom.
+The Package ships no `./testing` entry: a test replaces `@sentry/react-native` with a fake of its own.
+[Testing][testing] says what such a test sets.
 
 ## Agent skill
 
