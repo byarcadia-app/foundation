@@ -11,9 +11,12 @@ import type { NoticeContent } from "./alerts.ts";
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
  * the render before `isDisabled` lands. A throw from `onError` is rethrown later; the notice shows.
  */
-export function useGuardedWrite(
-  /** The write's name, passed to the app's `onError` as `operation`. */
-  operation: string,
+export function useGuardedWrite<Operation extends string = never>(
+  /**
+   * The write's tag in the app's `Operation`, the union `createErrorReporter<Operation>()` takes,
+   * passed to `onError` as `operation`. A call that names no union takes no tag.
+   */
+  operation: NoInfer<Operation>,
   /** What the person reads when the write fails. */
   notice: Required<Pick<NoticeContent, "title" | "message">>,
 ): (write: () => Promise<void>) => Promise<void> {

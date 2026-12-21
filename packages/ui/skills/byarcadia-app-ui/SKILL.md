@@ -73,7 +73,7 @@ never move one the app has.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
    root layout, as `references/color-scheme.md` shows. `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
-   `useGuardedWrite`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
+   `useGuardedWrite<Operation>`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
    index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
 9. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into

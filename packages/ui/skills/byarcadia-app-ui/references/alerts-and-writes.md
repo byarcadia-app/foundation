@@ -42,17 +42,25 @@ showDestructiveConfirm({
 
 ## useGuardedWrite
 
-`useGuardedWrite(operation, notice)` returns a function that runs one write at a time and reports
-and shows what a failed one did:
+`useGuardedWrite<Operation>(operation, notice)` returns a function that runs one write at a time and
+reports and shows what a failed one did:
 
 ```tsx
-const guard = useGuardedWrite("saveEntry", { title: t("saveFailed"), message: t("tryAgain") });
+import type { Operation } from "@/infra/error-reporting";
+
+const guard = useGuardedWrite<Operation>("entry.save", {
+  title: t("saveFailed"),
+  message: t("tryAgain"),
+});
 
 <Button onPress={() => guard(() => saveEntry(draft))}>
   <Button.Label>{t("save")}</Button.Label>
 </Button>;
 ```
 
+- `Operation` is the app's own union, the one it passes `createErrorReporter<Operation>()`. A tag
+  outside it fails `tsc`, and so does a call that names no union. Add the write's tag to the union
+  first.
 - A second call while one is in flight does nothing. The guard is a ref, not state: two taps in one
   frame both see the render before `isDisabled` lands, and only a ref closes that frame.
 - The guard belongs to one hook instance, not to a screen. Two `useGuardedWrite` calls on one

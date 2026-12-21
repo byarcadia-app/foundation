@@ -1227,7 +1227,7 @@ type UiProviderProps = {
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
-   * Told of a failure the Package catches, with a `UiOperation` or the name of a write
+   * Told of a failure the Package catches, with a `UiOperation` or the app's tag of a write
    * `useGuardedWrite` guards; the shape of `error-reporting`'s `captureException`, so the app passes
    * it straight in.
    */
@@ -1314,7 +1314,7 @@ export declare function UndoToast({ label, actionLabel, onUndo, ...toast }: Undo
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
  * the render before `isDisabled` lands. A throw from `onError` is rethrown later; the notice shows.
  */
-export declare function useGuardedWrite(operation: string, notice: Required<Pick<NoticeContent, "title" | "message">>): (write: () => Promise<void>) => Promise<void>;
+export declare function useGuardedWrite<Operation extends string = never>(operation: NoInfer<Operation>, notice: Required<Pick<NoticeContent, "title" | "message">>): (write: () => Promise<void>) => Promise<void>;
 /** The points a field inside `ScreenLayout`'s `keyboardBlock` gives up while the keyboard is up. */
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
