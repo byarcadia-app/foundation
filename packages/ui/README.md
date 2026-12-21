@@ -202,23 +202,23 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 | `ui.undoToast.undo`                  | `onUndo` throws                     | rethrown          |
 | `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
 
-The person sees only a failed `useGuardedWrite`, as a notice, and `onError` gets the operation the
-app passed the hook. Report every tag. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take
+The person sees only a failed `useGuardedWrite` as a notice, and `onError` gets the operation the
+app passed the hook. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take
 their own; every other tag goes to `UiProvider`'s. A "rethrown" throw, and a throw of any
 `onError`, is raised on a later task, which ends a release build, so pass `onError` in production.
 
 Outside `UiProvider`, a component or hook throws a setup error, as do a
-misplaced `ScrollHeader` or `useScreenScroll`, a `ScrollHeader` with no `blur`, and a bad
+misplaced `ScrollHeader` or `useScreenScroll`, a blurless `ScrollHeader`, and a bad
 `titleArrivalOffset`.
 
 ## Testing
 
-The Package ships no `./testing` entry: a test passes fakes of the app's modules through
-`UiProvider` and swaps the native peers. [Testing][testing] lists what a stand-in holds.
+The Package ships no `./testing` entry: a test passes fakes of the app's modules through `UiProvider`
+and swaps the native peers. [Testing][testing] lists what a stand-in holds.
 
 ## Agent skill
 
-The tarball ships `skills/byarcadia-app-ui/` for the Consumer App's coding agent. Link it once:
+The tarball ships `skills/byarcadia-app-ui/` for the app's agent. Link it:
 
 ```bash
 pnpm dlx skills@1.10.0 sync -a claude-code -y
