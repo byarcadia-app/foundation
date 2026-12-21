@@ -356,8 +356,22 @@ export function setCanOpenUrls(next: boolean): void {
   canOpenUrls = next;
 }
 
+/** How many times `Linking.openSettings` was called since the stand-in loaded. */
+export let openedSettings = 0;
+
+let settingsFailure: Error | undefined;
+
+/** `Linking.openSettings` rejects the next calls with `failure`, or opens the page again with `undefined`. */
+export function setSettingsFailure(failure: Error | undefined): void {
+  settingsFailure = failure;
+}
+
 /** The slice of react-native's `Linking` that the Package calls. */
 export const Linking = {
+  openSettings: (): Promise<void> => {
+    openedSettings += 1;
+    return settingsFailure === undefined ? Promise.resolve() : Promise.reject(settingsFailure);
+  },
   openURL: (url: string): Promise<void> => {
     openedUrls.push(url);
     return canOpenUrls

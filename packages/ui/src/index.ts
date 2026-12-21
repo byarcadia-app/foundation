@@ -149,6 +149,8 @@ export { AppFooter } from "./settings/app-footer.tsx";
 export type { AppFooterProps } from "./settings/app-footer.tsx";
 export { HelpSection } from "./settings/help-section.tsx";
 export type { HelpSectionLabels, HelpSectionProps } from "./settings/help-section.tsx";
+export { LanguageRow } from "./settings/language-row.tsx";
+export type { LanguageRowLabels, LanguageRowProps } from "./settings/language-row.tsx";
 export { UsageSwitch } from "./settings/usage-switch.tsx";
 export type { UsageSwitchProps } from "./settings/usage-switch.tsx";
 export type {
