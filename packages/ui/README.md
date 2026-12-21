@@ -135,6 +135,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useLargeTitle` | Gives a large title's props. | [set] |
 | `HelpSection` | Draws Rate, Share and Contact rows. | [set] |
 | `AppFooter` | Draws the version and maker lines. | [set] |
+| `LanguageRow` | Opens the app's page in Settings. | [set] |
 | `UsageSwitch` | Switches anonymous usage sharing. | [set] |
 | `reviewUrl` | Builds the App Store review link. | [set] |
 | `storeUrl` | Builds the App Store page link. | [set] |
@@ -187,20 +188,19 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 `operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
 `Operation` union.
 
-| `operation`                          | when                                | without `onError` |
-| ------------------------------------ | ----------------------------------- | ----------------- |
-| `ui.haptics.*`                       | expo-haptics rejects a haptic       | dropped           |
-| `ui.reduceMotion.read`               | iOS rejects the read                | dropped           |
-| `ui.reduceTransparency.read`         | iOS rejects the read                | dropped           |
-| `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                | iOS cannot open a page or Rate      | dropped           |
-| `ui.openMail.unavailable`            | `onUnavailable` throws              | rethrown          |
-| `ui.helpSection.share`               | the share sheet rejects             | dropped           |
-| `ui.usageSwitch.turnOn`              | `onTurnOn` rejects                  | rethrown          |
-| `ui.usageSwitch.turnOff`             | `onTurnOff` rejects                 | rethrown          |
-| `ui.swipePager.pageChange`           | `onPageChange` throws               | rethrown          |
-| `ui.undoToast.undo`                  | `onUndo` throws                     | rethrown          |
-| `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
+| `operation`                           | when                                | without `onError` |
+| ------------------------------------- | ----------------------------------- | ----------------- |
+| `ui.haptics.*`                        | expo-haptics rejects a haptic       | dropped           |
+| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read                | dropped           |
+| `ui.scrollHeader.titleArrivedChange`  | `onTitleArrivedChange` throws       | rethrown          |
+| `ui.openOutside.open`                 | iOS cannot open a page or Rate      | dropped           |
+| `ui.openMail.unavailable`             | `onUnavailable` throws              | rethrown          |
+| `ui.helpSection.share`                | the share sheet rejects             | dropped           |
+| `ui.languageRow.open`                 | iOS cannot open Settings            | dropped           |
+| `ui.usageSwitch.turn{On,Off}`         | `onTurnOn` or `onTurnOff` rejects   | rethrown          |
+| `ui.swipePager.pageChange`            | `onPageChange` throws               | rethrown          |
+| `ui.undoToast.undo`                   | `onUndo` throws                     | rethrown          |
+| `ui.acknowledgements.load`            | `load` fails or the list is invalid | rethrown          |
 
 The person sees only a failed `useGuardedWrite` as a notice, and `onError` gets the operation the
 app passed the hook. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take

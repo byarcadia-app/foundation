@@ -153,6 +153,28 @@ of either goes to `UiProvider`'s `onError`. It takes an optional `hint`, as `Swi
 `AppFooter` is the two lines Settings and About end with: `versionLabel`, given the installed
 version and build, such as "Cardpost 1.4 (37)", and `maker`. It reads no provider.
 
+### LanguageRow
+
+The "App language" row, which opens the app's page in iPhone Settings, where a person picks the
+app's language. It sits in a `SettingsSection` of the app's own, with the section's `note` if it has
+one. The app passes the words and the layout:
+
+```tsx
+<SettingsSection note={t("settings.note.app")}>
+  <LanguageRow
+    key="language"
+    title={t("settings.row.language")}
+    value={language}
+    isStacked={isStacked}
+    labels={{ opensOutside: t("settings.opensOutside") }}
+  />
+</SettingsSection>
+```
+
+The row is a link with the ↗, named "`title`, `value`" for VoiceOver, with `opensOutside` as its
+hint. A Settings page iOS cannot open goes to `UiProvider`'s `onError` as `ui.languageRow.open`,
+and is dropped without one.
+
 ### classNames
 
 A part that takes a class merges it over ui's own with HeroUI's `cn`: a class takes the place of

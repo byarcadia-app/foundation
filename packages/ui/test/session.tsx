@@ -112,6 +112,8 @@ export async function launchApp({
     shownAlerts: reactNative.shownAlerts,
     openedUrls: reactNative.openedUrls,
     setCanOpenUrls: reactNative.setCanOpenUrls,
+    openedSettings: () => reactNative.openedSettings,
+    setSettingsFailure: reactNative.setSettingsFailure,
     shared: reactNative.shared,
     setShareFailure: reactNative.setShareFailure,
     /** The person picks a text size; a component reads it on its next render. */

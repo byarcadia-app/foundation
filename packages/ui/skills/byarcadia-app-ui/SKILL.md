@@ -23,8 +23,8 @@ Take the Package's export in place of code of the app's own:
 - A notice or a destructive confirm: `useAlerts`, not `Alert.alert`; a write behind a tap:
   `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
-- A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `UsageSwitch`
-  and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
+- A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,
+  `UsageSwitch` and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
 - A haptic: `createHaptics`, not `expo-haptics`; the colour scheme: `createColorScheme`, not
   `Uniwind.setTheme`.
 - Reduce Motion, Reduce Transparency, large text and springs: `useReduceMotion`,
@@ -203,20 +203,19 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 `operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
 `Operation` union.
 
-| `operation`                          | when                                | without `onError` |
-| ------------------------------------ | ----------------------------------- | ----------------- |
-| `ui.haptics.*`                       | expo-haptics rejects a haptic       | dropped           |
-| `ui.reduceMotion.read`               | iOS rejects the read                | dropped           |
-| `ui.reduceTransparency.read`         | iOS rejects the read                | dropped           |
-| `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                | iOS cannot open a page or Rate      | dropped           |
-| `ui.openMail.unavailable`            | `onUnavailable` throws              | rethrown          |
-| `ui.helpSection.share`               | the share sheet rejects             | dropped           |
-| `ui.usageSwitch.turnOn`              | `onTurnOn` rejects                  | rethrown          |
-| `ui.usageSwitch.turnOff`             | `onTurnOff` rejects                 | rethrown          |
-| `ui.swipePager.pageChange`           | `onPageChange` throws               | rethrown          |
-| `ui.undoToast.undo`                  | `onUndo` throws                     | rethrown          |
-| `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
+| `operation`                           | when                                | without `onError` |
+| ------------------------------------- | ----------------------------------- | ----------------- |
+| `ui.haptics.*`                        | expo-haptics rejects a haptic       | dropped           |
+| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read                | dropped           |
+| `ui.scrollHeader.titleArrivedChange`  | `onTitleArrivedChange` throws       | rethrown          |
+| `ui.openOutside.open`                 | iOS cannot open a page or Rate      | dropped           |
+| `ui.openMail.unavailable`             | `onUnavailable` throws              | rethrown          |
+| `ui.helpSection.share`                | the share sheet rejects             | dropped           |
+| `ui.languageRow.open`                 | iOS cannot open Settings            | dropped           |
+| `ui.usageSwitch.turn{On,Off}`         | `onTurnOn` or `onTurnOff` rejects   | rethrown          |
+| `ui.swipePager.pageChange`            | `onPageChange` throws               | rethrown          |
+| `ui.undoToast.undo`                   | `onUndo` throws                     | rethrown          |
+| `ui.acknowledgements.load`            | `load` fails or the list is invalid | rethrown          |
 
 The person sees only a failed `useGuardedWrite` as a notice, and `onError` gets the operation the
 app passed the hook. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take

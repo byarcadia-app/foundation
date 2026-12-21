@@ -1,0 +1,53 @@
+import { act, fireEvent, screen } from "@testing-library/react";
+import { describe, expect, test } from "vite-plus/test";
+
+import { launchApp } from "#test/session.tsx";
+
+type App = Awaited<ReturnType<typeof launchApp>>;
+
+/** Lets the rejected promise settle. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
+const renderRow = (app: App) =>
+  app.renderInApp(
+    <app.ui.LanguageRow
+      title="App language"
+      value="Polski"
+      isStacked={false}
+      labels={{ opensOutside: "Opens outside the app" }}
+    />,
+  );
+
+describe("LanguageRow", () => {
+  test("is one link naming the language, with the hint that it leaves the app", async () => {
+    const app = await launchApp();
+
+    await renderRow(app);
+
+    const row = screen.getByRole("link", { name: "App language, Polski" });
+    expect(row.getAttribute("aria-description")).toBe("Opens outside the app");
+  });
+
+  test("opens the app's page in Settings", async () => {
+    const app = await launchApp();
+
+    await renderRow(app);
+    fireEvent.click(screen.getByRole("link"));
+    await settle();
+
+    expect(app.openedSettings()).toBe(1);
+    expect(app.errors.reported).toEqual([]);
+  });
+
+  test("reports a rejected openSettings as ui.languageRow.open", async () => {
+    const app = await launchApp();
+    const failure = new Error("cannot open");
+    app.setSettingsFailure(failure);
+
+    await renderRow(app);
+    fireEvent.click(screen.getByRole("link"));
+    await settle();
+
+    expect(app.errors.reported).toEqual([{ cause: failure, operation: "ui.languageRow.open" }]);
+  });
+});
