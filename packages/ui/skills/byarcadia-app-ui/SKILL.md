@@ -183,6 +183,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 
 - [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, or a component throws outside them.
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
+- [`references/native-options.md`](references/native-options.md): open it when a screen sets a native header's title, back button, search field or blur, or presents a form sheet.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a button, an SF Symbol, a word in the chrome, a glass control of its own, a press, a test id, a `BackHeader` or a `goBackOrHome`.
 - [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding or a deep link through a first-run gate.
 - [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, the help card, the usage switch, the footer, a screen of a page sheet, a rate, share or contact-support row, or a crash screen.

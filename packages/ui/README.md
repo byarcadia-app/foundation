@@ -98,37 +98,38 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | export | what it does | docs |
 | --- | --- | --- |
 | `UiProviders` | Nests the root's providers. | [root] |
-| `UiProvider` | Hands the app's modules to the Package. | [root] |
-| `ScreenLayout` | Frames a screen with insets and footer. | [layout] |
+| `UiProvider` | Hands the app's modules in. | [root] |
+| `ScreenLayout` | Frames a screen. | [layout] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
-| `screenContentClasses` | Holds the classes of screen content. | [layout] |
-| `useScreenScroll` | Feeds a list's scroll to the header. | [layout] |
-| `useKeyboardSqueeze` | Tells how far the keyboard squeezes. | [layout] |
-| `ScrollHeader` | Blurs a header over scrolled content. | [layout] |
+| `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
+| `screenContentClasses` | Holds screen content classes. | [layout] |
+| `useScreenScroll` | Feeds scroll to the header. | [layout] |
+| `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
+| `ScrollHeader` | Blurs a header over content. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
-| `IconButton` | Draws an icon button on Liquid Glass. | [btn] |
-| `CapsuleButton` | Draws a word on Liquid Glass. | [btn] |
+| `IconButton` | Draws a glass icon button. | [btn] |
+| `CapsuleButton` | Draws a glass word button. | [btn] |
 | `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
 | `useLiquidGlass` | Tells whether glass renders. | [btn] |
-| `IconSymbol` | Draws an SF Symbol in a theme colour. | [btn] |
-| `Button` | Adds a haptic to HeroUI's button. | [btn] |
+| `IconSymbol` | Draws an SF Symbol. | [btn] |
+| `Button` | Adds a haptic to a button. | [btn] |
 | `BackHeader` | Draws a screen's back row. | [btn] |
 | `goBackOrHome` | Goes back, or home. | [btn] |
-| `useGoBackOrHome` | Binds goBackOrHome to the app's router. | [btn] |
-| `useAlerts` | Gives the alerts with the app's labels. | [alert] |
+| `useGoBackOrHome` | Binds goBackOrHome to the router. | [btn] |
+| `useAlerts` | Gives alerts with the labels. | [alert] |
 | `showNotice` | Shows a native notice. | [alert] |
-| `showDestructiveConfirm` | Asks to confirm a destructive act. | [alert] |
+| `showDestructiveConfirm` | Confirms a destructive act. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast` | Offers to undo a removal. | [alert] |
-| `UNDO_MS` | Sets how long the undo toast stays. | [alert] |
-| `FirstRunGate` | Routes a first run to onboarding. | [alert] |
-| `createRedirectSystemPath` | Guards deep links with the gate. | [alert] |
+| `UNDO_MS` | Sets the undo toast's time. | [alert] |
+| `FirstRunGate` | Routes a first run. | [alert] |
+| `createRedirectSystemPath` | Guards deep links. | [alert] |
 | `SettingsSection` | Draws a card of settings rows. | [set] |
 | `SettingsRow` | Draws one settings row. | [set] |
 | `SwitchRow` | Draws a row with a switch. | [set] |
-| `SettingsSheet` | Frames a screen of a page sheet. | [set] |
+| `SettingsSheet` | Frames a page sheet screen. | [set] |
 | `SettingsTitle` | Draws the sheet's large title. | [set] |
-| `settingsContentClasses` | Holds the classes of sheet content. | [set] |
+| `settingsContentClasses` | Holds sheet content classes. | [set] |
 | `SheetBand` | Draws the header band of a sheet. | [set] |
 | `useSheetTitle` | Fades a title into the band. | [set] |
 | `useLargeTitle` | Gives a large title's props. | [set] |
@@ -167,6 +168,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
+[opts]: skills/byarcadia-app-ui/references/native-options.md
 [btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
 [alert]: skills/byarcadia-app-ui/references/alerts-and-writes.md
 [set]: skills/byarcadia-app-ui/references/settings.md
