@@ -105,6 +105,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useScreenScroll` | Feeds a list's scroll to the header. | [layout] |
 | `useKeyboardSqueeze` | Tells how far the keyboard squeezes. | [layout] |
 | `ScrollHeader` | Blurs a header over scrolled content. | [layout] |
+| `EdgeFade` | Fades a scroll edge out. | [layout] |
 | `IconButton` | Draws an icon button on Liquid Glass. | [btn] |
 | `CapsuleButton` | Draws a word on Liquid Glass. | [btn] |
 | `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
@@ -199,13 +200,12 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 | `ui.acknowledgements.load`           | `load` fails or the list is invalid | rethrown          |
 
 The person sees only a failed `useGuardedWrite`, as a notice, and `onError` gets the operation the
-app passed the hook. Report every tag. A haptic goes to
-the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take
+app passed the hook. Report every tag. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take
 their own; every other tag goes to `UiProvider`'s. A "rethrown" throw, and a throw of any
 `onError`, is raised on a later task, which ends a release build, so pass `onError` in production.
 
-A component or hook that needs `UiProvider` and renders outside it throws a setup error for the
-developer; so do a misplaced `ScrollHeader` or `useScreenScroll`, a `ScrollHeader` with no `blur`, and a bad
+Outside `UiProvider`, a component or hook throws a setup error, as do a
+misplaced `ScrollHeader` or `useScreenScroll`, a `ScrollHeader` with no `blur`, and a bad
 `titleArrivalOffset`.
 
 ## Testing

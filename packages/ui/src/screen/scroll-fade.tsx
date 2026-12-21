@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import type { DerivedValue } from "react-native-reanimated";
 
+import { EdgeFade } from "./edge-fade.tsx";
 import type { SideInsets } from "./side-insets.ts";
 
 /** How much of the content's last stretch fades into the footer. */
@@ -42,7 +42,7 @@ export function ScrollFade({ remaining, sideInsets }: ScrollFadeProps): ReactNod
         animatedStyle,
       ]}
       pointerEvents="none">
-      <View className="flex-1 bg-linear-to-b from-background/0 to-background" />
+      <EdgeFade edge="bottom" height={SCROLL_FADE} />
     </Animated.View>
   );
 }
