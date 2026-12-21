@@ -8,6 +8,7 @@ Part of the `byarcadia-app-ui` skill. Read it to add a screen, a footer CTA, a p
   - [The screen shapes](#the-screen-shapes)
   - [The side insets](#the-side-insets)
   - [Scrolling](#scrolling)
+  - [EdgeFade](#edgefade)
   - [ScrollHeader](#scrollheader)
   - [Setup errors](#setup-errors)
 - [The keyboard](#the-keyboard)
@@ -212,6 +213,21 @@ const termTop = useRef<number | null>(null);
     }}
   />
 </ScreenLayout>;
+```
+
+### EdgeFade
+
+`<EdgeFade edge="top" | "bottom" height={n} className? />` fades the content of a scroll view into
+the background at one edge. The background is full at the edge and clear `height` points inwards.
+It draws the Uniwind gradient from the `--background` token, so it follows light and dark with no
+`react-native-svg`, and it takes no touch. It is absolutely positioned on its parent's edge, so the
+parent is positioned; `className` merges after its own classes. `ScreenLayout`'s footer fade is one.
+
+```tsx
+<View className="flex-1">
+  <Animated.ScrollView>{content}</Animated.ScrollView>
+  <EdgeFade edge="bottom" height={32} />
+</View>
 ```
 
 ### ScrollHeader

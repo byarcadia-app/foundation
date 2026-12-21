@@ -119,6 +119,8 @@ export type {
 export type { UiOperation } from "./provider/ui-operation.ts";
 export { goBackOrHome, useGoBackOrHome } from "./navigation/navigation.ts";
 export type { PressFeedback } from "./buttons/press-feedback.ts";
+export { EdgeFade } from "./screen/edge-fade.tsx";
+export type { EdgeFadeProps } from "./screen/edge-fade.tsx";
 export { ScreenLayout, screenContentClasses } from "./screen/screen-layout.tsx";
 export { useScreenScroll } from "./screen/screen-scroll.ts";
 export type { ScreenScroll } from "./screen/screen-scroll.ts";
