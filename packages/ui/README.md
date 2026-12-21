@@ -152,6 +152,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `LicenceContent` | Shows a licence with no sheet. | [ack] |
 | `FeaturedAcknowledgementsContent` | Lists featured works with no sheet. | [ack] |
 | `SwipePager` | Swipes through pages. | [pager] |
+| `PagerDots` | Dots under a pager. | [pager] |
 | `createHaptics` | Plays haptics behind the app's switch. | [hap] |
 | `createColorScheme` | Stores and paints the colour scheme. | [color] |
 | `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |

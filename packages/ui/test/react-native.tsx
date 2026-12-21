@@ -195,6 +195,9 @@ type ViewProps = {
   onLayout?: OnLayout;
   /** iOS's: VoiceOver skips the view and everything in it. */
   accessibilityElementsHidden?: boolean;
+  accessible?: boolean;
+  accessibilityRole?: "image";
+  accessibilityLabel?: string;
   /** Takes any ref: a keyboard block's `RefObject<ViewInstance>` gets `measureInWindow`, the one call the Package makes. */
   ref?: Ref<unknown>;
 };
@@ -219,6 +222,8 @@ export function View({
   style,
   onLayout,
   accessibilityElementsHidden,
+  accessibilityRole,
+  accessibilityLabel,
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
@@ -233,6 +238,8 @@ export function View({
       }}
       className={className}
       aria-hidden={accessibilityElementsHidden}
+      aria-label={accessibilityLabel}
+      role={accessibilityRole === "image" ? "img" : undefined}
       data-pointer-events={pointerEvents}
       data-testid={testID}>
       {children}
@@ -240,7 +247,7 @@ export function View({
   );
 }
 
-type PressableProps = Omit<ViewProps, "ref"> & {
+type PressableProps = Omit<ViewProps, "ref" | "accessibilityRole"> & {
   disabled?: boolean;
   onPress?: () => void;
   accessibilityRole?: "button";
