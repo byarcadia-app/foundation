@@ -1,5 +1,32 @@
 # @byarcadia-app/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 4c4beb1: Exports `EdgeFade`, the content of a scroll view fading into the background at its top or bottom
+  edge. It draws the Uniwind gradient from the `--background` token, so an app needs no
+  `react-native-svg`. `ScreenLayout`'s footer fade is drawn with it.
+- 0ec7ca7: **Breaking:** `useGuardedWrite` takes the app's `Operation` union as a type argument, the way
+  `createErrorReporter<Operation>()` takes it, and its `operation` is a tag of that union. A tag outside
+  the union fails `tsc`, and so does a call that names no union. Write each call as
+  `useGuardedWrite<Operation>("entry.save", notice)`, and add to the union each tag it lacks.
+
+  ```diff
+  - const guard = useGuardedWrite("saveEntry", notice);
+  + const guard = useGuardedWrite<Operation>("entry.save", notice);
+  ```
+
+- ccb86cb: Exports `LanguageRow`, the settings row "App language" that opens the app's page in iPhone
+  Settings. It labels itself for VoiceOver, and reports a Settings page iOS cannot open to
+  `UiProvider`'s `onError` as `ui.languageRow.open`.
+- 07dc4fd: `ui` exports the screen options of a native bar and of a form sheet next to `useScreenOptions`:
+  `useBarOptions`, `useSearchBarOptions`, `useBarMaterial` with `barMaterial`, and `useFormSheetOptions`.
+  An app spreads them into its `options` instead of writing them inline in its layout.
+- 1bccfe9: `ui` exports `PagerDots`, the dots under a `SwipePager`, so an introduction no longer draws its own.
+  The dots are one accessible image whose label the app gives through `label`; `classNames.dot` and
+  `classNames.activeDot` style them.
+
 ## 0.18.0
 
 ### Minor Changes
