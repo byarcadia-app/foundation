@@ -36,19 +36,22 @@ export function PagerDots({
       accessibilityLabel={label(page, total)}
       className="flex-row justify-center gap-2"
       testID={testID}>
-      {Array.from({ length: total }, (_, index) => (
-        <View
-          key={index}
-          className={
-            cn(
-              "size-2 rounded-full",
-              index === page ? "bg-foreground" : "bg-foreground/25",
-              classNames?.dot,
-              index === page && classNames?.activeDot,
-            ) ?? ""
-          }
-        />
-      ))}
+      {Array.from({ length: total }, (_, index) => {
+        const isShown = index === page;
+        return (
+          <View
+            key={index}
+            className={
+              cn(
+                "size-2 rounded-full",
+                isShown ? "bg-foreground" : "bg-foreground/25",
+                classNames?.dot,
+                isShown && classNames?.activeDot,
+              ) ?? ""
+            }
+          />
+        );
+      })}
     </View>
   );
 }
