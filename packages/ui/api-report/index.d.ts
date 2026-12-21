@@ -1255,6 +1255,25 @@ type SwipePagerProps = {
  * Under Reduce Motion a 40 pt swipe or a flick cross-fades to the next page, and nothing springs.
  */
 export declare function SwipePager({ children, page, onPageChange, claims, className, testID }: SwipePagerProps): ReactNode;
+/** Class names for the parts of `PagerDots`. */
+type PagerDotsClassNames = {
+  /** Every dot, on top of its size and shape. */
+  readonly dot?: string;
+  /** The dot of the shown page, on top of `dot`. */
+  readonly activeDot?: string;
+};
+type PagerDotsProps = {
+  /** The shown page, from 0. */
+  page: number;
+  /** How many pages the pager has. */
+  total: number;
+  /** The words VoiceOver reads for the dots, `page` from 0. The package ships no copy. */
+  label: (page: number, total: number) => string;
+  classNames?: PagerDotsClassNames;
+  testID?: string;
+};
+/** One dot per page under a `SwipePager`, read by VoiceOver as one image. */
+export declare function PagerDots({ page, total, label, classNames, testID }: PagerDotsProps): ReactElement;
 /** How long a toast such as "Removed Kate · Undo" stays, in milliseconds: its `duration`. */
 export declare const UNDO_MS = 6e3;
 type UndoToastProps = ToastComponentProps & {
@@ -1281,4 +1300,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
