@@ -69,7 +69,7 @@ export declare function createHaptics(config: HapticsConfig): Haptics;
  * Every `operation` the Package passes to an `onError`, as `ui.<unit>.<event>`: the export that
  * reports, then the app's callback without `on` (ADR 0007) or the call that failed.
  */
-type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.titleArrivedChange" | "ui.openMail.unavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.swipePager.pageChange" | "ui.undoToast.undo" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
+type UiOperation = HapticsOperation | "ui.acknowledgements.load" | "ui.reduceMotion.read" | "ui.reduceTransparency.read" | "ui.scrollHeader.titleArrivedChange" | "ui.openMail.unavailable" | "ui.openOutside.open" | "ui.helpSection.share" | "ui.languageRow.open" | "ui.swipePager.pageChange" | "ui.undoToast.undo" | "ui.usageSwitch.turnOn" | "ui.usageSwitch.turnOff";
 /**
  * A component type whose props are checked both ways, so an app's module fits where the SDK types a
  * prop narrower than the Package passes it, as expo-symbols types `name` as its SF Symbol union.
@@ -1109,6 +1109,25 @@ type HelpSectionProps = {
 };
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
 export declare function HelpSection({ supportAddress, appStoreId, application, labels }: HelpSectionProps): ReactNode;
+/** The app's words for `LanguageRow`: the Package ships no language. */
+type LanguageRowLabels = {
+  /** VoiceOver's hint on a row that leaves the app, such as "Opens outside the app". */
+  opensOutside: string;
+};
+type LanguageRowProps = {
+  /** The row's words, such as "App language". */
+  title: string;
+  /** The language the app shows, such as "Polski". */
+  value: string;
+  /** Whether the value wraps under the title, as it does at an accessibility text size. */
+  isStacked: boolean;
+  labels: LanguageRowLabels;
+};
+/**
+ * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
+ * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
+ */
+export declare function LanguageRow({ title, value, isStacked, labels }: LanguageRowProps): ReactNode;
 type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
   label: string;
@@ -1300,4 +1319,4 @@ export declare function useGuardedWrite(operation: string, notice: Required<Pick
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
