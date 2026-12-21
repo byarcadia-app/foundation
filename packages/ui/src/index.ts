@@ -184,6 +184,8 @@ export { UiProviders } from "./provider/ui-providers.tsx";
 export type { UiProvidersProps } from "./provider/ui-providers.tsx";
 export { SwipePager } from "./pager/swipe-pager.tsx";
 export type { PagerClaim, SwipePagerProps } from "./pager/swipe-pager.tsx";
+export { PagerDots } from "./pager/pager-dots.tsx";
+export type { PagerDotsClassNames, PagerDotsProps } from "./pager/pager-dots.tsx";
 export { UNDO_MS, UndoToast } from "./feedback/toast/undo-toast.tsx";
 export type { UndoToastProps } from "./feedback/toast/undo-toast.tsx";
 export { useGuardedWrite } from "./feedback/use-guarded-write.ts";

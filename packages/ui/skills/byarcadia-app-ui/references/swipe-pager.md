@@ -38,8 +38,8 @@ const sunArea = useAnimatedRef<View>();
 - Under Reduce Motion the pages do not follow the finger and nothing springs: a 40 pt swipe or a
   flick turns one page, and every change of page, a swipe's or the app's, cross-fades over 200 ms.
   The fade runs with `ReduceMotion.Never`, as it is the Reduce Motion form itself.
-- It renders no route and holds no words: the dots, the buttons and their labels stay in the app's
-  screen.
+- It renders no route and holds no words: the buttons and their labels stay in the app's screen. The
+  dots are `PagerDots`.
 
 ### Claims
 
@@ -50,3 +50,23 @@ it. A claim on another page, or on a view with no box on screen yet, keeps nothi
 
 The pager measures each claimed view as the touch begins, on the UI thread, so a view that moves,
 such as one that draws in, keeps its touches wherever it stands.
+
+## PagerDots
+
+The dots under a `SwipePager`, one per page. Set them in the screen's footer, not in the pager.
+
+```tsx
+import { PagerDots } from "@byarcadia-app/ui";
+
+<PagerDots
+  page={page}
+  total={PAGES.length}
+  label={(current) => t("onboarding.page", { page: current + 1 })}
+  classNames={{ activeDot: "bg-accent" }}
+/>;
+```
+
+- The dots are one accessible image. `label` gives its words, `page` from 0; the Package ships no copy.
+- A dot is `size-2 rounded-full`, `bg-foreground` on the shown page and `bg-foreground/25` on the
+  others. `classNames.dot` reaches every dot and `classNames.activeDot` the shown one; both merge over
+  those defaults.
