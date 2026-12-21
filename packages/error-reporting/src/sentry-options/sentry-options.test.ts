@@ -84,6 +84,35 @@ describe("the scrub before an event is sent", () => {
     });
   });
 
+  it("keeps the last segment of a file path out of an exception value and its causes", async () => {
+    const directory = "file:///var/mobile/Containers/Data/Application/1A2B/Documents";
+    const sent = await send({
+      type: undefined,
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: `Call to function 'FileSystem.write' has been rejected: Unable to write ${directory}/My private title.md`,
+          },
+          {
+            type: "Error",
+            value: `ENOENT: no such file '/data/user/0/app.example/files/Dear diary.md'`,
+          },
+          { type: "Error", value: "Share sheet closed" },
+        ],
+      },
+    });
+
+    expect(sent?.exception?.values).toEqual([
+      {
+        type: "Error",
+        value: `Call to function 'FileSystem.write' has been rejected: Unable to write ${directory}/<file>`,
+      },
+      { type: "Error", value: `ENOENT: no such file '/data/user/0/app.example/files/<file>'` },
+      { type: "Error", value: "Share sheet closed" },
+    ]);
+  });
+
   it("drops the extra data", async () => {
     const sent = await send({
       type: undefined,
