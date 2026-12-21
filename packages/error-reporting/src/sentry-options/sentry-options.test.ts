@@ -113,6 +113,23 @@ describe("the scrub before an event is sent", () => {
     ]);
   });
 
+  it("scrubs every path of a message, and the event message too", async () => {
+    const sent = await send({
+      type: undefined,
+      message: "cannot move file:///var/mobile/x/a b.md /storage/emulated/0/x/c.md",
+      exception: {
+        values: [{ type: "Error", value: "copy /private/var/x/y/one.md /Users/me/two.md" }],
+      },
+    });
+
+    expect(sent?.message).toBe(
+      "cannot move file:///var/mobile/x/<file> /storage/emulated/0/x/<file>",
+    );
+    expect(sent?.exception?.values?.[0]?.value).toBe(
+      "copy /private/var/x/y/<file> /Users/me/<file>",
+    );
+  });
+
   it("drops the extra data", async () => {
     const sent = await send({
       type: undefined,

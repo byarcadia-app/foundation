@@ -32,6 +32,9 @@ its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
 
 - It strips the `params:` tail Drizzle appends to a failed query, from the message and from each
   exception value. The params are what a person wrote.
+- It replaces the last segment of a `file://` or app-container path with `<file>`, in the message and
+  in each exception value, causes included. A native file error quotes the path, and a file name can
+  carry what a person wrote.
 - It drops `extra`.
 - It keeps only the breadcrumbs whose category is listed.
 

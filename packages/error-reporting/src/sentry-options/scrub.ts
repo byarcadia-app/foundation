@@ -5,9 +5,10 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/react-native";
 const PARAMS = "\nparams:";
 
 // A native file error quotes the path, and an app's file name can carry what a person wrote. The
-// directories stay; the last segment, which may hold spaces, runs to a quote or the end of the line.
+// directories stay; the last segment, which may hold spaces, runs to a quote, the end of the line or
+// the next path.
 const FILE_PATH =
-  /((?:file:\/\/|\/private\/var\/|\/var\/mobile\/|\/data\/user\/|\/data\/data\/|\/Users\/)[^\n"'`]*\/)[^\n"'`]*/g;
+  /((?:file:\/\/|\/private\/var\/|\/var\/mobile\/|\/data\/user\/|\/data\/data\/|\/storage\/|\/sdcard\/|\/Users\/)[^\s"'`]*\/)(?:(?!file:\/\/|\s\/)[^\n"'`])*/g;
 const FILE_PLACEHOLDER = "<file>";
 
 function withoutParams(text: string): string {
