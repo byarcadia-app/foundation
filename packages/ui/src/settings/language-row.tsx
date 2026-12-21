@@ -23,18 +23,14 @@ export type LanguageRowProps = {
   labels: LanguageRowLabels;
 };
 
-/** Opens the app's page in Settings; a throw or a rejection goes to `onError`, and is dropped without one. */
+/** Opens the app's page in Settings; a rejection goes to `onError`, and is dropped without one. */
 function openAppSettings(onError: UiErrorHandler | undefined): void {
   const report = (cause: unknown) => {
     if (onError !== undefined) {
       reportThrow(onError, cause, "ui.languageRow.open");
     }
   };
-  try {
-    Linking.openSettings().catch(report);
-  } catch (cause) {
-    report(cause);
-  }
+  Linking.openSettings().catch(report);
 }
 
 /**

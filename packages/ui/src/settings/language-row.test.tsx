@@ -50,4 +50,15 @@ describe("LanguageRow", () => {
 
     expect(app.errors.reported).toEqual([{ cause: failure, operation: "ui.languageRow.open" }]);
   });
+
+  test("drops a rejected openSettings without onError, since a rethrow would end the app", async () => {
+    const app = await launchApp({ onError: "none" });
+    app.setSettingsFailure(new Error("cannot open"));
+
+    await renderRow(app);
+    fireEvent.click(screen.getByRole("link"));
+    await settle();
+
+    expect(app.errors.reported).toEqual([]);
+  });
 });
