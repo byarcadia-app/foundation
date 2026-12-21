@@ -10,9 +10,9 @@ const notice = { title: "Could not save", message: "Try again" };
 /** Renders a probe that hands the guard its write, and returns the guard. */
 async function renderGuard() {
   const app = await launchApp();
-  let guard: ReturnType<typeof app.ui.useGuardedWrite<"saveEntry">> | undefined;
+  let guard: ReturnType<typeof app.ui.useGuardedWrite<"entry.save">> | undefined;
   const Probe = () => {
-    guard = app.ui.useGuardedWrite<"saveEntry">("saveEntry", notice);
+    guard = app.ui.useGuardedWrite<"entry.save">("entry.save", notice);
     return null;
   };
   await app.renderInApp(<Probe />);
@@ -72,7 +72,7 @@ describe("useGuardedWrite", () => {
 
     await run(() => Promise.reject(cause));
 
-    expect(app.errors.reported).toEqual([{ cause, operation: "saveEntry" }]);
+    expect(app.errors.reported).toEqual([{ cause, operation: "entry.save" }]);
     expect(app.shownAlerts).toMatchObject([
       { title: "Could not save", message: "Try again", buttons: [{ text: "Done" }] },
     ]);
@@ -91,9 +91,9 @@ describe("useGuardedWrite", () => {
   test("shows the notice when the app passes no onError", async () => {
     const { ui, shownAlerts, glassEffect, symbols, haptics, router, headerShownContext } =
       await launchApp();
-    let guard: ReturnType<typeof ui.useGuardedWrite<"saveEntry">> | undefined;
+    let guard: ReturnType<typeof ui.useGuardedWrite<"entry.save">> | undefined;
     const Probe = () => {
-      guard = ui.useGuardedWrite<"saveEntry">("saveEntry", notice);
+      guard = ui.useGuardedWrite<"entry.save">("entry.save", notice);
       return null;
     };
     render(
@@ -117,9 +117,9 @@ describe("useGuardedWrite", () => {
     const { ui, shownAlerts, glassEffect, symbols, haptics, router, headerShownContext } =
       await launchApp();
     const reporterBug = new Error("the reporter is down");
-    let guard: ReturnType<typeof ui.useGuardedWrite<"saveEntry">> | undefined;
+    let guard: ReturnType<typeof ui.useGuardedWrite<"entry.save">> | undefined;
     const Probe = () => {
-      guard = ui.useGuardedWrite<"saveEntry">("saveEntry", notice);
+      guard = ui.useGuardedWrite<"entry.save">("entry.save", notice);
       return null;
     };
     render(

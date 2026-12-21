@@ -1208,7 +1208,7 @@ type UiProviderProps = {
   /** The app's words for the alert buttons, such as its translations of "Done". */
   labels: AlertLabels;
   /**
-   * Told of a failure the Package catches, with a `UiOperation` or the name of a write
+   * Told of a failure the Package catches, with a `UiOperation` or the app's tag of a write
    * `useGuardedWrite` guards; the shape of `error-reporting`'s `captureException`, so the app passes
    * it straight in.
    */
