@@ -103,6 +103,19 @@ export { usePaletteColor, usePaletteColors } from "./palette/use-palette-color.t
 export type { PaletteToken } from "./palette/use-palette-color.ts";
 export { useScreenOptions } from "./screen/use-screen-options.ts";
 export type { ScreenOptions } from "./screen/use-screen-options.ts";
+export {
+  barMaterial,
+  useBarMaterial,
+  useBarOptions,
+  useFormSheetOptions,
+  useSearchBarOptions,
+} from "./screen/native-options.ts";
+export type {
+  BarMaterial,
+  BarOptions,
+  FormSheetOptions,
+  SearchBarOptions,
+} from "./screen/native-options.ts";
 export type {
   AlertLabels,
   BlurModule,
