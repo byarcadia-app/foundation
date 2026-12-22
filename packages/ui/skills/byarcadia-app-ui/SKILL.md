@@ -260,10 +260,11 @@ The version that exports `useScreenOptions` draws no root view in `ScreenLayout`
 
 ### `ScreenLayout` content under a native header
 
-The version that exports `BarVariant` stops growing the content of `ScreenLayout`'s own scroll view
+The version that exports `BarVariant` does not grow the content of `ScreenLayout`'s own scroll view
 under a native header. For each such screen, look for a `flex-1`, `mt-auto` or `justify-center` that
-fills or centres it, and pass `contentContainerClassName="grow"` or `scrolls={false}`
-([Native headers](references/screen-layout.md#native-headers)). Remove a `grow-0` that kept a
+fills or centres it, and pass `contentContainerClassName="grow"`: the content fills, and the screen
+scrolls by iOS's insets. A screen that must stay still under an opaque bar takes `scrolls={false}`
+instead ([Native headers](references/screen-layout.md#native-headers)). Remove a `grow-0` that kept a
 short screen still.
 
 The README holds no export docs: what a link or a note places there, under an export's name, is in
