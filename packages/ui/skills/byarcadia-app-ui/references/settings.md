@@ -93,6 +93,24 @@ given. A switch at the iOS size, 51 × 31 pt, takes both.
 />
 ```
 
+`offColors` sets the colours of the switch while it is off, `track`, `thumb` or both, which no
+class reaches: HeroUI animates them. Each is a palette token of the app's theme, as
+[`usePaletteColor`](color-scheme.md) takes it, so it follows light and dark; the entry exports the
+type, `SwitchOffColors`. A part with no token, or with one the theme does not set, keeps HeroUI's
+colour: `--default` for the track and white for the thumb. The on colours, the timing of the change
+and Reduce Motion stay HeroUI's. Under HeroUI's `glass` theme, its frosted layer lies over the off
+track, this colour included.
+
+```tsx
+<SwitchRow
+  key="wifi"
+  label={t("settings.row.wifiOnly")}
+  offColors={{ track: "--color-surface-tertiary" }}
+  value={isWifiOnly}
+  onToggle={setWifiOnly}
+/>
+```
+
 ### HelpSection, AppFooter and UsageSwitch
 
 Three parts every Settings screen of the apps draws alike. Each takes the app's words, addresses
@@ -158,7 +176,8 @@ rows 50 pt high at least and hairlines inset by 16 pt.
 `SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored
 value, and calls `onTurnOn` or `onTurnOff`. The app's two calls write the stored value before their
 first await, so the switch flips at once, and a flush that fails offline leaves it off. A rejection
-of either goes to `UiProvider`'s `onError`. It takes an optional `hint`, as `SwitchRow` does.
+of either goes to `UiProvider`'s `onError`. It takes an optional `hint` and `offColors`, as
+`SwitchRow` does.
 
 `AppFooter` is the two lines Settings and About end with: `versionLabel`, given the installed
 version and build, such as "Cardpost 1.4 (37)", and `maker`. It reads no provider.

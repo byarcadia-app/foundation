@@ -126,7 +126,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
 | `SettingsSection` | Draws a card of settings rows. | [set] |
 | `SettingsRow` | Draws one settings row. | [set] |
-| `SwitchRow` | Draws a row with a switch. | [set] |
+| `SwitchRow` | A switch row, with `offColors`. | [set] |
 | `SettingsSheet` | Frames a page sheet screen. | [set] |
 | `SettingsTitle` | Draws the sheet's large title. | [set] |
 | `settingsContentClasses` | Holds sheet content classes. | [set] |
