@@ -5,9 +5,10 @@ import { usePaletteColor } from "#src/palette/use-palette-color.ts";
 
 /**
  * What a native bar stands on: `default` leaves its background to the system, `clear` shows the
- * screen's ground through it, and `sheet` paints the bar and the screens under it in the overlay.
+ * screen's ground through it, `sheet` paints the bar and the screens under it in the overlay, and
+ * `clear-sheet` paints only the screens in the overlay and shows it through the bar.
  */
-export type BarVariant = "default" | "clear" | "sheet";
+export type BarVariant = "default" | "clear" | "sheet" | "clear-sheet";
 
 /** The part of a native header's options that colours its title, back button, tint and ground. */
 export type BarOptions = {
@@ -15,13 +16,13 @@ export type BarOptions = {
   headerTintColor: string | undefined;
   headerTitleStyle: { color: string | undefined };
   headerLargeTitleStyle: { color: string | undefined };
-  /** On `clear`. */
+  /** On `clear` and `clear-sheet`. */
   headerTransparent?: true;
-  /** On `clear` and `sheet`, which draw no hairline. */
+  /** On every variant but `default`: they draw no hairline. */
   headerShadowVisible?: false;
   /** On `sheet`. */
   headerStyle?: { backgroundColor: string | undefined };
-  /** On `sheet`. */
+  /** On `sheet` and `clear-sheet`. */
   contentStyle?: { backgroundColor: string | undefined };
 };
 
@@ -87,6 +88,12 @@ function groundOptions(variant: BarVariant, overlay: string | undefined): Partia
     case "sheet":
       return {
         headerStyle: { backgroundColor: overlay },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: overlay },
+      };
+    case "clear-sheet":
+      return {
+        headerTransparent: true,
         headerShadowVisible: false,
         contentStyle: { backgroundColor: overlay },
       };
