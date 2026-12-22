@@ -6,6 +6,7 @@ import type { UiErrorHandler } from "#src/provider/ui-modules.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SettingsRow } from "./settings-section.tsx";
+import type { SettingsRowClassNames } from "./settings-section.tsx";
 
 /** The app's words for `LanguageRow`: the Package ships no language. */
 export type LanguageRowLabels = {
@@ -21,6 +22,8 @@ export type LanguageRowProps = {
   /** Whether the value wraps under the title, as it does at an accessibility text size. */
   isStacked: boolean;
   labels: LanguageRowLabels;
+  /** `SettingsRow`'s, such as the size the app's other settings rows have. */
+  classNames?: SettingsRowClassNames;
 };
 
 /** Opens the app's page in Settings; a rejection goes to `onError`, and is dropped without one. */
@@ -37,7 +40,13 @@ function openAppSettings(onError: UiErrorHandler | undefined): void {
  * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
  * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
  */
-export function LanguageRow({ title, value, isStacked, labels }: LanguageRowProps): ReactNode {
+export function LanguageRow({
+  title,
+  value,
+  isStacked,
+  labels,
+  classNames,
+}: LanguageRowProps): ReactNode {
   const { onError } = useUi("LanguageRow");
 
   return (
@@ -46,6 +55,7 @@ export function LanguageRow({ title, value, isStacked, labels }: LanguageRowProp
       value={value}
       isStacked={isStacked}
       suffix="out"
+      {...(classNames !== undefined && { classNames })}
       accessibilityRole="link"
       // The title and the value read as one phrase, then the hint says the row leaves the app.
       accessibilityLabel={`${title}, ${value}`}

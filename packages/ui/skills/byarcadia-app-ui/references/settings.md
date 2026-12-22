@@ -173,7 +173,8 @@ one. The app passes the words and the layout:
 
 The row is a link with the ↗, named "`title`, `value`" for VoiceOver, with `opensOutside` as its
 hint. A Settings page iOS cannot open goes to `UiProvider`'s `onError` as `ui.languageRow.open`,
-and is dropped without one.
+and is dropped without one. It takes `SettingsRow`'s `classNames`, so the app sizes it like its
+other settings rows.
 
 ### classNames
 

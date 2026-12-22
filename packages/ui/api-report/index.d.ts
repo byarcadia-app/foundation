@@ -1151,12 +1151,14 @@ type LanguageRowProps = {
   /** Whether the value wraps under the title, as it does at an accessibility text size. */
   isStacked: boolean;
   labels: LanguageRowLabels;
+  /** `SettingsRow`'s, such as the size the app's other settings rows have. */
+  classNames?: SettingsRowClassNames;
 };
 /**
  * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
  * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
  */
-export declare function LanguageRow({ title, value, isStacked, labels }: LanguageRowProps): ReactNode;
+export declare function LanguageRow({ title, value, isStacked, labels, classNames }: LanguageRowProps): ReactNode;
 type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
   label: string;
