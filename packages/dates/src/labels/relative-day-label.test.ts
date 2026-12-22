@@ -55,4 +55,48 @@ describe("relativeDayLabel", () => {
       expect(relativeDayLabel("pl", new Date(2025, 11, 20), polish, now)).toBe("20 grudnia 2025");
     });
   });
+
+  describe("on Friday 18 December 2026, with and without the options", () => {
+    const now = new Date(2026, 11, 18, 12, 0);
+    const pl = { today: "dziś", yesterday: "wczoraj" };
+    const en = { today: "today", yesterday: "yesterday" };
+    const options = { now, weekdayCase: "intl", laterDay: "date" } as const;
+
+    it.each([
+      [new Date(2026, 11, 18, 0, 5), "dziś", "today"],
+      [new Date(2026, 11, 17, 23, 55), "wczoraj", "yesterday"],
+      [new Date(2026, 11, 15, 9, 0), "wtorek", "Tuesday"],
+      [new Date(2026, 11, 11, 9, 0), "11 grudnia", "December 11"],
+      [new Date(2025, 11, 11, 9, 0), "11 grudnia 2025", "December 11, 2025"],
+      [new Date(2026, 11, 19, 9, 0), "19 grudnia", "December 19"],
+    ])("reads %s", (date, inPolish, inEnglish) => {
+      expect(relativeDayLabel("pl", date, pl, options)).toBe(inPolish);
+      expect(relativeDayLabel("en", date, en, options)).toBe(inEnglish);
+    });
+
+    it.each([
+      [new Date(2026, 11, 18, 0, 5), "dziś", "today"],
+      [new Date(2026, 11, 17, 23, 55), "wczoraj", "yesterday"],
+      [new Date(2026, 11, 15, 9, 0), "Wtorek", "Tuesday"],
+      [new Date(2026, 11, 11, 9, 0), "11 grudnia", "December 11"],
+      [new Date(2025, 11, 11, 9, 0), "11 grudnia 2025", "December 11, 2025"],
+      [new Date(2026, 11, 19, 9, 0), "dziś", "today"],
+    ])("reads %s by default, with now as a Date or in the options", (date, inPolish, inEnglish) => {
+      for (const given of [now, { now }]) {
+        expect(relativeDayLabel("pl", date, pl, given)).toBe(inPolish);
+        expect(relativeDayLabel("en", date, en, given)).toBe(inEnglish);
+      }
+    });
+
+    it("reads the next day, just past midnight, as its date with its year", () => {
+      const newYearsEve = new Date(2026, 11, 31, 23, 59);
+
+      expect(
+        relativeDayLabel("en", new Date(2027, 0, 1, 0, 1), en, {
+          now: newYearsEve,
+          laterDay: "date",
+        }),
+      ).toBe("January 1, 2027");
+    });
+  });
 });

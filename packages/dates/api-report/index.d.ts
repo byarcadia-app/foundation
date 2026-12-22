@@ -76,12 +76,21 @@ interface RelativeDayLabels {
   today: string;
   yesterday: string;
 }
+/** How `relativeDayLabel` reads the moment, the weekday and a later day. */
+type RelativeDayLabelOptions = {
+  /** The moment the days count back from. Defaults to the time of the call. */
+  now?: Date;
+  /** `"sentence"` capitalises the weekday, `"intl"` keeps the case `Intl` gives it. Defaults to `"sentence"`. */
+  weekdayCase?: "sentence" | "intl";
+  /** `"today"` reads a day after `now` as `labels.today`, `"date"` as its date. Defaults to `"today"`. */
+  laterDay?: "today" | "date";
+};
 /**
  * How long ago a day was, the way a list of entries reads it: today, yesterday, the weekday inside
  * the last week, then the day and month, with the year outside the current one. A later day reads
- * as today.
+ * as today unless `options.laterDay` is `"date"`. A `Date` in place of the options is `now`.
  */
-export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, now?: Date): string;
+export declare function relativeDayLabel(language: string, date: Date, labels: RelativeDayLabels, options?: Date | RelativeDayLabelOptions): string;
 /** The zone to read the clock in, and the hour cycle when the app overrides the device's. */
 type TimeLabelOptions = {
   /** An IANA time zone, such as `Europe/Warsaw`. */
@@ -148,4 +157,4 @@ type UpcomingDayLabelOptions = {
  * An earlier day reads as today.
  */
 export declare function upcomingDayLabel(language: string, date: Date, labels: UpcomingDayLabels, { timeZone, now }?: UpcomingDayLabelOptions): string;
-export type { BirthdayParts, DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabels, ShortDayMonthLabelOptions, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
+export type { BirthdayParts, DurationChangeLabelStyle, DurationLabelStyle, RelativeDayLabelOptions, RelativeDayLabels, ShortDayMonthLabelOptions, TimeLabelOptions, UpcomingDayLabelOptions, UpcomingDayLabels };
