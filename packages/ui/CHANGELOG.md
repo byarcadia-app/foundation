@@ -1,5 +1,11 @@
 # @byarcadia-app/ui
 
+## 0.24.0
+
+### Minor Changes
+
+- 0a402b8: `SwitchRow` and `UsageSwitch` take `offColors`, so an app draws an off switch as its design does: `track` and `thumb`, each a palette token such as `--color-surface-tertiary`, which follows light and dark. The entry exports their type, `SwitchOffColors`. Nothing breaks: a switch without them draws as before.
+
 ## 0.23.0
 
 ### Minor Changes
