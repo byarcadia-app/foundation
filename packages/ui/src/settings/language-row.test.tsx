@@ -61,4 +61,21 @@ describe("LanguageRow", () => {
 
     expect(app.errors.reported).toEqual([]);
   });
+
+  test("passes classNames to the row", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.LanguageRow
+        title="App language"
+        value="Polski"
+        isStacked={false}
+        labels={{ opensOutside: "Opens outside the app" }}
+        classNames={{ row: "min-h-[50px]", title: "leading-[23.8px]" }}
+      />,
+    );
+
+    expect(screen.getByRole("link").className).toContain("min-h-[50px]");
+    expect(screen.getByText("App language").className).toContain("leading-[23.8px]");
+  });
 });
