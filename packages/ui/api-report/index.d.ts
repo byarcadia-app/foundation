@@ -1017,6 +1017,11 @@ type ScrollHeaderProps = {
  * ended by a hairline, and a title that arrives with it over the row.
  */
 export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+/** The colours of a switch that is off, each a palette token, as `usePaletteColor` takes it. */
+type SwitchOffColors = {
+  track?: PaletteToken | undefined;
+  thumb?: PaletteToken | undefined;
+};
 /** A value goes with whether it wraps under the title, as it does at an accessibility text size. */
 type RowValue = {
   /** At the end of the row; under the title when `isStacked`. */
@@ -1070,6 +1075,8 @@ type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
 };
 type SwitchRowProps = {
   classNames?: SwitchRowClassNames;
+  /** The track and the thumb of an off switch, by palette token; HeroUI's colours by default. */
+  offColors?: SwitchOffColors;
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
   /** What VoiceOver adds after the name and the state, such as what the switch changes. */
@@ -1084,7 +1091,7 @@ type SwitchRowProps = {
  * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
-export declare function SwitchRow({ label, classNames, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+export declare function SwitchRow({ label, classNames, offColors, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
 /** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type SettingsSectionClassNames = {
   card?: string | undefined;
@@ -1170,6 +1177,8 @@ type UsageSwitchProps = {
   label: string;
   /** What VoiceOver adds after the name and the state. */
   hint?: string;
+  /** The track and the thumb of the off switch, as `SwitchRow` takes them. */
+  offColors?: SwitchOffColors;
   /** The stored value, such as the app's `analyticsEnabled` entry. */
   value: boolean;
   /** The app's call that turns analytics on, which writes `value` before its first await. */
@@ -1181,7 +1190,7 @@ type UsageSwitchProps = {
  * The "Share anonymous usage" switch, a bare row the app puts in its own `SettingsSection`. It moves
  * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
  */
-export declare function UsageSwitch({ label, hint, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
+export declare function UsageSwitch({ label, hint, offColors, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;
@@ -1356,4 +1365,4 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };

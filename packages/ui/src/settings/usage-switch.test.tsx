@@ -42,6 +42,26 @@ describe("UsageSwitch", () => {
     expect(toggle.getAttribute("aria-description")).toBe("Helps make the app better");
   });
 
+  test("hands offColors to its switch", async () => {
+    const app = await launchApp();
+    app.setCSSVariables({
+      light: { "--color-surface-tertiary": "tertiary-in-light" },
+      dark: {},
+    });
+
+    await app.renderInApp(
+      <app.ui.UsageSwitch
+        label="Share anonymous usage"
+        offColors={{ track: "--color-surface-tertiary" }}
+        value={false}
+        onTurnOn={() => Promise.resolve()}
+        onTurnOff={() => Promise.resolve()}
+      />,
+    );
+
+    expect(screen.getByTestId("switch").dataset.color).toBe("tertiary-in-light");
+  });
+
   test("turns on from off and off from on", async () => {
     const app = await launchApp();
     const calls: string[] = [];

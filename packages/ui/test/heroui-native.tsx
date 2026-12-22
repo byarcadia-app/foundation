@@ -2,8 +2,11 @@ import type {
   ButtonRootProps,
   HeroUINativeConfig,
   PressableFeedbackProps,
+  SwitchProps,
+  SwitchThumbProps,
   ThemeColor,
 } from "heroui-native";
+import { createContext, useContext } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -247,14 +250,36 @@ type SwitchStandInProps = {
   accessible?: boolean;
   className?: string;
   children?: ReactNode;
+  /** HeroUI's own type: the stand-in reads the colours it names, as HeroUI does. */
+  animation?: SwitchAnimation;
 };
 
-/** HeroUI's `Switch`: it shows its state, takes a tap of its own, and hides from VoiceOver on `accessible={false}`. */
+/** Whether the switch is on, as HeroUI hands it to the thumb. */
+const SwitchSelectionContext = createContext(false);
+
+/** The object form of an `animation`, the one the Package passes. */
+type SwitchAnimation = Extract<SwitchProps["animation"], object>;
+type ThumbAnimation = Extract<SwitchThumbProps["animation"], object>;
+
+/** The colour an `animation` draws, off first and on second, or HeroUI's own without one. */
+function drawnColor(
+  animation: SwitchAnimation | ThumbAnimation | undefined,
+  isSelected: boolean,
+  own: [string, string],
+): string {
+  return (animation?.backgroundColor?.value ?? own)[isSelected ? 1 : 0];
+}
+
+/**
+ * HeroUI's `Switch`: it shows its state, takes a tap of its own, and hides from VoiceOver on
+ * `accessible={false}`. `data-color` is the track it draws, and `data-animation` what it was given.
+ */
 function SwitchRoot({
   isSelected = false,
   onSelectedChange,
   accessible,
   className,
+  animation,
   children,
 }: SwitchStandInProps): ReactElement {
   return (
@@ -262,20 +287,36 @@ function SwitchRoot({
       data-testid="switch"
       className={className}
       data-selected={isSelected}
+      data-color={drawnColor(animation, isSelected, [themeValue("default"), themeValue("accent")])}
+      data-animation={JSON.stringify(animation)}
       aria-hidden={accessible === false}
       onClick={(event) => {
         // A touch goes to the innermost pressable alone, as React Native hands it.
         event.stopPropagation();
         onSelectedChange?.(!isSelected);
       }}>
-      {children}
+      <SwitchSelectionContext value={isSelected}>{children}</SwitchSelectionContext>
     </span>
   );
 }
 
-/** HeroUI's `Switch.Thumb`, which keeps the classes it is given. */
-function SwitchThumb({ className }: { className?: string }): ReactElement {
-  return <span data-testid="switch-thumb" className={className} />;
+/** HeroUI's `Switch.Thumb`, which keeps the classes it is given and draws its colour as the root does. */
+function SwitchThumb({
+  className,
+  animation,
+}: {
+  className?: string;
+  animation?: ThumbAnimation;
+}): ReactElement {
+  const isSelected = useContext(SwitchSelectionContext);
+  return (
+    <span
+      data-testid="switch-thumb"
+      className={className}
+      data-color={drawnColor(animation, isSelected, ["white", themeValue("accent-foreground")])}
+      data-animation={JSON.stringify(animation)}
+    />
+  );
 }
 
 export const Switch = Object.assign(SwitchRoot, { Thumb: SwitchThumb });

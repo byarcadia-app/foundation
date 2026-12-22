@@ -6,6 +6,9 @@ import { Text, View } from "react-native";
 import { IconSymbol } from "#src/buttons/icon-symbol.tsx";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
+import { useOffColorProps } from "./use-off-colors.ts";
+import type { SwitchOffColors } from "./use-off-colors.ts";
+
 /** The glyph at the head of a row. */
 const ROW_ICON_SIZE = 19;
 /** The ↗ of a row that leaves the app, the size of `ListGroup`'s own chevron. */
@@ -139,6 +142,8 @@ export type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> &
 
 export type SwitchRowProps = {
   classNames?: SwitchRowClassNames;
+  /** The track and the thumb of an off switch, by palette token; HeroUI's colours by default. */
+  offColors?: SwitchOffColors;
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
   /** What VoiceOver adds after the name and the state, such as what the switch changes. */
@@ -157,12 +162,14 @@ export type SwitchRowProps = {
 export function SwitchRow({
   label,
   classNames,
+  offColors,
   hint,
   icon,
   value,
   onToggle,
 }: SwitchRowProps): ReactNode {
   const { haptics } = useUi("SwitchRow");
+  const offProps = useOffColorProps(offColors);
 
   const toggle = () => {
     onToggle(!value);
@@ -184,8 +191,9 @@ export function SwitchRow({
           isSelected={value}
           onSelectedChange={toggle}
           accessible={false}
-          className={classNames?.switch ?? ""}>
-          <Switch.Thumb className={classNames?.thumb ?? ""} />
+          className={classNames?.switch ?? ""}
+          {...offProps.track}>
+          <Switch.Thumb className={classNames?.thumb ?? ""} {...offProps.thumb} />
         </Switch>
       }
     />

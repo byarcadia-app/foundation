@@ -6,6 +6,7 @@ import type { UiOperation } from "#src/provider/ui-operation.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SwitchRow } from "./settings-section.tsx";
+import type { SwitchOffColors } from "./use-off-colors.ts";
 
 /** Runs the app's call, and sends a throw or a rejection of it on as `reportThrow` does. */
 function callReported(
@@ -28,6 +29,8 @@ export type UsageSwitchProps = {
   label: string;
   /** What VoiceOver adds after the name and the state. */
   hint?: string;
+  /** The track and the thumb of the off switch, as `SwitchRow` takes them. */
+  offColors?: SwitchOffColors;
   /** The stored value, such as the app's `analyticsEnabled` entry. */
   value: boolean;
   /** The app's call that turns analytics on, which writes `value` before its first await. */
@@ -43,6 +46,7 @@ export type UsageSwitchProps = {
 export function UsageSwitch({
   label,
   hint,
+  offColors,
   value,
   onTurnOn,
   onTurnOff,
@@ -53,6 +57,7 @@ export function UsageSwitch({
     <SwitchRow
       label={label}
       {...(hint === undefined ? {} : { hint })}
+      {...(offColors === undefined ? {} : { offColors })}
       value={value}
       onToggle={(next) => {
         if (next) {
