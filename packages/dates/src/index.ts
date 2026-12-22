@@ -20,7 +20,7 @@ export { durationChangeLabel, durationLabel } from "./duration/duration-label.ts
 export type { DurationChangeLabelStyle, DurationLabelStyle } from "./duration/duration-label.ts";
 export { monthOfSegment, monthSegment } from "./calendar/month-segment.ts";
 export { relativeDayLabel } from "./labels/relative-day-label.ts";
-export type { RelativeDayLabels } from "./labels/relative-day-label.ts";
+export type { RelativeDayLabelOptions, RelativeDayLabels } from "./labels/relative-day-label.ts";
 export { deviceHourCycle, timeLabel } from "./time-label/time-label.ts";
 export type { TimeLabelOptions } from "./time-label/time-label.ts";
 export { birthdayLabel, shortDayMonthLabel } from "./labels/short-day-label.ts";

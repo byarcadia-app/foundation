@@ -38,17 +38,26 @@ Part of the `byarcadia-app-dates` skill. Read it to show a date, a month or a bi
 
 ## relativeDayLabel
 
-`relativeDayLabel(language, date, labels, now?)` says how long ago a day was, the way a list of
+`relativeDayLabel(language, date, labels, options?)` says how long ago a day was, the way a list of
 entries reads it:
 
 | `date` falls on                    | label                                                  |
 | ---------------------------------- | ------------------------------------------------------ |
-| the day of `now`, or a later one   | `labels.today`                                         |
+| a day after that of `now`          | `labels.today`, or its date: `December 19`             |
+| the day of `now`                   | `labels.today`                                         |
 | the day before                     | `labels.yesterday`                                     |
 | 2 to 6 days back                   | the weekday, capitalised: `Friday`, `Piątek`           |
 | 7 days back or more, the same year | the day and the month: `October 25`, `25 października` |
 | an earlier year                    | with the year: `December 20, 2025`, `20 grudnia 2025`  |
 
+`options` is `{ now?, weekdayCase?, laterDay? }`, or `now` alone as a `Date`:
+
+- `weekdayCase: "intl"` keeps the weekday as `Intl` names it, `piątek` in Polish and `Friday` in
+  English, for a label inside a line, such as `piątek o 22:28`. `sentenceCase` capitalises it where
+  it opens a header. The default, `"sentence"`, capitalises it.
+- `laterDay: "date"` reads a day after `now` as its date, with the year when it differs from that of
+  `now`, so a device clock moved back turns no entry into today. The default, `"today"`, reads it as
+  `labels.today`.
 - `labels` holds the app's own words, `{ today, yesterday }`, translated: the Package imports no
   i18next.
 - Days count from midnight, as on the calendar: an entry from 23:59 reads as yesterday a minute
