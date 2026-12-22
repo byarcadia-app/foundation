@@ -1063,6 +1063,14 @@
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/swipe-pager.md#swipepager"]
     },
     {
+      "id": "ui-pager-dots",
+      "name": "PagerDots",
+      "group": "ui",
+      "summary": "One dot per page under a SwipePager, read by VoiceOver as one image with the app's own label",
+      "code": ["packages/ui/src/pager/pager-dots.tsx"],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/swipe-pager.md#pagerdots"]
+    },
+    {
       "id": "ui-palette-color",
       "name": "usePaletteColor and usePaletteColors",
       "group": "ui",
