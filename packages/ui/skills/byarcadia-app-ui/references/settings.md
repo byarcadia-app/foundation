@@ -98,7 +98,8 @@ class reaches: HeroUI animates them. Each is a palette token of the app's theme,
 [`usePaletteColor`](color-scheme.md) takes it, so it follows light and dark; the entry exports the
 type, `SwitchOffColors`. A part with no token, or with one the theme does not set, keeps HeroUI's
 colour: `--default` for the track and white for the thumb. The on colours, the timing of the change
-and Reduce Motion stay HeroUI's.
+and Reduce Motion stay HeroUI's. Under HeroUI's `glass` theme, its frosted layer lies over the off
+track, this colour included.
 
 ```tsx
 <SwitchRow

@@ -126,7 +126,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
 | `SettingsSection` | Draws a card of settings rows. | [set] |
 | `SettingsRow` | Draws one settings row. | [set] |
-| `SwitchRow` | Draws a switch, with `offColors`. | [set] |
+| `SwitchRow` | A switch row, with `offColors`. | [set] |
 | `SettingsSheet` | Frames a page sheet screen. | [set] |
 | `SettingsTitle` | Draws the sheet's large title. | [set] |
 | `settingsContentClasses` | Holds sheet content classes. | [set] |
@@ -136,7 +136,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `HelpSection` | Draws Rate, Share and Contact rows, with `classNames`. | [set] |
 | `AppFooter` | Draws the version and maker lines. | [set] |
 | `LanguageRow` | Opens the app's page in Settings. | [set] |
-| `UsageSwitch` | Usage switch, with `offColors`. | [set] |
+| `UsageSwitch` | Switches anonymous usage sharing. | [set] |
 | `reviewUrl` | Builds the App Store review link. | [set] |
 | `storeUrl` | Builds the App Store page link. | [set] |
 | `supportMailUrl` | Builds the support mail link. | [set] |

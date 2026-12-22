@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { IconSymbol } from "#src/buttons/icon-symbol.tsx";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
-import { useOffColorProps } from "./use-off-colors.ts";
+import { useOffColors } from "./use-off-colors.ts";
 import type { SwitchOffColors } from "./use-off-colors.ts";
 
 /** The glyph at the head of a row. */
@@ -169,7 +169,7 @@ export function SwitchRow({
   onToggle,
 }: SwitchRowProps): ReactNode {
   const { haptics } = useUi("SwitchRow");
-  const offProps = useOffColorProps(offColors);
+  const offProps = useOffColors(offColors);
 
   const toggle = () => {
     onToggle(!value);
@@ -192,7 +192,7 @@ export function SwitchRow({
           onSelectedChange={toggle}
           accessible={false}
           className={classNames?.switch ?? ""}
-          {...offProps.track}>
+          {...offProps.root}>
           <Switch.Thumb className={classNames?.thumb ?? ""} {...offProps.thumb} />
         </Switch>
       }

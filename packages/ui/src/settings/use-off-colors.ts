@@ -28,8 +28,8 @@ function colorProps(off: string | undefined, on: string): ColorProps {
  * The props of HeroUI's `Switch` and of its thumb that draw `offColors`: none for a part with no
  * token, or with one the theme does not set.
  */
-export function useOffColorProps(offColors: SwitchOffColors | undefined): {
-  track: ColorProps;
+export function useOffColors(offColors: SwitchOffColors | undefined): {
+  root: ColorProps;
   thumb: ColorProps;
 } {
   const track = usePaletteColor(offColors?.track ?? UNNAMED);
@@ -38,7 +38,7 @@ export function useOffColorProps(offColors: SwitchOffColors | undefined): {
   const onThumb = useThemeColor("accent-foreground");
 
   return {
-    track: colorProps(offColors?.track === undefined ? undefined : track, onTrack),
+    root: colorProps(offColors?.track === undefined ? undefined : track, onTrack),
     thumb: colorProps(offColors?.thumb === undefined ? undefined : thumb, onThumb),
   };
 }
