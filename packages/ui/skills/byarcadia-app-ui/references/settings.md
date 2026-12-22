@@ -141,12 +141,18 @@ an `appStoreId`. Rate and Contact support are links that leave the app, with the
 `opensOutside` as VoiceOver's hint. With no mail account, Contact support shows a notice titled
 `noMail` with the address, through `useAlerts`, its button `noMailDismiss` or `UiProvider`'s `done`.
 
+Its `classNames` take `row` and `title`, which reach all three rows, and `card` and `separator`, the
+card and its hairlines, each [merged over ui's own](#classnames), and the entry exports their type,
+`HelpSectionClassNames`. `classNames={{ row: "min-h-[50px]", separator: "mx-4" }}` gives the card
+rows 50 pt high at least and hairlines inset by 16 pt.
+
 | `HelpSection` prop | what it does                                                                           |
 | ------------------ | -------------------------------------------------------------------------------------- |
 | `supportAddress`   | the address Contact support writes to                                                  |
 | `appStoreId`       | the app's App Store id; Rate and Share are not shown without it                        |
 | `application`      | the app's `expo-application` module, for the version and build in the mail             |
 | `labels`           | the rows' words, `shareMessage`, `opensOutside`, the mail's subject and body, `noMail` |
+| `classNames`       | `row`, `title`, `card` and `separator`; none by default                                |
 
 `UsageSwitch` is the "Share anonymous usage" switch, a bare row the app puts in a
 `SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored

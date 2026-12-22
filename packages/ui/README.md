@@ -133,7 +133,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `SheetBand` | Draws the header band of a sheet. | [set] |
 | `useSheetTitle` | Fades a title into the band. | [set] |
 | `useLargeTitle` | Gives a large title's props. | [set] |
-| `HelpSection` | Draws Rate, Share and Contact rows. | [set] |
+| `HelpSection` | Draws Rate, Share and Contact rows, with `classNames`. | [set] |
 | `AppFooter` | Draws the version and maker lines. | [set] |
 | `LanguageRow` | Opens the app's page in Settings. | [set] |
 | `UsageSwitch` | Switches anonymous usage sharing. | [set] |
