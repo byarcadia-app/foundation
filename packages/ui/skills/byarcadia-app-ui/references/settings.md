@@ -63,6 +63,10 @@ its ground sets a lighter `--link` in dark; a theme that sets none draws the tit
 <SettingsRow key="restore" title={t("settings.row.restore")} variant="link" onPress={restore} />
 ```
 
+VoiceOver names a row by its `title`, `subtitle` and `value`, never by the symbols it draws, so
+`accessibilityHint` says what a mark means. A row whose `control` shows words of its own passes them
+in `accessibilityLabel`, which takes the place of that name.
+
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
 the screen says when.

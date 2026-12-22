@@ -129,6 +129,33 @@ describe("SettingsRow", () => {
     expect(row("Share").querySelector('[data-slot="suffix"]')).toBeNull();
   });
 
+  test("is named by its title, subtitle and value, never by a symbol it draws", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <>
+        <ui.SettingsRow
+          title="App language"
+          value="Polski"
+          isStacked={false}
+          icon="globe"
+          suffix="out"
+        />
+        <ui.SettingsRow
+          title="Preset"
+          subtitle="Used for new tapes"
+          value="General"
+          isStacked
+          control={<ui.IconSymbol name="chevron.up.chevron.down" />}
+        />
+      </>,
+    );
+
+    expect(
+      screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["App language, Polski", "Preset, Used for new tapes, General"]);
+  });
+
   test("merges the app's row class over its own", async () => {
     const { ui, renderInApp } = await launchApp();
 

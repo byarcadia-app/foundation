@@ -1048,6 +1048,7 @@ type SettingsRowProps = RowValue & {
   /** A control at the end of the row, such as a switch, in place of the suffix. */
   control?: ReactNode;
   onPress?: () => void;
+  /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
   /** `button` by default. */
   accessibilityRole?: "button" | "link" | "switch";
