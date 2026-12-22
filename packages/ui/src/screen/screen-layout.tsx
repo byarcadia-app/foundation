@@ -327,7 +327,9 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
           className={cn("flex-1", className) ?? ""}
           style={footerRoom}
           testID={testID}
-          contentContainerClassName={cn("grow", contentClasses) ?? ""}
+          // iOS adds its insets around the content, so content grown to the whole view would scroll
+          // by them under a native header.
+          contentContainerClassName={cn(hasNativeHeader ? "" : "grow", contentClasses) ?? ""}
           contentContainerStyle={contentStyle}
           onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={

@@ -3,12 +3,26 @@ import { useMemo } from "react";
 import { useLiquidGlass } from "#src/buttons/use-liquid-glass.ts";
 import { usePaletteColor } from "#src/palette/use-palette-color.ts";
 
-/** The part of a native header's options that colours its title, back button and tint. */
+/**
+ * What a native bar stands on: `default` leaves its background to the system, `clear` shows the
+ * screen's ground through it, and `sheet` paints the bar and the screens under it in the overlay.
+ */
+export type BarVariant = "default" | "clear" | "sheet";
+
+/** The part of a native header's options that colours its title, back button, tint and ground. */
 export type BarOptions = {
   headerBackButtonDisplayMode: "minimal";
   headerTintColor: string | undefined;
   headerTitleStyle: { color: string | undefined };
   headerLargeTitleStyle: { color: string | undefined };
+  /** On `clear`. */
+  headerTransparent?: true;
+  /** On `clear` and `sheet`, which draw no hairline. */
+  headerShadowVisible?: false;
+  /** On `sheet`. */
+  headerStyle?: { backgroundColor: string | undefined };
+  /** On `sheet`. */
+  contentStyle?: { backgroundColor: string | undefined };
 };
 
 /** The part of a native header's options that colours its search field. */
@@ -26,27 +40,57 @@ export type BarMaterial = {
   headerBlurEffect: "systemChromeMaterial" | undefined;
 };
 
-/** The options of a form sheet: as tall as its content, with a grabber and the theme's overlay. */
+/** What the app picks for a form sheet. */
+export type FormSheetConfig = {
+  /** The system's own without one. */
+  cornerRadius?: number;
+  /**
+   * The heights the sheet rests at, ascending, each a share of the tallest from 0 to 1; it opens at
+   * the first. As tall as its content by default.
+   */
+  detents?: "fitToContents" | readonly [number, ...number[]];
+  /** Whether the sheet shows the system's grabber: `true` by default. */
+  hasGrabber?: boolean;
+};
+
+/** The options of a form sheet: its heights, its grabber and the theme's overlay. */
 export type FormSheetOptions = {
   presentation: "formSheet";
-  sheetAllowedDetents: "fitToContents";
-  sheetGrabberVisible: true;
+  sheetAllowedDetents: "fitToContents" | number[];
+  sheetGrabberVisible: boolean;
   sheetCornerRadius: number | undefined;
   contentStyle: { backgroundColor: string | undefined };
 };
 
-/** The title, back button and tint of a native header, in the theme's foreground. */
-export function useBarOptions(): BarOptions {
+/** The title, back button and tint of a native header, in the theme's foreground, on its ground. */
+export function useBarOptions({ variant = "default" }: { variant?: BarVariant } = {}): BarOptions {
   const color = usePaletteColor("--color-foreground");
+  const overlay = usePaletteColor("--color-overlay");
   return useMemo(
     () => ({
       headerBackButtonDisplayMode: "minimal",
       headerTintColor: color,
       headerTitleStyle: { color },
       headerLargeTitleStyle: { color },
+      ...groundOptions(variant, overlay),
     }),
-    [color],
+    [color, overlay, variant],
   );
+}
+
+function groundOptions(variant: BarVariant, overlay: string | undefined): Partial<BarOptions> {
+  switch (variant) {
+    case "default":
+      return {};
+    case "clear":
+      return { headerTransparent: true, headerShadowVisible: false };
+    case "sheet":
+      return {
+        headerStyle: { backgroundColor: overlay },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: overlay },
+      };
+  }
 }
 
 /** The tint, text and hint colours of a header's search field, from the theme. */
@@ -84,16 +128,18 @@ export function barMaterial(isCovering: boolean, isGlass: boolean): BarMaterial 
  */
 export function useFormSheetOptions({
   cornerRadius,
-}: { cornerRadius?: number } = {}): FormSheetOptions {
+  detents = "fitToContents",
+  hasGrabber = true,
+}: FormSheetConfig = {}): FormSheetOptions {
   const backgroundColor = usePaletteColor("--color-overlay");
   return useMemo(
     () => ({
       presentation: "formSheet",
-      sheetAllowedDetents: "fitToContents",
-      sheetGrabberVisible: true,
+      sheetAllowedDetents: detents === "fitToContents" ? detents : [...detents],
+      sheetGrabberVisible: hasGrabber,
       sheetCornerRadius: cornerRadius,
       contentStyle: { backgroundColor },
     }),
-    [cornerRadius, backgroundColor],
+    [cornerRadius, detents, hasGrabber, backgroundColor],
   );
 }

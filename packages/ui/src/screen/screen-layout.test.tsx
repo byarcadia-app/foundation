@@ -427,6 +427,46 @@ describe("ScreenLayout under the screen", () => {
     expect(paddingAround("content")).toEqual(["px-4", "pb-8"]);
   });
 
+  test("under a native header the content keeps its own height, which iOS's insets add to", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.headerShownContext value>
+        <app.ui.ScreenLayout padding="sheet">
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>
+      </app.headerShownContext>,
+    );
+
+    expect(classesAround("content")).not.toContain("grow");
+  });
+
+  test("under a native header a screen grows its content by its own class", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.headerShownContext value>
+        <app.ui.ScreenLayout padding="sheet" contentContainerClassName="grow">
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>
+      </app.headerShownContext>,
+    );
+
+    expect(classesAround("content")).toContain("grow");
+  });
+
+  test("without a native header the content fills the scroll view", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="sheet">
+        <span data-testid="content" />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(classesAround("content")).toContain("grow");
+  });
+
   test("without a native header iOS adjusts no inset", async () => {
     const app = await launchApp();
 

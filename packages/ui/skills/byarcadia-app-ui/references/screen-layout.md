@@ -80,6 +80,12 @@ a header from the `headerShownContext` of `UiProvider`, so the screen passes not
 <Stack.Screen name="index" options={{ headerShown: true, headerLargeTitleEnabled: true }} />
 ```
 
+The content of the scaffold's scroll view keeps its own height under a native header, so a screen
+whose content fits stays still. Elsewhere the content fills the view, and a child can take
+`flex-1` or `mt-auto`. Under a native header `contentContainerClassName="grow"` fills it too, and the
+screen then scrolls by iOS's insets. A screen that must fill and stay still takes `scrolls={false}`,
+under an opaque bar only: iOS insets no content there, so a transparent bar would cover its top.
+
 A large title collapses only when the scroll view is the screen's first view, and only iOS can show
 it: check from a cold launch, since Fast Refresh can remount a screen into a state that collapses.
 A screen with a `background` or a flow `header` does not collapse a large title: each is drawn ahead

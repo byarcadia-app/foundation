@@ -810,7 +810,12 @@ type ScreenOptions = {
  * `ScreenLayout` has no root view to draw it on.
  */
 export declare function useScreenOptions(): ScreenOptions;
-/** The part of a native header's options that colours its title, back button and tint. */
+/**
+ * What a native bar stands on: `default` leaves its background to the system, `clear` shows the
+ * screen's ground through it, and `sheet` paints the bar and the screens under it in the overlay.
+ */
+type BarVariant = "default" | "clear" | "sheet";
+/** The part of a native header's options that colours its title, back button, tint and ground. */
 type BarOptions = {
   headerBackButtonDisplayMode: "minimal";
   headerTintColor: string | undefined;
@@ -819,6 +824,18 @@ type BarOptions = {
   };
   headerLargeTitleStyle: {
     color: string | undefined;
+  };
+  /** On `clear`. */
+  headerTransparent?: true;
+  /** On `clear` and `sheet`, which draw no hairline. */
+  headerShadowVisible?: false;
+  /** On `sheet`. */
+  headerStyle?: {
+    backgroundColor: string | undefined;
+  };
+  /** On `sheet`. */
+  contentStyle?: {
+    backgroundColor: string | undefined;
   };
 };
 /** The part of a native header's options that colours its search field. */
@@ -834,18 +851,32 @@ type BarMaterial = {
   headerTransparent: boolean;
   headerBlurEffect: "systemChromeMaterial" | undefined;
 };
-/** The options of a form sheet: as tall as its content, with a grabber and the theme's overlay. */
+/** What the app picks for a form sheet. */
+type FormSheetConfig = {
+  /** The system's own without one. */
+  cornerRadius?: number;
+  /**
+   * The heights the sheet rests at, ascending, each a share of the tallest from 0 to 1; it opens at
+   * the first. As tall as its content by default.
+   */
+  detents?: "fitToContents" | readonly [number, ...number[]];
+  /** Whether the sheet shows the system's grabber: `true` by default. */
+  hasGrabber?: boolean;
+};
+/** The options of a form sheet: its heights, its grabber and the theme's overlay. */
 type FormSheetOptions = {
   presentation: "formSheet";
-  sheetAllowedDetents: "fitToContents";
-  sheetGrabberVisible: true;
+  sheetAllowedDetents: "fitToContents" | number[];
+  sheetGrabberVisible: boolean;
   sheetCornerRadius: number | undefined;
   contentStyle: {
     backgroundColor: string | undefined;
   };
 };
-/** The title, back button and tint of a native header, in the theme's foreground. */
-export declare function useBarOptions(): BarOptions;
+/** The title, back button and tint of a native header, in the theme's foreground, on its ground. */
+export declare function useBarOptions({ variant }?: {
+  variant?: BarVariant;
+}): BarOptions;
 /** The tint, text and hint colours of a header's search field, from the theme. */
 export declare function useSearchBarOptions(): SearchBarOptions;
 /**
@@ -860,9 +891,7 @@ export declare function barMaterial(isCovering: boolean, isGlass: boolean): BarM
  * The `options` of a form sheet screen. The corner radius stays the app's; the title and the
  * toolbar are its own options.
  */
-export declare function useFormSheetOptions({ cornerRadius }?: {
-  cornerRadius?: number;
-}): FormSheetOptions;
+export declare function useFormSheetOptions({ cornerRadius, detents, hasGrabber }?: FormSheetConfig): FormSheetOptions;
 /**
  * Back, or home when nothing is under this screen: a deep link opens it alone in the stack, where
  * `back()` does nothing and a back button would be dead.
@@ -1319,4 +1348,4 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
