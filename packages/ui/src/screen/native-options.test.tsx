@@ -47,6 +47,33 @@ describe("native bar options", () => {
     });
   });
 
+  test("a clear bar shows the ground through it and draws no hairline", async () => {
+    const { app, run } = await setup();
+
+    expect(await run(() => app.ui.useBarOptions({ variant: "clear" }))).toEqual({
+      headerBackButtonDisplayMode: "minimal",
+      headerTintColor: "the-foreground",
+      headerTitleStyle: { color: "the-foreground" },
+      headerLargeTitleStyle: { color: "the-foreground" },
+      headerTransparent: true,
+      headerShadowVisible: false,
+    });
+  });
+
+  test("a sheet's bar and the screens under it stand on the overlay with no hairline", async () => {
+    const { app, run } = await setup();
+
+    expect(await run(() => app.ui.useBarOptions({ variant: "sheet" }))).toEqual({
+      headerBackButtonDisplayMode: "minimal",
+      headerTintColor: "the-foreground",
+      headerTitleStyle: { color: "the-foreground" },
+      headerLargeTitleStyle: { color: "the-foreground" },
+      headerStyle: { backgroundColor: "the-overlay" },
+      headerShadowVisible: false,
+      contentStyle: { backgroundColor: "the-overlay" },
+    });
+  });
+
   test("useSearchBarOptions colours the search field from the theme", async () => {
     const { app, run } = await setup();
 
@@ -108,6 +135,20 @@ describe("useFormSheetOptions", () => {
       sheetCornerRadius: 34,
       contentStyle: { backgroundColor: "the-overlay" },
     });
+  });
+
+  test("rests at the app's detents", async () => {
+    const { app, run } = await setup();
+    const options = await run(() => app.ui.useFormSheetOptions({ detents: [0.6, 1] }));
+
+    expect(options.sheetAllowedDetents).toEqual([0.6, 1]);
+  });
+
+  test("hides the grabber on the app's word", async () => {
+    const { app, run } = await setup();
+    const options = await run(() => app.ui.useFormSheetOptions({ hasGrabber: false }));
+
+    expect(options.sheetGrabberVisible).toBe(false);
   });
 
   test("leaves the corner radius to the system without one", async () => {

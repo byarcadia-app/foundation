@@ -113,6 +113,8 @@ export {
 export type {
   BarMaterial,
   BarOptions,
+  BarVariant,
+  FormSheetConfig,
   FormSheetOptions,
   SearchBarOptions,
 } from "./screen/native-options.ts";

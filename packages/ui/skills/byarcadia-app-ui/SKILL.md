@@ -258,5 +258,13 @@ The version that exports `useScreenOptions` draws no root view in `ScreenLayout`
    `headerReserve` with `contentContainerStyle`, and hands over `contentContainerClassName`, the
    footer's `style`, `className` and `testID`, which no view around the child takes.
 
+### `ScreenLayout` content under a native header
+
+The version that exports `BarVariant` stops growing the content of `ScreenLayout`'s own scroll view
+under a native header. For each such screen, look for a `flex-1`, `mt-auto` or `justify-center` that
+fills or centres it, and pass `contentContainerClassName="grow"` or `scrolls={false}`
+([Native headers](references/screen-layout.md#native-headers)). Remove a `grow-0` that kept a
+short screen still.
+
 The README holds no export docs: what a link or a note places there, under an export's name, is in
 the Topic file above that covers it.
