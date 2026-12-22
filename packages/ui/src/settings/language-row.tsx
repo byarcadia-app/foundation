@@ -57,8 +57,6 @@ export function LanguageRow({
       suffix="out"
       {...(classNames !== undefined && { classNames })}
       accessibilityRole="link"
-      // The title and the value read as one phrase, then the hint says the row leaves the app.
-      accessibilityLabel={`${title}, ${value}`}
       accessibilityHint={labels.opensOutside}
       onPress={() => {
         openAppSettings(onError);

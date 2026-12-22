@@ -80,8 +80,6 @@ export function HelpSection({
           key="rate"
           title={labels.rate}
           suffix="out"
-          // Without a label VoiceOver reads the ↗ too; the hint says what it means.
-          accessibilityLabel={labels.rate}
           accessibilityRole="link"
           accessibilityHint={labels.opensOutside}
           onPress={() => {
@@ -109,7 +107,6 @@ export function HelpSection({
         key="contact"
         title={labels.contact}
         suffix="out"
-        accessibilityLabel={labels.contact}
         accessibilityRole="link"
         accessibilityHint={labels.opensOutside}
         onPress={contact}
