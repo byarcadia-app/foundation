@@ -1,5 +1,12 @@
 # @byarcadia-app/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- ef60d63: `LanguageRow` takes `classNames`, the same as `SettingsRow`, so an app sizes it like its other
+  settings rows. Without it the row draws as before.
+
 ## 0.20.0
 
 ### Minor Changes
