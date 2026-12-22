@@ -15,6 +15,7 @@ import { reportThrow } from "#src/provider/rethrow-later.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SettingsRow, SettingsSection } from "./settings-section.tsx";
+import type { SettingsRowClassNames, SettingsSectionClassNames } from "./settings-section.tsx";
 
 /** The app's words for `HelpSection`: the Package ships no language. */
 export type HelpSectionLabels = {
@@ -34,6 +35,10 @@ export type HelpSectionLabels = {
   noMailDismiss?: string;
 };
 
+/** The card's parts that take classes, merged as a `SettingsSection`'s and a `SettingsRow`'s are. */
+export type HelpSectionClassNames = Pick<SettingsRowClassNames, "row" | "title"> &
+  SettingsSectionClassNames;
+
 export type HelpSectionProps = {
   /** The address Contact support writes to. */
   supportAddress: string;
@@ -42,6 +47,8 @@ export type HelpSectionProps = {
   /** The app's module, `import * as Application from "expo-application"`, for the mail's version. */
   application: ApplicationModule;
   labels: HelpSectionLabels;
+  /** `row` and `title` reach all three rows; `card` and `separator`, the card. */
+  classNames?: HelpSectionClassNames;
 };
 
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
@@ -50,6 +57,7 @@ export function HelpSection({
   appStoreId,
   application,
   labels,
+  classNames,
 }: HelpSectionProps): ReactNode {
   const { onError } = useUi("HelpSection");
   const { showNotice } = useAlerts();
@@ -73,12 +81,15 @@ export function HelpSection({
     });
   };
 
+  const rowClassNames = { row: classNames?.row, title: classNames?.title };
+
   return (
-    <SettingsSection>
+    <SettingsSection classNames={{ card: classNames?.card, separator: classNames?.separator }}>
       {appStoreId === undefined ? null : (
         <SettingsRow
           key="rate"
           title={labels.rate}
+          classNames={rowClassNames}
           suffix="out"
           accessibilityRole="link"
           accessibilityHint={labels.opensOutside}
@@ -91,6 +102,7 @@ export function HelpSection({
         <SettingsRow
           key="share"
           title={labels.share}
+          classNames={rowClassNames}
           onPress={() => {
             // A share sheet that fails is the platform's answer: dropped without `onError` (ADR 0007).
             Share.share({ message: labels.shareMessage, url: storeUrl(appStoreId) }).catch(
@@ -106,6 +118,7 @@ export function HelpSection({
       <SettingsRow
         key="contact"
         title={labels.contact}
+        classNames={rowClassNames}
         suffix="out"
         accessibilityRole="link"
         accessibilityHint={labels.opensOutside}

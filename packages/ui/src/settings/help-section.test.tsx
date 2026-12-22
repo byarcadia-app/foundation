@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
-import type { HelpSectionLabels } from "#src/index.ts";
+import type { HelpSectionClassNames, HelpSectionLabels } from "#src/index.ts";
 import { launchApp } from "#test/session.tsx";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
@@ -26,15 +26,26 @@ const rowTitles = () =>
 /** Lets a promise the section did not await settle. */
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
-const renderSection = (app: App, appStoreId?: string) =>
+const renderSection = (app: App, appStoreId?: string, classNames?: HelpSectionClassNames) =>
   app.renderInApp(
     <app.ui.HelpSection
       supportAddress="help@byarcadia.app"
       appStoreId={appStoreId}
       application={application}
       labels={labels}
+      {...(classNames !== undefined && { classNames })}
     />,
   );
+
+/** The classes of the card, its hairlines, its rows and their titles. */
+const cardClasses = () => ({
+  card: screen.getByRole("list").className,
+  separators: [...document.querySelectorAll("hr")].map((separator) => separator.className),
+  rows: [...screen.getByRole("list").querySelectorAll("[role]")].map((row) => row.className),
+  titles: [labels.rate, labels.share, labels.contact].map(
+    (title) => screen.getByText(title).className,
+  ),
+});
 
 describe("HelpSection", () => {
   test("shows Rate, Share and Contact support with an App Store id, and Contact alone without", async () => {
@@ -136,5 +147,40 @@ describe("HelpSection", () => {
     await settle();
 
     expect(app.shownAlerts.map(({ buttons }) => buttons.map(({ text }) => text))).toEqual([["OK"]]);
+  });
+
+  test("merges classNames over ui's own on its card, hairlines, rows and titles", async () => {
+    const app = await launchApp();
+
+    await renderSection(app, "6740000000", {
+      row: "min-h-[50px]",
+      title: "font-serif",
+      card: "rounded-[22px]",
+      separator: "ml-4",
+    });
+
+    const row = "gap-x-3 px-4 py-2.5 min-h-[50px]";
+    const title = "text-[17px] leading-[22px] text-foreground font-serif";
+    expect(cardClasses()).toEqual({
+      card: "rounded-[22px]",
+      separators: ["ml-4", "ml-4"],
+      rows: [row, row, row],
+      titles: [title, title, title],
+    });
+  });
+
+  test("keeps ui's classes without classNames", async () => {
+    const app = await launchApp();
+
+    await renderSection(app, "6740000000");
+
+    const row = "min-h-[52px] gap-x-3 px-4 py-2.5";
+    const title = "text-[17px] leading-[22px] text-foreground";
+    expect(cardClasses()).toEqual({
+      card: "rounded-2xl",
+      separators: ["", ""],
+      rows: [row, row, row],
+      titles: [title, title, title],
+    });
   });
 });
