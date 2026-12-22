@@ -812,9 +812,10 @@ type ScreenOptions = {
 export declare function useScreenOptions(): ScreenOptions;
 /**
  * What a native bar stands on: `default` leaves its background to the system, `clear` shows the
- * screen's ground through it, and `sheet` paints the bar and the screens under it in the overlay.
+ * screen's ground through it, `sheet` paints the bar and the screens under it in the overlay, and
+ * `clear-sheet` paints only the screens in the overlay and shows it through the bar.
  */
-type BarVariant = "default" | "clear" | "sheet";
+type BarVariant = "default" | "clear" | "sheet" | "clear-sheet";
 /** The part of a native header's options that colours its title, back button, tint and ground. */
 type BarOptions = {
   headerBackButtonDisplayMode: "minimal";
@@ -825,15 +826,15 @@ type BarOptions = {
   headerLargeTitleStyle: {
     color: string | undefined;
   };
-  /** On `clear`. */
+  /** On `clear` and `clear-sheet`. */
   headerTransparent?: true;
-  /** On `clear` and `sheet`, which draw no hairline. */
+  /** On every variant but `default`: they draw no hairline. */
   headerShadowVisible?: false;
   /** On `sheet`. */
   headerStyle?: {
     backgroundColor: string | undefined;
   };
-  /** On `sheet`. */
+  /** On `sheet` and `clear-sheet`. */
   contentStyle?: {
     backgroundColor: string | undefined;
   };

@@ -74,6 +74,20 @@ describe("native bar options", () => {
     });
   });
 
+  test("a clear bar on a sheet paints the screens in the overlay and nothing behind the bar", async () => {
+    const { app, run } = await setup();
+
+    expect(await run(() => app.ui.useBarOptions({ variant: "clear-sheet" }))).toEqual({
+      headerBackButtonDisplayMode: "minimal",
+      headerTintColor: "the-foreground",
+      headerTitleStyle: { color: "the-foreground" },
+      headerLargeTitleStyle: { color: "the-foreground" },
+      headerTransparent: true,
+      headerShadowVisible: false,
+      contentStyle: { backgroundColor: "the-overlay" },
+    });
+  });
+
   test("useSearchBarOptions colours the search field from the theme", async () => {
     const { app, run } = await setup();
 

@@ -6,6 +6,7 @@ Plain option objects; `ui` imports no router. The app spreads them into its own 
 <Stack.Screen options={{ ...useBarOptions(), ...useBarMaterial(true), title }} />
 <Stack screenOptions={{ ...useScreenOptions(), ...useBarOptions({ variant: "clear" }) }} />
 <Stack screenOptions={useBarOptions({ variant: "sheet" })} />
+<Stack screenOptions={{ ...useBarOptions({ variant: "clear-sheet" }), ...useBarMaterial(true) }} />
 <Stack.Screen name="date" options={useFormSheetOptions({ cornerRadius: 34 })} />
 <Stack.Screen name="columns" options={useFormSheetOptions({ detents: [0.6, 1] })} />
 ```
@@ -18,6 +19,9 @@ Plain option objects; `ui` imports no router. The app spreads them into its own 
     Do not spread `useBarMaterial(false)` after it, which makes the bar opaque.
   - `"sheet"`: for the `Stack` in a sheet. The bar and its screens' `contentStyle` take
     `--color-overlay`, with no hairline. Spread it after `useScreenOptions()`, or leave that out.
+  - `"clear-sheet"`: for the `Stack` in a sheet whose pages scroll under the bar. The screens'
+    `contentStyle` takes `--color-overlay` as on `"sheet"`, and the bar is transparent as on
+    `"clear"`, so it draws no material either: spread `useBarMaterial(true)` after it.
 - `useSearchBarOptions()`: `headerSearchBarOptions` with tint, text and hint colours from the theme.
   The app adds its own `placement` and callbacks.
 - `useBarMaterial(isCovering)`: pass `true` for a screen whose content scrolls under the bar. The bar
