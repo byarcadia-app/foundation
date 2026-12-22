@@ -21,7 +21,8 @@ Plain option objects; `ui` imports no router. The app spreads them into its own 
     `--color-overlay`, with no hairline. Spread it after `useScreenOptions()`, or leave that out.
   - `"clear-sheet"`: for the `Stack` in a sheet whose pages scroll under the bar. The screens'
     `contentStyle` takes `--color-overlay` as on `"sheet"`, and the bar is transparent as on
-    `"clear"`, so it draws no material either: spread `useBarMaterial(true)` after it.
+    `"clear"`, so it draws no material either: spread `useBarMaterial(true)` after it. The order
+    with `useScreenOptions()` is that of `"sheet"`.
 - `useSearchBarOptions()`: `headerSearchBarOptions` with tint, text and hint colours from the theme.
   The app adds its own `placement` and callbacks.
 - `useBarMaterial(isCovering)`: pass `true` for a screen whose content scrolls under the bar. The bar
