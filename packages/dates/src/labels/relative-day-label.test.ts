@@ -56,7 +56,7 @@ describe("relativeDayLabel", () => {
     });
   });
 
-  describe("with a weekday as Intl names it and a later day as its date", () => {
+  describe("on Friday 18 December 2026, with and without the options", () => {
     const now = new Date(2026, 11, 18, 12, 0);
     const pl = { today: "dziś", yesterday: "wczoraj" };
     const en = { today: "today", yesterday: "yesterday" };
