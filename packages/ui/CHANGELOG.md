@@ -1,5 +1,17 @@
 # @byarcadia-app/ui
 
+## 0.22.0
+
+### Minor Changes
+
+- e0ca8a1: `useBarOptions` takes `variant: "clear-sheet"`, for the `Stack` of a sheet whose pages scroll under
+  the bar: a transparent bar with no hairline, over screens on `--color-overlay`. An app that spreads
+  `"clear"` and writes that `contentStyle` by hand passes `"clear-sheet"` and drops the line.
+
+### Patch Changes
+
+- b809b00: `SettingsRow` names itself to VoiceOver by its `title`, `subtitle` and `value`, so it no longer reads the name of the symbol of its `icon`, `suffix` or `control`. A row whose `control` shows words of its own passes them in `accessibilityLabel`.
+
 ## 0.21.0
 
 ### Minor Changes
