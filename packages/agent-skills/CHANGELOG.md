@@ -1,5 +1,19 @@
 # @byarcadia-app/agent-skills
 
+## 0.5.1
+
+### Patch Changes
+
+- 5c8a5de: The `byarcadia-app-app-setup` skill starts a new app with `pnpm new-app`, which copies foundation's
+  Starter, and keeps only what a copy cannot do: the name and bundle id, analytics or none, the remote
+  repository, the EAS project, Sentry, the keys and the App Store data, each with who does
+  it. It no longer says how to write a config file, the root layout or the agent docs of an app, and
+  `references/config-files.md` is gone with them. Nothing breaks: an app that is set up already runs
+  none of it.
+- 0239373: The `byarcadia-app-app-setup` skill has no git hooks step: the Starter holds them, and the install of
+  `pnpm new-app` turns them on. A commit lints and formats the staged files, and a push runs
+  `pnpm check`. Nothing breaks: an app that is set up already keeps the hooks it has.
+
 ## 0.5.0
 
 ### Minor Changes
