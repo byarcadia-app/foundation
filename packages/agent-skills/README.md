@@ -81,7 +81,7 @@ repeating them.
 
 ### byarcadia-app-stack-rules
 
-The Package's own skill, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
+The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
 their advice clashes with this one's, the rules win:
 
 - `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;

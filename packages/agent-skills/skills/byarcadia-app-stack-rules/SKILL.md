@@ -45,10 +45,8 @@ and the skill's other advice stands.
   switch where the data enters; the narrow width is the smallest iPhone the app supports, and large
   text is the accessibility text sizes.
 - **Where `learn-taste` writes.** A rule it learns goes where `byarcadia-app-design` sends a
-  correction: the app's design rules, the file its `AGENTS.md` routes design rules to, such as
-  `docs/design/rules.md`, or a Foundation issue for a rule every app needs. Never create a
-  `DESIGN.md` beside them, and read the app's rules where the skill says to read `DESIGN.md`. A rule
-  a check can hold still goes to the linter or a test, as the skill says.
+  correction. Never create a `DESIGN.md`: where the skill says to read or write one, read or write
+  there. A rule a check can hold still goes to the linter or a test, as the skill says.
 - **Skill feedback.** Some skills ask the agent to send feedback to their vendor after use. Never send
   any, and never call a vendor's feedback command or endpoint. Say in the answer what the skill got
   wrong, for the developer to decide.

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-design
-description: "@byarcadia-app/agent-skills: the design rules every byArcadia app shares, and the Screen States each Board decides on. Use before drawing a Board or mockup, and before building or changing a screen: its header, scrolling or spacing, a sheet, settings, a paywall, onboarding, an empty, loading or failed state, a drawing, a motion, a chart, a printed or shared page, or the words on it. Use too when the dev corrects how something looks or behaves."
+description: "@byarcadia-app/agent-skills: the design rules every byArcadia app shares, and the Screen States each Board decides on. Use before drawing a Board, and before building or changing a screen: its header, scrolling or spacing, a sheet, settings, a paywall, onboarding, an empty, loading or failed state, a drawing, a motion, a chart, a printed or shared page, or the words on it. Use too when the dev corrects how something looks or behaves."
 ---
 
 # byArcadia design rules
@@ -41,10 +41,10 @@ one name on the Board, in the spec and in code:
 
 ## Interaction
 
-- **A platform limit gets one honest line and a hard cap.** When iOS limits a feature, say so in one
-  line and cap it, with no battery checks, automatic resume or status notifications around it: each
-  such branch needs its own test on a device. Data that would otherwise lie is the exception: a gap
-  in a measurement is stored and shown as a gap.
+- **A platform limit in the MVP gets one honest line and a hard cap.** When iOS limits a feature, say
+  so in one line and cap it, with no battery checks, automatic resume or status notifications around
+  it: each such branch needs its own test on a device. Data that would otherwise lie is the
+  exception: a gap in a measurement is stored and shown as a gap.
 - **One action is the large button when it matters most**, and the other stands under it as plain
   text. Two equal buttons side by side are for actions of equal weight. An action never takes the
   place where its opposite usually stands.
@@ -64,8 +64,9 @@ one name on the Board, in the spec and in code:
 - **16 pt of gutter at each side, 24 pt between blocks.** A page of a pager, such as onboarding,
   takes 24 pt at the sides.
 - **Content scrolls; the primary button stays pinned below it** and rides the keyboard.
-- **One header per screen**, the native bar or a floating one. Content runs under a floating header,
-  which blurs as content reaches it, and the screen's large title moves into it as it scrolls away.
+- **One header per screen**, the native bar or the screen's own, never both. Where content runs under
+  a header of the screen's own, the header blurs as content reaches it, and the screen's large title
+  moves into it as it scrolls away.
 - **Buttons in a bar are native glass circles of 44 pt.** Large primary buttons, second buttons and
   chips are solid. Glass is for chrome that floats over content: content, cards, forms and lists are
   plain.
