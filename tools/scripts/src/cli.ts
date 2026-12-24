@@ -3,6 +3,7 @@ import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { liveEnvironment, licences, parseLicences } from "./licences/command.ts";
 import { mcpSetup } from "./mcp-setup.ts";
+import { simulator } from "./simulator.ts";
 import { skillsSync } from "./skills-sync.ts";
 import { isStoreCommand, runStoreCommand } from "./store/cli.ts";
 import { types } from "./types.ts";
@@ -16,7 +17,7 @@ const SUBCOMMANDS: Record<string, Subcommand> = {
 };
 
 const USAGE =
-  "Usage: bascripts mcp setup | skills sync | types | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export";
+  "Usage: bascripts mcp setup | skills sync | types | simulator <agent-device arguments> | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export";
 
 const [group, ...rest] = process.argv.slice(2);
 
@@ -27,6 +28,9 @@ if (group === "store" && isStoreCommand(rest[0])) {
   runCli({
     usage: USAGE,
     parse: (args) => {
+      if (args[0] === "simulator") {
+        return (root: string) => simulator(root, args.slice(1));
+      }
       if (args[0] === "licences") {
         const options = parseLicences(args.slice(1));
         return options === undefined

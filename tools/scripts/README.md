@@ -2,8 +2,8 @@
 
 The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin each: `mcp setup`
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
-writes the declaration files the typecheck reads, `licences` writes and checks the acknowledgements
-file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
+writes the declaration files the typecheck reads, `simulator` drives the worktree's iOS simulator,
+`licences` writes and checks the acknowledgements file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
 Store Connect, `store price-levels` derives prices by each territory's price level, `store
 discounts` prints what an offer takes off its full price, and `store shots-export` renders the
 Store shots. Each is a script the next app would write again.
@@ -43,9 +43,9 @@ pnpm add -D -E @byarcadia-app/scripts
 ```
 
 `bascripts` works on the app in its working directory, which a `package.json` script makes the app's
-root. The `store` commands work on the git top level of the directory they run in. It lists no CLI
-of the app as a dependency: it runs `claude` and `asc` from the `PATH`, and `skills`, `uniwind`,
-`expo` and `expo-modules-autolinking` from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
+root. [`simulator`](#bascripts-simulator) takes arguments of its own, so it needs no script. The `store` commands work on the git top level of the directory they run in. It lists no CLI
+of the app as a dependency: it runs `claude`, `asc` and `xcrun` from the `PATH`, and `agent-device`,
+`skills`, `uniwind`, `expo` and `expo-modules-autolinking` from the app's `node_modules/.bin`, and it resolves `expo-router` from the app's root. The app
 installs `skills`, `uniwind` and `expo-router` itself. A subcommand that cannot find one exits 1 and
 names it.
 
@@ -106,6 +106,42 @@ so the typecheck needs them. All three are gitignored, at the paths of the Layer
 
 It exits 1 when expo-router produces no route declaration, when a module it reads from expo-router
 is missing a function it calls, and with the code of `uniwind` when that fails.
+
+## `bascripts simulator`
+
+`bascripts simulator <agent-device arguments>` runs the app's own `agent-device` on the iOS simulator
+of the worktree it runs in, and exits with its code. `agent-device` is the stack's one simulator
+driver ([ADR 0019](../../docs/adr/0019-agent-device-is-the-only-simulator-driver.md)), which the app
+installs with `pnpm add -D -E agent-device`.
+
+```sh
+pnpm exec bascripts simulator open com.example.app --relaunch
+pnpm exec bascripts simulator snapshot -i
+pnpm exec bascripts simulator replay flows/first-start.ad
+```
+
+It puts `--platform ios --udid <udid>` ahead of your arguments and adds nothing else. It names no
+session: `agent-device` scopes its implicit one to the worktree and the platform
+([sessions](https://agent-device.dev/docs/sessions)), and a `--session` of yours goes through. A
+`--udid` of yours wins. `help`, `--help`, `--version` and the commands that take no device, such as
+`daemon` and `mcp`, pass as they are and need no simulator.
+
+The worktree's simulator is the one `dw-sdlc-simulators` in its git directory lists, a udid a line.
+The Sweep of dw-sdlc deletes what that file lists once the worktree goes. Create one and record it:
+
+```sh
+xcrun simctl create <name> "iPhone 18 Pro" | tee -a "$(git rev-parse --git-path dw-sdlc-simulators)"
+```
+
+| the file lists, of the simulators this machine has | the command                                            |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| none                                               | exits 1 and says how to create and record one          |
+| one that is not booted                             | exits 1 and prints `xcrun simctl bootstatus <udid> -b` |
+| several                                            | exits 1 and lists them: pass `--udid`, or leave one    |
+| one that is booted                                 | runs `agent-device` on it                              |
+
+It never takes a simulator for being booted, so two worktrees, each with its own file, never drive
+the same one. It needs macOS with Xcode, and a git repository.
 
 ## `bascripts licences`
 
@@ -460,8 +496,8 @@ every call as one line.
 
 ## What it leaves to the app
 
-- **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has
-  `claude` and `asc`. The command pins none of them but `asc`, to its version.
+- **The CLIs.** The app installs `agent-device`, `skills`, `uniwind` and `expo-router`, and the
+  machine has `claude`, `asc` and Xcode. The command pins none of them but `asc`, to its version.
 - **The store data.** The app writes `store/`, the price-level rule's numbers included. The schema,
   the readers, the checks, the commands and the rule come from the Tool. A rule of the app's own, in
   `scripts/store/pricing/rule.ts`, is for an app with another policy.
@@ -476,3 +512,6 @@ It runs on Node 24. It was written against `expo-router` 58.0.32 and `uniwind` 1
 Arc ran them at `41af109`. It reads `expo-router/internal/testing`, `expo-router/_ctx-shared` and
 `@expo/router-server/build/typed-routes/generate`, which are internal modules, so a major version of
 `expo-router` can move them.
+
+`simulator` was written against `agent-device` 0.21.46, whose commands that take no device it holds
+as a list. A later version's new command of that kind gets `--udid`, which `agent-device` refuses.
