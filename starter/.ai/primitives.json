@@ -30,7 +30,7 @@
       "id": "providers-app",
       "name": "App providers",
       "group": "providers",
-      "summary": "ui's providers and the query provider that wrap every screen",
+      "summary": "ui's providers and the query provider that wrap every screen, and the navigators' theme",
       "code": ["src/providers"],
       "docs": ["src/AGENTS.md"]
     },

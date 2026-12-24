@@ -33,3 +33,62 @@ Plain option objects; `ui` imports no router. The app spreads them into its own 
   `--color-overlay` background. `detents` is `"fitToContents"` by default, or the heights the sheet
   rests at, ascending shares from 0 to 1. `hasGrabber` is `true` by default. The title and the
   toolbar stay the app's.
+
+## The navigation theme
+
+The options above colour a bar. Whether it draws light or dark is not theirs to say: expo-router
+takes that, and the ground of an opaque bar, from its navigation theme, which stays light until the
+app gives it one. A native header then stays white in dark mode. The app wraps its root `Stack` in
+expo-router's `ThemeProvider`, in the scheme that `createColorScheme` paints
+([Color scheme](color-scheme.md#color-scheme)). The status bar needs a screen option of its own:
+without a `statusBarStyle`, a scheme chosen in the app can leave it black on the dark ground of a
+pushed screen.
+
+```tsx
+// src/providers/navigation-theme.tsx
+import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import type { ReactNode } from "react";
+
+import { useColorScheme } from "@/infra/color-scheme";
+
+export function NavigationTheme({ children }: { children: ReactNode }) {
+  const { isDark } = useColorScheme();
+
+  return <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>{children}</ThemeProvider>;
+}
+
+export function useStatusBarOptions(): { statusBarStyle: "light" | "dark" } {
+  const { isDark } = useColorScheme();
+
+  return { statusBarStyle: isDark ? "light" : "dark" };
+}
+```
+
+```tsx
+// src/app/_layout.tsx
+import { useBarOptions, useScreenOptions } from "@byarcadia-app/ui";
+import { Stack } from "expo-router";
+
+import { applyStoredColorScheme } from "@/infra/color-scheme";
+import { NavigationTheme, useStatusBarOptions } from "@/providers/navigation-theme";
+import { UiProviders } from "@/providers/ui-providers";
+
+applyStoredColorScheme();
+
+export default function RootLayout() {
+  const screenOptions = useScreenOptions();
+  const barOptions = useBarOptions();
+  const statusBarOptions = useStatusBarOptions();
+
+  return (
+    <UiProviders>
+      <NavigationTheme>
+        <Stack screenOptions={{ ...screenOptions, ...barOptions, ...statusBarOptions }} />
+      </NavigationTheme>
+    </UiProviders>
+  );
+}
+```
+
+One theme reaches every navigator below it. `useBarOptions()` stays on each `Stack` that shows a
+header: without it the back button takes the theme's blue.

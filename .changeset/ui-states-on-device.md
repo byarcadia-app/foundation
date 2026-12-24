@@ -13,6 +13,5 @@
 
 Also fixed, and breaking nothing:
 
-- At the accessibility text sizes `Button` grows with its label, which HeroUI's fixed height cuts off. A height class shorter than HeroUI's own stops at HeroUI's there.
 - `@byarcadia-app/ui/styles` centres the lines of every button label.
 - `ScreenState.Title` grows as an iOS `title2` does, so iOS breaks fewer long words at the accessibility text sizes.
