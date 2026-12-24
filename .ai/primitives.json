@@ -1388,6 +1388,17 @@
       ]
     },
     {
+      "id": "agent-skills-feedback",
+      "name": "The byarcadia-app-feedback skill",
+      "group": "agent-skills",
+      "summary": "A list of remarks taken to a round issue and tickets, then a fresh agent's verdict on each after the merge",
+      "code": ["packages/agent-skills/skills/byarcadia-app-feedback"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-feedback",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",
