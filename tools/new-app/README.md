@@ -11,7 +11,7 @@ types.
 ## Usage
 
 ```sh
-pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]
+pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments <value>]
 pnpm new-app ../daylight-arc   # "Daylight Arc", com.byarcadia.daylightarc
 ```
 
@@ -20,12 +20,12 @@ words of letters and digits joined by single hyphens, the first opening with a l
 name defaults to those words with capitals, at most 30 characters, and the bundle id to
 `com.byarcadia.` with the words joined.
 
-The command checks the name, the bundle id and the path first, and reads all it needs before it
-writes, so a refusal writes no app. Its steps:
+The command checks the name, the bundle id, the value of `--payments` and the path first, and reads
+all it needs before it writes, so a refusal writes no app. Its steps:
 
 1. fetch the tags of `origin`, take the release with the newest commit among the `@byarcadia-app/*`
-   tags, and name it. A release that holds no `starter/`, or no analytics option under
-   `--analytics`, stops the command.
+   tags, and name it. A release that holds no `starter/`, or not an option
+   the command is given, stops the command.
 2. copy the files git holds under `starter/` at that release, and write the published version of
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
    `catalog:`.
@@ -64,10 +64,48 @@ none has none. With it, the app also holds:
 The command never asks for the project key. It prints where the key goes: `.env.local`, and each
 EAS environment the app builds in. The app sends to PostHog's EU host.
 
-[`template/analytics/`](template/analytics) holds the new files and `edits.json`, the lines added to
-the Starter's own files. The command reads both from the release it takes the Starter from, so they
-match it. An edit whose line the Starter does not hold exactly once writes no app, and a test of the
-Gate fails on the Starter change that loses one.
+[`template/analytics/`](template/analytics) holds [what the option adds](#what-an-option-adds).
+
+## Payments
+
+`--payments` makes the app with [`@byarcadia-app/payments`](../../packages/payments/README.md), and
+its value says how the app earns:
+
+| value                 | offering `default`                          | offering `rescue`        |
+| --------------------- | ------------------------------------------- | ------------------------ |
+| `lifetime`            | one Non-Consumable                          | none                     |
+| `lifetime-rescue`     | one Non-Consumable                          | a cheaper Non-Consumable |
+| `subscription`        | monthly and annual, the trial on the annual | none                     |
+| `subscription-rescue` | monthly and annual, the trial on the annual | a cheaper annual         |
+
+Without it the app holds no purchase code, dependency or key. With it, the app also holds:
+
+- the Package and `react-native-purchases`, at the release's versions;
+- `src/infra/payments/`, which configures RevenueCat once from the root layout, refuses a Test Store
+  key in a Release build and reports failures by the Package's policy, and
+  `src/providers/payments-provider.tsx`, which mounts the provider. Without a key the app runs and
+  sells nothing;
+- `EXPO_PUBLIC_REVENUECAT_KEY`, read by `src/config/` and empty in `.env.example`;
+- `docs/agents/payments.md`: the products, packages and offerings of the value to create, and what
+  its paywall reads from `useOfferings` and `usePaywall`;
+- its Primitive, and the lint rule that keeps `react-native-purchases` in that folder;
+- with `--analytics` too, each event of the Package in the app's event registry, and the handler
+  that sends it there.
+
+The wiring is the same for every value: only that doc differs. The app holds no paywall, no restore
+row and no message, which it draws and words itself, and the command creates no product, price or
+offering. It never asks for the RevenueCat key, and prints where the key goes.
+
+[`template/payments/`](template/payments) holds [what the option adds](#what-an-option-adds), with the
+part of the doc each value has of its own in `models/`, and
+[`template/payments-analytics/`](template/payments-analytics) what only an app with both options holds.
+
+## What an option adds
+
+A folder of `template/` holds the option's new files, each at its path in the app plus `.template`,
+and `edits.json`, the lines it adds to files the app has. The command reads them from the release it
+takes the Starter from, so they match it. An edit whose line the app does not hold exactly once
+writes no app, and a test of the Gate fails on the Starter change that loses one.
 
 ## The check of a pull request
 
@@ -75,17 +113,16 @@ Gate fails on the Starter change that loses one.
 pnpm new-app:check [--since <ref>]
 ```
 
-It builds, packs each public Package and Tool an app is made of, makes an app without analytics and
-one with it from the Starter of `HEAD`, each installing those tarballs, runs each step above but
-`mcp:setup`, makes each app's first commit and runs its Gate, `pnpm check`. The commit fails the
-check when the hooks are off, when they refuse it and when they change a file. It removes the apps
-either way. It reads
-commits, so an uncommitted edit of the Starter or of `template/analytics/`
-stays out.
+It builds, packs each public Package and Tool an app is made of, makes an app with no option and one
+with `--analytics --payments subscription-rescue` from the Starter of `HEAD`, each installing those
+tarballs, runs each step above but `mcp:setup`, makes each app's first commit and runs its Gate,
+`pnpm check`. The commit fails the check when the hooks are off, when they refuse it and when they
+change a file. It removes the apps either way. It reads commits, so an uncommitted edit of the
+Starter or of an option's `template/` folder stays out.
 
 `.github/workflows/new-app.yaml` runs it on a pull request that is no draft. With `--since`, it
 does nothing unless `HEAD` changes, since it left that ref, something an app is made of: the
-Starter, this Tool, each unit the Starter or `--analytics` installs with the workspace units that one
+Starter, this Tool, each unit the Starter or an option installs with the workspace units that one
 lists, the build config, the root `package.json`, the pnpm catalog or lockfile, or that workflow. Its check is
 not required to merge.
 

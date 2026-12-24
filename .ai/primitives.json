@@ -849,14 +849,30 @@
       "name": "pnpm new-app --analytics",
       "group": "new-app",
       "summary": "Wires @byarcadia-app/analytics into the copy of the Starter: new files, and lines added to the Starter's own",
-      "code": ["tools/new-app/src/analytics.ts", "tools/new-app/template/analytics"],
-      "docs": ["tools/new-app/README.md#analytics"]
+      "code": ["tools/new-app/src/options.ts", "tools/new-app/template/analytics"],
+      "docs": ["tools/new-app/README.md#analytics", "tools/new-app/README.md#what-an-option-adds"]
+    },
+    {
+      "id": "new-app-payments",
+      "name": "pnpm new-app --payments",
+      "group": "new-app",
+      "summary": "Wires @byarcadia-app/payments into the copy of the Starter, with a doc of the products, offerings and paywall fields of how the app earns",
+      "code": [
+        "tools/new-app/src/options.ts",
+        "tools/new-app/template/payments",
+        "tools/new-app/template/payments-analytics"
+      ],
+      "docs": [
+        "tools/new-app/README.md#payments",
+        "tools/new-app/README.md#what-an-option-adds",
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md"
+      ]
     },
     {
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",
-      "summary": "Makes an app without analytics and one with it from the Starter of a pull request, and runs each one's Gate",
+      "summary": "Makes an app with no option and one with analytics and purchases from the Starter of a pull request, and runs each one's Gate",
       "code": [
         "tools/new-app/src/check.ts",
         "tools/new-app/src/check-cli.ts",

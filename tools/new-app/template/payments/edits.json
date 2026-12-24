@@ -37,7 +37,7 @@
   {
     "file": "src/config/env.test.ts",
     "at": "it(\"reads a malformed or empty value as unset and keeps the other key\", async () => {\n",
-    "becomes": "it(\"takes RevenueCat's public key and a Test Store key, never a secret one\", async () => {\n  const keyOf = async (key: string) =>\n    (await envOf({ EXPO_PUBLIC_REVENUECAT_KEY: key })).revenueCatKey;\n\n  expect(await keyOf(\"appl_madeup\")).toBe(\"appl_madeup\");\n  expect(await keyOf(\"test_madeup\")).toBe(\"test_madeup\");\n  expect(await keyOf(\"sk_madeup\")).toBeUndefined();\n});\n\nit(\"reads a malformed or empty value as unset and keeps the other key\", async () => {\n"
+    "becomes": "it.each([\n  [\"RevenueCat's public key\", \"appl_madeup\", \"appl_madeup\"],\n  [\"its Test Store key\", \"test_madeup\", \"test_madeup\"],\n  [\"no secret key\", \"sk_madeup\", undefined],\n])(\"takes %s\", async (_name, key, taken) => {\n  expect((await envOf({ EXPO_PUBLIC_REVENUECAT_KEY: key })).revenueCatKey).toBe(taken);\n});\n\nit(\"reads a malformed or empty value as unset and keeps the other key\", async () => {\n"
   },
   {
     "file": ".env.example",
