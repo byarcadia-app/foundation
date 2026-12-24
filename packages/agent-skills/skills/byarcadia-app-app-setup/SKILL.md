@@ -44,6 +44,8 @@ Ask for all four at once:
   good from the first uploaded build.
 - **Analytics** or none. An app that promises its users none takes none.
 
+Done when the dev has answered all four.
+
 ## 2. The app
 
 In the dev's clone of foundation, with its dependencies installed:
@@ -54,7 +56,8 @@ pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics]
 
 It takes the Starter of the last release and names that release. It installs, writes the licence
 list, syncs the skills and registers the MCP servers. A refusal writes nothing: report its reason.
-On exit 1 it prints each command that did not finish: run them all.
+On exit 1 it prints each command that did not finish: run them all, with each `INSTALLED_VERSION`
+filled in from `node_modules`.
 [`tools/new-app/README.md`](https://github.com/byarcadia-app/foundation/blob/main/tools/new-app/README.md)
 holds the rest.
 
@@ -72,6 +75,8 @@ The Starter holds none, so ask. On a yes:
 - `.husky/pre-commit` runs `pnpm exec lint-staged`, and `.lintstagedrc.js` formats and lints the
   staged files, leaving out what `.oxfmtrc.json` ignores;
 - `.husky/pre-push` runs `pnpm check`, so a red Gate stays on the machine.
+
+Done when `pnpm check` is green with the hooks in.
 
 ## 4. Remote repository
 
@@ -97,6 +102,8 @@ fails: until an environment holds the token, set `SENTRY_DISABLE_AUTO_UPLOAD=tru
 With analytics, the dev creates a PostHog project in the EU region. A project in the US region
 takes its host in `src/infra/analytics/index.ts`.
 
+Done when the dev has the DSN, the token and, for analytics, the project key.
+
 ## 7. Keys
 
 The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
@@ -113,6 +120,8 @@ An `EXPO_PUBLIC_*` key is optional: without it its feature is off, and a preview
 on EAS names it in its log. A feature's own key, such as a purchase key, comes with that Package's
 skill.
 
+Done when the dev says, for each row, that the key is in or left for later.
+
 ## 8. App Store data
 
 This step waits for the app's record in App Store Connect, so it may come well after the others.
@@ -127,6 +136,8 @@ This step waits for the app's record in App Store Connect, so it may come well a
   it as `inAppPurchase`, so the prices are the purchase's and the app stays free.
 - Each offline check, `listing:check`, `shots:check` and `pricing:check`, joins `gate.steps` of
   `.ai/agentic.config.json` with the first file it reads.
+
+Done when each Step that joined is green in `pnpm check`.
 
 ## Done
 
