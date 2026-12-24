@@ -1,0 +1,113 @@
+import { spawnSync } from "node:child_process";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { rename } from "./identity.ts";
+import type { Identity } from "./identity.ts";
+import { appManifest } from "./manifest.ts";
+import { cleanEnv, git, outputOf } from "./process.ts";
+import { catalogsAt, manifestAt, unitsAt } from "./sources.ts";
+import type { Manifest } from "./sources.ts";
+
+/** The settings of an app's `pnpm-workspace.yaml` but the two that follow from its dependencies. */
+const workspaceTemplate = fileURLToPath(
+  new URL("../template/pnpm-workspace.yaml", import.meta.url),
+);
+
+/** What the skills sync wrote, whose hashes `skills-lock.json` records. */
+const synced = /^(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
+
+/** A `pnpm-workspace.yaml` that denies pnpm's own link of each Package's skill. */
+function workspaceFile({ dependencies, devDependencies }: Manifest, overrides: Overrides): string {
+  const permissions = Object.keys({ ...dependencies, ...devDependencies })
+    .filter((name) => name.startsWith("@byarcadia-app/"))
+    .toSorted()
+    .map((name) => `  ${JSON.stringify(name)}:\n    skills: false\n`);
+  const overridden = Object.entries(overrides).map(
+    ([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}\n`,
+  );
+  return [
+    readFileSync(workspaceTemplate, "utf8"),
+    "\n# `skills sync` links each Package's skill; pnpm's own link would be a second one.\n",
+    "permissions:\n",
+    ...permissions,
+    ...(overridden.length > 0 ? ["\noverrides:\n", ...overridden] : []),
+  ].join("");
+}
+
+/** Writes the Starter as `ref` holds it into `directory`. */
+function extractStarter(root: string, ref: string, directory: string): void {
+  const archive = outputOf("git", ["archive", "--format=tar", ref, "starter"], root);
+  const unpacked = spawnSync("tar", ["-x", "-C", directory, "--strip-components=1"], {
+    env: cleanEnv(root),
+    input: archive,
+  });
+  if (unpacked.status !== 0) {
+    throw new Error(`cannot unpack the Starter: ${unpacked.stderr.toString("utf8")}`);
+  }
+}
+
+/** Sets the app's name and bundle id in every text file the Starter's own code holds. */
+function renameIn(directory: string, identity: Identity): void {
+  for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+    const path = join(entry.parentPath, entry.name);
+    if (!entry.isFile() || synced.test(relative(directory, path))) {
+      continue;
+    }
+    const content = readFileSync(path, "utf8");
+    const renamed = rename(content, identity);
+    // A NUL marks a binary file, which a rewrite as text would break.
+    if (renamed !== content && !content.includes("\0")) {
+      writeFileSync(path, renamed);
+    }
+  }
+}
+
+/** Versions that replace what the registry holds, by name. */
+export type Overrides = Record<string, string>;
+
+export type AppToMake = {
+  /** The commit the Starter, the versions and the catalog are read from. */
+  ref: string;
+  target: string;
+  identity: Identity;
+  overrides?: Overrides;
+};
+
+/**
+ * Makes the app at `target` from the repository at `root` as `ref` holds it, as a git repository
+ * with no commit. It builds the app apart and copies it last, so a failed read writes nothing.
+ */
+export function makeApp(root: string, { ref, target, identity, overrides = {} }: AppToMake): void {
+  const { packageManager } = manifestAt(root, ref, ".");
+  if (packageManager === undefined) {
+    throw new Error("package.json names no packageManager");
+  }
+  const manifest = appManifest(manifestAt(root, ref, "starter"), identity.slug, {
+    units: unitsAt(root, ref),
+    catalogs: catalogsAt(root, ref),
+    packageManager,
+  });
+  const staging = mkdtempSync(join(tmpdir(), "new-app-"));
+  try {
+    extractStarter(root, ref, staging);
+    renameIn(staging, identity);
+    writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    writeFileSync(join(staging, "pnpm-workspace.yaml"), workspaceFile(manifest, overrides));
+    mkdirSync(dirname(target), { recursive: true });
+    cpSync(staging, target, { recursive: true, verbatimSymlinks: true });
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+  git(target, ["init", "--quiet", "--initial-branch=main"]);
+}

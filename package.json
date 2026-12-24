@@ -18,6 +18,8 @@
     "bundle-check": "node tools/bundle-check/src/cli.ts",
     "bundle-check:test": "BUNDLE_CHECK_METRO=1 vp test run --project @byarcadia-app/bundle-check",
     "catalog-check": "node tools/catalog-check/src/cli.ts",
+    "new-app": "node tools/new-app/src/cli.ts",
+    "new-app:check": "node tools/new-app/src/check-cli.ts",
     "new-package": "node tools/new-package/src/cli.ts",
     "references:sync": "dw-sdlc references sync",
     "references:setup": "dw-sdlc references setup",
