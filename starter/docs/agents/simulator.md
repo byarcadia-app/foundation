@@ -16,10 +16,10 @@ xcrun simctl bootstatus <udid> -b
 ```sh
 pnpm ios --no-bundler --device <udid>   # builds the development variant and installs it
 pnpm start                              # Metro, in the background
-pnpm exec bascripts simulator open com.byarcadia.starter.dev --relaunch
+pnpm exec bascripts simulator open com.byarcadia.starter.dev --relaunch --metro-port 8081
 ```
 
-`open` connects the development client to Metro on port 8081. With Metro of another worktree on that port, run `pnpm start --port <port>` and give `open` `--metro-port <port>`. When the development client shows its list of servers, the first bundle took too long: run `open` again. A change of JavaScript needs no new build; a change of a native dependency or of `app.config.ts` does.
+`--metro-port` hands the development client Metro's address and keeps its dev menu closed: without it the client shows its list of servers, or reopens the last one with the menu over the app. With Metro of another worktree on 8081, run `pnpm start --port <port>` and give `open` that port. A change of JavaScript needs no new build; a change of a native dependency or of `app.config.ts` does.
 
 `agent-device` runs one daemon for the machine, and a daemon of another version refuses the call with `The running daemon cannot serve this client`. Other sessions drive through it, so leave it running: put `AGENT_DEVICE_STATE_DIR="$HOME/.agent-device-<worktree>"` ahead of each command, which gives this worktree a daemon of its own.
 
