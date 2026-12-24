@@ -515,8 +515,8 @@ Arc ran them at `41af109`. It reads `expo-router/internal/testing`, `expo-router
 `@expo/router-server/build/typed-routes/generate`, which are internal modules, so a major version of
 `expo-router` can move them.
 
-`simulator` runs with `agent-device` 0.21.48, the release the [Starter](../../GLOSSARY.md) pins,
-whose commands that refuse `--udid` it holds as a list. A later version's new command of that kind
-gets the flag and is refused. 0.22 takes `replay` and `test` out of `agent-device` into the plugin
+`simulator` was written against `agent-device` 0.21.46 and runs with 0.21.48, whose commands that
+refuse `--udid` it holds as a list. A later version's new command of that kind gets the flag and is
+refused. 0.22 takes `replay` and `test` out of `agent-device` into the plugin
 `@agent-device/replay`, which `agent-device plugins add` installs on the machine, outside the app's
 lockfile.

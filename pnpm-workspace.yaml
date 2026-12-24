@@ -117,9 +117,6 @@ catalog:
   # What only the Starter installs: the Expo SDK's modules at the versions its
   # `bundledNativeModules.json` names, and the toolchain a Consumer App runs, at the versions
   # `vite-plus` depends on.
-  # 0.21 holds `replay` and `test`; 0.22 needs a plugin of its own for both, which each machine
-  # installs apart from the lockfile.
-  agent-device: 0.21.48
   "@expo/log-box": 58.0.16
   expo-constants: 58.0.16
   expo-dev-client: 58.0.21
@@ -131,6 +128,9 @@ catalog:
   expo-symbols: 58.0.5
   babel-preset-expo: 58.0.26
   babel-plugin-inline-import: 3.0.0
+  # 0.21 holds `replay` and `test`; 0.22 needs a plugin of its own for both, which each machine
+  # installs apart from the lockfile.
+  agent-device: 0.21.48
   husky: 9.1.7
   lint-staged: 17.7.0
   react-i18next: 18.0.3
