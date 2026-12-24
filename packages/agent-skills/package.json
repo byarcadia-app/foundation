@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/agent-skills",
   "version": "0.4.4",
-  "description": "The agent skills every byArcadia Expo app uses, from the vendors that write them, pinned to a commit each, with the rules that win where they clash with the app's and the setup of a new app on the stack: no runtime code.",
+  "description": "The agent skills every byArcadia Expo app uses, from the vendors that write them, pinned to a commit each, with the design rules every app shares, the rules that win where a vendor's clash with the app's and the setup of a new app on the stack: no runtime code.",
   "keywords": [
     "agent-skills",
     "apple-design",
@@ -62,10 +62,12 @@
     },
     {
       "source": "emilkowalski/skills",
-      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "ref": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
       "skills": [
         "animate-expo",
         "apple-design",
+        "break-ui",
+        "find-animation-opportunities",
         "learn-taste"
       ]
     }
