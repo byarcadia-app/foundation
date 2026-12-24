@@ -48,7 +48,7 @@ function fakeAscBinary(version: string): { root: string; path: string } {
 }
 
 describe("isStoreCommand", () => {
-  it("names the six commands and nothing else", () => {
+  it("names the seven commands and nothing else", () => {
     assert.deepEqual(
       [
         "listing",
@@ -57,11 +57,12 @@ describe("isStoreCommand", () => {
         "price-levels",
         "discounts",
         "shots-export",
+        "status",
         "export",
         "toString",
         undefined,
       ].map(isStoreCommand),
-      [true, true, true, true, true, true, false, false, false],
+      [true, true, true, true, true, true, true, false, false, false],
     );
   });
 });

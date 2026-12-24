@@ -5,8 +5,8 @@ registers the stack's MCP servers with `claude`, `skills sync` installs the stac
 writes the declaration files the typecheck reads, `simulator` drives the worktree's iOS simulator,
 `licences` writes and checks the acknowledgements file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
 Store Connect, `store price-levels` derives prices by each territory's price level, `store
-discounts` prints what an offer takes off its full price, and `store shots-export` renders the
-Store shots. Each is a script the next app would write again.
+discounts` prints what an offer takes off its full price, `store shots-export` renders the
+Store shots, and `store status` lists what a release still misses. Each is a script the next app would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
@@ -37,6 +37,7 @@ pnpm add -D -E @byarcadia-app/scripts
     "store:pricing": "bascripts store pricing",
     "store:price-levels": "bascripts store price-levels",
     "store:discounts": "bascripts store discounts --prices store/pricing/offer.json",
+    "store:status": "bascripts store status",
     "store:shots": "pnpm --package=playwright@1.65.1 dlx bascripts store shots-export"
   }
 }
@@ -221,7 +222,7 @@ through `asc`. Each prints a plan by default, `--check` exits 1 on a finding, a 
 and `--confirm` applies it after a `y` at a terminal, so an agent and CI never write to the store.
 A refusal and a failed `asc` call print `store <command> — <why>` and exit 1; a bad flag does too.
 
-Each command also takes `--offline`: it runs the command's offline checks and nothing else, never
+Each of the three also takes `--offline`: it runs the command's offline checks and nothing else, never
 calls `asc` and needs neither `asc` nor `eas.json`. It exits 0 when they pass and 1 with the
 findings when they fail, and a refusal when combined with `--check`, `--confirm`, `--pull` or
 `--stats`. `bascripts store <command> --offline` is the command for an app's Gate, which runs with
@@ -434,6 +435,47 @@ It names no font. A Board drawn in system fonts loads none, so the export needs 
 that links a Google Fonts stylesheet must load every face it declares: a face that fails or errors is
 a refusal, and a stylesheet that names a font kit in place of the family's static files is asked
 again, then refused.
+
+### `bascripts store status`
+
+`bascripts store status [--listing <dir>] [--app <id>]` prints what the editable version in App Store
+Connect still misses before it can go to App Review, and exits 1 while something is missing, 0 once
+nothing is. It only reads: it has no flag that writes, and it runs `asc` with `ASC_READ_ONLY=1`,
+which refuses every request that would change App Store Connect.
+
+| what                                                                                                                                                                              | read from                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the version and its build, the listing of each locale, the price, the in-app purchases and subscriptions, the age rating, the review details, the privacy policy URL and the rest | `asc validate`                                                                                                   |
+| the screenshots: every locale of the version needs a 6.9" one                                                                                                                     | each localization's placements, as `store shots` reads them; `asc validate` only asks the primary locale for one |
+| a locale of `store/listing/listing.json` the version has no page for                                                                                                              | the version's localizations; an app with no such file is not checked for this                                    |
+
+Every error of `asc validate` is missing, and so are the warnings App Review does not pass an app
+without: an empty or malformed privacy policy URL, no Terms of Use link in the description of an app
+with subscriptions, an empty "what's new" (not on a first release), no app info localization, an
+in-app purchase or a subscription that still needs work, and what a subscription with metadata
+missing lacks. It counts the other warnings in one line, with the `asc validate` command that lists
+them.
+
+What `asc` cannot read is listed to check by hand, never as done, and does not change the exit code:
+
+- the App Privacy answers, the agreements and the iPad screenshots, on every run;
+- each check `asc` could not verify, such as a price the API key may not read;
+- an in-app purchase or a subscription in `READY_TO_SUBMIT`, which the version's submission has to
+  hold.
+
+```text
+store status — App Store Connect's 1.0.0 still misses:
+  no build attached to app store version
+  de-DE · description — description is required
+  pl · screenshots — no 6.9" screenshots are placed
+store status — check by hand, asc cannot read these:
+  App Privacy: the answers are published, https://appstoreconnect.apple.com/apps/1000000001/appPrivacy
+  agreements: the Paid Apps agreement, tax and banking are active, if the app sells anything
+  iPad screenshots, if the build runs on iPad
+store status — 3 item(s) missing from 1.0.0
+```
+
+No editable version, or more than one, ends the run, as in `store listing`.
 
 ## `@byarcadia-app/scripts/store`
 

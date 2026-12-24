@@ -56,8 +56,11 @@ export function editableVersion(versions: Version[]): { version: Version } | { r
   return { version };
 }
 
-/** `app`'s one editable version, as App Store Connect lists its iOS versions, or the run ends. */
-export function readEditableVersion(asc: Asc, app: string): Version {
+/**
+ * `app`'s one editable version, as App Store Connect lists its iOS versions, or the run ends.
+ * `first` when the app has no other version, as before its first release.
+ */
+export function readRelease(asc: Asc, app: string): { version: Version; first: boolean } {
   const versions = asc.json(
     ["versions", "list", "--app", app, "--platform", PLATFORM, "--paginate"],
     versionsSchema,
@@ -66,7 +69,12 @@ export function readEditableVersion(asc: Asc, app: string): Version {
   if ("refusal" in choice) {
     throw new Refusal(choice.refusal);
   }
-  return choice.version;
+  return { version: choice.version, first: versions.data.length === 1 };
+}
+
+/** `readRelease`'s version alone. */
+export function readEditableVersion(asc: Asc, app: string): Version {
+  return readRelease(asc, app).version;
 }
 
 /** The terminal a script runs in: whether a person is at it, and what they answer. */
