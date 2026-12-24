@@ -239,6 +239,46 @@ export const ListGroup: typeof ListGroupRoot & {
   ItemSuffix: ListGroupItemSuffix,
 });
 
+/** HeroUI's `Alert`: a card with the `alert` role, which keeps its status and classes. */
+function AlertRoot({
+  children,
+  className,
+  status,
+}: {
+  children?: ReactNode;
+  className?: string;
+  status?: string;
+}): ReactElement {
+  return (
+    <div role="alert" data-status={status} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/** HeroUI's `Alert.Indicator`, `Alert.Content` and `Alert.Title`. */
+function AlertIndicator(): ReactElement {
+  return <span data-slot="indicator" />;
+}
+
+function AlertContent({ children }: { children?: ReactNode }): ReactElement {
+  return <div>{children}</div>;
+}
+
+function AlertTitle({ children }: { children?: ReactNode }): ReactElement {
+  return <span>{children}</span>;
+}
+
+export const Alert: typeof AlertRoot & {
+  Indicator: typeof AlertIndicator;
+  Content: typeof AlertContent;
+  Title: typeof AlertTitle;
+} = Object.assign(AlertRoot, {
+  Indicator: AlertIndicator,
+  Content: AlertContent,
+  Title: AlertTitle,
+});
+
 /** HeroUI's `Separator`: the hairline between two rows. */
 export function Separator({ className }: { className?: string }): ReactElement {
   return <hr className={className} />;

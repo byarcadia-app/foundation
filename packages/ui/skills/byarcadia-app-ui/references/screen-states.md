@@ -1,7 +1,18 @@
 # Screen States
 
 Part of the `byarcadia-app-ui` skill. Read it to draw what a screen, or a part of one, shows in
-place of its content.
+place of its content: [`ScreenState`](#screenstate) is the look, and
+[`QueryScreenState`](#queryscreenstate) picks the state of a screen that reads data.
+
+## Contents
+
+- [ScreenState](#screenstate)
+  - [A whole screen](#a-whole-screen)
+  - [A part of a screen](#a-part-of-a-screen)
+  - [Large text](#large-text)
+- [QueryScreenState](#queryscreenstate)
+  - [The state it shows](#the-state-it-shows)
+  - [A list that fills the screen](#a-list-that-fills-the-screen)
 
 ## ScreenState
 
@@ -91,3 +102,125 @@ the list takes the first tap to hide the keyboard, before the state's action see
 
 The state is a scroll view: where its room is less than its content, as at the accessibility text
 sizes, the person scrolls to the actions. The texts grow with Dynamic Type, with no cap.
+
+## QueryScreenState
+
+A screen that reads data hands its query result to `QueryScreenState` and draws none of the choice
+itself. It does not compile without its `loading`, `empty` and `failed` forms.
+
+```tsx
+// src/modules/remarks/remarks-list.tsx
+import { Button, QueryScreenState, ScreenState } from "@byarcadia-app/ui";
+import { Skeleton } from "heroui-native";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+
+import { useRemarks } from "@/db/hooks/use-remarks";
+
+import { NoMatches } from "./no-matches";
+import { NoRemarks } from "./no-remarks";
+import { Remarks } from "./remarks";
+
+export function RemarksList({ search }: { search: string }) {
+  const { t } = useTranslation();
+  const remarks = useRemarks(search);
+
+  return (
+    <QueryScreenState
+      query={remarks}
+      isEmpty={(rows) => rows.length === 0}
+      loading={
+        <View className="gap-3">
+          <Skeleton className="h-16 rounded-2xl" />
+          <Skeleton className="h-16 rounded-2xl" />
+        </View>
+      }
+      empty={search === "" ? <NoRemarks /> : <NoMatches />}
+      failed={(retry) => (
+        <ScreenState>
+          <ScreenState.Title>{t("remarks.failed.title")}</ScreenState.Title>
+          <ScreenState.Actions>
+            <Button onPress={retry}>
+              <Button.Label>{t("common.tryAgain")}</Button.Label>
+            </Button>
+          </ScreenState.Actions>
+        </ScreenState>
+      )}
+      refreshFailedNotice={t("common.refreshFailed")}>
+      {(rows) => <Remarks rows={rows} />}
+    </QueryScreenState>
+  );
+}
+```
+
+| prop                  | what it is                                                      |
+| --------------------- | --------------------------------------------------------------- |
+| `query`               | `data`, `isError` and `refetch`, as TanStack Query returns      |
+| `isEmpty`             | whether the data there is counts as empty                       |
+| `loading`             | the form of a first read that takes long                        |
+| `empty`               | the form of empty data, such as empty or no results             |
+| `failed`              | the form of a failed first read; `retry` reads again            |
+| `refreshFailedNotice` | the words of the notice when a refresh fails                    |
+| `noticeClassName`     | the notice's classes, such as `mx-4`; it has no margin          |
+| `noticePlacement`     | `ahead` of the content, the default, or placed by the `content` |
+| `children`            | the content, from the data and the notice it places             |
+
+### The state it shows
+
+| the query has     | it shows                                                               |
+| ----------------- | ---------------------------------------------------------------------- |
+| data              | `empty` when `isEmpty` says so, the content otherwise                  |
+| data and an error | the same, with the notice: a failed refresh never takes the data away  |
+| an error, no data | `failed`                                                               |
+| neither           | nothing for 300 ms, so a quick read shows no flash, and then `loading` |
+
+- `data` is missing only when it is `undefined`: a read that answers `null` has data, and `isEmpty`
+  decides about it.
+- **No results** is the app's `empty`, picked by what the app searches or filters by, as above. An
+  app that filters rows it already has counts them in `isEmpty`: `!rows.some(matches)`.
+- `retry` calls `refetch` with no argument, so it goes straight into `onPress`. With no data,
+  TanStack Query drops the error as it reads again: the screen is blank for 300 ms, then loads.
+- Loading is HeroUI Native's [`Skeleton`](https://heroui.com/docs/native/components/skeleton), shaped
+  like the content, or its [`Spinner`](https://heroui.com/docs/native/components/spinner), as
+  `<ScreenState><Spinner /></ScreenState>`.
+- The notice is HeroUI's `Alert`, gone once a read succeeds.
+- A query that is disabled, or pauses without a network, has no data and no error, so it keeps
+  loading: draw the offline state, or what waits for the query to be enabled, in its place.
+- It reads no provider of `ui`; `Alert` needs HeroUI's, which `UiProviders` renders.
+
+### A list that fills the screen
+
+In [`scrolls="child"`](screen-layout.md#scrolling), the list is the screen's scroll view. A notice
+ahead of it would lie under a large title or a transparent bar, so the list places it:
+
+```tsx
+// src/modules/remarks/all-remarks.tsx
+import { QueryScreenState, useScreenScroll } from "@byarcadia-app/ui";
+import Animated from "react-native-reanimated";
+
+import { useRemarks } from "@/db/hooks/use-remarks";
+
+import { remarksForms } from "./remarks-forms";
+import { renderRemark } from "./render-remark";
+
+export function AllRemarks() {
+  const scroll = useScreenScroll();
+  const remarks = useRemarks("");
+
+  return (
+    <QueryScreenState {...remarksForms} query={remarks} noticePlacement="content">
+      {(rows, notice) => (
+        <Animated.FlatList
+          data={rows}
+          renderItem={renderRemark}
+          ListHeaderComponent={notice}
+          {...scroll}
+        />
+      )}
+    </QueryScreenState>
+  );
+}
+```
+
+`remarksForms` holds the other props of the example above. The `empty` form takes no notice, so the
+notice stands ahead of it.
