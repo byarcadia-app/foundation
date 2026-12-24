@@ -12,9 +12,8 @@ import { identityOf, rename } from "./identity.ts";
 /** Foundation's root, whose `starter/` is what an app is copied from. */
 const foundation = fileURLToPath(new URL("../../../", import.meta.url));
 
-/** Git's own files and what keeps its words: the synced skills, their lock and the References. */
-const untouched =
-  /^(?:\.git\/|\.agents\/|\.claude\/skills\/|\.ai\/references\.json$|skills-lock\.json$)/;
+/** Git's own files, and the synced skills and their lock, which keep their words. */
+const untouched = /^(?:\.git\/|\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
 /** What names Foundation's own Starter, which `rename` leaves as it stands. */
 const foundations = /https?:\/\/[^\s"'<>)\]]+|\b[Tt]he Starter\b/g;

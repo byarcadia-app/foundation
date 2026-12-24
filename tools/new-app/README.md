@@ -29,9 +29,8 @@ writes, so a refusal writes no app. Its steps:
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
    `catalog:`.
 3. write the app's name, display name and bundle id in place of `starter`, `Starter` and
-   `com.byarcadia.starter`, in every text file but the synced skills, `skills-lock.json` and
-   `.ai/references.json`. An address, "the Starter" and the folder `starter/` name Foundation's, and
-   stay.
+   `com.byarcadia.starter`, in every text file but the synced skills and `skills-lock.json`. An
+   address, "the Starter" and the folder `starter/` name Foundation's, and stay.
 4. write `packageManager` and a `pnpm-workspace.yaml` of the app's own, from
    [`template/pnpm-workspace.yaml`](template/pnpm-workspace.yaml): the supply-chain settings, no
    pnpm link of a Package's skill, and `react-dom` and `@react-native/metro-config` held to the

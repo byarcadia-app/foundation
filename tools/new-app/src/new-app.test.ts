@@ -106,14 +106,13 @@ test("takes a display name and a bundle id of the dev's own", () => {
   expect(read(app, "app.config.ts")).toContain('slug = "daylight-arc"');
 });
 
-test("leaves the synced skills, their lock and the References as the release holds them", () => {
+test("leaves the synced skills and their lock as the release holds them", () => {
   const app = target();
 
   newApp(repository(), { path: app });
 
   expect(read(app, ".agents/skills/tdd/SKILL.md")).toBe("Start from a starter test.\n");
   expect(read(app, "skills-lock.json")).toContain("a/starter");
-  expect(read(app, ".ai/references.json")).toBe('{ "skip": ["starter"] }\n');
 });
 
 test("keeps a symlink a symlink", () => {

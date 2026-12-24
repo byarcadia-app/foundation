@@ -78,7 +78,6 @@ function starter(root: string): void {
   );
   write(root, "starter/src/infra/storage/index.ts", 'const key = "@starter/color-scheme";\n');
   write(root, "starter/.agents/skills/tdd/SKILL.md", "Start from a starter test.\n");
-  write(root, "starter/.ai/references.json", '{ "skip": ["starter"] }\n');
   write(root, "starter/skills-lock.json", '{ "skills": { "tdd": { "source": "a/starter" } } }\n');
   write(root, "starter/AGENTS.md", "# Starter\n");
   symlinkSync("AGENTS.md", join(root, "starter/CLAUDE.md"));

@@ -15,11 +15,8 @@ const workspaceTemplate = fileURLToPath(
   new URL("../template/pnpm-workspace.yaml", import.meta.url),
 );
 
-/**
- * What keeps its words: the synced skills, whose hashes `skills-lock.json` records, and the
- * References, which name Foundation's folders.
- */
-const untouched = /^(?:\.agents\/|\.claude\/skills\/|\.ai\/references\.json$|skills-lock\.json$)/;
+/** What the skills sync wrote, whose hashes `skills-lock.json` records. */
+const synced = /^(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
 const overridesHeader = `
 # pnpm installs a missing peer at its newest release, which the SDK's React and React Native do not
@@ -69,7 +66,7 @@ function extractStarter(root: string, ref: string, directory: string): void {
 function renameIn(directory: string, identity: Identity): void {
   for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
     const path = join(entry.parentPath, entry.name);
-    if (!entry.isFile() || untouched.test(relative(directory, path))) {
+    if (!entry.isFile() || synced.test(relative(directory, path))) {
       continue;
     }
     const content = readFileSync(path, "utf8");
