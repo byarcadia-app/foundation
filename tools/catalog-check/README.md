@@ -45,7 +45,8 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 - Each catalog version lies in every peer range of a Package or Tool that names it.
 - No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
   `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
-- Every version in a manifest is exact, `workspace:` or `catalog:`.
+- Every version in the manifest of the root, a Package or a Tool is exact, `workspace:` or
+  `catalog:`, and every version in a named catalog is exact.
 - A pin that follows Vite+ is the version the installed `vite-plus` depends on. A pin follows Vite+
   when it names one of the `dependencies` of `node_modules/vite-plus/package.json`: an entry of any
   catalog, or a dependency, dev dependency or peer of a manifest. The check drops the `=` that

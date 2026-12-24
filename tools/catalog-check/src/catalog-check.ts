@@ -1,4 +1,5 @@
 import { installedVitePlus, manifestOf, unitManifests } from "./manifests.ts";
+import type { Manifest } from "./manifests.ts";
 import { satisfies } from "./ranges.ts";
 import {
   catalog,
@@ -65,9 +66,14 @@ function oldestSdkBlock(root: string): string[] {
   ];
 }
 
+/** The manifests of the root, then of each Package and Tool. */
+function repositoryManifests(root: string): Manifest[] {
+  return [manifestOf(root), ...unitManifests(root)];
+}
+
 function entriesTakenAsCatalog(root: string): string[] {
   const held = catalog(root);
-  return [manifestOf(root), ...unitManifests(root)].flatMap(({ name, versions }) =>
+  return repositoryManifests(root).flatMap(({ name, versions }) =>
     Object.entries(versions)
       .filter(([dependency, version]) => held.has(dependency) && version !== "catalog:")
       .map(
@@ -144,7 +150,7 @@ function packagesDependOnAppOwned(root: string): string[] {
 const pinned = /^(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|workspace:.+|catalog:)$/;
 
 function versionsArePinned(root: string): string[] {
-  return [manifestOf(root), ...unitManifests(root)].flatMap(({ name, versions }) =>
+  const inManifests = repositoryManifests(root).flatMap(({ name, versions }) =>
     Object.entries(versions)
       .filter(([, version]) => !pinned.test(version))
       .map(
@@ -152,6 +158,13 @@ function versionsArePinned(root: string): string[] {
           `${name}: ${dependency}@${version} is not exact. Pin one version, or list it as \`catalog:\` (ADR 0004).`,
       ),
   );
+  const inNamedCatalogs = namedCatalogs(root)
+    .filter(({ version }) => !pinned.test(version))
+    .map(
+      ({ catalog: named, dependency, version }) =>
+        `pnpm-workspace.yaml: catalogs.${named}'s ${dependency}@${version} is not exact. Pin one version (ADR 0004).`,
+    );
+  return [...inManifests, ...inNamedCatalogs];
 }
 
 /** A version that takes the default catalog, a named one or a `workspace:` link. */
@@ -173,7 +186,7 @@ function starterHoldsNoVersion(root: string): string[] {
  */
 function namedCatalogsHoldOneVersion(root: string): string[] {
   const held = catalog(root);
-  const manifests = [manifestOf(root), ...unitManifests(root)];
+  const manifests = repositoryManifests(root);
   return namedCatalogs(root).flatMap(({ catalog: named, dependency, version }) => {
     const entry = `pnpm-workspace.yaml: catalogs.${named}'s ${dependency}@${version}`;
     if (held.has(dependency)) {
@@ -204,20 +217,18 @@ function pinsOf(root: string): Pin[] {
     dependency,
     version,
   }));
-  const inManifests = [manifestOf(root), ...unitManifests(root)].flatMap(
-    ({ name, versions, peers }) => [
-      ...Object.entries(versions).map(([dependency, version]) => ({
-        where: `${name}:`,
-        dependency,
-        version,
-      })),
-      ...Object.entries(peers).map(([dependency, version]) => ({
-        where: `${name}: the peer`,
-        dependency,
-        version,
-      })),
-    ],
-  );
+  const inManifests = repositoryManifests(root).flatMap(({ name, versions, peers }) => [
+    ...Object.entries(versions).map(([dependency, version]) => ({
+      where: `${name}:`,
+      dependency,
+      version,
+    })),
+    ...Object.entries(peers).map(([dependency, version]) => ({
+      where: `${name}: the peer`,
+      dependency,
+      version,
+    })),
+  ]);
   return [...inCatalog, ...inNamedCatalogs, ...inManifests];
 }
 

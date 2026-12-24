@@ -51,8 +51,8 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@sentry/react-native"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # The Expo SDK's modules that the Starter installs, beside those above: `~` ranges all, so a
-      # patch.
+      # The Expo SDK's modules that the Starter installs, beside those above. The SDK gives each a `~`
+      # range, so each takes a patch only.
       - dependency-name: "expo-*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@expo/*"

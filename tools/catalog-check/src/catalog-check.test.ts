@@ -277,6 +277,15 @@ test("a named catalog at another version than a manifest pins fails, naming the 
   ]);
 });
 
+test("a named catalog entry that is not exact fails", () => {
+  const root = repository();
+  write(root, "pnpm-workspace.yaml", starterCatalog("    only: ^1.0.0\n"));
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: catalogs.starter's only@^1.0.0 is not exact. Pin one version (ADR 0004).",
+  ]);
+});
+
 test("a named catalog may hold a dependency only the Starter uses, or the version a manifest pins", () => {
   const root = repository();
   write(root, "pnpm-workspace.yaml", starterCatalog("    only: 1.0.0\n    left: 1.2.3\n"));
