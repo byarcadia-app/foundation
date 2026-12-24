@@ -107,7 +107,7 @@ describe("Button", () => {
     expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
   });
 
-  test.each(["h-9", "h-16", "size-9", "min-h-11", "h-auto min-h-9", "ios:h-9"])(
+  test.each(["h-9", "h-16", "size-9", "min-h-11", "h-auto min-h-9", "ios:h-9", "max-h-9", "!h-9"])(
     "below the AX sizes a Button with %s of the app's own stays as it is",
     async (className) => {
       const app = await launchApp();
@@ -123,9 +123,30 @@ describe("Button", () => {
     const app = await launchApp();
     app.setFontScale(1.353);
 
-    await app.renderInApp(<app.ui.Button className="max-h-40 w-full">{label}</app.ui.Button>);
+    await app.renderInApp(<app.ui.Button className="w-full">{label}</app.ui.Button>);
 
-    expect(app.renderedButtons.at(-1)?.className).toBe("h-auto min-h-12 max-h-40 w-full");
+    expect(app.renderedButtons.at(-1)?.className).toBe("h-auto min-h-12 w-full");
+  });
+
+  test.each([
+    { named: "a height", style: { height: 36 } },
+    { named: "a least height", style: [{ opacity: 1 }, { minHeight: 36 }] },
+  ])("below the AX sizes a Button whose style is $named stays as it is", async ({ style }) => {
+    const app = await launchApp();
+    app.setFontScale(1.353);
+
+    await app.renderInApp(<app.ui.Button style={style}>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
+  });
+
+  test("below the AX sizes a style that sets no height leaves the Button to grow", async () => {
+    const app = await launchApp();
+    app.setFontScale(1.353);
+
+    await app.renderInApp(<app.ui.Button style={{ borderRadius: 9999 }}>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.className).toBe("h-auto min-h-12");
   });
 
   test("at the AX sizes a taller height of the app's own wins", async () => {

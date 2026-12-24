@@ -153,8 +153,9 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 - Above the default text size HeroUI's fixed height becomes the least height, so the button grows
   with a label that wraps; at the fixed height iOS drops the lines it has no room for. An icon-only
   button keeps its square.
-  - Below the accessibility sizes a button with a height or `min-h` class of its own keeps it: give
-    it `h-auto` beside a `min-h` class, so it grows too.
+  - Below the accessibility sizes a button that sets its own height keeps it: by an `h-`, `min-h-`,
+    `max-h-` or `size-` class, or by a height in a `style` object. A `style` function is not read.
+    Give a `min-h` class `h-auto` beside it, so the button grows too.
   - At the accessibility sizes a taller height class of the app's own wins, a shorter one stops at
     HeroUI's height, and the button takes a padding of its own above and below the label.
   - In a row with no `items-*` class a grown button stretches to the row's height, as React Native

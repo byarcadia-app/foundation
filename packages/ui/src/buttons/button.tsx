@@ -25,8 +25,19 @@ const FLOOR = {
   lg: "h-auto min-h-14",
 } as const;
 
-/** A class that sets the button's height or its least height. */
-const OWN_HEIGHT = /(?:^|[\s:])(?:h|min-h|size)-/;
+const HEIGHT_CLASS = /(?:^|[\s:!])(?:h|min-h|max-h|size)-/;
+const HEIGHT_KEYS = ["height", "minHeight", "maxHeight"];
+
+/** Whether the app sets the height itself. A `style` function is not read. */
+function hasOwnHeight(className: string, style: ButtonProps["style"]): boolean {
+  const styles: unknown[] = [style];
+  return (
+    HEIGHT_CLASS.test(className) ||
+    styles
+      .flat(Number.POSITIVE_INFINITY)
+      .some((box) => HEIGHT_KEYS.some((key) => key in Object(box)))
+  );
+}
 
 /**
  * Above the default text size the fixed height becomes the floor. Below the AX sizes it is added
@@ -37,10 +48,11 @@ function useGrownClassName({
   size = "md",
   isIconOnly,
   className = "",
+  style,
 }: ButtonProps): string | undefined {
   const { fontScale } = useWindowDimensions();
   const isAx = useIsAx();
-  const keepsHeight = !isAx && (fontScale <= 1 || OWN_HEIGHT.test(className));
+  const keepsHeight = !isAx && (fontScale <= 1 || hasOwnHeight(className, style));
   if (isIconOnly === true || keepsHeight) {
     return undefined;
   }
