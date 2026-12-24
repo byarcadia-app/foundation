@@ -7,6 +7,17 @@
 - `pnpm skills:sync` links each skill of `.agents/skills/` into `.claude/skills/`, where Claude Code reads it, and writes `skills-lock.json` and the stack's skills. Commit the links with the skills: the `agents-map` Check fails a skill without one, and `pnpm install` in a clone makes them.
 - A test covers pure logic that earns it; screens, providers, wiring and routes have none. It lives beside its code as `*.test.ts` under `src/`.
 
+## Git hooks
+
+`pnpm install` in a clone turns on the hooks of `.husky/` and writes the generated declarations that their lint reads.
+
+| hook         | runs                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `pre-commit` | `lint-staged`: `.lintstagedrc.js` lints and formats the staged files and stages the fixes |
+| `pre-push`   | `pnpm check`, so a red Gate stays on the machine                                          |
+
+In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, and no types are checked: `pnpm check` does that.
+
 ## CI
 
 | workflow                    | runs                                                                                   |

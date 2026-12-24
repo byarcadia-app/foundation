@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-app-setup
-description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, git hooks, the remote repository, the EAS project, Sentry, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
+description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, the remote repository, the EAS project, Sentry, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
 ---
 
 # Set up a new byArcadia app
@@ -8,7 +8,7 @@ description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `
 A new Consumer App is a copy of the Starter, the bare app in `starter/` of
 `byarcadia-app/foundation`, made by `pnpm new-app`
 ([ADR 0022](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0022-a-new-app-is-copied-from-the-starter.md)).
-The copy holds the config, the root layout, the Gate, CI and the agent docs and skills. This skill
+The copy holds the config, the root layout, the Gate, the git hooks, CI and the agent docs and skills. This skill
 covers what a copy cannot: decisions, accounts and keys.
 
 ## Who does what
@@ -25,12 +25,11 @@ it.
 | ------------------------------------ | ------------------------------------------ | ----------------------------------------- |
 | 1. name, bundle id, analytics        | decides                                    | asks, with the defaults                   |
 | 2. the app                           | says yes to the machine's agent config     | makes the app and runs its Gate           |
-| 3. git hooks                         | decides                                    | adds them on a yes                        |
-| 4. remote repository                 | decides the owner, name and visibility     | commits, creates, pushes, adds the labels |
-| 5. EAS project                       | runs `eas init`                            | writes the ids into `app.config.ts`       |
-| 6. Sentry, and PostHog for analytics | creates the projects and the token         | names each place                          |
-| 7. keys                              | types each one                             | names the variable and where it goes      |
-| 8. App Store data                    | creates the record, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
+| 3. remote repository                 | decides the owner, name and visibility     | commits, creates, pushes, adds the labels |
+| 4. EAS project                       | runs `eas init`                            | writes the ids into `app.config.ts`       |
+| 5. Sentry, and PostHog for analytics | creates the projects and the token         | names each place                          |
+| 6. keys                              | types each one                             | names the variable and where it goes      |
+| 7. App Store data                    | creates the record, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
 
 ## 1. Decide
 
@@ -61,24 +60,16 @@ filled in from `node_modules`.
 [`tools/new-app/README.md`](https://github.com/byarcadia-app/foundation/blob/main/tools/new-app/README.md)
 holds the rest.
 
+The install turns the app's git hooks on: a commit lints and formats the staged files, and a push
+runs `pnpm check`, so a red Gate stays on the machine.
+
 From here on, work in the app, by its `AGENTS.md`:
 
 1. `pnpm check` is green.
 2. `pnpm exec dw-sdlc setup --dry-run` lists what this machine still needs for the agent, the dev's
    `~/.claude/settings.json` among it. On the dev's yes, run it without `--dry-run`.
 
-## 3. Git hooks
-
-The Starter holds none, so ask. On a yes:
-
-- `pnpm add -D -E husky lint-staged`, and `husky` runs first in the `prepare` script;
-- `.husky/pre-commit` runs `pnpm exec lint-staged`, and `.lintstagedrc.js` formats and lints the
-  staged files, leaving out what `.oxfmtrc.json` ignores;
-- `.husky/pre-push` runs `pnpm check`, so a red Gate stays on the machine.
-
-Done when `pnpm check` is green with the hooks in.
-
-## 4. Remote repository
+## 3. Remote repository
 
 1. Commit what the app holds: `chore: start the app from the Starter`.
 2. `gh repo create <owner>/<name> --private --source . --push`, or `--public` if the dev chose that.
@@ -86,13 +77,13 @@ Done when `pnpm check` is green with the hooks in.
 
 Done when the quality gate's run of that push is green (`gh run watch`).
 
-## 5. EAS project
+## 4. EAS project
 
 The dev runs `pnpm dlx eas-cli init` in the app, signed in to their Expo account. `app.config.ts` is
 code, which EAS cannot edit: add `extra.eas.projectId` from the command's output, and as `owner`
 the account it made the project in. Done when `pnpm dlx eas-cli project:info` names the project.
 
-## 6. Sentry, and PostHog
+## 5. Sentry, and PostHog
 
 In byArcadia's Sentry, in the EU region, the dev creates a project named after the folder, the
 `project` that `app.config.ts` holds (edit that line for another name). They copy its DSN and create
@@ -104,7 +95,7 @@ takes its host in `src/infra/analytics/index.ts`.
 
 Done when the dev has the DSN, the token and, for analytics, the project key.
 
-## 7. Keys
+## 6. Keys
 
 The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
 environments of the Expo dashboard:
@@ -122,7 +113,7 @@ skill.
 
 Done when the dev says, for each row, that the key is in or left for later.
 
-## 8. App Store data
+## 7. App Store data
 
 This step waits for the app's record in App Store Connect, so it may come well after the others.
 
@@ -141,6 +132,6 @@ Done when each Step that joined is green in `pnpm check`.
 
 ## Done
 
-Steps 5 to 8 edit the app after its first push: with `pnpm check` green, they land on a branch
+Steps 4 to 7 edit the app after its first push: with `pnpm check` green, they land on a branch
 through a pull request, since the app protects `main`. Then go down the table and report each row as
 done, or as what is left for the dev, with the exact place or command.

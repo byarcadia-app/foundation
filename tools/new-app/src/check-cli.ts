@@ -27,7 +27,7 @@ function run({ since }: Options): number {
   if (checkNewApp(root, runner(root))) {
     return 0;
   }
-  console.error("An app made from the Starter of HEAD does not pass its Gate.");
+  console.error("An app made from the Starter of HEAD does not pass its first commit and Gate.");
   return 1;
 }
 
