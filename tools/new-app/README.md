@@ -20,27 +20,29 @@ words of letters and digits joined by single hyphens, the first opening with a l
 name defaults to those words with capitals, at most 30 characters, and the bundle id to
 `com.byarcadia.` with the words joined.
 
-The command checks everything before it writes, so a refusal writes nothing. Then it:
+The command checks the name, the bundle id and the path first, and reads all it needs before it
+writes, so a refusal writes no app. Its steps:
 
-1. fetches the tags of `origin`, takes the release with the newest commit among the
-   `@byarcadia-app/*` tags, and names it. A release that holds no `starter/` stops the command.
-2. copies the files git holds under `starter/` at that release, and writes the published version of
+1. fetch the tags of `origin`, take the release with the newest commit among the `@byarcadia-app/*`
+   tags, and name it. A release that holds no `starter/` stops the command.
+2. copy the files git holds under `starter/` at that release, and write the published version of
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
-   `catalog:`. It adds `@byarcadia-app/agent-skills` and the `skills` CLI, which the skills sync
-   needs, unless the Starter lists them.
-3. writes the app's name, display name and bundle id in place of `starter`, `Starter` and
-   `com.byarcadia.starter`, in every text file but the synced skills and `skills-lock.json`.
-4. writes `packageManager` and a `pnpm-workspace.yaml` of the app's own, from
+   `catalog:`. Add `@byarcadia-app/agent-skills` and the `skills` CLI, which the skills sync needs,
+   unless the Starter lists them.
+3. write the app's name, display name and bundle id in place of `starter`, `Starter` and
+   `com.byarcadia.starter`, in every text file but the synced skills and `skills-lock.json`. An
+   address, "the Starter" and the folder `starter/` name Foundation's, and stay.
+4. write `packageManager` and a `pnpm-workspace.yaml` of the app's own, from
    [`template/pnpm-workspace.yaml`](template/pnpm-workspace.yaml): the supply-chain settings, no
    pnpm link of a Package's skill, and `react-dom` and `@react-native/metro-config` held to the
-   app's React and React Native.
-5. starts a local git repository, with no commit and no remote.
-6. runs, in the app, `pnpm install`, `pnpm run format:fix`, `pnpm exec bascripts skills sync` and
-   `pnpm exec bascripts mcp setup`. It prints each one that did not finish, as the command that runs
-   it again, and exits 1. After a failed install it runs none of the others.
+   app's React and React Native. Add the Packages' linked skills to `.gitignore`.
+5. start a local git repository, with no commit and no remote.
+6. run, in the app, `pnpm install`, `pnpm run format:fix`, `pnpm exec bascripts skills sync` and
+   `pnpm exec bascripts mcp setup`, and print each one that did not finish as the command that runs
+   it again, with exit code 1. After a failed install none of the others runs.
 
-It creates no account, record, key or remote repository. `mcp setup` registers the stack's MCP
-servers with `claude` on this machine.
+The command creates no account, record, key or remote repository. `mcp setup` registers the stack's
+MCP servers with `claude` on this machine.
 
 ## The check of a pull request
 

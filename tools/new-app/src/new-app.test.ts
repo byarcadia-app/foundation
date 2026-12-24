@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readlinkSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
@@ -165,6 +165,40 @@ test("holds an auto-installed peer to the app's own React and React Native", () 
   );
 });
 
+test("gives the app folder the mode any new folder gets", () => {
+  const app = target();
+  const other = join(directory(), "other");
+  mkdirSync(other);
+
+  newApp(repository(), { path: app });
+
+  expect(statSync(app).mode).toBe(statSync(other).mode);
+});
+
+test("ignores the Packages' skills, which the sync links from node_modules", () => {
+  const app = target();
+
+  newApp(repository(), { path: app });
+
+  expect(read(app, ".gitignore")).toBe(
+    "/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
+  );
+});
+
+test("adds no skill line a .gitignore of the Starter holds already", () => {
+  const root = repository();
+  write(root, "starter/.gitignore", "dist\n/.agents/skills/byarcadia-app-*");
+  commit(root, "2026-02-01T00:00:00Z");
+  git(root, ["tag", "@byarcadia-app/ui@0.25.0"]);
+  const app = target();
+
+  newApp(root, { path: app });
+
+  expect(read(app, ".gitignore")).toBe(
+    "dist\n/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
+  );
+});
+
 test("starts a local git repository with no remote and no commit", () => {
   const app = target();
 
@@ -262,6 +296,17 @@ test("refuses a path inside this repository", () => {
     newApp(root, { path: "apps/daylight-arc" });
   }).toThrow("is inside this repository");
   expect(existsSync(join(root, "apps"))).toBe(false);
+});
+
+test("from a linked worktree, refuses a path inside the main checkout", () => {
+  const root = repository();
+  const worktree = join(root, ".claude", "worktrees", "change");
+  git(root, ["worktree", "add", "--quiet", worktree]);
+
+  expect(() => {
+    newApp(worktree, { path: "../daylight-arc" });
+  }).toThrow("is inside this repository");
+  expect(existsSync(join(root, ".claude", "worktrees", "daylight-arc"))).toBe(false);
 });
 
 test("a dependency the release cannot resolve writes nothing", () => {

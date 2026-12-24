@@ -5,7 +5,7 @@ import { runCli } from "@byarcadia-app/tool-shared/command";
 import { newApp } from "./new-app.ts";
 import type { Options } from "./new-app.ts";
 import { runner } from "./process.ts";
-import { describe, fetchReleases } from "./release.ts";
+import { describe } from "./release.ts";
 import { setUp, setupSteps } from "./setup.ts";
 
 /** One path and the two options, or `undefined` for any other list. */
@@ -27,13 +27,6 @@ function parse(args: string[]): Options | undefined {
 
 function run(options: Options): number {
   const root = process.cwd();
-  const unfetched = fetchReleases(root);
-  if (unfetched !== undefined) {
-    console.error(
-      `The tags of origin are not fetched, so this takes the newest one of this clone.`,
-    );
-    console.error(unfetched);
-  }
   const { app, identity, release } = newApp(root, options);
   console.log(
     `${app}: ${identity.name} (${identity.bundleId}), from the Starter of the release ${describe(release)}.`,

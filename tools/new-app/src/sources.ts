@@ -1,11 +1,10 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { parseManifest } from "@byarcadia-app/tool-shared/units";
 import * as z from "zod/mini";
 
-import { git, outputOf } from "./process.ts";
+import { git, inTemporaryDirectory, outputOf } from "./process.ts";
 
 const versionsSchema = z.optional(z.record(z.string(), z.string()));
 
@@ -54,12 +53,9 @@ export function unitsAt(root: string, ref: string): Map<string, Unit> {
 
 /** The catalogs of `pnpm-workspace.yaml` at `ref`, as pnpm reads them. */
 export function catalogsAt(root: string, ref: string): Catalogs {
-  const directory = mkdtempSync(join(tmpdir(), "new-app-catalog-"));
-  try {
+  return inTemporaryDirectory((directory) => {
     writeFileSync(join(directory, "pnpm-workspace.yaml"), show(root, ref, "pnpm-workspace.yaml"));
     const printed = outputOf("pnpm", ["config", "get", "catalogs", "--json"], directory);
     return parseManifest(catalogsSchema, "pnpm-workspace.yaml", printed.toString("utf8"));
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+  });
 }

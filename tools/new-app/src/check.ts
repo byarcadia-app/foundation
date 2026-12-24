@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import * as z from "zod/mini";
@@ -8,7 +7,7 @@ import { makeApp } from "./app.ts";
 import type { Overrides } from "./app.ts";
 import { identityOf } from "./identity.ts";
 import { agentSkills } from "./manifest.ts";
-import { git, outputOf } from "./process.ts";
+import { git, inTemporaryDirectory, outputOf } from "./process.ts";
 import type { Run } from "./process.ts";
 import { format, install, setUp, skillsSync } from "./setup.ts";
 import { manifestAt, unitsAt } from "./sources.ts";
@@ -98,8 +97,7 @@ export function checkNewApp(root: string, run: Run): boolean {
   if (!run("pnpm", ["run", "build"], root)) {
     return false;
   }
-  const directory = mkdtempSync(join(tmpdir(), "new-app-check-"));
-  try {
+  return inTemporaryDirectory((directory) => {
     const app = join(directory, "gate-check");
     makeApp(root, {
       ref: "HEAD",
@@ -115,7 +113,5 @@ export function checkNewApp(root: string, run: Run): boolean {
     // A Check reads the files git tracks, and a fresh app tracks none.
     git(app, ["add", "--all"]);
     return gate(app, run);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+  });
 }

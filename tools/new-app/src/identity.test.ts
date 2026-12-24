@@ -1,4 +1,4 @@
-import { cpSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,37 +6,29 @@ import { expect, test } from "vite-plus/test";
 
 import { directory } from "#test/fixture.ts";
 
+import { makeApp } from "./app.ts";
 import { identityOf, rename } from "./identity.ts";
-import { git } from "./process.ts";
 
 /** Foundation's root, whose `starter/` is what an app is copied from. */
 const foundation = fileURLToPath(new URL("../../../", import.meta.url));
 
-/** The files git tracks under `starter/`, but the synced skills, copied into a directory. */
-function trackedStarter(): string {
-  const copy = directory();
-  const files = git(foundation, ["ls-files", "--", "starter"])
-    .split("\n")
-    .filter((file) => !/^starter\/(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/.test(file));
-  for (const file of files) {
-    cpSync(join(foundation, file), join(copy, file), { verbatimSymlinks: true });
-  }
-  return copy;
-}
+/** The synced skills, which keep their own words, and the Tool's workspace file. */
+const untouched = /^(?:\.git\/|\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
-test("leaves no placeholder of the Starter as it stands, in a file or in its path", () => {
-  const copy = trackedStarter();
-  const identity = identityOf("daylight-arc", {});
-  const left = readdirSync(copy, { recursive: true, withFileTypes: true })
+test("leaves no placeholder of the Starter in an app made from HEAD, in a file or in its path", () => {
+  const app = join(directory(), "daylight-arc");
+
+  makeApp(foundation, { ref: "HEAD", target: app, identity: identityOf(app, {}) });
+
+  const left = readdirSync(app, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => {
-      // `catalog:starter` names a catalog, and the command writes the version in its place.
-      const content = readFileSync(path, "utf8").replaceAll("catalog:starter", "");
-      const file = relative(join(copy, "starter"), path);
-      return /starter/i.test(`${file}\n${rename(content, identity)}`);
+    .map((entry) => relative(app, join(entry.parentPath, entry.name)))
+    .filter((file) => !untouched.test(file))
+    .filter((file) => {
+      // What names Foundation's own Starter stays, as `rename` leaves it.
+      const content = readFileSync(join(app, file), "utf8").replaceAll(/\b[Tt]he Starter\b/g, "");
+      return /starter/i.test(`${file}\n${content}`);
     });
-
   expect(left).toEqual([]);
 });
 
@@ -53,5 +45,22 @@ test("replaces the placeholder once, so a name that holds it stays as given", ()
 
   expect(rename('"Starter" "starter" com.byarcadia.starter.dev', identity)).toBe(
     '"Starter Kit" "starter-kit" com.byarcadia.starterkit.dev',
+  );
+});
+
+test.each([
+  "Copied from the Starter.",
+  "The Starter's empty screen",
+  "[Starter](https://github.com/byarcadia-app/foundation/tree/main/starter)",
+  "Foundation's `starter/` holds it",
+])("leaves %j, which names Foundation's Starter", (text) => {
+  const link = text.startsWith("[") ? text.replace("[Starter]", "[Daylight Arc]") : text;
+
+  expect(rename(text, identityOf("daylight-arc", {}))).toBe(link);
+});
+
+test("renames a storage key, whose `starter/` is no folder of Foundation", () => {
+  expect(rename('"@starter/color-scheme"', identityOf("daylight-arc", {}))).toBe(
+    '"@daylight-arc/color-scheme"',
   );
 });

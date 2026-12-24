@@ -16,8 +16,12 @@ const namePattern = /^(?=.{1,30}$)[\p{L}\p{N}](?:[\p{L}\p{N} .&'-]*[\p{L}\p{N}.]
 
 const bundleIdPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+$/;
 
-/** The Starter's own bundle id, name and slug, the longest first. */
-const placeholder = /com\.byarcadia\.starter|\bStarter\b|\bstarter\b/g;
+/**
+ * The Starter's own bundle id, name and slug, after what only looks like one of them: an address,
+ * "the Starter" and the `starter/` folder, which name Foundation's.
+ */
+const placeholder =
+  /(?<kept>https?:\/\/[^\s"'<>)\]]+|\b[Tt]he Starter\b|(?<![@\w.-])starter\/)|com\.byarcadia\.starter|\bStarter\b|\bstarter\b/g;
 
 function titleCase(slug: string): string {
   return slug
@@ -54,7 +58,10 @@ export function identityOf(
 
 /** `text` with the app's bundle id, name and slug in place of the Starter's. */
 export function rename(text: string, { slug, name, bundleId }: Identity): string {
-  return text.replace(placeholder, (found) => {
+  return text.replace(placeholder, (found, kept: string | undefined) => {
+    if (kept !== undefined) {
+      return kept;
+    }
     if (found === "starter") {
       return slug;
     }

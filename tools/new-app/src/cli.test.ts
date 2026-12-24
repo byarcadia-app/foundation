@@ -50,15 +50,26 @@ test("a last release with no Starter says so, and writes nothing", () => {
   expect(existsSync(app)).toBe(false);
 });
 
-test("brings the release tags of origin before it picks the last one", () => {
+/** A clone, and an origin that released since it was made. */
+function behind(): string {
   const origin = repository();
   const clone = join(directory(), "clone");
   git(origin, ["clone", "--quiet", origin, clone]);
   git(origin, ["rm", "-r", "--quiet", "starter"]);
   git(origin, ["commit", "--quiet", "--message", "no starter"], "2026-02-01T00:00:00Z");
   git(origin, ["tag", "@byarcadia-app/ui@0.25.0"]);
+  return clone;
+}
 
-  expect(run(clone, join(directory(), "daylight-arc")).stderr).toContain(
+test("brings the release tags of origin before it picks the last one", () => {
+  expect(run(behind(), join(directory(), "daylight-arc")).stderr).toContain(
     "@byarcadia-app/ui@0.25.0",
   );
+});
+
+test("fetches nothing for a name it refuses", () => {
+  const clone = behind();
+
+  expect(run(clone, join(directory(), "My-App")).status).toBe(1);
+  expect(git(clone, ["tag"])).toBe("@byarcadia-app/ui@0.24.0\n");
 });

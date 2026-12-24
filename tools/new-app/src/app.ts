@@ -1,21 +1,12 @@
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { rename } from "./identity.ts";
 import type { Identity } from "./identity.ts";
 import { appManifest } from "./manifest.ts";
-import { cleanEnv, git, outputOf } from "./process.ts";
+import { cleanEnv, git, inTemporaryDirectory, outputOf } from "./process.ts";
 import { catalogsAt, manifestAt, unitsAt } from "./sources.ts";
 import type { Manifest } from "./sources.ts";
 
@@ -29,9 +20,22 @@ const synced = /^(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
 const overridesHeader = `
 # pnpm installs a missing peer at its newest release, which the SDK's React and React Native do not
-# satisfy. Each moves with them.
+# satisfy. Each moves with them, and goes once the app lists it or the newest release satisfies them.
 overrides:
 `;
+
+/** What the skills sync links from \`node_modules\`, which git keeps no copy of. */
+const linkedSkills = ["/.agents/skills/byarcadia-app-*", "/.claude/skills/byarcadia-app-*"];
+
+function ignoreLinkedSkills(directory: string): void {
+  const path = join(directory, ".gitignore");
+  const content = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const missing = linkedSkills.filter((line) => !content.split("\n").includes(line));
+  if (missing.length > 0) {
+    const ending = content === "" || content.endsWith("\n") ? "" : "\n";
+    writeFileSync(path, `${content}${ending}${missing.join("\n")}\n`);
+  }
+}
 
 /** The peers an app does not list, at the versions that go with the ones it does. */
 function sdkPeers({ react, "react-native": reactNative }: Record<string, string> = {}): Overrides {
@@ -112,16 +116,17 @@ export function makeApp(root: string, { ref, target, identity, overrides = {} }:
     catalogs: catalogsAt(root, ref),
     packageManager,
   });
-  const staging = mkdtempSync(join(tmpdir(), "new-app-"));
-  try {
+  inTemporaryDirectory((directory) => {
+    // Not the temporary directory itself, whose owner-only mode the app's folder would take.
+    const staging = join(directory, "app");
+    mkdirSync(staging);
     extractStarter(root, ref, staging);
     renameIn(staging, identity);
+    ignoreLinkedSkills(staging);
     writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(staging, "pnpm-workspace.yaml"), workspaceFile(manifest, overrides));
     mkdirSync(dirname(target), { recursive: true });
     cpSync(staging, target, { recursive: true, verbatimSymlinks: true });
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
-  }
+  });
   git(target, ["init", "--quiet", "--initial-branch=main"]);
 }

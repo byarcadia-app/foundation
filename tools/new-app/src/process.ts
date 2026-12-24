@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { delimiter, resolve, sep } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join, resolve, sep } from "node:path";
 
 /** What the pnpm script that runs this Tool sets, and no command in another repository may see. */
 const inherited =
@@ -49,4 +51,14 @@ export function runner(root: string): Run {
   const env = cleanEnv(root);
   return (command, args, cwd) =>
     spawnSync(command, args, { cwd, env, stdio: "inherit" }).status === 0;
+}
+
+/** What `body` returns for an empty directory, which is removed afterwards. */
+export function inTemporaryDirectory<Result>(body: (directory: string) => Result): Result {
+  const directory = mkdtempSync(join(tmpdir(), "new-app-"));
+  try {
+    return body(directory);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 }

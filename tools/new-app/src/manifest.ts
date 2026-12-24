@@ -1,7 +1,7 @@
 import type { Catalogs, Manifest, Unit } from "./sources.ts";
 
 /** The `skills` CLI that `bascripts skills sync` runs, at the version `agent-skills` syncs with. */
-const skillsCli = "1.10.0";
+export const skillsCli = "1.10.0";
 
 /** The Package whose `skills` field names the vendor skills of an app. */
 export const agentSkills = "@byarcadia-app/agent-skills";

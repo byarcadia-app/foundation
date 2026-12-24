@@ -21,10 +21,11 @@ export const setupSteps: Step[] = [install, format, skillsSync, mcpSetup];
  */
 export function setUp(app: string, steps: Step[], run: Run): string[] {
   const left: string[] = [];
+  let installFailed = false;
   for (const step of steps) {
-    const blocked = left.length > 0 && left[0] === command(install);
-    if (blocked || !run("pnpm", step.args, app)) {
+    if (installFailed || !run("pnpm", step.args, app)) {
       left.push(command(step));
+      installFailed ||= step === install;
     }
   }
   return left;
