@@ -1,5 +1,36 @@
 # @byarcadia-app/ui
 
+## 0.26.0
+
+### Minor Changes
+
+- fa84b69: **Breaking:** a `ScreenLayout` with `scrolls={false}` under a native header adds no top inset. The inset left an empty band under an opaque bar. Under a transparent bar, which is what iOS 26 draws by default, such a screen starts at the screen's top edge, so make its bar opaque or leave `scrolls` at its default.
+
+  ```diff
+    <Stack.Screen
+  -   options={{ headerShown: true }}
+  +   options={{ headerShown: true, headerTransparent: false }}
+    />
+  ```
+
+  Also fixed, and breaking nothing:
+
+  - `@byarcadia-app/ui/styles` centres the lines of every button label.
+  - `ScreenState.Title` grows as an iOS `title2` does, so iOS breaks fewer long words at the accessibility text sizes.
+
+### Patch Changes
+
+- b88533b: The `byarcadia-app-ui` skill says what an app wires for a native header and the status bar to follow light and dark: expo-router's `ThemeProvider` around the root `Stack`, and a `statusBarStyle` screen option. Without the theme a header stays light in dark mode, whatever `useBarOptions` colours. Without the option a scheme chosen in the app can leave the status bar black on a dark ground. No code changes. An app made from the Starter holds the wiring; an app that is set up already adds it as the skill shows.
+- df697b3: Above the default text size `Button` grows with a label that wraps. At HeroUI's fixed height iOS drops the lines it has no room for, so a label of two lines shows its first line alone.
+
+  - A label of one line keeps HeroUI's height below the accessibility text sizes, and at the default size nothing changes.
+  - Below the accessibility sizes a button that sets its own height, by class or in `style`, stays as it is. At them a height class shorter than HeroUI's own stops at HeroUI's.
+  - In a row with no `items-*` class a grown button stretches to the row's height, so give such a row `items-center`.
+
+  Nothing breaks: no export or prop changes.
+
+- af2b51c: The README is shorter. Its Exports table gives the exports of one job one row and lists `useBarMaterial`, and the `UiProviders` example of its Setup stands in `references/providers.md` of the Package skill. Nothing breaks: no export changes.
+
 ## 0.25.0
 
 ### Minor Changes
