@@ -40,13 +40,9 @@ has left behind.
 It needs macOS, and Chromium once: `pnpm dlx playwright@1.65.1 install chromium-headless-shell`, at
 the version the `store:shots` script names.
 
-It reads the Canvas's runtime from `.cache/canvas/`, which git ignores: add `.cache/` to `.gitignore`
-when it is not there. Fill it with the tools that read an artifact's files, and again after each
-change of the Board:
-
-1. `list_files` on the Canvas: save its reply as `.cache/canvas/files.json`.
-2. `read_file` of `artifact-type/dc-runtime.js`: save it, byte for byte, as
-   `.cache/canvas/artifact-type/dc-runtime.js`.
+It reads the Canvas's runtime from `.cache/canvas/`. Fill it by "The runtime cache" in the README of
+`@byarcadia-app/scripts`, and save `list_files` again after each change of the Board. Git has to
+ignore it: add `/.cache/` to `.gitignore` when it is not there.
 
 Then run `pnpm store:shots`. A refusal writes nothing and names its cause: a cache that is missing
 or old, a Board that is not the Canvas's, a Locale or a name that differs, an image at another size,

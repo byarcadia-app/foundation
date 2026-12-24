@@ -47,11 +47,12 @@ docs say so: name the difference and let the dev decide.
 - **The order sells.** Frame 1 is the main benefit, and the only one most people see. Frame 2 is
   what sets the app apart. Then one feature a frame, the strongest first.
 - **The last frame has no phone.** It closes the set with what is left when the phone is gone: the
-  thing the app gives, or the promise that earns trust.
+  thing the app gives, under a headline that sums up the app or earns trust.
 - **More than half of the frames show the app in use**, or [App Review refuses the
   set](https://developer.apple.com/help/app-review/guideline-reference/2-3-3-screenshots). Count
   strictly: a frame counts when a screen of the app is readable on it, and a widget, the Lock Screen
-  or the last frame does not. So a set of five needs three such frames.
+  or the last frame does not. So a set of four needs three such frames, and has no room for one that
+  shows only a widget.
 
 **A frame**
 
@@ -59,10 +60,10 @@ docs say so: name the difference and let the dev decide.
   benefit too many. It says what the person gets, in short words, in the same place and type in
   every frame.
 - **One real thing leaves the phone.** A card, a chart, a row, a widget, a notification: one part of
-  the screen under it, the one the headline speaks of, lifted out over the phone's edge and clearly
-  larger than inside. Two lifted things compete, and none leaves a plain screenshot. It holds what
-  the app really draws, never an ornament. In the last frame, where there is no phone, it stands
-  alone.
+  the screen under it, be that the app, the Home Screen or the Lock Screen: the part the headline
+  speaks of, lifted out over the phone's edge and clearly larger than inside. Two lifted things
+  compete, and none leaves a plain screenshot. It holds what the app really draws, never an
+  ornament. In the last frame, where there is no phone, it stands alone.
 - **No empty screens.** Each screen is full of believable data of one person, with numbers that
   agree from frame to frame and the names, dates, clock and units of the Locale. The set keeps to
   one place and one day, unless a frame's headline is about another.
@@ -118,9 +119,9 @@ sell it.
 
 ## 2. Agree on the storyboard
 
-Give the dev one table before drawing, in the source language: the app's `fallbackLanguage`, in the
-first Locale of `listing.json` that speaks it. Words are cheap to change, and a drawn set in four
-languages is not.
+Give the dev one table before drawing, in the source language as `byarcadia-app-copy` settles it.
+Where two Locales speak that language, take the first in `listing.json`. Words are cheap to change,
+and a drawn set in four languages is not.
 
 | #   | headline | the screen and its data | what leaves the phone |
 | --- | -------- | ----------------------- | --------------------- |
@@ -165,13 +166,16 @@ Check the exported PNGs, not the Board:
 3. **The files.** `pnpm exec bascripts store shots --offline`.
 4. **The sizes, against App Store Connect.** `pnpm store:shots-sync`, without a flag, only prints a
    plan: it asks App Store Connect which sizes it takes now, and refuses when one of ours is not
-   among them. Before the app has a version there to plan for, find each size among the `dimensions`
-   of the `imageSpecs` that `asc asset-library specs` prints, and run the plan before the upload.
+   among them. It asks for the portrait size of an iPhone Duo set alone, so look a landscape set up
+   yourself: `asc asset-library specs` prints `imageSpecs`, and one of them has to hold 2853 × 2007
+   in its `dimensions` and `APP_SCREENSHOT` in its `compatiblePlacementTypes`. Before the app has a
+   version there to plan for, look every size up this way, and run the plan before the upload.
 
-Mend what breaks a rule on the Board and export again.
+Mend what breaks a rule on the Board and export again. When the dev only asked whether the images
+are ready, the answer ends here, with the breaks listed and nothing changed.
 
-Done when every image has passed each rule, copy has answered for every Locale, and the sizes stand
-in App Store Connect's own list.
+Done when every image has passed each rule or has its break listed for the dev, copy has answered
+for every Locale, and the sizes stand in App Store Connect's own list.
 
 ## 6. The dev looks and approves
 
