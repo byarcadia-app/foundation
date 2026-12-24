@@ -79,7 +79,7 @@ follow, in this order:
 | `## Install`     | the `pnpm add` line                                                                                                                         |
 | `## Peers`       | the table of peer dependencies and their ranges                                                                                             |
 | `## Setup`       | the app installs and initializes the vendor SDK once, then passes it in ([ADR 0007](../adr/0007-the-consumer-app-owns-every-vendor-sdk.md)) |
-| `## Exports`     | a table with a row per export: its name, one sentence on what it does, and a link to its Topic file                                         |
+| `## Exports`     | a table of every export: its name, one sentence on what it does, and a link to its Topic file; exports of one job may share a row           |
 | `## Errors`      | each error the Package throws or passes to `onError`: whether the app reports it or shows it, and the message                               |
 | `## Testing`     | one paragraph on what an app's tests use, the `./testing` entry or a fake of their own, and a link to the Topic file that shows it          |
 | `## Agent skill` | the skill the tarball ships                                                                                                                 |
