@@ -13,6 +13,41 @@ the press scale with them, and a button of the Package dims while pressed instea
 renders a provider of its own between these renders `UiProvider` itself, inside
 `HeroUINativeProvider`, which renders inside `KeyboardProvider`.
 
+The app renders `UiProviders` once, in its root layout:
+
+```tsx
+// src/providers/ui-providers.tsx
+import { UiProviders as Providers } from "@byarcadia-app/ui";
+import * as Blur from "expo-blur";
+import * as GlassEffect from "expo-glass-effect";
+import { router } from "expo-router";
+import { HeaderShownContext } from "expo-router/react-navigation";
+import * as Symbols from "expo-symbols";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+import { captureException } from "@/infra/error-reporting";
+import { haptics } from "@/infra/haptics";
+
+export function UiProviders({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+
+  return (
+    <Providers
+      haptics={haptics}
+      glassEffect={GlassEffect}
+      symbols={Symbols}
+      blur={Blur}
+      router={router}
+      headerShownContext={HeaderShownContext}
+      labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
+      onError={captureException}>
+      {children}
+    </Providers>
+  );
+}
+```
+
 The safe-area insets come from HeroUI: `HeroUINativeProvider` renders a `SafeAreaListener` that
 feeds them to Uniwind, inside the `SafeAreaProvider` expo-router mounts. The app adds no inset
 wiring of its own, and never mounts a `SafeAreaProvider`.
