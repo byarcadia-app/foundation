@@ -12,7 +12,8 @@
     "mcp:setup": "bascripts mcp setup",
     "references:setup": "dw-sdlc references setup",
     "references:sync": "dw-sdlc references sync",
-    "skills:sync": "mkdir -p .claude/skills && for dir in .agents/skills/*/; do name=$(basename \"$dir\"); test -e \".claude/skills/$name\" || ln -s \"../../.agents/skills/$name\" \".claude/skills/$name\"; done && bascripts skills sync",
+    "skills:link": "mkdir -p .claude/skills; for dir in .agents/skills/*/; do name=$(basename \"$dir\"); test -e \".claude/skills/$name\" || ln -s \"../../.agents/skills/$name\" \".claude/skills/$name\"; done",
+    "skills:sync": "pnpm skills:link && bascripts skills sync",
     "generate:types": "bascripts types",
     "lint": "oxlint --type-aware --disable-nested-config",
     "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
@@ -20,7 +21,7 @@
     "format:fix": "oxfmt --disable-nested-config .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepare": "if [ -z \"$CI\" ] && [ -e .git ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi"
+    "prepare": "if [ -e .git ]; then pnpm skills:link; if [ -z \"$CI\" ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi; fi"
   },
   "dependencies": {
     "@byarcadia-app/database": "workspace:*",
