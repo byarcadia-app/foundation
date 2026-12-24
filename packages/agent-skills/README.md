@@ -1,9 +1,10 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and three skills of its own: one holds the design rules every app shares, one says where the
-app's rules win over a vendor's, and one sets up a new app on the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
-`skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
+commit, and four skills of its own: one holds the design rules every app shares, one takes the dev's
+remarks to tickets and to a verdict on each, one says where the app's rules win over a vendor's, and
+one sets up a new app on the stack. The Package holds no runtime code: the app installs it as a dev
+dependency, and the `skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -61,8 +62,9 @@ and its `agents-map` Check reads the links to them.
 
 ## Agent skill
 
-The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-stack-rules/` and
-`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
+`skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and
+the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ### byarcadia-app-design
 
@@ -78,6 +80,21 @@ a Board or builds a screen:
 An app keeps only its exceptions, in its own design rules, and those win. The skill links to
 `apple-design`, `animate-expo`, `find-animation-opportunities` and `learn-taste` rather than
 repeating them.
+
+### byarcadia-app-feedback
+
+The way from a rough list of remarks to a verdict on each, `skills/byarcadia-app-feedback/`, for the
+agent the dev hands the list to:
+
+- each remark gets a number, its screen and its Board, and the dev sees that list first;
+- research comes next, on the app's other screens too, then questions, then one issue that records
+  the round;
+- a ticket changes the Board and the code together;
+- a remark that holds for every app becomes a Foundation issue labelled `needs-triage`;
+- after the merge a fresh agent answers fixed, partly or not fixed for each remark, on screenshots.
+
+It asks through the `grilling` and `domain-modeling` skills and ends by naming `/to-tickets`, which
+only the dev starts. An app copied from the Starter has all three.
 
 ### byarcadia-app-stack-rules
 
