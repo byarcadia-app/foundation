@@ -85,7 +85,37 @@ function packed(root: string, units: Unit[], destination: string): Overrides {
 
 type AppToCheck = { target: string; analytics: boolean; tarballs: Overrides };
 
-/** Makes an app from the Starter of HEAD that installs `tarballs`, and runs its Gate. */
+/** Who signs the app's first commit, which no settings of the machine may stop. */
+const author = [
+  "user.name=new-app",
+  "user.email=new-app@example.com",
+  "commit.gpgsign=false",
+].flatMap((setting) => ["-c", setting]);
+
+/**
+ * Whether the install turned the app's git hooks on, and they pass its first commit with nothing to
+ * fix: a hook's fix would hide the file from the Gate.
+ */
+function commits(run: Run, app: string): boolean {
+  if (git(app, ["config", "--default", "", "--get", "core.hooksPath"]) !== ".husky/_") {
+    console.error("The install left the app's git hooks off.");
+    return false;
+  }
+  if (!run("git", ["add", "--all"], app)) {
+    return false;
+  }
+  const staged = git(app, ["write-tree"]);
+  const message = "chore: start the app from the Starter";
+  return (
+    run("git", [...author, "commit", "--quiet", "--message", message], app) &&
+    git(app, ["rev-parse", "HEAD^{tree}"]) === staged
+  );
+}
+
+/**
+ * Makes an app from the Starter of HEAD that installs `tarballs`, makes its first commit and runs its
+ * Gate.
+ */
 function passesGate(root: string, run: Run, { target, analytics, tarballs }: AppToCheck): boolean {
   const names = new Set(
     unitsOfApp(root, "HEAD", { analytics }).map(({ manifest }) => manifest.name),
@@ -103,13 +133,13 @@ function passesGate(root: string, run: Run, { target, analytics, tarballs }: App
     console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
     return false;
   }
-  return run("pnpm", ["run", "check"], target);
+  return commits(run, target) && run("pnpm", ["run", "check"], target);
 }
 
 /**
  * Builds and packs the Packages and Tools of HEAD, makes an app without analytics and one with it
  * from the Starter of HEAD, each installing them in place of the published ones, and runs each app's
- * Gate. It removes the apps either way.
+ * first commit and Gate. It removes the apps either way.
  */
 export function checkNewApp(root: string, run: Run): boolean {
   // A tarball holds the `dist` the build writes.
