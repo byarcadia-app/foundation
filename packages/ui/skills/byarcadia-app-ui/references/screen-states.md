@@ -59,13 +59,15 @@ Put it in the screen's `ScreenLayout`, which takes the safe-area insets; `Screen
 inset of its own.
 
 ```tsx
-<ScreenLayout padding="standalone">
+<ScreenLayout padding="standalone" scrolls={false}>
   <NoRemarks onAdd={add} />
 </ScreenLayout>
 ```
 
-Under a native header, `ScreenLayout` does not grow its content, so pass
-`contentContainerClassName="grow"` to it, and the state stands in the middle of the screen.
+With `scrolls={false}` the screen stands still and the state fills it, centred. The state is its own
+scroll view, so large text still scrolls. Under a native header this holds for an opaque bar only
+([Native headers](screen-layout.md#native-headers)). Under a large title or a transparent bar, leave
+`scrolls` at its default: the state stands at the top of the content, at its own height.
 
 ### A part of a screen
 
@@ -77,12 +79,15 @@ content `grow` to centre the state in the whole list.
   data={remarks}
   renderItem={renderRemark}
   contentContainerClassName="grow"
+  keyboardShouldPersistTaps="handled"
   ListEmptyComponent={<NoRemarks onAdd={add} />}
 />
 ```
 
+A list under a search field needs `keyboardShouldPersistTaps="handled"`: with React Native's default,
+the list takes the first tap to hide the keyboard, before the state's action sees it.
+
 ### Large text
 
 The state is a scroll view: where its room is less than its content, as at the accessibility text
-sizes, the person scrolls to the actions. The texts grow with Dynamic Type, with no cap. A tap on an
-action lands while the keyboard is up, as under a search field with no results.
+sizes, the person scrolls to the actions. The texts grow with Dynamic Type, with no cap.
