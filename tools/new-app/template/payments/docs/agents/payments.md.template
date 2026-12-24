@@ -1,6 +1,8 @@
 ## The wiring
 
 - `configurePayments()` configures RevenueCat once, at module scope in the root layout, with `EXPO_PUBLIC_REVENUECAT_KEY`: RevenueCat's public iOS key, `appl_…`, or in a development build the Test Store's, `test_…`. A Release build refuses a Test Store key and reports it as `payments.configure`.
+- The Test Store has products of its own. Create one there for each row above and attach it to the same package, or a development build finds no offer.
+- A preview build sells nothing: it refuses a Test Store key, and its bundle id, `….preview`, is no app of RevenueCat.
 - Without a key the app runs and sells nothing: `usePayments().initError` is set and no offer loads.
 - `src/providers/payments-provider.tsx` mounts the provider over every screen, with the entitlement that `ENTITLEMENT` in `src/infra/payments/` names.
 - `reportPayments` sends a failure to Sentry by the Package's policy, which lets an offline read and a missing key pass.

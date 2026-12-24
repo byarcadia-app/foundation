@@ -15,8 +15,8 @@ Both subscriptions go in one group. Their prices are set in App Store Connect: `
 
 ## The paywall
 
-The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app.
+The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app. `usePaywall` closes and opens a link only with the `onClose`, `termsUrl` and `privacyUrl` it is given.
 
-- `usePaywall({ variant: "main", monthlyOffer, annualOffer })` holds the chosen plan, the annual one at first, and buys, restores, closes and opens Terms and Privacy.
-- `annualHasTrial` is `true` while this person can still get the free trial: promise it only then.
-- `annualDiscountPercentage` is what the annual plan saves over a year of the monthly one.
+- `usePaywall({ variant: "main", monthlyOffer, annualOffer, onClose, termsUrl, privacyUrl })` holds the chosen plan, the annual one at first, and buys, restores, closes and opens Terms and Privacy.
+- `useOfferings().annualHasTrial` is `true` while this person can still get the free trial: promise it only then.
+- `useOfferings().annualDiscountPercentage` is what the annual plan saves over a year of the monthly one.

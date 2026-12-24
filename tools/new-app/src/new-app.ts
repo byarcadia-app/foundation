@@ -74,7 +74,7 @@ export function newApp(
       `The last release, ${describe(release)}, holds no starter/. Nothing is written: an app can be made once a release holds it.`,
     );
   }
-  const missing = missingOption(root, release.commit, options);
+  const missing = missingOption(options, { root, ref: release.commit });
   if (missing !== undefined) {
     throw new Error(
       `The last release, ${describe(release)}, holds no ${missing} option. Nothing is written: --${missing} works once a release holds it.`,

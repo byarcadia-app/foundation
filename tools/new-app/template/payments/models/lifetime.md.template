@@ -14,7 +14,7 @@ Its prices go in `store/pricing/prices.json`, with the product's App Store Conne
 
 ## The paywall
 
-The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app.
+The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app. `usePaywall` closes and opens a link only with the `onClose`, `termsUrl` and `privacyUrl` it is given.
 
 - **Buy**: `purchase(lifetimeOffer, "lifetime")` of `usePurchaseFlow<"paywall">("paywall")`.
-- **Restore, close, Terms and Privacy**: `usePaywall({ variant: "main" })`. Its `handlePurchasePackage` buys a monthly or an annual plan, so this app never calls it.
+- **Restore, close, Terms and Privacy**: `usePaywall({ variant: "main", onClose, termsUrl, privacyUrl })`. Its `handlePurchasePackage` buys a monthly or an annual plan, so this app never calls it.

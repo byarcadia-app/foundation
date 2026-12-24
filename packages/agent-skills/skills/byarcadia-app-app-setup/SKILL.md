@@ -105,9 +105,11 @@ takes its host in `src/infra/analytics/index.ts`.
 
 With `--payments`, the dev creates a RevenueCat project with the entitlement `Pro`, and in it an App
 Store app with the bundle id of step 1. The project has a Test Store key, `test_…`, for development
-builds, and the App Store app a public key, `appl_…`, for the others. `references/store-setup.md` of
-the app's `byarcadia-app-payments` skill walks through it. An entitlement of another name goes in
-`ENTITLEMENT` of `src/infra/payments/payments.ts`.
+builds, and the App Store app a public key, `appl_…`, for production. The Test Store has products of
+its own: the dev creates one there for each row of the table in the app's `docs/agents/payments.md`
+and attaches it to the same package, so a development build sells before App Store Connect holds
+anything. `references/store-setup.md` of the app's `byarcadia-app-payments` skill walks through the
+project. An entitlement of another name goes in `ENTITLEMENT` of `src/infra/payments/payments.ts`.
 
 Done when the dev has the DSN, the token and, for what the app was made with, the PostHog project key
 and both RevenueCat keys.
@@ -117,17 +119,18 @@ and both RevenueCat keys.
 The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
 environments of the Expo dashboard:
 
-| variable                      | value                                                                                                             | `.env.local` | EAS environments                 | visibility |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | ---------- |
-| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally                                                                     | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                                                                                           | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…`                                                                 | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_REVENUECAT_KEY`  | `--payments` only: `test_…` locally and in development, `appl_…` in preview and production, never a secret `sk_…` | yes          | development, preview, production | plaintext  |
-| `SENTRY_AUTH_TOKEN`           | the organization auth token                                                                                       | no           | preview, production              | secret     |
+| variable                      | value                                                                                                 | `.env.local` | EAS environments                 | visibility |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | ---------- |
+| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally                                                         | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                                                                               | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…`                                                     | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_REVENUECAT_KEY`  | `--payments` only: `test_…` locally and in development, `appl_…` in production, never a secret `sk_…` | yes          | development, production          | plaintext  |
+| `SENTRY_AUTH_TOKEN`           | the organization auth token                                                                           | no           | preview, production              | secret     |
 
 An `EXPO_PUBLIC_*` key is optional: without it its feature is off, and a preview or production build
-on EAS names it in its log. A Release build refuses a Test Store key, so a preview build with one
-sells nothing. The key of a Package the app adds later comes with that Package's skill.
+on EAS names it in its log. A preview build takes no RevenueCat key and sells nothing: it refuses a
+Test Store key, and its bundle id, `<id>.preview`, is no app of RevenueCat. The key of a Package the
+app adds later comes with that Package's skill.
 
 Done when the dev says, for each row, that the key is in or left for later.
 

@@ -1,38 +1,30 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
 
-import { commit, directory, git, read, starterRepository, write } from "#test/fixture.ts";
+import {
+  appWith,
+  commit,
+  directory,
+  filesWith,
+  git,
+  read,
+  starterRepository,
+  write,
+} from "#test/fixture.ts";
 
 import { newApp } from "./new-app.ts";
-import type { Options } from "./new-app.ts";
 
-/** Makes an app from this checkout's Starter with the options given. */
-function appWith(options: Omit<Options, "path">): string {
-  const app = join(directory(), "daylight-arc");
-  newApp(starterRepository(), { path: app, ...options });
-  return app;
-}
-
-/** The files of `app` that match `pattern`, but the third-party skills, whose examples sell things. */
-function filesWith(app: string, pattern: string): { status: number | null; files: string } {
-  const { status, stdout } = spawnSync(
-    "git",
-    ["grep", "--untracked", "-liIE", pattern, "--", ".", ":(exclude).agents"],
-    { cwd: app, encoding: "utf8" },
-  );
-  return { status, files: stdout };
-}
-
-// `git grep` exits 1 when no file matches, and higher when it cannot search.
-const nowhere = { status: 1, files: "" };
+// The third-party skills, whose examples sell things, are no part of the option.
+const ownFiles = [".", ":(exclude).agents"];
 
 test.each([{ analytics: false }, { analytics: true }])(
   "without the option the app holds no trace of a purchase, with %j",
   (options) => {
-    expect(filesWith(appWith(options), "payments|purchase|revenue_?cat|paywall")).toEqual(nowhere);
+    expect(filesWith(appWith(options), "payments|purchase|revenue_?cat|paywall", ownFiles)).toEqual(
+      [],
+    );
   },
 );
 
@@ -72,7 +64,7 @@ test("with it, the app's catalogue, lint and Task Router know what it holds", ()
 });
 
 test("without analytics, an app that sells holds nothing of analytics", () => {
-  expect(filesWith(appWith({ payments: "lifetime" }), "analytics|posthog")).toEqual(nowhere);
+  expect(filesWith(appWith({ payments: "lifetime" }), "analytics|posthog")).toEqual([]);
 });
 
 test("with analytics too, each purchase event reaches the app's event registry", () => {

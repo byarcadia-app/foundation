@@ -856,7 +856,7 @@
       "id": "new-app-payments",
       "name": "pnpm new-app --payments",
       "group": "new-app",
-      "summary": "Wires @byarcadia-app/payments into the copy of the Starter, with a doc of the products, offerings and paywall fields of how the app earns",
+      "summary": "Wires @byarcadia-app/payments into the copy of the Starter, with a doc of what the app sells and its paywall reads",
       "code": [
         "tools/new-app/src/options.ts",
         "tools/new-app/template/payments",
@@ -872,7 +872,7 @@
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",
-      "summary": "Makes an app with no option and one with analytics and purchases from the Starter of a pull request, and runs each one's Gate",
+      "summary": "Makes an app with no option and one with every option from the Starter of a pull request, and runs each one's Gate",
       "code": [
         "tools/new-app/src/check.ts",
         "tools/new-app/src/check-cli.ts",

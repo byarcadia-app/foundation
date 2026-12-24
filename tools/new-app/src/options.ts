@@ -85,11 +85,13 @@ function additionsOf({ analytics = false, payments }: AppOptions): Addition[] {
   ];
 }
 
+/** The repository, and the commit of it an app is read from. */
+type Source = { root: string; ref: string };
+
 /** The option of `options` that `ref` does not hold, by the name of its flag. */
 export function missingOption(
-  root: string,
-  ref: string,
   { analytics = false, payments }: AppOptions,
+  { root, ref }: Source,
 ): string | undefined {
   if (analytics && !holds(root, ref, analyticsEdits)) {
     return "analytics";
@@ -98,9 +100,6 @@ export function missingOption(
 }
 
 const editsSchema = z.array(z.object({ file: z.string(), at: z.string(), becomes: z.string() }));
-
-/** The repository, and the commit of it an app is read from. */
-type Source = { root: string; ref: string };
 
 /** Applies each edit of the file `edits`: text the app holds once, and what takes its place. */
 function applyEdits(directory: string, edits: string, { root, ref }: Source): void {

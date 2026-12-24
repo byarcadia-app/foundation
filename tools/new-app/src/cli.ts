@@ -24,7 +24,7 @@ function paymentsNotice(app: string): string {
   return [
     `The app sells nothing until it has its RevenueCat key and its products:`,
     `  ${app}/.env.local: EXPO_PUBLIC_REVENUECAT_KEY, as .env.example names it`,
-    `  each EAS environment that eas.json builds in: the same variable, a Test Store key in development only`,
+    `  the EAS environments: the same variable, a Test Store key in development and the public one in production`,
     `  ${app}/docs/agents/payments.md: the products and the offerings to create`,
   ].join("\n");
 }

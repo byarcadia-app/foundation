@@ -24,8 +24,8 @@ The command checks the name, the bundle id, the value of `--payments` and the pa
 all it needs before it writes, so a refusal writes no app. Its steps:
 
 1. fetch the tags of `origin`, take the release with the newest commit among the `@byarcadia-app/*`
-   tags, and name it. A release that holds no `starter/`, or not an option
-   the command is given, stops the command.
+   tags, and name it. A release that lacks `starter/`, or an option the
+   command is given, stops it.
 2. copy the files git holds under `starter/` at that release, and write the published version of
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
    `catalog:`.
@@ -71,12 +71,12 @@ EAS environment the app builds in. The app sends to PostHog's EU host.
 `--payments` makes the app with [`@byarcadia-app/payments`](../../packages/payments/README.md), and
 its value says how the app earns:
 
-| value                 | offering `default`                          | offering `rescue`        |
-| --------------------- | ------------------------------------------- | ------------------------ |
-| `lifetime`            | one Non-Consumable                          | none                     |
-| `lifetime-rescue`     | one Non-Consumable                          | a cheaper Non-Consumable |
-| `subscription`        | monthly and annual, the trial on the annual | none                     |
-| `subscription-rescue` | monthly and annual, the trial on the annual | a cheaper annual         |
+| value                 | offering `default`                                         | offering `rescue`     |
+| --------------------- | ---------------------------------------------------------- | --------------------- |
+| `lifetime`            | one Lifetime unlock                                        | none                  |
+| `lifetime-rescue`     | one Lifetime unlock                                        | a cheaper one         |
+| `subscription`        | a monthly and an annual plan, the free trial on the annual | none                  |
+| `subscription-rescue` | a monthly and an annual plan, the free trial on the annual | a cheaper annual plan |
 
 Without it the app holds no purchase code, dependency or key. With it, the app also holds:
 
