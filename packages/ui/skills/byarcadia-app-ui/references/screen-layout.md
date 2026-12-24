@@ -86,6 +86,10 @@ whose content fits stays still. Elsewhere the content fills the view, and a chil
 screen then scrolls by iOS's insets. A screen that must fill and stay still takes `scrolls={false}`,
 under an opaque bar only: iOS insets no content there, so a transparent bar would cover its top.
 
+On iOS 26 and later expo-router draws a bar transparent unless the screen's options set
+`headerTransparent: false` or give the header a background colour, so `headerShown: true` alone is
+no opaque bar.
+
 A large title collapses only when the scroll view is the screen's first view, and only iOS can show
 it: check from a cold launch, since Fast Refresh can remount a screen into a state that collapses.
 A screen with a `background` or a flow `header` does not collapse a large title: each is drawn ahead
@@ -110,8 +114,9 @@ becomes a 16 pt gap, and the footer takes the inset:
 | `step`       | a page inside that pager, 24 pt in | `px-6 pb-safe-offset-8`                   | `pb-4`         | `px-6 pt-4 pb-safe-or-6`      | `bottom-safe-offset-8`  |
 | `sheet`      | a page sheet                       | `px-4 pb-safe-offset-8`                   | `pb-4`         | `px-4 pt-4 pb-safe-or-4`      | `bottom-safe-offset-8`  |
 
-- Under a native header, the content of a scroll view takes no top inset. Its bottom inset becomes
-  `pb-24` for `tabbed`, none for `pager` and `pb-8` for the rest.
+- Under a native header, the content takes no top inset. The bottom inset of a scroll view's content
+  becomes `pb-24` for `tabbed`, none for `pager` and `pb-8` for the rest; under `scrolls={false}`
+  the content keeps the shape's bottom inset.
 - `pager` has no gutter and no bottom inset: padding between a route's root and its pager breaks
   the pages' edge-to-edge layout. Its footer carries the gutter instead. Each page takes `step`.
 - `step` has no top inset: the header above its pager took it.
