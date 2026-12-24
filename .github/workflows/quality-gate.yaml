@@ -80,7 +80,7 @@ jobs:
       # on a local layer that jq writes from `.ai/agentic.config.json`: every Step and Check, the
       # format, lint, type check, tests and build on what the copy adds. A Step renamed in the
       # config only runs in full here, and a project name that matches nothing fails. The Metro
-      # export of the packed Packages is no Step: the release workflow runs it.
+      # export of the packed Packages is no Step: `release.yaml` and `bundle-check.yaml` run it.
       #
       # A pull request that changes files only in Packages and `.changeset/` skips the second check:
       # the template uses no Package, and the Steps judge each unit apart. The step runs `bash -e`

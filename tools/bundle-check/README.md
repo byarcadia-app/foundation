@@ -1,9 +1,10 @@
 # @byarcadia-app/bundle-check
 
-The check the release runs, which bundles the public Packages with Metro, as a Consumer App's build
-does. The tests run each Package on Node against fakes at the native boundary, so they
-never see how Metro resolves what npm serves. This check packs each public Package and bundles the
-tarballs for iOS. The Gate does not run it: a pull request pays for no Metro export.
+The check that bundles the public Packages with Metro, as a Consumer App's build does. The tests
+run each Package on Node against fakes at the native boundary, so they never see how Metro resolves
+what npm serves. This check packs each public Package and bundles the tarballs for iOS. The release
+runs it, and so does a pull request that changes `ui` ([When it runs](#when-it-runs)). The Gate
+does not run it.
 
 The Tool is private and never packed: `pnpm bundle-check` runs `src/cli.ts` with Node, which strips
 the types.
@@ -12,12 +13,11 @@ the types.
 
 ```sh
 pnpm build
-pnpm bundle-check        # the check the release runs
-pnpm bundle-check:test   # the Tool's own tests that run Metro, which the release runs too
+pnpm bundle-check        # the check the release and some pull requests run
+pnpm bundle-check:test   # the Tool's own tests that run Metro, which the release runs
 ```
 
-`.github/workflows/release.yaml` runs both after `pnpm check` and before it packs, so a failure
-stops the publish. `pnpm test` leaves out the tests that run Metro (`*.metro.test.ts`).
+`pnpm test` leaves out the tests that run Metro (`*.metro.test.ts`).
 
 It takes no arguments: given one, it prints its usage and exits 2. It runs after the build, since
 a tarball holds the `dist` the build writes. Then it:
@@ -34,6 +34,16 @@ a tarball holds the `dist` the build writes. Then it:
    way.
 
 A `./testing` entry stays out of the app: it runs on Node, in a Consumer App's tests.
+
+## When it runs
+
+- `.github/workflows/release.yaml` runs `pnpm bundle-check` and `pnpm bundle-check:test` after
+  `pnpm check` and before it packs, so a failure stops the publish.
+- `.github/workflows/bundle-check.yaml` runs `pnpm build` and `pnpm bundle-check` on a pull request
+  that is no draft, beside the Gate, when the pull request changes one of its `paths`: `ui`, the
+  config its build reads, this Tool and the shared code it runs (tests aside), the root
+  `package.json`, the pnpm catalog or lockfile, or that workflow. Its check is not required to
+  merge: a required check that a path filter skips stays pending.
 
 ## The fixture
 

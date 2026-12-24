@@ -133,8 +133,8 @@ jobs:
         run: pnpm check
 
       # Metro bundles the tarballs of the public Packages as a Consumer App would, and the Tool's
-      # own tests that run Metro follow. A pull request skips both; here a failure stops the release
-      # before the pack and the publish.
+      # own tests that run Metro follow. A pull request runs the first only when `bundle-check.yaml`
+      # picks it; here a failure stops the release before the pack and the publish.
       - name: 📱 Bundle the packed Packages
         run: |
           pnpm bundle-check
