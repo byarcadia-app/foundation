@@ -1087,6 +1087,14 @@
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/settings.md#crashscreen"]
     },
     {
+      "id": "ui-screen-state",
+      "name": "ScreenState",
+      "group": "ui",
+      "summary": "The look of a Screen State: a drawing, a title, a description and actions, the app's own, in a scroll view",
+      "code": ["packages/ui/src/screen-state/screen-state.tsx"],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-states.md#screenstate"]
+    },
+    {
       "id": "ui-haptics",
       "name": "createHaptics and the seven calls",
       "group": "ui",

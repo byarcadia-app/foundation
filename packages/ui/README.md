@@ -107,6 +107,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
 | `ScrollHeader` | Blurs a header over content. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
+| `ScreenState` | Draws a Screen State from parts. | [state] |
 | `IconButton` | Draws a glass icon button. | [btn] |
 | `CapsuleButton` | Draws a glass word button. | [btn] |
 | `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
@@ -117,8 +118,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `goBackOrHome` | Goes back, or home. | [btn] |
 | `useGoBackOrHome` | Binds goBackOrHome to the router. | [btn] |
 | `useAlerts` | Gives alerts with the labels. | [alert] |
-| `showNotice` | Shows a native notice. | [alert] |
-| `showDestructiveConfirm` | Confirms a destructive act. | [alert] |
+| `showNotice`, `showDestructiveConfirm` | Show a native alert. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast` | Offers to undo a removal. | [alert] |
 | `UNDO_MS` | Sets the undo toast's time. | [alert] |
@@ -157,17 +157,16 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `createColorScheme` | Stores and paints the colour scheme. | [color] |
 | `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |
 | `usePaletteColor`, `usePaletteColors` | Read theme colours for a native prop. | [color] |
-| `useReduceMotion` | Reads Reduce Motion, live. | [a11y] |
-| `useReduceTransparency` | Reads Reduce Transparency, live. | [a11y] |
+| `useReduceMotion`, `useReduceTransparency` | Read each setting, live. | [a11y] |
 | `ReduceMotionBridge` | Keeps Reanimated's setting live. | [a11y] |
-| `useIsAx` | Tells an accessibility text size. | [type] |
-| `useStacked` | Tells when a row's values stack. | [type] |
+| `useIsAx`, `useStacked` | Lay out for large text. | [type] |
 | `springConfig`, `springStep`, `isAtRest` | Move by a spring. | [type] |
 | `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move a view that appears, waits or succeeds. | [motion] |
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
 [opts]: skills/byarcadia-app-ui/references/native-options.md
+[state]: skills/byarcadia-app-ui/references/screen-states.md
 [btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
 [alert]: skills/byarcadia-app-ui/references/alerts-and-writes.md
 [set]: skills/byarcadia-app-ui/references/settings.md

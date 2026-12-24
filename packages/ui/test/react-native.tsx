@@ -328,19 +328,22 @@ export function ScrollView({
   contentContainerClassName,
   contentInsetAdjustmentBehavior,
   alwaysBounceVertical,
+  keyboardShouldPersistTaps,
 }: {
   children?: ReactNode;
   className?: string;
   contentContainerClassName?: string;
   contentInsetAdjustmentBehavior?: string;
   alwaysBounceVertical?: boolean;
+  keyboardShouldPersistTaps?: string;
 }): ReactElement {
   return (
     <div
       className={className}
       data-testid="native-scroll-view"
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
-      data-always-bounce-vertical={alwaysBounceVertical}>
+      data-always-bounce-vertical={alwaysBounceVertical}
+      data-keyboard-should-persist-taps={keyboardShouldPersistTaps}>
       <div className={contentContainerClassName}>{children}</div>
     </div>
   );
