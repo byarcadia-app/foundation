@@ -3,7 +3,8 @@
     "**/references/*/CLAUDE.md",
     "**/references/*/**/CLAUDE.md",
     "**/references/*/AGENTS.md",
-    "**/references/*/**/AGENTS.md"
+    "**/references/*/**/AGENTS.md",
+    "**/starter/CLAUDE.md"
   ],
   "enabledPlugins": {
     "dw-solo@dw-solo-skills": false,
