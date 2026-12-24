@@ -20,18 +20,19 @@ pnpm expo install expo-blur expo-application
 
 ## Peers
 
-| peer dependency                    | version |
-| ---------------------------------- | ------- |
-| `heroui-native`                    | ^1.0.0  |
-| `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.88 |
-| `react-native-gesture-handler`     | ^3.0.0  |
+<!-- oxfmt-ignore -->
+| peer dependency | version |
+| --- | --- |
+| `heroui-native` | ^1.0.0 |
+| `react` | ^19.0.0 |
+| `react-native` | >= 0.88 |
+| `react-native-gesture-handler` | ^3.0.0 |
 | `react-native-keyboard-controller` | ^1.21.0 |
-| `react-native-reanimated`          | ^4.0.0  |
-| `react-native-safe-area-context`   | ^5.0.0  |
-| `react-native-worklets`            | >=0.5.0 |
-| `uniwind`                          | ^1.0.0  |
-| `zod`                              | ^4.0.0  |
+| `react-native-reanimated` | ^4.0.0 |
+| `react-native-safe-area-context` | ^5.0.0 |
+| `react-native-worklets` | >=0.5.0 |
+| `uniwind` | ^1.0.0 |
+| `zod` | ^4.0.0 |
 
 Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
 
@@ -55,48 +56,15 @@ Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Packa
 ```
 
 Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once in the root layout,
-in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
-
-```tsx
-// src/providers/ui-providers.tsx
-import { UiProviders as Providers } from "@byarcadia-app/ui";
-import * as Blur from "expo-blur";
-import * as GlassEffect from "expo-glass-effect";
-import { router } from "expo-router";
-import { HeaderShownContext } from "expo-router/react-navigation";
-import * as Symbols from "expo-symbols";
-import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-
-import { captureException } from "@/infra/error-reporting";
-import { haptics } from "@/infra/haptics";
-
-export function UiProviders({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
-
-  return (
-    <Providers
-      haptics={haptics}
-      glassEffect={GlassEffect}
-      symbols={Symbols}
-      blur={Blur}
-      router={router}
-      headerShownContext={HeaderShownContext}
-      labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
-      onError={captureException}>
-      {children}
-    </Providers>
-  );
-}
-```
+in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`.
+`references/providers.md` of the Package skill shows the file.
 
 ## Exports
 
 <!-- oxfmt-ignore -->
 | export | what it does | docs |
 | --- | --- | --- |
-| `UiProviders` | Nests the root's providers. | [root] |
-| `UiProvider` | Hands the app's modules in. | [root] |
+| `UiProviders`, `UiProvider` | Nest the root's providers, or hand the app's modules in. | [root] |
 | `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
 | `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
@@ -105,63 +73,38 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
 | `ScrollHeader` | Blurs a header over content. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
-| `ScreenState` | Draws a Screen State from parts. | [state] |
-| `QueryScreenState` | Picks a state from a query. | [state] |
-| `IconButton` | Draws a glass icon button. | [btn] |
-| `CapsuleButton` | Draws a glass word button. | [btn] |
-| `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
+| `ScreenState`, `QueryScreenState` | Draw a Screen State, or pick one from a query. | [state] |
+| `IconButton`, `CapsuleButton`, `GlassChromeDisc` | Draw a glass icon button, word button or bare disc. | [btn] |
 | `useLiquidGlass` | Tells whether glass renders. | [btn] |
 | `IconSymbol` | Draws an SF Symbol. | [btn] |
 | `Button` | Adds a haptic to a button. | [btn] |
 | `BackHeader` | Draws a screen's back row. | [btn] |
-| `goBackOrHome` | Goes back, or home. | [btn] |
-| `useGoBackOrHome` | Binds goBackOrHome to the router. | [btn] |
-| `useAlerts` | Gives alerts with the labels. | [alert] |
-| `showNotice` | Shows a native notice. | [alert] |
-| `showDestructiveConfirm` | Confirms a destructive act. | [alert] |
+| `goBackOrHome`, `useGoBackOrHome` | Go back, or home; the hook binds the router. | [btn] |
+| `useAlerts`, `showNotice`, `showDestructiveConfirm` | Show notices and destructive confirms. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
-| `UndoToast` | Offers to undo a removal. | [alert] |
-| `UNDO_MS` | Sets the undo toast's time. | [alert] |
+| `UndoToast`, `UNDO_MS` | Offer to undo a removal, for a set time. | [alert] |
 | `FirstRunGate` | Routes a first run. | [alert] |
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
-| `SettingsSection` | Draws a card of settings rows. | [set] |
-| `SettingsRow` | Draws one settings row. | [set] |
-| `SwitchRow` | A switch row, with `offColors`. | [set] |
-| `SettingsSheet` | Frames a page sheet screen. | [set] |
-| `SettingsTitle` | Draws the sheet's large title. | [set] |
-| `settingsContentClasses` | Holds sheet content classes. | [set] |
-| `SheetBand` | Draws the header band of a sheet. | [set] |
-| `useSheetTitle` | Fades a title into the band. | [set] |
-| `useLargeTitle` | Gives a large title's props. | [set] |
+| `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors`. | [set] |
+| `SettingsSheet`, `SettingsTitle`, `settingsContentClasses`, `SheetBand` | Frame a page sheet: screen, large title, content classes and header band. | [set] |
+| `useSheetTitle`, `useLargeTitle` | Fade a title into the band; give a large title's props. | [set] |
 | `HelpSection` | Draws Rate, Share and Contact rows, with `classNames`. | [set] |
 | `AppFooter` | Draws the version and maker lines. | [set] |
 | `LanguageRow` | Opens the app's page in Settings. | [set] |
 | `UsageSwitch` | Switches anonymous usage sharing. | [set] |
-| `reviewUrl`, `storeUrl` | Build the App Store's review and page links. | [set] |
-| `supportMailUrl` | Builds the support mail link. | [set] |
-| `openMail` | Opens a mail, or says it cannot. | [set] |
-| `openOutside` | Opens a page outside the app. | [set] |
+| `reviewUrl`, `storeUrl`, `supportMailUrl` | Build the App Store links and the support mail link. | [set] |
+| `openMail`, `openOutside` | Open a mail or an outside page. | [set] |
 | `appVersion` | Reads the app's version. | [set] |
 | `CrashScreen` | Stands in for a crashed app. | [set] |
-| `createAcknowledgements` | Holds the app's licence list. | [ack] |
-| `acknowledgementsSchema` | Parses the licence list. | [ack] |
-| `AcknowledgementsScreen` | Lists the licences. | [ack] |
-| `LicenceScreen` | Shows one licence's text. | [ack] |
-| `FeaturedAcknowledgementsScreen` | Lists the featured works. | [ack] |
-| `AcknowledgementsContent` | Lists the licences with no sheet. | [ack] |
-| `LicenceContent` | Shows a licence with no sheet. | [ack] |
-| `FeaturedAcknowledgementsContent` | Lists featured works with no sheet. | [ack] |
-| `SwipePager` | Swipes through pages. | [pager] |
-| `PagerDots` | Dots under a pager. | [pager] |
+| `createAcknowledgements`, `acknowledgementsSchema` | Hold and parse the app's licence list. | [ack] |
+| `AcknowledgementsScreen`, `LicenceScreen`, `FeaturedAcknowledgementsScreen` | List the licences, one's text and the featured works. | [ack] |
+| `AcknowledgementsContent`, `LicenceContent`, `FeaturedAcknowledgementsContent` | Do the same with no sheet. | [ack] |
+| `SwipePager`, `PagerDots` | Swipe through pages, with dots under them. | [pager] |
 | `createHaptics` | Plays haptics behind the app's switch. | [hap] |
-| `createColorScheme` | Stores and paints the colour scheme. | [color] |
-| `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |
+| `createColorScheme`, `COLOR_SCHEMES` | Store and paint the colour scheme; list its choices. | [color] |
 | `usePaletteColor`, `usePaletteColors` | Read theme colours for a native prop. | [color] |
-| `useReduceMotion` | Reads Reduce Motion, live. | [a11y] |
-| `useReduceTransparency` | Reads Reduce Transparency, live. | [a11y] |
-| `ReduceMotionBridge` | Keeps Reanimated's setting live. | [a11y] |
-| `useIsAx` | Tells an accessibility text size. | [type] |
-| `useStacked` | Tells when a row's values stack. | [type] |
+| `useReduceMotion`, `useReduceTransparency`, `ReduceMotionBridge` | Read Reduce Motion and Transparency live, and keep Reanimated's setting live. | [a11y] |
+| `useIsAx`, `useStacked` | Tell an accessibility text size, and when a row's values stack. | [type] |
 | `springConfig`, `springStep`, `isAtRest` | Move by a spring. | [type] |
 | `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move a view that appears, waits or succeeds. | [motion] |
 
@@ -187,19 +130,20 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 `operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
 `Operation` union.
 
-| `operation`                           | when                                | without `onError` |
-| ------------------------------------- | ----------------------------------- | ----------------- |
-| `ui.haptics.*`                        | expo-haptics rejects a haptic       | dropped           |
-| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read                | dropped           |
-| `ui.scrollHeader.titleArrivedChange`  | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                 | iOS cannot open a page or Rate      | dropped           |
-| `ui.openMail.unavailable`             | `onUnavailable` throws              | rethrown          |
-| `ui.helpSection.share`                | the share sheet rejects             | dropped           |
-| `ui.languageRow.open`                 | iOS cannot open Settings            | dropped           |
-| `ui.usageSwitch.turn{On,Off}`         | `onTurnOn` or `onTurnOff` rejects   | rethrown          |
-| `ui.swipePager.pageChange`            | `onPageChange` throws               | rethrown          |
-| `ui.undoToast.undo`                   | `onUndo` throws                     | rethrown          |
-| `ui.acknowledgements.load`            | `load` fails or the list is invalid | rethrown          |
+<!-- oxfmt-ignore -->
+| `operation` | when | without `onError` |
+| --- | --- | --- |
+| `ui.haptics.*` | expo-haptics rejects a haptic | dropped |
+| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read | dropped |
+| `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws | rethrown |
+| `ui.openOutside.open` | iOS cannot open a page or Rate | dropped |
+| `ui.openMail.unavailable` | `onUnavailable` throws | rethrown |
+| `ui.helpSection.share` | the share sheet rejects | dropped |
+| `ui.languageRow.open` | iOS cannot open Settings | dropped |
+| `ui.usageSwitch.turn{On,Off}` | `onTurnOn` or `onTurnOff` rejects | rethrown |
+| `ui.swipePager.pageChange` | `onPageChange` throws | rethrown |
+| `ui.undoToast.undo` | `onUndo` throws | rethrown |
+| `ui.acknowledgements.load` | `load` fails or the list is invalid | rethrown |
 
 The person sees only a failed `useGuardedWrite` as a notice, and `onError` gets the operation the
 app passed the hook. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take

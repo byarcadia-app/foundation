@@ -42,7 +42,8 @@ Content, cards, forms and lists stay plain HeroUI. Glass is for chrome that floa
 
 ## Set it up in an Expo Router app
 
-Take these steps in order; the Setup section below holds the code they put in the app.
+Take these steps in order; the Setup section below and `references/providers.md` hold the code they
+put in the app.
 
 The paths below follow the layered `src/` of
 [ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).
@@ -68,7 +69,7 @@ never move one the app has.
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
    expo-router's `router` and `HeaderShownContext` as `headerShownContext`, the translated `labels` of the alert buttons, if the app reports
    errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
-   `toastPlacement`. Add `UiOperation` to the app's `Operation` union. Drop the app's own
+   `toastPlacement`, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
    `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
@@ -107,18 +108,19 @@ pnpm expo install expo-blur expo-application
 
 ## Peers
 
-| peer dependency                    | version |
-| ---------------------------------- | ------- |
-| `heroui-native`                    | ^1.0.0  |
-| `react`                            | ^19.0.0 |
-| `react-native`                     | >= 0.88 |
-| `react-native-gesture-handler`     | ^3.0.0  |
+<!-- oxfmt-ignore -->
+| peer dependency | version |
+| --- | --- |
+| `heroui-native` | ^1.0.0 |
+| `react` | ^19.0.0 |
+| `react-native` | >= 0.88 |
+| `react-native-gesture-handler` | ^3.0.0 |
 | `react-native-keyboard-controller` | ^1.21.0 |
-| `react-native-reanimated`          | ^4.0.0  |
-| `react-native-safe-area-context`   | ^5.0.0  |
-| `react-native-worklets`            | >=0.5.0 |
-| `uniwind`                          | ^1.0.0  |
-| `zod`                              | ^4.0.0  |
+| `react-native-reanimated` | ^4.0.0 |
+| `react-native-safe-area-context` | ^5.0.0 |
+| `react-native-worklets` | >=0.5.0 |
+| `uniwind` | ^1.0.0 |
+| `zod` | ^4.0.0 |
 
 Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
 
@@ -146,40 +148,8 @@ Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Packa
 ```
 
 Build the app's `Haptics` with `createHaptics`, and render `UiProviders` once in the root layout,
-in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`:
-
-```tsx
-// src/providers/ui-providers.tsx
-import { UiProviders as Providers } from "@byarcadia-app/ui";
-import * as Blur from "expo-blur";
-import * as GlassEffect from "expo-glass-effect";
-import { router } from "expo-router";
-import { HeaderShownContext } from "expo-router/react-navigation";
-import * as Symbols from "expo-symbols";
-import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-
-import { captureException } from "@/infra/error-reporting";
-import { haptics } from "@/infra/haptics";
-
-export function UiProviders({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
-
-  return (
-    <Providers
-      haptics={haptics}
-      glassEffect={GlassEffect}
-      symbols={Symbols}
-      blur={Blur}
-      router={router}
-      headerShownContext={HeaderShownContext}
-      labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
-      onError={captureException}>
-      {children}
-    </Providers>
-  );
-}
-```
+in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `HeroUINativeProvider`.
+`references/providers.md` of the Package skill shows the file.
 
 <!-- /README.md#setup -->
 
@@ -209,19 +179,20 @@ Every `onError` takes `(cause, { operation })`, as `error-reporting`'s `captureE
 `operation` is a `UiOperation`, a tag `ui.<unit>.<event>`: include that type whole in the app's
 `Operation` union.
 
-| `operation`                           | when                                | without `onError` |
-| ------------------------------------- | ----------------------------------- | ----------------- |
-| `ui.haptics.*`                        | expo-haptics rejects a haptic       | dropped           |
-| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read                | dropped           |
-| `ui.scrollHeader.titleArrivedChange`  | `onTitleArrivedChange` throws       | rethrown          |
-| `ui.openOutside.open`                 | iOS cannot open a page or Rate      | dropped           |
-| `ui.openMail.unavailable`             | `onUnavailable` throws              | rethrown          |
-| `ui.helpSection.share`                | the share sheet rejects             | dropped           |
-| `ui.languageRow.open`                 | iOS cannot open Settings            | dropped           |
-| `ui.usageSwitch.turn{On,Off}`         | `onTurnOn` or `onTurnOff` rejects   | rethrown          |
-| `ui.swipePager.pageChange`            | `onPageChange` throws               | rethrown          |
-| `ui.undoToast.undo`                   | `onUndo` throws                     | rethrown          |
-| `ui.acknowledgements.load`            | `load` fails or the list is invalid | rethrown          |
+<!-- oxfmt-ignore -->
+| `operation` | when | without `onError` |
+| --- | --- | --- |
+| `ui.haptics.*` | expo-haptics rejects a haptic | dropped |
+| `ui.reduce{Motion,Transparency}.read` | iOS rejects the read | dropped |
+| `ui.scrollHeader.titleArrivedChange` | `onTitleArrivedChange` throws | rethrown |
+| `ui.openOutside.open` | iOS cannot open a page or Rate | dropped |
+| `ui.openMail.unavailable` | `onUnavailable` throws | rethrown |
+| `ui.helpSection.share` | the share sheet rejects | dropped |
+| `ui.languageRow.open` | iOS cannot open Settings | dropped |
+| `ui.usageSwitch.turn{On,Off}` | `onTurnOn` or `onTurnOff` rejects | rethrown |
+| `ui.swipePager.pageChange` | `onPageChange` throws | rethrown |
+| `ui.undoToast.undo` | `onUndo` throws | rethrown |
+| `ui.acknowledgements.load` | `load` fails or the list is invalid | rethrown |
 
 The person sees only a failed `useGuardedWrite` as a notice, and `onError` gets the operation the
 app passed the hook. A haptic goes to the `onError` of `createHaptics`; `createAcknowledgements`, `openMail` and `openOutside` each take
