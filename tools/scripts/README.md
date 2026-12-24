@@ -365,13 +365,16 @@ The full price's file does not name the offer, and a file with no `fullPrice` is
   offer keeps Apple's, as the full price does. An offer too near the full price is lowered to a
   price point under it, which the rule's `territoryStyle` and `snap` pick from the points that keep
   the discount. A territory with no such point is a refusal. The anchor's and the base territory's
-  prices never move: the command names one that is too near, for you to change. It never writes
-  the full price's file.
+  prices never move: the command names one that is too near, or that the full price's file does
+  not set, for you to change. It never writes the full price's file.
 
-- **The table.** `bascripts store discounts --prices <file> [--app <id>]` prints a Markdown table of
-  the full price, the offer and the discount in every territory, both Apple's equalized price where
-  a file sets none, then each territory under `minimumDiscount`, those left to Apple included. It
-  reads the store and writes nothing, so it exits 0 whatever it prints.
+### `bascripts store discounts`
+
+`bascripts store discounts [--prices <file>] [--app <id>]` prints a Markdown table of the full price,
+the offer and the discount in every territory, for [an offer's file](#an-offer-and-its-full-price),
+both Apple's equalized price where a file sets none. Then it names each territory under
+`minimumDiscount`, those left to Apple included. It reads the store and writes nothing, so it exits
+0 whatever it prints. A file with no `fullPrice` is a refusal.
 
 ### `bascripts store shots-export`
 

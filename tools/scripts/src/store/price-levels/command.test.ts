@@ -271,10 +271,23 @@ describe("main on an offer tied to its full price", () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(
       result.stdout,
-      /POL — 17\.49 is set by hand and is 12\.5% under 19\.99, less than 20%/,
+      /store price-levels — POL — 17\.49 is 12\.5% under 19\.99, less than 20%/,
     );
     assert.equal(pricesAt(root, "offer.json").territories.POL, "17.49");
     assert.equal(readFileSync(join(root, "store/pricing/prices.json"), "utf8"), full);
+  });
+  it("names the anchor when the full price's file does not set it, as the offline check will", async () => {
+    const full = {
+      ...FULL,
+      priceLevels: { ...FULL.priceLevels, anchor: "IND" },
+      territories: { BRA: "22.90", IND: "149.00" },
+    };
+    const result = await runOffer(keptOffer(OFFER, full), ["--write"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(
+      result.stdout,
+      /store price-levels — POL — only store\/pricing\/offer\.json sets it/,
+    );
   });
   it("refuses a territory with no price point low enough, and writes nothing", async () => {
     const root = keptOffer(OFFER, FULL);

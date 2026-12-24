@@ -85,6 +85,17 @@ describe("store pricing --offline on an offer tied to its full price", () => {
     const result = await offline(keptOffer(offer, full));
     assert.equal(result.status, 0, result.stdout);
   });
+  it("holds a discount under a hundredth of a percent as written", async () => {
+    const result = await offline(
+      keptOffer({
+        ...OFFER,
+        fullPrice: { file: "store/pricing/prices.json", minimumDiscount: 0.000_04 },
+        base: { territory: "USA", price: "4.99" },
+      }),
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /USA — 4\.99 is 0\.0% under 4\.99, less than 0\.004%/);
+  });
   it("fails on a territory only one of the files sets", async () => {
     const result = await offline(
       keptOffer({ ...OFFER, territories: { KEN: "1.99", POL: "13.99" } }),

@@ -18,20 +18,13 @@ export type HoldReaders = {
 };
 
 /** A price the tie lowered, from the rule's or Apple's to a price point under the full price. */
-export type Lowered = { territory: string; from: string; to: string; full: string };
+export type Lowered = { territory: string; from: string; to: string; fullPrice: string };
 
-/** A price set by hand that is too near its full price, which only the owner changes. */
-export type TooNear = { territory: string; price: string; full: string };
-
-/**
- * The offer's territories under the tie, what was lowered, what the rule priced but the full price
- * leaves to Apple, and the prices by hand that still break the discount.
- */
+/** The offer's territories under the tie, what was lowered, and what the rule priced but the full price leaves to Apple. */
 export type Held = {
   territories: Record<string, string>;
   lowered: Lowered[];
   leftToApple: string[];
-  tooNear: TooNear[];
 };
 
 /** Apple's equalized price of the offer in `territory`, as its price point there writes it. */
@@ -95,22 +88,13 @@ export function holdDiscount(
     }
     const to = loweredPrice(territory, fullPrice, { ...readers, prices, minimum });
     territories[territory] = to;
-    lowered.push({ territory, from, to, full: fullPrice });
+    lowered.push({ territory, from, to, fullPrice });
   }
-  const offer = manualOf({ ...prices, territories });
   return {
     territories,
     lowered: lowered.toSorted((a, b) => a.territory.localeCompare(b.territory)),
     leftToApple: Object.keys(derived)
       .filter((territory) => territory !== anchor && !full.has(territory))
       .toSorted(),
-    tooNear: byHand.flatMap((territory) => {
-      const [price, fullPrice] = [offer.get(territory), full.get(territory)];
-      return price === undefined ||
-        fullPrice === undefined ||
-        keepsDiscount(fullPrice, price, minimum)
-        ? []
-        : [{ territory, price, full: fullPrice }];
-    }),
   };
 }

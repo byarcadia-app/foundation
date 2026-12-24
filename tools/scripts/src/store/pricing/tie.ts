@@ -8,17 +8,15 @@ import { shownPath } from "#src/store/script.ts";
 
 import { loadPrices, manualOf, type Prices, requirePrices, type Tie, toCents } from "./prices.ts";
 
-/** A share as whole hundredths of a percent, so a discount of exactly the minimum holds. */
-const basisPoints = (share: number): number => Math.round(share * 10_000);
-
 /** The highest price, in cents and not always a whole one, that keeps `minimum` under `full`. */
 export function ceilingOf(full: string, minimum: number): number {
-  return (toCents(full) * (10_000 - basisPoints(minimum))) / 10_000;
+  return toCents(full) * (1 - minimum);
 }
 
 /** Whether `offer` is at least the share `minimum` under `full`. */
 export function keepsDiscount(full: string, offer: string, minimum: number): boolean {
-  return toCents(offer) <= ceilingOf(full, minimum);
+  // A millionth of a cent of slack, so floating point never fails a discount of exactly the minimum.
+  return toCents(offer) <= ceilingOf(full, minimum) + 1e-6;
 }
 
 /** How far `offer` is under `full`, in percent of `full`, cut to one decimal so it never reads high. */
@@ -28,23 +26,31 @@ export function discountOf(full: string, offer: string): string {
 }
 
 /** The share `minimum` as a line names it: `20%`. */
-export const percentOf = (minimum: number): string => `${basisPoints(minimum) / 100}%`;
+export const percentOf = (minimum: number): string => `${Number((minimum * 100).toFixed(6))}%`;
 
 /** The full price a tied offer belongs to: its prices, its file as a person reads it and the discount. */
 export type FullPrice = { prices: Prices; shown: string; minimum: number };
 
+/** The full price of `tie`, its prices read from the file it names under `root`. */
+function fullPriceOf(prices: Prices, { file, minimumDiscount }: Tie, root: string): FullPrice {
+  return { prices, shown: shownPath(root, resolve(root, file)), minimum: minimumDiscount };
+}
+
 /** The full price `tie` names under `root`, or a `Refusal` naming each way its file breaks its shape. */
-export function requireFullPrice({ file, minimumDiscount }: Tie, root: string): FullPrice {
-  const path = resolve(root, file);
-  return {
-    prices: requirePrices(path, root),
-    shown: shownPath(root, path),
-    minimum: minimumDiscount,
-  };
+export function requireFullPrice(tie: Tie, root: string): FullPrice {
+  return fullPriceOf(requirePrices(resolve(root, tie.file), root), tie, root);
+}
+
+/** The line of an offer price that is too near its full price. */
+export function breachLine(
+  territory: string,
+  { full, offer, minimum }: { full: string; offer: string; minimum: number },
+): string {
+  return `${territory} — ${offer} is ${discountOf(full, offer)} under ${full}, less than ${percentOf(minimum)}`;
 }
 
 /** Each way the offer breaks its tie, a line per territory, the two files' prices by hand compared. */
-function breachesOf(full: FullPrice, offer: { prices: Prices; shown: string }): string[] {
+export function breachesOf(full: FullPrice, offer: { prices: Prices; shown: string }): string[] {
   const [fullPrices, offerPrices] = [manualOf(full.prices), manualOf(offer.prices)];
   return [...new Set([...fullPrices.keys(), ...offerPrices.keys()])]
     .toSorted()
@@ -57,9 +63,7 @@ function breachesOf(full: FullPrice, offer: { prices: Prices; shown: string }): 
       if (keepsDiscount(fullPrice, offerPrice, full.minimum)) {
         return [];
       }
-      return [
-        `${territory} — ${offerPrice} is ${discountOf(fullPrice, offerPrice)} under ${fullPrice}, less than ${percentOf(full.minimum)}`,
-      ];
+      return [breachLine(territory, { full: fullPrice, offer: offerPrice, minimum: full.minimum })];
     });
 }
 
@@ -71,15 +75,10 @@ export function tieFindings(prices: Prices, shown: string, root: string): string
   if (prices.fullPrice === undefined) {
     return [];
   }
-  const { file, minimumDiscount } = prices.fullPrice;
-  const loaded = loadPrices(resolve(root, file), root);
+  const loaded = loadPrices(resolve(root, prices.fullPrice.file), root);
   if ("findings" in loaded) {
     return loaded.findings;
   }
-  const full = {
-    prices: loaded.prices,
-    shown: shownPath(root, resolve(root, file)),
-    minimum: minimumDiscount,
-  };
+  const full = fullPriceOf(loaded.prices, prices.fullPrice, root);
   return breachesOf(full, { prices, shown }).map((breach) => `${shown} · ${breach}`);
 }

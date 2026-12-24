@@ -17,7 +17,7 @@ import {
   readEqualized,
   readLadder,
 } from "#src/store/pricing/schedule.ts";
-import { discountOf, type FullPrice, percentOf, requireFullPrice } from "#src/store/pricing/tie.ts";
+import { breachesOf, type FullPrice, percentOf, requireFullPrice } from "#src/store/pricing/tie.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
 import { defaultRule } from "./default-rule.ts";
@@ -30,7 +30,7 @@ const USAGE =
   "usage: bascripts store price-levels [--write] [--prices <file>] [--rule <file>] [--app <id>]";
 
 /** What the rule derives, and for an offer what its tie holds to the full price. */
-type Ruled = Derived & { held?: Held };
+type Ruled = Derived & { held?: Held & { full: FullPrice } };
 
 async function derived(
   {
@@ -66,26 +66,24 @@ async function derived(
     ladder,
     rule,
   });
-  return { ...ruled, territories: held.territories, held };
+  return { ...ruled, territories: held.territories, held: { ...held, full } };
 }
 
-/** The lines that say what the tie of an offer did to the rule's prices, and what it cannot do. */
+/**
+ * The lines that say what the tie of an offer did to the rule's prices, then each way `next`, the
+ * offer as it would be written, still breaks it: only a price set by hand can.
+ */
 function describeHeld(
-  { lowered, leftToApple, tooNear }: Held,
-  full: FullPrice,
-  shown: string,
+  { lowered, leftToApple, full }: NonNullable<Ruled["held"]>,
+  next: { prices: Prices; shown: string },
 ): string[] {
-  const share = percentOf(full.minimum);
   return [
     ...lowered.map(
-      ({ territory, from, to, full: price }) =>
-        `${territory} — lowered from ${from} to ${to}, to stay ${share} under ${price}`,
+      ({ territory, from, to, fullPrice }) =>
+        `${territory} — lowered from ${from} to ${to}, to stay ${percentOf(full.minimum)} under ${fullPrice}`,
     ),
     ...leftToApple.map((territory) => `${territory} — left to Apple, as ${full.shown} leaves it`),
-    ...tooNear.map(
-      ({ territory, price, full: fullPrice }) =>
-        `${territory} — ${price} is set by hand and is ${discountOf(fullPrice, price)} under ${fullPrice}, less than ${share}; change it in ${shown}`,
-    ),
+    ...breachesOf(full, next),
   ];
 }
 
@@ -157,8 +155,8 @@ export async function main(
   if (noData.length > 0) {
     console.log(`${name} — no World Bank data, so Apple's price: ${noData.join(", ")}`);
   }
-  if (full !== undefined && held !== undefined) {
-    for (const line of describeHeld(held, full, shown)) {
+  if (held !== undefined) {
+    for (const line of describeHeld(held, { prices: { ...prices, territories }, shown })) {
       console.log(`${name} — ${line}`);
     }
   }

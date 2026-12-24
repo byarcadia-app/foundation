@@ -11,7 +11,7 @@ import { Refusal, shownPath } from "#src/store/script.ts";
 
 import { manualOf, PRICES, type Prices, requirePrices } from "./prices.ts";
 import { pointAt, pricedBy, readEqualized, readLadder } from "./schedule.ts";
-import { discountOf, keepsDiscount, percentOf, requireFullPrice } from "./tie.ts";
+import { breachLine, discountOf, keepsDiscount, percentOf, requireFullPrice } from "./tie.ts";
 
 const NAME = "store discounts";
 
@@ -44,7 +44,7 @@ function pricesEverywhere(
 }
 
 /** A price as the table prints it: `299` for Apple's `299.0`. */
-const shown = (price: string | undefined): string =>
+const priceText = (price: string | undefined): string =>
   price === undefined ? "—" : String(Number(price));
 
 /** Whose price by hand a territory has: both files', one's, or neither's. */
@@ -90,13 +90,12 @@ export async function main(
     if (fullPrice !== undefined && offerPrice !== undefined) {
       discount = discountOf(fullPrice, offerPrice);
       if (!keepsDiscount(fullPrice, offerPrice, full.minimum)) {
-        near.push(
-          `${territory} — ${shown(offerPrice)} is ${discount} under ${shown(fullPrice)}, less than ${percentOf(full.minimum)}`,
-        );
+        const prices = { full: priceText(fullPrice), offer: priceText(offerPrice) };
+        near.push(breachLine(territory, { ...prices, minimum: full.minimum }));
       }
     }
     console.log(
-      `| ${territory} | ${shown(fullPrice)} | ${shown(offerPrice)} | ${discount} | ${by} |`,
+      `| ${territory} | ${priceText(fullPrice)} | ${priceText(offerPrice)} | ${discount} | ${by} |`,
     );
   }
   console.log("");
