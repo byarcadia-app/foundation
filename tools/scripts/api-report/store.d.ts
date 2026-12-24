@@ -2,6 +2,48 @@ import { a as Runner, i as Exit, n as Asc, o as ascWith, r as AscError, s as spa
 import * as z from "zod/mini";
 /** The app's App Store Connect id: `app` when given, else `eas.json`'s `submit.production.ios.ascAppId` under `root`. */
 export declare function appIdOf(app: string | undefined, root: string): string;
+export declare const PRICES = "store/pricing/prices.json";
+/** The full price an offer's file is tied to: its prices file, from the app's root, and the share the offer is at least under it. */
+type Tie = {
+  file: string;
+  minimumDiscount: number;
+};
+/** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
+type Prices = {
+  /** The in-app purchase the prices are for, by its App Store Connect id; the app's when absent. */
+  inAppPurchase?: string | undefined;
+  /** The full price these prices are an offer under. */
+  fullPrice?: Tie | undefined;
+  base: {
+    territory: string;
+    price: string;
+  };
+  priceLevels: {
+    anchor: string;
+    floor: number;
+    keepAbove: number;
+    windows: number[];
+    years: {
+      level: number;
+      income: number;
+    };
+  };
+  territories: Record<string, string>;
+};
+/** The shape of `prices.json`, its territory codes and their alphabetical order included. */
+export declare const pricesSchema: z.ZodMiniType<Prices>;
+/** The file's prices, or each way it breaks its shape: `prices.json · territories.POL — …`. */
+export declare function loadPrices(path: string, root: string): {
+  prices: Prices;
+} | {
+  findings: string[];
+};
+/** The file's prices, or a `Refusal` naming each finding. */
+export declare function requirePrices(path: string, root: string): Prices;
+/** `prices` written to `path` with its territories in the alphabetical order `loadPrices` holds the file to. */
+export declare function writePrices(path: string, prices: Prices): void;
+/** `amount`, a decimal price such as `19.99`, as a whole number of cents. */
+export declare const toCents: (amount: string) => number;
 /** One price point: its id and the price a customer pays, in cents. */
 type Point = {
   id: string;
@@ -43,41 +85,6 @@ export declare function shownPath(root: string, path: string): string;
  * refusal when `cwd` is in no repository.
  */
 export declare function repositoryRoot(cwd: string): string;
-export declare const PRICES = "store/pricing/prices.json";
-/** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
-type Prices = {
-  /** The in-app purchase the prices are for, by its App Store Connect id; the app's when absent. */
-  inAppPurchase?: string | undefined;
-  base: {
-    territory: string;
-    price: string;
-  };
-  priceLevels: {
-    anchor: string;
-    floor: number;
-    keepAbove: number;
-    windows: number[];
-    years: {
-      level: number;
-      income: number;
-    };
-  };
-  territories: Record<string, string>;
-};
-/** The shape of `prices.json`, its territory codes and their alphabetical order included. */
-export declare const pricesSchema: z.ZodMiniType<Prices>;
-/** The file's prices, or each way it breaks its shape: `prices.json · territories.POL — …`. */
-export declare function loadPrices(path: string, root: string): {
-  prices: Prices;
-} | {
-  findings: string[];
-};
-/** The file's prices, or a `Refusal` naming each finding. */
-export declare function requirePrices(path: string, root: string): Prices;
-/** `prices` written to `path` with its territories in the alphabetical order `loadPrices` holds the file to. */
-export declare function writePrices(path: string, prices: Prices): void;
-/** `amount`, a decimal price such as `19.99`, as a whole number of cents. */
-export declare const toCents: (amount: string) => number;
 type Size = {
   readonly width: number;
   readonly height: number;

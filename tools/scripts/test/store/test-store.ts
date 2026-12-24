@@ -40,7 +40,7 @@ export type Sent = { bodies: unknown[] };
 /**
  * An `asc` over a store whose schedule has `base` as its base territory and `manual` set by hand
  * (`{ USA: "4.99" }`, or `[territory, price, startDate]` rows), with `ladders` as price points and
- * `equalized` as the equalizations of every point.
+ * `equalized` as the equalizations of every point but the ones `equalizedBy` names by their id.
  */
 export function fakeStore({
   kind = "app",
@@ -48,12 +48,14 @@ export function fakeStore({
   manual,
   ladders,
   equalized = {},
+  equalizedBy = {},
 }: {
   kind?: StoreKind;
   base?: string;
   manual: Record<string, string> | [string, string, string | null][];
   ladders: Ladders;
   equalized?: Record<string, string>;
+  equalizedBy?: Record<string, Record<string, string>>;
 }): { asc: Asc; calls: string[]; sent: Sent } {
   const rows = Array.isArray(manual)
     ? manual
@@ -93,8 +95,9 @@ export function fakeStore({
       };
     }
     if (call.includes("/equalizations")) {
+      const of = /\/([^/ ]+)\/equalizations/.exec(call)?.[1] ?? "";
       return {
-        data: Object.entries(equalized).map(([territory, price]) => ({
+        data: Object.entries(equalizedBy[of] ?? equalized).map(([territory, price]) => ({
           ...point(territory, price),
           relationships: { territory: { data: { type: "territories", id: territory } } },
         })),

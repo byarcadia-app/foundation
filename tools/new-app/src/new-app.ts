@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
+import { analyticsEdits } from "./analytics.ts";
 import { makeApp } from "./app.ts";
 import { identityOf } from "./identity.ts";
 import type { Identity } from "./identity.ts";
@@ -13,6 +14,8 @@ export type Options = {
   path: string;
   name?: string | undefined;
   bundleId?: string | undefined;
+  /** Whether the app is made with `@byarcadia-app/analytics`. */
+  analytics?: boolean | undefined;
 };
 
 export type Made = { app: string; identity: Identity; release: Release };
@@ -35,8 +38,8 @@ function insideRepository(root: string, path: string): boolean {
   });
 }
 
-function holdsStarter(root: string, commit: string): boolean {
-  return git(root, ["ls-tree", "--name-only", commit, "--", "starter/package.json"]) !== "";
+function holds(root: string, commit: string, file: string): boolean {
+  return git(root, ["ls-tree", "--name-only", commit, "--", file]) !== "";
 }
 
 /**
@@ -46,7 +49,7 @@ function holdsStarter(root: string, commit: string): boolean {
  */
 export function newApp(
   root: string,
-  { path, name, bundleId }: Options,
+  { path, name, bundleId, analytics }: Options,
   warn: (message: string) => void = console.error,
 ): Made {
   const app = resolve(root, path);
@@ -66,11 +69,16 @@ export function newApp(
   if (release === undefined) {
     throw new Error("This clone holds no release tag: fetch the tags with `git fetch --tags`");
   }
-  if (!holdsStarter(root, release.commit)) {
+  if (!holds(root, release.commit, "starter/package.json")) {
     throw new Error(
       `The last release, ${describe(release)}, holds no starter/. Nothing is written: an app can be made once a release holds it.`,
     );
   }
-  makeApp(root, { ref: release.commit, target: app, identity });
+  if (analytics === true && !holds(root, release.commit, analyticsEdits)) {
+    throw new Error(
+      `The last release, ${describe(release)}, holds no analytics option. Nothing is written: --analytics works once a release holds it.`,
+    );
+  }
+  makeApp(root, { ref: release.commit, target: app, identity, analytics });
   return { app, identity, release };
 }

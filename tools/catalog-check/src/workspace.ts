@@ -10,11 +10,25 @@ const blankOrComment = /^\s*(?:#.*)?$/;
  */
 export type CatalogBlock = { comment: string; versions: Map<string, string> };
 
+/** The indented lines under the top-level `key` of `pnpm-workspace.yaml`. */
+function linesUnder(root: string, key: "catalog" | "catalogs"): string[] {
+  const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
+  // Blank and comment lines count among them, up to the next top-level line.
+  const block = new RegExp(`^${key}:\\n((?:(?: .*)?\\n)+)`, "m").exec(workspace);
+  return block?.[1]?.split("\n") ?? [];
+}
+
+function catalogEntry(line: string): [string, string] {
+  const [, name, version] = /^ +"?([^\s"#:]+)"?: (\S+)$/.exec(line) ?? [];
+  if (name === undefined || version === undefined) {
+    throw new Error(`The catalog holds a line that is not \`name: version\`: ${line}`);
+  }
+  return [name, version];
+}
+
 /** The blocks of the default catalog of `pnpm-workspace.yaml`, in order. */
 export function catalogBlocks(root: string): CatalogBlock[] {
-  const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
-  // Its indented lines, blank and comment lines among them, up to the next top-level line.
-  const lines = /^catalog:\n((?:(?: .*)?\n)+)/m.exec(workspace)?.[1]?.split("\n") ?? [];
+  const lines = linesUnder(root, "catalog");
   const blocks: CatalogBlock[] = [];
   let current: CatalogBlock = { comment: "", versions: new Map() };
   for (const line of lines) {
@@ -26,11 +40,7 @@ export function catalogBlocks(root: string): CatalogBlock[] {
       }
       current.comment = current.comment === "" ? comment : `${current.comment} ${comment}`;
     } else if (!blankOrComment.test(line)) {
-      const entry = /^ +"?([^\s"#:]+)"?: (\S+)$/.exec(line);
-      if (entry?.[1] === undefined || entry[2] === undefined) {
-        throw new Error(`The catalog holds a line that is not \`name: version\`: ${line}`);
-      }
-      current.versions.set(entry[1], entry[2]);
+      current.versions.set(...catalogEntry(line));
     }
   }
   if (current.versions.size > 0) {
@@ -42,6 +52,31 @@ export function catalogBlocks(root: string): CatalogBlock[] {
 /** The version the default catalog of `pnpm-workspace.yaml` holds each name at. */
 export function catalog(root: string): Map<string, string> {
   return new Map(catalogBlocks(root).flatMap(({ versions }) => [...versions]));
+}
+
+/** An entry of a named catalog of `pnpm-workspace.yaml`, under `catalogs`. */
+export type NamedEntry = { catalog: string; dependency: string; version: string };
+
+/** The entries of the named catalogs, in order. */
+export function namedCatalogs(root: string): NamedEntry[] {
+  const entries: NamedEntry[] = [];
+  let catalogName: string | undefined;
+  for (const line of linesUnder(root, "catalogs")) {
+    if (blankOrComment.test(line)) {
+      continue;
+    }
+    const name = /^ {2}([^\s"#:]+):$/.exec(line)?.[1];
+    if (name !== undefined) {
+      catalogName = name;
+      continue;
+    }
+    if (catalogName === undefined) {
+      throw new Error(`\`catalogs\` holds a line outside a named catalog: ${line}`);
+    }
+    const [dependency, version] = catalogEntry(line);
+    entries.push({ catalog: catalogName, dependency, version });
+  }
+  return entries;
 }
 
 /**

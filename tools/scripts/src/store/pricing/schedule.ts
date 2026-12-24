@@ -8,10 +8,11 @@ import { join } from "node:path";
 
 import * as z from "zod/mini";
 
+import { appIdOf } from "#src/store/app.ts";
 import type { Asc } from "#src/store/asc.ts";
 import { Refusal } from "#src/store/script.ts";
 
-import { toCents } from "./prices.ts";
+import { type Prices, toCents } from "./prices.ts";
 
 // A territory lists about 800 app price points, four pages of 200.
 const MAX_PAGES = 20;
@@ -32,6 +33,14 @@ export type ManualPrice = {
  * Non-Consumable lifetime licence of a free app.
  */
 export type Priced = { app: string } | { inAppPurchase: string };
+
+/** What `prices` price: the in-app purchase they name, else the app `app` or `eas.json` names. */
+export function pricedBy(prices: Prices, app: string | undefined, root: string): Priced {
+  // An in-app purchase's schedule is its own: the app's id plays no part in it.
+  return prices.inAppPurchase === undefined
+    ? { app: appIdOf(app, root) }
+    : { inAppPurchase: prices.inAppPurchase };
+}
 
 /** The API's names for one kind of schedule. */
 type Kind = {

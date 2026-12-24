@@ -845,10 +845,18 @@
       "docs": ["tools/new-app/README.md#usage"]
     },
     {
+      "id": "new-app-analytics",
+      "name": "pnpm new-app --analytics",
+      "group": "new-app",
+      "summary": "Wires @byarcadia-app/analytics into the copy of the Starter: new files, and lines added to the Starter's own",
+      "code": ["tools/new-app/src/analytics.ts", "tools/new-app/template/analytics"],
+      "docs": ["tools/new-app/README.md#analytics"]
+    },
+    {
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",
-      "summary": "Makes an app from the Starter of a pull request, with its Packages packed, and runs that app's Gate",
+      "summary": "Makes an app without analytics and one with it from the Starter of a pull request, and runs each one's Gate",
       "code": [
         "tools/new-app/src/check.ts",
         "tools/new-app/src/check-cli.ts",
@@ -1383,12 +1391,12 @@
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",
-      "summary": "A new Consumer App set up in order: the Expo app, configs, Packages, Layers, root layout, store data, skills",
+      "summary": "A new Consumer App made with pnpm new-app, then the decisions, accounts and keys it leaves to the dev",
       "code": ["packages/agent-skills/skills/byarcadia-app-app-setup"],
       "docs": [
         "packages/agent-skills/README.md#byarcadia-app-app-setup",
-        "docs/adr/0013-daylight-arc-is-the-source-app.md",
-        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",
+        "tools/new-app/README.md#usage"
       ]
     },
     {
@@ -1479,8 +1487,7 @@
       "code": ["starter"],
       "docs": [
         "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",
-        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md",
-        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#8-the-root-layout"
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {
@@ -1499,10 +1506,7 @@
         "starter/.agents",
         "starter/skills-lock.json"
       ],
-      "docs": [
-        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",
-        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#the-agent-side"
-      ]
+      "docs": ["docs/adr/0022-a-new-app-is-copied-from-the-starter.md"]
     },
     {
       "id": "starter-ci",
@@ -1510,10 +1514,7 @@
       "group": "starter",
       "summary": "An app's workflows, Dependabot, pull request template and the licence data its Gate checks",
       "code": ["starter/.github", "starter/assets"],
-      "docs": [
-        "starter/docs/agents/gate.md",
-        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#11-the-repository-side-and-the-gate"
-      ]
+      "docs": ["starter/docs/agents/gate.md"]
     }
   ]
 }

@@ -1,0 +1,6 @@
+// Every event the app sends and the props each carries. The allowlist drops everything else, so an
+// event is declared here before `track` takes it.
+export const events = {} as const;
+
+// Stamped on every later event and set on the install's person profile.
+export const personProperties = {} as const;

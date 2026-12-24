@@ -16,7 +16,7 @@ const SUBCOMMANDS: Record<string, Subcommand> = {
 };
 
 const USAGE =
-  "Usage: bascripts mcp setup | skills sync | types | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store shots-export";
+  "Usage: bascripts mcp setup | skills sync | types | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export";
 
 const [group, ...rest] = process.argv.slice(2);
 
