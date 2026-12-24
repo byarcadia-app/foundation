@@ -4,7 +4,7 @@
 
 - A Step joins once what it checks exists, so the Gate never passes over an empty folder: `drizzle-kit check` comes with the first table (`docs/agents/database.md`), a check of store data with its first file.
 - `pnpm acknowledgements:check` fails until `assets/acknowledgements/licences.json` holds what the app ships: run `pnpm acknowledgements` after the first install and after a dependency change, and commit the list. A direct dependency that does not ship goes into `unshipped` of `project.json` beside it. A package that ships no licence text takes the standard one, `standard/<SPDX id>.txt` there.
-- `pnpm skills:sync` links each skill of `.agents/skills/` into `.claude/skills/`, where Claude Code reads it, and writes `skills-lock.json` and the stack's skills. Commit the links with the skills.
+- `pnpm skills:sync` links each skill of `.agents/skills/` into `.claude/skills/`, where Claude Code reads it, and writes `skills-lock.json` and the stack's skills. Commit the links with the skills: the `agents-map` Check fails a skill without one, and `pnpm install` in a clone makes them.
 - A test covers pure logic that earns it; screens, providers, wiring and routes have none. It lives beside its code as `*.test.ts` under `src/`.
 
 ## CI

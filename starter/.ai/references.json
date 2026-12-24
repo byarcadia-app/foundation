@@ -6,7 +6,7 @@
       "dir": "foundation",
       "repository": "https://github.com/byarcadia-app/foundation",
       "ref": "main",
-      "skip": [".claude", ".agents", ".ai", "starter"],
+      "only": ["docs", "packages", "tools"],
       "what": "byArcadia's pnpm monorepo of the `@byarcadia-app/*` Packages and Tools this app installs: each one's README and source, and in `docs/adr/` the decisions of the stack",
       "when": "a Package's skill does not answer how it behaves, or a stack rule needs its reason"
     }
