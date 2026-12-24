@@ -8,12 +8,16 @@ export const install: Step = { args: ["install"] };
 /** A longer name than the Starter's can push a line past the print width. */
 export const format: Step = { args: ["run", "format:fix"] };
 
-export const skillsSync: Step = { args: ["exec", "bascripts", "skills", "sync"] };
+/** The Gate holds the licence list to `node_modules`, so each app writes its own. */
+export const licences: Step = { args: ["run", "acknowledgements"] };
 
-export const mcpSetup: Step = { args: ["exec", "bascripts", "mcp", "setup"] };
+/** Syncs the skills and links them for Claude Code. */
+export const skillsSync: Step = { args: ["run", "skills:sync"] };
+
+export const mcpSetup: Step = { args: ["run", "mcp:setup"] };
 
 /** What `pnpm new-app` runs in the app, in order. */
-export const setupSteps: Step[] = [install, format, skillsSync, mcpSetup];
+export const setupSteps: Step[] = [install, format, licences, skillsSync, mcpSetup];
 
 /**
  * Runs each step in the app at `app`, and returns the commands the dev still has to run: a failed

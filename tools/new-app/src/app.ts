@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,19 +23,6 @@ const overridesHeader = `
 # satisfy. Each moves with them, and goes once the app lists it or the newest release satisfies them.
 overrides:
 `;
-
-/** What the skills sync links from \`node_modules\`, which git keeps no copy of. */
-const linkedSkills = ["/.agents/skills/byarcadia-app-*", "/.claude/skills/byarcadia-app-*"];
-
-function ignoreLinkedSkills(directory: string): void {
-  const path = join(directory, ".gitignore");
-  const content = existsSync(path) ? readFileSync(path, "utf8") : "";
-  const missing = linkedSkills.filter((line) => !content.split("\n").includes(line));
-  if (missing.length > 0) {
-    const ending = content === "" || content.endsWith("\n") ? "" : "\n";
-    writeFileSync(path, `${content}${ending}${missing.join("\n")}\n`);
-  }
-}
 
 /** The peers an app does not list, at the versions that go with the ones it does. */
 function sdkPeers({ react, "react-native": reactNative }: Record<string, string> = {}): Overrides {
@@ -122,7 +109,6 @@ export function makeApp(root: string, { ref, target, identity, overrides = {} }:
     mkdirSync(staging);
     extractStarter(root, ref, staging);
     renameIn(staging, identity);
-    ignoreLinkedSkills(staging);
     writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(staging, "pnpm-workspace.yaml"), workspaceFile(manifest, overrides));
     mkdirSync(dirname(target), { recursive: true });

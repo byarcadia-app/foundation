@@ -1,11 +1,5 @@
 import type { Catalogs, Manifest, Unit } from "./sources.ts";
 
-/** The `skills` CLI that `bascripts skills sync` runs, at the version `agent-skills` syncs with. */
-export const skillsCli = "1.10.0";
-
-/** The Package whose `skills` field names the vendor skills of an app. */
-export const agentSkills = "@byarcadia-app/agent-skills";
-
 const file = "starter/package.json";
 
 export type Published = {
@@ -38,16 +32,7 @@ function resolve(name: string, specifier: string, { units, catalogs }: Published
   return version;
 }
 
-function sorted(versions: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(versions).toSorted(([left], [right]) => (left < right ? -1 : 1)),
-  );
-}
-
-/**
- * The app's `package.json`: the Starter's, with each version published, and with what the skills
- * sync needs.
- */
+/** The app's `package.json`: the Starter's, with each version published. */
 export function appManifest(starter: Manifest, slug: string, published: Published): Manifest {
   const resolved = (versions: Record<string, string> = {}): Record<string, string> =>
     Object.fromEntries(
@@ -56,14 +41,11 @@ export function appManifest(starter: Manifest, slug: string, published: Publishe
         resolve(name, specifier, published),
       ]),
     );
-  const devDependencies = resolved(starter.devDependencies);
-  devDependencies[agentSkills] ??= versionOf(agentSkills, published.units);
-  devDependencies.skills ??= skillsCli;
   return {
     ...starter,
     name: slug,
     packageManager: published.packageManager,
     dependencies: resolved(starter.dependencies),
-    devDependencies: sorted(devDependencies),
+    devDependencies: resolved(starter.devDependencies),
   };
 }

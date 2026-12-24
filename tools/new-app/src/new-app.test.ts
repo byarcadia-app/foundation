@@ -67,7 +67,6 @@ test("writes the published versions in place of the workspace and catalog ones",
       "@byarcadia-app/agent-skills": "0.4.4",
       "@byarcadia-app/scripts": "0.8.0",
       "@types/node": "24.19.4",
-      skills: "1.10.0",
     },
   });
 });
@@ -173,30 +172,6 @@ test("gives the app folder the mode any new folder gets", () => {
   newApp(repository(), { path: app });
 
   expect(statSync(app).mode).toBe(statSync(other).mode);
-});
-
-test("ignores the Packages' skills, which the sync links from node_modules", () => {
-  const app = target();
-
-  newApp(repository(), { path: app });
-
-  expect(read(app, ".gitignore")).toBe(
-    "/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
-  );
-});
-
-test("adds no skill line a .gitignore of the Starter holds already", () => {
-  const root = repository();
-  write(root, "starter/.gitignore", "dist\n/.agents/skills/byarcadia-app-*");
-  commit(root, "2026-02-01T00:00:00Z");
-  git(root, ["tag", "@byarcadia-app/ui@0.25.0"]);
-  const app = target();
-
-  newApp(root, { path: app });
-
-  expect(read(app, ".gitignore")).toBe(
-    "dist\n/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
-  );
 });
 
 test("starts a local git repository with no remote and no commit", () => {

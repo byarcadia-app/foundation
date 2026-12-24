@@ -27,19 +27,18 @@ writes, so a refusal writes no app. Its steps:
    tags, and name it. A release that holds no `starter/` stops the command.
 2. copy the files git holds under `starter/` at that release, and write the published version of
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
-   `catalog:`. Add `@byarcadia-app/agent-skills` and the `skills` CLI, which the skills sync needs,
-   unless the Starter lists them.
+   `catalog:`.
 3. write the app's name, display name and bundle id in place of `starter`, `Starter` and
    `com.byarcadia.starter`, in every text file but the synced skills and `skills-lock.json`. An
    address, "the Starter" and the folder `starter/` name Foundation's, and stay.
 4. write `packageManager` and a `pnpm-workspace.yaml` of the app's own, from
    [`template/pnpm-workspace.yaml`](template/pnpm-workspace.yaml): the supply-chain settings, no
    pnpm link of a Package's skill, and `react-dom` and `@react-native/metro-config` held to the
-   app's React and React Native. Add the Packages' linked skills to `.gitignore`.
+   app's React and React Native.
 5. start a local git repository, with no commit and no remote.
-6. run, in the app, `pnpm install`, `pnpm run format:fix`, `pnpm exec bascripts skills sync` and
-   `pnpm exec bascripts mcp setup`, and print each one that did not finish as the command that runs
-   it again, with exit code 1. After a failed install none of the others runs.
+6. run, in the app, `pnpm install` and the app's scripts `format:fix`, `acknowledgements`,
+   `skills:sync` and `mcp:setup`, and print each one that did not finish as the command that runs it
+   again, with exit code 1. After a failed install none of the others runs.
 
 The command creates no account, record, key or remote repository. `mcp setup` registers the stack's
 MCP servers with `claude` on this machine.
@@ -51,10 +50,9 @@ pnpm new-app:check [--since <ref>]
 ```
 
 It builds, packs each public Package and Tool the app is made of, makes an app from the Starter of
-`HEAD` that installs those tarballs, installs it, syncs its skills and runs its Gate: `dw-sdlc gate`
-when the app holds `.ai/agentic.config.json`, else the Starter's `generate:types`, `format`, `lint`,
-`typecheck` and `test` scripts and `pnpm peers check`. It registers no MCP server, and removes the
-app. It reads commits, so an uncommitted edit of the Starter stays out.
+`HEAD` that installs those tarballs, runs each step above but `mcp:setup`, and runs the app's Gate,
+`pnpm check`. It removes the app either way. It reads commits, so an uncommitted edit of the Starter
+stays out.
 
 `.github/workflows/new-app.yaml` runs it on a pull request that is no draft. With `--since`, it
 does nothing unless `HEAD` changes, since it left that ref, something the app is made of: the

@@ -62,6 +62,7 @@ export const starterManifest = {
     expo: "catalog:",
   },
   devDependencies: {
+    "@byarcadia-app/agent-skills": "workspace:*",
     "@byarcadia-app/scripts": "workspace:*",
     "@types/node": "catalog:starter",
   },
