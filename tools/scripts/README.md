@@ -123,8 +123,10 @@ pnpm exec bascripts simulator replay flows/first-start.ad
 It puts `--platform ios --udid <udid>` ahead of your arguments and adds nothing else. It names no
 session: `agent-device` scopes its implicit one to the worktree and the platform
 ([sessions](https://agent-device.dev/docs/sessions)), and a `--session` of yours goes through. A
-`--udid` of yours wins. `help`, `--help`, `--version` and the commands that take no device, such as
-`daemon` and `mcp`, pass as they are and need no simulator.
+`--udid` of yours wins, and an empty one, as of an unset variable, is refused. `help`, `--help`,
+`--version` and the commands that refuse `--udid`, such as `daemon` and `mcp`, pass as they are and
+need no simulator. Write flags after the command: behind one in front of it that `bascripts` does not
+know, the call is taken to need the simulator.
 
 The worktree's simulator is the one `dw-sdlc-simulators` in its git directory lists, a udid a line.
 The Sweep of dw-sdlc deletes what that file lists once the worktree goes. Create one and record it:
@@ -513,5 +515,5 @@ Arc ran them at `41af109`. It reads `expo-router/internal/testing`, `expo-router
 `@expo/router-server/build/typed-routes/generate`, which are internal modules, so a major version of
 `expo-router` can move them.
 
-`simulator` was written against `agent-device` 0.21.46, whose commands that take no device it holds
-as a list. A later version's new command of that kind gets `--udid`, which `agent-device` refuses.
+`simulator` was written against `agent-device` 0.21.46, whose commands that refuse `--udid` it holds
+as a list. A later version's new command of that kind gets the flag and is refused.

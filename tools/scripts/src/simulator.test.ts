@@ -109,6 +109,32 @@ describe("bascripts simulator", () => {
     expect(calls(root, "xcrun")).toStrictEqual([]);
   });
 
+  test.each([[["snapshot", "--udid="]], [["snapshot", "--udid", ""]]])(
+    "refuses the empty udid of %j, which agent-device reads as any simulator",
+    (args) => {
+      const { root, path } = setup([BOOTED]);
+      assign(root, MINE);
+
+      const { status, stderr } = run(root, ["simulator", ...args], { path });
+      expect(status).toBe(1);
+      expect(stderr).toContain("bascripts: --udid is empty");
+      expect(calls(root, "agent-device")).toStrictEqual([]);
+    },
+  );
+
+  test.each([[["--scope", "web", "snapshot"]], [["-s", "help", "snapshot"]]])(
+    "adds the simulator to %j, where a flag's value reads as a command with no device",
+    (args) => {
+      const { root, path } = setup([BOOTED]);
+      assign(root, MINE);
+
+      expect(run(root, ["simulator", ...args], { path }).status).toBe(0);
+      expect(calls(root, "agent-device")).toStrictEqual([
+        ["--platform", "ios", "--udid", MINE, ...args],
+      ]);
+    },
+  );
+
   test.each([
     [[]],
     [["help", "workflow"]],
@@ -116,6 +142,7 @@ describe("bascripts simulator", () => {
     [["press", "--help"]],
     [["daemon", "status"]],
     [["--state-dir", "/tmp/state", "daemon", "status"]],
+    [["--json", "--state-dir=/tmp/state", "daemon", "status"]],
     [["mcp"]],
   ])("passes %j, which takes no device, on as it is", (args) => {
     const { root, path } = setup([]);

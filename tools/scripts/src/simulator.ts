@@ -9,7 +9,12 @@ import { git } from "./store/script.ts";
 /** The file in a worktree's git directory that lists its simulators, which the Sweep of dw-sdlc reads. */
 const ASSIGNMENT = "dw-sdlc-simulators";
 
-const UDID = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+const Udid = z
+  .string()
+  .check(z.regex(/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i))
+  .brand<"Udid">();
+
+type Udid = z.infer<typeof Udid>;
 
 /** The `agent-device` commands that take no device: each refuses `--udid`. */
 const DEVICELESS = new Set([
@@ -26,7 +31,7 @@ const DEVICELESS = new Set([
   "web",
 ]);
 
-/** The flags that may stand before the command and take the next argument as their value. */
+/** The global flags that may stand before the command: these take the next argument as a value, */
 const VALUE_FLAGS = new Set([
   "--config",
   "--device",
@@ -38,10 +43,16 @@ const VALUE_FLAGS = new Set([
   "--udid",
 ]);
 
+/** and these take none. */
+const BARE_FLAGS = new Set(["--cost", "--debug", "--json", "--verbose", "-v"]);
+
+/** The flags with which `agent-device` only prints. */
+const INFO_FLAGS = new Set(["--help", "-h", "--version", "-V"]);
+
 const Devices = z.object({
   devices: z.record(
     z.string(),
-    z.array(z.object({ udid: z.string(), name: z.string(), state: z.string() })),
+    z.array(z.object({ udid: Udid, name: z.string(), state: z.string() })),
   ),
 });
 
@@ -53,15 +64,35 @@ function flagsOf(args: string[]): string[] {
   return end === -1 ? args : args.slice(0, end);
 }
 
-/** Whether `agent-device <args>` runs on a device: not for help, a version or a host command. */
+/**
+ * Whether `agent-device <args>` runs on a device. After a flag not listed above, a word may be that
+ * flag's value, so the call takes one: without `--udid`, `agent-device` picks a device itself.
+ */
 function takesDevice(args: string[]): boolean {
-  if (flagsOf(args).some((arg) => ["--help", "-h", "--version", "-V"].includes(arg))) {
+  if (args.length === 0 || flagsOf(args).some((arg) => INFO_FLAGS.has(arg))) {
     return false;
   }
-  const command = args.find(
-    (arg, index) => !arg.startsWith("-") && !VALUE_FLAGS.has(args[index - 1] ?? ""),
-  );
-  return command !== undefined && !DEVICELESS.has(command);
+  let at = 0;
+  for (;;) {
+    const arg = args[at] ?? "";
+    if (VALUE_FLAGS.has(arg)) {
+      at += 2;
+    } else if (BARE_FLAGS.has(arg) || (arg.startsWith("--") && arg.includes("="))) {
+      at += 1;
+    } else {
+      return !DEVICELESS.has(arg);
+    }
+  }
+}
+
+/** The udid the caller passes, the last one as `agent-device` reads them, or `undefined`. */
+function callerUdid(args: string[]): string | undefined {
+  const flags = flagsOf(args);
+  const at = flags.findLastIndex((arg) => arg === "--udid" || arg.startsWith("--udid="));
+  if (at === -1) {
+    return undefined;
+  }
+  return flags[at] === "--udid" ? (flags[at + 1] ?? "") : (flags[at] ?? "").slice("--udid=".length);
 }
 
 /** The git top level of `root`, and the file that lists the simulators of its worktree. */
@@ -93,14 +124,12 @@ function simulators(): Device[] {
  * The udid of the one simulator the worktree of `root` lists and this machine has, booted. It never
  * takes one for being booted: another worktree may be driving it.
  */
-function assignedUdid(root: string): string {
+function assignedUdid(root: string): Udid {
   const { top, file } = worktreeOf(root);
   const listed = existsSync(file) ? readFileSync(file, "utf8").split("\n") : [];
-  const udids = new Set(
-    listed.map((line) => line.trim().toUpperCase()).filter((l) => UDID.test(l)),
-  );
-  const mine =
-    udids.size === 0 ? [] : simulators().filter((each) => udids.has(each.udid.toUpperCase()));
+  const udids = new Set(listed.map((line) => line.trim().toUpperCase()));
+  const recorded = [...udids].some((line) => Udid.safeParse(line).success);
+  const mine = recorded ? simulators().filter((each) => udids.has(each.udid.toUpperCase())) : [];
   const [device, ...others] = mine;
   if (device === undefined) {
     throw new Error(
@@ -136,11 +165,13 @@ function onSimulator(root: string, args: string[]): string[] {
   if (!takesDevice(args)) {
     return args;
   }
-  // Ahead of the caller's arguments, so a flag of theirs comes later and wins.
-  if (flagsOf(args).some((arg) => arg === "--udid" || arg.startsWith("--udid="))) {
-    return ["--platform", "ios", ...args];
+  const theirs = callerUdid(args);
+  if (theirs === "") {
+    throw new Error("--udid is empty, which `agent-device` takes as any simulator.");
   }
-  return ["--platform", "ios", "--udid", assignedUdid(root), ...args];
+  // Ahead of the caller's arguments, so a flag of theirs comes later and wins.
+  const mine = theirs === undefined ? ["--udid", assignedUdid(root)] : [];
+  return ["--platform", "ios", ...mine, ...args];
 }
 
 /**
