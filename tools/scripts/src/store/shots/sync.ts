@@ -152,8 +152,18 @@ function offlineFindings(shots: string, shown: string, locales: string[]): numbe
   return findings.length;
 }
 
+export type Localization = z.infer<typeof localizationsSchema>["data"][number];
+
+/** The localizations of the version `versionId`, each its id and locale. */
+export function readLocalizations(asc: Asc, versionId: string): Localization[] {
+  return asc.json(
+    ["localizations", "list", "--version", versionId, "--paginate"],
+    localizationsSchema,
+  ).data;
+}
+
 /** One locale's placements of an image, in the order each set shows them, by their images' file names. */
-function readPlacements(asc: Asc, localization: string): Placed[] {
+export function readPlacements(asc: Asc, localization: string): Placed[] {
   const { data, included } = asc.json(
     [
       "localizations",
@@ -213,10 +223,7 @@ function assess(
   asc.requirePinned();
   const version = readEditableVersion(asc, app);
   const versionString = version.attributes.versionString;
-  const localizations = asc.json(
-    ["localizations", "list", "--version", version.id, "--paginate"],
-    localizationsSchema,
-  ).data;
+  const localizations = readLocalizations(asc, version.id);
   const ref = asc.json(["asset-library", "specs"], refDataSchema);
   const slots = slotsOf(ref, SETS, (set) =>
     locales.some((locale) => set.files(join(shots, locale)).length > 0),
