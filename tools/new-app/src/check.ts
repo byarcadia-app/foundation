@@ -96,7 +96,7 @@ const author = [
  * Whether the install turned the app's git hooks on, and they pass its first commit with nothing to
  * fix: a hook's fix would hide the file from the Gate.
  */
-function commits(run: Run, app: string): boolean {
+function passesFirstCommit(run: Run, app: string): boolean {
   if (git(app, ["config", "--default", "", "--get", "core.hooksPath"]) !== ".husky/_") {
     console.error("The install left the app's git hooks off.");
     return false;
@@ -113,10 +113,10 @@ function commits(run: Run, app: string): boolean {
 }
 
 /**
- * Makes an app from the Starter of HEAD that installs `tarballs`, makes its first commit and runs its
- * Gate.
+ * Makes an app from the Starter of HEAD that installs `tarballs`, and says whether it passes its first
+ * commit and its Gate.
  */
-function passesGate(root: string, run: Run, { target, analytics, tarballs }: AppToCheck): boolean {
+function appPasses(root: string, run: Run, { target, analytics, tarballs }: AppToCheck): boolean {
   const names = new Set(
     unitsOfApp(root, "HEAD", { analytics }).map(({ manifest }) => manifest.name),
   );
@@ -133,7 +133,7 @@ function passesGate(root: string, run: Run, { target, analytics, tarballs }: App
     console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
     return false;
   }
-  return commits(run, target) && run("pnpm", ["run", "check"], target);
+  return passesFirstCommit(run, target) && run("pnpm", ["run", "check"], target);
 }
 
 /**
@@ -153,7 +153,7 @@ export function checkNewApp(root: string, run: Run): boolean {
       const form = analytics ? "with analytics" : "without analytics";
       console.log(`An app ${form}:`);
       const target = join(directory, analytics ? "gate-check-analytics" : "gate-check");
-      const passed = passesGate(root, run, { target, analytics, tarballs });
+      const passed = appPasses(root, run, { target, analytics, tarballs });
       if (!passed) {
         console.error(`The app ${form} does not pass.`);
       }

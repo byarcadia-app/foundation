@@ -16,7 +16,7 @@
 | `pre-commit` | `lint-staged`: `.lintstagedrc.js` lints and formats the staged files and stages the fixes |
 | `pre-push`   | `pnpm check`, so a red Gate stays on the machine                                          |
 
-`pre-commit` leaves out what `oxlint.config.mts` and `.oxfmtrc.json` ignore, and checks no types: `pnpm check` does.
+In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, and no types are checked: `pnpm check` does that.
 
 ## CI
 
