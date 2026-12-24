@@ -1,0 +1,61 @@
+name: Bundle check
+
+# The release runs the whole check. A pull request runs it here, beside the quality gate, when it
+# changes `ui` or an input of the check, so a bundle Metro cannot build fails before the release.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    # `ui`, the config its build reads, the check with the fixture and shared code it runs, the
+    # versions the fixture installs, and this workflow. No `merge_group`: it takes no path filter.
+    paths:
+      - "packages/ui/**"
+      - "pack.base.ts"
+      - "tsconfig.base.json"
+      - "tsconfig.package.json"
+      - "tools/bundle-check/package.json"
+      - "tools/bundle-check/src/**"
+      - "tools/tool-shared/**"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/bundle-check.yaml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: checkout needs `contents: read`.
+permissions:
+  contents: read
+
+jobs:
+  bundle-check:
+    name: Bundle the packed Packages
+    # A draft runs nothing, as in the quality gate.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: 📬 Setup node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
+          node-version: "24.22.1"
+          cache: pnpm
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A tarball holds the `dist` the build writes.
+      - name: 🏗️ Build
+        run: pnpm build
+
+      - name: 📱 Bundle the packed Packages
+        run: pnpm bundle-check

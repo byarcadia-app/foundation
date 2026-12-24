@@ -17,7 +17,7 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm build`             | `vp pack` per Package and per packed Tool: ESM + `.d.ts`, `exports` written, publint checked                                                                                                                                                                                                                                                  |
 | `pnpm changeset`         | record a change a Consumer App can observe; `changeset:version` applies the changesets and formats, as the version pull request does                                                                                                                                                                                                          |
 | `pnpm api-report`        | a changed [API report](releasing.md#the-api-report) or a moved peer has a changeset, and a breaking one opens with **Breaking:**; `--update` first writes each report from its build                                                                                                                                                          |
-| `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release runs it, the Gate does not                                                                                                                                                        |
+| `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release and a `ui` pull request run it, the Gate does not                                                                                                                                 |
 | `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                                                                                                                                                                          |
 | `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, Dependabot keeps the oldest Expo SDK's versions, a Package lists no app-owned module, every version is exact, a pin that follows Vite+ is the version the installed `vite-plus` depends on, and every override and exclusion has a reason |
 | `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitives                                                                                                                                                                                                      |
@@ -54,7 +54,9 @@ clone, so a clone where another hook manager set it gets no hook until
 8. `catalog-check`.
 
 The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
-`pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish.
+`pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish. A pull
+request that changes `ui` or an input of the check also runs `pnpm bundle-check`, beside the Gate
+([When it runs](../../tools/bundle-check/README.md#when-it-runs)).
 
 A Step that creates, changes or deletes a file git tracks or would track fails the Gate as
 [Drift](../../GLOSSARY.md), and names the file. Commit what the Step wrote: the `exports` that
