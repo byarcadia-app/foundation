@@ -292,6 +292,7 @@ export function Text({
   accessibilityRole,
   accessibilityElementsHidden,
   maxFontSizeMultiplier,
+  dynamicTypeRamp,
   selectable,
   onLayout,
 }: {
@@ -302,6 +303,8 @@ export function Text({
   accessibilityRole?: "header";
   accessibilityElementsHidden?: boolean;
   maxFontSizeMultiplier?: number;
+  /** The iOS text style whose growth with Dynamic Type the text takes. */
+  dynamicTypeRamp?: string;
   onLayout?: OnLayout;
 }): ReactElement {
   const host = useHostElement(onLayout, undefined);
@@ -315,6 +318,7 @@ export function Text({
       className={className}
       data-number-of-lines={numberOfLines}
       data-max-font-size-multiplier={maxFontSizeMultiplier}
+      data-dynamic-type-ramp={dynamicTypeRamp}
       data-selectable={selectable}>
       {children}
     </span>

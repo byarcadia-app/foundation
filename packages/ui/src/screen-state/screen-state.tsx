@@ -46,6 +46,8 @@ function Drawing({ className, ...props }: ScreenStateDrawingProps): ReactNode {
 function Title({ className, ...props }: ScreenStateTitleProps): ReactNode {
   return (
     <Text
+      // At the AX sizes the body's ramp makes a title so large that iOS breaks a word in two.
+      dynamicTypeRamp="title2"
       {...props}
       accessibilityRole="header"
       className={
