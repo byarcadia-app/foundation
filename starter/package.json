@@ -21,7 +21,7 @@
     "format:fix": "oxfmt --disable-nested-config .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepare": "if [ -e .git ]; then husky; pnpm skills:link; if [ -z \"$CI\" ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi; fi"
+    "prepare": "if [ -e .git ]; then husky; pnpm generate:types; pnpm skills:link; if [ -z \"$CI\" ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi; fi"
   },
   "dependencies": {
     "@byarcadia-app/database": "workspace:*",
