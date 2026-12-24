@@ -46,8 +46,15 @@ const refData = {
     },
   ],
 };
-const versions = (state = "PREPARE_FOR_SUBMISSION") => ({
-  data: [{ id: "v1", attributes: { versionString: "1.0.0", appVersionState: state } }],
+const released = {
+  id: "v0",
+  attributes: { versionString: "0.9.0", appVersionState: "READY_FOR_DISTRIBUTION" },
+};
+const versions = (state = "PREPARE_FOR_SUBMISSION", first = false) => ({
+  data: [
+    { id: "v1", attributes: { versionString: "1.0.0", appVersionState: state } },
+    ...(first ? [] : [released]),
+  ],
 });
 
 type Check = {
@@ -71,16 +78,18 @@ type Store = {
   bare?: string[];
   listing?: string;
   state?: string;
+  /** Whether the app has no version but the editable one. */
+  first?: boolean;
 };
 
 /** `bascripts store status` over the store given, its Listing Example's unless another is. */
 async function status(
   args: string[] = [],
-  { checks = [], locales = LOCALES, bare = [], listing = keptListing(), state }: Store = {},
+  { checks = [], locales = LOCALES, bare = [], listing = keptListing(), state, first }: Store = {},
 ) {
   const { asc, calls } = fakeAsc((call, { args: sent }) => {
     if (call.startsWith("versions list ")) {
-      return versions(state);
+      return versions(state, first);
     }
     if (call.startsWith("validate ")) {
       const report = { checks: [...checks, PRIVACY] };
@@ -221,6 +230,65 @@ describe("store status", () => {
     expect(run.stdout).toContain(
       `1 warning(s) of asc are not counted: asc validate --app ${APP} --version-id v1`,
     );
+  });
+
+  it("counts a subscription's Terms of Use link and a privacy policy address that is no URL", async () => {
+    const run = await status([], {
+      checks: [
+        {
+          id: "legal.subscription.terms_of_use_link",
+          severity: "warning",
+          locale: "pl",
+          field: "description",
+          message: "description is missing a Terms of Use / EULA link for subscription review",
+        },
+        {
+          id: "legal.format.privacy_policy_url",
+          severity: "warning",
+          locale: "pl",
+          field: "privacyPolicyUrl",
+          message: "privacy policy URL is not a valid HTTP/HTTPS URL",
+        },
+      ],
+    });
+
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("2 item(s) missing");
+  });
+
+  it("misses no \"what's new\" on an app's first release, whatever its number", async () => {
+    const run = await status([], {
+      first: true,
+      checks: [
+        {
+          id: "metadata.required.whats_new",
+          severity: "warning",
+          locale: "pl",
+          field: "whatsNew",
+          message: "what's new is empty",
+        },
+      ],
+    });
+
+    expect(run.status).toBe(0);
+    expect(run.stdout).not.toContain("what's new is empty");
+  });
+
+  it("misses nothing on a complete version that already waits for review", async () => {
+    const run = await status([], {
+      state: "WAITING_FOR_REVIEW",
+      checks: [
+        {
+          id: "version.state.editable",
+          severity: "error",
+          field: "appVersionState",
+          message: 'version is in non-editable state "WAITING_FOR_REVIEW"',
+        },
+      ],
+    });
+
+    expect(run.stderr).toBe("");
+    expect(run.status).toBe(0);
   });
 
   it("lists what asc could not verify, and a purchase waiting to be submitted, as by hand", async () => {

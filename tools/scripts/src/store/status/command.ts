@@ -1,5 +1,5 @@
 // `bascripts store status`: what App Store Connect still misses before App Review, exit 1 if anything.
-// Placements too: `asc validate` asks only the primary locale for a screenshot, `store shots` each.
+// Screenshots come from the placements: `asc validate` checks only the primary locale, not every one.
 
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -8,12 +8,12 @@ import { parseArgs } from "node:util";
 import * as z from "zod/mini";
 
 import { appIdOf } from "#src/store/app.ts";
-import { PLATFORM, readEditableVersion, type Tools } from "#src/store/apply.ts";
+import { PLATFORM, readRelease, type Tools } from "#src/store/apply.ts";
 import type { Asc } from "#src/store/asc.ts";
 import { LISTING, loadSettings, SETTINGS } from "#src/store/listing/rules.ts";
 import { Refusal } from "#src/store/script.ts";
-import { refDataSchema, SETS, slotsOf } from "#src/store/shots/plan.ts";
-import { type Localization, readLocalizations, readPlacements } from "#src/store/shots/sync.ts";
+import { refDataSchema, SETS, slotKey, slotsOf } from "#src/store/shots/plan.ts";
+import { type Localization, readLocalizations, readPlacements } from "#src/store/shots/read.ts";
 
 const USAGE = "usage: bascripts store status [--listing <dir>] [--app <id>]";
 
@@ -31,9 +31,11 @@ const reportSchema = z.object({
 type Check = z.infer<typeof reportSchema>["checks"][number];
 
 // What asc only warns of and App Review does not pass an app without. A privacy policy address is
-// every app's (Guideline 5.1.1); a subscription's diagnostics name what one with metadata missing lacks.
+// every app's (Guideline 5.1.1), a Terms of Use link every subscription app's (3.1.2).
 const REQUIRED_WARNINGS = [
   "metadata.recommended.privacy_policy_url",
+  "legal.format.privacy_policy_url",
+  "legal.subscription.terms_of_use_link",
   "metadata.required.app_info_localizations",
   "metadata.required.whats_new",
   "iap.review_readiness.needs_attention",
@@ -55,17 +57,23 @@ function lineOf({ locale, field, message }: Check): string {
   return where === "" ? message : `${where} — ${message}`;
 }
 
-/** Each check of `asc validate` as missing, to check by hand, or a warning that is not counted. */
-function sortChecks(checks: Check[]): Findings {
-  const findings: Findings = { missing: [], byHand: [], warnings: 0 };
-  for (const check of checks) {
+/** Whether `check` says nothing about what the run still has to report. */
+function isLeftOut({ id }: Check, first: boolean): boolean {
+  return (
     // Screenshot presence is read from the placements, and App Privacy is always listed by hand.
-    if (
-      check.id.startsWith("screenshots.required.") ||
-      check.id === "privacy.publish_state.unverified"
-    ) {
-      continue;
-    }
+    id.startsWith("screenshots.required.") ||
+    id === "privacy.publish_state.unverified" ||
+    // The version is editable already; asc also reports one that waits for review.
+    id === "version.state.editable" ||
+    // A first release has no "what's new" to fill, whatever its number.
+    (first && id === "metadata.required.whats_new")
+  );
+}
+
+/** Each check of `asc validate` as missing, to check by hand, or a warning that is not counted. */
+function classifyChecks(checks: Check[], first: boolean): Findings {
+  const findings: Findings = { missing: [], byHand: [], warnings: 0 };
+  for (const check of checks.filter((it) => !isLeftOut(it, first))) {
     if (/[._]unverified$/.test(check.id)) {
       findings.byHand.push(lineOf(check));
     } else if (
@@ -90,11 +98,9 @@ function sortChecks(checks: Check[]): Findings {
 function missingScreenshots(asc: Asc, localizations: Localization[]): string[] {
   const required = slotsOf(asc.json(["asset-library", "specs"], refDataSchema), SETS, () => false);
   return localizations.flatMap(({ id, attributes: { locale } }) => {
-    const placed = readPlacements(asc, id);
+    const filled = new Set(readPlacements(asc, id).map(slotKey));
     return required
-      .filter(
-        ({ slot }) => !placed.some(({ type, group }) => type === slot.type && group === slot.group),
-      )
+      .filter(({ slot }) => !filled.has(slotKey(slot)))
       .map(({ set }) => `${locale} · screenshots — no ${set.label} are placed`);
   });
 }
@@ -137,14 +143,14 @@ export async function main(argv: string[], { asc }: Tools, root: string): Promis
   const locales = listingLocales(options.listing, root);
   const app = appIdOf(options.app, root);
   asc.requirePinned();
-  const version = readEditableVersion(asc, app);
+  const { version, first } = readRelease(asc, app);
   const { versionString } = version.attributes;
 
   const { checks } = asc.report(
     ["validate", "--app", app, "--version-id", version.id, "--platform", PLATFORM],
     reportSchema,
   );
-  const { missing, byHand, warnings } = sortChecks(checks);
+  const { missing, byHand, warnings } = classifyChecks(checks, first);
   const localizations = readLocalizations(asc, version.id);
   missing.push(...missingScreenshots(asc, localizations));
   for (const locale of locales) {

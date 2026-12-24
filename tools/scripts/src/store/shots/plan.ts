@@ -211,7 +211,8 @@ export function slotOf(ref: RefData, { type: placement, size, label }: SetSpec):
 }
 
 /** A placement's type and group, as one key. */
-const slotKey = ({ type, group }: { type: string; group: string }): string => `${type} ${group}`;
+export const slotKey = ({ type, group }: { type: string; group: string }): string =>
+  `${type} ${group}`;
 
 /**
  * Each of `sets` with its slot, for a set every locale needs or one `held` says some locale holds

@@ -450,9 +450,11 @@ which refuses every request that would change App Store Connect.
 | a locale of `store/listing/listing.json` the version has no page for                                                                                                              | the version's localizations; an app with no such file is not checked for this                                    |
 
 Every error of `asc validate` is missing, and so are the warnings App Review does not pass an app
-without: an empty privacy policy URL or "what's new", no app info localization, an in-app purchase
-or a subscription that still needs work, and what a subscription with metadata missing lacks. It
-counts the other warnings in one line, with the `asc validate` command that lists them.
+without: an empty or malformed privacy policy URL, no Terms of Use link in the description of an app
+with subscriptions, an empty "what's new" (not on a first release), no app info localization, an
+in-app purchase or a subscription that still needs work, and what a subscription with metadata
+missing lacks. It counts the other warnings in one line, with the `asc validate` command that lists
+them.
 
 What `asc` cannot read is listed to check by hand, never as done, and does not change the exit code:
 
