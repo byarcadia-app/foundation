@@ -1124,6 +1124,19 @@
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/dynamic-type-and-springs.md#springs"]
     },
     {
+      "id": "ui-motions",
+      "name": "EntranceMotion, WorkingMotion and SuccessMotion",
+      "group": "ui",
+      "summary": "Entrance, work loop and success wrappers for any view, each a fade or still under Reduce Motion",
+      "code": [
+        "packages/ui/src/motion/entrance-motion.tsx",
+        "packages/ui/src/motion/working-motion.tsx",
+        "packages/ui/src/motion/success-motion.tsx",
+        "packages/ui/src/motion/use-arrival.ts"
+      ],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/motions.md#ready-motions"]
+    },
+    {
       "id": "ui-accessibility",
       "name": "useReduceMotion, useReduceTransparency and ReduceMotionBridge",
       "group": "ui",

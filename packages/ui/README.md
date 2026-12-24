@@ -137,8 +137,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `AppFooter` | Draws the version and maker lines. | [set] |
 | `LanguageRow` | Opens the app's page in Settings. | [set] |
 | `UsageSwitch` | Switches anonymous usage sharing. | [set] |
-| `reviewUrl` | Builds the App Store review link. | [set] |
-| `storeUrl` | Builds the App Store page link. | [set] |
+| `reviewUrl`, `storeUrl` | Build the App Store's review and page links. | [set] |
 | `supportMailUrl` | Builds the support mail link. | [set] |
 | `openMail` | Opens a mail, or says it cannot. | [set] |
 | `openOutside` | Opens a page outside the app. | [set] |
@@ -157,16 +156,14 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `createHaptics` | Plays haptics behind the app's switch. | [hap] |
 | `createColorScheme` | Stores and paints the colour scheme. | [color] |
 | `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |
-| `usePaletteColor` | Reads a theme colour for a native prop. | [color] |
-| `usePaletteColors` | Reads a list of theme colours. | [color] |
+| `usePaletteColor`, `usePaletteColors` | Read theme colours for a native prop. | [color] |
 | `useReduceMotion` | Reads Reduce Motion, live. | [a11y] |
 | `useReduceTransparency` | Reads Reduce Transparency, live. | [a11y] |
 | `ReduceMotionBridge` | Keeps Reanimated's setting live. | [a11y] |
 | `useIsAx` | Tells an accessibility text size. | [type] |
 | `useStacked` | Tells when a row's values stack. | [type] |
-| `springConfig` | Gives Reanimated a spring. | [type] |
-| `springStep` | Steps a spring by hand. | [type] |
-| `isAtRest` | Tells whether a spring settled. | [type] |
+| `springConfig`, `springStep`, `isAtRest` | Move by a spring. | [type] |
+| `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move any view. | [motion] |
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
@@ -181,6 +178,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 [type]: skills/byarcadia-app-ui/references/dynamic-type-and-springs.md
 [pager]: skills/byarcadia-app-ui/references/swipe-pager.md
 [testing]: skills/byarcadia-app-ui/references/testing.md
+[motion]: skills/byarcadia-app-ui/references/motions.md
 
 ## Errors
 
@@ -241,7 +239,7 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
 - Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
   `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
 - New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
-  `pressFeedback`, `titleAccessibilityLabel` and `onTitleArrivedChange`.
+  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange` and the three motions.
 
 ## License
 
