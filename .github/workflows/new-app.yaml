@@ -1,8 +1,8 @@
 name: New app
 
-# A pull request makes a Consumer App from its Starter, with its Packages and Tools packed in place
-# of the published ones, and runs that app's Gate. One that changes nothing the app is made of skips
-# it (tools/new-app/README.md).
+# A pull request makes two Consumer Apps from its Starter, without and with analytics, its Packages
+# and Tools packed in place of the published ones, and runs each app's Gate. One that changes nothing
+# an app is made of skips it (tools/new-app/README.md).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -43,7 +43,7 @@ jobs:
       - name: 🧰 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 🌱 Make an app and run its Gate
+      - name: 🌱 Make both apps and run their Gates
         env:
           BASE: origin/${{ github.base_ref }}
         run: pnpm new-app:check --since "$BASE"

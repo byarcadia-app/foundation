@@ -18,7 +18,7 @@ function fake(failing?: string): { run: Run; ran: string[] } {
 test("installs, formats, lists the licences, syncs the skills and registers the MCP servers", () => {
   const { run, ran } = fake();
 
-  expect(setUp("/app", setupSteps, run)).toEqual([]);
+  expect(setUp("/app", setupSteps({ analytics: false }), run)).toEqual([]);
   expect(ran).toEqual([
     "/app: pnpm install",
     "/app: pnpm run format:fix",
@@ -31,14 +31,14 @@ test("installs, formats, lists the licences, syncs the skills and registers the 
 test("goes on past a failed step, and names it to run again", () => {
   const { run, ran } = fake("skills:sync");
 
-  expect(setUp("/app", setupSteps, run)).toEqual(["pnpm run skills:sync"]);
+  expect(setUp("/app", setupSteps({ analytics: false }), run)).toEqual(["pnpm run skills:sync"]);
   expect(ran).toContain("/app: pnpm run mcp:setup");
 });
 
 test("after a failed install runs nothing, and names every step to run", () => {
   const { run, ran } = fake("install");
 
-  expect(setUp("/app", setupSteps, run)).toEqual([
+  expect(setUp("/app", setupSteps({ analytics: false }), run)).toEqual([
     "pnpm install",
     "pnpm run format:fix",
     "pnpm run acknowledgements",
@@ -46,4 +46,25 @@ test("after a failed install runs nothing, and names every step to run", () => {
     "pnpm run mcp:setup",
   ]);
   expect(ran).toEqual(["/app: pnpm install"]);
+});
+
+test("with analytics, adds PostHog's Expo modules at the SDK's versions before it formats", () => {
+  const { run, ran } = fake();
+
+  expect(setUp("/app", setupSteps({ analytics: true }), run)).toEqual([]);
+  expect(ran.slice(0, 3)).toEqual([
+    "/app: pnpm install",
+    "/app: pnpm expo install expo-application expo-device expo-file-system",
+    "/app: pnpm run format:fix",
+  ]);
+});
+
+test("leaves the licence list to run again when PostHog's modules fail to install", () => {
+  const { run, ran } = fake("expo");
+
+  expect(setUp("/app", setupSteps({ analytics: true }), run)).toEqual([
+    "pnpm expo install expo-application expo-device expo-file-system",
+    "pnpm run acknowledgements",
+  ]);
+  expect(ran).not.toContain("/app: pnpm run acknowledgements");
 });

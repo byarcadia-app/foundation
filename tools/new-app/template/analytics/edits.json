@@ -1,0 +1,52 @@
+[
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { applyStoredColorScheme } from \"@/infra/color-scheme\";\n",
+    "becomes": "import { startAnalytics, useScreenTracking } from \"@/infra/analytics\";\nimport { applyStoredColorScheme } from \"@/infra/color-scheme\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { Stack } from \"expo-router\";\n",
+    "becomes": "import { Stack, useSegments } from \"expo-router\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "\napplyStoredColorScheme();\n",
+    "becomes": "\napplyStoredColorScheme();\nstartAnalytics();\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "  const screenOptions = useScreenOptions();\n",
+    "becomes": "  const screenOptions = useScreenOptions();\n  useScreenTracking(useSegments());\n"
+  },
+  {
+    "file": "src/infra/storage/index.ts",
+    "at": "\n});\n",
+    "becomes": "\n  analyticsEnabled: {\n    key: \"@starter/analytics-enabled\",\n    schema: z.boolean(),\n    default: true,\n  },\n});\n"
+  },
+  {
+    "file": "src/config/env.ts",
+    "at": "  })\n  .parse({\n",
+    "becomes": "    posthogApiKey: z\n      .string()\n      .regex(/^phc_\\S+$/)\n      .optional()\n      .catch(undefined),\n  })\n  .parse({\n"
+  },
+  {
+    "file": "src/config/env.ts",
+    "at": "    sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,\n",
+    "becomes": "    sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,\n    posthogApiKey: process.env.EXPO_PUBLIC_POSTHOG_API_KEY,\n"
+  },
+  {
+    "file": ".env.example",
+    "at": "EXPO_PUBLIC_SENTRY_DSN=\n",
+    "becomes": "EXPO_PUBLIC_SENTRY_DSN=\n\n# PostHog project API key: phc_<...>. Analytics stays off without it.\nEXPO_PUBLIC_POSTHOG_API_KEY=\n"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "at": "    \"expo-haptics\": \"src/infra/haptics/\",\n",
+    "becomes": "    \"expo-haptics\": \"src/infra/haptics/\",\n    \"posthog-react-native\": \"src/infra/analytics/\",\n"
+  },
+  {
+    "file": ".ai/primitives.json",
+    "at": "    {\n      \"id\": \"infra-storage\",\n",
+    "becomes": "    {\n      \"id\": \"infra-analytics\",\n      \"name\": \"Analytics\",\n      \"group\": \"infra\",\n      \"summary\": \"PostHog behind the event registry, off without a key or with the switch off\",\n      \"code\": [\"src/infra/analytics\"],\n      \"docs\": [\"src/AGENTS.md\"]\n    },\n    {\n      \"id\": \"infra-storage\",\n"
+  }
+]

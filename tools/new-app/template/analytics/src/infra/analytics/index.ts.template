@@ -1,0 +1,32 @@
+import { createAnalytics } from "@byarcadia-app/analytics";
+import PostHog from "posthog-react-native";
+
+import { env } from "@/config";
+import { getStored, setStored } from "@/infra/storage";
+
+import { events, personProperties } from "./registry";
+
+export const {
+  startAnalytics,
+  track,
+  describePerson,
+  useScreenTracking,
+  turnAnalyticsOff,
+  turnAnalyticsOn,
+  resetAnalytics,
+} = createAnalytics({
+  events,
+  personProperties,
+  environment: env.environment ?? "unknown",
+  storage: {
+    read: () => getStored("analyticsEnabled"),
+    write: (isEnabled) => {
+      setStored("analyticsEnabled", isEnabled);
+    },
+  },
+  // The EU host; a project in PostHog's US region takes `https://us.i.posthog.com`.
+  createClient: (options) =>
+    env.posthogApiKey
+      ? new PostHog(env.posthogApiKey, { ...options, host: "https://eu.i.posthog.com" })
+      : null,
+});

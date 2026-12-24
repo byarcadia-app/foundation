@@ -1,17 +1,18 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, existsSync } from "node:fs";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vite-plus/test";
 
-import { directory, git, repository } from "#test/fixture.ts";
+import { directory, git, repository, starterRepository, write } from "#test/fixture.ts";
 
 import { cleanEnv } from "./process.ts";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 
-const usage = "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>]\n";
+const usage =
+  "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]\n";
 
 function run(root: string, ...args: string[]): { status: number | null; stderr: string } {
   const { status, stderr } = spawnSync(process.execPath, [cli, ...args], {
@@ -72,4 +73,45 @@ test("fetches nothing for a name it refuses", () => {
 
   expect(run(clone, join(directory(), "My-App")).status).toBe(1);
   expect(git(clone, ["tag"])).toBe("@byarcadia-app/ui@0.24.0\n");
+});
+
+/** A folder whose `pnpm` reads a catalog as the real one does, and runs nothing else. */
+function quietPnpm(): string {
+  const folder = directory();
+  write(
+    folder,
+    "pnpm",
+    '#!/bin/sh\n[ "$1" = config ] && PATH="${PATH#*:}" exec pnpm "$@"\nexit 0\n',
+  );
+  chmodSync(join(folder, "pnpm"), 0o755);
+  return folder;
+}
+
+/** What `pnpm new-app` prints for an app whose setup runs nothing. */
+function made(app: string, ...args: string[]): { status: number | null; stdout: string } {
+  const root = starterRepository();
+  const env = cleanEnv(root);
+  const { status, stdout } = spawnSync(process.execPath, [cli, app, ...args], {
+    cwd: root,
+    env: { ...env, PATH: `${quietPnpm()}${delimiter}${env.PATH ?? ""}` },
+    encoding: "utf8",
+  });
+  return { status, stdout };
+}
+
+test("with --analytics, says where the project key goes and asks for nothing", () => {
+  const app = join(directory(), "daylight-arc");
+
+  const { status, stdout } = made(app, "--analytics");
+
+  expect(status).toBe(0);
+  expect(stdout).toContain(`${app}/.env.local`);
+  expect(stdout).toContain("EXPO_PUBLIC_POSTHOG_API_KEY");
+});
+
+test("without it, says nothing of a key", () => {
+  const { status, stdout } = made(join(directory(), "daylight-arc"));
+
+  expect(status).toBe(0);
+  expect(stdout).not.toContain("POSTHOG");
 });
