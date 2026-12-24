@@ -54,6 +54,11 @@ export default function RootLayout() {
 }
 ```
 
+A native header and the status bar take the scheme only once the root layout hands it to
+expo-router, as [The navigation theme](native-options.md#the-navigation-theme) shows. The app
+config sets `userInterfaceStyle: "automatic"`: Expo's default is `"light"`, which pins the app
+there.
+
 `ColorScheme` is one of `COLOR_SCHEMES`: `"system"`, `"light"` and `"dark"`, in the order a picker
 lists them. `system` is no choice of a scheme: the app follows the system appearance. A storage
 entry parses the stored value with `z.enum(COLOR_SCHEMES)` and reads `"system"` by default, which
