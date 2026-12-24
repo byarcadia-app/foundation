@@ -145,8 +145,8 @@ Consumer App that installs it, inside its tarball, so the skill matches the inst
 `skills/<skill>/SKILL.md` is where the `skills` CLI's `sync` and TanStack Intent look for one in
 `node_modules`. The README's Agent skill section tells the app to run
 `pnpm dlx skills@1.10.0 sync -a claude-code -y`. The skill is named `byarcadia-app-<name>`, after the Package, so its name
-stays apart from the app's own skills; `agent-skills` ships `byarcadia-app-stack-rules`, the one
-skill with no setup of its own. It says:
+stays apart from the app's own skills; `agent-skills` ships skills that set up no Package, such as
+`byarcadia-app-design` and `byarcadia-app-stack-rules`. A Package skill says:
 
 - when to reach for the Package, and when to call the vendor SDK directly;
 - how to set it up in an Expo Router app, where the app owns the SDK and its init (ADR 0007);

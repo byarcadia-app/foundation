@@ -1,8 +1,8 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and two skills of its own: one says where the app's rules win, the other sets up a new app
-on the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
+commit, and three skills of its own: one holds the design rules every app shares, one says where the
+app's rules win over a vendor's, and one sets up a new app on the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
 `skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
@@ -24,19 +24,19 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
 ```
 
 `sync` reads the `skills` field of the Package's `package.json`, fetches each skill at the commit
-named there into `.agents/skills/`, links the Package's own skill from `node_modules` beside them,
+named there into `.agents/skills/`, links the Package's own skills from `node_modules` beside them,
 links every one into `.claude/skills/`, and records them all, with their commits, in the app's
 `skills-lock.json`.
 
 The `skills` field names:
 
-| source                         | skills                                                    |
-| ------------------------------ | --------------------------------------------------------- |
-| `expo/skills`                  | `expo-overview`, `expo-router`, `expo-ui`, `expo-upgrade` |
-| `software-mansion-labs/skills` | `react-native-best-practices`                             |
-| `heroui-inc/heroui`            | `heroui-native`                                           |
-| `uni-stack/uniwind`            | `uniwind`                                                 |
-| `emilkowalski/skills`          | `animate-expo`, `apple-design`, `learn-taste`             |
+| source                         | skills                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| `expo/skills`                  | `expo-overview`, `expo-router`, `expo-ui`, `expo-upgrade`                                 |
+| `software-mansion-labs/skills` | `react-native-best-practices`                                                             |
+| `heroui-inc/heroui`            | `heroui-native`                                                                           |
+| `uni-stack/uniwind`            | `uniwind`                                                                                 |
+| `emilkowalski/skills`          | `animate-expo`, `apple-design`, `break-ui`, `find-animation-opportunities`, `learn-taste` |
 
 Each entry pins a full 40-character commit SHA as its `ref`, so every app that installs one version
 of the Package gets the same skills. A bump of the Package moves them. A `ref` is a commit at least
@@ -57,16 +57,31 @@ the skills it had.
 ## Testing
 
 The Package needs no fakes: it holds no code. The Gate's `skill-sections` Check reads its skills,
-and its `agents-map` Check reads the link to `byarcadia-app-stack-rules`.
+and its `agents-map` Check reads the links to them.
 
 ## Agent skill
 
-The Package ships `skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside
-`CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-stack-rules/` and
+`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+
+### byarcadia-app-design
+
+The design rules every Consumer App shares, `skills/byarcadia-app-design/`, for the agent that draws
+a Board or builds a screen:
+
+- the Screen States, and the decision each Board takes on every one;
+- interaction, scroll, headers and spacing, sheets, settings, the paywall, illustration and motion,
+  words on a screen, charts and printed pages;
+- where a correction of the dev goes: a Foundation issue labelled `needs-triage` when it holds for
+  every app, the app's own design rules when it holds for one.
+
+An app keeps only its exceptions, in its own design rules, and those win. The skill links to
+`apple-design`, `animate-expo`, `find-animation-opportunities` and `learn-taste` rather than
+repeating them.
 
 ### byarcadia-app-stack-rules
 
-The Package's own skill, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
+The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
 their advice clashes with this one's, the rules win:
 
 - `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;
@@ -75,6 +90,8 @@ their advice clashes with this one's, the rules win:
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;
+- `find-animation-opportunities` hunts in React Native, not in web code;
+- `break-ui` gives its data catalogue, not its CSS;
 - `learn-taste` writes into the app's design rules, never a new `DESIGN.md`;
 - an agent never sends a skill's feedback to its vendor;
 - a skill's advice to start in Expo Go is skipped.
