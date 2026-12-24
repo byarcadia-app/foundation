@@ -1,5 +1,17 @@
 # @byarcadia-app/scripts
 
+## 0.9.0
+
+### Minor Changes
+
+- 7a122aa: `bascripts store price-levels` comes with a price-level rule, so an app that prices by price level holds only its numbers in `store/pricing/prices.json`. A high-income territory, one the World Bank lacks, and one whose factor reaches `keepAbove` keep Apple's price; any other pays the anchor's discount scaled by its price level, never under `floor`, at a plain price point, or the nearest one when none is within `windows`. The command runs it when the app has no `scripts/store/pricing/rule.ts` and passes no `--rule`, and prints which rule priced. An app's rule wins as before, so nothing breaks: an app that holds a copy of the Tool's rule deletes it, with its tests.
+- 6d42311: `bascripts mcp setup` registers `astro` in user scope, so the keyword tool answers in every
+  repository of the account after one run. `expo` stays in the local scope of the project. Nothing
+  breaks: a server that is registered already is left as it is. A project that holds `astro` in its
+  local scope keeps it; to move it, run `claude mcp remove astro --scope local` there, then
+  `pnpm mcp:setup`.
+- a18fb09: An offer's prices file can name the full price it belongs to and the smallest discount: `"fullPrice": { "file": "store/pricing/prices.json", "minimumDiscount": 0.2 }`. For such a file `bascripts store pricing` fails on a price under the full price by less than that, and on a territory only one of the two files sets; `bascripts store price-levels` prices the territories the full price sets and lowers each offer that is too near, the anchor's and the base territory's prices kept; and the new `bascripts store discounts --prices <file>` prints the full price, the offer and the discount of every territory. A file with no `fullPrice` works as before, so nothing breaks. An app with scripts of its own for this adds `fullPrice` to its offer's file, checks it with `bascripts store pricing --offline --prices <file>` and deletes them.
+
 ## 0.8.0
 
 ### Minor Changes

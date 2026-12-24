@@ -1,5 +1,24 @@
 # @byarcadia-app/ui
 
+## 0.25.0
+
+### Minor Changes
+
+- a2dc465: `ScreenState` draws the look of a Screen State, such as empty or failed, from parts, as a HeroUI Native component is composed: `ScreenState.Drawing`, `ScreenState.Title`, `ScreenState.Description` and `ScreenState.Actions`, each with a `className`. The drawing, the words and the actions are the app's. VoiceOver reads the title as a heading and skips the drawing, and the state scrolls where its room is less than its content, as at the accessibility text sizes. It stands in a screen's `ScreenLayout` or in a part of one, such as a list's `ListEmptyComponent`. Nothing breaks.
+- 4d8df55: `ui` adds three ready motions that wrap any view: `EntranceMotion` fades and lifts it in,
+  `WorkingMotion` breathes it for as long as it is mounted, and `SuccessMotion` pops it in with a
+  bounce. Under Reduce Motion the entrance and the success only fade, and the loop stands still.
+  Nothing breaks: a view with no motion draws as before.
+- 00a53e0: `QueryScreenState` picks what a screen that reads data shows from its query result, such as TanStack Query's: the content, or the Screen State. It does not compile without its `loading`, `empty` and `failed` forms. A failed refresh keeps the data on the screen with a small notice, which a list places itself under `noticePlacement="content"`, a failed first read offers `retry`, and `loading` appears only after 300 ms. A test that fakes `heroui-native` and renders it adds `Alert`. Nothing breaks.
+
+### Patch Changes
+
+- 04a39ad: A `sheet` screen takes the side insets only where the side column covers it: one that starts below
+  the clock and the Dynamic Island of the folded iPhone Duo, such as a short form sheet, keeps its full
+  width until the keyboard lifts it to them. A tall sheet, a full screen and a phone without the column
+  are as before. Nothing breaks: an app drops any side padding of its own for a `ScreenLayout` with
+  `padding="sheet"`.
+
 ## 0.24.0
 
 ### Minor Changes
