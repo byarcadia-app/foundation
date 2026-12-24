@@ -56,6 +56,45 @@ describe("Button", () => {
     });
   });
 
+  test.each([
+    { size: undefined, named: "plain", floor: "min-h-12" },
+    { size: "sm", named: "small", floor: "min-h-10" },
+    { size: "lg", named: "large", floor: "min-h-14" },
+  ] as const)(
+    "at the AX sizes a $named Button grows with its label from HeroUI's height",
+    async ({ size, floor }) => {
+      const app = await launchApp();
+      app.setFontScale(1.5);
+
+      await app.renderInApp(
+        <app.ui.Button {...(size === undefined ? {} : { size })}>
+          <app.ui.Button.Label>{label}</app.ui.Button.Label>
+        </app.ui.Button>,
+      );
+
+      expect(app.renderedButtons.at(-1)?.className?.split(" ")).toEqual(["h-auto", floor, "py-2"]);
+    },
+  );
+
+  test("at the AX sizes the app's own height still wins", async () => {
+    const app = await launchApp();
+    app.setFontScale(1.5);
+
+    await app.renderInApp(<app.ui.Button className="h-16">{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.className?.split(" ")).not.toContain("h-auto");
+    expect(app.renderedButtons.at(-1)?.className?.split(" ")).toContain("h-16");
+  });
+
+  test("at the AX sizes an icon-only Button stays square", async () => {
+    const app = await launchApp();
+    app.setFontScale(1.5);
+
+    await app.renderInApp(<app.ui.Button isIconOnly>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
+  });
+
   test("without the app's pressFeedback leaves HeroUI's own press", async () => {
     const app = await launchApp();
 

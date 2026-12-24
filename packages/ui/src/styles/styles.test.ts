@@ -114,6 +114,17 @@ describe("@byarcadia-app/ui/styles", () => {
     expect(css).toContain(".size-14 {");
   });
 
+  test("centres the lines of a button's label, which wraps as the button grows", async () => {
+    const app = appWithPackage();
+
+    const css = await compileAsUniwind(
+      app,
+      '@import "tailwindcss";\n@import "@byarcadia-app/ui/styles";\n',
+    );
+
+    expect(css).toMatch(/\.button__label\s*\{\s*text-align:\s*center;/);
+  });
+
   test("leaves them out of an app that does not import it", async () => {
     const app = appWithPackage();
 
