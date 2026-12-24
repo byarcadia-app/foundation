@@ -76,6 +76,58 @@ describe("Button", () => {
     },
   );
 
+  // 1.118 is iOS's first size above the default, 1.353 the last below the AX ones.
+  test.each([
+    { fontScale: 1.118, size: undefined, named: "plain", floor: "min-h-12" },
+    { fontScale: 1.353, size: undefined, named: "plain", floor: "min-h-12" },
+    { fontScale: 1.353, size: "sm", named: "small", floor: "min-h-10" },
+    { fontScale: 1.353, size: "lg", named: "large", floor: "min-h-14" },
+  ] as const)(
+    "at font scale $fontScale a $named Button grows from HeroUI's height, with no padding",
+    async ({ fontScale, size, floor }) => {
+      const app = await launchApp();
+      app.setFontScale(fontScale);
+
+      await app.renderInApp(
+        <app.ui.Button {...(size === undefined ? {} : { size })}>
+          <app.ui.Button.Label>{label}</app.ui.Button.Label>
+        </app.ui.Button>,
+      );
+
+      expect(app.renderedButtons.at(-1)?.className?.split(" ")).toEqual(["h-auto", floor]);
+    },
+  );
+
+  test.each([0.823, 1])("at font scale %s leaves HeroUI's height", async (fontScale) => {
+    const app = await launchApp();
+    app.setFontScale(fontScale);
+
+    await app.renderInApp(<app.ui.Button>{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
+  });
+
+  test.each(["h-9", "h-16", "size-9", "min-h-11", "h-auto min-h-9", "ios:h-9"])(
+    "below the AX sizes a Button with %s of the app's own stays as it is",
+    async (className) => {
+      const app = await launchApp();
+      app.setFontScale(1.353);
+
+      await app.renderInApp(<app.ui.Button className={className}>{label}</app.ui.Button>);
+
+      expect(app.renderedButtons.at(-1)?.className).toBe(className);
+    },
+  );
+
+  test("below the AX sizes keeps the app's other classes beside the growth", async () => {
+    const app = await launchApp();
+    app.setFontScale(1.353);
+
+    await app.renderInApp(<app.ui.Button className="max-h-40 w-full">{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.className).toBe("h-auto min-h-12 max-h-40 w-full");
+  });
+
   test("at the AX sizes a taller height of the app's own wins", async () => {
     const app = await launchApp();
     app.setFontScale(1.5);
@@ -96,14 +148,17 @@ describe("Button", () => {
     expect(app.renderedButtons.at(-1)?.className?.split(" ")).toContain("h-9");
   });
 
-  test("at the AX sizes an icon-only Button stays square", async () => {
-    const app = await launchApp();
-    app.setFontScale(1.5);
+  test.each([1.353, 1.5])(
+    "at font scale %s an icon-only Button stays square",
+    async (fontScale) => {
+      const app = await launchApp();
+      app.setFontScale(fontScale);
 
-    await app.renderInApp(<app.ui.Button isIconOnly>{label}</app.ui.Button>);
+      await app.renderInApp(<app.ui.Button isIconOnly>{label}</app.ui.Button>);
 
-    expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
-  });
+      expect(app.renderedButtons.at(-1)).not.toHaveProperty("className");
+    },
+  );
 
   test("without the app's pressFeedback leaves HeroUI's own press", async () => {
     const app = await launchApp();

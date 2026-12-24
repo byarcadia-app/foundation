@@ -2,6 +2,7 @@
 import { Button as HeroButton, cn } from "heroui-native";
 import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
+import { useWindowDimensions } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 
 import { useIsAx } from "#src/dynamic-type/use-is-ax.ts";
@@ -17,19 +18,39 @@ export type ButtonProps = ButtonRootProps & {
   onPressOut?: (event: GestureResponderEvent) => void;
 };
 
-/** HeroUI fixes each size's height, which cuts a label off at the AX sizes: there it is the floor. */
-const GROWN = {
-  sm: "h-auto min-h-10 py-2",
-  md: "h-auto min-h-12 py-2",
-  lg: "h-auto min-h-14 py-2",
+/** HeroUI fixes each size's height, which drops the lines a wrapped label has no room for. */
+const FLOOR = {
+  sm: "h-auto min-h-10",
+  md: "h-auto min-h-12",
+  lg: "h-auto min-h-14",
 } as const;
+
+/** A class that sets the button's height or its least height. */
+const OWN_HEIGHT = /(?:^|[\s:])(?:h|min-h|size)-/;
+
+/**
+ * Above the default text size the fixed height becomes the floor. Below the AX sizes it is added
+ * only where the app sets no height, and with no padding, so that a button whose label fits keeps
+ * its height.
+ */
+function useGrownClassName({
+  size = "md",
+  isIconOnly,
+  className = "",
+}: ButtonProps): string | undefined {
+  const { fontScale } = useWindowDimensions();
+  const isAx = useIsAx();
+  const keepsHeight = !isAx && (fontScale <= 1 || OWN_HEIGHT.test(className));
+  if (isIconOnly === true || keepsHeight) {
+    return undefined;
+  }
+  return cn(FLOOR[size], isAx && "py-2", className) ?? "";
+}
 
 function HapticButton(ownProps: ButtonProps): ReactNode {
   const { pressHaptics, pressScale } = useUi("Button");
-  const isGrown = useIsAx() && ownProps.isIconOnly !== true;
-  const props = isGrown
-    ? { ...ownProps, className: cn(GROWN[ownProps.size ?? "md"], ownProps.className) ?? "" }
-    : ownProps;
+  const grown = useGrownClassName(ownProps);
+  const props = grown === undefined ? ownProps : { ...ownProps, className: grown };
   const { dimClassName, dimProps } = usePressDim(props);
 
   const onPress = (event: GestureResponderEvent) => {
