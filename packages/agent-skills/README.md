@@ -1,10 +1,11 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and four skills of its own: one holds the design rules every app shares, one takes the dev's
-remarks to tickets and to a verdict on each, one says where the app's rules win over a vendor's, and
-one sets up a new app on the stack. The Package holds no runtime code: the app installs it as a dev
-dependency, and the `skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
+commit, and five skills of its own: one holds the design rules every app shares, one takes the dev's
+remarks to tickets and to a verdict on each, one reviews an app's words in every language, one says
+where the app's rules win over a vendor's, and one sets up a new app on the stack. The Package holds
+no runtime code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in
+the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -63,8 +64,8 @@ and its `agents-map` Check reads the links to them.
 ## Agent skill
 
 The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
-`skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and
-the `skills` field above. Sync them with the command in [Setup](#setup).
+`skills/byarcadia-app-copy/`, `skills/byarcadia-app-stack-rules/` and
+`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ### byarcadia-app-design
 
@@ -95,6 +96,20 @@ agent the dev hands the list to:
 
 It asks through the `grilling` and `domain-modeling` skills and ends by naming `/to-tickets`, which
 only the dev starts. An app copied from the Starter has all three.
+
+### byarcadia-app-copy
+
+The review of an app's words, `skills/byarcadia-app-copy/`, in the app, its App Store listing or its
+store images:
+
+- every Locale the app or its listing ships, each read by an agent of its own against the source
+  language and the app's glossary, by [`reviewer.md`](skills/byarcadia-app-copy/references/reviewer.md);
+- spelling, natural wording, one word for one thing, clarity, tone, and length where space is short;
+- each text that promises what the app does not do;
+- one table per language with the text, the proposal and the reason. Nothing changes before the dev
+  agrees.
+
+The dev runs it on its own, and another skill can call it.
 
 ### byarcadia-app-stack-rules
 
