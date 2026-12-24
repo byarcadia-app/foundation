@@ -108,8 +108,9 @@ the list takes the first tap to hide the keyboard, before the state's action see
 The state is a scroll view: where its room is less than its content, as at the accessibility text
 sizes, the person scrolls to the actions. The texts grow with Dynamic Type, with no cap.
 
-- The title grows as an iOS `title2` does, more slowly than the body, so a long word stays on one
-  line. `dynamicTypeRamp` on `ScreenState.Title` picks another text style.
+- The title grows as an iOS `title2` does, more slowly than the body, so at the accessibility sizes
+  iOS breaks fewer long words in two. `dynamicTypeRamp` on `ScreenState.Title` picks another text
+  style.
 - The actions take the Package's [`Button`](buttons-and-icons.md#button), which grows with a label
   that wraps. A button of a fixed height cuts its label off.
 
@@ -203,6 +204,9 @@ export function RemarksList({ search }: { search: string }) {
 In [`scrolls="child"`](screen-layout.md#scrolling), the list is the screen's scroll view. A notice
 ahead of it would lie under a large title or a transparent bar, so the list places it.
 
+The list draws the empty state too, as its `ListEmptyComponent`, so the notice stays with it:
+`isEmpty` answers `false`. The `empty` prop would put the notice ahead of its form.
+
 The other forms stand outside the list, so what needs the screen's insets takes them from a scroll
 view of its own:
 
@@ -236,8 +240,8 @@ export function AllRemarks() {
   return (
     <QueryScreenState
       {...remarksForms}
+      isEmpty={() => false}
       loading={<UnderTheBar>{remarksForms.loading}</UnderTheBar>}
-      empty={<UnderTheBar>{remarksForms.empty}</UnderTheBar>}
       failed={(retry) => <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>}
       query={remarks}
       noticePlacement="content">
@@ -246,6 +250,7 @@ export function AllRemarks() {
           data={rows}
           renderItem={renderRemark}
           ListHeaderComponent={notice}
+          ListEmptyComponent={remarksForms.empty}
           {...scroll}
         />
       )}
@@ -254,5 +259,4 @@ export function AllRemarks() {
 }
 ```
 
-`remarksForms` holds the other props of the example above. The `empty` form takes no notice, so the
-notice stands ahead of it.
+`remarksForms` holds the other props of the example above, its `empty` a `ScreenState` element.

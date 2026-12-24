@@ -52,7 +52,7 @@ describe("ScreenState", () => {
     expect(screen.getByRole("heading").closest("[aria-hidden='true']")).toBeNull();
   });
 
-  test("grows the title as iOS grows a title, so a long word stays whole at the AX sizes", async () => {
+  test("grows the title as iOS grows a title, so it breaks fewer words at the AX sizes", async () => {
     const { ui } = await launchApp();
 
     render(

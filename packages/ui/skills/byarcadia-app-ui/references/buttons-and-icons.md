@@ -151,8 +151,9 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 ```
 
 - At the accessibility text sizes HeroUI's fixed height becomes the least height, so the button
-  grows with a label that wraps. An icon-only button keeps its square, and a height class of the
-  app's own wins. `@byarcadia-app/ui/styles` centres a wrapped label.
+  grows with a label that wraps. A taller height class of the app's own wins, and a shorter one
+  stops at that least height. An icon-only button keeps its square.
+- `@byarcadia-app/ui/styles` centres the lines of every button label.
 - A disabled button takes no press, so it plays no haptic.
 - The haptic plays through the app's `Haptics`, behind the app's own haptics switch.
   [`hasPressHaptics={false}`](haptics.md#press-haptics) on the provider turns it off.

@@ -76,7 +76,7 @@ describe("Button", () => {
     },
   );
 
-  test("at the AX sizes the app's own height still wins", async () => {
+  test("at the AX sizes a taller height of the app's own wins", async () => {
     const app = await launchApp();
     app.setFontScale(1.5);
 
@@ -84,6 +84,16 @@ describe("Button", () => {
 
     expect(app.renderedButtons.at(-1)?.className?.split(" ")).not.toContain("h-auto");
     expect(app.renderedButtons.at(-1)?.className?.split(" ")).toContain("h-16");
+  });
+
+  test("at the AX sizes a shorter height of the app's own stops at HeroUI's", async () => {
+    const app = await launchApp();
+    app.setFontScale(1.5);
+
+    await app.renderInApp(<app.ui.Button className="h-9">{label}</app.ui.Button>);
+
+    expect(app.renderedButtons.at(-1)?.className?.split(" ")).toContain("min-h-12");
+    expect(app.renderedButtons.at(-1)?.className?.split(" ")).toContain("h-9");
   });
 
   test("at the AX sizes an icon-only Button stays square", async () => {

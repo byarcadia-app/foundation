@@ -60,7 +60,7 @@ const TOP_INSET = {
   sheet: "",
 } satisfies Record<ScreenPadding, string>;
 
-/** `TOP_INSET` under a native header, where iOS insets the scroll view itself. */
+/** `TOP_INSET` where a header above the content takes it. */
 const NO_TOP_INSET = "";
 
 /**
