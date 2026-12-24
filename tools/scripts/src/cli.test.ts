@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { app, run } from "#test/fixture.ts";
 
 const USAGE =
-  "Usage: bascripts mcp setup | skills sync | types | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export\n";
+  "Usage: bascripts mcp setup | skills sync | types | simulator <agent-device arguments> | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export\n";
 
 describe("bascripts", () => {
   test.each([
