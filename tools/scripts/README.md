@@ -51,22 +51,28 @@ Any other subcommand, or an argument after one that takes none, prints the usage
 
 ## `bascripts mcp setup`
 
-It registers the servers of the stack with the `claude` CLI on this machine, in the local scope of
-the project, over http:
+It registers the servers of the stack with the `claude` CLI on this machine, over http, each in its
+scope:
 
-| server  | url                         |
-| ------- | --------------------------- |
-| `expo`  | `https://mcp.expo.dev/mcp`  |
-| `astro` | `http://127.0.0.1:8089/mcp` |
+| server  | url                         | scope                                   |
+| ------- | --------------------------- | --------------------------------------- |
+| `expo`  | `https://mcp.expo.dev/mcp`  | `local`: this project only              |
+| `astro` | `http://127.0.0.1:8089/mcp` | `user`: every repository of the account |
 
-Astro is the maintainer's App Store Optimization app ([docs](https://tryastro.app/docs/mcp/)), not
-a website. It answers only while Astro.app runs with its MCP server switched on, at its default
-port. The registration works without it; the server is reachable once the app runs.
+`expo` serves an Expo project, so each app registers it for itself, and a repository with no Expo
+app does not load it. `astro` serves the machine: Astro is the maintainer's App Store Optimization
+app ([docs](https://tryastro.app/docs/mcp/)), not a website, and one app holds the keywords of every
+app. It answers only while Astro.app runs with its MCP server switched on, at its default port. The
+registration works without it; the server is reachable once the app runs.
 
 For each server it runs `claude mcp get <name>` and skips a server that is already there, else
-`claude mcp add --scope local --transport http <name> <url>`. It prints `<name>: registered`,
+`claude mcp add --scope <scope> --transport http <name> <url>`. It prints `<name>: registered`,
 `skipped` or `failed` for each, tries every server, and exits 1 when one failed. It is safe to rerun.
 It takes no arguments.
+
+`claude mcp get` finds a server in any scope, and a registered one is left as it is. So a project
+that holds `astro` in its local scope keeps it, and a run there adds nothing to the account. To move
+it, run `claude mcp remove astro --scope local` in that project, then the command again.
 
 ## `bascripts skills sync`
 

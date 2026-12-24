@@ -356,8 +356,10 @@ A free app that sells an in-app purchase, such as a lifetime licence, names it a
 
 ## 10. `pnpm mcp:setup` and `pnpm skills:sync`
 
-`pnpm mcp:setup` registers the stack's MCP servers with `claude` on this machine, in the project's
-local scope. It is safe to rerun, and each developer runs it once.
+`pnpm mcp:setup` registers the stack's MCP servers with `claude` on this machine: `expo` for this
+project, and `astro` for the developer's whole account, so it answers in every repository. A server
+that is registered already stays in its scope. It is safe to rerun, and each developer runs it once
+in each app.
 
 `pnpm skills:sync` installs the agent skills: each `@byarcadia-app/*` Package's own skill, linked
 from `node_modules`, and the vendor skills `@byarcadia-app/agent-skills` pins, each at its commit.

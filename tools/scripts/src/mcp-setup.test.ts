@@ -16,18 +16,21 @@ function recorder(known: string[], addOk = true): { claude: Claude; calls: strin
 }
 
 describe("register", () => {
-  test("adds an unknown server in local scope over http", () => {
+  test.each([
+    { server: SERVERS[0], scope: "local", name: "expo", url: "https://mcp.expo.dev/mcp" },
+    { server: SERVERS[1], scope: "user", name: "astro", url: "http://127.0.0.1:8089/mcp" },
+  ])("adds an unknown $name in $scope scope over http", ({ server, scope, name, url }) => {
     const { claude, calls: log } = recorder([]);
-    expect(register(SERVERS[0], claude)).toBe("registered");
+    expect(register(server, claude)).toBe("registered");
     expect(log.at(-1)).toStrictEqual([
       "mcp",
       "add",
       "--scope",
-      "local",
+      scope,
       "--transport",
       "http",
-      "expo",
-      "https://mcp.expo.dev/mcp",
+      name,
+      url,
     ]);
   });
 
@@ -64,7 +67,7 @@ describe("bascripts mcp setup", () => {
         "mcp",
         "add",
         "--scope",
-        "local",
+        "user",
         "--transport",
         "http",
         "astro",

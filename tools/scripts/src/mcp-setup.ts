@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process";
 
-/** The servers every app of the stack registers with `claude`. */
+/** The servers every app of the stack registers with `claude`, each in its scope. */
 export const SERVERS = [
-  { name: "expo", url: "https://mcp.expo.dev/mcp" },
+  { name: "expo", url: "https://mcp.expo.dev/mcp", scope: "local" },
   // Astro is the maintainer's App Store Optimization app, not a website: it answers only while
-  // Astro.app runs with its MCP server switched on, at its default port.
-  { name: "astro", url: "http://127.0.0.1:8089/mcp" },
+  // Astro.app runs with its MCP server switched on, at its default port. One app holds the keywords
+  // of every app, so the account registers it once.
+  { name: "astro", url: "http://127.0.0.1:8089/mcp", scope: "user" },
 ] as const;
 
 export type Server = (typeof SERVERS)[number];
@@ -23,7 +24,7 @@ function runClaude(args: string[]): boolean {
   return result.status === 0;
 }
 
-/** Registers `server` for this project unless `claude` already knows one by its name. */
+/** Registers `server` in its scope unless `claude` already knows one by its name. */
 export function register(server: Server, claude: Claude): Outcome {
   if (claude(["mcp", "get", server.name])) {
     return "skipped";
@@ -32,7 +33,7 @@ export function register(server: Server, claude: Claude): Outcome {
     "mcp",
     "add",
     "--scope",
-    "local",
+    server.scope,
     "--transport",
     "http",
     server.name,
