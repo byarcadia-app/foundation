@@ -92,14 +92,12 @@ export function UiProviders({ children }: { children: ReactNode }) {
 
 ## Exports
 
-A `sheet` stands clear of iPhone Duo's [side column][layout] by itself.
-
 <!-- oxfmt-ignore -->
 | export | what it does | docs |
 | --- | --- | --- |
 | `UiProviders` | Nests the root's providers. | [root] |
 | `UiProvider` | Hands the app's modules in. | [root] |
-| `ScreenLayout` | Frames a screen. | [layout] |
+| `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
 | `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
 | `screenContentClasses` | Holds screen content classes. | [layout] |
@@ -214,7 +212,8 @@ misplaced `ScrollHeader` or `useScreenScroll`, a blurless `ScrollHeader`, and a 
 
 ## Testing
 
-The Package ships no `./testing` entry: [Testing][testing] lists what a test's stand-ins hold.
+The Package ships no `./testing` entry: a test passes fakes of the app's modules through `UiProvider`
+and swaps the native peers. [Testing][testing] lists what a stand-in holds.
 
 ## Agent skill
 

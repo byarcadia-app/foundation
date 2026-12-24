@@ -988,9 +988,9 @@ const TALL = 800;
 const renderSheet = async (
   headerMode: "flow" | "floating",
   size?: { width: number; height: number },
-  insets: Parameters<typeof launchApp>[0] = { insets: DUO_INSETS },
+  options: Parameters<typeof launchApp>[0] = { insets: DUO_INSETS },
 ) => {
-  const app = await launchApp(insets);
+  const app = await launchApp(options);
   await app.renderInApp(
     <app.ui.ScreenLayout
       padding="sheet"
@@ -1181,6 +1181,34 @@ describe("ScreenLayout's side insets", () => {
     expect(marginsAt(400)).toEqual(NO_MARGINS);
     expect(marginsAt(TALL)).toEqual({ marginLeft: 0, marginRight: 76 });
     expect(marginsAt(400)).toEqual(NO_MARGINS);
+  });
+
+  test("a short sheet takes the side inset while the keyboard lifts it to the column", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="sheet" header={<span data-testid="header" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    app.fireLayout(sheetRuler(), { width: 377, height: 400 });
+    const margins = () => sideMarginsOf(app, viewAround("header"));
+
+    app.showKeyboard(336);
+    expect(margins()).toEqual({ marginLeft: 0, marginRight: 76 });
+
+    app.hideKeyboard();
+    expect(margins()).toEqual(NO_MARGINS);
+  });
+
+  test("a short sheet of a phone with both sides inset keeps its overlap", async () => {
+    // A phone on its side, whose insets mirror each other and hold no column.
+    const margins = await renderSheet(
+      "floating",
+      { width: 377, height: 400 },
+      { insets: { left: 59, right: 59, bottom: 21 } },
+    );
+
+    expect(margins).toEqual(onEachSlot({ marginLeft: 51, marginRight: 51 }));
   });
 
   test("a tall sheet on a phone without the column takes no side inset", async () => {
