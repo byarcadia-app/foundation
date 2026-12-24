@@ -6,8 +6,11 @@ import { parseManifest } from "@byarcadia-app/tool-shared/units";
 import type { Run } from "./process.ts";
 import { manifestSchema } from "./sources.ts";
 
-/** A pnpm command the new app runs once, as the dev types it. Some read their arguments there. */
-export type Step = { args: string[] | ((app: string) => string[]) };
+/**
+ * A pnpm command the new app runs once, as the dev types it. Some read their arguments in the app,
+ * and take no `app` while there is nothing to read there.
+ */
+export type Step = { args: string[] | ((app?: string) => string[]) };
 
 export const install: Step = { args: ["install"] };
 
@@ -17,12 +20,13 @@ const postHogModules = ["expo-application", "expo-device", "expo-file-system"];
 /** `expo install` takes each at the version of the app's SDK, so none is kept here. */
 export const analyticsModules: Step = { args: ["expo", "install", ...postHogModules] };
 
-/** The version the app has `name` installed at, or what the dev reads there and fills in. */
-function installedVersion(app: string, name: string): string {
-  const file = join(app, "node_modules", name, "package.json");
-  const installed = existsSync(file)
-    ? parseManifest(manifestSchema, file, readFileSync(file, "utf8")).version
-    : undefined;
+/** The version `app` has `name` installed at, or what the dev reads there and fills in. */
+function installedVersion(app: string | undefined, name: string): string {
+  const file = app === undefined ? undefined : join(app, "node_modules", name, "package.json");
+  const installed =
+    file !== undefined && existsSync(file)
+      ? parseManifest(manifestSchema, file, readFileSync(file, "utf8")).version
+      : undefined;
   return installed ?? "INSTALLED_VERSION";
 }
 
@@ -73,7 +77,8 @@ export function setUp(app: string, steps: Step[], run: Run): string[] {
   for (const step of steps) {
     // A pin needs the module's version, and a list written before the modules are in would be stale.
     const waits = installFailed || (modulesFailed && (step === analyticsPins || step === licences));
-    const args = Array.isArray(step.args) ? step.args : step.args(app);
+    // Before the modules are in, a version found there is another package's dependency.
+    const args = Array.isArray(step.args) ? step.args : step.args(waits ? undefined : app);
     if (waits || !run("pnpm", args, app)) {
       left.push(`pnpm ${args.join(" ")}`);
       installFailed ||= step === install;

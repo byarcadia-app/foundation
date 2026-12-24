@@ -64,13 +64,20 @@ test("with analytics, adds PostHog's Expo modules at the SDK's versions before i
 
 test("leaves the pins and the licence list to run again when PostHog's modules fail to install", () => {
   const { run, ran } = fake("expo");
+  const app = directory();
+  // `expo` depends on it, so the app has it before `expo install` adds it.
+  write(
+    app,
+    "node_modules/expo-file-system/package.json",
+    json({ name: "expo-file-system", version: "58.0.14" }),
+  );
 
-  expect(setUp("/app", setupSteps({ analytics: true }), run)).toEqual([
+  expect(setUp(app, setupSteps({ analytics: true }), run)).toEqual([
     "pnpm expo install expo-application expo-device expo-file-system",
     "pnpm add --save-exact expo-application@INSTALLED_VERSION expo-device@INSTALLED_VERSION expo-file-system@INSTALLED_VERSION",
     "pnpm run acknowledgements",
   ]);
-  expect(ran).not.toContain("/app: pnpm run acknowledgements");
+  expect(ran.join("\n")).not.toContain("pnpm run acknowledgements");
   expect(ran.join("\n")).not.toContain("pnpm add");
 });
 

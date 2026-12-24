@@ -53,8 +53,8 @@ none has none. With it, the app also holds:
 - the Package and `posthog-react-native`, at the release's versions, and `expo-application`,
   `expo-device` and `expo-file-system`, which `pnpm expo install` takes at the app's SDK versions
   right after the install. `pnpm add --save-exact` then adds each at the version installed, so the
-  app pins it exactly. Where `expo install` fails, the command prints that step with
-  `INSTALLED_VERSION` for the dev to fill in;
+  app pins it exactly. Where `expo install` fails, the command prints this `pnpm add`
+  with `INSTALLED_VERSION` for the dev to fill in;
 - `src/infra/analytics/`, with an event registry that names no event yet, the switch in the app's
   storage, and `startAnalytics` and screen tracking in the root layout;
 - `EXPO_PUBLIC_POSTHOG_API_KEY`, read by `src/config/` and empty in `.env.example`;
