@@ -78,7 +78,11 @@ never move one the app has.
    with `ScrollHeader`, and drop the `scrollOffset` that fed it. Pass `useScreenOptions()` to each
    `Stack` as its `screenOptions`.
 7. Create the app's colour scheme with `createColorScheme`, call `applyStoredColorScheme()` in the
-   root layout, as `references/color-scheme.md` shows. `UiProviders` renders `ReduceMotionBridge`.
+   root layout, as `references/color-scheme.md` shows. Wrap the root `Stack` in expo-router's
+   `ThemeProvider` in that scheme, or a native header stays light in dark mode, and give it the
+   `statusBarStyle` of that scheme, as
+   [The navigation theme](references/native-options.md#the-navigation-theme) shows.
+   `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
    `useGuardedWrite<Operation>`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
    index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
@@ -157,7 +161,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 
 - [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, or a component throws outside them.
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
-- [`references/native-options.md`](references/native-options.md): open it when a screen sets a native header's title, back button, search field or blur, or presents a form sheet.
+- [`references/native-options.md`](references/native-options.md): open it when a screen shows a native header or sets its title, back button, search field or blur, when a header stays light in dark mode, or when a screen presents a form sheet.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a button, an SF Symbol, a word in the chrome, a glass control of its own, a press, a test id, a `BackHeader` or a `goBackOrHome`.
 - [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding or a deep link through a first-run gate.
 - [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, the help card, the usage switch, the footer, a screen of a page sheet, a rate, share or contact-support row, or a crash screen.
