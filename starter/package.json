@@ -71,6 +71,7 @@
     "@byarcadia-app/scripts": "workspace:*",
     "@types/node": "catalog:starter",
     "@types/react": "catalog:",
+    "agent-device": "catalog:",
     "babel-plugin-inline-import": "catalog:",
     "babel-preset-expo": "catalog:",
     "dw-sdlc": "catalog:starter",

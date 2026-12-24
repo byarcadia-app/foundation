@@ -182,6 +182,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.3.0
       version: 19.3.0
+    agent-device:
+      specifier: 0.21.48
+      version: 0.21.48
     babel-plugin-inline-import:
       specifier: 3.0.0
       version: 3.0.0
@@ -860,6 +863,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
+      agent-device:
+        specifier: 'catalog:'
+        version: 0.21.48
       babel-plugin-inline-import:
         specifier: 'catalog:'
         version: 3.0.0
@@ -3816,6 +3822,16 @@ packages:
     resolution: {integrity: sha512-o9iM2eTePg7zrZQNoC80Dgljvz53u6MT0EPeBshRKipEl2K3825mthxQCGsYkHob7pFZ/VCwKXMJJ5qa8Z44EA==}
     engines: {node: '>=18.18'}
     hasBin: true
+
+  agent-device@0.21.48:
+    resolution: {integrity: sha512-hM0paIJT/IUSowk4NHlH7YuQsMqciwvMJn3oVw6UHxgP+vvyfEKHKh70emOmXmWPXssQvJotmG3/jxhe+LIAEQ==}
+    engines: {node: '>=22.12'}
+    hasBin: true
+    peerDependencies:
+      ai: ^6.0.0 || ^7.0.0
+    peerDependenciesMeta:
+      ai:
+        optional: true
 
   anser@1.4.10:
     resolution: {integrity: sha512-hCv9AqTQ8ycjpSd3upOJd7vFwW1JaoYQ7tpham03GJ1ca8/65rqn0RpaWpItOAd6ylW9wAw6luXYPJIyPFVOww==}
@@ -8820,6 +8836,8 @@ snapshots:
   agent-base@7.1.4: {}
 
   agent-cli-detector@0.1.8: {}
+
+  agent-device@0.21.48: {}
 
   anser@1.4.10: {}
 

@@ -44,6 +44,10 @@ updates:
       # heroui-native 1 takes tailwind-variants 3, and throws at module load on 4.
       - dependency-name: "tailwind-variants"
         update-types: ["version-update:semver-major"]
+      # agent-device 0.22 moves `replay` and `test` into a plugin that each machine installs apart from
+      # the lockfile, and the simulator proofs replay their flows: patches only.
+      - dependency-name: "agent-device"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     # One pull request for everything, so a release train such as the Expo SDK arrives as one change.
     groups:
       dependencies:
