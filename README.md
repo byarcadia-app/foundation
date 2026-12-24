@@ -65,7 +65,10 @@ private and never released.
 
 ## Set up a Consumer App
 
-Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its README holds its setup.
+A new app comes wired from the Starter: [`pnpm new-app`](tools/new-app/README.md) makes it, and the
+[`byarcadia-app-app-setup` skill](packages/agent-skills/README.md#byarcadia-app-app-setup) takes it
+through the accounts and keys. An app that already runs installs a Package with
+`pnpm add @byarcadia-app/<name>`; its README holds its setup.
 
 - One owner publishes every Package, and a fix to one releases the Packages that depend on it.
   An app with a release-age gate lists `@byarcadia-app/*` under `minimumReleaseAgeExclude`
