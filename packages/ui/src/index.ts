@@ -147,6 +147,8 @@ export { useScreenScroll } from "./screen/screen-scroll.ts";
 export type { ScreenScroll } from "./screen/screen-scroll.ts";
 export { ScrollHeader } from "./screen/scroll-header.tsx";
 export type { ScrollHeaderProps } from "./screen/scroll-header.tsx";
+export { QueryScreenState } from "./screen-state/query-screen-state.tsx";
+export type { QueryScreenStateProps, ScreenQuery } from "./screen-state/query-screen-state.tsx";
 export { ScreenState } from "./screen-state/screen-state.tsx";
 export type {
   ScreenStateActionsProps,

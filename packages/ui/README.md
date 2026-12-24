@@ -106,6 +106,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `ScrollHeader` | Blurs a header over content. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
 | `ScreenState` | Draws a Screen State from parts. | [state] |
+| `QueryScreenState` | Picks a state from a query. | [state] |
 | `IconButton` | Draws a glass icon button. | [btn] |
 | `CapsuleButton` | Draws a glass word button. | [btn] |
 | `GlassChromeDisc` | Draws the bare glass disc. | [btn] |

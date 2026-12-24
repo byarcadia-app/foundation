@@ -1095,6 +1095,14 @@
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-states.md#screenstate"]
     },
     {
+      "id": "ui-query-screen-state",
+      "name": "QueryScreenState",
+      "group": "ui",
+      "summary": "Picks a data screen's Screen State or content from a query result: required forms, a delay, a refresh notice",
+      "code": ["packages/ui/src/screen-state/query-screen-state.tsx"],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-states.md#queryscreenstate"]
+    },
+    {
       "id": "ui-haptics",
       "name": "createHaptics and the seven calls",
       "group": "ui",
