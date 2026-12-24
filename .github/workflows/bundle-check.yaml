@@ -5,8 +5,8 @@ name: Bundle check
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    # `ui`, the config its build reads, the check with the fixture and shared code it runs, the
-    # versions the fixture installs, and this workflow. No `merge_group`: it takes no path filter.
+    # `tools/bundle-check/README.md`, "When it runs", says what these are. No `merge_group`: it
+    # takes no path filter.
     paths:
       - "packages/ui/**"
       - "pack.base.ts"
@@ -14,7 +14,11 @@ on:
       - "tsconfig.package.json"
       - "tools/bundle-check/package.json"
       - "tools/bundle-check/src/**"
-      - "tools/tool-shared/**"
+      - "tools/tool-shared/package.json"
+      - "tools/tool-shared/src/**"
+      - "!tools/**/*.test.ts"
+      # The `build` and `bundle-check` scripts, and the pnpm version that packs.
+      - "package.json"
       - "pnpm-workspace.yaml"
       - "pnpm-lock.yaml"
       - ".github/workflows/bundle-check.yaml"

@@ -13,7 +13,7 @@ the types.
 
 ```sh
 pnpm build
-pnpm bundle-check        # the check the release and a `ui` pull request run
+pnpm bundle-check        # the check the release and some pull requests run
 pnpm bundle-check:test   # the Tool's own tests that run Metro, which the release runs
 ```
 
@@ -41,9 +41,9 @@ A `./testing` entry stays out of the app: it runs on Node, in a Consumer App's t
   `pnpm check` and before it packs, so a failure stops the publish.
 - `.github/workflows/bundle-check.yaml` runs `pnpm build` and `pnpm bundle-check` on a pull request
   that is no draft, beside the Gate, when the pull request changes one of its `paths`: `ui`, the
-  config its build reads, this Tool and the shared code it runs, the pnpm catalog or lockfile, or
-  that workflow. Its check is not required to merge: a required check that a path filter skips
-  stays pending.
+  config its build reads, this Tool and the shared code it runs (tests aside), the root
+  `package.json`, the pnpm catalog or lockfile, or that workflow. Its check is not required to
+  merge: a required check that a path filter skips stays pending.
 
 ## The fixture
 

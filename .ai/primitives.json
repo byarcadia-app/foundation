@@ -681,7 +681,7 @@
       "id": "bundle-check-tool",
       "name": "bundle-check Tool",
       "group": "bundle-check",
-      "summary": "Release and ui pull request check: Metro bundles each public Package's tarball for iOS with their peers only",
+      "summary": "Release and ui PR check: Metro bundles each public Package's tarball for iOS with expo and their peers only",
       "code": ["tools/bundle-check", ".github/workflows/bundle-check.yaml"],
       "docs": [
         "tools/bundle-check/README.md#usage",
