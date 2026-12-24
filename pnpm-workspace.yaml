@@ -3,6 +3,11 @@
 packages:
   - packages/*
   - tools/*
+  - starter
+
+# A command shim sets no `NODE_PATH`. With the Starter installed, the hoisted folder holds an app's
+# modules, and a test's temporary app, such as `bascripts types`'s, would resolve them through it.
+extendNodePath: false
 
 # --- Supply chain security: mandatory, do not remove or weaken ---
 # https://pnpm.io/supply-chain-security
@@ -60,7 +65,9 @@ overrides:
 #
 # One Vite+ bump is one change across seven pins: the `vite` and `vite-plus` entries here,
 # anti-slop's `@oxlint/plugins`, and the `oxlint` dev dependency and `oxlint` peer of anti-slop and
-# of oxlint-config (ADR 0008). All but `vite-plus` take the exact version the new vite-plus depends on.
+# of oxlint-config (ADR 0008); and across the Starter's: `oxfmt`, `oxlint-tsgolint` and `vitest`
+# here, and `oxlint` in `catalogs.starter`. All but `vite-plus` take the exact version the new
+# vite-plus depends on.
 #
 # `pnpm catalog-check` fails any pin of a vite-plus dependency that differs from the installed one's.
 #
@@ -107,6 +114,35 @@ catalog:
   "@gorhom/bottom-sheet": 5.2.14
   tailwind-merge: 3.7.1
   tailwind-variants: 3.3.1
+  # What only the Starter installs: the Expo SDK's modules at the versions its
+  # `bundledNativeModules.json` names, and the toolchain a Consumer App runs, at the versions
+  # `vite-plus` depends on.
+  "@expo/log-box": 58.0.16
+  expo-constants: 58.0.16
+  expo-dev-client: 58.0.21
+  expo-glass-effect: 58.0.5
+  expo-haptics: 58.0.8
+  expo-linking: 58.0.17
+  expo-localization: 58.0.5
+  expo-splash-screen: 58.0.14
+  expo-symbols: 58.0.5
+  babel-preset-expo: 58.0.26
+  babel-plugin-inline-import: 3.0.0
+  react-i18next: 18.0.3
+  react-native-nitro-modules: 0.37.2
+  tailwindcss: 4.3.5
+  oxfmt: 0.78.0
+  oxlint-tsgolint: 7.0.2006
+  typescript: 7.0.2
+  vitest: 5.1.0
+
+# The Starter's pins that a Package or a Tool holds exactly, so the default catalog cannot take them
+# without those manifests naming `catalog:`. Each moves with the pin there; the Gate's
+# `pnpm peers check` fails an `oxlint` that leaves the peer of anti-slop and oxlint-config.
+catalogs:
+  starter:
+    "@types/node": 24.19.4
+    oxlint: 1.93.0
 
 # The core's version is not one vitest's `vite` peer range names.
 peerDependencyRules:

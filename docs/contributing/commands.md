@@ -50,8 +50,14 @@ clone, so a clone where another hook manager set it gets no hook until
    App's Expo SDK.
 5. test.
 6. build.
-7. `api-report --update`.
-8. `catalog-check`.
+7. the [Starter](../../GLOSSARY.md), after the build because it imports the Packages from their
+   `dist`: `generate:types`, `format`, `lint`, `typecheck` and `test`, each a Step of its own. They
+   run on the Starter's own `oxlint.config.mts`, `.oxfmtrc.json`, `tsconfig.json` and
+   `vitest.config.mts`, as in a Consumer App, so `vp check` and `vp test` leave `starter/` out.
+8. `pnpm peers check`: every installed peer satisfies its range, so a Package that moves a peer the
+   Starter installs fails here.
+9. `api-report --update`.
+10. `catalog-check`.
 
 The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
 `pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish.
@@ -86,5 +92,5 @@ Its Checks then each judge the tree:
 - `skill-sections`: each README section a Package skill repeats, between
   `<!-- README.md#<anchor> -->` markers, matches the README; `pnpm exec dw-sdlc check skill-sections --write`
   writes each part ([A Package skill](adding-a-package.md#a-package-skill)).
-- `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/` and
-  `tools/` but the tests, and each path and doc anchor it names exists.
+- `primitives`: `.ai/primitives.json` names a Primitive for every file under `packages/`, `tools/`
+  and `starter/` but the tests, and each path and doc anchor it names exists.

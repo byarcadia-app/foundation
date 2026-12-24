@@ -1,0 +1,18 @@
+{
+  "common": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "message": "The app hit an error it could not get past.",
+    "retry": "Try again"
+  },
+  "database": {
+    "error": {
+      "title": "Your data would not open",
+      "message": "Close the app and open it again. If this keeps happening, reinstall it."
+    }
+  }
+}

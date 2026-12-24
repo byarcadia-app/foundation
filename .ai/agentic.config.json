@@ -18,12 +18,18 @@
       "git grep -nE 'pnpm (add|i|install)([[:space:]].*)?[^[:alnum:]_-]expo-' -- 'packages/*/README.md' 'packages/*/skills'; test $? -eq 1",
       "pnpm exec vp test run",
       "pnpm build",
+      "pnpm --filter starter --fail-if-no-match run generate:types",
+      "pnpm --filter starter --fail-if-no-match run format",
+      "pnpm --filter starter --fail-if-no-match run lint",
+      "pnpm --filter starter --fail-if-no-match run typecheck",
+      "pnpm --filter starter --fail-if-no-match run test",
+      "pnpm peers check",
       "pnpm api-report --update",
       "pnpm catalog-check"
     ],
     "checks": {
       "primitives": {
-        "roots": ["packages", "tools", "plugins", "scripts", "src"]
+        "roots": ["packages", "tools", "plugins", "scripts", "src", "starter"]
       },
       "agents-map": {
         "workspaceSkills": ["packages/*/skills/*"]
@@ -70,6 +76,7 @@
           "plugins",
           "scripts",
           "src",
+          "starter",
           ":(exclude)tools/anti-slop/upstream"
         ]
       },

@@ -96,6 +96,10 @@
     {
       "id": "device-location",
       "name": "@byarcadia-app/device-location"
+    },
+    {
+      "id": "starter",
+      "name": "Starter"
     }
   ],
   "primitives": [
@@ -1427,6 +1431,18 @@
       "docs": [
         "packages/device-location/skills/byarcadia-app-device-location/references/permission.md#uselocationpermission",
         "packages/device-location/README.md#errors"
+      ]
+    },
+    {
+      "id": "starter-app",
+      "name": "The Starter",
+      "group": "starter",
+      "summary": "The bare Consumer App a new app is copied from: config, root layout, infra, database wiring, Locales, one screen",
+      "code": ["starter"],
+      "docs": [
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md",
+        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#8-the-root-layout"
       ]
     }
   ]

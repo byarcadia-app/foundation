@@ -1,0 +1,18 @@
+{
+  "common": {
+    "done": "Gotowe",
+    "cancel": "Anuluj",
+    "confirm": "Potwierdź"
+  },
+  "crash": {
+    "title": "Coś poszło nie tak",
+    "message": "W aplikacji wystąpił błąd, z którym sobie nie poradziła.",
+    "retry": "Spróbuj ponownie"
+  },
+  "database": {
+    "error": {
+      "title": "Nie można otworzyć danych",
+      "message": "Zamknij aplikację i otwórz ją ponownie. Jeśli to się powtórzy, zainstaluj ją od nowa."
+    }
+  }
+}
