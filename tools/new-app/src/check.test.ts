@@ -1,8 +1,9 @@
 import { expect, test } from "vite-plus/test";
 
-import { commit, git, repository, write } from "#test/fixture.ts";
+import { commit, directory, git, repository, write } from "#test/fixture.ts";
 
-import { changesApp, unitsOfApp } from "./check.ts";
+import { changesApp, gate, unitsOfApp } from "./check.ts";
+import type { Run } from "./process.ts";
 
 test("the app is made of what the Starter installs, the agent skills and their workspace units", () => {
   const units = unitsOfApp(repository(), "HEAD").map(({ dir }) => dir);
@@ -31,4 +32,33 @@ test.each([
   commit(root, "2026-02-01T00:00:00Z");
 
   expect(changesApp(root, "main")).toBe(expected);
+});
+
+/** The commands `gate` runs in `app`. */
+function commandsOf(app: string): string[] {
+  const ran: string[] = [];
+  const run: Run = (command, args) => {
+    ran.push(`${command} ${args.join(" ")}`);
+    return true;
+  };
+  gate(app, run);
+  return ran;
+}
+
+test("runs the Gate the app's agentic config declares", () => {
+  const app = directory();
+  write(app, ".ai/agentic.config.json", "{}\n");
+
+  expect(commandsOf(app)).toEqual(["pnpm exec dw-sdlc gate"]);
+});
+
+test("runs the Starter's scripts and the peers check while the app declares no Gate", () => {
+  expect(commandsOf(directory())).toEqual([
+    "pnpm run generate:types",
+    "pnpm run format",
+    "pnpm run lint",
+    "pnpm run typecheck",
+    "pnpm run test",
+    "pnpm peers check",
+  ]);
 });

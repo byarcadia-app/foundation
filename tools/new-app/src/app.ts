@@ -27,13 +27,27 @@ const workspaceTemplate = fileURLToPath(
 /** What the skills sync wrote, whose hashes `skills-lock.json` records. */
 const synced = /^(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
+const overridesHeader = `
+# pnpm installs a missing peer at its newest release, which the SDK's React and React Native do not
+# satisfy. Each moves with them.
+overrides:
+`;
+
+/** The peers an app does not list, at the versions that go with the ones it does. */
+function sdkPeers({ react, "react-native": reactNative }: Record<string, string> = {}): Overrides {
+  return {
+    ...(react === undefined ? {} : { "react-dom": react }),
+    ...(reactNative === undefined ? {} : { "@react-native/metro-config": reactNative }),
+  };
+}
+
 /** A `pnpm-workspace.yaml` that denies pnpm's own link of each Package's skill. */
 function workspaceFile({ dependencies, devDependencies }: Manifest, overrides: Overrides): string {
   const permissions = Object.keys({ ...dependencies, ...devDependencies })
     .filter((name) => name.startsWith("@byarcadia-app/"))
     .toSorted()
     .map((name) => `  ${JSON.stringify(name)}:\n    skills: false\n`);
-  const overridden = Object.entries(overrides).map(
+  const overridden = Object.entries({ ...sdkPeers(dependencies), ...overrides }).map(
     ([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}\n`,
   );
   return [
@@ -41,7 +55,7 @@ function workspaceFile({ dependencies, devDependencies }: Manifest, overrides: O
     "\n# `skills sync` links each Package's skill; pnpm's own link would be a second one.\n",
     "permissions:\n",
     ...permissions,
-    ...(overridden.length > 0 ? ["\noverrides:\n", ...overridden] : []),
+    ...(overridden.length > 0 ? [overridesHeader, ...overridden] : []),
   ].join("");
 }
 

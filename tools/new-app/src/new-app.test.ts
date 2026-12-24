@@ -147,6 +147,24 @@ test("gives the app a supply-chain block of its own, and denies pnpm's link of e
   );
 });
 
+test("holds an auto-installed peer to the app's own React and React Native", () => {
+  const root = repository();
+  write(
+    root,
+    "starter/package.json",
+    json({ ...starterManifest, dependencies: { react: "19.3.0", "react-native": "0.88.1" } }),
+  );
+  commit(root, "2026-02-01T00:00:00Z");
+  git(root, ["tag", "@byarcadia-app/ui@0.25.0"]);
+  const app = target();
+
+  newApp(root, { path: app });
+
+  expect(read(app, "pnpm-workspace.yaml")).toContain(
+    ['  "react-dom": "19.3.0"', '  "@react-native/metro-config": "0.88.1"', ""].join("\n"),
+  );
+});
+
 test("starts a local git repository with no remote and no commit", () => {
   const app = target();
 

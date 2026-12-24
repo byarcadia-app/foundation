@@ -20,6 +20,8 @@ packer, configured in the root `vite.config.ts`.
 | `pnpm bundle-check`      | Metro bundles the packed tarball of every public Package for iOS, in an Expo app that installs `expo` and their peers only; after `pnpm build`; the release and some pull requests run it, the Gate does not                                                                                                                                  |
 | `pnpm bundle-check:test` | the tests of `bundle-check` that run Metro; the release runs them, the Gate does not                                                                                                                                                                                                                                                          |
 | `pnpm catalog-check`     | each manifest takes a catalog dependency as `catalog:`, a catalog version lies in every peer range, Dependabot keeps the oldest Expo SDK's versions, a Package lists no app-owned module, every version is exact, a pin that follows Vite+ is the version the installed `vite-plus` depends on, and every override and exclusion has a reason |
+| `pnpm new-app`           | start a Consumer App: `pnpm new-app <path>` copies the [Starter](../../GLOSSARY.md) of the last release into a folder beside this repository ([`new-app`](../../tools/new-app/README.md#usage))                                                                                                                                               |
+| `pnpm new-app:check`     | make an app from the Starter of `HEAD` with its Packages and Tools packed, and run that app's Gate; some pull requests run it, the Gate does not ([`new-app`](../../tools/new-app/README.md#the-check-of-a-pull-request))                                                                                                                     |
 | `pnpm new-package`       | start a Package from the template: `pnpm new-package <name>` copies `templates/package/` into `packages/<name>/` and adds its Primitives                                                                                                                                                                                                      |
 | `pnpm references:sync`   | bring each repository `.ai/references.json` lists to its ref; the sdlc plugin runs the same Sync at session start                                                                                                                                                                                                                             |
 | `pnpm references:setup`  | write the Router, its table from `.ai/references.json` and the ignore rules; `--check` fails when one would change                                                                                                                                                                                                                            |
@@ -58,6 +60,9 @@ clone, so a clone where another hook manager set it gets no hook until
    Starter installs fails here.
 9. `api-report --update`.
 10. `catalog-check`.
+
+A pull request that changes something a new app is made of also runs `pnpm new-app:check`, beside
+the Gate: `.github/workflows/new-app.yaml`.
 
 The Gate runs no Metro export. `.github/workflows/release.yaml` runs `pnpm bundle-check` and
 `pnpm bundle-check:test` after the Gate and before it packs, so a failure stops the publish. A pull

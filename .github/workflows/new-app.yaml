@@ -1,0 +1,49 @@
+name: New app
+
+# A pull request makes a Consumer App from its Starter, with its Packages and Tools packed in place
+# of the published ones, and runs that app's Gate. One that changes nothing the app is made of skips
+# it (tools/new-app/README.md).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: checkout needs `contents: read`.
+permissions:
+  contents: read
+
+jobs:
+  new-app:
+    name: Gate of a new app
+    # A draft runs nothing, as in the quality gate.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: 🔨 Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The skip reads what the pull request changes since it left its base.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: 📬 Setup node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
+          node-version: "24.22.1"
+          cache: pnpm
+
+      - name: 🧰 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🌱 Make an app and run its Gate
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: pnpm new-app:check --since "$BASE"

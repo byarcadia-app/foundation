@@ -78,7 +78,7 @@ function packed(root: string, destination: string): Overrides {
 }
 
 /** The app's Gate: its agentic config's, or the scripts the Starter holds while it declares none. */
-function gate(app: string, run: Run): boolean {
+export function gate(app: string, run: Run): boolean {
   if (existsSync(join(app, ".ai", "agentic.config.json"))) {
     return run("pnpm", ["exec", "dw-sdlc", "gate"], app);
   }
@@ -90,10 +90,14 @@ function gate(app: string, run: Run): boolean {
 }
 
 /**
- * Makes an app from the Starter of HEAD, with the Packages and Tools of HEAD packed in place of the
- * published ones, and runs its Gate. It needs their builds, and removes the app either way.
+ * Builds and packs the Packages and Tools of HEAD, makes an app from the Starter of HEAD that
+ * installs them in place of the published ones, and runs its Gate. It removes the app either way.
  */
 export function checkNewApp(root: string, run: Run): boolean {
+  // A tarball holds the `dist` the build writes.
+  if (!run("pnpm", ["run", "build"], root)) {
+    return false;
+  }
   const directory = mkdtempSync(join(tmpdir(), "new-app-check-"));
   try {
     const app = join(directory, "gate-check");
