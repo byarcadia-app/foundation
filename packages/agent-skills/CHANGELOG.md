@@ -1,5 +1,19 @@
 # @byarcadia-app/agent-skills
 
+## 0.5.0
+
+### Minor Changes
+
+- 9e90151: Add the `byarcadia-app-design` skill, the design rules every app shares with the Screen States each
+  Board decides on, and sync `find-animation-opportunities` and `break-ui` of `emilkowalski/skills`.
+  An app keeps only its exceptions in its own design rules. Nothing breaks. Run
+  `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+
+### Patch Changes
+
+- 6d42311: The `byarcadia-app-app-setup` skill says which scope `pnpm mcp:setup` gives each MCP server: `expo`
+  for the project, `astro` for the developer's account. Nothing breaks.
+
 ## 0.4.4
 
 ### Patch Changes
