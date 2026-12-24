@@ -13,3 +13,16 @@ expo-env.d.ts
 # Local env values, never committed.
 .env*.local
 *.tsbuildinfo
+
+# The Packages' skills, which `skills sync` links at each install.
+/.agents/skills/byarcadia-app-*
+/.claude/skills/byarcadia-app-*
+
+# This machine's agent settings and worktrees.
+/.claude/settings.local.json
+/.claude/worktrees/
+
+# References are cloned on each machine by the sdlc plugin; only the Router is tracked.
+references/*
+!references/AGENTS.md
+!references/CLAUDE.md

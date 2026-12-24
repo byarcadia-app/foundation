@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "groups": [
+    { "id": "src", "name": "The map of src" },
+    { "id": "app", "name": "Routes" },
+    { "id": "providers", "name": "Providers" },
+    { "id": "db", "name": "Database" },
+    { "id": "infra", "name": "Infra layer" },
+    { "id": "config", "name": "App config" },
+    { "id": "localization", "name": "Localization" }
+  ],
+  "primitives": [
+    {
+      "id": "src-map",
+      "name": "The map of src",
+      "group": "src",
+      "summary": "The Layers of src/, where a new file goes, and the global stylesheet",
+      "code": ["src/AGENTS.md", "src/CLAUDE.md", "src/global.css"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "app-routes",
+      "name": "Routes and root layout",
+      "group": "app",
+      "summary": "Expo Router routes; the root layout's start order is Sentry, i18n, providers, database",
+      "code": ["src/app"],
+      "docs": ["docs/product/spec/README.md", "docs/design/rules.md", "src/AGENTS.md"]
+    },
+    {
+      "id": "providers-app",
+      "name": "App providers",
+      "group": "providers",
+      "summary": "ui's providers and the query provider that wrap every screen",
+      "code": ["src/providers"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "db-layer",
+      "name": "Database layer",
+      "group": "db",
+      "summary": "The one connection, the migration gate and, with a table, the schema and queries",
+      "code": ["src/db"],
+      "docs": ["docs/agents/database.md"]
+    },
+    {
+      "id": "infra-error-reporting",
+      "name": "Error reporting",
+      "group": "infra",
+      "summary": "Sentry's init, the reporter, the operations it tags and the error boundary",
+      "code": ["src/infra/error-reporting"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "infra-storage",
+      "name": "Storage",
+      "group": "infra",
+      "summary": "The one MMKV instance and the registry of every stored value",
+      "code": ["src/infra/storage"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "infra-color-scheme",
+      "name": "Colour scheme",
+      "group": "infra",
+      "summary": "The stored light or dark choice, applied before the first frame",
+      "code": ["src/infra/color-scheme"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "infra-haptics",
+      "name": "Haptics",
+      "group": "infra",
+      "summary": "The one folder that imports expo-haptics, behind ui's haptics",
+      "code": ["src/infra/haptics"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "infra-query-client",
+      "name": "Query client",
+      "group": "infra",
+      "summary": "The one TanStack Query client, with the database's options",
+      "code": ["src/infra/query-client"],
+      "docs": ["docs/agents/database.md"]
+    },
+    {
+      "id": "config-env",
+      "name": "Env and constants",
+      "group": "config",
+      "summary": "The one reader of process.env, each key parsed, a bad one read as unset",
+      "code": ["src/config"],
+      "docs": ["src/AGENTS.md"]
+    },
+    {
+      "id": "localization-bundles",
+      "name": "Localization",
+      "group": "localization",
+      "summary": "The i18next instance and the en, de and pl bundles",
+      "code": ["src/localization"],
+      "docs": ["src/AGENTS.md"]
+    }
+  ]
+}

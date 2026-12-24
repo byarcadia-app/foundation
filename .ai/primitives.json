@@ -1458,6 +1458,38 @@
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md",
         "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#8-the-root-layout"
       ]
+    },
+    {
+      "id": "starter-agent-side",
+      "name": "The Starter's agent side",
+      "group": "starter",
+      "summary": "An app's agent and design docs, glossary, engineering skills, References, agentic config and .claude settings",
+      "code": [
+        "starter/AGENTS.md",
+        "starter/src/AGENTS.md",
+        "starter/GLOSSARY.md",
+        "starter/docs",
+        "starter/references",
+        "starter/.ai",
+        "starter/.claude",
+        "starter/.agents",
+        "starter/skills-lock.json"
+      ],
+      "docs": [
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",
+        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#the-agent-side"
+      ]
+    },
+    {
+      "id": "starter-ci",
+      "name": "The Starter's CI",
+      "group": "starter",
+      "summary": "An app's workflows, Dependabot, pull request template and the licence data its Gate checks",
+      "code": ["starter/.github", "starter/assets"],
+      "docs": [
+        "starter/docs/agents/gate.md",
+        "packages/agent-skills/skills/byarcadia-app-app-setup/SKILL.md#11-the-repository-side-and-the-gate"
+      ]
     }
   ]
 }

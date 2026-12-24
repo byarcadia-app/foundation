@@ -1,0 +1,82 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/agentic.config.schema.json",
+  "version": 1,
+  "packageManagers": {
+    "node": "pnpm"
+  },
+  "guardrails": {
+    "protectedBranches": ["main"],
+    "forcePush": "lease",
+    "envFiles": {
+      "policy": "git"
+    },
+    "immutablePaths": ["src/db/migrations/*.sql", "src/db/migrations/meta/*_snapshot.json"]
+  },
+  "commit": {
+    "convention": "conventional"
+  },
+  "gate": {
+    "steps": [
+      {
+        "command": "pnpm exec bascripts types",
+        "hint": "Writes the gitignored Expo and Uniwind declarations that lint and tsc read; run `pnpm install` if a tool is missing."
+      },
+      {
+        "command": "pnpm exec oxlint --type-aware --disable-nested-config",
+        "hint": "`pnpm lint:fix` fixes what it can; the rest is the rule it names."
+      },
+      {
+        "command": "pnpm exec oxfmt --check --disable-nested-config .",
+        "hint": "`pnpm format:fix` writes the format."
+      },
+      {
+        "command": "pnpm exec tsc --noEmit",
+        "hint": "A missing generated declaration comes from `pnpm generate:types`."
+      },
+      {
+        "command": "pnpm exec vitest run",
+        "hint": "`pnpm test` runs the tests alone."
+      },
+      {
+        "command": "pnpm acknowledgements:check",
+        "hint": "Run `pnpm acknowledgements` and commit `assets/acknowledgements/licences.json`."
+      },
+      {
+        "command": "pnpm references:setup --check",
+        "hint": "Run `pnpm references:setup` to write the Router, its table and the ignore rules."
+      },
+      {
+        "command": "pnpm skills:sync",
+        "hint": "Commit what it wrote: `skills-lock.json`, and a new skill's folder and `.claude/skills` link."
+      }
+    ],
+    "checks": {
+      "agents-map": true,
+      "routed-docs": true,
+      "markdown-refs": true,
+      "markdown-budget": {
+        "budgets": [
+          { "glob": "docs/agents/*.md", "maxBytes": 6144 },
+          { "glob": "GLOSSARY.md", "maxBytes": 8192 },
+          { "glob": "src/AGENTS.md", "maxBytes": 4096 },
+          { "glob": "docs/design/*.md", "maxBytes": 8192 },
+          { "glob": "docs/product/spec/*.md", "maxBytes": 6144 },
+          { "glob": "docs/adr/*.md", "maxBytes": 8192 }
+        ]
+      },
+      "named-skills": {
+        "files": ["AGENTS.md", "GLOSSARY.md", "src/AGENTS.md", "docs/**/*.md"]
+      },
+      "temporal-language": true,
+      "decision-records": true,
+      "comment-budget": true,
+      "disable-directives": true,
+      "pinned-actions": true,
+      "file-size-ratchet": true,
+      "primitives": {
+        "roots": ["src"]
+      },
+      "skill-sections": false
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "claudeMdExcludes": [
+    "**/references/*/CLAUDE.md",
+    "**/references/*/**/CLAUDE.md",
+    "**/references/*/AGENTS.md",
+    "**/references/*/**/AGENTS.md"
+  ],
+  "extraKnownMarketplaces": {
+    "dw-sdlc": {
+      "source": {
+        "source": "github",
+        "repo": "dominikwozniak/dw-sdlc"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sdlc@dw-sdlc": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push --force)",
+      "Bash(rtk git push --force)",
+      "Bash(git push -f)",
+      "Bash(rtk git push -f)",
+      "Bash(git push * --force)",
+      "Bash(rtk git push * --force)",
+      "Bash(git push * -f)",
+      "Bash(rtk git push * -f)",
+      "Bash(git push --delete *)",
+      "Bash(rtk git push --delete *)",
+      "Bash(git push * --delete *)",
+      "Bash(rtk git push * --delete *)",
+      "Bash(git reset --hard)",
+      "Bash(rtk git reset --hard)",
+      "Bash(git reset --hard *)",
+      "Bash(rtk git reset --hard *)",
+      "Bash(git clean -fd)",
+      "Bash(rtk git clean -fd)",
+      "Bash(git clean -fd *)",
+      "Bash(rtk git clean -fd *)",
+      "Bash(git clean -fdx)",
+      "Bash(rtk git clean -fdx)",
+      "Bash(git clean -xdf)",
+      "Bash(rtk git clean -xdf)",
+      "Bash(git clean -df)",
+      "Bash(rtk git clean -df)",
+      "Bash(git clean -f -d)",
+      "Bash(rtk git clean -f -d)",
+      "Bash(git clean --force)",
+      "Bash(rtk git clean --force)",
+      "Bash(git checkout .)",
+      "Bash(rtk git checkout .)",
+      "Bash(git checkout -- .)",
+      "Bash(rtk git checkout -- .)",
+      "Bash(git restore .)",
+      "Bash(rtk git restore .)",
+      "Bash(git restore -- .)",
+      "Bash(rtk git restore -- .)",
+      "Bash(git branch -f *)",
+      "Bash(rtk git branch -f *)",
+      "Bash(git branch --force *)",
+      "Bash(rtk git branch --force *)",
+      "Bash(git stash clear)",
+      "Bash(rtk git stash clear)",
+      "Bash(git stash drop)",
+      "Bash(rtk git stash drop)",
+      "Bash(git stash drop *)",
+      "Bash(rtk git stash drop *)",
+      "Bash(git worktree remove --force *)",
+      "Bash(rtk git worktree remove --force *)",
+      "Bash(git worktree remove -f *)",
+      "Bash(rtk git worktree remove -f *)",
+      "Bash(gh repo delete)",
+      "Bash(rtk gh repo delete)",
+      "Bash(gh repo delete *)",
+      "Bash(rtk gh repo delete *)",
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.development)",
+      "Read(./**/.env.production)",
+      "Read(./**/.env.*.local)",
+      "Edit(./.env)",
+      "Edit(./.env.local)",
+      "Edit(./**/.env)",
+      "Edit(./**/.env.local)",
+      "Edit(./**/.env.development)",
+      "Edit(./**/.env.production)",
+      "Edit(./**/.env.*.local)"
+    ]
+  }
+}

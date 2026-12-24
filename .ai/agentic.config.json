@@ -45,7 +45,13 @@
         ]
       },
       "markdown-refs": true,
-      "pinned-actions": true,
+      "pinned-actions": {
+        "files": [
+          ".github/workflows/*.yaml",
+          ".github/workflows/*.yml",
+          "starter/.github/workflows/*.yaml"
+        ]
+      },
       "named-skills": true,
       "temporal-language": true,
       "decision-records": true,

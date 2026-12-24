@@ -4,9 +4,6 @@ import { layerOverrides } from "@byarcadia-app/oxlint-config/layers";
 import { defineConfig } from "oxlint";
 
 // The Layers of `src/` and their import rules (foundation ADR 0012).
-const docs =
-  "https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md";
-
 const layers = layerOverrides({
   layers: {
     app: ["providers", "modules", "db", "shared", "infra", "config", "localization"],
@@ -27,7 +24,7 @@ const layers = layerOverrides({
   },
   // Sentry starts before any other code: the root layout imports its init past the index.
   deepImports: { "src/app/_layout.tsx": ["@/infra/error-reporting/init"] },
-  docs,
+  docs: "src/AGENTS.md",
 });
 
 // The splash colours of `app.config.ts` are read before any theme exists.
