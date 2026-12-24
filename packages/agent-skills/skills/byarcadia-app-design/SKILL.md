@@ -117,6 +117,8 @@ Motion every motion becomes a fade or stands still.
 - **A default name says what happened** and leaves out the date and hour shown beside it: a list of
   equal names tells nothing apart.
 
+`byarcadia-app-copy` reviews the finished words, in every language.
+
 ## Charts
 
 - **A chart on a Board is drawn from data the app can really have**, through the app's own rules.
