@@ -5,6 +5,14 @@ export type Step = { args: string[] };
 
 export const install: Step = { args: ["install"] };
 
+/**
+ * The Expo modules PostHog reads the device through, as the `byarcadia-app-analytics` skill lists
+ * them. `expo install` takes each at the version of the app's SDK, so none is kept here.
+ */
+export const analyticsModules: Step = {
+  args: ["expo", "install", "expo-application", "expo-device", "expo-file-system"],
+};
+
 /** A longer name than the Starter's can push a line past the print width. */
 export const format: Step = { args: ["run", "format:fix"] };
 
@@ -17,7 +25,16 @@ export const skillsSync: Step = { args: ["run", "skills:sync"] };
 export const mcpSetup: Step = { args: ["run", "mcp:setup"] };
 
 /** What `pnpm new-app` runs in the app, in order. */
-export const setupSteps: Step[] = [install, format, licences, skillsSync, mcpSetup];
+export function setupSteps({ analytics }: { analytics: boolean }): Step[] {
+  return [
+    install,
+    ...(analytics ? [analyticsModules] : []),
+    format,
+    licences,
+    skillsSync,
+    mcpSetup,
+  ];
+}
 
 /**
  * Runs each step in the app at `app`, and returns the commands the dev still has to run: a failed

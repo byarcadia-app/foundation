@@ -845,10 +845,18 @@
       "docs": ["tools/new-app/README.md#usage"]
     },
     {
+      "id": "new-app-analytics",
+      "name": "pnpm new-app --analytics",
+      "group": "new-app",
+      "summary": "Wires @byarcadia-app/analytics into the copy of the Starter: new files, and lines added to the Starter's own",
+      "code": ["tools/new-app/src/analytics.ts", "tools/new-app/template/analytics"],
+      "docs": ["tools/new-app/README.md#analytics"]
+    },
+    {
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",
-      "summary": "Makes an app from the Starter of a pull request, with its Packages packed, and runs that app's Gate",
+      "summary": "Makes an app without analytics and one with it from the Starter of a pull request, and runs each one's Gate",
       "code": [
         "tools/new-app/src/check.ts",
         "tools/new-app/src/check-cli.ts",

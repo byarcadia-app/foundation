@@ -13,6 +13,8 @@ export type Options = {
   path: string;
   name?: string | undefined;
   bundleId?: string | undefined;
+  /** Whether the app is made with `@byarcadia-app/analytics`. */
+  analytics?: boolean | undefined;
 };
 
 export type Made = { app: string; identity: Identity; release: Release };
@@ -46,7 +48,7 @@ function holdsStarter(root: string, commit: string): boolean {
  */
 export function newApp(
   root: string,
-  { path, name, bundleId }: Options,
+  { path, name, bundleId, analytics }: Options,
   warn: (message: string) => void = console.error,
 ): Made {
   const app = resolve(root, path);
@@ -71,6 +73,6 @@ export function newApp(
       `The last release, ${describe(release)}, holds no starter/. Nothing is written: an app can be made once a release holds it.`,
     );
   }
-  makeApp(root, { ref: release.commit, target: app, identity });
+  makeApp(root, { ref: release.commit, target: app, identity, analytics });
   return { app, identity, release };
 }

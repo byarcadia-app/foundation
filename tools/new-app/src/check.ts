@@ -2,14 +2,15 @@ import { join } from "node:path";
 
 import * as z from "zod/mini";
 
+import { withAnalytics } from "./analytics.ts";
 import { makeApp } from "./app.ts";
 import type { Overrides } from "./app.ts";
 import { identityOf } from "./identity.ts";
 import { git, inTemporaryDirectory, outputOf } from "./process.ts";
 import type { Run } from "./process.ts";
-import { format, install, licences, setUp, skillsSync } from "./setup.ts";
+import { mcpSetup, setUp, setupSteps } from "./setup.ts";
 import { manifestAt, unitsAt } from "./sources.ts";
-import type { Unit } from "./sources.ts";
+import type { Manifest, Unit } from "./sources.ts";
 
 /** What the app or the tarballs it installs are built from, beside the units' own folders. */
 const rootInputs = [
@@ -28,16 +29,23 @@ const rootInputs = [
 /** What `pnpm pack --json` prints: the unit's name and the tarball's path. */
 const packedSchema = z.object({ name: z.string(), filename: z.string() });
 
+/** The names of `manifest`'s dependencies that are units of the workspace. */
+function workspaceNames({ dependencies, devDependencies, peerDependencies }: Manifest): string[] {
+  return Object.entries({ ...dependencies, ...devDependencies, ...peerDependencies })
+    .filter(([, specifier]) => specifier.startsWith("workspace:"))
+    .map(([name]) => name);
+}
+
 /** The units the app is made of: what it installs, and each workspace unit one of those lists. */
-export function unitsOfApp(root: string, ref: string): Unit[] {
+export function unitsOfApp(
+  root: string,
+  ref: string,
+  { analytics }: { analytics: boolean },
+): Unit[] {
   const units = unitsAt(root, ref);
-  const listed = (dir: string): string[] => {
-    const { dependencies, devDependencies, peerDependencies } = manifestAt(root, ref, dir);
-    return Object.entries({ ...dependencies, ...devDependencies, ...peerDependencies })
-      .filter(([, specifier]) => specifier.startsWith("workspace:"))
-      .map(([name]) => name);
-  };
-  const names = listed("starter");
+  const listed = (dir: string): string[] => workspaceNames(manifestAt(root, ref, dir));
+  const starter = manifestAt(root, ref, "starter");
+  const names = workspaceNames(analytics ? withAnalytics(starter) : starter);
   const found = new Map<string, Unit>();
   for (const name of names) {
     const unit = units.get(name);
@@ -49,18 +57,19 @@ export function unitsOfApp(root: string, ref: string): Unit[] {
   return [...found.values()];
 }
 
-/** Whether HEAD changes anything the app is made of, since it left `base`. */
+/** Whether HEAD changes anything an app, with analytics or without, is made of, since `base`. */
 export function changesApp(root: string, base: string): boolean {
   const changed = git(root, ["diff", "--name-only", "--no-renames", `${base}...HEAD`]).split("\n");
-  const inputs = [...rootInputs, ...unitsOfApp(root, "HEAD").map(({ dir }) => `${dir}/`)];
+  const units = unitsOfApp(root, "HEAD", { analytics: true });
+  const inputs = [...rootInputs, ...units.map(({ dir }) => `${dir}/`)];
   return changed.some((file) =>
     inputs.some((input) => (input.endsWith("/") ? file.startsWith(input) : file === input)),
   );
 }
 
-/** Packs each public unit of the app into `destination`, and returns where each tarball is. */
-function packed(root: string, destination: string): Overrides {
-  const tarballs = unitsOfApp(root, "HEAD")
+/** Packs each public unit of `units` into `destination`, and returns where each tarball is. */
+function packed(root: string, units: Unit[], destination: string): Overrides {
+  const tarballs = units
     .filter(({ manifest }) => manifest.private !== true)
     .map(({ dir }): [string, string] => {
       const json = outputOf(
@@ -74,9 +83,33 @@ function packed(root: string, destination: string): Overrides {
   return Object.fromEntries(tarballs);
 }
 
+type AppToCheck = { target: string; analytics: boolean; tarballs: Overrides };
+
+/** Makes an app from the Starter of HEAD that installs `tarballs`, and runs its Gate. */
+function passesGate(root: string, run: Run, { target, analytics, tarballs }: AppToCheck): boolean {
+  const names = new Set(
+    unitsOfApp(root, "HEAD", { analytics }).map(({ manifest }) => manifest.name),
+  );
+  makeApp(root, {
+    ref: "HEAD",
+    target,
+    identity: identityOf(target, {}),
+    analytics,
+    overrides: Object.fromEntries(Object.entries(tarballs).filter(([name]) => names.has(name))),
+  });
+  const steps = setupSteps({ analytics }).filter((step) => step !== mcpSetup);
+  const left = setUp(target, steps, run);
+  if (left.length > 0) {
+    console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
+    return false;
+  }
+  return run("pnpm", ["run", "check"], target);
+}
+
 /**
- * Builds and packs the Packages and Tools of HEAD, makes an app from the Starter of HEAD that
- * installs them in place of the published ones, and runs its Gate. It removes the app either way.
+ * Builds and packs the Packages and Tools of HEAD, makes an app without analytics and one with it
+ * from the Starter of HEAD, each installing them in place of the published ones, and runs each app's
+ * Gate. It removes the apps either way.
  */
 export function checkNewApp(root: string, run: Run): boolean {
   // A tarball holds the `dist` the build writes.
@@ -84,20 +117,17 @@ export function checkNewApp(root: string, run: Run): boolean {
     return false;
   }
   return inTemporaryDirectory((directory) => {
-    const app = join(directory, "gate-check");
-    makeApp(root, {
-      ref: "HEAD",
-      target: app,
-      identity: identityOf(app, {}),
-      overrides: packed(root, join(directory, "tarballs")),
+    const units = unitsOfApp(root, "HEAD", { analytics: true });
+    const tarballs = packed(root, units, join(directory, "tarballs"));
+    return [false, true].every((analytics) => {
+      const form = analytics ? "with analytics" : "without analytics";
+      console.log(`An app ${form}:`);
+      const target = join(directory, analytics ? "gate-check-analytics" : "gate-check");
+      const passed = passesGate(root, run, { target, analytics, tarballs });
+      if (!passed) {
+        console.error(`The app ${form} does not pass.`);
+      }
+      return passed;
     });
-    const left = setUp(app, [install, format, licences, skillsSync], run);
-    if (left.length > 0) {
-      console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
-      return false;
-    }
-    // A Check reads the files git tracks, and a fresh app tracks none.
-    git(app, ["add", "--all"]);
-    return run("pnpm", ["run", "check"], app);
   });
 }

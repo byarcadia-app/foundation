@@ -11,7 +11,7 @@ types.
 ## Usage
 
 ```sh
-pnpm new-app <path> [--name <display name>] [--bundle-id <id>]
+pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]
 pnpm new-app ../daylight-arc   # "Daylight Arc", com.byarcadia.daylightarc
 ```
 
@@ -43,21 +43,43 @@ writes, so a refusal writes no app. Its steps:
 The command creates no account, record, key or remote repository. `mcp setup` registers the stack's
 MCP servers with `claude` on this machine.
 
+## Analytics
+
+`--analytics` makes the app with [`@byarcadia-app/analytics`](../../packages/analytics/README.md).
+Without it the app holds no analytics code, dependency or key, so an app that promises its users
+none has none. With it, the app also holds:
+
+- the Package and `posthog-react-native`, at the release's versions, and `expo-application`,
+  `expo-device` and `expo-file-system`, which `pnpm expo install` takes at the app's SDK versions
+  right after the install;
+- `src/infra/analytics/`, with an event registry that names no event yet, the switch in the app's
+  storage, and `startAnalytics` and screen tracking in the root layout;
+- `EXPO_PUBLIC_POSTHOG_API_KEY`, read by `src/config/` and empty in `.env.example`;
+- its Primitive, and the lint rule that keeps `posthog-react-native` in that folder.
+
+The command never asks for the project key. It prints where the key goes: `.env.local`, and each
+EAS environment the app builds in. The app sends to PostHog's EU host.
+
+The new files are in [`template/analytics/`](template/analytics), and
+[`src/analytics.ts`](src/analytics.ts) puts the rest into the Starter's own files at lines it names.
+When the Starter no longer holds one of them, the command writes no app and names it, and the tests
+of the Gate fail on the Starter's change.
+
 ## The check of a pull request
 
 ```sh
 pnpm new-app:check [--since <ref>]
 ```
 
-It builds, packs each public Package and Tool the app is made of, makes an app from the Starter of
-`HEAD` that installs those tarballs, runs each step above but `mcp:setup`, and runs the app's Gate,
-`pnpm check`. It removes the app either way. It reads commits, so an uncommitted edit of the Starter
-stays out.
+It builds, packs each public Package and Tool an app is made of, makes an app without analytics and
+one with it from the Starter of `HEAD`, each installing those tarballs, runs each step above but
+`mcp:setup`, and runs each app's Gate, `pnpm check`. It removes the apps either way. It reads
+commits, so an uncommitted edit of the Starter stays out.
 
 `.github/workflows/new-app.yaml` runs it on a pull request that is no draft. With `--since`, it
-does nothing unless `HEAD` changes, since it left that ref, something the app is made of: the
-Starter, this Tool, each unit the Starter installs with the workspace units that one lists, the
-build config, the root `package.json`, the pnpm catalog or lockfile, or that workflow. Its check is
+does nothing unless `HEAD` changes, since it left that ref, something an app is made of: the
+Starter, this Tool, each unit the Starter or `--analytics` installs with the workspace units that one
+lists, the build config, the root `package.json`, the pnpm catalog or lockfile, or that workflow. Its check is
 not required to merge.
 
 The packed Packages stand in for the published ones, so a pull request that breaks a Package and

@@ -8,17 +8,31 @@ import { runner } from "./process.ts";
 import { describe } from "./release.ts";
 import { setUp, setupSteps } from "./setup.ts";
 
-/** One path and the two options, or `undefined` for any other list. */
+/** Where the dev puts what the command never asks for. */
+function keyNotice(app: string): string {
+  return [
+    `Analytics stays off until the app has its PostHog project key:`,
+    `  ${app}/.env.local: EXPO_PUBLIC_POSTHOG_API_KEY, as .env.example names it`,
+    `  each EAS environment that eas.json builds in: the same variable`,
+    `It sends to https://eu.i.posthog.com, which src/infra/analytics/index.ts sets.`,
+  ].join("\n");
+}
+
+/** One path and the options, or `undefined` for any other list. */
 function parse(args: string[]): Options | undefined {
   try {
     const { values, positionals } = parseArgs({
       args,
       allowPositionals: true,
-      options: { name: { type: "string" }, "bundle-id": { type: "string" } },
+      options: {
+        name: { type: "string" },
+        "bundle-id": { type: "string" },
+        analytics: { type: "boolean" },
+      },
     });
     const [path] = positionals;
     return positionals.length === 1 && path !== undefined
-      ? { path, name: values.name, bundleId: values["bundle-id"] }
+      ? { path, name: values.name, bundleId: values["bundle-id"], analytics: values.analytics }
       : undefined;
   } catch {
     return undefined;
@@ -31,7 +45,11 @@ function run(options: Options): number {
   console.log(
     `${app}: ${identity.name} (${identity.bundleId}), from the Starter of the release ${describe(release)}.`,
   );
-  const left = setUp(app, setupSteps, runner(root));
+  const analytics = options.analytics === true;
+  const left = setUp(app, setupSteps({ analytics }), runner(root));
+  if (analytics) {
+    console.log(keyNotice(app));
+  }
   if (left.length === 0) {
     console.log(`${app} is ready.`);
     return 0;
@@ -44,7 +62,7 @@ function run(options: Options): number {
 }
 
 runCli({
-  usage: "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>]",
+  usage: "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]",
   parse,
   run,
   errorPrefix: "new-app: ",

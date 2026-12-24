@@ -1,7 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { onTestFinished } from "vite-plus/test";
 
@@ -108,6 +117,7 @@ export function repository(): string {
       "",
     ].join("\n"),
   );
+  unit(root, "packages/analytics", { name: "@byarcadia-app/analytics", version: "0.2.7" });
   unit(root, "packages/ui", { name: "@byarcadia-app/ui", version: "0.24.0" });
   unit(root, "packages/agent-skills", { name: "@byarcadia-app/agent-skills", version: "0.4.4" });
   unit(root, "packages/payments", { name: "@byarcadia-app/payments", version: "0.9.1" });
@@ -122,6 +132,36 @@ export function repository(): string {
     private: true,
   });
   starter(root);
+  commit(root);
+  git(root, ["tag", "@byarcadia-app/ui@0.24.0"]);
+  return root;
+}
+
+const foundation = fileURLToPath(new URL("../../../", import.meta.url));
+
+/**
+ * A git repository with one release that holds this checkout's own Starter, catalog and manifests,
+ * so what an app is made of is what Foundation ships.
+ */
+export function starterRepository(): string {
+  const root = directory();
+  git(root, ["init", "--quiet", "--initial-branch=main"]);
+  const files = git(foundation, [
+    "ls-files",
+    "--cached",
+    "--others",
+    "--exclude-standard",
+    "--",
+    "starter",
+    "package.json",
+    "pnpm-workspace.yaml",
+    "packages/*/package.json",
+    "tools/*/package.json",
+  ]);
+  for (const file of files.split("\n").filter((path) => path !== "")) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    cpSync(join(foundation, file), join(root, file), { verbatimSymlinks: true });
+  }
   commit(root);
   git(root, ["tag", "@byarcadia-app/ui@0.24.0"]);
   return root;
