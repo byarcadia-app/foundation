@@ -19,6 +19,8 @@ export default defineConfig({
       "tools/*/api-report",
       "pnpm-lock.yaml",
       "skills-lock.json",
+      // A Consumer App with its own formatter and linter config; the Gate runs them there.
+      "starter",
     ],
   },
   lint: {
@@ -26,7 +28,8 @@ export default defineConfig({
     // type-aware run, its ignores, rules and overrides.
     extends: [oxlintConfig],
     // The build's declarations, kept as it emits them; the source they come from is linted.
-    ignorePatterns: ["packages/*/api-report", "tools/*/api-report"],
+    // `starter` has its own `oxlint.config.mts`, which the Gate runs there.
+    ignorePatterns: ["packages/*/api-report", "tools/*/api-report", "starter"],
     jsPlugins: [
       // The plugin's TypeScript source, which Node runs by stripping types: a rule edit reaches lint
       // with no build.

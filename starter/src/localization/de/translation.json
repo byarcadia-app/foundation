@@ -1,0 +1,18 @@
+{
+  "common": {
+    "done": "Fertig",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen"
+  },
+  "crash": {
+    "title": "Etwas ist schiefgelaufen",
+    "message": "In der App ist ein Fehler aufgetreten, den sie nicht überwinden konnte.",
+    "retry": "Erneut versuchen"
+  },
+  "database": {
+    "error": {
+      "title": "Deine Daten lassen sich nicht öffnen",
+      "message": "Schließe die App und öffne sie erneut. Wenn das wieder passiert, installiere sie neu."
+    }
+  }
+}

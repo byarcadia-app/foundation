@@ -61,7 +61,7 @@ The failure of a Step that creates, changes or deletes a file git tracks or woul
 _Avoid_: dirty tree, stale output
 
 **Primitive**:
-An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/` and `tools/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
+An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/`, `tools/` and `starter/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
 _Avoid_: component, feature, module
 
 **Screen State**:

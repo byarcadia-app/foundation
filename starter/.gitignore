@@ -1,0 +1,15 @@
+# Dependencies, Expo's caches and the native projects `expo run:ios` writes.
+/node_modules/
+/.expo/
+/dist/
+/ios/
+/android/
+
+# `bascripts types` and the dev server write these. Expo appends its own block unless the first line
+# stands as it is here.
+expo-env.d.ts
+/src/uniwind-types.d.ts
+
+# Local env values, never committed.
+.env*.local
+*.tsbuildinfo

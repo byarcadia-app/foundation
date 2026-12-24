@@ -1,0 +1,7 @@
+/* The CSS entry. Its location sets Uniwind's className scan root, so it stays in src/. The order is
+ * load-bearing: Tailwind, Uniwind, HeroUI's default theme, then the Package's classes. */
+@import "tailwindcss";
+@import "uniwind";
+
+@import "heroui-native/styles";
+@import "@byarcadia-app/ui/styles";

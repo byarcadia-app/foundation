@@ -55,6 +55,14 @@ versioned on its own.
 | [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share                | [![npm](https://img.shields.io/npm/v/@byarcadia-app/oxlint-config.svg)](https://www.npmjs.com/package/@byarcadia-app/oxlint-config) |
 | [`scripts`](tools/scripts/README.md)             | `bascripts`: MCP, skills, types, App Store data | [![npm](https://img.shields.io/npm/v/@byarcadia-app/scripts.svg)](https://www.npmjs.com/package/@byarcadia-app/scripts)             |
 
+## The Starter
+
+[`starter/`](starter/) is the bare Consumer App a new app is copied from
+([ADR 0022](docs/adr/0022-a-new-app-is-copied-from-the-starter.md)): the config files, the root
+layout, `infra/`, the database wiring, the English, German and Polish Locales and one empty screen.
+It installs the Packages from this workspace, so a change that breaks it fails the Gate here. It is
+private and never released.
+
 ## Set up a Consumer App
 
 Once per app. Install a Package with `pnpm add @byarcadia-app/<name>`; its README holds its setup.
