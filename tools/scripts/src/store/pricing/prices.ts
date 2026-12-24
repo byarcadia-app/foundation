@@ -17,10 +17,15 @@ const price = z.string().check(z.regex(/^\d+(\.\d{1,2})?$/, "a price is a decima
 const share = z.number().check(z.gt(0), z.lte(1));
 const year = z.int().check(z.gte(2000), z.lte(2100));
 
+/** The full price an offer's file is tied to: its prices file, from the app's root, and the share the offer is at least under it. */
+export type Tie = { file: string; minimumDiscount: number };
+
 /** `prices.json` as it parses: the base price, the price-level rule's numbers and the prices by hand. */
 export type Prices = {
   /** The in-app purchase the prices are for, by its App Store Connect id; the app's when absent. */
   inAppPurchase?: string | undefined;
+  /** The full price these prices are an offer under. */
+  fullPrice?: Tie | undefined;
   base: { territory: string; price: string };
   priceLevels: {
     anchor: string;
@@ -35,6 +40,12 @@ export type Prices = {
 const pricesShape: z.ZodMiniType<Prices> = z.strictObject({
   inAppPurchase: z.optional(
     z.string().check(z.regex(/^\d+$/, "an in-app purchase is its numeric App Store Connect id")),
+  ),
+  fullPrice: z.optional(
+    z.strictObject({
+      file: z.string().check(z.minLength(1)),
+      minimumDiscount: z.number().check(z.gt(0), z.lt(1)),
+    }),
   ),
   base: z.strictObject({ territory, price }),
   priceLevels: z.strictObject({
@@ -117,6 +128,11 @@ export function requirePrices(path: string, root: string): Prices {
     throw new Refusal(`${shownPath(root, path)} does not hold:\n  ${loaded.findings.join("\n  ")}`);
   }
   return loaded.prices;
+}
+
+/** Every price the file sets by hand, the base territory's first. */
+export function manualOf({ base, territories }: Prices): Map<string, string> {
+  return new Map([[base.territory, base.price], ...Object.entries(territories)]);
 }
 
 /** `prices` written to `path` with its territories in the alphabetical order `loadPrices` holds the file to. */

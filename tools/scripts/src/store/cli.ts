@@ -4,6 +4,7 @@
 import { live, type Tools } from "./apply.ts";
 import { main as listing } from "./listing/sync.ts";
 import { main as priceLevels } from "./price-levels/command.ts";
+import { main as discounts } from "./pricing/discounts.ts";
 import { allowSlowPages } from "./pricing/schedule.ts";
 import { main as pricing } from "./pricing/sync.ts";
 import { repositoryRoot, runScript } from "./script.ts";
@@ -19,6 +20,10 @@ const STORE_COMMANDS: Record<string, StoreCommand> = {
   "price-levels": (argv, tools, root) => {
     allowSlowPages();
     return priceLevels(argv, tools, root);
+  },
+  discounts: (argv, tools, root) => {
+    allowSlowPages();
+    return discounts(argv, tools, root);
   },
   pricing: (argv, tools, root) => {
     allowSlowPages();

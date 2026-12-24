@@ -1,40 +1,92 @@
-// `bascripts store price-levels`: the prices a price-level rule sets, from the World Bank's pinned
-// editions and Apple's equalized prices and price points, read through `asc`. No flag prints how they
-// differ from `store/pricing/prices.json`; `--write` puts them in it, the anchor's kept.
+// `bascripts store price-levels`: the prices a rule sets from the World Bank's editions and Apple's
+// price points, an offer's (a file with `fullPrice`) also held to its full price (`hold.ts`). No flag
+// prints how they differ from the prices file; `--write` puts them in it, the anchor's kept.
 
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { appIdOf } from "#src/store/app.ts";
 import type { Tools } from "#src/store/apply.ts";
 import type { Asc } from "#src/store/asc.ts";
 import { PRICES, type Prices, requirePrices, writePrices } from "#src/store/pricing/prices.ts";
-import { type Priced, pointAt, readEqualized, readLadder } from "#src/store/pricing/schedule.ts";
+import {
+  type Point,
+  type Priced,
+  pointAt,
+  pricedBy,
+  readEqualized,
+  readLadder,
+} from "#src/store/pricing/schedule.ts";
+import { discountOf, type FullPrice, percentOf, requireFullPrice } from "#src/store/pricing/tie.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
 import { defaultRule } from "./default-rule.ts";
 import { derive, differences, type Derived } from "./derive.ts";
+import { type Held, holdDiscount } from "./hold.ts";
 import { economyOf, readEconomies } from "./owid.ts";
 import { loadRule, type Rule, RULE } from "./rule.ts";
 
 const USAGE =
   "usage: bascripts store price-levels [--write] [--prices <file>] [--rule <file>] [--app <id>]";
 
+/** What the rule derives, and for an offer what its tie holds to the full price. */
+type Ruled = Derived & { held?: Held };
+
 async function derived(
-  { asc, priced, prices, rule }: { asc: Asc; priced: Priced; prices: Prices; rule: Rule },
+  {
+    asc,
+    priced,
+    prices,
+    rule,
+    full,
+  }: { asc: Asc; priced: Priced; prices: Prices; rule: Rule; full: FullPrice | undefined },
   readEconomy: typeof readEconomies,
-): Promise<Derived> {
+): Promise<Ruled> {
   const economies = await readEconomy(prices.priceLevels.years);
   asc.requirePinned();
+  // A territory's ladder is several slow requests, and the rule and the tie both read it.
+  const ladders = new Map<string, Point[]>();
+  const ladder = (territory: string): Point[] => {
+    const points = ladders.get(territory) ?? readLadder(asc, priced, territory);
+    ladders.set(territory, points);
+    return points;
+  };
   const { territory: base, price } = prices.base;
-  const point = pointAt(readLadder(asc, priced, base), base, price);
-  const equalized = readEqualized(asc, point, priced);
-  return derive(prices, equalized, {
+  const equalized = readEqualized(asc, pointAt(ladder(base), base, price), priced);
+  const ruled = derive(prices, equalized, {
     economyAt: (territory) => economyOf(economies, territory),
-    ladder: (territory) => readLadder(asc, priced, territory),
+    ladder,
     rule,
   });
+  if (full === undefined) {
+    return ruled;
+  }
+  const held = holdDiscount({ prices, derived: ruled.territories }, full, {
+    equalized,
+    ladder,
+    rule,
+  });
+  return { ...ruled, territories: held.territories, held };
+}
+
+/** The lines that say what the tie of an offer did to the rule's prices, and what it cannot do. */
+function describeHeld(
+  { lowered, leftToApple, tooNear }: Held,
+  full: FullPrice,
+  shown: string,
+): string[] {
+  const share = percentOf(full.minimum);
+  return [
+    ...lowered.map(
+      ({ territory, from, to, full: price }) =>
+        `${territory} — lowered from ${from} to ${to}, to stay ${share} under ${price}`,
+    ),
+    ...leftToApple.map((territory) => `${territory} — left to Apple, as ${full.shown} leaves it`),
+    ...tooNear.map(
+      ({ territory, price, full: fullPrice }) =>
+        `${territory} — ${price} is set by hand and is ${discountOf(fullPrice, price)} under ${fullPrice}, less than ${share}; change it in ${shown}`,
+    ),
+  ];
 }
 
 function parseOptions(argv: string[]): {
@@ -90,13 +142,12 @@ export async function main(
   const path = resolve(options.prices ?? join(root, PRICES));
   const shown = shownPath(root, path);
   const prices = requirePrices(path, root);
+  const full =
+    prices.fullPrice === undefined ? undefined : requireFullPrice(prices.fullPrice, root);
   const { rule, ruleName } = await ruleOf(options.rule, root);
-  const { inAppPurchase } = prices;
-  // An in-app purchase's prices are its own: the app's id plays no part in them.
-  const priced: Priced =
-    inAppPurchase === undefined ? { app: appIdOf(options.app, root) } : { inAppPurchase };
-  const { territories, noData, discount } = await derived(
-    { asc, priced, prices, rule },
+  const priced = pricedBy(prices, options.app, root);
+  const { territories, noData, discount, held } = await derived(
+    { asc, priced, prices, rule, full },
     readEconomy,
   );
   const name = "store price-levels";
@@ -105,6 +156,11 @@ export async function main(
   );
   if (noData.length > 0) {
     console.log(`${name} — no World Bank data, so Apple's price: ${noData.join(", ")}`);
+  }
+  if (full !== undefined && held !== undefined) {
+    for (const line of describeHeld(held, full, shown)) {
+      console.log(`${name} — ${line}`);
+    }
   }
   const lines = differences(prices.territories, territories);
   for (const line of lines) {

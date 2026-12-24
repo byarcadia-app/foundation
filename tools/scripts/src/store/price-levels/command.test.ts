@@ -8,18 +8,21 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, it } from "vite-plus/test";
 
-import { toCents } from "#src/store/pricing/prices.ts";
+import { requirePrices, toCents } from "#src/store/pricing/prices.ts";
+import { main as pricing } from "#src/store/pricing/sync.ts";
 import { Refusal } from "#src/store/script.ts";
 import {
   ASC_APP_ID,
+  keptOffer,
   keptPrices,
+  OFFER,
   PRICES,
   removeTemporary,
   temporaryDirectory,
   write,
 } from "#test/store/example-app.ts";
 import { fakeStore } from "#test/store/test-store.ts";
-import { inProcess } from "#test/store/test-tools.ts";
+import { fakeAsc, inProcess, typing } from "#test/store/test-tools.ts";
 
 import { main } from "./command.ts";
 import { defaultRule } from "./default-rule.ts";
@@ -179,5 +182,111 @@ describe("main", () => {
     });
     assert.doesNotMatch(result.stderr, /MODULE_TYPELESS_PACKAGE_JSON/);
     assert.equal(result.status, 0);
+  });
+});
+
+const offerEqualized = {
+  USA: "3.49",
+  POL: "17.49",
+  IND: "349.00",
+  BRA: "19.90",
+  KEN: "399.00",
+  DEU: "3.49",
+};
+const offerLadders = {
+  USA: ["3.49"],
+  POL: ["13.99", "17.49"],
+  IND: ["79.0", "99.0", "119.0", "129.0", "139.0", "149.0", "169.0"],
+  BRA: ["17.9", "18.9", "19.9"],
+  KEN: ["99.0", "159.0"],
+};
+/** Kenya is priced by the rule, and the full price leaves it to Apple. */
+const tiedEconomies = { ...economies, KEN: { level: 0.25, highIncome: false } };
+
+const FULL: typeof PRICES = {
+  ...PRICES,
+  territories: { BRA: "22.90", IND: "149.00", POL: "19.99" },
+};
+
+async function runOffer(root: string, argv: string[] = [], ladders = offerLadders) {
+  const store = fakeStore({
+    kind: "inAppPurchase",
+    manual: { USA: "3.49" },
+    ladders,
+    equalized: offerEqualized,
+  });
+  const result = await inProcess("store price-levels", () =>
+    main(
+      [...argv, "--prices", join(root, "store/pricing/offer.json")],
+      {
+        asc: store.asc,
+        readEconomy: () => Promise.resolve(new Map(Object.entries(tiedEconomies))),
+      },
+      root,
+    ),
+  );
+  return { ...result, calls: store.calls };
+}
+
+const pricesAt = (root: string, file: string) =>
+  requirePrices(join(root, "store/pricing", file), root);
+
+describe("main on an offer tied to its full price", () => {
+  it("lowers each offer that is too near to a plain point the discount under the full price", async () => {
+    const root = keptOffer(OFFER, FULL);
+    const result = await runOffer(root, ["--write"]);
+    assert.equal(result.status, 0, result.stderr);
+    // India: the rule sets ₹139; 20% under ₹149 is ₹119.20, so ₹119.
+    assert.match(
+      result.stdout,
+      /store price-levels — IND — lowered from 139\.0 to 119\.0, to stay 20% under 149\.00/,
+    );
+    // Brazil: the rule leaves the offer to Apple, whose R$19.90 is 13% under R$22.90.
+    assert.match(result.stdout, /BRA — lowered from 19\.9 to 17\.9, to stay 20% under 22\.90/);
+    assert.deepEqual(pricesAt(root, "offer.json").territories, {
+      BRA: "17.9",
+      IND: "119.0",
+      POL: "13.99",
+    });
+  });
+  it("sets the territories of the full price, and names one it leaves to Apple as that does", async () => {
+    const root = keptOffer(OFFER, FULL);
+    const result = await runOffer(root, ["--write"]);
+    assert.match(result.stdout, /KEN — left to Apple, as store\/pricing\/prices\.json leaves it/);
+    const offline = await inProcess("store pricing", () =>
+      pricing(
+        ["--offline", "--prices", join(root, "store/pricing/offer.json")],
+        { asc: fakeAsc(() => undefined).asc, terminal: typing() },
+        root,
+      ),
+    );
+    assert.equal(offline.status, 0, offline.stdout);
+    assert.match((await runOffer(root)).stdout, /already holds the rule's prices/);
+  });
+  it("keeps the anchor's price and the full price's file, and says the anchor is too near", async () => {
+    const offer = { ...OFFER, territories: { IND: "99.00", POL: "17.49" } };
+    const root = keptOffer(offer, FULL);
+    const full = readFileSync(join(root, "store/pricing/prices.json"), "utf8");
+    const result = await runOffer(root, ["--write"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(
+      result.stdout,
+      /POL — 17\.49 is set by hand and is 12\.5% under 19\.99, less than 20%/,
+    );
+    assert.equal(pricesAt(root, "offer.json").territories.POL, "17.49");
+    assert.equal(readFileSync(join(root, "store/pricing/prices.json"), "utf8"), full);
+  });
+  it("refuses a territory with no price point low enough, and writes nothing", async () => {
+    const root = keptOffer(OFFER, FULL);
+    const before = readFileSync(join(root, "store/pricing/offer.json"), "utf8");
+    const result = await runOffer(root, ["--write"], { ...offerLadders, IND: ["129.0", "139.0"] });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /IND lists no price point 20% under 149\.00/);
+    assert.equal(readFileSync(join(root, "store/pricing/offer.json"), "utf8"), before);
+  });
+  it("reads each territory's price points once", async () => {
+    const result = await runOffer(keptOffer(OFFER, FULL));
+    const reads = result.calls.filter((call) => call.includes("filter[territory]="));
+    assert.equal(reads.length, new Set(reads).size);
   });
 });
