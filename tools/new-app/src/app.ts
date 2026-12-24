@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "nod
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { addAnalytics, withAnalytics } from "./analytics.ts";
 import { rename } from "./identity.ts";
 import type { Identity } from "./identity.ts";
 import { appManifest } from "./manifest.ts";
@@ -86,6 +87,7 @@ export type AppToMake = {
   ref: string;
   target: string;
   identity: Identity;
+  analytics?: boolean | undefined;
   overrides?: Overrides;
 };
 
@@ -93,12 +95,16 @@ export type AppToMake = {
  * Makes the app at `target` from the repository at `root` as `ref` holds it, as a git repository
  * with no commit. It builds the app apart and copies it last, so a failed read writes nothing.
  */
-export function makeApp(root: string, { ref, target, identity, overrides = {} }: AppToMake): void {
+export function makeApp(
+  root: string,
+  { ref, target, identity, analytics = false, overrides = {} }: AppToMake,
+): void {
   const { packageManager } = manifestAt(root, ref, ".");
   if (packageManager === undefined) {
     throw new Error("package.json names no packageManager");
   }
-  const manifest = appManifest(manifestAt(root, ref, "starter"), identity.slug, {
+  const starter = manifestAt(root, ref, "starter");
+  const manifest = appManifest(analytics ? withAnalytics(starter) : starter, identity.slug, {
     units: unitsAt(root, ref),
     catalogs: catalogsAt(root, ref),
     packageManager,
@@ -108,6 +114,9 @@ export function makeApp(root: string, { ref, target, identity, overrides = {} }:
     const staging = join(directory, "app");
     mkdirSync(staging);
     extractStarter(root, ref, staging);
+    if (analytics) {
+      addAnalytics(root, ref, staging);
+    }
     renameIn(staging, identity);
     writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(staging, "pnpm-workspace.yaml"), workspaceFile(manifest, overrides));
