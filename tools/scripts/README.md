@@ -54,10 +54,10 @@ Any other subcommand, or an argument after one that takes none, prints the usage
 It registers the servers of the stack with the `claude` CLI on this machine, over http, each in its
 scope:
 
-| server  | url                         | scope                                              |
-| ------- | --------------------------- | -------------------------------------------------- |
-| `expo`  | `https://mcp.expo.dev/mcp`  | `local`: this project only                         |
-| `astro` | `http://127.0.0.1:8089/mcp` | `user`: every repository of the account, after one |
+| server  | url                         | scope                                   |
+| ------- | --------------------------- | --------------------------------------- |
+| `expo`  | `https://mcp.expo.dev/mcp`  | `local`: this project only              |
+| `astro` | `http://127.0.0.1:8089/mcp` | `user`: every repository of the account |
 
 `expo` serves an Expo project, so each app registers it for itself, and a repository with no Expo
 app does not load it. `astro` serves the machine: Astro is the maintainer's App Store Optimization
