@@ -1,6 +1,5 @@
-// The price-level rule an app owns: its own module of pure functions, which `bascripts store
-// price-levels` imports and runs. The Tool holds the rule's types and no threshold nor anchor; the
-// numbers come from the app's `prices.json` and the policy from its module.
+// What a price-level rule is, and how `bascripts store price-levels` imports the module of an app
+// that keeps a policy of its own in place of the Tool's.
 
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -34,7 +33,7 @@ export type Verdict =
 /** How Apple writes prices in a territory: the power of ten they are whole in, in cents, and their last digit there. */
 export type Style = { unit: number; ending: number };
 
-/** The rule an app passes in: which territories are priced and at what factor, and the price point a target snaps to. */
+/** A price-level rule: which territories are priced and at what factor, and the price point a target snaps to. */
 export type Rule = {
   /** The verdict for one territory; `economy` undefined when a World Bank series lacks it. */
   verdictOf: (
@@ -48,7 +47,7 @@ export type Rule = {
   snap: (point: { target: number; style: Style }, ladder: number[], windows: number[]) => number;
 };
 
-/** Where an app keeps its rule, below its root. */
+/** Where an app keeps a rule of its own, below its root. */
 export const RULE = "scripts/store/pricing/rule.ts";
 
 // The module's exports are the app's own code: each is held to be a function here and its result is
@@ -97,7 +96,7 @@ async function importQuietly(href: string): Promise<ReturnType<typeof moduleShap
 export async function loadRule(path: string, root: string): Promise<Rule> {
   const shown = shownPath(root, path);
   if (!existsSync(path)) {
-    throw new Refusal(`${shown} is missing: the price-level rule is the app's own (--rule <file>)`);
+    throw new Refusal(`${shown} is missing`);
   }
   let exported: Awaited<ReturnType<typeof importQuietly>>;
   try {

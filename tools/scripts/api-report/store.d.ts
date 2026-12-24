@@ -133,7 +133,7 @@ type Style = {
   unit: number;
   ending: number;
 };
-/** The rule an app passes in: which territories are priced and at what factor, and the price point a target snaps to. */
+/** A price-level rule: which territories are priced and at what factor, and the price point a target snaps to. */
 type Rule = {
   /** The verdict for one territory; `economy` undefined when a World Bank series lacks it. */
   verdictOf: (economy: Economy | undefined, anchor: {
@@ -148,7 +148,7 @@ type Rule = {
     style: Style;
   }, ladder: number[], windows: number[]) => number;
 };
-/** Where an app keeps its rule, below its root. */
+/** Where an app keeps a rule of its own, below its root. */
 export declare const RULE = "scripts/store/pricing/rule.ts";
 /** The rule the module at `path` exports, each result parsed as the command reads it, or a refusal naming what is wrong. */
 export declare function loadRule(path: string, root: string): Promise<Rule>;
@@ -191,12 +191,12 @@ type Readers = {
     cents: number;
     price: string;
   }[];
-  /** The app's rule. */
+  /** The rule that prices each territory. */
   rule: Rule;
 };
 /**
  * The rule of `readers` over Apple's `equalized` prices: the anchor keeps its own price, every territory the rule
- * prices gets the plain point of its ladder nearest its factor.
+ * prices gets the point of its ladder the rule snaps its factor to.
  */
 export declare function derive(prices: Prices, equalized: Map<string, number>, { economyAt, ladder, rule }: Readers): Derived;
 /** The lines that say how `next` differs from `current`: `IND — Apple's → 149.00`. */

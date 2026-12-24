@@ -13,13 +13,13 @@ export type Derived = { territories: Record<string, string>; noData: string[]; d
 export type Readers = {
   economyAt: (territory: string) => Economy | undefined;
   ladder: (territory: string) => { cents: number; price: string }[];
-  /** The app's rule. */
+  /** The rule that prices each territory. */
   rule: Rule;
 };
 
 /**
  * The rule of `readers` over Apple's `equalized` prices: the anchor keeps its own price, every territory the rule
- * prices gets the plain point of its ladder nearest its factor.
+ * prices gets the point of its ladder the rule snaps its factor to.
  */
 export function derive(
   prices: Prices,

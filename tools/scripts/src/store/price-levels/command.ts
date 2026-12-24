@@ -1,7 +1,8 @@
-// `bascripts store price-levels`: the prices the app's price-level rule sets, from the World Bank's
-// pinned editions and Apple's equalized prices and price points, read through `asc`. No flag prints
-// how they differ from `store/pricing/prices.json`; `--write` puts them in it, the anchor's kept.
+// `bascripts store price-levels`: the prices a price-level rule sets, from the World Bank's pinned
+// editions and Apple's equalized prices and price points, read through `asc`. No flag prints how they
+// differ from `store/pricing/prices.json`; `--write` puts them in it, the anchor's kept.
 
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -12,6 +13,7 @@ import { PRICES, type Prices, requirePrices, writePrices } from "#src/store/pric
 import { type Priced, pointAt, readEqualized, readLadder } from "#src/store/pricing/schedule.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
+import { defaultRule } from "./default-rule.ts";
 import { derive, differences, type Derived } from "./derive.ts";
 import { economyOf, readEconomies } from "./owid.ts";
 import { loadRule, type Rule, RULE } from "./rule.ts";
@@ -62,6 +64,19 @@ function parseOptions(argv: string[]): {
   }
 }
 
+/** The rule `--rule` names, else the app's own at `RULE`, else the Tool's, with the name a line calls it by. */
+async function ruleOf(
+  named: string | undefined,
+  root: string,
+): Promise<{ rule: Rule; ruleName: string }> {
+  const own = join(root, RULE);
+  if (named === undefined && !existsSync(own)) {
+    return { rule: defaultRule, ruleName: "the Tool's rule" };
+  }
+  const path = resolve(named ?? own);
+  return { rule: await loadRule(path, root), ruleName: shownPath(root, path) };
+}
+
 /**
  * Runs the command on the app at `root`. `readEconomy` is the World Bank reader, which a test
  * replaces so no network is read.
@@ -75,7 +90,7 @@ export async function main(
   const path = resolve(options.prices ?? join(root, PRICES));
   const shown = shownPath(root, path);
   const prices = requirePrices(path, root);
-  const rule = await loadRule(resolve(options.rule ?? join(root, RULE)), root);
+  const { rule, ruleName } = await ruleOf(options.rule, root);
   const { inAppPurchase } = prices;
   // An in-app purchase's prices are its own: the app's id plays no part in them.
   const priced: Priced =
@@ -86,7 +101,7 @@ export async function main(
   );
   const name = "store price-levels";
   console.log(
-    `${name} — ${prices.priceLevels.anchor} pays ${discount.toFixed(3)} of Apple's price; the rule prices ${Object.keys(territories).length - 1} other territories`,
+    `${name} — ${prices.priceLevels.anchor} pays ${discount.toFixed(3)} of Apple's price; ${ruleName} prices ${Object.keys(territories).length - 1} other territories`,
   );
   if (noData.length > 0) {
     console.log(`${name} — no World Bank data, so Apple's price: ${noData.join(", ")}`);
