@@ -58,3 +58,13 @@ test("with analytics, adds PostHog's Expo modules at the SDK's versions before i
     "/app: pnpm run format:fix",
   ]);
 });
+
+test("leaves the licence list to run again when PostHog's modules fail to install", () => {
+  const { run, ran } = fake("expo");
+
+  expect(setUp("/app", setupSteps({ analytics: true }), run)).toEqual([
+    "pnpm expo install expo-application expo-device expo-file-system",
+    "pnpm run acknowledgements",
+  ]);
+  expect(ran).not.toContain("/app: pnpm run acknowledgements");
+});

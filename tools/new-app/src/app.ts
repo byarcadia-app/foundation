@@ -115,7 +115,7 @@ export function makeApp(
     mkdirSync(staging);
     extractStarter(root, ref, staging);
     if (analytics) {
-      addAnalytics(staging);
+      addAnalytics(root, ref, staging);
     }
     renameIn(staging, identity);
     writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);

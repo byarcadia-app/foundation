@@ -38,15 +38,19 @@ export function setupSteps({ analytics }: { analytics: boolean }): Step[] {
 
 /**
  * Runs each step in the app at `app`, and returns the commands the dev still has to run: a failed
- * one, or every one after a failed install, since each needs what it installs.
+ * one, every one after a failed install, and the licence list after failed `analyticsModules`.
  */
 export function setUp(app: string, steps: Step[], run: Run): string[] {
   const left: string[] = [];
   let installFailed = false;
+  let modulesFailed = false;
   for (const step of steps) {
-    if (installFailed || !run("pnpm", step.args, app)) {
+    // A list written before the modules are in would be stale once they are.
+    const waits = installFailed || (step === licences && modulesFailed);
+    if (waits || !run("pnpm", step.args, app)) {
       left.push(command(step));
       installFailed ||= step === install;
+      modulesFailed ||= step === analyticsModules;
     }
   }
   return left;

@@ -46,6 +46,9 @@ export function git(root: string, args: string[], date = "2026-01-01T00:00:00Z")
     "commit.gpgsign=false",
     "tag.gpgsign=false",
     "core.hooksPath=/dev/null",
+    // A detached maintenance run would still write while the test removes the repository.
+    "gc.auto=0",
+    "maintenance.auto=false",
   ].flatMap((setting) => ["-c", setting]);
   return execFileSync("git", [...settings, ...args], {
     cwd: root,
@@ -153,6 +156,7 @@ export function starterRepository(): string {
     "--exclude-standard",
     "--",
     "starter",
+    "tools/new-app/template",
     "package.json",
     "pnpm-workspace.yaml",
     "packages/*/package.json",

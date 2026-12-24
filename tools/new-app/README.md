@@ -24,7 +24,8 @@ The command checks the name, the bundle id and the path first, and reads all it 
 writes, so a refusal writes no app. Its steps:
 
 1. fetch the tags of `origin`, take the release with the newest commit among the `@byarcadia-app/*`
-   tags, and name it. A release that holds no `starter/` stops the command.
+   tags, and name it. A release that holds no `starter/`, or no analytics option under
+   `--analytics`, stops the command.
 2. copy the files git holds under `starter/` at that release, and write the published version of
    each Package and Tool in place of `workspace:`, and the release's catalog version in place of
    `catalog:`.
@@ -60,10 +61,10 @@ none has none. With it, the app also holds:
 The command never asks for the project key. It prints where the key goes: `.env.local`, and each
 EAS environment the app builds in. The app sends to PostHog's EU host.
 
-The new files are in [`template/analytics/`](template/analytics), and
-[`src/analytics.ts`](src/analytics.ts) puts the rest into the Starter's own files at lines it names.
-When the Starter no longer holds one of them, the command writes no app and names it, and the tests
-of the Gate fail on the Starter's change.
+[`template/analytics/`](template/analytics) holds the new files and `edits.json`, the lines added to
+the Starter's own files. The command reads both from the release it takes the Starter from, so they
+match it. An edit whose line the Starter does not hold exactly once writes no app, and a test of the
+Gate fails on the Starter change that loses one.
 
 ## The check of a pull request
 
@@ -74,7 +75,8 @@ pnpm new-app:check [--since <ref>]
 It builds, packs each public Package and Tool an app is made of, makes an app without analytics and
 one with it from the Starter of `HEAD`, each installing those tarballs, runs each step above but
 `mcp:setup`, and runs each app's Gate, `pnpm check`. It removes the apps either way. It reads
-commits, so an uncommitted edit of the Starter stays out.
+commits, so an uncommitted edit of the Starter or of `template/analytics/`
+stays out.
 
 `.github/workflows/new-app.yaml` runs it on a pull request that is no draft. With `--since`, it
 does nothing unless `HEAD` changes, since it left that ref, something an app is made of: the

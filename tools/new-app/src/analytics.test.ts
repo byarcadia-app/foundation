@@ -1,9 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
 
-import { directory, read, starterRepository } from "#test/fixture.ts";
+import { commit, directory, git, read, starterRepository, write } from "#test/fixture.ts";
 
 import { newApp } from "./new-app.ts";
 
@@ -14,19 +15,21 @@ function appOf(analytics: boolean): string {
   return app;
 }
 
-/** The app's files that say anything of analytics or PostHog. */
-function filesOfAnalytics(app: string): string {
-  return execFileSync("git", ["grep", "--untracked", "-liIE", "analytics|posthog"], {
-    cwd: app,
-    encoding: "utf8",
-  });
+/** A release of `root` with what has changed since its last one. */
+function release(root: string): void {
+  commit(root, "2026-02-01T00:00:00Z");
+  git(root, ["tag", "@byarcadia-app/ui@0.25.0"]);
 }
 
 test("without the option the app holds nothing of analytics", () => {
   const app = appOf(false);
 
-  // `git grep` exits 1 when no file matches.
-  expect(() => filesOfAnalytics(app)).toThrow("Command failed");
+  const grep = spawnSync("git", ["grep", "--untracked", "-liIE", "analytics|posthog"], {
+    cwd: app,
+    encoding: "utf8",
+  });
+  // `git grep` exits 1 when no file matches, and higher when it cannot search.
+  expect({ status: grep.status, files: grep.stdout }).toEqual({ status: 1, files: "" });
 });
 
 test("with it, the app depends on the Package and PostHog", () => {
@@ -71,4 +74,43 @@ test("with it, the app's catalogue and lint know the new folder", () => {
   expect(read(app, "oxlint.config.mts")).toContain(
     '"posthog-react-native": "src/infra/analytics/"',
   );
+});
+
+test("takes the option as the release holds it, not as the checkout does", () => {
+  const root = starterRepository();
+  write(
+    root,
+    "tools/new-app/template/analytics/src/infra/analytics/registry.ts.template",
+    "later\n",
+  );
+  commit(root, "2026-02-01T00:00:00Z");
+  const app = join(directory(), "daylight-arc");
+
+  newApp(root, { path: app, analytics: true });
+
+  expect(read(app, "src/infra/analytics/registry.ts")).toContain("export const events");
+});
+
+test("a release that holds no analytics option is named, and writes nothing", () => {
+  const root = starterRepository();
+  rmSync(join(root, "tools/new-app/template"), { recursive: true });
+  release(root);
+  const app = join(directory(), "daylight-arc");
+
+  expect(() => {
+    newApp(root, { path: app, analytics: true });
+  }).toThrow(/@byarcadia-app\/ui@0\.25\.0 \(.*\), holds no analytics option/);
+  expect(existsSync(app)).toBe(false);
+});
+
+test("a Starter that lost a line analytics goes in at is named, and writes nothing", () => {
+  const root = starterRepository();
+  write(root, "starter/src/app/_layout.tsx", "export default function RootLayout() {}\n");
+  release(root);
+  const app = join(directory(), "daylight-arc");
+
+  expect(() => {
+    newApp(root, { path: app, analytics: true });
+  }).toThrow("starter/src/app/_layout.tsx does not hold");
+  expect(existsSync(app)).toBe(false);
 });

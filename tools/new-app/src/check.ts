@@ -119,7 +119,7 @@ export function checkNewApp(root: string, run: Run): boolean {
   return inTemporaryDirectory((directory) => {
     const units = unitsOfApp(root, "HEAD", { analytics: true });
     const tarballs = packed(root, units, join(directory, "tarballs"));
-    return [false, true].every((analytics) => {
+    const passes = [false, true].map((analytics) => {
       const form = analytics ? "with analytics" : "without analytics";
       console.log(`An app ${form}:`);
       const target = join(directory, analytics ? "gate-check-analytics" : "gate-check");
@@ -129,5 +129,6 @@ export function checkNewApp(root: string, run: Run): boolean {
       }
       return passed;
     });
+    return passes.every(Boolean);
   });
 }
