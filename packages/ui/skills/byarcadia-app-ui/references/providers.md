@@ -27,6 +27,10 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 | `hasPressHaptics`, optional                   | `false` to silence the haptic of each press, as [Press haptics](haptics.md#press-haptics) shows |
 | `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows     |
 
+The Package never imports `expo-glass-effect`, `expo-haptics`, `expo-symbols` or `expo-blur`: the
+app passes each module in
+([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+
 The Package ships no language. Uniwind scans no `node_modules`, so the stylesheet's `@source` points
 it at the Package's build. The Expo modules' versions follow the app's Expo SDK. Without a new
 development build, `react-native-keyboard-controller` fails as the app launches. `UiProvider` reads both of expo-glass-effect's gates once, as it

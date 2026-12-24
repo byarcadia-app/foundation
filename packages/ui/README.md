@@ -40,9 +40,7 @@ Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
 Install HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says,
-then the packages of Install. The Package never imports `expo-glass-effect`,
-`expo-haptics`, `expo-symbols` or `expo-blur`
-([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+then the packages of Install.
 `react-native-keyboard-controller` is native: rebuild the development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
@@ -118,7 +116,8 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `goBackOrHome` | Goes back, or home. | [btn] |
 | `useGoBackOrHome` | Binds goBackOrHome to the router. | [btn] |
 | `useAlerts` | Gives alerts with the labels. | [alert] |
-| `showNotice`, `showDestructiveConfirm` | Show a native alert. | [alert] |
+| `showNotice` | Shows a native notice. | [alert] |
+| `showDestructiveConfirm` | Confirms a destructive act. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast` | Offers to undo a removal. | [alert] |
 | `UNDO_MS` | Sets the undo toast's time. | [alert] |
@@ -157,9 +156,11 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `createColorScheme` | Stores and paints the colour scheme. | [color] |
 | `COLOR_SCHEMES` | Lists the choices of a scheme. | [color] |
 | `usePaletteColor`, `usePaletteColors` | Read theme colours for a native prop. | [color] |
-| `useReduceMotion`, `useReduceTransparency` | Read each setting, live. | [a11y] |
+| `useReduceMotion` | Reads Reduce Motion, live. | [a11y] |
+| `useReduceTransparency` | Reads Reduce Transparency, live. | [a11y] |
 | `ReduceMotionBridge` | Keeps Reanimated's setting live. | [a11y] |
-| `useIsAx`, `useStacked` | Lay out for large text. | [type] |
+| `useIsAx` | Tells an accessibility text size. | [type] |
+| `useStacked` | Tells when a row's values stack. | [type] |
 | `springConfig`, `springStep`, `isAtRest` | Move by a spring. | [type] |
 | `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move a view that appears, waits or succeeds. | [motion] |
 
