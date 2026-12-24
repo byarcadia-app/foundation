@@ -4,7 +4,7 @@ The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
 writes the declaration files the typecheck reads, `licences` writes and checks the acknowledgements
 file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
-Store Connect, `store price-levels` derives the prices the app's price rule sets, and `store
+Store Connect, `store price-levels` derives prices by each territory's price level, and `store
 shots-export` renders the Store shots. Each is a script the next app would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
@@ -279,16 +279,41 @@ default. `--offline` checks only the shape of the file. `store price-levels` der
 
 ### `bascripts store price-levels`
 
-`bascripts store price-levels [--write] [--prices <file>] [--rule <file>] [--app <id>]` prints the
-prices the app's price-level rule sets, from the World Bank's price levels and income groups of the
-editions `priceLevels.years` pins (read through Our World in Data) and Apple's equalized prices and
-price points (read through `asc`). It prints how they differ from `store/pricing/prices.json`;
+`bascripts store price-levels [--write] [--prices <file>] [--rule <file>] [--app <id>]` prices each
+territory by its price level. It reads the World Bank's price levels and income groups of the
+editions `priceLevels.years` pins (through Our World in Data) and Apple's equalized prices and price
+points (through `asc`). It prints how the rule's prices differ from `store/pricing/prices.json`;
 `--write` writes them there, the anchor's price kept. The prices are the app's, or the in-app
 purchase's when the file names `inAppPurchase`. `bascripts store pricing` then prints the plan.
 
-The Tool holds no threshold and no anchor. The numbers are the file's `priceLevels`: `anchor`,
-`floor`, `keepAbove`, `windows` and `years`. The policy is the app's own module,
-`scripts/store/pricing/rule.ts` or the file `--rule` names, which exports three pure functions:
+The app sets the numbers, all in `prices.json`. The Tool holds no default for any of them:
+
+| field                   | what the app sets                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `base`                  | the base territory and its price, which Apple equalizes into every other territory |
+| `priceLevels.anchor`    | the territory every price level is read against, such as `POL`                     |
+| `territories.<anchor>`  | the anchor's price, set by hand                                                    |
+| `priceLevels.floor`     | the lowest factor on Apple's price, such as `0.3`                                  |
+| `priceLevels.keepAbove` | a factor at or above it is left to Apple, such as `0.9`                            |
+| `priceLevels.windows`   | the distances from the target searched in order, such as `[0.08, 0.15]`            |
+| `priceLevels.years`     | the editions of the price levels (`level`) and the income groups (`income`)        |
+
+The anchor's discount is its price over Apple's equalized price there. The Tool's rule then decides
+each territory but the anchor and the base:
+
+- A high-income territory keeps Apple's equalized price.
+- So does a territory either series lacks, and the command names it.
+- Any other gets a factor: its price level over the anchor's, times the anchor's discount, kept
+  between `floor` and 1. A factor of `keepAbove` or more keeps Apple's price.
+- The target is Apple's price times the factor. It snaps to a price point written as the territory
+  writes prices: the unit and last digit most of its price points from half to twice the target
+  share, Apple's equalized price counted with them.
+- The first of the `windows` that holds such a point wins: the plainest one in it (₹199 before
+  ₹149, then one unit finer, then a round price), the nearer of two as plain. With none in any
+  window, the nearest price point wins.
+
+An app with another policy passes its own module, `scripts/store/pricing/rule.ts` or the file
+`--rule` names. It wins over the Tool's rule as a whole, and exports three pure functions:
 
 | export                                      | gives                                                                             |
 | ------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -296,8 +321,9 @@ The Tool holds no threshold and no anchor. The numbers are the file's `priceLeve
 | `territoryStyle(equalized, ladder, target)` | the `Style` a territory writes prices in, from Apple's price and its price points |
 | `snap({ target, style }, ladder, windows)`  | the price point, in cents, the target snaps to                                    |
 
-A module without them is a refusal. The command needs the network for the World Bank and Our World
-in Data, and `asc` at `ASC_VERSION`.
+A module without them is a refusal, and so is a `--rule` file that is missing. The command prints
+which rule priced. It needs the network for the World Bank and Our World in Data, and `asc` at
+`ASC_VERSION`.
 
 ### `bascripts store shots-export`
 
@@ -331,34 +357,34 @@ must be.
 import { appIdOf, ascWith, readLadder, spawnAsc } from "@byarcadia-app/scripts/store";
 ```
 
-| export                                                                  | what it does                                                                                                                  |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`                               | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
-| `Asc`, `Runner`, `Exit`, `AscError`                                     | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
-| `readLadder(asc, priced, territory)`                                    | a territory's price points, cheapest first, as `Point[]`                                                                      |
-| `Priced`                                                                | what a schedule prices: `{ app }` or `{ inAppPurchase }`, each its App Store Connect id                                       |
-| `pointAt(ladder, territory, price)`                                     | the price point of a price in that ladder, or a `Refusal`                                                                     |
-| `readEqualized(asc, point, priced?)`                                    | Apple's equalized prices of a price point, in cents, by territory; an in-app purchase's point takes `priced`                  |
-| `allowSlowPages()`                                                      | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
-| `appIdOf(app, root)`                                                    | the app's id from `app`, else `eas.json` under `root`                                                                         |
-| `Refusal`, `runScript(name, main)`, `shownPath`                         | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
-| `repositoryRoot(cwd)`                                                   | the git top level of `cwd`                                                                                                    |
-| `PRICES`, `pricesSchema`, `Prices`                                      | the path of `prices.json` under the root, its zod schema and the type it parses to                                            |
-| `loadPrices(path, root)`                                                | the file's prices, or each finding that breaks its shape: `{ prices }` or `{ findings }`                                      |
-| `requirePrices(path, root)`                                             | the file's prices, or a `Refusal` naming each finding                                                                         |
-| `writePrices(path, prices)`                                             | writes the file with its territories in alphabetical order, the order `loadPrices` holds it to                                |
-| `toCents(amount)`                                                       | a decimal price such as `19.99` as whole cents                                                                                |
-| `SHOT_SIZE`, `DUO_SIZE`, `DUO_LANDSCAPE_SIZE`, `UNIVERSAL_SIZE`, `Size` | the size of the 6.9" shots, of the portrait and landscape iPhone Duo shots and of the universal creative asset                |
-| `DUO_DIR`, `UNIVERSAL`                                                  | a locale's folder of Duo shots and its universal asset's file name                                                            |
-| `pngProblems(bytes, size?)`                                             | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
-| `sha256Of(bytes)`                                                       | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
+| export                                                                                                                         | what it does                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ascWith(run)`, `spawnAsc`, `ASC_VERSION`                                                                                      | `asc` through a runner: `spawnAsc` is the one on `PATH`, and `.requirePinned()` ends the run on any version but `ASC_VERSION` |
+| `Asc`, `Runner`, `Exit`, `AscError`                                                                                            | the type of that `asc`, of its runner and of how a call ended, and the error a failed call throws                             |
+| `readLadder(asc, priced, territory)`                                                                                           | a territory's price points, cheapest first, as `Point[]`                                                                      |
+| `Priced`                                                                                                                       | what a schedule prices: `{ app }` or `{ inAppPurchase }`, each its App Store Connect id                                       |
+| `pointAt(ladder, territory, price)`                                                                                            | the price point of a price in that ladder, or a `Refusal`                                                                     |
+| `readEqualized(asc, point, priced?)`                                                                                           | Apple's equalized prices of a price point, in cents, by territory; an in-app purchase's point takes `priced`                  |
+| `allowSlowPages()`                                                                                                             | gives each `asc` request 120 s unless `ASC_TIMEOUT` is set                                                                    |
+| `appIdOf(app, root)`                                                                                                           | the app's id from `app`, else `eas.json` under `root`                                                                         |
+| `Refusal`, `runScript(name, main)`, `shownPath`                                                                                | the error that ends a run, the entry point that prints it and exits 1, and a path as a person reads it                        |
+| `repositoryRoot(cwd)`                                                                                                          | the git top level of `cwd`                                                                                                    |
+| `PRICES`, `pricesSchema`, `Prices`                                                                                             | the path of `prices.json` under the root, its zod schema and the type it parses to                                            |
+| `loadPrices(path, root)`                                                                                                       | the file's prices, or each finding that breaks its shape: `{ prices }` or `{ findings }`                                      |
+| `requirePrices(path, root)`                                                                                                    | the file's prices, or a `Refusal` naming each finding                                                                         |
+| `writePrices(path, prices)`                                                                                                    | writes the file with its territories in alphabetical order, the order `loadPrices` holds it to                                |
+| `toCents(amount)`                                                                                                              | a decimal price such as `19.99` as whole cents                                                                                |
+| `SHOT_SIZE`, `DUO_SIZE`, `DUO_LANDSCAPE_SIZE`, `UNIVERSAL_SIZE`, `Size`                                                        | the size of the 6.9" shots, of the portrait and landscape iPhone Duo shots and of the universal creative asset                |
+| `DUO_DIR`, `UNIVERSAL`                                                                                                         | a locale's folder of Duo shots and its universal asset's file name                                                            |
+| `pngProblems(bytes, size?)`                                                                                                    | what keeps `bytes` from being a Store shot at `size` (6.9" by default), empty when it is one                                  |
+| `sha256Of(bytes)`                                                                                                              | the hex SHA-256 of `bytes`, the hash a shot's upload name carries                                                             |
+| `readEconomies(years)`, `economiesOf`, `economyOf`, `valuesOf`, `parseCsv`, `LEVELS`, `INCOMES`                                | the World Bank's price levels and income groups as `Economy` by territory, and the readers they are made of                   |
+| `derive(prices, equalized, readers)`, `differences(current, next)`                                                             | the prices `readers.rule` sets over Apple's equalized prices, and the lines that say how two sets differ                      |
+| `Rule`, `RuleNumbers`, `Economy`, `Verdict`, `Style`, `loadRule(path, root)`, `RULE`                                           | a price-level rule and its types, the loader of an app's module and that module's path                                        |
+| `shotFiles`, `sizeOf`, `canvasPathOf`, `parseManifest`, `boardDrift`, `previewWidthOf`, `loadsGoogleFonts`, `loadsStaticFonts` | the export's pure rules, for an app to test a Board against                                                                   |
 
-| `readEconomies(years)`, `economiesOf`, `economyOf`, `valuesOf`, `parseCsv`, `LEVELS`, `INCOMES` | the World Bank's price levels and income groups as `Economy` by territory, and the readers they are made of |
-| `derive(prices, equalized, readers, rule)`, `differences(current, next)` | the prices a `Rule` sets over Apple's equalized prices, and the lines that say how two sets differ |
-| `Rule`, `RuleNumbers`, `Economy`, `Verdict`, `Style`, `loadRule(path, root)`, `RULE` | the rule an app passes in, its types, the loader of the app's module and its default path |
-| `shotFiles`, `sizeOf`, `canvasPathOf`, `parseManifest`, `boardDrift`, `previewWidthOf`, `loadsGoogleFonts`, `loadsStaticFonts` | the export's pure rules, for an app to test a Board against |
-
-The price-level rule itself, its thresholds and its anchor are the app's and are not exported.
+The thresholds and the anchor are the app's. The Tool's own rule is not exported: `store price-levels`
+runs it.
 
 ## `@byarcadia-app/scripts/store/testing`
 
@@ -385,9 +411,9 @@ every call as one line.
 
 - **The CLIs.** The app installs `skills`, `uniwind` and `expo-router`, and the machine has
   `claude` and `asc`. The command pins none of them but `asc`, to its version.
-- **The store data.** The app writes `store/` and owns the price-level rule: its numbers in
-  `prices.json` and its policy in `scripts/store/pricing/rule.ts`. The schema, the readers, the
-  checks and both commands that run on them come from the Package.
+- **The store data.** The app writes `store/`, the price-level rule's numbers included. The schema,
+  the readers, the checks, the commands and the rule come from the Tool. A rule of the app's own, in
+  `scripts/store/pricing/rule.ts`, is for an app with another policy.
 - **Which servers.** The list is the stack's. An app that registers a server of its own runs
   `claude mcp add` for it.
 - **Running it.** It is a command, not a hook: the app's `prepare` script decides when to sync the

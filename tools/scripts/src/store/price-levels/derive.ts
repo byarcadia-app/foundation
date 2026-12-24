@@ -13,7 +13,7 @@ export type Derived = { territories: Record<string, string>; noData: string[]; d
 export type Readers = {
   economyAt: (territory: string) => Economy | undefined;
   ladder: (territory: string) => { cents: number; price: string }[];
-  /** The app's rule. */
+  /** The rule that prices each territory. */
   rule: Rule;
 };
 
