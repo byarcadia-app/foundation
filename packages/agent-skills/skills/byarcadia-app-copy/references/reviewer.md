@@ -28,8 +28,9 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
   source.
 - **Meaning**: a text that says more, less or something other than the source.
 - **One word for one thing**: list the app's recurring terms, each with every word used for it,
-  across the app, the listing and the images. Two words for one thing is a row, and so is one word
-  for two. What belongs to iOS, such as Settings or Face ID, takes Apple's name in that language.
+  across the app, the listing and the images, those given only for their terms included. Two words
+  for one thing is a row, and so is one word for two. What belongs to iOS, such as Settings or Face
+  ID, takes Apple's name in that language.
 - **Clarity on the screen**: the person has only the screen. A button says what happens, and an
   error says what to do next. A step that costs the person something, such as a reinstall that
   deletes their data, says so.
@@ -37,7 +38,8 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
   rules ask for.
 - **Length where space is short**: a button, a tab, a row label, a widget, a caption that takes more
   lines than the source's. For the listing, `pnpm bascripts store listing --stats` prints how much
-  of Apple's limit each field uses; where it cannot run, count the field yourself.
+  of Apple's limit each field uses; where it cannot run, count the field yourself: the keywords in
+  UTF-8 bytes, every other field in characters.
 - **Promises**: a false one from your list that your Locale makes too, with the given replacement in
   your language, and any your Locale adds or makes stronger than the source. Check an added one
   against the code.
