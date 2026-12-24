@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import * as z from "zod/mini";
@@ -6,10 +5,9 @@ import * as z from "zod/mini";
 import { makeApp } from "./app.ts";
 import type { Overrides } from "./app.ts";
 import { identityOf } from "./identity.ts";
-import { agentSkills } from "./manifest.ts";
 import { git, inTemporaryDirectory, outputOf } from "./process.ts";
 import type { Run } from "./process.ts";
-import { format, install, setUp, skillsSync } from "./setup.ts";
+import { format, install, licences, setUp, skillsSync } from "./setup.ts";
 import { manifestAt, unitsAt } from "./sources.ts";
 import type { Unit } from "./sources.ts";
 
@@ -39,7 +37,7 @@ export function unitsOfApp(root: string, ref: string): Unit[] {
       .filter(([, specifier]) => specifier.startsWith("workspace:"))
       .map(([name]) => name);
   };
-  const names = [...listed("starter"), agentSkills];
+  const names = listed("starter");
   const found = new Map<string, Unit>();
   for (const name of names) {
     const unit = units.get(name);
@@ -76,18 +74,6 @@ function packed(root: string, destination: string): Overrides {
   return Object.fromEntries(tarballs);
 }
 
-/** The app's Gate: its agentic config's, or the scripts the Starter holds while it declares none. */
-export function gate(app: string, run: Run): boolean {
-  if (existsSync(join(app, ".ai", "agentic.config.json"))) {
-    return run("pnpm", ["exec", "dw-sdlc", "gate"], app);
-  }
-  const scripts = ["generate:types", "format", "lint", "typecheck", "test"].map((script) => [
-    "run",
-    script,
-  ]);
-  return [...scripts, ["peers", "check"]].every((args) => run("pnpm", args, app));
-}
-
 /**
  * Builds and packs the Packages and Tools of HEAD, makes an app from the Starter of HEAD that
  * installs them in place of the published ones, and runs its Gate. It removes the app either way.
@@ -105,13 +91,13 @@ export function checkNewApp(root: string, run: Run): boolean {
       identity: identityOf(app, {}),
       overrides: packed(root, join(directory, "tarballs")),
     });
-    const left = setUp(app, [install, format, skillsSync], run);
+    const left = setUp(app, [install, format, licences, skillsSync], run);
     if (left.length > 0) {
       console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
       return false;
     }
     // A Check reads the files git tracks, and a fresh app tracks none.
     git(app, ["add", "--all"]);
-    return gate(app, run);
+    return run("pnpm", ["run", "check"], app);
   });
 }

@@ -67,7 +67,6 @@ test("writes the published versions in place of the workspace and catalog ones",
       "@byarcadia-app/agent-skills": "0.4.4",
       "@byarcadia-app/scripts": "0.8.0",
       "@types/node": "24.19.4",
-      skills: "1.10.0",
     },
   });
 });
@@ -107,13 +106,14 @@ test("takes a display name and a bundle id of the dev's own", () => {
   expect(read(app, "app.config.ts")).toContain('slug = "daylight-arc"');
 });
 
-test("leaves the synced skills and their lock as the release holds them", () => {
+test("leaves the synced skills, their lock and the References as the release holds them", () => {
   const app = target();
 
   newApp(repository(), { path: app });
 
   expect(read(app, ".agents/skills/tdd/SKILL.md")).toBe("Start from a starter test.\n");
   expect(read(app, "skills-lock.json")).toContain("a/starter");
+  expect(read(app, ".ai/references.json")).toBe('{ "skip": ["starter"] }\n');
 });
 
 test("keeps a symlink a symlink", () => {
@@ -173,30 +173,6 @@ test("gives the app folder the mode any new folder gets", () => {
   newApp(repository(), { path: app });
 
   expect(statSync(app).mode).toBe(statSync(other).mode);
-});
-
-test("ignores the Packages' skills, which the sync links from node_modules", () => {
-  const app = target();
-
-  newApp(repository(), { path: app });
-
-  expect(read(app, ".gitignore")).toBe(
-    "/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
-  );
-});
-
-test("adds no skill line a .gitignore of the Starter holds already", () => {
-  const root = repository();
-  write(root, "starter/.gitignore", "dist\n/.agents/skills/byarcadia-app-*");
-  commit(root, "2026-02-01T00:00:00Z");
-  git(root, ["tag", "@byarcadia-app/ui@0.25.0"]);
-  const app = target();
-
-  newApp(root, { path: app });
-
-  expect(read(app, ".gitignore")).toBe(
-    "dist\n/.agents/skills/byarcadia-app-*\n/.claude/skills/byarcadia-app-*\n",
-  );
 });
 
 test("starts a local git repository with no remote and no commit", () => {

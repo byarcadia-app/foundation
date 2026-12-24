@@ -12,8 +12,12 @@ import { identityOf, rename } from "./identity.ts";
 /** Foundation's root, whose `starter/` is what an app is copied from. */
 const foundation = fileURLToPath(new URL("../../../", import.meta.url));
 
-/** The synced skills, which keep their own words, and the Tool's workspace file. */
-const untouched = /^(?:\.git\/|\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
+/** Git's own files and what keeps its words: the synced skills, their lock and the References. */
+const untouched =
+  /^(?:\.git\/|\.agents\/|\.claude\/skills\/|\.ai\/references\.json$|skills-lock\.json$)/;
+
+/** What names Foundation's own Starter, which `rename` leaves as it stands. */
+const foundations = /https?:\/\/[^\s"'<>)\]]+|\b[Tt]he Starter\b/g;
 
 test("leaves no placeholder of the Starter in an app made from HEAD, in a file or in its path", () => {
   const app = join(directory(), "daylight-arc");
@@ -25,8 +29,7 @@ test("leaves no placeholder of the Starter in an app made from HEAD, in a file o
     .map((entry) => relative(app, join(entry.parentPath, entry.name)))
     .filter((file) => !untouched.test(file))
     .filter((file) => {
-      // What names Foundation's own Starter stays, as `rename` leaves it.
-      const content = readFileSync(join(app, file), "utf8").replaceAll(/\b[Tt]he Starter\b/g, "");
+      const content = readFileSync(join(app, file), "utf8").replaceAll(foundations, "");
       return /starter/i.test(`${file}\n${content}`);
     });
   expect(left).toEqual([]);

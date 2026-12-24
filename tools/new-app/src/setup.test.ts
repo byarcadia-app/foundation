@@ -15,23 +15,24 @@ function fake(failing?: string): { run: Run; ran: string[] } {
   };
 }
 
-test("installs, formats, syncs the skills and registers the MCP servers, in the app", () => {
+test("installs, formats, lists the licences, syncs the skills and registers the MCP servers", () => {
   const { run, ran } = fake();
 
   expect(setUp("/app", setupSteps, run)).toEqual([]);
   expect(ran).toEqual([
     "/app: pnpm install",
     "/app: pnpm run format:fix",
-    "/app: pnpm exec bascripts skills sync",
-    "/app: pnpm exec bascripts mcp setup",
+    "/app: pnpm run acknowledgements",
+    "/app: pnpm run skills:sync",
+    "/app: pnpm run mcp:setup",
   ]);
 });
 
 test("goes on past a failed step, and names it to run again", () => {
-  const { run, ran } = fake("skills");
+  const { run, ran } = fake("skills:sync");
 
-  expect(setUp("/app", setupSteps, run)).toEqual(["pnpm exec bascripts skills sync"]);
-  expect(ran).toContain("/app: pnpm exec bascripts mcp setup");
+  expect(setUp("/app", setupSteps, run)).toEqual(["pnpm run skills:sync"]);
+  expect(ran).toContain("/app: pnpm run mcp:setup");
 });
 
 test("after a failed install runs nothing, and names every step to run", () => {
@@ -40,8 +41,9 @@ test("after a failed install runs nothing, and names every step to run", () => {
   expect(setUp("/app", setupSteps, run)).toEqual([
     "pnpm install",
     "pnpm run format:fix",
-    "pnpm exec bascripts skills sync",
-    "pnpm exec bascripts mcp setup",
+    "pnpm run acknowledgements",
+    "pnpm run skills:sync",
+    "pnpm run mcp:setup",
   ]);
   expect(ran).toEqual(["/app: pnpm install"]);
 });
