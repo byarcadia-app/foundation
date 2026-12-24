@@ -140,15 +140,21 @@ under the system UI.
   `useScreenScroll()`.
 - What paints behind the slots runs to the screen's edges: the `background`, a `ScrollHeader`'s
   band, and the footer's fade and keyboard layer.
-- A `sheet` takes only its own overlap with the side insets. Inside a page sheet the safe area is
-  still the window's, so a page sheet on a wide window reads the window's 84 pt though it stands far
-  from the status bar. iOS centres a sheet in the window, so the scaffold takes the sheet's width
-  from the layout of a view that spans the screen and pads each side by how far the centred sheet runs under that side's inset: on
-  iPhone Duo's outer display, a sheet at x 8–458 in a window 466 pt wide pads its right side by
-  76 pt. React Native's `measureInWindow` cannot place a sheet: it measures from its own view tree,
-  which puts the sheet at the window's left edge. Until the sheet is laid out, it takes no inset.
-  Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
-  page sheet takes `sheet`.
+- A `sheet` takes only what the side insets cover of it, so an app writes no code for its sheets.
+  Inside a page sheet the safe area is still the window's, so a page sheet on a wide window reads the
+  window's 84 pt though it stands far from the status bar. The scaffold takes the sheet's size from
+  the layout of a view that spans the screen; until then the sheet takes no inset.
+  - iOS centres a sheet in the window, so each side is padded by how far the centred sheet runs
+    under that side's inset: on iPhone Duo's outer display, a sheet at x 8–458 in a window 466 pt
+    wide pads its right side by 76 pt. React Native's `measureInWindow` cannot place a sheet: it
+    measures from its own view tree, which puts the sheet at the window's left edge.
+  - The clock and the Dynamic Island of that display end 230 pt down the window, and a sheet that
+    starts there or lower, such as a short form sheet, takes no side inset. Its top is reckoned as
+    the window's height less the sheet's height and the bottom inset, or the keyboard while it is up,
+    which lifts a fitted sheet. A device that insets both sides, such as an iPhone on its side, has
+    no such column, and its sheets take their overlap whatever their height.
+  - Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
+    page sheet takes `sheet`.
 - On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
 
 ### Scrolling

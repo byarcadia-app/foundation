@@ -960,7 +960,7 @@ const NO_MARGINS = { marginLeft: undefined, marginRight: undefined };
 
 const FULL_SCREEN_SHAPES = ["tabbed", "standalone", "pager", "step"] as const;
 
-/** The view that hands a sheet its laid-out width. */
+/** The view that hands a sheet its laid-out size. */
 const sheetRuler = (): Element => {
   const ruler = document.querySelector(".inset-0");
   if (ruler === null) {
@@ -977,12 +977,20 @@ const onEachSlot = <Margins,>(margins: Margins) => ({
   fab: margins,
 });
 
+/** A sheet tall enough to start beside the status bar, in the window's 852 pt. */
+const TALL = 800;
+
 /**
- * A page sheet on iPhone Duo, in a window 393 pt wide whose trailing 84 pt the status bar takes,
- * laid out `width` wide when one is given: the side margins of each of its slots.
+ * A sheet in a window 393 by 852 pt, laid out `size` large when one is given: the side margins of
+ * each of its slots. The device is iPhone Duo, whose status bar takes the trailing 84 pt, or the
+ * one `insets` gives.
  */
-const renderSheet = async (headerMode: "flow" | "floating", width?: number) => {
-  const app = await launchApp({ insets: DUO_INSETS });
+const renderSheet = async (
+  headerMode: "flow" | "floating",
+  size?: { width: number; height: number },
+  options: Parameters<typeof launchApp>[0] = { insets: DUO_INSETS },
+) => {
+  const app = await launchApp(options);
   await app.renderInApp(
     <app.ui.ScreenLayout
       padding="sheet"
@@ -993,8 +1001,8 @@ const renderSheet = async (headerMode: "flow" | "floating", width?: number) => {
       <span />
     </app.ui.ScreenLayout>,
   );
-  if (width !== undefined) {
-    app.fireLayout(sheetRuler(), { width });
+  if (size !== undefined) {
+    app.fireLayout(sheetRuler(), size);
   }
   return {
     header: sideMarginsOf(app, viewAround("header")),
@@ -1114,7 +1122,7 @@ describe("ScreenLayout's side insets", () => {
     "a sheet that runs under the status bar pads each slot by its own overlap, with a %s header",
     async (headerMode) => {
       // iOS centres the sheet, so it spans 8 to 385; the status bar starts at 393 - 84 = 309.
-      const margins = await renderSheet(headerMode, 377);
+      const margins = await renderSheet(headerMode, { width: 377, height: TALL });
 
       expect(margins).toEqual(onEachSlot({ marginLeft: 0, marginRight: 76 }));
     },
@@ -1130,7 +1138,7 @@ describe("ScreenLayout's side insets", () => {
     const sheet = sheetRuler();
     // Fabric measures from its own tree, which knows nothing of where iOS presents the sheet.
     app.placeInWindow(sheet, { x: 0, width: 377 });
-    app.fireLayout(sheet, { width: 377 });
+    app.fireLayout(sheet, { width: 377, height: TALL });
     await app.settleMeasures();
 
     expect(sideMarginsOf(app, viewAround("header"))).toEqual({ marginLeft: 0, marginRight: 76 });
@@ -1138,7 +1146,77 @@ describe("ScreenLayout's side insets", () => {
 
   test("a sheet clear of the status bar takes no side inset, though the window has one", async () => {
     // Centred, the sheet spans 96.5 to 296.5, short of 309.
-    const margins = await renderSheet("floating", 200);
+    const margins = await renderSheet("floating", { width: 200, height: TALL });
+
+    expect(margins).toEqual(onEachSlot(NO_MARGINS));
+  });
+
+  // Above the 34 pt home indicator, a sheet 588 pt high starts 230 pt down, where the column ends.
+  test.each([
+    { name: "a short sheet", height: 400, expected: NO_MARGINS },
+    { name: "a sheet that starts at the column's foot", height: 588, expected: NO_MARGINS },
+    {
+      name: "a sheet that starts a point above it",
+      height: 589,
+      expected: { marginLeft: 0, marginRight: 76 },
+    },
+  ])("$name pads by where it starts", async ({ height, expected }) => {
+    const margins = await renderSheet("floating", { width: 377, height });
+
+    expect(margins).toEqual(onEachSlot(expected));
+  });
+
+  test("a sheet takes the side inset once it grows up to the column, and drops it again", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="sheet" header={<span data-testid="header" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    const marginsAt = (height: number) => {
+      app.fireLayout(sheetRuler(), { width: 377, height });
+      return sideMarginsOf(app, viewAround("header"));
+    };
+
+    expect(marginsAt(400)).toEqual(NO_MARGINS);
+    expect(marginsAt(TALL)).toEqual({ marginLeft: 0, marginRight: 76 });
+    expect(marginsAt(400)).toEqual(NO_MARGINS);
+  });
+
+  test("a short sheet takes the side inset while the keyboard lifts it to the column", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+    await app.renderInApp(
+      <app.ui.ScreenLayout padding="sheet" header={<span data-testid="header" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+    app.fireLayout(sheetRuler(), { width: 377, height: 400 });
+    const margins = () => sideMarginsOf(app, viewAround("header"));
+
+    app.showKeyboard(336);
+    expect(margins()).toEqual({ marginLeft: 0, marginRight: 76 });
+
+    app.hideKeyboard();
+    expect(margins()).toEqual(NO_MARGINS);
+  });
+
+  test("a short sheet of a phone with both sides inset keeps its overlap", async () => {
+    // A phone on its side, whose insets mirror each other and hold no column.
+    const margins = await renderSheet(
+      "floating",
+      { width: 377, height: 400 },
+      { insets: { left: 59, right: 59, bottom: 21 } },
+    );
+
+    expect(margins).toEqual(onEachSlot({ marginLeft: 51, marginRight: 51 }));
+  });
+
+  test("a tall sheet on a phone without the column takes no side inset", async () => {
+    const margins = await renderSheet(
+      "floating",
+      { width: 393, height: TALL },
+      { insets: { top: 59, bottom: 34 } },
+    );
 
     expect(margins).toEqual(onEachSlot(NO_MARGINS));
   });
@@ -1151,7 +1229,7 @@ describe("ScreenLayout's side insets", () => {
       </app.ui.ScreenLayout>
     );
     const { rerender } = await app.renderInApp(sheetScreen);
-    app.fireLayout(sheetRuler(), { width: 377 });
+    app.fireLayout(sheetRuler(), { width: 377, height: TALL });
 
     app.setDeviceInsets(DUO_INSETS);
     // A new element of the same screen, so React renders it again rather than skip it.

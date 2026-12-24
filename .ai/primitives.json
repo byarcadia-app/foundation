@@ -1187,10 +1187,12 @@
         "packages/ui/src/screen/scroll-fade.tsx",
         "packages/ui/src/screen/use-keyboard-block.ts",
         "packages/ui/src/screen/header-scroll.ts",
-        "packages/ui/src/screen/use-screen-options.ts"
+        "packages/ui/src/screen/use-screen-options.ts",
+        "packages/ui/src/screen/side-insets.ts"
       ],
       "docs": [
         "packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#screenlayout",
+        "packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#the-side-insets",
         "docs/adr/0021-screen-layout-draws-no-root-view.md"
       ]
     },

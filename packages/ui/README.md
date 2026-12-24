@@ -97,7 +97,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | --- | --- | --- |
 | `UiProviders` | Nests the root's providers. | [root] |
 | `UiProvider` | Hands the app's modules in. | [root] |
-| `ScreenLayout` | Frames a screen. | [layout] |
+| `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
 | `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
 | `screenContentClasses` | Holds screen content classes. | [layout] |
