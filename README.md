@@ -49,11 +49,11 @@ versioned on its own.
 
 ## Tools
 
-| Tool                                             | what it does                                    | npm                                                                                                                                 |
-| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for what oxlint misses         | [![npm](https://img.shields.io/npm/v/@byarcadia-app/anti-slop.svg)](https://www.npmjs.com/package/@byarcadia-app/anti-slop)         |
-| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share                | [![npm](https://img.shields.io/npm/v/@byarcadia-app/oxlint-config.svg)](https://www.npmjs.com/package/@byarcadia-app/oxlint-config) |
-| [`scripts`](tools/scripts/README.md)             | `bascripts`: MCP, skills, types, App Store data | [![npm](https://img.shields.io/npm/v/@byarcadia-app/scripts.svg)](https://www.npmjs.com/package/@byarcadia-app/scripts)             |
+| Tool                                             | what it does                                               | npm                                                                                                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`anti-slop`](tools/anti-slop/README.md)         | an oxlint plugin for what oxlint misses                    | [![npm](https://img.shields.io/npm/v/@byarcadia-app/anti-slop.svg)](https://www.npmjs.com/package/@byarcadia-app/anti-slop)         |
+| [`oxlint-config`](tools/oxlint-config/README.md) | the oxlint preset the apps share                           | [![npm](https://img.shields.io/npm/v/@byarcadia-app/oxlint-config.svg)](https://www.npmjs.com/package/@byarcadia-app/oxlint-config) |
+| [`scripts`](tools/scripts/README.md)             | `bascripts`: MCP, skills, types, simulator, App Store data | [![npm](https://img.shields.io/npm/v/@byarcadia-app/scripts.svg)](https://www.npmjs.com/package/@byarcadia-app/scripts)             |
 
 ## The Starter
 
