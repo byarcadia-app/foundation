@@ -113,6 +113,8 @@ A merged changeset releases a Package or a Tool to npm.
 - A pull request, a merge queue run and a push to `main` run `pnpm check`: the format, lint, type check, tests,
   build, API reports, the catalog and Dependabot policy (`pnpm catalog-check`) and the Checks.
   It runs no Metro export.
+- A pull request that changes `ui` or an input of the bundle check also runs `pnpm bundle-check`,
+  beside `pnpm check` ([when it runs](tools/bundle-check/README.md#when-it-runs)).
 - The release runs `pnpm check`, then `pnpm bundle-check` and `pnpm bundle-check:test`: Metro bundles the packed Packages for
   iOS, and a failure stops the publish. Run both after `pnpm build` to see a release's result.
   [Commands](docs/contributing/commands.md) lists each one.
