@@ -1,0 +1,38 @@
+# pnpm reads only auth and registry settings from `.npmrc`; every other setting lives here.
+
+# --- Supply chain security: mandatory, do not remove or weaken ---
+# https://pnpm.io/supply-chain-security
+
+# A version resolves only once it has been public for seven days (10080 minutes).
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# A transitive dependency never comes from a git URL or a tarball URL.
+blockExoticSubdeps: true
+# A version published without the trust evidence an earlier one had fails the install.
+trustPolicy: no-downgrade
+# An install fails on a lifecycle script that `allowBuilds` does not decide.
+strictDepBuilds: true
+
+# The `pnpm audit` of CI fails on an advisory at level high or above.
+audit:
+  level: high
+
+# Metro, Uniwind and native autolinking expect one hoisted `node_modules`.
+nodeLinker: hoisted
+
+# First-party, published by byArcadia, so a week's wait vets nothing (foundation ADR 0015).
+minimumReleaseAgeExclude:
+  - "@byarcadia-app/*"
+  - dw-sdlc
+
+trustPolicyExclude:
+  # npm's backport of a ReDoS fix to the 6.x line, published by hand after 7.5.2 shipped with
+  # provenance, so no attested version satisfies @babel/core's range. Drop once it moves off 6.
+  - semver@6.3.1
+
+# Each entry is a decision: `true` once the script was read and accepted.
+allowBuilds:
+  # Downloads a binary that the optional dependency already brings.
+  "@sentry/cli": false
+  # drizzle-kit and Vite bring the platform binary as an optional dependency.
+  esbuild: false

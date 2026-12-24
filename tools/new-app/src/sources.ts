@@ -1,0 +1,61 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { parseManifest } from "@byarcadia-app/tool-shared/units";
+import * as z from "zod/mini";
+
+import { git, inTemporaryDirectory, outputOf } from "./process.ts";
+
+const versionsSchema = z.optional(z.record(z.string(), z.string()));
+
+/** A `package.json`: every field is written back, and these are read. */
+export const manifestSchema = z.looseObject({
+  name: z.string(),
+  version: z.optional(z.string()),
+  private: z.optional(z.boolean()),
+  packageManager: z.optional(z.string()),
+  dependencies: versionsSchema,
+  devDependencies: versionsSchema,
+  peerDependencies: versionsSchema,
+});
+
+export type Manifest = z.output<typeof manifestSchema>;
+
+export type Unit = {
+  /** From the repository's root, as `packages/ui`. */
+  dir: string;
+  manifest: Manifest;
+};
+
+const catalogsSchema = z.record(z.string(), z.record(z.string(), z.string()));
+
+export type Catalogs = z.output<typeof catalogsSchema>;
+
+/** The text of `file` at `ref`. */
+export function show(root: string, ref: string, file: string): string {
+  return outputOf("git", ["show", `${ref}:${file}`], root).toString("utf8");
+}
+
+export function manifestAt(root: string, ref: string, dir: string): Manifest {
+  const file = dir === "." ? "package.json" : `${dir}/package.json`;
+  return parseManifest(manifestSchema, file, show(root, ref, file));
+}
+
+/** Each Package and Tool at `ref`, by its name. */
+export function unitsAt(root: string, ref: string): Map<string, Unit> {
+  const files = git(root, ["ls-tree", "-r", "--name-only", ref, "--", "packages", "tools"]);
+  const units = files
+    .split("\n")
+    .flatMap((file) => /^((?:packages|tools)\/[^/]+)\/package\.json$/.exec(file)?.[1] ?? [])
+    .map((dir) => ({ dir, manifest: manifestAt(root, ref, dir) }));
+  return new Map(units.map((unit) => [unit.manifest.name, unit]));
+}
+
+/** The catalogs of `pnpm-workspace.yaml` at `ref`, as pnpm reads them. */
+export function catalogsAt(root: string, ref: string): Catalogs {
+  return inTemporaryDirectory((directory) => {
+    writeFileSync(join(directory, "pnpm-workspace.yaml"), show(root, ref, "pnpm-workspace.yaml"));
+    const printed = outputOf("pnpm", ["config", "get", "catalogs", "--json"], directory);
+    return parseManifest(catalogsSchema, "pnpm-workspace.yaml", printed.toString("utf8"));
+  });
+}

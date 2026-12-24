@@ -70,6 +70,10 @@
       "name": "@byarcadia-app/new-package"
     },
     {
+      "id": "new-app",
+      "name": "@byarcadia-app/new-app"
+    },
+    {
       "id": "biometrics",
       "name": "@byarcadia-app/biometrics"
     },
@@ -831,6 +835,26 @@
         "docs/contributing/adding-a-package.md",
         "docs/adr/0020-package-docs-live-in-topic-files-of-the-package-skill.md"
       ]
+    },
+    {
+      "id": "new-app-command",
+      "name": "pnpm new-app",
+      "group": "new-app",
+      "summary": "Makes a new Consumer App from the Starter of the last release, with its own name, bundle id and the published versions",
+      "code": ["tools/new-app"],
+      "docs": ["tools/new-app/README.md#usage"]
+    },
+    {
+      "id": "new-app-check",
+      "name": "The check of a new app",
+      "group": "new-app",
+      "summary": "Makes an app from the Starter of a pull request, with its Packages packed, and runs that app's Gate",
+      "code": [
+        "tools/new-app/src/check.ts",
+        "tools/new-app/src/check-cli.ts",
+        ".github/workflows/new-app.yaml"
+      ],
+      "docs": ["tools/new-app/README.md#the-check-of-a-pull-request"]
     },
     {
       "id": "biometrics-package",
