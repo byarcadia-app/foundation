@@ -1,5 +1,11 @@
 # @byarcadia-app/scripts
 
+## 0.10.1
+
+### Patch Changes
+
+- 33d1b47: The README names `agent-device` 0.21.48 for `bascripts simulator`, the release the Starter pins: from 0.22 on, `replay` and `test` need a plugin of their own.
+
 ## 0.10.0
 
 ### Minor Changes
