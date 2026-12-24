@@ -15,6 +15,8 @@ An iOS Consumer App of byArcadia's `@byarcadia-app/*` Packages: Expo Router, Rea
 | `pnpm skills:sync`                 | syncs the Packages' and the stack's agent skills and links every skill for Claude Code; `pnpm install` in a clone runs it |
 | `pnpm mcp:setup`                   | registers the Expo and Astro MCP servers on this machine, once                                                            |
 
+`pnpm install` in a clone turns on the git hooks of `.husky/`: a commit lints and formats the staged files, and a push runs `pnpm check` (`docs/agents/gate.md`).
+
 Env keys are optional: copy `.env.example` to `.env.local`. Only `src/config/` reads them.
 
 ## Task Router
@@ -32,7 +34,7 @@ Match this table before researching or coding: read every row that matches.
 | where a new file goes in `src/`, what a Layer imports, a `no-restricted-imports` error | `src/AGENTS.md`                                                                         |
 | which Primitive owns a file and the docs to read before you change it                  | `.ai/primitives.json`                                                                   |
 | add the first table, change the schema, add a query                                    | `docs/agents/database.md`                                                               |
-| add a Step or a Check, fix a failing one, CI, a Dependabot bump                        | `docs/agents/gate.md`                                                                   |
+| add a Step or a Check, fix a failing one, CI, a Dependabot bump, a failing git hook    | `docs/agents/gate.md`                                                                   |
 | file or triage an issue; how the engineering skills read the domain docs               | `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md` |
 | wire or use an `@byarcadia-app/*` Package                                              | its skill, `byarcadia-app-<name>`                                                       |
 | follow the advice of a third-party skill                                               | the `byarcadia-app-stack-rules` skill                                                   |

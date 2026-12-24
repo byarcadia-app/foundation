@@ -39,7 +39,8 @@ writes, so a refusal writes no app. Its steps:
 5. start a local git repository, with no commit and no remote.
 6. run, in the app, `pnpm install` and the app's scripts `format:fix`, `acknowledgements`,
    `skills:sync` and `mcp:setup`, and print each one that did not finish as the command that runs it
-   again, with exit code 1. After a failed install none of the others runs.
+   again, with exit code 1. After a failed install none of the others runs. The install turns the
+   app's git hooks on, in the repository of step 5.
 
 The command creates no account, record, key or remote repository. `mcp setup` registers the stack's
 MCP servers with `claude` on this machine.
@@ -76,7 +77,9 @@ pnpm new-app:check [--since <ref>]
 
 It builds, packs each public Package and Tool an app is made of, makes an app without analytics and
 one with it from the Starter of `HEAD`, each installing those tarballs, runs each step above but
-`mcp:setup`, and runs each app's Gate, `pnpm check`. It removes the apps either way. It reads
+`mcp:setup`, makes each app's first commit and runs its Gate, `pnpm check`. The commit fails the
+check when the hooks are off, when they refuse it and when they change a file. It removes the apps
+either way. It reads
 commits, so an uncommitted edit of the Starter or of `template/analytics/`
 stays out.
 
