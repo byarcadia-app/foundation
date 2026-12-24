@@ -33,7 +33,6 @@ jobs:
         with:
           node-version: "24.22.1"
 
-      # No install: `pnpm audit` reads the lockfile. The threshold and the reviewed exceptions live in
-      # the `audit:` block of pnpm-workspace.yaml.
+      # No install: `pnpm audit` reads the lockfile.
       - name: 🛡️ Audit
         run: pnpm audit

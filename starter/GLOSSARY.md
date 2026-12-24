@@ -1,6 +1,6 @@
 # Starter
 
-The words of this app's domain, one name per concept: code, tests, issues and docs use them. The stack's words, such as Package, Layer, Board or Screen State, are foundation's [glossary](https://github.com/byarcadia-app/foundation/blob/main/GLOSSARY.md).
+The words of this app's domain, one name per concept: code, tests, issues and docs use them. The stack's words, such as Package, Layer or Screen State, are foundation's [glossary](https://github.com/byarcadia-app/foundation/blob/main/GLOSSARY.md).
 
 ## Language
 

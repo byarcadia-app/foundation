@@ -24,5 +24,5 @@ A file goes where the code that imports it is, never where its name points.
 - Code one Module uses stays in that Module.
 - Product logic stays in `modules/`, even when every screen reads it. In doubt, the Module.
 - A route goes in `app/` and renders a screen its Module exports.
-- A vendor SDK is imported only in the folder that wires it, which `owners` in `oxlint.config.mts` names. A new SDK wired for the whole app joins that map.
+- An SDK that `owners` in `oxlint.config.mts` names is imported only in the folder that wires it. A new SDK wired for the whole app joins that map.
 - A new folder of `modules/`, `infra/` or `shared/` gets its Primitive in `.ai/primitives.json`.

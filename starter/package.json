@@ -12,7 +12,7 @@
     "mcp:setup": "bascripts mcp setup",
     "references:setup": "dw-sdlc references setup",
     "references:sync": "dw-sdlc references sync",
-    "skills:sync": "bascripts skills sync",
+    "skills:sync": "mkdir -p .claude/skills && for dir in .agents/skills/*/; do name=$(basename \"$dir\"); test -e \".claude/skills/$name\" || ln -s \"../../.agents/skills/$name\" \".claude/skills/$name\"; done && bascripts skills sync",
     "generate:types": "bascripts types",
     "lint": "oxlint --type-aware --disable-nested-config",
     "lint:fix": "oxlint --type-aware --disable-nested-config --fix",

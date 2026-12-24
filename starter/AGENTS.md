@@ -4,16 +4,16 @@ An iOS Consumer App of byArcadia's `@byarcadia-app/*` Packages: Expo Router, Rea
 
 ## Commands
 
-| command                            | does                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm check`                       | the Gate, green before every push (`docs/agents/gate.md`)                           |
-| `pnpm ios`                         | builds the development variant and stays alive as Metro: run it in the background   |
-| `pnpm ios --no-bundler`            | builds, installs and returns                                                        |
-| `pnpm start`                       | Metro for the development client, in the background                                 |
-| `pnpm lint:fix`, `pnpm format:fix` | write what lint and the formatter can fix                                           |
-| `pnpm acknowledgements`            | writes the licence list of what the release app ships                               |
-| `pnpm skills:sync`                 | links the Packages' and the stack's agent skills; `pnpm install` in a clone runs it |
-| `pnpm mcp:setup`                   | registers the Expo and Astro MCP servers on this machine, once                      |
+| command                            | does                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                       | the Gate, green before every push (`docs/agents/gate.md`)                                                                 |
+| `pnpm ios`                         | builds the development variant and stays alive as Metro: run it in the background                                         |
+| `pnpm ios --no-bundler`            | builds, installs and returns                                                                                              |
+| `pnpm start`                       | Metro for the development client, in the background                                                                       |
+| `pnpm lint:fix`, `pnpm format:fix` | write what lint and the formatter can fix                                                                                 |
+| `pnpm acknowledgements`            | writes the licence list of what the release app ships                                                                     |
+| `pnpm skills:sync`                 | syncs the Packages' and the stack's agent skills and links every skill for Claude Code; `pnpm install` in a clone runs it |
+| `pnpm mcp:setup`                   | registers the Expo and Astro MCP servers on this machine, once                                                            |
 
 Env keys are optional: copy `.env.example` to `.env.local`. Only `src/config/` reads them.
 

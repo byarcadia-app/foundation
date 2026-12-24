@@ -8,7 +8,7 @@ Read this before you plan a change that touches the design, the spec or a Packag
 2. The Board lands in `docs/design/boards/`, and the spec says what the screen does.
 3. The code follows once both are in the repository.
 
-A change that makes a screen look different from its Board draws it on the Canvas too, and imports that Board in the same pull request (`docs/design/README.md`).
+A change to how a screen looks changes its Board in the same pull request (`docs/design/README.md`).
 
 ## Which source wins
 
