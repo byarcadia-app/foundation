@@ -4,7 +4,7 @@ status: accepted
 
 # agent-device is a Consumer App's only simulator driver
 
-An agent drives a Consumer App's iOS simulator with agent-device alone: `pnpm exec agent-device`, an exact-pinned devDependency. No second driver, such as AXe, is installed or written into a doc.
+An agent drives a Consumer App's iOS simulator with agent-device alone, an exact-pinned devDependency, through `pnpm exec bascripts simulator`. No second driver, such as AXe, is installed or written into a doc.
 
 ## Why
 
