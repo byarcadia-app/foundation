@@ -67,7 +67,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `UiProviders`, `UiProvider` | Nest the root's providers, or hand the app's modules in. | [root] |
 | `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
-| `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
+| `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useBarMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
 | `screenContentClasses` | Holds screen content classes. | [layout] |
 | `useScreenScroll` | Feeds scroll to the header. | [layout] |
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
@@ -98,7 +98,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `CrashScreen` | Stands in for a crashed app. | [set] |
 | `createAcknowledgements`, `acknowledgementsSchema` | Hold and parse the app's licence list. | [ack] |
 | `AcknowledgementsScreen`, `LicenceScreen`, `FeaturedAcknowledgementsScreen` | List the licences, one's text and the featured works. | [ack] |
-| `AcknowledgementsContent`, `LicenceContent`, `FeaturedAcknowledgementsContent` | Do the same with no sheet. | [ack] |
+| `AcknowledgementsContent`, `LicenceContent`, `FeaturedAcknowledgementsContent` | Show the licences, one's text and the featured works with no sheet. | [ack] |
 | `SwipePager`, `PagerDots` | Swipe through pages, with dots under them. | [pager] |
 | `createHaptics` | Plays haptics behind the app's switch. | [hap] |
 | `createColorScheme`, `COLOR_SCHEMES` | Store and paint the colour scheme; list its choices. | [color] |
