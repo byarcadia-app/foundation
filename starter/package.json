@@ -21,7 +21,7 @@
     "format:fix": "oxfmt --disable-nested-config .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepare": "if [ -e .git ]; then pnpm skills:link; if [ -z \"$CI\" ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi; fi"
+    "prepare": "if [ -e .git ]; then husky; pnpm skills:link; if [ -z \"$CI\" ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi; fi"
   },
   "dependencies": {
     "@byarcadia-app/database": "workspace:*",
@@ -74,6 +74,8 @@
     "babel-plugin-inline-import": "catalog:",
     "babel-preset-expo": "catalog:",
     "dw-sdlc": "catalog:starter",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:starter",
     "oxlint-tsgolint": "catalog:",
