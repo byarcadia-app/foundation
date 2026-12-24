@@ -89,3 +89,20 @@ export function writeEas(ascAppId = ASC_APP_ID): string {
   write(join(root, "eas.json"), JSON.stringify({ submit: { production: { ios: { ascAppId } } } }));
   return root;
 }
+
+/** Example's offer: its cheaper price for the same thing, at least 20% under `PRICES` everywhere. */
+export const OFFER: Prices = {
+  ...PRICES,
+  inAppPurchase: "2000000002",
+  fullPrice: { file: "store/pricing/prices.json", minimumDiscount: 0.2 },
+  base: { territory: "USA", price: "3.49" },
+  territories: { IND: "99.00", POL: "13.99" },
+};
+
+/** A fresh app root whose `store/pricing/` holds `full` and the tied `offer`, Example's unless given. */
+export function keptOffer(offer: Prices = OFFER, full: Prices = PRICES): string {
+  const root = temporaryDirectory();
+  write(join(root, "store/pricing/prices.json"), `${JSON.stringify(full, null, 2)}\n`);
+  write(join(root, "store/pricing/offer.json"), `${JSON.stringify(offer, null, 2)}\n`);
+  return root;
+}

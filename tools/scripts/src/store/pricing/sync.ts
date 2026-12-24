@@ -5,22 +5,23 @@
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { appIdOf } from "#src/store/app.ts";
 import { type Mode, runFlow, runOffline, type Tools } from "#src/store/apply.ts";
 import type { Asc } from "#src/store/asc.ts";
 import { Refusal, shownPath } from "#src/store/script.ts";
 
-import { loadPrices, PRICES, type Prices, toCents } from "./prices.ts";
+import { loadPrices, manualOf, PRICES, type Prices, toCents } from "./prices.ts";
 import {
   type ManualPrice,
   type Point,
   type Priced,
   pointAt,
+  pricedBy,
   readBaseTerritory,
   readLadder,
   readManualPrices,
   replaceSchedule,
 } from "./schedule.ts";
+import { percentOf, tieFindings } from "./tie.ts";
 
 const USAGE =
   "usage: bascripts store pricing [--check | --confirm | --offline] [--prices <file>] [--app <id>]";
@@ -78,14 +79,6 @@ export function parseOptions(argv: string[]): Options {
     prices: values.prices,
     app: values.app,
   };
-}
-
-/** Every price set by hand in the file, the base territory's first. */
-function fileManual(prices: Prices): Map<string, string> {
-  return new Map([
-    [prices.base.territory, prices.base.price],
-    ...Object.entries(prices.territories),
-  ]);
 }
 
 /** The changes from the store's manual prices to the file's, in territory order. */
@@ -148,7 +141,7 @@ function plan(asc: Asc, priced: Priced, prices: Prices): Plan {
       `the schedule's base territory is ${base}, the file's ${prices.base.territory}; change it in App Store Connect or in the file`,
     );
   }
-  const file = fileManual(prices);
+  const file = manualOf(prices);
   const changes = changesOf(readManualPrices(asc, priced), file);
   const points = new Map<string, Point>();
   // The write replaces the whole schedule, so it needs every price's point, not only the changed ones.
@@ -182,7 +175,11 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
       return loaded.findings.length;
     }
     prices = loaded.prices;
-    return 0;
+    const findings = tieFindings(prices, shown, root);
+    for (const finding of findings) {
+      console.log(`store pricing — ${finding}`);
+    }
+    return findings.length;
   };
   if (options.offline) {
     runOffline({
@@ -191,8 +188,13 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
         const found = offline();
         if (found === 0 && prices !== undefined) {
           const count = Object.keys(prices.territories).length;
+          const { fullPrice } = prices;
+          const tied =
+            fullPrice === undefined
+              ? ""
+              : `, each at least ${percentOf(fullPrice.minimumDiscount)} under ${fullPrice.file}`;
           console.log(
-            `store pricing — ${shown} holds the base price and ${count} territory price(s).`,
+            `store pricing — ${shown} holds the base price and ${count} territory price(s)${tied}.`,
           );
         }
         return found;
@@ -212,10 +214,7 @@ export async function main(argv: string[], { asc, terminal }: Tools, root: strin
           throw new Refusal(`${shown} breaks its shape; the findings above say how`);
         }
         asc.requirePinned();
-        const { inAppPurchase } = prices;
-        // An in-app purchase's schedule is its own: the app's id plays no part in it.
-        const priced: Priced =
-          inAppPurchase === undefined ? { app: appIdOf(options.app, root) } : { inAppPurchase };
+        const priced = pricedBy(prices, options.app, root);
         const { changes, refusals, points } = plan(asc, priced, prices);
         for (const change of changes) {
           console.log(`store pricing — ${describeChange(change)}`);

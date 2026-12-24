@@ -4,8 +4,9 @@ The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
 writes the declaration files the typecheck reads, `licences` writes and checks the acknowledgements
 file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
-Store Connect, `store price-levels` derives prices by each territory's price level, and `store
-shots-export` renders the Store shots. Each is a script the next app would write again.
+Store Connect, `store price-levels` derives prices by each territory's price level, `store
+discounts` prints what an offer takes off its full price, and `store shots-export` renders the
+Store shots. Each is a script the next app would write again.
 
 The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:sync` script of its
 `package.json` and `scripts/generate/types.mjs`, at
@@ -35,6 +36,7 @@ pnpm add -D -E @byarcadia-app/scripts
     "store:shots-sync": "bascripts store shots",
     "store:pricing": "bascripts store pricing",
     "store:price-levels": "bascripts store price-levels",
+    "store:discounts": "bascripts store discounts --prices store/pricing/offer.json",
     "store:shots": "pnpm --package=playwright@1.65.1 dlx bascripts store shots-export"
   }
 }
@@ -284,7 +286,8 @@ territory by its price level. It reads the World Bank's price levels and income 
 editions `priceLevels.years` pins (through Our World in Data) and Apple's equalized prices and price
 points (through `asc`). It prints how the rule's prices differ from `store/pricing/prices.json`;
 `--write` writes them there, the anchor's price kept. The prices are the app's, or the in-app
-purchase's when the file names `inAppPurchase`. `bascripts store pricing` then prints the plan.
+purchase's when the file names `inAppPurchase`. A file with `fullPrice` is an offer, held to
+[its full price](#an-offer-and-its-full-price). `bascripts store pricing` then prints the plan.
 
 The app sets the numbers, all in `prices.json`. The Tool holds no default for any of them:
 
@@ -325,6 +328,53 @@ pure functions:
 A module without them is a refusal, and so is a `--rule` file that is missing. The command prints
 which rule priced. It needs the network for the World Bank and Our World in Data, and `asc` at
 `ASC_VERSION`.
+
+### An offer and its full price
+
+An app that sells one thing at a full price and at a cheaper offer keeps a prices file for each, and
+the offer's file names the full price's:
+
+```json
+{
+  "inAppPurchase": "1234567890",
+  "fullPrice": { "file": "store/pricing/prices.json", "minimumDiscount": 0.2 }
+}
+```
+
+`file` is the full price's prices file, from the app's root, and `minimumDiscount` the share the
+offer is at least under it, above 0 and under 1. The rest of the file is that of any prices file.
+The full price's file does not name the offer, and a file with no `fullPrice` is tied to nothing.
+
+- **The check.** `store pricing --offline --prices store/pricing/offer.json` fails on a price set by
+  hand, the base territory's included, that is under the full price by less than
+  `minimumDiscount`, and on a territory only one of the two files sets. `--check` counts the same
+  findings and `--confirm` applies nothing while there is one. The app's Gate runs it beside the
+  full price's:
+
+  ```json
+  {
+    "scripts": {
+      "pricing:check": "bascripts store pricing --offline && bascripts store pricing --offline --prices store/pricing/offer.json"
+    }
+  }
+  ```
+
+- **The derivation.** `store price-levels --prices store/pricing/offer.json` reads the full price's
+  file as it stands, so write the full price first. The offer sets the territories that file sets:
+  one the rule leaves to Apple gets Apple's price by hand, and one only the rule would price for the
+  offer keeps Apple's, as the full price does. An offer too near the full price is lowered to a
+  price point under it, which the rule's `territoryStyle` and `snap` pick from the points that keep
+  the discount. A territory with no such point is a refusal. The anchor's and the base territory's
+  prices never move: the command names one that is too near, or that the full price's file does
+  not set, for you to change. It never writes the full price's file.
+
+### `bascripts store discounts`
+
+`bascripts store discounts [--prices <file>] [--app <id>]` prints a Markdown table of the full price,
+the offer and the discount in every territory, for [an offer's file](#an-offer-and-its-full-price),
+both Apple's equalized price where a file sets none. Then it names each territory under
+`minimumDiscount`, those left to Apple included. It reads the store and writes nothing, so it exits
+0 whatever it prints. A file with no `fullPrice` is a refusal.
 
 ### `bascripts store shots-export`
 
