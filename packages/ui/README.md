@@ -163,7 +163,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useIsAx` | Tells an accessibility text size. | [type] |
 | `useStacked` | Tells when a row's values stack. | [type] |
 | `springConfig`, `springStep`, `isAtRest` | Move by a spring. | [type] |
-| `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move any view. | [motion] |
+| `EntranceMotion`, `WorkingMotion`, `SuccessMotion` | Move a view that appears, waits or succeeds. | [motion] |
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
@@ -239,7 +239,7 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
 - Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
   `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
 - New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
-  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange` and the three motions.
+  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange` and motions.
 
 ## License
 

@@ -33,7 +33,7 @@ its parent.
   ([Buttons and icons](buttons-and-icons.md#iconbutton)).
 - `SuccessMotion` plays no haptic. Call the app's `haptics.success()` beside it where the design
   has one.
-- They need no `UiProvider`. A setting changed after launch reaches Reanimated through
-  [`ReduceMotionBridge`](accessibility.md#reducemotionbridge), which `UiProviders` renders.
+- They need no `UiProvider`, and follow a setting changed after launch with no
+  `ReduceMotionBridge`.
 - Keep a motion for a moment that means something: a screen where everything enters, or two loops at
   once, says nothing.

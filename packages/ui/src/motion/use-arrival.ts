@@ -1,20 +1,12 @@
 import { useEffect } from "react";
-import {
-  Easing,
-  ReduceMotion,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import { ReduceMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 
 import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
 
+import { reduceMotionFade } from "./reduce-motion-fade.ts";
 import { springConfig } from "./spring.ts";
 import type { Spring } from "./spring.ts";
-
-/** Under Reduce Motion a view arrives with a 200 ms fade, as `SwipePager` changes a page. */
-const FADE_MS = 200;
 
 /**
  * A progress from 0 to 1, run as the view mounts: by `spring`, or by a plain fade under Reduce
@@ -30,13 +22,9 @@ export function useArrival(spring: Spring): {
   useEffect(() => {
     progress.set(
       isReduceMotion
-        ? // The fade is the Reduce Motion form itself, so it runs whatever the setting.
-          withTiming(1, {
-            duration: FADE_MS,
-            easing: Easing.out(Easing.ease),
-            reduceMotion: ReduceMotion.Never,
-          })
-        : withSpring(1, springConfig(spring)),
+        ? reduceMotionFade()
+        : // The live setting above decides; Reanimated's own may still hold the launch value.
+          withSpring(1, { ...springConfig(spring), reduceMotion: ReduceMotion.Never }),
     );
   }, [isReduceMotion, progress, spring]);
 

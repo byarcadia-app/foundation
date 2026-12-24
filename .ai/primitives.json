@@ -1132,7 +1132,8 @@
         "packages/ui/src/motion/entrance-motion.tsx",
         "packages/ui/src/motion/working-motion.tsx",
         "packages/ui/src/motion/success-motion.tsx",
-        "packages/ui/src/motion/use-arrival.ts"
+        "packages/ui/src/motion/use-arrival.ts",
+        "packages/ui/src/motion/reduce-motion-fade.ts"
       ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/motions.md#ready-motions"]
     },

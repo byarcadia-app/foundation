@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import Animated, {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -40,6 +41,9 @@ export function WorkingMotion({ children, className, testID }: WorkingMotionProp
           withTiming(1, { duration: HALF_BREATH_MS, easing: Easing.inOut(Easing.ease) }),
           -1,
           true,
+          undefined,
+          // The live setting above decides; Reanimated's own may still hold the launch value.
+          ReduceMotion.Never,
         ),
       );
     }

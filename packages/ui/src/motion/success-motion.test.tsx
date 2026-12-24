@@ -32,7 +32,12 @@ describe("SuccessMotion", () => {
 
     expect(style()).toEqual({ opacity: 1, transform: [{ scale: 1 }] });
     expect(app.startedAnimations).toEqual([
-      { kind: "spring", target: 1, config: springConfig({ damping: 0.6 }) },
+      {
+        kind: "spring",
+        target: 1,
+        // Reanimated's own setting may still hold the launch value, so the live one decides alone.
+        config: { ...springConfig({ damping: 0.6 }), reduceMotion: "never" },
+      },
     ]);
   });
 

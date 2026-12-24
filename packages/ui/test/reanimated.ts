@@ -104,12 +104,14 @@ export function makeMutable<T>(initial: T): SharedValue<T> {
     typeof next === "function";
   let current = initial;
   const listeners = new Map<number, (value: T) => void>();
+  /** Stands for this shared value among the running loops. */
+  const identity = {};
   const write = (next: T) => {
     // A write cancels what ran before it, as on the UI thread.
     if (isNextWriteLoop) {
-      loops.add(listeners);
+      loops.add(identity);
     } else {
-      loops.delete(listeners);
+      loops.delete(identity);
     }
     isNextWriteLoop = false;
     if (isNextWriteHeld) {
@@ -218,8 +220,25 @@ export function withSpring<T>(target: T, config?: AnimationConfig): T {
   return target;
 }
 
-/** The repeated animation ends at its target; with no count above 0 it runs until cancelled. */
-export function withRepeat<T>(animation: T, numberOfReps = 2): T {
+/**
+ * The repeated animation ends at its target; with no count above 0 it runs until cancelled. A
+ * reversing one with no end never leaves its start while Reanimated reduces motion.
+ */
+export function withRepeat<T>(
+  ...[animation, numberOfReps = 2, isReversed = false, , reduceMotion = ReduceMotion.System]: [
+    animation: T,
+    numberOfReps?: number,
+    isReversed?: boolean,
+    callback?: undefined,
+    reduceMotion?: Mode,
+  ]
+): T {
+  const isReduced =
+    reduceMotion === ReduceMotion.System ? isReducingMotion : reduceMotion === ReduceMotion.Always;
+  if (isReduced && isReversed && numberOfReps <= 0) {
+    isNextWriteHeld = true;
+    return animation;
+  }
   isNextWriteLoop = numberOfReps <= 0;
   return animation;
 }
