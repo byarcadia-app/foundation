@@ -297,6 +297,8 @@ command never deletes one.
 the Store shot files to their rules, then compares them with the editable version's screenshot sets
 in App Store Connect. A shot uploads once to the App Asset Library under its name and a hash of its
 bytes, so a drift is a difference of names. The locales come from `store/listing/listing.json`.
+An apply deletes placements, creates the missing ones and orders each set; it never deletes or
+archives a library image.
 
 The rules: one to ten 6.9" `<NN>-<slug>.png` per locale, optionally `duo/` and `universal.png`, each
 a PNG at its size, the same file names in every locale. A `duo/` folder holds the iPhone Duo shots
@@ -435,6 +437,20 @@ It names no font. A Board drawn in system fonts loads none, so the export needs 
 that links a Google Fonts stylesheet must load every face it declares: a face that fails or errors is
 a refusal, and a stylesheet that names a font kit in place of the family's static files is asked
 again, then refused.
+
+#### The runtime cache
+
+A Board loads `./support.js`, the runtime of the Canvas's artifact type, which the app's repository
+does not copy. The export takes it, and the list of the Canvas's files, from `.cache/canvas/`, which
+stays out of git. Fill it with the artifact file tools on the Canvas the app's
+`docs/design/README.md` names:
+
+1. `list_files`: save its reply as `.cache/canvas/files.json`.
+2. `read_file` with `paths: ["artifact-type/dc-runtime.js"]`: copy the file it saves to
+   `.cache/canvas/artifact-type/dc-runtime.js`.
+
+Save `list_files` again after every import or publish of the Board. The Canvas, not the cache, is
+what the Board must equal.
 
 ### `bascripts store status`
 

@@ -1,6 +1,6 @@
 // The Store shots under `store/shots/` against App Store Connect's rules, offline.
 // Each Listing locale holds the same files: one to ten 6.9" `<NN>-<slug>.png`, optionally `duo/` and
-// `universal.png`, each a PNG at its size (docs/agents/store-shots.md).
+// `universal.png`, each a PNG at its size (the Tool's README, `bascripts store shots`).
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
