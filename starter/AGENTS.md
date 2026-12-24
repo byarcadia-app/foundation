@@ -35,6 +35,7 @@ Match this table before researching or coding: read every row that matches.
 | which Primitive owns a file and the docs to read before you change it                  | `.ai/primitives.json`                                                                   |
 | add the first table, change the schema, add a query                                    | `docs/agents/database.md`                                                               |
 | add a Step or a Check, fix a failing one, CI, a Dependabot bump, a failing git hook    | `docs/agents/gate.md`                                                                   |
+| open the app on a simulator, drive it, screenshot it or record a flow                  | `docs/agents/simulator.md`                                                              |
 | file or triage an issue; how the engineering skills read the domain docs               | `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md` |
 | wire or use an `@byarcadia-app/*` Package                                              | its skill, `byarcadia-app-<name>`                                                       |
 | follow the advice of a third-party skill                                               | the `byarcadia-app-stack-rules` skill                                                   |

@@ -1,0 +1,38 @@
+# Simulator
+
+An agent drives the app on an iOS simulator with `pnpm exec bascripts simulator <arguments>`. It runs the app's `agent-device`, the one simulator driver ([foundation ADR 0019](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0019-agent-device-is-the-only-simulator-driver.md)), on the simulator of the worktree you work in. Call `agent-device` no other way, and add no second driver.
+
+## The simulator of the worktree
+
+Each worktree has its own, listed in `dw-sdlc-simulators` in its git directory, so two sessions never drive the same one. The Sweep of dw-sdlc deletes what the file lists once the worktree goes. Create one once, record it, and boot it:
+
+```sh
+xcrun simctl create "$(basename "$PWD")" "iPhone 18 Pro" | tee -a "$(git rev-parse --git-path dw-sdlc-simulators)"
+xcrun simctl bootstatus <udid> -b
+```
+
+## Open the app
+
+```sh
+pnpm ios --no-bundler --device <udid>   # builds the development variant and installs it
+pnpm start                              # Metro, in the background
+pnpm exec bascripts simulator open com.byarcadia.starter.dev --relaunch
+```
+
+`open` connects the development client to Metro on port 8081. With Metro of another worktree on that port, run `pnpm start --port <port>` and give `open` `--metro-port <port>`. When the development client shows its list of servers, the first bundle took too long: run `open` again. A change of JavaScript needs no new build; a change of a native dependency or of `app.config.ts` does.
+
+`agent-device` runs one daemon for the machine, and a daemon of another version refuses the call with `The running daemon cannot serve this client`. Other sessions drive through it, so leave it running: put `AGENT_DEVICE_STATE_DIR="$HOME/.agent-device-<worktree>"` ahead of each command, which gives this worktree a daemon of its own.
+
+## Drive it
+
+```sh
+pnpm exec bascripts simulator snapshot -i            # what is on screen, each element with a ref
+pnpm exec bascripts simulator press @e3 --settle     # acts, waits and prints what changed
+pnpm exec bascripts simulator wait text "Settings"   # fails when it does not show
+pnpm exec bascripts simulator screenshot shot.png
+pnpm exec bascripts simulator close
+```
+
+`pnpm exec bascripts simulator help workflow` prints the whole loop. `open <bundle id> --save-script=flow.ad` records the steps up to `close`, and `replay flow.ad` runs them again.
+
+A step `agent-device` cannot do, such as a print on paper, is a numbered step by hand in the doc of that flow.
