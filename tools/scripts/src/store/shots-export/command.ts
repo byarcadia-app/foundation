@@ -55,7 +55,7 @@ const REPLACED = ".cache/store-shots-replaced";
 const CACHE = ".cache/canvas";
 // The Design type's Board runtime: what a Board's `./support.js` is on the Canvas.
 const RUNTIME = "artifact-type/dc-runtime.js";
-const HOW_TO = "see docs/agents/store-shots.md#the-runtime-cache";
+const HOW_TO = "see node_modules/@byarcadia-app/scripts/README.md#the-runtime-cache";
 // The viewport takes the Board's `$preview` width, so no shot is cut by it, and is taller than any shot.
 const VIEWPORT_HEIGHT = 1500;
 // 3x makes 440 × 956 pt 1320 × 2868 px and 669 × 951 pt 2007 × 2853 px. 5244 × 2950 px is no whole

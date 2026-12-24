@@ -1,4 +1,4 @@
-// The plan `store shots` prints and an apply follows (ADR 0014): each locale's placed sets against
+// The plan `store shots` prints and an apply follows: each locale's placed sets against
 // its folder's Store shots. A file is uploaded to the App Asset Library once, under its name with a
 // hash of its bytes, so drift is a difference of names.
 

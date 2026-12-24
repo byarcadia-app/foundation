@@ -2,6 +2,7 @@
 // Canvas runtime cache that is missing.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { afterEach, describe, it } from "vite-plus/test";
 
@@ -26,6 +27,13 @@ describe("main", () => {
       const result = await inProcess("store shots-export", () => main([], temporaryDirectory()));
       assert.equal(result.status, 1);
       assert.match(result.stderr, /the Canvas runtime cache is missing in \.cache\/canvas\//);
+      // The one doc every app holds is the README the Tool installs.
+      assert.match(
+        result.stderr,
+        /see node_modules\/@byarcadia-app\/scripts\/README\.md#the-runtime-cache/,
+      );
+      const readme = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
+      assert.match(readme, /^#### The runtime cache$/m);
     },
   );
 });

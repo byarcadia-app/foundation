@@ -1,6 +1,6 @@
 // `bascripts store shots`: the Store shots in `store/shots/` against the editable version in App Store
 // Connect. No flag plans, `--check` exits 1 on drift, `--confirm` (the owner's) applies a green plan.
-// It never deletes or archives a library image (docs/agents/store-shots.md).
+// It never deletes or archives a library image (the Tool's README, `bascripts store shots`).
 
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
