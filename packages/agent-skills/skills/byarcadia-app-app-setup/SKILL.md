@@ -127,6 +127,7 @@ This step waits for the app's record in App Store Connect, so it may come well a
   it as `inAppPurchase`, so the prices are the purchase's and the app stays free.
 - Each offline check, `listing:check`, `shots:check` and `pricing:check`, joins `gate.steps` of
   `.ai/agentic.config.json` with the first file it reads.
+- `byarcadia-app-store-shots` makes the images `shots:check` reads, once the app's screens are built.
 
 Done when each Step that joined is green in `pnpm check`.
 
