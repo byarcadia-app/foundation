@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes or moves something by a spring; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes, moves something by a spring or animates an entrance, work in progress or a success; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -29,6 +29,8 @@ Take the Package's export in place of code of the app's own:
   `Uniwind.setTheme`.
 - Reduce Motion, Reduce Transparency, large text and springs: `useReduceMotion`,
   `useReduceTransparency`, `useIsAx`, `useStacked` and `springConfig`.
+- A view that enters, breathes while work goes on or marks a success: `EntranceMotion`,
+  `WorkingMotion` and `SuccessMotion`, not an animation of the app's own.
 - An element an automation tool drives: its `testID`, not its translated label.
 - A palette colour for a native prop: `usePaletteColor`, not `useCSSVariable` parsed by hand; the app's error tags: `UiOperation`, whole.
 
@@ -193,6 +195,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.
 - [`references/swipe-pager.md`](references/swipe-pager.md): open it when the app adds pages a person swipes through, or a view on such a page that keeps its own touches.
 - [`references/dynamic-type-and-springs.md`](references/dynamic-type-and-springs.md): open it when a screen lays out differently at the accessibility text sizes, stacks a row's values, or moves something by a spring.
+- [`references/motions.md`](references/motions.md): open it when the app adds an entrance, a loop for work in progress or a success motion.
 - [`references/testing.md`](references/testing.md): open it when the app tests a screen that renders the Package.
 
 <!-- README.md#errors -->

@@ -739,6 +739,32 @@ type Stacked = {
  * fit on one line in the tight layout.
  */
 export declare function useStacked(values: readonly string[], isAx: boolean): Stacked;
+type EntranceMotionProps = {
+  /** The view that enters. */
+  children: ReactNode;
+  /** The wrapper's own classes, such as `flex-1`, so the view keeps its place in the layout. */
+  className?: string;
+  testID?: string;
+};
+/**
+ * Fades its view in and lifts it into place as it mounts; under Reduce Motion it only fades. A new
+ * `key` plays it again. It starts at opacity 0, which keeps Liquid Glass from rendering: wrap no
+ * glass control in it.
+ */
+export declare function EntranceMotion({ children, className, testID }: EntranceMotionProps): ReactElement;
+type SuccessMotionProps = {
+  /** The view that marks the success, such as a checkmark. */
+  children: ReactNode;
+  /** The wrapper's own classes, such as `self-center`, so the view keeps its place in the layout. */
+  className?: string;
+  testID?: string;
+};
+/**
+ * Pops its view in with a bounce as it mounts; under Reduce Motion it only fades. A new `key` plays
+ * it again. It starts at opacity 0, which keeps Liquid Glass from rendering: wrap no glass control
+ * in it. It plays no haptic: `haptics` of the app does.
+ */
+export declare function SuccessMotion({ children, className, testID }: SuccessMotionProps): ReactElement;
 /**
  * A spring as Board `id/Motion` names it. Both fields default to the 0.4 s spring that ends a
  * gesture with no bounce; a flick with momentum bounces slightly at `{ damping: 0.8 }`.
@@ -771,6 +797,18 @@ export declare function isAtRest(state: SpringState, target: number, { distance,
   distance: number;
   speed: number;
 }): boolean;
+type WorkingMotionProps = {
+  /** The view that breathes, such as the drawing of work in progress. */
+  children: ReactNode;
+  /** The wrapper's own classes, such as `flex-1`, so the view keeps its place in the layout. */
+  className?: string;
+  testID?: string;
+};
+/**
+ * Swells its view a little and lets it back, over and over, while it is mounted: mount it for as long
+ * as the work goes on. Under Reduce Motion the view stands still.
+ */
+export declare function WorkingMotion({ children, className, testID }: WorkingMotionProps): ReactElement;
 type IconSymbolProps = {
   /** An SF Symbol name, such as `chevron.left`. */
   name: string;
@@ -1365,4 +1403,4 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };

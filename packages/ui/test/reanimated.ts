@@ -81,13 +81,43 @@ const nextFrame = () => {
   }
 };
 
+/** Whether the UI thread has yet to draw a frame of an animation started from now on. */
+let isHolding = false;
+/** What the next write starts, told by the builder that made its value. */
+let isNextWriteHeld = false;
+let isNextWriteLoop = false;
+const loops = new Set<object>();
+
+/** Holds every animation started from now on at the value it starts from. */
+export function holdAnimations(): void {
+  isHolding = true;
+}
+
+/** How many shared values an endless `withRepeat` moves now. */
+export function runningLoopCount(): number {
+  return loops.size;
+}
+
 /** A shared value on the JS thread alone: a read answers the last write at once. */
 export function makeMutable<T>(initial: T): SharedValue<T> {
   const isUpdater = (next: T | ((value: T) => T)): next is (value: T) => T =>
     typeof next === "function";
   let current = initial;
   const listeners = new Map<number, (value: T) => void>();
+  /** Stands for this shared value among the running loops. */
+  const identity = {};
   const write = (next: T) => {
+    // A write cancels what ran before it, as on the UI thread.
+    if (isNextWriteLoop) {
+      loops.add(identity);
+    } else {
+      loops.delete(identity);
+    }
+    isNextWriteLoop = false;
+    if (isNextWriteHeld) {
+      isNextWriteHeld = false;
+      return;
+    }
     current = next;
     for (const listener of listeners.values()) {
       listener(next);
@@ -176,23 +206,54 @@ export type StartedAnimation = {
 /** Every `withTiming` and `withSpring` started since the stand-in loaded. */
 export const startedAnimations: StartedAnimation[] = [];
 
-/** Animations end at once. */
+/** Animations end at once, unless held. */
 export function withTiming<T>(target: T, config?: AnimationConfig): T {
   startedAnimations.push({ kind: "timing", target, config });
+  isNextWriteHeld = isHolding;
   return target;
 }
 
 /** Springs end at once too. */
 export function withSpring<T>(target: T, config?: AnimationConfig): T {
   startedAnimations.push({ kind: "spring", target, config });
+  isNextWriteHeld = isHolding;
   return target;
 }
 
-/** Every animation ends at once, so there is none to cancel. */
-export function cancelAnimation(_value: SharedValue): void {}
+/**
+ * The repeated animation ends at its target; with no count above 0 it runs until cancelled. A
+ * reversing one with no end never leaves its start while Reanimated reduces motion.
+ */
+export function withRepeat<T>(
+  ...[animation, numberOfReps = 2, isReversed = false, , reduceMotion = ReduceMotion.System]: [
+    animation: T,
+    numberOfReps?: number,
+    isReversed?: boolean,
+    callback?: undefined,
+    reduceMotion?: Mode,
+  ]
+): T {
+  const isReduced =
+    reduceMotion === ReduceMotion.System ? isReducingMotion : reduceMotion === ReduceMotion.Always;
+  if (isReduced && isReversed && numberOfReps <= 0) {
+    isNextWriteHeld = true;
+    return animation;
+  }
+  isNextWriteLoop = numberOfReps <= 0;
+  return animation;
+}
+
+/** As Reanimated cancels: by writing the value the animation stands at. */
+export function cancelAnimation<T>(value: SharedValue<T>): void {
+  value.set(value.get());
+}
 
 export const Easing = {
   ease: (progress: number): number => progress,
+  inOut:
+    (easing: (progress: number) => number) =>
+    (progress: number): number =>
+      easing(progress),
   out:
     (easing: (progress: number) => number) =>
     (progress: number): number =>

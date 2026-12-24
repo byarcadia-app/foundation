@@ -6,18 +6,16 @@ import type { LayoutChangeEvent } from "react-native";
 import { GestureDetector, GestureStateManager, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
-  Easing,
   measure,
-  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import type { AnimatedRef } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
+import { reduceMotionFade } from "#src/motion/reduce-motion-fade.ts";
 import { springConfig } from "#src/motion/spring.ts";
 import type { Spring } from "#src/motion/spring.ts";
 import { reportThrow } from "#src/provider/rethrow-later.ts";
@@ -31,8 +29,6 @@ const SETTLE: Spring = {};
 const FLICK: Spring = { damping: 0.8 };
 /** A finger moving this far sideways turns the page; this far up or down leaves it to a scroll. */
 const PAGE_SLOP = 10;
-/** Under Reduce Motion a page changes with a 200 ms cross-fade (Board `id/Motion`). */
-const FADE_MS = 200;
 
 /** A view of the app's that keeps a touch from the pager while its page shows. */
 export type PagerClaim = {
@@ -103,14 +99,7 @@ export function SwipePager({
       if (isReduceMotion) {
         offset.set(-next * width);
         opacity.set(0);
-        // The cross-fade is the Reduce Motion form itself, so it runs whatever the setting.
-        opacity.set(
-          withTiming(1, {
-            duration: FADE_MS,
-            easing: Easing.out(Easing.ease),
-            reduceMotion: ReduceMotion.Never,
-          }),
-        );
+        opacity.set(reduceMotionFade());
         return;
       }
       offset.set(withSpring(-next * width, { ...springConfig(spring), velocity }));

@@ -86,7 +86,13 @@ export type {
 export { useIsAx } from "./dynamic-type/use-is-ax.ts";
 export { useStacked } from "./dynamic-type/use-stacked.ts";
 export type { Stacked, TextLayoutEvent } from "./dynamic-type/use-stacked.ts";
+export { EntranceMotion } from "./motion/entrance-motion.tsx";
+export type { EntranceMotionProps } from "./motion/entrance-motion.tsx";
+export { SuccessMotion } from "./motion/success-motion.tsx";
+export type { SuccessMotionProps } from "./motion/success-motion.tsx";
 export { isAtRest, springConfig, springStep } from "./motion/spring.ts";
+export { WorkingMotion } from "./motion/working-motion.tsx";
+export type { WorkingMotionProps } from "./motion/working-motion.tsx";
 export type { Spring, SpringState } from "./motion/spring.ts";
 export { CapsuleButton, GlassChromeDisc, IconButton } from "./buttons/icon-button.tsx";
 export type {
