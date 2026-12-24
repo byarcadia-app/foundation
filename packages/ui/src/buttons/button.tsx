@@ -4,6 +4,7 @@ import type { ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 
+import { useIsAx } from "#src/dynamic-type/use-is-ax.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { mergeAppPress } from "./press-feedback.ts";
@@ -16,8 +17,19 @@ export type ButtonProps = ButtonRootProps & {
   onPressOut?: (event: GestureResponderEvent) => void;
 };
 
-function HapticButton(props: ButtonProps): ReactNode {
+/** HeroUI fixes each size's height, which cuts a label off at the AX sizes: there it is the floor. */
+const GROWN = {
+  sm: "h-auto min-h-10 py-2",
+  md: "h-auto min-h-12 py-2",
+  lg: "h-auto min-h-14 py-2",
+} as const;
+
+function HapticButton(ownProps: ButtonProps): ReactNode {
   const { pressHaptics, pressScale } = useUi("Button");
+  const isGrown = useIsAx() && ownProps.isIconOnly !== true;
+  const props = isGrown
+    ? { ...ownProps, className: cn(GROWN[ownProps.size ?? "md"], ownProps.className) ?? "" }
+    : ownProps;
   const { dimClassName, dimProps } = usePressDim(props);
 
   const onPress = (event: GestureResponderEvent) => {

@@ -3,3 +3,10 @@
  * below points it at the Package's build, relative to this file.
  */
 @source "./dist";
+
+/* A button that grew to hold a wrapped label centres its lines, as a UIKit button does. */
+@layer components {
+  .button__label {
+    text-align: center;
+  }
+}

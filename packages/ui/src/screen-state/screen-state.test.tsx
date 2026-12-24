@@ -52,6 +52,18 @@ describe("ScreenState", () => {
     expect(screen.getByRole("heading").closest("[aria-hidden='true']")).toBeNull();
   });
 
+  test("grows the title as iOS grows a title, so it breaks fewer words at the AX sizes", async () => {
+    const { ui } = await launchApp();
+
+    render(
+      <ui.ScreenState>
+        <ui.ScreenState.Title>{TITLE}</ui.ScreenState.Title>
+      </ui.ScreenState>,
+    );
+
+    expect(screen.getByRole("heading").dataset.dynamicTypeRamp).toBe("title2");
+  });
+
   test("scrolls its actions with its content, so they stay reachable at the accessibility text sizes", async () => {
     const { ui } = await launchApp();
 

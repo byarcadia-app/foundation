@@ -60,7 +60,7 @@ const TOP_INSET = {
   sheet: "",
 } satisfies Record<ScreenPadding, string>;
 
-/** `TOP_INSET` under a native header, where iOS insets the scroll view itself. */
+/** `TOP_INSET` where a header above the content takes it. */
 const NO_TOP_INSET = "";
 
 /**
@@ -182,11 +182,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const headerTakesInset = HEADER_TAKES_INSET[padding] && !hasNativeHeader;
   const headerInset = headerTakesInset ? "pt-safe" : "";
 
-  // A screen that does not scroll gets no inset from iOS, under a native header too.
+  // A native header takes the top inset, as a flow header does. iOS adds no bottom inset to a screen
+  // that does not scroll, so that one stays.
   const contentClasses = cn(
     "gap-6",
     screenContentClasses(padding, {
-      flowHeader: hasFlowHeader,
+      flowHeader: hasFlowHeader || hasNativeHeader,
       footer: hasFooter,
       nativeHeader: hasNativeHeader && scrolls !== false,
     }),

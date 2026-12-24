@@ -76,7 +76,8 @@ inset of its own.
 ```
 
 With `scrolls={false}` the screen stands still and the state fills it, centred. The state is its own
-scroll view, so large text still scrolls. Under a native header this holds for an opaque bar only
+scroll view, so large text still scrolls. Under a native header this holds for an opaque bar only,
+which on iOS 26 takes `headerTransparent: false`
 ([Native headers](screen-layout.md#native-headers)). Under a large title or a transparent bar, leave
 `scrolls` at its default: the state stands at the top of the content, at its own height.
 
@@ -95,6 +96,10 @@ content `grow` to centre the state in the whole list.
 />
 ```
 
+Under a large title or a transparent bar, the whole list runs under the bar: a state centred by
+`grow` sits low, and the list scrolls by about the bar's height. Without `grow` the state stands at
+the top of the content.
+
 A list under a search field needs `keyboardShouldPersistTaps="handled"`: with React Native's default,
 the list takes the first tap to hide the keyboard, before the state's action sees it.
 
@@ -102,6 +107,12 @@ the list takes the first tap to hide the keyboard, before the state's action see
 
 The state is a scroll view: where its room is less than its content, as at the accessibility text
 sizes, the person scrolls to the actions. The texts grow with Dynamic Type, with no cap.
+
+- The title grows as an iOS `title2` does, more slowly than the body, so at the accessibility sizes
+  iOS breaks fewer long words in two. `dynamicTypeRamp` on `ScreenState.Title` picks another text
+  style.
+- The actions take the Package's [`Button`](buttons-and-icons.md#button), which grows with a label
+  that wraps. A button of a fixed height cuts its label off.
 
 ## QueryScreenState
 
@@ -191,11 +202,23 @@ export function RemarksList({ search }: { search: string }) {
 ### A list that fills the screen
 
 In [`scrolls="child"`](screen-layout.md#scrolling), the list is the screen's scroll view. A notice
-ahead of it would lie under a large title or a transparent bar, so the list places it:
+ahead of it would lie under a large title or a transparent bar, so the list places it.
+
+The list draws the empty state too, as its `ListEmptyComponent`, so the notice stays with it:
+`isEmpty` answers `false`. The `empty` prop would put the notice ahead of its form.
+
+The other forms stand outside the list, so what needs the screen's insets takes them from a scroll
+view of its own:
+
+- A `loading` form of plain views gets no inset and no gutter from the screen, so it always does.
+- A `ScreenState` form does under a large title or a transparent bar, where one that fills the screen
+  rests centred on one visit and about the bar's height lower on another. Elsewhere it stays
+  unwrapped, and centred.
 
 ```tsx
 // src/modules/remarks/all-remarks.tsx
 import { QueryScreenState, useScreenScroll } from "@byarcadia-app/ui";
+import type { ReactNode } from "react";
 import Animated from "react-native-reanimated";
 
 import { useRemarks } from "@/db/hooks/use-remarks";
@@ -203,17 +226,31 @@ import { useRemarks } from "@/db/hooks/use-remarks";
 import { remarksForms } from "./remarks-forms";
 import { renderRemark } from "./render-remark";
 
+// This screen is under a large title.
+function UnderTheBar({ children }: { children: ReactNode }) {
+  const scroll = useScreenScroll();
+
+  return <Animated.ScrollView {...scroll}>{children}</Animated.ScrollView>;
+}
+
 export function AllRemarks() {
   const scroll = useScreenScroll();
   const remarks = useRemarks("");
 
   return (
-    <QueryScreenState {...remarksForms} query={remarks} noticePlacement="content">
+    <QueryScreenState
+      {...remarksForms}
+      isEmpty={() => false}
+      loading={<UnderTheBar>{remarksForms.loading}</UnderTheBar>}
+      failed={(retry) => <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>}
+      query={remarks}
+      noticePlacement="content">
       {(rows, notice) => (
         <Animated.FlatList
           data={rows}
           renderItem={renderRemark}
           ListHeaderComponent={notice}
+          ListEmptyComponent={remarksForms.empty}
           {...scroll}
         />
       )}
@@ -222,5 +259,4 @@ export function AllRemarks() {
 }
 ```
 
-`remarksForms` holds the other props of the example above. The `empty` form takes no notice, so the
-notice stands ahead of it.
+`remarksForms` holds the other props of the example above, its `empty` a `ScreenState` element.

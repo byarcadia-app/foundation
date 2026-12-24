@@ -427,6 +427,21 @@ describe("ScreenLayout under the screen", () => {
     expect(paddingAround("content")).toEqual(["px-4", "pb-8"]);
   });
 
+  test("under a native header a screen that stays still takes no top inset and keeps its bottom one", async () => {
+    const app = await launchApp({ insets: { top: 59 } });
+
+    await app.renderInApp(
+      <app.headerShownContext value>
+        <app.ui.ScreenLayout padding="standalone" scrolls={false}>
+          <span data-testid="content" />
+        </app.ui.ScreenLayout>
+      </app.headerShownContext>,
+    );
+
+    // An opaque bar puts the screen below itself, so the status bar's inset would pad it twice.
+    expect(paddingAround("content")).toEqual(["px-4", "pb-safe-offset-8"]);
+  });
+
   test("under a native header the content keeps its own height, which iOS's insets add to", async () => {
     const app = await launchApp();
 
