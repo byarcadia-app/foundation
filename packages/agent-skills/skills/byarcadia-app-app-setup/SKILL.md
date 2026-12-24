@@ -14,8 +14,8 @@ covers what a copy cannot: decisions, accounts and keys.
 ## Who does what
 
 The **dev** decides, owns every account and types every key. The **agent** runs the commands and
-edits the app's files. What creates something outside the machine, or changes the dev's own
-settings, waits for the dev's yes.
+edits the app's files. Past `pnpm new-app` itself, whatever creates something outside the machine,
+or changes the dev's own settings, waits for the dev's yes.
 
 A secret stays out of the conversation: name the variable and where it goes, and ask only whether it
 is in. Leave `.env.local` unread. If the dev pastes a secret anyway, say so and ask them to replace
@@ -36,8 +36,9 @@ it.
 
 Ask for all four at once:
 
-- **Folder**: where the app goes, outside foundation, a path that does not exist. Its name is
-  lowercase words joined by hyphens, and becomes the slug, the URL scheme and the storage keys.
+- **Folder**: where the app goes, outside foundation, a path that does not exist, a relative one
+  counted from foundation's root. Its name is lowercase words joined by hyphens, the first opening
+  with a letter, and becomes the slug, the URL scheme and the storage keys.
 - **Display name**: by default the folder's words with capitals, at most 30 characters.
 - **Bundle id**: by default `com.byarcadia.` and the words joined. App Store Connect keeps it for
   good from the first uploaded build.
@@ -83,8 +84,8 @@ Done when the quality gate's run of that push is green (`gh run watch`).
 ## 5. EAS project
 
 The dev runs `pnpm dlx eas-cli init` in the app, signed in to their Expo account. `app.config.ts` is
-code, which EAS cannot edit: add `owner` and `extra.eas.projectId` from the command's output. Done
-when `pnpm dlx eas-cli project:info` names the project.
+code, which EAS cannot edit: add `extra.eas.projectId` from the command's output, and as `owner`
+the account it made the project in. Done when `pnpm dlx eas-cli project:info` names the project.
 
 ## 6. Sentry, and PostHog
 
@@ -98,12 +99,12 @@ takes its host in `src/infra/analytics/index.ts`.
 
 ## 7. Keys
 
-The dev types each one into `.env.local`, a copy of `.env.example`, and into the EAS environments of
-the Expo dashboard:
+The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
+environments of the Expo dashboard:
 
 | variable                      | value                                             | `.env.local` | EAS environments                 | visibility |
 | ----------------------------- | ------------------------------------------------- | ------------ | -------------------------------- | ---------- |
-| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name                            | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally     | yes          | development, preview, production | plaintext  |
 | `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                           | yes          | development, preview, production | plaintext  |
 | `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…` | yes          | development, preview, production | plaintext  |
 | `SENTRY_AUTH_TOKEN`           | the organization auth token                       | no           | preview, production              | secret     |
@@ -120,7 +121,7 @@ This step waits for the app's record in App Store Connect, so it may come well a
   App Store Connect API key.
 - `eas.json` takes the record's Apple ID as `submit.production.ios.ascAppId`.
 - `node_modules/@byarcadia-app/scripts/README.md` holds the `store` scripts for `package.json` and
-  the shape of each file under `store/`. `pnpm store:listing --pull` writes the Listing's fields
+  what each file under `store/` holds. `pnpm store:listing --pull` writes the Listing's fields
   from the record.
 - `store/pricing/prices.json` holds the dev's prices. A free app that sells an in-app purchase names
   it as `inAppPurchase`, so the prices are the purchase's and the app stays free.
@@ -129,5 +130,6 @@ This step waits for the app's record in App Store Connect, so it may come well a
 
 ## Done
 
-Go down the table and report each row as done, or as what is left for the dev, with the exact place
-or command.
+Steps 5 to 8 edit the app after its first push: with `pnpm check` green, they land on a branch
+through a pull request, since the app protects `main`. Then go down the table and report each row as
+done, or as what is left for the dev, with the exact place or command.
