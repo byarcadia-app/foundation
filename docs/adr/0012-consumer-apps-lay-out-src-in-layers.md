@@ -50,7 +50,7 @@ An app that already has a layout of its own keeps it. Grateful Me does not move 
 - **Any module imports any other.** The Layers alone would hold, but the graph between modules would grow with nothing to show it, and a cycle could form unseen.
 - **An `index.ts` in every Layer**, `shared/` and `providers/` included. Every import would read the same, at the cost of loading every hook, helper and component of `shared/` for one of them.
 - **An `AGENTS.md` in every Layer and module**. Each folder explains itself, and the files repeat what the code and this record already say, so an agent reads more and the copies drift apart.
-- **A starter each app copies**, with the folders in place. ADR 0013 rules it out: a fix to a copied file has to reach each copy by hand.
+- **A starter alone**, with the folders in place and no rule that holds them. The Starter of ADR 0022 gives a new app its folders on the first day, and only the lint keeps them after it.
 
 ## Consequences
 

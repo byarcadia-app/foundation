@@ -40,6 +40,10 @@ _Avoid_: shared module, internal package
 The byArcadia Expo app whose code Packages and Tools are extracted from: Daylight Arc, a private repository. A README names its commit as plain text, without a link. Once a unit is released, it removes its own copy and installs the unit.
 _Avoid_: reference app, example app, donor app
 
+**Starter**:
+The bare Consumer App under `starter/` that a new app is copied from: config, CI, the root layout, `infra/`, the database wiring, the Locales, the agent docs and one empty screen. It is private, installs the Packages from the workspace and holds no feature.
+_Avoid_: example app, template, skeleton, boilerplate
+
 **Gate**:
 The command `pnpm check`, `dw-sdlc gate`, that CI runs on every pull request. Its Steps run in order and the first failure stops it; its Checks then judge the tree. The `gate` key of `.ai/agentic.config.json` declares it, and `docs/contributing/commands.md` lists both.
 _Avoid_: CI, quality gate, lint
@@ -59,6 +63,10 @@ _Avoid_: dirty tree, stale output
 **Primitive**:
 An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/` and `tools/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
 _Avoid_: component, feature, module
+
+**Screen State**:
+What a screen shows in place of its content, under one name on the Board, in the spec and in code: loading, empty, no results, failed, offline, no permission, working or locked.
+_Avoid_: placeholder, empty view, error page
 
 **Lifetime unlock**:
 A one-time purchase that grants the app's entitlement with no end date. A purchase that is used up, such as a pack of credits, is not one.
