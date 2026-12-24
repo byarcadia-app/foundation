@@ -1,6 +1,6 @@
 import { AnimatedRef, ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
 import { ComponentType, Context, ReactElement, ReactNode, RefObject } from "react";
-import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, View, ViewInstance, ViewProps } from "react-native";
+import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, TextProps, View, ViewInstance, ViewProps } from "react-native";
 import { ThemeName } from "uniwind";
 import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
 import * as z from "zod/mini";
@@ -1055,6 +1055,26 @@ type ScrollHeaderProps = {
  * ended by a hairline, and a title that arrives with it over the row.
  */
 export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+/** `className` paints the scroll view; `contentContainerClassName` lays the parts out. */
+type ScreenStateProps = ScrollViewProps;
+type ScreenStateDrawingProps = ViewProps;
+type ScreenStateTitleProps = TextProps;
+type ScreenStateDescriptionProps = TextProps;
+type ScreenStateActionsProps = ViewProps;
+/**
+ * The look of a Screen State, such as empty or failed, from the app's own parts. It goes in a
+ * screen's `ScreenLayout`, which takes the insets, or in a part of one, such as a list's
+ * `ListEmptyComponent`, and it scrolls where its content is taller than its room.
+ */
+export declare const ScreenState: ((props: ScreenStateProps) => ReactNode) & {
+  /** VoiceOver skips the drawing and everything in it. */
+  Drawing: (props: ScreenStateDrawingProps) => ReactNode;
+  /** VoiceOver reads the title as a heading. */
+  Title: (props: ScreenStateTitleProps) => ReactNode;
+  Description: (props: ScreenStateDescriptionProps) => ReactNode;
+  /** The app's buttons, stacked and centred. */
+  Actions: (props: ScreenStateActionsProps) => ReactNode;
+};
 /** The colours of a switch that is off, each a palette token, as `usePaletteColor` takes it. */
 type SwitchOffColors = {
   track?: PaletteToken | undefined;
@@ -1403,4 +1423,4 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };

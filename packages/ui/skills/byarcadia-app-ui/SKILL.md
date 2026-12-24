@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, or a crash screen; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes, moves something by a spring or animates an entrance, work in progress or a success; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, a crash screen, or an empty, failed or other Screen State; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes, moves something by a spring or animates an entrance, work in progress or a success; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -25,6 +25,8 @@ Take the Package's export in place of code of the app's own:
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,
   `UsageSwitch` and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
+- An empty, failed or other Screen State, on a screen or in a list: `ScreenState`, not a centred
+  `View` of the app's own.
 - A haptic: `createHaptics`, not `expo-haptics`; the colour scheme: `createColorScheme`, not
   `Uniwind.setTheme`.
 - Reduce Motion, Reduce Transparency, large text and springs: `useReduceMotion`,
@@ -127,9 +129,7 @@ Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
 Install HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says,
-then the packages of Install. The Package never imports `expo-glass-effect`,
-`expo-haptics`, `expo-symbols` or `expo-blur`
-([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+then the packages of Install.
 `react-native-keyboard-controller` is native: rebuild the development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
@@ -193,6 +193,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
 - [`references/color-scheme.md`](references/color-scheme.md): open it when the app adds a colour scheme picker, reads the scheme, calls `Uniwind.setTheme`, or reads a palette colour for a native prop.
 - [`references/accessibility.md`](references/accessibility.md): open it when the app gates motion or glass on Reduce Motion or Reduce Transparency, or renders `ReduceMotionBridge`.
+- [`references/screen-states.md`](references/screen-states.md): open it when a screen, or a part of one such as a list, shows an empty, failed, offline, locked or other Screen State in place of its content.
 - [`references/swipe-pager.md`](references/swipe-pager.md): open it when the app adds pages a person swipes through, or a view on such a page that keeps its own touches.
 - [`references/dynamic-type-and-springs.md`](references/dynamic-type-and-springs.md): open it when a screen lays out differently at the accessibility text sizes, stacks a row's values, or moves something by a spring.
 - [`references/motions.md`](references/motions.md): open it when the app adds an entrance, a loop for work in progress or a success motion.

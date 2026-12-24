@@ -40,9 +40,7 @@ Reanimated 4 brings `react-native-worklets`, HeroUI Native the gesture handler.
 Install HeroUI Native and Uniwind as
 [HeroUI's guide](https://heroui.com/docs/native/getting-started/quick-start) says, Reanimated as its
 [guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says,
-then the packages of Install. The Package never imports `expo-glass-effect`,
-`expo-haptics`, `expo-symbols` or `expo-blur`
-([ADR 0007](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+then the packages of Install.
 `react-native-keyboard-controller` is native: rebuild the development build.
 
 Import the stylesheet beside HeroUI's, so Uniwind compiles the classes the Package uses:
@@ -107,6 +105,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
 | `ScrollHeader` | Blurs a header over content. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
+| `ScreenState` | Draws a Screen State from parts. | [state] |
 | `IconButton` | Draws a glass icon button. | [btn] |
 | `CapsuleButton` | Draws a glass word button. | [btn] |
 | `GlassChromeDisc` | Draws the bare glass disc. | [btn] |
@@ -168,6 +167,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
 [opts]: skills/byarcadia-app-ui/references/native-options.md
+[state]: skills/byarcadia-app-ui/references/screen-states.md
 [btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
 [alert]: skills/byarcadia-app-ui/references/alerts-and-writes.md
 [set]: skills/byarcadia-app-ui/references/settings.md
