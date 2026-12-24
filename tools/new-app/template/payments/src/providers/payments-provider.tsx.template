@@ -1,0 +1,18 @@
+import { PaymentsProvider as Provider } from "@byarcadia-app/payments";
+import type { ReactNode } from "react";
+
+import { ENTITLEMENT, purchases, reportPayments } from "@/infra/payments";
+
+/** RevenueCat for every screen: the entitlement, the offerings, a purchase and a restore. */
+export function PaymentsProvider({ children }: { children: ReactNode }) {
+  return (
+    <Provider
+      purchases={purchases}
+      entitlementName={ENTITLEMENT}
+      callbacks={{
+        onError: reportPayments,
+      }}>
+      {children}
+    </Provider>
+  );
+}

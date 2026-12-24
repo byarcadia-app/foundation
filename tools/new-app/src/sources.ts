@@ -36,6 +36,10 @@ export function show(root: string, ref: string, file: string): string {
   return outputOf("git", ["show", `${ref}:${file}`], root).toString("utf8");
 }
 
+export function holds(root: string, ref: string, file: string): boolean {
+  return git(root, ["ls-tree", "--name-only", ref, "--", file]) !== "";
+}
+
 export function manifestAt(root: string, ref: string, dir: string): Manifest {
   const file = dir === "." ? "package.json" : `${dir}/package.json`;
   return parseManifest(manifestSchema, file, show(root, ref, file));

@@ -4,17 +4,28 @@ import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { newApp } from "./new-app.ts";
 import type { Options } from "./new-app.ts";
+import { paymentsModels } from "./options.ts";
 import { runner } from "./process.ts";
 import { describe } from "./release.ts";
 import { setUp, setupSteps } from "./setup.ts";
 
-/** Where the dev puts what the command never asks for. */
-function keyNotice(app: string): string {
+/** Where the dev puts the PostHog key, which the command never asks for. */
+function analyticsNotice(app: string): string {
   return [
     `Analytics stays off until the app has its PostHog project key:`,
     `  ${app}/.env.local: EXPO_PUBLIC_POSTHOG_API_KEY, as .env.example names it`,
     `  each EAS environment that eas.json builds in: the same variable`,
     `It sends to https://eu.i.posthog.com, which src/infra/analytics/index.ts sets.`,
+  ].join("\n");
+}
+
+/** Where the dev puts the RevenueCat key, and finds what to create for it. */
+function paymentsNotice(app: string): string {
+  return [
+    `The app sells nothing until it has its RevenueCat key and its products:`,
+    `  ${app}/.env.local: EXPO_PUBLIC_REVENUECAT_KEY, as .env.example names it`,
+    `  each EAS environment that eas.json builds in: the same variable, a Test Store key in development only`,
+    `  ${app}/docs/agents/payments.md: the products and the offerings to create`,
   ].join("\n");
 }
 
@@ -28,11 +39,18 @@ function parse(args: string[]): Options | undefined {
         name: { type: "string" },
         "bundle-id": { type: "string" },
         analytics: { type: "boolean" },
+        payments: { type: "string" },
       },
     });
     const [path] = positionals;
     return positionals.length === 1 && path !== undefined
-      ? { path, name: values.name, bundleId: values["bundle-id"], analytics: values.analytics }
+      ? {
+          path,
+          name: values.name,
+          bundleId: values["bundle-id"],
+          analytics: values.analytics,
+          payments: values.payments,
+        }
       : undefined;
   } catch {
     return undefined;
@@ -48,7 +66,10 @@ function run(options: Options): number {
   const analytics = options.analytics === true;
   const left = setUp(app, setupSteps({ analytics }), runner(root));
   if (analytics) {
-    console.log(keyNotice(app));
+    console.log(analyticsNotice(app));
+  }
+  if (options.payments !== undefined) {
+    console.log(paymentsNotice(app));
   }
   if (left.length === 0) {
     console.log(`${app} is ready.`);
@@ -62,7 +83,7 @@ function run(options: Options): number {
 }
 
 runCli({
-  usage: "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]",
+  usage: `Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments ${paymentsModels.join("|")}]`,
   parse,
   run,
   errorPrefix: "new-app: ",

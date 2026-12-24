@@ -1,0 +1,48 @@
+import type { PaymentsEvent } from "@byarcadia-app/payments";
+
+import { track } from "@/infra/analytics";
+
+/**
+ * The provider's `onTrackEvent`: hands each event to the app's registry. A restore outside the
+ * paywalls adds its source here, as `PaymentsEvent<"settings">`, and to `source` in the registry.
+ */
+export function trackPayments(...[name, params]: PaymentsEvent): void {
+  switch (name) {
+    case "paywall_subscription_type_changed":
+      track(name, params);
+      break;
+    case "paywall_purchase_package":
+      track(name, params);
+      break;
+    case "paywall_purchase_success":
+      track(name, params);
+      break;
+    case "paywall_purchase_pending":
+      track(name, params);
+      break;
+    case "paywall_purchase_cancelled":
+      track(name, params);
+      break;
+    case "paywall_purchase_failed":
+      track(name, params);
+      break;
+    case "paywall_close_button_pressed":
+      track(name, params);
+      break;
+    case "paywall_terms_pressed":
+      track(name, params);
+      break;
+    case "paywall_privacy_pressed":
+      track(name, params);
+      break;
+    case "restore_purchases":
+      track(name, params);
+      break;
+    case "restore_purchases_success":
+      track(name, params);
+      break;
+    case "restore_failed":
+      track(name, params);
+      break;
+  }
+}

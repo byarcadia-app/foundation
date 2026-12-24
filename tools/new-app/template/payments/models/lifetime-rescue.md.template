@@ -1,0 +1,28 @@
+# Payments
+
+The app sells a Lifetime unlock, and the same unlock cheaper as a rescue offer: `pnpm new-app` made it with `--payments lifetime-rescue`. Read this before you create the products, draw or build the paywall, or gate a feature. The `byarcadia-app-payments` skill holds the API and the steps in App Store Connect and RevenueCat; this doc holds what this app sells.
+
+## What to create
+
+The app finds each product by its offering and its package, never by its id. Every product grants the entitlement `Pro`: `usePayments().isPro` gates a feature.
+
+| offering  | package                  | product in App Store Connect | read as                              |
+| --------- | ------------------------ | ---------------------------- | ------------------------------------ |
+| `default` | Lifetime, `$rc_lifetime` | a Non-Consumable             | `useOfferings().lifetimeOffer`       |
+| `rescue`  | Lifetime, `$rc_lifetime` | a cheaper Non-Consumable     | `useOfferings().rescueLifetimeOffer` |
+
+The full prices go in `store/pricing/prices.json` and the cheaper ones in `store/pricing/offer.json`, each with its product's App Store Connect id as `inAppPurchase`. The offer's file names the full price's as `fullPrice`.
+
+## The paywall
+
+The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app.
+
+The main paywall:
+
+- **Buy**: `purchase(lifetimeOffer, "lifetime")` of `usePurchaseFlow<"paywall">("paywall")`.
+- **Restore, close, Terms and Privacy**: `usePaywall({ variant: "main" })`. Its `handlePurchasePackage` buys a monthly or an annual plan, so this app never calls it.
+
+The rescue paywall:
+
+- `usePaywall({ variant: "rescue", rescueOffer: rescueLifetimeOffer })` buys, restores, closes and opens Terms and Privacy.
+- `rescueLifetimeDiscountPercentage` is what it saves over the main one, `undefined` when it saves nothing: show no rescue offer then.

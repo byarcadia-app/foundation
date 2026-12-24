@@ -1,0 +1,77 @@
+[
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { ErrorBoundary } from \"@/infra/error-reporting\";\n",
+    "becomes": "import { ErrorBoundary } from \"@/infra/error-reporting\";\nimport { configurePayments } from \"@/infra/payments\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { QueryProvider } from \"@/providers/query-provider\";\n",
+    "becomes": "import { PaymentsProvider } from \"@/providers/payments-provider\";\nimport { QueryProvider } from \"@/providers/query-provider\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "();\n\nexport default function RootLayout() {\n",
+    "becomes": "();\nconfigurePayments();\n\nexport default function RootLayout() {\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "    <UiProviders>\n",
+    "becomes": "    <UiProviders>\n      <PaymentsProvider>\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "    </UiProviders>\n",
+    "becomes": "      </PaymentsProvider>\n    </UiProviders>\n"
+  },
+  {
+    "file": "src/config/env.ts",
+    "at": "  })\n  .parse({\n",
+    "becomes": "    // The public iOS key, or the Test Store key of a development build.\n    revenueCatKey: z\n      .string()\n      .regex(/^(?:appl|test)_\\w+$/)\n      .optional()\n      .catch(undefined),\n  })\n  .parse({\n"
+  },
+  {
+    "file": "src/config/env.ts",
+    "at": "  });\n",
+    "becomes": "    revenueCatKey: process.env.EXPO_PUBLIC_REVENUECAT_KEY,\n  });\n"
+  },
+  {
+    "file": "src/config/env.test.ts",
+    "at": "it(\"reads a malformed or empty value as unset and keeps the other key\", async () => {\n",
+    "becomes": "it(\"takes RevenueCat's public key and a Test Store key, never a secret one\", async () => {\n  const keyOf = async (key: string) =>\n    (await envOf({ EXPO_PUBLIC_REVENUECAT_KEY: key })).revenueCatKey;\n\n  expect(await keyOf(\"appl_madeup\")).toBe(\"appl_madeup\");\n  expect(await keyOf(\"test_madeup\")).toBe(\"test_madeup\");\n  expect(await keyOf(\"sk_madeup\")).toBeUndefined();\n});\n\nit(\"reads a malformed or empty value as unset and keeps the other key\", async () => {\n"
+  },
+  {
+    "file": ".env.example",
+    "at": "EXPO_PUBLIC_SENTRY_DSN=\n",
+    "becomes": "EXPO_PUBLIC_SENTRY_DSN=\n\n# RevenueCat public iOS key: appl_<...>, or in a development build the Test Store key: test_<...>.\n# The app sells nothing without it.\nEXPO_PUBLIC_REVENUECAT_KEY=\n"
+  },
+  {
+    "file": "src/infra/error-reporting/operation.ts",
+    "at": "import type { UiOperation } from \"@byarcadia-app/ui\";\n",
+    "becomes": "import type { PaymentsOperation } from \"@byarcadia-app/payments\";\nimport type { UiOperation } from \"@byarcadia-app/ui\";\n"
+  },
+  {
+    "file": "src/infra/error-reporting/operation.ts",
+    "at": "  // What `ui` reports: haptics, accessibility reads and links.\n",
+    "becomes": "  // The start of RevenueCat, and the names `payments` gives its own operations.\n  | \"payments.configure\"\n  | `payments.${PaymentsOperation}`\n  // What `ui` reports: haptics, accessibility reads and links.\n"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "at": "    \"react-native-mmkv\": \"src/infra/storage/\",\n",
+    "becomes": "    \"react-native-mmkv\": \"src/infra/storage/\",\n    \"react-native-purchases\": \"src/infra/payments/\",\n"
+  },
+  {
+    "file": ".ai/primitives.json",
+    "at": "    {\n      \"id\": \"infra-storage\",\n",
+    "becomes": "    {\n      \"id\": \"infra-payments\",\n      \"name\": \"Payments\",\n      \"group\": \"infra\",\n      \"summary\": \"RevenueCat configured once, the entitlement, its provider and the failures the app reports\",\n      \"code\": [\"src/infra/payments\", \"src/providers/payments-provider.tsx\"],\n      \"docs\": [\"docs/agents/payments.md\"]\n    },\n    {\n      \"id\": \"infra-storage\",\n"
+  },
+  {
+    "file": "AGENTS.md",
+    "at": "i18next (en, de, pl) and Sentry.",
+    "becomes": "i18next (en, de, pl), Sentry and RevenueCat."
+  },
+  {
+    "file": "AGENTS.md",
+    "at": "| add a Step or a Check, fix a failing one,",
+    "becomes": "| what the app sells: its products and offerings, the paywall, a purchase, a restore, a gated feature | `docs/agents/payments.md` |\n| add a Step or a Check, fix a failing one,"
+  }
+]

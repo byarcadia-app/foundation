@@ -111,6 +111,6 @@ test("a Starter that lost a line analytics goes in at is named, and writes nothi
 
   expect(() => {
     newApp(root, { path: app, analytics: true });
-  }).toThrow("starter/src/app/_layout.tsx does not hold");
+  }).toThrow("src/app/_layout.tsx of the new app does not hold");
   expect(existsSync(app)).toBe(false);
 });

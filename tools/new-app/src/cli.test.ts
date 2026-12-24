@@ -12,7 +12,7 @@ import { cleanEnv } from "./process.ts";
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 
 const usage =
-  "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics]\n";
+  "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments lifetime|lifetime-rescue|subscription|subscription-rescue]\n";
 
 function run(root: string, ...args: string[]): { status: number | null; stderr: string } {
   const { status, stderr } = spawnSync(process.execPath, [cli, ...args], {
@@ -23,8 +23,26 @@ function run(root: string, ...args: string[]): { status: number | null; stderr: 
   return { status, stderr };
 }
 
-test.each([[[]], [["a", "b"]], [["--help"]], [["a", "--name"]]])("%j prints the usage", (args) => {
+test.each([
+  [[]],
+  [["a", "b"]],
+  [["--help"]],
+  [["a", "--name"]],
+  [["a", "--payments"]],
+  [["a", "--payments", "--analytics"]],
+])("%j prints the usage", (args) => {
   expect(run(repository(), ...args)).toEqual({ status: 2, stderr: usage });
+});
+
+test("an unknown way to earn fails with the values, and writes nothing", () => {
+  const app = join(directory(), "daylight-arc");
+
+  expect(run(repository(), app, "--payments", "credits")).toEqual({
+    status: 1,
+    stderr:
+      'new-app: "credits" is no value of --payments: lifetime, lifetime-rescue, subscription or subscription-rescue\n',
+  });
+  expect(existsSync(app)).toBe(false);
 });
 
 test("a refusal fails with its reason, and writes nothing", () => {
@@ -109,9 +127,21 @@ test("with --analytics, says where the project key goes and asks for nothing", (
   expect(stdout).toContain("EXPO_PUBLIC_POSTHOG_API_KEY");
 });
 
-test("without it, says nothing of a key", () => {
+test("with --payments, says where the RevenueCat key goes and which doc lists the products", () => {
+  const app = join(directory(), "daylight-arc");
+
+  const { status, stdout } = made(app, "--payments", "lifetime");
+
+  expect(status).toBe(0);
+  expect(stdout).toContain(`${app}/.env.local`);
+  expect(stdout).toContain("EXPO_PUBLIC_REVENUECAT_KEY");
+  expect(stdout).toContain(`${app}/docs/agents/payments.md`);
+  expect(stdout).not.toContain("POSTHOG");
+});
+
+test("without an option, says nothing of a key", () => {
   const { status, stdout } = made(join(directory(), "daylight-arc"));
 
   expect(status).toBe(0);
-  expect(stdout).not.toContain("POSTHOG");
+  expect(stdout).not.toContain("_KEY");
 });
