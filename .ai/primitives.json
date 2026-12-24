@@ -1399,6 +1399,17 @@
       ]
     },
     {
+      "id": "agent-skills-copy",
+      "name": "The byarcadia-app-copy skill",
+      "group": "agent-skills",
+      "summary": "A review of an app's words in every Locale: the app, its listing and its store images, one table each",
+      "code": ["packages/agent-skills/skills/byarcadia-app-copy"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-copy",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",
