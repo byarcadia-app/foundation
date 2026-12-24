@@ -6,7 +6,8 @@ description: "@byarcadia-app/agent-skills: takes the dev's rough list of remarks
 # Feedback: from remarks to verdicts
 
 A **round** is one list of remarks. It lives as one issue in the app's tracker, the **round issue**,
-because the verdict comes sessions later, when this conversation is gone.
+because the verdict comes sessions later, when this conversation is gone. A **Board** is the drawn
+design of a screen.
 
 Two moments start this skill:
 
@@ -15,8 +16,8 @@ Two moments start this skill:
 
 Until the dev starts a ticket, a round changes no code and no Board: what it decides lands in the
 issues, and the terms and decision records `domain-modeling` writes are committed as the app's
-workflow doc says. The app's `AGENTS.md` routes to
-its spec, its Boards, its design rules, its issue tracker and its simulator doc.
+workflow doc says. The app's `AGENTS.md` routes to its spec, its Boards, its design rules, its issue
+tracker, its triage labels and its simulator doc.
 
 ## 1. The list
 
@@ -62,8 +63,8 @@ number has all three, and "none" in the other screens means you looked at each.
 
 What research leaves open is the dev's to decide: a look with two good answers, a remark that goes
 against a decision, two remarks that pull apart, a Screen State no one decided. Call the Skill tool
-for `grilling` and for `domain-modeling`, and ask only that, by the number of the remark. In the same
-round, ask once whether the proposals for the other numbers stand.
+for `grilling` and for `domain-modeling`, and ask only that, by the number of the remark. With those
+questions, ask once whether the proposals for the other numbers stand.
 
 The step is done when the dev has confirmed what happens to every remark.
 
@@ -79,9 +80,9 @@ With that confirmed, record it:
    each remark, its number, the remark in words, the screens and states it holds on, the Board, the
    cause, what was decided, and **what a screenshot shows once it is fixed**. Where no screenshot can
    show it, such as a haptic or a print on paper, write the step the dev does by hand instead. A
-   remark that went to Foundation links its issue and says what the app's half is; one the dev
-   dropped says so. The body ends with the rules for its tickets, below, since a later session cuts
-   or builds them from this issue alone.
+   remark that went to Foundation links its issue and says what the app's half is. One the dev
+   dropped says so, and so does one that was not there after all. The body ends with the
+   rules for its tickets, below, since a later session cuts or builds them from this issue alone.
 
 ```md
 ## Rules for the tickets
@@ -89,9 +90,10 @@ With that confirmed, record it:
 - A ticket names the numbers of the remarks it settles, and every remark still open here is in one.
 - Remarks with one cause share a ticket, which covers every screen listed for them.
 - A ticket that changes how a screen looks changes its Board and the code in one pull request, with
-  the spec and the app's design rules where they say otherwise. A Board and its code are never two
-  tickets.
-- The app's half of a remark filed in Foundation is a ticket that waits for the fixed Package.
+  the spec where it says otherwise. A new rule or exception of this app joins its design rules there.
+- The app's half of a remark filed in Foundation is a ticket blocked by that issue. Its first
+  criterion is that the app installs the released Package with the fix: until that release is on npm,
+  the ticket does not start, even when the issue is closed.
 ```
 
 The step is done when every number of the list stands in the round issue.
@@ -129,8 +131,8 @@ Whoever built a fix sees the fix, not the screen, so a fresh agent judges it.
    a step by hand, or with a state the agent could not reach, takes its verdict from the dev: list
    the step to do.
 5. Show the dev every remark of the round by its number, with its verdict, its screenshots and, where
-   it is not "fixed", what is left. Comment the same table on the round issue, with the screenshots
-   in words.
+   it is not "fixed", what is left. A dropped, waiting or Foundation remark shows that in place of a
+   verdict. Comment the same table on the round issue, with the screenshots in words.
 
 When every remark is fixed, dropped, or filed in Foundation with no half left in the app, close the
 round issue. Otherwise it stays open, and `/to-tickets <round issue>` cuts tickets for what is partly

@@ -94,7 +94,7 @@ agent the dev hands the list to:
 - after the merge a fresh agent answers fixed, partly or not fixed for each remark, on screenshots.
 
 It asks through the `grilling` and `domain-modeling` skills and ends by naming `/to-tickets`, which
-only the dev starts. The app has all three from the Starter.
+only the dev starts. An app copied from the Starter has all three.
 
 ### byarcadia-app-stack-rules
 
