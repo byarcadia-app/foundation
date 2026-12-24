@@ -1,0 +1,19 @@
+# Gate
+
+`pnpm check` is `dw-sdlc gate`: the Steps of `gate.steps` in `.ai/agentic.config.json` in order, then the Checks of `gate.checks`. A Step that changes a file git tracks or would track fails as Drift: commit what it wrote. Read this before you add a Step or a Check, and when CI is red.
+
+- A Step joins once what it checks exists, so the Gate never passes over an empty folder: `drizzle-kit check` comes with the first table (`docs/agents/database.md`), a check of store data with its first file.
+- `pnpm acknowledgements:check` fails until `assets/acknowledgements/licences.json` holds what the app ships: run `pnpm acknowledgements` after the first install and after a dependency change, and commit the list. A direct dependency that does not ship goes into `unshipped` of `project.json` beside it. A package that ships no licence text takes the standard one, `standard/<SPDX id>.txt` there.
+- `pnpm skills:sync` writes `skills-lock.json` and the stack's skills in `.agents/skills/`.
+- A test covers pure logic that earns it; screens, providers, wiring and routes have none. It lives beside its code as `*.test.ts` under `src/`.
+
+## CI
+
+| workflow                    | runs                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `quality-gate.yaml`         | `pnpm check` and a secrets scan on a ready pull request; `pnpm check` on a direct push |
+| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`                                              |
+| `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                 |
+| `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills     |
+
+Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again.

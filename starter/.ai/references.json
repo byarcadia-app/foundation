@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/references.schema.json",
+  "version": 1,
+  "references": [
+    {
+      "dir": "foundation",
+      "repository": "https://github.com/byarcadia-app/foundation",
+      "ref": "main",
+      "skip": [".claude", ".agents", ".ai", "starter"],
+      "what": "byArcadia's pnpm monorepo of the `@byarcadia-app/*` Packages and Tools this app installs: each one's README and source, and in `docs/adr/` the decisions of the stack",
+      "when": "a Package's skill does not answer how it behaves, or a stack rule needs its reason"
+    }
+  ]
+}

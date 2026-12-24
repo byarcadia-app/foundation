@@ -1,0 +1,28 @@
+# src
+
+The app's code, in the Layers of [foundation ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md), which lint holds through `oxlint.config.mts`. The record holds the reasons, the `index.ts` rules and the pairs of Modules. `pnpm exec dw-sdlc primitives --paths <file>` names the Primitive of a file and the docs to read before you change it.
+
+## The Layers
+
+A folder of the table that `src/` lacks is created with its first file.
+
+| Layer           | holds                                                                               | imports                                              |
+| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `app/`          | Expo Router routes and the root layout                                              | every Layer below                                    |
+| `providers/`    | app-wide React providers; file by file                                              | every Layer below                                    |
+| `modules/<m>/`  | a feature or its product logic, entered through `index.ts`                          | `db`, `shared`, `infra`, `config`, `localization`    |
+| `db/`           | the database, entered through `index.ts`                                            | `infra`, `config`, `localization`                    |
+| `shared/`       | UI, a hook or a helper that two or more Modules use, no product logic; file by file | `infra`, `config`, `localization`                    |
+| `infra/<name>/` | an SDK or a Package wired for the whole app, entered through `index.ts`             | `config`, `localization`, another folder of `infra/` |
+| `config/`       | the env, read only in `env.ts`, and the app's constants                             | nothing                                              |
+| `localization/` | the i18next instance and the en, de and pl bundles                                  | nothing                                              |
+
+## Where a new file goes
+
+A file goes where the code that imports it is, never where its name points.
+
+- Code one Module uses stays in that Module.
+- Product logic stays in `modules/`, even when every screen reads it. In doubt, the Module.
+- A route goes in `app/` and renders a screen its Module exports.
+- A vendor SDK is imported only in the folder that wires it, which `owners` in `oxlint.config.mts` names. A new SDK wired for the whole app joins that map.
+- A new folder of `modules/`, `infra/` or `shared/` gets its Primitive in `.ai/primitives.json`.

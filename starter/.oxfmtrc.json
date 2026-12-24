@@ -30,10 +30,14 @@
     "ios",
     "android",
     "references",
+    "docs/design/boards",
     "src/db/migrations",
     ".agents",
     ".claude",
     "expo-env.d.ts",
+    "assets/acknowledgements",
+    ".ai/references.json",
+    "CLAUDE.md",
     "pnpm-lock.yaml",
     "skills-lock.json"
   ]

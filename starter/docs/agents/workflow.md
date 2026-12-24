@@ -1,0 +1,42 @@
+# How we work
+
+Read this before you plan a change that touches the design, the spec or a Package, and when you need to know where a piece of knowledge belongs.
+
+## Design before code
+
+1. A screen is drawn on the Canvas, one Board at a time. The Board draws every Screen State of the screen or marks it "does not apply" (the `byarcadia-app-design` skill).
+2. The Board lands in `docs/design/boards/`, and the spec says what the screen does.
+3. The code follows once both are in the repository.
+
+A change that makes a screen look different from its Board draws it on the Canvas too, and imports that Board in the same pull request (`docs/design/README.md`).
+
+## Which source wins
+
+1. an ADR in `docs/adr/`;
+2. the spec, on **what** the app does;
+3. a Board, on **how** it looks: geometry, type, colour and the words on the screen.
+
+A change that contradicts one of them edits it in the same pull request.
+
+## Foundation first
+
+- Reach for a Package before you write code; its skill says how to wire it.
+- A copied file of the Starter is this app's own to change. Behaviour the next byArcadia app would write again belongs in a foundation Package or Tool ([foundation ADR 0022](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0022-a-new-app-is-copied-from-the-starter.md)): file it there.
+
+## Changes and tickets
+
+- One change is one branch and one pull request.
+- A grilling session leaves terms in `GLOSSARY.md`, decisions in `docs/adr/` and tickets in GitHub Issues, never a plan file under `docs/`.
+- A doc describes what the repository holds. What is still to be built is a ticket.
+
+## Where knowledge lives
+
+| question                                   | home                                    |
+| ------------------------------------------ | --------------------------------------- |
+| what a term means                          | `GLOSSARY.md`                           |
+| why a rule, a choice or a constraint holds | `docs/adr/`                             |
+| what a screen does, and its states         | `docs/product/spec/`                    |
+| how a screen looks                         | `docs/design/`                          |
+| how to do a task in the code               | `docs/agents/`, through the Task Router |
+| how a Package is used                      | the Package's skill                     |
+| what is still to be built                  | GitHub Issues                           |

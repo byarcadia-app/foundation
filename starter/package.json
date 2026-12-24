@@ -6,13 +6,21 @@
   "scripts": {
     "start": "APP_VARIANT=development expo start --dev-client",
     "ios": "APP_VARIANT=development expo run:ios",
+    "check": "dw-sdlc gate",
+    "acknowledgements": "bascripts licences",
+    "acknowledgements:check": "bascripts licences --check",
+    "mcp:setup": "bascripts mcp setup",
+    "references:setup": "dw-sdlc references setup",
+    "references:sync": "dw-sdlc references sync",
+    "skills:sync": "bascripts skills sync",
     "generate:types": "bascripts types",
     "lint": "oxlint --type-aware --disable-nested-config",
     "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
     "format": "oxfmt --check --disable-nested-config .",
     "format:fix": "oxfmt --disable-nested-config .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepare": "if [ -z \"$CI\" ] && [ -e .git ]; then pnpm skills:sync || echo 'skills sync failed: rerun pnpm skills:sync' >&2; fi"
   },
   "dependencies": {
     "@byarcadia-app/database": "workspace:*",
@@ -56,6 +64,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@byarcadia-app/agent-skills": "workspace:*",
     "@byarcadia-app/anti-slop": "workspace:*",
     "@byarcadia-app/oxlint-config": "workspace:*",
     "@byarcadia-app/scripts": "workspace:*",
@@ -63,9 +72,11 @@
     "@types/react": "catalog:",
     "babel-plugin-inline-import": "catalog:",
     "babel-preset-expo": "catalog:",
+    "dw-sdlc": "catalog:starter",
     "oxfmt": "catalog:",
     "oxlint": "catalog:starter",
     "oxlint-tsgolint": "catalog:",
+    "skills": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

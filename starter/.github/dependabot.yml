@@ -1,0 +1,65 @@
+version: 2
+updates:
+  # The cooldown is the seven days a dependency waits; the excluded names skip that wait.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+      exclude: ["@byarcadia-app/*", "dw-sdlc"]
+    # A rebase would drop the commit `acknowledgements.yaml` adds: `@dependabot recreate` writes both.
+    rebase-strategy: disabled
+    commit-message:
+      prefix: "chore(deps)"
+    # The Expo SDK pins these, and `pnpm expo install` moves them with the SDK: no update for an exact
+    # pin, a patch for the rest.
+    ignore:
+      - dependency-name: "react"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-safe-area-context"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-screens"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@sentry/react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "babel-preset-expo"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # heroui-native 1 takes tailwind-variants 3, and throws at module load on 4.
+      - dependency-name: "tailwind-variants"
+        update-types: ["version-update:semver-major"]
+    # One pull request for everything, so a release train such as the Expo SDK arrives as one change.
+    groups:
+      dependencies:
+        patterns: ["*"]
+
+  # The SHA-pinned actions in .github/workflows/.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]

@@ -130,18 +130,20 @@ catalog:
   babel-plugin-inline-import: 3.0.0
   react-i18next: 18.0.3
   react-native-nitro-modules: 0.37.2
+  skills: 1.10.0
   tailwindcss: 4.3.5
   oxfmt: 0.78.0
   oxlint-tsgolint: 7.0.2006
   typescript: 7.0.2
   vitest: 5.1.0
 
-# The Starter's pins that a Package or a Tool holds exactly, so the default catalog cannot take them
-# without those manifests naming `catalog:`. Each moves with the pin there; the Gate's
+# The Starter's pins that a Package, a Tool or the root holds exactly, so the default catalog cannot
+# take them without those manifests naming `catalog:`. Each moves with the pin there; the Gate's
 # `pnpm peers check` fails an `oxlint` that leaves the peer of anti-slop and oxlint-config.
 catalogs:
   starter:
     "@types/node": 24.19.4
+    dw-sdlc: 0.33.0
     oxlint: 1.93.0
 
 # The core's version is not one vitest's `vite` peer range names.
