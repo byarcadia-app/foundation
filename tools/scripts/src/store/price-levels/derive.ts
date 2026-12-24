@@ -19,7 +19,7 @@ export type Readers = {
 
 /**
  * The rule of `readers` over Apple's `equalized` prices: the anchor keeps its own price, every territory the rule
- * prices gets the plain point of its ladder nearest its factor.
+ * prices gets the point of its ladder the rule snaps its factor to.
  */
 export function derive(
   prices: Prices,

@@ -22,7 +22,7 @@ import { fakeStore } from "#test/store/test-store.ts";
 import { inProcess } from "#test/store/test-tools.ts";
 
 import { main } from "./command.ts";
-import { defaultRule as rule } from "./default-rule.ts";
+import { defaultRule } from "./default-rule.ts";
 import { derive, differences } from "./derive.ts";
 import type { Economy } from "./rule.ts";
 
@@ -51,7 +51,7 @@ describe("derive", () => {
   const derived = derive(PRICES, equalized, {
     economyAt: (territory) => economies[territory],
     ladder,
-    rule,
+    rule: defaultRule,
   });
   it("prices a territory below high income at its factor's plain point, the anchor at its own", () => {
     // India: 0.25 / 0.5 × (1999 / 2499) ≈ 0.40 of ₹499 ≈ ₹200 → ₹199.
@@ -67,7 +67,7 @@ describe("derive", () => {
         derive(PRICES, equalized, {
           economyAt: (territory) => (territory === "POL" ? undefined : economies[territory]),
           ladder,
-          rule,
+          rule: defaultRule,
         }),
       Refusal,
     );
@@ -151,8 +151,8 @@ describe("main", () => {
     assert.match(result.stdout, /store price-levels — BRA — Apple's → 19.90/);
     assert.doesNotMatch(result.stdout, /IND — /);
   });
-  it("prices by the module --rule names, from an app with no rule at the default path", async () => {
-    const root = app();
+  it("prices by the module --rule names, even when the app keeps a rule of its own", async () => {
+    const root = appWithRule();
     const named = join(root, "other-rule.ts");
     write(named, OWN_RULE);
     const result = await run(["--rule", named], root);

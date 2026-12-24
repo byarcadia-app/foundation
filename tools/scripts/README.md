@@ -313,7 +313,8 @@ each territory but the anchor and the base:
   window, the nearest price point wins.
 
 An app with another policy passes its own module, `scripts/store/pricing/rule.ts` or the file
-`--rule` names. It wins over the Tool's rule as a whole, and exports three pure functions:
+`--rule` names, which wins over that path. It replaces the Tool's rule as a whole, and exports three
+pure functions:
 
 | export                                      | gives                                                                             |
 | ------------------------------------------- | --------------------------------------------------------------------------------- |

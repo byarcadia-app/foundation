@@ -196,7 +196,7 @@ type Readers = {
 };
 /**
  * The rule of `readers` over Apple's `equalized` prices: the anchor keeps its own price, every territory the rule
- * prices gets the plain point of its ladder nearest its factor.
+ * prices gets the point of its ladder the rule snaps its factor to.
  */
 export declare function derive(prices: Prices, equalized: Map<string, number>, { economyAt, ladder, rule }: Readers): Derived;
 /** The lines that say how `next` differs from `current`: `IND — Apple's → 149.00`. */
