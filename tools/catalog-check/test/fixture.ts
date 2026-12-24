@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 
 import { onTestFinished } from "vite-plus/test";
 
-import { oldestSdkComment, oldestSdkIgnores } from "#src/catalog-check.ts";
+import { oldestSdkComment, oldestSdkIgnores, starterSdkIgnores } from "#src/catalog-check.ts";
 
 export function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -51,9 +51,12 @@ export function installedVitePlus(version = "1.6.0"): string {
   });
 }
 
-/** The `.github/dependabot.yml` whose ignore entries are `ignores`, by dependency. */
-export function dependabot(ignores: Record<string, string[]> = oldestSdkIgnores): string {
-  const entries = Object.entries(ignores).map(([name, types]) => {
+/** The `.github/dependabot.yml` whose ignore entries are `ignores`, then `starter`, by dependency. */
+export function dependabot(
+  ignores: Record<string, string[]> = oldestSdkIgnores,
+  starter: Record<string, string[]> = starterSdkIgnores,
+): string {
+  const entries = Object.entries({ ...ignores, ...starter }).map(([name, types]) => {
     const line = `      - dependency-name: "${name}"\n`;
     return types.length === 0
       ? line
@@ -78,6 +81,10 @@ export function repository(): string {
   writeManifest(root, "packages/a/package.json", {
     name: "@fixture/a",
     peerDependencies: { zod: "^4.0.0" },
+  });
+  writeManifest(root, "starter/package.json", {
+    name: "@fixture/starter",
+    devDependencies: { zod: "catalog:" },
   });
   writeManifest(root, "tools/bundle-check/package.json", {
     name: "@fixture/bundle-check",

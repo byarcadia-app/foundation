@@ -51,6 +51,14 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@sentry/react-native"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The Expo SDK's modules that the Starter installs, beside those above: `~` ranges all, so a
+      # patch.
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "babel-preset-expo"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported
       # SDK cannot build 11 on iOS until CocoaPods serves the `PurchasesHybridCommon` 20.x pod.
       # Issue #178 moves it to 11 and drops this rule.
@@ -68,9 +76,12 @@ updates:
       dependencies:
         patterns: ["*"]
 
-  # Bumps the SHA-pinned external actions in .github/workflows/.
+  # Bumps the SHA-pinned external actions of this repository's workflows and of the Starter's, which
+  # a new app is copied with. Outside `/`, Dependabot reads the YAML files of the directory itself.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /starter/.github/workflows
     schedule:
       interval: weekly
       time: "08:00"

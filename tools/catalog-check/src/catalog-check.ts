@@ -1,6 +1,12 @@
 import { installedVitePlus, manifestOf, unitManifests } from "./manifests.ts";
 import { satisfies } from "./ranges.ts";
-import { catalog, catalogBlocks, dependabotIgnores, uncommentedEntries } from "./workspace.ts";
+import {
+  catalog,
+  catalogBlocks,
+  dependabotIgnores,
+  namedCatalogs,
+  uncommentedEntries,
+} from "./workspace.ts";
 
 const major = "version-update:semver-major";
 const minor = "version-update:semver-minor";
@@ -27,6 +33,16 @@ export const oldestSdkIgnores: Record<string, string[]> = {
   "expo-router": [major, minor],
   "expo-sqlite": [major, minor],
   "@sentry/react-native": [major, minor],
+};
+
+/**
+ * The Expo SDK's modules that the Starter installs beside those above, as Dependabot's name
+ * patterns, and the updates it ignores for them, so none moves to another SDK.
+ */
+export const starterSdkIgnores: Record<string, string[]> = {
+  "expo-*": [major, minor],
+  "@expo/*": [major, minor],
+  "babel-preset-expo": [major, minor],
 };
 
 /** How the comment that opens the catalog's block of the oldest supported Expo SDK begins. */
@@ -83,15 +99,17 @@ function describeIgnore(types: string[] | undefined): string {
 
 function dependabotHoldsSdk(root: string): string[] {
   const ignores = dependabotIgnores(root);
-  return Object.entries(oldestSdkIgnores).flatMap(([name, expected]) => {
-    const configured = ignores.get(name);
-    if (configured !== undefined && sameList(configured, expected)) {
-      return [];
-    }
-    return [
-      `.github/dependabot.yml: ${name} needs ${describeIgnore(expected)}, and has ${describeIgnore(configured)}.`,
-    ];
-  });
+  return Object.entries({ ...oldestSdkIgnores, ...starterSdkIgnores }).flatMap(
+    ([name, expected]) => {
+      const configured = ignores.get(name);
+      if (configured !== undefined && sameList(configured, expected)) {
+        return [];
+      }
+      return [
+        `.github/dependabot.yml: ${name} needs ${describeIgnore(expected)}, and has ${describeIgnore(configured)}.`,
+      ];
+    },
+  );
 }
 
 function peerRangesTakeCatalogVersions(root: string): string[] {
@@ -136,12 +154,53 @@ function versionsArePinned(root: string): string[] {
   );
 }
 
+/** A version that takes the default catalog, a named one or a `workspace:` link. */
+const takenFromWorkspace = /^(?:catalog|workspace):/;
+
+function starterHoldsNoVersion(root: string): string[] {
+  const { name, versions } = manifestOf(root, "starter");
+  return Object.entries(versions)
+    .filter(([, version]) => !takenFromWorkspace.test(version))
+    .map(
+      ([dependency, version]) =>
+        `${name}: ${dependency}@${version} is a version of the Starter's own. List it as \`catalog:\`, or as \`catalog:starter\` when the default catalog cannot take it (ADR 0022).`,
+    );
+}
+
+/**
+ * A named catalog holds what the default one cannot take, so it names no dependency of the default
+ * catalog, and no other version than a manifest that holds the dependency exactly.
+ */
+function namedCatalogsHoldOneVersion(root: string): string[] {
+  const held = catalog(root);
+  const manifests = [manifestOf(root), ...unitManifests(root)];
+  return namedCatalogs(root).flatMap(({ catalog: named, dependency, version }) => {
+    const entry = `pnpm-workspace.yaml: catalogs.${named}'s ${dependency}@${version}`;
+    if (held.has(dependency)) {
+      return [
+        `${entry} is a second version of a dependency the catalog holds. Drop it, and list it as \`catalog:\`.`,
+      ];
+    }
+    return manifests.flatMap(({ name, versions }) => {
+      const pin = versions[dependency];
+      return pin === undefined || pin === version || takenFromWorkspace.test(pin)
+        ? []
+        : [`${entry} is not the ${dependency}@${pin} that ${name} pins. The two move together.`];
+    });
+  });
+}
+
 /** A pin of the repository: where it is, what it says, and the dependency it pins. */
 type Pin = { where: string; dependency: string; version: string };
 
 function pinsOf(root: string): Pin[] {
   const inCatalog = [...catalog(root)].map(([dependency, version]) => ({
     where: "pnpm-workspace.yaml: the catalog's",
+    dependency,
+    version,
+  }));
+  const inNamedCatalogs = namedCatalogs(root).map(({ catalog: named, dependency, version }) => ({
+    where: `pnpm-workspace.yaml: catalogs.${named}'s`,
     dependency,
     version,
   }));
@@ -159,7 +218,7 @@ function pinsOf(root: string): Pin[] {
       })),
     ],
   );
-  return [...inCatalog, ...inManifests];
+  return [...inCatalog, ...inNamedCatalogs, ...inManifests];
 }
 
 /**
@@ -182,7 +241,7 @@ function pinsFollowVitePlus(root: string): string[] {
   );
   return pinsOf(root).flatMap(({ where, dependency, version }) => {
     const expected = follows.get(dependency);
-    return expected === undefined || expected === version || /^(?:catalog|workspace):/.test(version)
+    return expected === undefined || expected === version || takenFromWorkspace.test(version)
       ? []
       : [
           `${where} ${dependency}@${version} is not the ${dependency}@${expected} that vite-plus@${vitePlus.version} depends on. A pin that follows Vite+ moves with it.`,
@@ -207,6 +266,8 @@ export function checkCatalog(root: string): string[] {
     ...peerRangesTakeCatalogVersions(root),
     ...packagesDependOnAppOwned(root),
     ...versionsArePinned(root),
+    ...starterHoldsNoVersion(root),
+    ...namedCatalogsHoldOneVersion(root),
     ...pinsFollowVitePlus(root),
     ...workspaceEntriesCarryReasons(root),
   ];

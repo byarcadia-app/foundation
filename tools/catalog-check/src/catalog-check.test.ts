@@ -37,6 +37,24 @@ test("a manifest that pins a dependency the catalog holds fails, naming the mani
   ]);
 });
 
+test("a version the Starter's manifest holds itself fails", () => {
+  const root = repository();
+  writeManifest(root, "starter/package.json", {
+    name: "@fixture/starter",
+    devDependencies: {
+      zod: "4.6.7",
+      left: "1.2.3",
+      right: "catalog:starter",
+      linked: "workspace:*",
+    },
+  });
+
+  expect(checkCatalog(root)).toEqual([
+    "@fixture/starter: zod@4.6.7 is a version of the Starter's own. List it as `catalog:`, or as `catalog:starter` when the default catalog cannot take it (ADR 0022).",
+    "@fixture/starter: left@1.2.3 is a version of the Starter's own. List it as `catalog:`, or as `catalog:starter` when the default catalog cannot take it (ADR 0022).",
+  ]);
+});
+
 test("the fixture of the bundle check must install each peer of a public Package from the catalog", () => {
   const root = repository();
   writeManifest(root, "tools/bundle-check/package.json", { name: "@fixture/bundle-check" });
@@ -92,6 +110,17 @@ test("Dependabot that ignores fewer update types than the policy names fails", (
 
   expect(checkCatalog(root)).toEqual([
     ".github/dependabot.yml: react-native-screens needs version-update:semver-major, version-update:semver-minor ignored, and has version-update:semver-major ignored.",
+  ]);
+});
+
+test("Dependabot that updates an Expo module of the Starter past its SDK fails", () => {
+  const root = repository();
+  write(root, ".github/dependabot.yml", dependabot(oldestSdkIgnores, {}));
+
+  expect(checkCatalog(root)).toEqual([
+    ".github/dependabot.yml: expo-* needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
+    ".github/dependabot.yml: @expo/* needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
+    ".github/dependabot.yml: babel-preset-expo needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
   ]);
 });
 
@@ -212,4 +241,50 @@ test("a catalog that pins another vite-plus than the installed one asks for an i
   expect(checkCatalog(root)).toEqual([
     "node_modules: vite-plus@1.5.0 is installed, and the catalog pins 1.6.0. Run `pnpm install`.",
   ]);
+});
+
+/** The fixture's workspace file with `catalogs.starter` holding `entries`. */
+function starterCatalog(entries: string): string {
+  return `${workspace({ zod: "4.6.7" })}catalogs:\n  # Why.\n  starter:\n${entries}`;
+}
+
+test("a named catalog entry that follows Vite+ at another version than vite-plus depends on fails", () => {
+  const root = repository();
+  write(root, "pnpm-workspace.yaml", starterCatalog("    oxlint: 1.92.0\n"));
+  writeManifest(root, "tools/lint/package.json", { name: "@fixture/lint" });
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: catalogs.starter's oxlint@1.92.0 is not the oxlint@1.93.0 that vite-plus@1.6.0 depends on. A pin that follows Vite+ moves with it.",
+  ]);
+});
+
+test("a named catalog that holds a dependency of the default catalog fails", () => {
+  const root = repository();
+  write(root, "pnpm-workspace.yaml", starterCatalog('    "zod": 4.6.6\n'));
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: catalogs.starter's zod@4.6.6 is a second version of a dependency the catalog holds. Drop it, and list it as `catalog:`.",
+  ]);
+});
+
+test("a named catalog at another version than a manifest pins fails, naming the manifest", () => {
+  const root = repository();
+  write(root, "pnpm-workspace.yaml", starterCatalog("    left: 1.2.4\n"));
+  writeManifest(root, "package.json", { name: "root", devDependencies: { left: "1.2.3" } });
+
+  expect(checkCatalog(root)).toEqual([
+    "pnpm-workspace.yaml: catalogs.starter's left@1.2.4 is not the left@1.2.3 that root pins. The two move together.",
+  ]);
+});
+
+test("a named catalog may hold a dependency only the Starter uses, or the version a manifest pins", () => {
+  const root = repository();
+  write(root, "pnpm-workspace.yaml", starterCatalog("    only: 1.0.0\n    left: 1.2.3\n"));
+  writeManifest(root, "package.json", { name: "root", devDependencies: { left: "1.2.3" } });
+  writeManifest(root, "starter/package.json", {
+    name: "@fixture/starter",
+    devDependencies: { only: "catalog:starter", left: "catalog:starter" },
+  });
+
+  expect(checkCatalog(root)).toEqual([]);
 });
