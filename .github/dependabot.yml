@@ -69,6 +69,10 @@ updates:
       # mock heroui-native, so the Gate cannot see it. A heroui-native release on `^4` drops this rule.
       - dependency-name: "tailwind-variants"
         update-types: ["version-update:semver-major"]
+      # agent-device 0.22 moves `replay` and `test` into a plugin that each machine installs apart from
+      # the lockfile, and the simulator proofs replay their flows: patches only.
+      - dependency-name: "agent-device"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     # One pull request for everything, so a Vite+ bump arrives as one change. Dependabot skips the
     # `vite` catalog alias, and its `oxlint` may run ahead of the one vite-plus pins: `pnpm
     # catalog-check` fails until the seven pins of ADR 0005 match, on that pull request.
