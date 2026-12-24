@@ -98,21 +98,20 @@ their advice clashes with this one's, the rules win:
 
 ### byarcadia-app-app-setup
 
-The Package's skill for a new Consumer App, `skills/byarcadia-app-app-setup/`. There is no starter
-repository and no generator ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)):
-the skill holds the order of the setup and what each step writes, with short fragments, and names
-the file of Daylight Arc, the Source App, to read for a long one.
+The Package's skill for a new Consumer App, `skills/byarcadia-app-app-setup/`. A new app is a copy of
+the [Starter](../../GLOSSARY.md), `starter/` of this repository, made by
+[`pnpm new-app`](../../tools/new-app/README.md)
+([ADR 0022](../../docs/adr/0022-a-new-app-is-copied-from-the-starter.md)). The skill runs the command
+and keeps what a copy cannot do, saying for each step what the dev does and what the agent does:
 
-It runs from `create-expo-app` on Expo SDK 58 through the config files, the Packages and Tools,
-the Layers of `src/` ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), the
-root layout and the `store/` data, to `pnpm mcp:setup`, `pnpm skills:sync`, the repository's
-hooks and workflows, and the Gate a new app takes on day one.
+- name, bundle id, and analytics or none;
+- the machine's agent config (`dw-sdlc setup`), git hooks and the remote repository;
+- the EAS project, Sentry, PostHog and the keys, which the dev types and the agent never asks for;
+- the App Store record and the `store/` data.
 
-The agent side, the agentic config, the Gate, the References and the `.claude` rules, is
-`dw-sdlc setup` and `dw-sdlc references setup`; the docs skeleton, `AGENTS.md`, `GLOSSARY.md` and
-`docs/adr/`, is the `writing-for-agents` and `domain-modeling` skills. The skill points at them and
-holds none of it. It does hold one command: the install of the `mattpocock/skills` engineering
-skills at a pinned commit, since the app adds them itself. Each Package's setup stays in that Package's skill.
+The config, the root layout, the Layers of `src/`
+([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), CI and the agent docs and
+skills come with the copy, so the skill repeats none of them.
 
 ## Source
 

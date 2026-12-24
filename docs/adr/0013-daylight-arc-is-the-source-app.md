@@ -12,7 +12,7 @@ A Consumer App uses a Package wherever one fits, and a gap or a bug in a Package
 
 Each area is a Package of its own, versioned on its own and named after what it does, not after its vendor: `payments`, not `revenuecat`. A unit goes into a Package or Tool that already exists before it gets a new one.
 
-What reaches the app as code ships through npm: an export, a lint rule or a bin. A config shared as a preset ships only when the app takes it in one import. A config whose preset costs more than the settings it holds, such as the supply-chain block of `pnpm-workspace.yaml`, `tsconfig.json` or `.oxfmtrc.json`, stays written in each app, and the skill of the stack says what it holds.
+What reaches the app as code ships through npm: an export, a lint rule or a bin. A config shared as a preset ships only when the app takes it in one import. A config whose preset costs more than the settings it holds, such as the supply-chain block of `pnpm-workspace.yaml`, `tsconfig.json` or `.oxfmtrc.json`, stays written in each app, and a new one takes it from the Starter.
 
 ## Considered options
 
