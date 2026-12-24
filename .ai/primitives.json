@@ -1483,7 +1483,7 @@
       "id": "starter-app",
       "name": "The Starter",
       "group": "starter",
-      "summary": "The bare Consumer App a new app is copied from: config, root layout, infra, database wiring, Locales, one screen",
+      "summary": "The bare Consumer App a new app is copied from: config, git hooks, root layout, infra, database wiring, Locales, one screen",
       "code": ["starter"],
       "docs": [
         "docs/adr/0022-a-new-app-is-copied-from-the-starter.md",

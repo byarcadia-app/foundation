@@ -105,13 +105,13 @@ the [Starter](../../GLOSSARY.md), `starter/` of this repository, made by
 and keeps what a copy cannot do, saying for each step what the dev does and what the agent does:
 
 - name, bundle id, and analytics or none;
-- the machine's agent config (`dw-sdlc setup`), git hooks and the remote repository;
+- the machine's agent config (`dw-sdlc setup`) and the remote repository;
 - the EAS project, Sentry, PostHog and the keys, which the dev types and the agent never asks for;
 - the App Store record and the `store/` data.
 
 The config, the root layout, the Layers of `src/`
 ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), CI and the agent docs and
-skills come with the copy, so the skill repeats none of them.
+skills come with the copy, as do its git hooks, so the skill repeats none of them.
 
 ## Source
 
