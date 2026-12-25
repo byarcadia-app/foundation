@@ -46,7 +46,7 @@ function assignmentFile(tree: string): string {
   return out.trim();
 }
 
-/** Records `udids` as the simulators of the worktree at `tree`, as `simctl create | tee -a` does. */
+/** Records `udids` as the simulators of the worktree at `tree`, as the printed command does. */
 function assign(tree: string, ...udids: string[]): void {
   appendFileSync(assignmentFile(tree), udids.map((udid) => `${udid}\n`).join(""));
 }
@@ -165,7 +165,7 @@ describe("bascripts simulator", () => {
     expect(status).toBe(1);
     expect(stderr).toContain("bascripts: this worktree has no simulator.");
     expect(stderr).toContain(
-      `xcrun simctl create "${realpathSync(root).split("/").at(-1)}" "<device type>" | tee -a "${assignmentFile(root)}"`,
+      `udid=$(xcrun simctl create "${realpathSync(root).split("/").at(-1)}" "<device type>") && echo "$udid" >> "${assignmentFile(root)}"`,
     );
     expect(calls(root, "agent-device")).toStrictEqual([]);
   });

@@ -42,7 +42,7 @@ The step is done when every route file is in the list or is a layout.
   over the top right corner, where many apps have a button: hide it with
   `xcrun simctl spawn <udid> defaults write <bundle id> EXDevMenuShowFloatingActionButton -bool false`,
   again after each `settings clear-app-state`. The first launch on a new simulator can wait behind
-  "Open in …?": press its "Open" and open the app again.
+  "Open in …?": answer it with `sim alert accept`, since `press` cannot reach it, and open the app again.
 - **A folder for the screenshots**, outside the repository.
 
 The step is done when the current build opens on both simulators with no Tools button on it.
@@ -92,7 +92,7 @@ lists a text that is cut off, or black on black, as if it were fine.
   before you call it a defect.
 - A screen whose button is out of reach is that button's defect. Go on to the screen by its link,
   `sim open <bundle id> "<scheme>:///<route>"`. When iOS asks "Open in …?",
-  `sim press 'role=button label="Open"'` answers it.
+  `sim alert accept` answers it.
 
 **The Screen States** are looked at in run 1, each one the map lists. Reach a state as a person would
 where that works: no data, a search with no match, `sim settings permission deny <name>`, or

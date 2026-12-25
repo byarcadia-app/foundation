@@ -135,7 +135,7 @@ function assignedUdid(root: string): Udid {
     throw new Error(
       [
         "this worktree has no simulator. Create one and record it:",
-        `  xcrun simctl create "${basename(top)}" "<device type>" | tee -a "${file}"`,
+        `  udid=$(xcrun simctl create "${basename(top)}" "<device type>") && echo "$udid" >> "${file}"`,
         "`xcrun simctl list devicetypes` names the device types.",
       ].join("\n"),
     );
