@@ -40,6 +40,7 @@ const Manifest = z.pipe(
     author: z.catch(z.optional(Person), undefined),
     dependencies: z.optional(Names),
     optionalDependencies: z.optional(Names),
+    peerDependencies: z.optional(Names),
     // A platform binary installs only on its own OS and CPU, so the list would differ by machine.
     os: z.optional(z.unknown()),
     cpu: z.optional(z.unknown()),
@@ -51,8 +52,19 @@ const Manifest = z.pipe(
     version: pkg.version,
     licence: pkg.license ?? pkg.licenses ?? null,
     author: pkg.author === undefined || pkg.author === "" ? null : pkg.author,
-    dependencies: Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies }),
-    optional: new Set(Object.keys(pkg.optionalDependencies ?? {})),
+    // A peer counts: a package can ship that only a peer, an optional one too, installs.
+    dependencies: Object.keys({
+      ...pkg.dependencies,
+      ...pkg.optionalDependencies,
+      ...pkg.peerDependencies,
+    }),
+    /** The dependencies that may be missing: whether a peer has to be there is the installer's check. */
+    optional: new Set([
+      ...Object.keys(pkg.optionalDependencies ?? {}),
+      ...Object.keys(pkg.peerDependencies ?? {}).filter(
+        (name) => !(name in (pkg.dependencies ?? {})),
+      ),
+    ]),
     isPlatformBinary: pkg.os !== undefined || pkg.cpu !== undefined || pkg.libc !== undefined,
   })),
 );
