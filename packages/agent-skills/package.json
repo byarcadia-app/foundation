@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/agent-skills",
   "version": "0.5.1",
-  "description": "The agent skills every byArcadia Expo app uses, from the vendors that write them, pinned to a commit each, with the design rules every app shares, the way from the dev's remarks to a verdict on each, a review of an app's words in every language, one pass over the whole app before a store build, a method for its App Store images, the rules that win where a vendor's clash with the app's and the setup of a new app on the stack: no runtime code.",
+  "description": "The agent skills every byArcadia Expo app uses, from the vendors that write them, pinned to a commit each, with the design rules every app shares, the way from the dev's remarks to a verdict on each, a review of an app's words in every language, one pass over the whole app before a store build, the way from its approved design to App Review, a method for its App Store images, the rules that win where a vendor's clash with the app's and the setup of a new app on the stack: no runtime code.",
   "keywords": [
     "agent-skills",
     "apple-design",
