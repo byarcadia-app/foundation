@@ -11,13 +11,38 @@ const FILE_PATH =
   /((?:file:\/\/|\/private\/var\/|\/var\/mobile\/|\/data\/user\/|\/data\/data\/|\/storage\/|\/sdcard\/|\/Users\/)[^\s"'`]*\/)(?:(?!file:\/\/|\s\/)[^\n"'`])*/g;
 const FILE_PLACEHOLDER = "<file>";
 
+// A Cocoa message quotes a file, a folder or a volume by its name, with no path, in the marks of the
+// app's language. Straight quotes stay out of the list: an error of the code names its own parts in them.
+const MARKS = "“”„‟«»「」״";
+const UNMARKED = `[^${MARKS}]*`;
+const PAIR = `(?:“${UNMARKED}”|„${UNMARKED}[“”‟]|«${UNMARKED}»|「${UNMARKED}」)`;
+const EACH_PAIR = new RegExp(PAIR, "g");
+const ONLY_PAIRS = new RegExp(`^${UNMARKED}(?:${PAIR}${UNMARKED})*$`);
+const EVEN_MARKS = new RegExp(`^${UNMARKED}(?:[${MARKS}]${UNMARKED}[${MARKS}]${UNMARKED})*$`);
+const FIRST_TO_LAST_MARK = new RegExp(`([${MARKS}]).*([${MARKS}])`, "s");
+const FIRST_MARK_ON = new RegExp(`([${MARKS}]).*`, "s");
+// Korean marks. The closing one is also the apostrophe, so it counts only after an opening one.
+const SINGLE_MARKS = /‘(?:.*’|.*)/s;
+
 function withoutParams(text: string): string {
   const start = text.indexOf(PARAMS);
   return start === -1 ? text : text.slice(0, start);
 }
 
+// A name may hold quote marks of its own. Where they leave open which mark closes the name, the text
+// between two names goes with them, and after an odd mark the rest of the text does.
+function withoutQuotedNames(text: string): string {
+  if (ONLY_PAIRS.test(text)) {
+    return text.replace(EACH_PAIR, (pair) => `${pair.at(0)}${FILE_PLACEHOLDER}${pair.at(-1)}`);
+  }
+  return EVEN_MARKS.test(text)
+    ? text.replace(FIRST_TO_LAST_MARK, `$1${FILE_PLACEHOLDER}$2`)
+    : text.replace(FIRST_MARK_ON, `$1${FILE_PLACEHOLDER}`);
+}
+
 function scrubText(text: string): string {
-  return withoutParams(text).replace(FILE_PATH, `$1${FILE_PLACEHOLDER}`);
+  const withoutPaths = withoutParams(text).replace(FILE_PATH, `$1${FILE_PLACEHOLDER}`);
+  return withoutQuotedNames(withoutPaths).replace(SINGLE_MARKS, `‘${FILE_PLACEHOLDER}’`);
 }
 
 export function keepsBreadcrumb(

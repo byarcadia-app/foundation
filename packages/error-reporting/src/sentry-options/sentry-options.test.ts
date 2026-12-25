@@ -13,6 +13,11 @@ async function send(event: ErrorEvent): Promise<ErrorEvent | null | undefined> {
   return optionsKeeping(["expo.updates"]).beforeSend?.(event, {});
 }
 
+async function sentValue(value: string): Promise<string | undefined> {
+  const sent = await send({ type: undefined, exception: { values: [{ type: "Error", value }] } });
+  return sent?.exception?.values?.[0]?.value;
+}
+
 function record(breadcrumb: Breadcrumb): Breadcrumb | null | undefined {
   return optionsKeeping(["expo.updates", "navigation"]).beforeBreadcrumb?.(breadcrumb);
 }
@@ -128,6 +133,128 @@ describe("the scrub before an event is sent", () => {
     expect(sent?.exception?.values?.[0]?.value).toBe(
       "copy /private/var/x/y/<file> /Users/me/<file>",
     );
+  });
+
+  // The messages are Foundation's own, from its `FoundationErrors` strings.
+  it.each([
+    {
+      message:
+        "You don’t have permission to save the file “Nowe spotkanie.md” in the folder “shared”.",
+      scrubbed: "You don’t have permission to save the file “<file>” in the folder “<file>”.",
+    },
+    {
+      message:
+        "“Dear diary.md” couldn’t be moved to “Mum’s letters” because there isn’t enough space.",
+      scrubbed: "“<file>” couldn’t be moved to “<file>” because there isn’t enough space.",
+    },
+    {
+      message:
+        "Nie masz uprawnień do zachowania pliku „Nowe spotkanie.md” w\u00a0folderze „shared”.",
+      scrubbed: "Nie masz uprawnień do zachowania pliku „<file>” w\u00a0folderze „<file>”.",
+    },
+    {
+      message: "Die Datei „Liebes Tagebuch.md“ konnte nicht geöffnet werden.",
+      scrubbed: "Die Datei „<file>“ konnte nicht geöffnet werden.",
+    },
+    {
+      message: "Le fichier «\u00a0Cher journal.md\u00a0» n’existe pas.",
+      scrubbed: "Le fichier «<file>» n’existe pas.",
+    },
+    {
+      message: "檔案「親愛的日記.md」不存在。",
+      scrubbed: "檔案「<file>」不存在。",
+    },
+  ])("keeps a name that a Cocoa message quotes out: $scrubbed", async ({ message, scrubbed }) => {
+    expect(await sentValue(message)).toBe(scrubbed);
+  });
+
+  it.each([
+    {
+      name: "holds a quoted word",
+      message: "The file “My “best” day.md” couldn’t be opened.",
+      scrubbed: "The file “<file>” couldn’t be opened.",
+    },
+    {
+      name: "holds two quoted words",
+      message: "The file ““Best” and “worst”.md” doesn’t exist.",
+      scrubbed: "The file “<file>” doesn’t exist.",
+    },
+    {
+      name: "holds a quote mark of another language",
+      message: "Die Datei „Mein “Tag” im Mai.md“ existiert nicht.",
+      scrubbed: "Die Datei „<file>“ existiert nicht.",
+    },
+    {
+      name: "holds a lone quote mark",
+      message: "The file “The 5” pipe.md” couldn’t be opened.",
+      scrubbed: "The file “<file>",
+    },
+    {
+      name: "is cut short",
+      message: "“Dear diary.md” couldn’t be moved to “Mum’s lett...",
+      scrubbed: "“<file>",
+    },
+    {
+      name: "stands in one mark on both sides",
+      message: "Kunde inte öppna filen ”Kära dagbok.md”.",
+      scrubbed: "Kunde inte öppna filen ”<file>”.",
+    },
+    {
+      name: "stands beside another in one mark on both sides",
+      message: "Du har inte behörighet att spara filen ”Kära dagbok.md” i mappen ”Mitt liv”.",
+      scrubbed: "Du har inte behörighet att spara filen ”<file>”.",
+    },
+    {
+      name: "stands in marks that point inwards",
+      message: "Nimate dovoljenja za shranjevanje datoteke »Dragi dnevnik.md« v mapo »Moje«.",
+      scrubbed: "Nimate dovoljenja za shranjevanje datoteke »<file>«.",
+    },
+    {
+      name: "stands in Hebrew marks",
+      message: "הקובץ ״יומן יקר.md״ אינו קיים.",
+      scrubbed: "הקובץ ״<file>״ אינו קיים.",
+    },
+    {
+      name: "stands in single curly marks",
+      message: "충분한 공간이 없기 때문에 ‘일기.md’을(를) ‘내 삶’(으)로 이동할 수 없습니다.",
+      scrubbed: "충분한 공간이 없기 때문에 ‘<file>’(으)로 이동할 수 없습니다.",
+    },
+    {
+      name: "holds a line break",
+      message: "The file “Dear\ndiary.md” doesn’t exist.",
+      scrubbed: "The file “<file>” doesn’t exist.",
+    },
+  ])("leaves nothing of a quoted name that $name", async ({ message, scrubbed }) => {
+    expect(await sentValue(message)).toBe(scrubbed);
+  });
+
+  it("keeps what stands in straight quotes, as an error of the code names its own parts there", async () => {
+    const message = `Cannot read property 'title' of "undefined", it’s missing`;
+
+    expect(await sentValue(message)).toBe(message);
+  });
+
+  it("keeps the names a Cocoa message quotes out of the event message and of each cause", async () => {
+    const message = "The file “Dear diary.md” doesn’t exist.";
+    const sent = await send({
+      type: undefined,
+      message,
+      exception: {
+        values: [
+          { type: "Error", value: "Share sheet closed" },
+          {
+            type: "Error",
+            value: `Call to function 'FileSystem.write' has been rejected: ${message}`,
+          },
+        ],
+      },
+    });
+
+    expect(sent?.message).toBe("The file “<file>” doesn’t exist.");
+    expect(sent?.exception?.values?.map(({ value }) => value)).toEqual([
+      "Share sheet closed",
+      "Call to function 'FileSystem.write' has been rejected: The file “<file>” doesn’t exist.",
+    ]);
   });
 
   it("drops the extra data", async () => {
