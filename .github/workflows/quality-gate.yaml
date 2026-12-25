@@ -64,7 +64,7 @@ jobs:
     if: ${{ !cancelled() && !github.event.pull_request.draft && needs.squash-merge.outputs.squash != 'true' }}
     # byArcadia's shared gate, one job: the secrets scan of a pull request's commits ahead of
     # `pnpm install`, then the commands below.
-    uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@46b5e83f0f99ca8ac55efe21a169075fc0eb20ed # v1.3.0
+    uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@f14f5f6f2eefbb916b8541891746070e6d7067bf # v1.3.1
     with:
       # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
       node-version: "24.22.1"
