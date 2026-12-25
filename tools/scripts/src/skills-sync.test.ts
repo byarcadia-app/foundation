@@ -66,6 +66,7 @@ describe("bascripts skills sync", () => {
     "claude-code",
     "-y",
     "--no-frozen-lockfile",
+    "--no-gitignore",
     "--include",
     "@byarcadia-app/*",
   ];

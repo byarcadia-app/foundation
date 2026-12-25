@@ -49,7 +49,16 @@ export function skillsSync(root: string): number {
   }
   const result = spawnSync(
     join(root, "node_modules", ".bin", "skills"),
-    ["sync", "-a", "claude-code", "-y", "--no-frozen-lockfile", "--include", "@byarcadia-app/*"],
+    [
+      "sync",
+      "-a",
+      "claude-code",
+      "-y",
+      "--no-frozen-lockfile",
+      "--no-gitignore",
+      "--include",
+      "@byarcadia-app/*",
+    ],
     { cwd: root, stdio: "inherit", env: { ...process.env, DISABLE_TELEMETRY: "1" } },
   );
   if (result.error) {
