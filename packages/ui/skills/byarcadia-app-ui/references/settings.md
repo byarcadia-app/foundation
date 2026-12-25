@@ -310,7 +310,8 @@ const contact = () => {
 boundary or a failed migration. It reads no provider, since none may stand above it: React Native
 primitives and the native `SafeAreaView` of `react-native-safe-area-context`, coloured through the
 theme's tokens. Its content stays clear of the safe area, centred beside a side inset such as
-iPhone Duo's rail, and scrolls at accessibility text sizes.
+iPhone Duo's rail, and scrolls at accessibility text sizes. The title grows as an iOS
+`title2` does, more slowly than the body, so at those sizes iOS breaks fewer long words in two.
 
 ```tsx
 // src/app/_layout.tsx
