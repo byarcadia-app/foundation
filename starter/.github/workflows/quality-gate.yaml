@@ -62,7 +62,7 @@ jobs:
     # A draft runs nothing. A squash merge's pull request already ran the Gate. `!cancelled()` runs it
     # when the squash-merge job is skipped, as on every event but a push, or fails.
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && needs.squash-merge.outputs.squash != 'true')) }}
-    uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@1f5320e29ee1cf0ff1e3712e6b1298564edddca9 # v1.1.0
+    uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@46b5e83f0f99ca8ac55efe21a169075fc0eb20ed # v1.3.0
     with:
       node-version: "24.22.1"
       # The secrets scan reads the commits between the pull request's base and head.
