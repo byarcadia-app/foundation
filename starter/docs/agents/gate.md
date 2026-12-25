@@ -27,4 +27,4 @@ In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, 
 | `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                                         |
 | `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills                             |
 
-Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again.
+Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again. That commit carries `[skip ci]`, so set the repository's `squash_merge_commit_message` to `PR_BODY` or `BLANK`: with the commit messages in it, a squash merge starts no push workflow on `main`, the secrets scan included.
