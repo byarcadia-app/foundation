@@ -40,8 +40,9 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
   version the Package's tests run ([`bundle-check`](../bundle-check/README.md#the-fixture)).
 - `.github/dependabot.yml` ignores the updates that move the seventeen off the oldest Expo SDK:
   every update for an exact pin, major and minor for the rest.
-- It ignores major and minor updates of `expo-*`, `@expo/*` and `babel-preset-expo`, so the Expo
-  SDK's modules that the Starter installs stay on that SDK.
+- It ignores major and minor updates of `expo-*` and `@expo/*`, so the Expo SDK's modules that the
+  Starter installs stay on that SDK, and every update of `babel-preset-expo`, whose later patches
+  ask for a newer `expo-widgets`.
 - Each catalog version lies in every peer range of a Package or Tool that names it.
 - No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
   `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
