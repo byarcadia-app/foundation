@@ -32,6 +32,6 @@
   {
     "file": ".github/dependabot.yml",
     "at": "      - dependency-name: \"babel-preset-expo\"\n",
-    "becomes": "      # A later patch of expo-widgets brings a second @expo/ui, a minor ahead of the app's: `pnpm expo\n      # install` moves both with the SDK.\n      - dependency-name: \"expo-widgets\"\n      - dependency-name: \"babel-preset-expo\"\n"
+    "becomes": "      - dependency-name: \"babel-preset-expo\"\n      # A later patch of expo-widgets brings a second @expo/ui, a minor ahead of the app's: `pnpm expo\n      # install` moves both with the SDK.\n      - dependency-name: \"expo-widgets\"\n"
   }
 ]

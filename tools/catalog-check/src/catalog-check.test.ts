@@ -120,7 +120,7 @@ test("Dependabot that updates an Expo module of the Starter past its SDK fails",
   expect(checkCatalog(root)).toEqual([
     ".github/dependabot.yml: expo-* needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
     ".github/dependabot.yml: @expo/* needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
-    ".github/dependabot.yml: babel-preset-expo needs version-update:semver-major, version-update:semver-minor ignored, and has no ignore entry.",
+    ".github/dependabot.yml: babel-preset-expo needs every update ignored, and has no ignore entry.",
   ]);
 });
 
