@@ -1,5 +1,21 @@
 # @byarcadia-app/scripts
 
+## 0.11.0
+
+### Minor Changes
+
+- a7288e9: `bascripts store status` prints what the editable version in App Store Connect still misses before it can go to App Review: the version and its build, each locale's listing and 6.9" screenshots, the price, the in-app purchases, the age rating, the review details and the privacy policy URL, as `asc` reads them. It exits 1 while something is missing and only reads. What `asc` cannot read, such as the App Privacy answers, is listed to check by hand. Nothing breaks. An app adds `"store:status": "bascripts store status"` to its scripts.
+
+### Patch Changes
+
+- 7bb5c78: The command that `bascripts simulator` prints when a worktree has no simulator, and its README, record a new one only when `simctl create` succeeds. A failed `create` no longer leaves its error text in `dw-sdlc-simulators` as if it were a simulator.
+- 73abeed: `bascripts licences` lists a package that ships and that only a peer dependency installs, an optional
+  one included. `expo-router` 58.0.35 takes `@react-native-masked-view/masked-view` that way, and the
+  command stopped there with `ships, but no production dependency installs it`. Nothing breaks: a list
+  that is up to date stays the same.
+- 5457aa6: The plan of `bascripts store shots` checks an iPhone Duo set against App Store Connect at the size its files have, so a landscape set is checked at 2853 × 2007 and no longer at the portrait size. The `byarcadia-app-store-shots` skill has no look-up by hand for a landscape set.
+- 48ea59a: `bascripts store shots-export` names `node_modules/@byarcadia-app/scripts/README.md#the-runtime-cache` where the Canvas cache is missing or wrong, and the README says how to fill it. The path it named before, `docs/agents/store-shots.md`, is not in an app made by `pnpm new-app`.
+
 ## 0.10.1
 
 ### Patch Changes

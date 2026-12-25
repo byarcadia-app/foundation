@@ -1,5 +1,11 @@
 # @byarcadia-app/ui
 
+## 0.26.1
+
+### Patch Changes
+
+- e9dcf3f: The title of `CrashScreen` grows with Dynamic Type as an iOS `title2` does, as the title of `ScreenState` does. At the largest text on the smallest iPhone, "Something went wrong" no longer breaks inside a word. A longer single word, such as "schiefgelaufen", still can.
+
 ## 0.26.0
 
 ### Minor Changes

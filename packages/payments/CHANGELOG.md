@@ -1,5 +1,13 @@
 # @byarcadia-app/payments
 
+## 0.9.2
+
+### Patch Changes
+
+- ac4b2e6: The `byarcadia-app-payments` skill says that RevenueCat's Test Store has products of its own, to
+  create and attach to the same packages, so a development build finds each offer. Nothing breaks: no
+  code changes.
+
 ## 0.9.1
 
 ### Patch Changes

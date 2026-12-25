@@ -1,5 +1,42 @@
 # @byarcadia-app/agent-skills
 
+## 0.6.0
+
+### Minor Changes
+
+- 04d29a7: Add the `byarcadia-app-copy` skill, a review of an app's words in every language it ships: the app,
+  its App Store listing or its store images. Each Locale gets an agent of its own, and the answer is one
+  table of proposals per language; nothing changes before the dev agrees. Nothing breaks. Run
+  `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+- b0fb68d: Add the `byarcadia-app-release` skill, which leads an app from its approved design to App Review. It
+  says for each step whether a script, an agent or the dev does it, and which cannot be undone. The
+  submission, the prices and the products stay with the dev. Nothing breaks. Run
+  `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+- 85d5d0a: Add the `byarcadia-app-store-shots` skill, which takes an app to its App Store images by one method:
+  the 6.9" screenshots, the universal asset and, when the dev asks, an iPhone Duo set, in every
+  language. The dev sees and approves the images before an upload, and runs the upload. Nothing breaks.
+  Run `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+- f4b5531: Add the `byarcadia-app-polish` skill, one pass over the whole app before a store build. It looks at
+  every screen on the smallest iPhone, on iPhone Duo folded and open, at the largest text, in dark mode
+  and in the longest language, runs the app's replays of its critical paths, and answers with one list
+  of defects, each with a screenshot, a size and a proposal. Nothing breaks. Run
+  `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+- 11d4606: Add the `byarcadia-app-feedback` skill, which takes the dev's rough list of remarks to tickets and,
+  after the merge, to a verdict on each remark by a fresh agent on screenshots. Nothing breaks. Run
+  `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+
+### Patch Changes
+
+- ddc336b: The `byarcadia-app-app-setup` skill asks how the new app earns and passes the answer to
+  `pnpm new-app` as `--payments`. Its later steps list the RevenueCat project, its key, the products
+  and offerings to create, and the prices file of a Lifetime unlock and of its rescue offer. Nothing
+  breaks: an app that is set up already runs none of it.
+- 0cc88b0: The `byarcadia-app-app-setup` skill asks whether the new app starts with a widget, a Live Activity or
+  both, passes the answer to `pnpm new-app` as `--widgets` and `--live-activity`, and says what the dev
+  does in their Apple account for the extension and its app group. Nothing breaks: an app that is set up
+  already runs none of it.
+- 5457aa6: The plan of `bascripts store shots` checks an iPhone Duo set against App Store Connect at the size its files have, so a landscape set is checked at 2853 × 2007 and no longer at the portrait size. The `byarcadia-app-store-shots` skill has no look-up by hand for a landscape set.
+
 ## 0.5.1
 
 ### Patch Changes
