@@ -1426,6 +1426,17 @@
       ]
     },
     {
+      "id": "agent-skills-store-shots",
+      "name": "The byarcadia-app-store-shots skill",
+      "group": "agent-skills",
+      "summary": "An app's App Store images by one method: screenshots, universal asset and iPhone Duo set in every Locale",
+      "code": ["packages/agent-skills/skills/byarcadia-app-store-shots"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-store-shots",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",

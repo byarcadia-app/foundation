@@ -5,6 +5,9 @@
 /ios/
 /android/
 
+# The Canvas cache and the Store shots `bascripts store shots-export` stages.
+/.cache/
+
 # `bascripts types` and the dev server write these. Expo appends its own block unless the first line
 # stands as it is here.
 expo-env.d.ts

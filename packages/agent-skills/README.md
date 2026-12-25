@@ -1,11 +1,11 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and five skills of its own: one holds the design rules every app shares, one takes the dev's
-remarks to tickets and to a verdict on each, one reviews an app's words in every language, one says
-where the app's rules win over a vendor's, and one sets up a new app on the stack. The Package holds
-no runtime code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in
-the app's `.agents/skills/` and `.claude/skills/`.
+commit, and six skills of its own: one holds the design rules every app shares, one takes the dev's
+remarks to tickets and to a verdict on each, one reviews an app's words in every language, one makes
+its store images, one says where the app's rules win over a vendor's, and one sets up a new app on
+the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
+`skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -64,8 +64,9 @@ and its `agents-map` Check reads the links to them.
 ## Agent skill
 
 The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
-`skills/byarcadia-app-copy/`, `skills/byarcadia-app-stack-rules/` and
-`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+`skills/byarcadia-app-copy/`, `skills/byarcadia-app-store-shots/`,
+`skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`,
+and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ### byarcadia-app-design
 
@@ -110,6 +111,23 @@ store images:
   agrees.
 
 The dev runs it on its own, and another skill can call it.
+
+### byarcadia-app-store-shots
+
+The App Store images, `skills/byarcadia-app-store-shots/`, made by one method in every app and every
+language:
+
+- the 6.9" screenshots, one universal asset for the header and the search results, and an iPhone Duo
+  set that may come after the first release;
+- byArcadia's own rules: one scene through the set, one idea per headline, one real thing that leaves
+  the phone, a last frame with no phone, all light or all dark, and a check as a thumbnail;
+- a storyboard the dev agrees to, one Board, and the `store` commands of `@byarcadia-app/scripts`
+  ([`board.md`](skills/byarcadia-app-store-shots/references/board.md));
+- the words through `byarcadia-app-copy`, and the sizes against App Store Connect;
+- the dev approves the images and runs the upload.
+
+It links to `app-store-screenshots` of ParthJadhav, `apple-design` and Apple's asset best practices
+rather than repeating them.
 
 ### byarcadia-app-stack-rules
 

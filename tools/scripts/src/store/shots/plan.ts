@@ -13,6 +13,9 @@ import { shotNamesIn } from "./files.ts";
 import {
   DUO_DIR,
   DUO_SIZE,
+  DUO_SIZES,
+  pngSize,
+  sameOrientation,
   sha256Of,
   SHOT_SIZE,
   type Size,
@@ -34,6 +37,8 @@ export const SEARCH = "APP_STORE_SEARCH_RESULTS_ASSET";
 export type SetSpec = {
   type: string;
   size: Size;
+  /** The sizes a set in either orientation may have, of which its files pick `size`. */
+  sizes?: readonly Size[];
   label: string;
   files: (localeDir: string) => string[];
   required?: true;
@@ -53,16 +58,29 @@ export const SETS: readonly SetSpec[] = [
     files: shotNamesIn,
     required: true,
   },
-  // Portrait and landscape Duo sizes share one placement group, so the portrait one names it.
   {
     type: SCREENSHOT,
     size: DUO_SIZE,
+    sizes: DUO_SIZES,
     label: "iPhone Duo screenshots",
     files: (dir) => shotNamesIn(join(dir, DUO_DIR)).map((name) => `${DUO_DIR}/${name}`),
   },
   { type: HEADER, size: UNIVERSAL_SIZE, label: "product page header", files: universalIn },
   { type: SEARCH, size: UNIVERSAL_SIZE, label: "search results asset", files: universalIn },
 ];
+
+/**
+ * `SETS`, a set of two orientations at the size its first file under `dirs` is in, as the offline
+ * rules read it. A file of no size App Store Connect takes is their finding, not the plan's.
+ */
+export function setsIn(dirs: readonly string[]): SetSpec[] {
+  return SETS.map((set) => {
+    const [first] = dirs.flatMap((dir) => set.files(dir).map((file) => join(dir, file)));
+    const own = first === undefined ? null : pngSize(readFileSync(first));
+    const size = own === null ? undefined : set.sizes?.find((it) => sameOrientation(it, own));
+    return size === undefined ? set : { ...set, size };
+  });
+}
 
 // The states of a library image, as Apple's OpenAPI lists them. One processed, in review or approved
 // is placed; one still processing waits, since asc's upload ends only at PREPARE_FOR_SUBMISSION; one

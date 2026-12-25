@@ -32,7 +32,7 @@ import {
   planOf,
   categoryClashes,
   refDataSchema,
-  SETS,
+  setsIn,
   slotsOf,
   wantedFor,
 } from "./plan.ts";
@@ -147,7 +147,8 @@ function assess(
   const versionString = version.attributes.versionString;
   const localizations = readLocalizations(asc, version.id);
   const ref = asc.json(["asset-library", "specs"], refDataSchema);
-  const slots = slotsOf(ref, SETS, (set) =>
+  const sets = setsIn(locales.map((locale) => join(shots, locale)));
+  const slots = slotsOf(ref, sets, (set) =>
     locales.some((locale) => set.files(join(shots, locale)).length > 0),
   );
   const library = asc.json(["asset-library", "view", "--app", app], librarySchema).data.id;

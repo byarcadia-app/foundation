@@ -158,6 +158,7 @@ This step waits for the app's record in App Store Connect, so it may come well a
   annual one's.
 - Each offline check, `listing:check`, `shots:check` and `pricing:check`, joins `gate.steps` of
   `.ai/agentic.config.json` with the first file it reads.
+- `byarcadia-app-store-shots` makes the images `shots:check` reads, once the app's screens are built.
 
 Done when each Step that joined is green in `pnpm check` and, with `--payments`, the dev says that
 every row of the table in `docs/agents/payments.md` exists in RevenueCat.
