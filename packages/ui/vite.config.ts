@@ -39,6 +39,7 @@ export default defineProject({
     ],
   },
   test: {
+    isolate: false,
     // Testing Library renders into a DOM.
     environment: "happy-dom",
     include: ["src/**/*.test.{ts,tsx}"],

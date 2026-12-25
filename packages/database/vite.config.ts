@@ -39,6 +39,7 @@ export default defineProject({
     ],
   },
   test: {
+    isolate: false,
     // The migration gate and `renderHook` render into a DOM, and TanStack Query retries only where a
     // `window` exists, as in React Native.
     environment: "happy-dom",

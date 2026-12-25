@@ -12,7 +12,5 @@ export default defineProject({
       { find: /^react-native$/, replacement: join(import.meta.dirname, "test/react-native.ts") },
     ],
   },
-  test: {
-    include: ["src/**/*.test.ts"],
-  },
+  test: { isolate: false, include: ["src/**/*.test.ts"] },
 });
