@@ -68,7 +68,10 @@ RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quicks
    provider's `offerings` prop.
 
 9. **Test.** A development build with the Test Store key runs purchases with no App Store account.
-   On a device, StoreKit's
+   The Test Store has
+   [products of its own](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store): create
+   one for each product of step 8 and attach it to the same package and the entitlement, or
+   `useOfferings` finds no offer for it. On a device, StoreKit's
    [sandbox](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
    runs them against App Store Connect with a sandbox Apple ID. The app's unit tests use
    [`./testing`](testing.md#testing).

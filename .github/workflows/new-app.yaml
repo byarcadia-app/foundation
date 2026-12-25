@@ -1,8 +1,8 @@
 name: New app
 
-# A pull request makes two Consumer Apps from its Starter, without and with analytics, its Packages
-# and Tools packed in place of the published ones, and runs each app's Gate. One that changes nothing
-# an app is made of skips it (tools/new-app/README.md).
+# A pull request makes two Consumer Apps from its Starter, one with no option and one with every
+# option, its Packages and Tools packed in place of the published ones, and runs each app's Gate. One
+# that changes nothing an app is made of skips it (tools/new-app/README.md).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]

@@ -154,10 +154,11 @@ the [Starter](../../GLOSSARY.md), `starter/` of this repository, made by
 ([ADR 0022](../../docs/adr/0022-a-new-app-is-copied-from-the-starter.md)). The skill runs the command
 and keeps what a copy cannot do, saying for each step what the dev does and what the agent does:
 
-- name, bundle id, and analytics or none;
+- name, bundle id, analytics or none, and how the app earns;
 - the machine's agent config (`dw-sdlc setup`) and the remote repository;
-- the EAS project, Sentry, PostHog and the keys, which the dev types and the agent never asks for;
-- the App Store record and the `store/` data.
+- the EAS project, Sentry, PostHog, RevenueCat and the keys, which the dev types and the agent never
+  asks for;
+- the App Store record, the products and offerings, and the `store/` data.
 
 The config, the root layout, the Layers of `src/`
 ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), CI and the agent docs and
