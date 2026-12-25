@@ -6,7 +6,7 @@ export type ErrorReporter<Operation extends string> = {
   reportRejection: (operation: Operation) => (cause: unknown) => void;
 };
 
-// A string of digits is no fixed word: it may be a number a person typed.
+// No digit, as a string that holds one may be a number a person typed.
 const FIXED_WORD = /^[A-Z][A-Z_]*$/;
 
 const isSafeCode = (code: unknown): code is string | number =>

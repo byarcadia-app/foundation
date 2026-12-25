@@ -236,6 +236,12 @@ describe("the scrub before an event is sent", () => {
       scrubbed: "Plik „<file>” nie istnieje.",
     },
     {
+      name: "stands beside another that closes in another mark",
+      message:
+        "A(z) „Kedves naplóm.md” nem helyezhető át a kukába, mert a(z) „Életem‟ kötet nem rendelkezik kukával.",
+      scrubbed: "A(z) „<file>‟ kötet nem rendelkezik kukával.",
+    },
+    {
       name: "is cut short inside a quoted word",
       message: "The file “My “best da...",
       scrubbed: "The file “<file>",

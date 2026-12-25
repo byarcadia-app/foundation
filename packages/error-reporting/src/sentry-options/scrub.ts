@@ -15,7 +15,7 @@ const FILE_PLACEHOLDER = "<file>";
 // app's language. Straight quotes stay out of the list: an error of the code names its own parts in them.
 const QUOTE_MARK = /[“”„‟«»「」״]/g;
 // Both match the marks of a text alone, in their order. One pair, over and over, quotes one name each.
-const PAIR_AFTER_PAIR = /^(?:(?:“”)+|(?:„”)+|(?:„“)+|(?:„‟)+|(?:«»)+|(?:「」)+)$/;
+const PAIR_AFTER_PAIR = /^(?:(?:“”)+|(?:„”)+|(?:„“)+|(?:«»)+|(?:「」)+)$/;
 const LAST_CLOSES_FIRST = /^(?:“.*”|„.*[”“‟]|«.*»|».*«|「.*」|”.*”|״.*״)$/;
 
 type Span = { start: number; end: number };
@@ -37,18 +37,18 @@ function fileNamesInPaths(text: string): Span[] {
 function quotedNames(text: string): Span[] {
   const marks = [...text.matchAll(QUOTE_MARK)];
   const order = marks.map(([mark]) => mark).join("");
-  const at = marks.map(({ index }) => index);
-  const [first] = at;
+  const positions = marks.map(({ index }) => index);
+  const [first] = positions;
   if (first === undefined) {
     return [];
   }
   if (PAIR_AFTER_PAIR.test(order)) {
-    return at.flatMap((open, i) =>
-      i % 2 === 0 ? [{ start: open + 1, end: at[i + 1] ?? text.length }] : [],
+    return positions.flatMap((open, i) =>
+      i % 2 === 0 ? [{ start: open + 1, end: positions[i + 1] ?? text.length }] : [],
     );
   }
-  const closed = at.length % 2 === 0 && LAST_CLOSES_FIRST.test(order);
-  return [{ start: first + 1, end: (closed ? at.at(-1) : undefined) ?? text.length }];
+  const closed = positions.length % 2 === 0 && LAST_CLOSES_FIRST.test(order);
+  return [{ start: first + 1, end: (closed ? positions.at(-1) : undefined) ?? text.length }];
 }
 
 // Korean marks. The closing one is also the apostrophe, so it counts only after an opening one.

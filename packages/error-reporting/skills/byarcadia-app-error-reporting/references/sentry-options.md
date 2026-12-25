@@ -2,6 +2,14 @@
 
 Part of the `byarcadia-app-error-reporting` skill. Read it to build the options of `Sentry.init`, or to tell what an event carries to Sentry.
 
+## Contents
+
+- [createSentryOptions](#createsentryoptions)
+  - [The scrub](#the-scrub)
+  - [Quoted names](#quoted-names)
+  - [What the scrub misses](#what-the-scrub-misses)
+- [What the scrub keeps](#what-the-scrub-keeps)
+
 ## createSentryOptions
 
 | parameter                  | type                  |                                                   |
@@ -51,7 +59,7 @@ typed or touched.
 ### Quoted names
 
 iOS writes a Cocoa message in the app's language, and the scrub goes by the quote marks, not by the
-words. It knows `“…”`, `„…”`, `„…“`, `«…»`, `»…«`, `”…”`, `「…」`, `״…״` and `‘…’`. Any other text in
+words. It knows `“…”`, `„…”`, `„…“`, `„…‟`, `«…»`, `»…«`, `”…”`, `「…」`, `״…״` and `‘…’`. Any other text in
 these marks becomes `<file>` too, so an `Error` the app throws names its own parts in straight quotes
 or in none.
 
@@ -61,29 +69,31 @@ from the first mark to the last, or to the end of the text.
 ### What the scrub misses
 
 The scrub leaves straight quotes, `'…'` and `"…"`, as they are: a JavaScript error names a property
-or a function in them. It cannot tell a name that stands in no marks from the words around it. So a
-name with no path reaches Sentry when:
+or a function in them. It cannot tell a name in no marks from the words around it. The languages below
+come from Foundation's own table of messages on macOS. A name with no path reaches Sentry when:
 
 - the app runs in Dutch or Arabic, where Cocoa puts each name in straight quotes;
-- the app runs in Brazilian Portuguese, where some messages leave the name of a file or a folder
-  bare, such as `A pasta Diário não existe.`;
+- the app runs in Brazilian Portuguese, where some messages leave a name bare, such as
+  `A pasta Diário não existe.`;
 - the app runs in European Portuguese or Hungarian, and the file already exists, or, in Hungarian,
   the message names the folder it cannot save to;
 - the app runs in Latin American Spanish or Vietnamese, and the message names a disk;
-- a library writes the name in straight quotes or in none.
+- a library writes the name in no marks, or in others than Cocoa's, such as `` `…` ``, `’…’`, `‚…‘`,
+  `‹…›` or `『…』`.
 
-Part of a name reaches Sentry when:
+Of a path, or of part of a name, this reaches Sentry:
 
-- a file name in a path holds a straight quote mark, or an apostrophe with no letter or digit after
-  it, as in `/Users/me/My dogs' diary.md`: the scrub ends at that mark;
-- a name holds a closing mark and then an opening one, so that it reads as two names, as
-  `“A” secret “B.md”` does;
-- the message is cut inside a name that holds quote marks or an apostrophe. Sentry cuts one only when the app sets
-  `maxValueLength`.
+- each folder of a path, as only the last segment goes: name a folder by an id, never by what a person
+  wrote;
+- a path the scrub does not know, such as a `content://` URI of Android;
+- the rest of a file name in a path after a straight quote mark, or after an apostrophe with no letter
+  or digit behind it, as in `/Users/me/My dogs' diary.md`;
+- the middle of a name that reads as two, as `“A” secret “B.md”` does;
+- the rest of a name that holds quote marks or an apostrophe, when the message is cut inside it.
+  Sentry cuts one only when the app sets `maxValueLength`.
 
-The languages come from Foundation's own table of messages on macOS. An app that names a file after
-what a person wrote, and meets one of these, reports the failure without the message:
-`captureException({ code }, { operation })` sends the error's `code` alone, as
+An app that names a file after what a person wrote, and meets one of these, reports the failure
+without the message: `captureException({ code }, { operation })` sends the error's `code` alone, as
 [createErrorReporter](reporting.md#createerrorreporter) says.
 
 ## What the scrub keeps
