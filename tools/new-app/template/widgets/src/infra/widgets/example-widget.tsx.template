@@ -1,0 +1,20 @@
+import { Text } from "@expo/ui/swift-ui";
+import { containerBackground } from "@expo/ui/swift-ui/modifiers";
+import { createWidget } from "expo-widgets";
+import { PlatformColor } from "react-native";
+
+type Props = { text: string };
+
+/** Compiled alone into the extension: it sees its props and what it declares inside, nothing else. */
+function layout({ text }: Props) {
+  "widget";
+
+  return (
+    <Text modifiers={[containerBackground(PlatformColor("systemBackground"), "widget")]}>
+      {text}
+    </Text>
+  );
+}
+
+/** The last argument is the placeholder iOS draws until the app first writes. */
+export const exampleWidget = createWidget<Props>("ExampleWidget", layout, { text: "–" });

@@ -57,6 +57,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@expo/*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # What an option of `pnpm new-app` installs. A later patch of expo-widgets brings a second
+      # @expo/ui, a minor ahead of the catalog's, so it moves by hand, with the SDK.
+      - dependency-name: "expo-widgets"
       - dependency-name: "babel-preset-expo"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported

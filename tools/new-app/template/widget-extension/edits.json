@@ -1,0 +1,37 @@
+[
+  {
+    "file": "app.config.ts",
+    "at": "const variant = VARIANTS[process.env.APP_VARIANT ?? \"\"];\n",
+    "becomes": "const variant = VARIANTS[process.env.APP_VARIANT ?? \"\"];\nconst bundleIdentifier = `${BUNDLE_ID}${variant?.suffix ?? \"\"}`;\n"
+  },
+  {
+    "file": "app.config.ts",
+    "at": "    bundleIdentifier: `${BUNDLE_ID}${variant?.suffix ?? \"\"}`,\n",
+    "becomes": "    bundleIdentifier,\n"
+  },
+  {
+    "file": "app.config.ts",
+    "at": "    [\"expo-splash-screen\", { backgroundColor: \"#ffffff\", dark: { backgroundColor: \"#000000\" } }],\n",
+    "becomes": "    [\"expo-splash-screen\", { backgroundColor: \"#ffffff\", dark: { backgroundColor: \"#000000\" } }],\n    // The one widget extension, and the app group it reads what the app writes from.\n    [\n      \"expo-widgets\",\n      {\n        bundleIdentifier: `${bundleIdentifier}.ExpoWidgetsTarget`,\n        groupIdentifier: `group.${bundleIdentifier}`,\n      },\n    ],\n"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "at": "    \"react-native-mmkv\": \"src/infra/storage/\",\n",
+    "becomes": "    \"expo-widgets\": \"src/infra/widgets/\",\n    \"react-native-mmkv\": \"src/infra/storage/\",\n"
+  },
+  {
+    "file": ".ai/primitives.json",
+    "at": "    {\n      \"id\": \"infra-storage\",\n",
+    "becomes": "    {\n      \"id\": \"infra-widgets\",\n      \"name\": \"Widget extension\",\n      \"group\": \"infra\",\n      \"summary\": \"What iOS draws outside the app, each layout compiled alone, and the calls that hand it its values\",\n      \"code\": [\"src/infra/widgets\"],\n      \"docs\": [\"docs/agents/widgets.md\"]\n    },\n    {\n      \"id\": \"infra-storage\",\n"
+  },
+  {
+    "file": "AGENTS.md",
+    "at": "| add a Step or a Check, fix a failing one,",
+    "becomes": "| draw a widget or a Live Activity, change what it shows, or name one in `app.config.ts` | `docs/agents/widgets.md` |\n| add a Step or a Check, fix a failing one,"
+  },
+  {
+    "file": ".github/dependabot.yml",
+    "at": "      - dependency-name: \"babel-preset-expo\"\n",
+    "becomes": "      # A later patch of expo-widgets brings a second @expo/ui, a minor ahead of the app's: `pnpm expo\n      # install` moves both with the SDK.\n      - dependency-name: \"expo-widgets\"\n      - dependency-name: \"babel-preset-expo\"\n"
+  }
+]

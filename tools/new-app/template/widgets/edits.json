@@ -1,0 +1,42 @@
+[
+  {
+    "file": "app.config.ts",
+    "at": "        groupIdentifier: `group.${bundleIdentifier}`,\n",
+    "becomes": "        groupIdentifier: `group.${bundleIdentifier}`,\n        // `name` is what `createWidget` registers.\n        widgets: [\n          {\n            name: \"ExampleWidget\",\n            displayName: \"Example\",\n            description: \"Shows a text the app wrote.\",\n            ios: {\n              supportedFamilies: [\"systemSmall\"],\n              initialLayout: \"./src/infra/widgets/example-widget.tsx\",\n            },\n          },\n        ],\n"
+  },
+  {
+    "file": "src/infra/widgets/index.ts",
+    "at": "(`docs/agents/widgets.md`).\n",
+    "becomes": "(`docs/agents/widgets.md`).\nexport { writeWidget } from \"./write-widget\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { NavigationTheme, useStatusBarOptions } from \"@/providers/navigation-theme\";\n",
+    "becomes": "import { writeWidget } from \"@/infra/widgets\";\nimport { NavigationTheme, useStatusBarOptions } from \"@/providers/navigation-theme\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "();\n\nexport default function RootLayout() {\n",
+    "becomes": "();\nwriteWidget();\n\nexport default function RootLayout() {\n"
+  },
+  {
+    "file": "src/localization/en/translation.json",
+    "at": "  \"crash\": {\n",
+    "becomes": "  \"widget\": {\n    \"example\": \"Written by the app\"\n  },\n  \"crash\": {\n"
+  },
+  {
+    "file": "src/localization/de/translation.json",
+    "at": "  \"crash\": {\n",
+    "becomes": "  \"widget\": {\n    \"example\": \"Von der App geschrieben\"\n  },\n  \"crash\": {\n"
+  },
+  {
+    "file": "src/localization/pl/translation.json",
+    "at": "  \"crash\": {\n",
+    "becomes": "  \"widget\": {\n    \"example\": \"Zapisane przez aplikację\"\n  },\n  \"crash\": {\n"
+  },
+  {
+    "file": "docs/agents/widgets.md",
+    "at": "A Module works out the values and passes them in.\n",
+    "becomes": "A Module works out the values and passes them in.\n- `example-widget.tsx` draws the Home Screen widget, and `writeWidget()` writes its text as the app starts. Call it again whenever a value it shows changes. iOS keeps a placed widget by its `name`, so settle that before the first release.\n"
+  }
+]

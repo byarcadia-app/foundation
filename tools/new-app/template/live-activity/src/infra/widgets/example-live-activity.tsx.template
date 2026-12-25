@@ -1,0 +1,33 @@
+import { Button, HStack, Image, Spacer, Text } from "@expo/ui/swift-ui";
+import { padding } from "@expo/ui/swift-ui/modifiers";
+import { createLiveActivity } from "expo-widgets";
+
+export type LiveActivityProps = { text: string; stop: string };
+
+/** Compiled alone into the extension: it sees its props and what it declares inside, nothing else. */
+function layout({ text, stop }: LiveActivityProps) {
+  "widget";
+
+  const icon = <Image systemName="circle.fill" />;
+  const row = (
+    <HStack modifiers={[padding({ all: 16 })]}>
+      <Text>{text}</Text>
+      <Spacer />
+      {/* `onLiveActivityStop` listens for this target. */}
+      <Button label={stop} target="stop-live-activity" />
+    </HStack>
+  );
+
+  return {
+    banner: row,
+    compactLeading: icon,
+    compactTrailing: <Text>{text}</Text>,
+    minimal: icon,
+    expandedBottom: row,
+  };
+}
+
+export const exampleLiveActivity = createLiveActivity<LiveActivityProps>(
+  "ExampleLiveActivity",
+  layout,
+);
