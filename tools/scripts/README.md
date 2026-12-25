@@ -79,9 +79,11 @@ it, run `claude mcp remove astro --scope local` in that project, then the comman
 
 ## `bascripts skills sync`
 
-It runs `skills sync -a claude-code -y --no-frozen-lockfile --include '@byarcadia-app/*'` from the
-app's `node_modules/.bin`, with `DISABLE_TELEMETRY=1`, and exits with its code. That installs the
-skill of each `@byarcadia-app/*` Package the app depends on.
+It runs `skills sync -a claude-code -y --no-frozen-lockfile --no-gitignore --include
+'@byarcadia-app/*'` from the app's `node_modules/.bin`, with `DISABLE_TELEMETRY=1`, and exits with
+its code. That installs the skill of each `@byarcadia-app/*` Package the app depends on. The app's
+`.gitignore` stays its own: `skills` 1.11.0 and later otherwise write a managed block of the synced
+skills into it.
 
 When the `CI` variable is set, it first removes each skill under `.agents/skills/`
 whose `skills-lock.json` entry has a `via` and a `sourceType` other than `node_modules`: a skill

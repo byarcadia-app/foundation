@@ -94,20 +94,20 @@ catalog:
   "@types/react": 19.3.0
   "@types/react-dom": 19.3.0
   expo: 58.0.26
-  expo-blur: 58.0.6
-  expo-router: 58.0.33
-  expo-sqlite: 58.0.18
+  expo-blur: 58.0.7
+  expo-router: 58.0.35
+  expo-sqlite: 58.0.19
   "@sentry/react-native": 8.28.1
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@tanstack/react-query": 5.108.4
+  "@tanstack/react-query": 5.108.8
   drizzle-orm: 0.45.4
   heroui-native: 1.1.1
-  i18next: 27.2.10
+  i18next: 27.2.14
   posthog-react-native: 4.87.3
   react-native-mmkv: 4.3.2
-  react-native-purchases: 10.16.1
-  uniwind: 1.14.0
+  react-native-purchases: 10.16.2
+  uniwind: 1.14.1
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
   # release's Metro bundle install: the newest the peer range takes.
@@ -119,12 +119,12 @@ catalog:
   # `vite-plus` depends on.
   "@expo/log-box": 58.0.16
   expo-constants: 58.0.16
-  expo-dev-client: 58.0.21
-  expo-glass-effect: 58.0.5
+  expo-dev-client: 58.0.23
+  expo-glass-effect: 58.0.6
   expo-haptics: 58.0.8
   expo-linking: 58.0.17
   expo-localization: 58.0.5
-  expo-splash-screen: 58.0.14
+  expo-splash-screen: 58.0.15
   expo-symbols: 58.0.5
   # What `pnpm new-app --widgets` and `--live-activity` install. expo-widgets brings a second
   # @expo/ui unless its own range takes this one, so a bump of it checks both.
@@ -139,7 +139,7 @@ catalog:
   lint-staged: 17.7.0
   react-i18next: 18.0.3
   react-native-nitro-modules: 0.37.2
-  skills: 1.10.0
+  skills: 1.11.0
   tailwindcss: 4.3.5
   oxfmt: 0.78.0
   oxlint-tsgolint: 7.0.2006
@@ -151,8 +151,8 @@ catalog:
 # `pnpm peers check` fails an `oxlint` that leaves the peer of anti-slop and oxlint-config.
 catalogs:
   starter:
-    "@types/node": 24.19.4
-    dw-sdlc: 0.33.0
+    "@types/node": 24.19.5
+    dw-sdlc: 0.34.0
     oxlint: 1.93.0
 
 # The core's version is not one vitest's `vite` peer range names.
