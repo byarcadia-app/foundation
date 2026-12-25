@@ -40,6 +40,7 @@ const Manifest = z.pipe(
     author: z.catch(z.optional(Person), undefined),
     dependencies: z.optional(Names),
     optionalDependencies: z.optional(Names),
+    peerDependencies: z.optional(Names),
     // A platform binary installs only on its own OS and CPU, so the list would differ by machine.
     os: z.optional(z.unknown()),
     cpu: z.optional(z.unknown()),
@@ -53,6 +54,7 @@ const Manifest = z.pipe(
     author: pkg.author === undefined || pkg.author === "" ? null : pkg.author,
     dependencies: Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies }),
     optional: new Set(Object.keys(pkg.optionalDependencies ?? {})),
+    peers: Object.keys(pkg.peerDependencies ?? {}),
     isPlatformBinary: pkg.os !== undefined || pkg.cpu !== undefined || pkg.libc !== undefined,
   })),
 );
@@ -64,10 +66,17 @@ export function readManifest(tree: Tree, dir: string): Manifest {
   return Manifest.parse(JSON.parse(readRequired(tree, join(dir, "package.json"))));
 }
 
-const RootManifest = z.object({ dependencies: z.optional(Names) });
+const RootManifest = z.object({
+  dependencies: z.optional(Names),
+  devDependencies: z.optional(Names),
+});
 
-/** The names of the production dependencies in the package.json of `root`. */
-export function directDependencies(tree: Tree, root: string): string[] {
+/** The names in one field of the package.json of `root`: by default, the production dependencies. */
+export function directDependencies(
+  tree: Tree,
+  root: string,
+  field: keyof z.infer<typeof RootManifest> = "dependencies",
+): string[] {
   const manifest = RootManifest.parse(JSON.parse(readRequired(tree, join(root, "package.json"))));
-  return Object.keys(manifest.dependencies ?? {});
+  return Object.keys(manifest[field] ?? {});
 }

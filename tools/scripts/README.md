@@ -158,9 +158,11 @@ builds its native code into the release app: `expo-font` ships native code the b
 import. A local Expo module of the app's own `modules/` is the app's work, not a package's, so it
 stays off the list; its licence is the app's. The bundle comes from `expo export --platform ios --source-maps`, run with no `EXPO_PUBLIC_*`
 variable and no `.env.local`, so the list is the same on every machine. The packages are the ones
-the root's `dependencies` reach in `node_modules`, so a build tool a production dependency also
-installs stays off the list, and so does a platform binary (`os`, `cpu` or `libc` in its
-`package.json`) and an optional dependency that is not installed.
+the root's `dependencies` reach in `node_modules`, through the dependencies and the peer dependencies
+of each package. A build tool a production dependency also installs stays off the list, and so does a
+platform binary (`os`, `cpu` or `libc` in its `package.json`) and an optional or peer dependency that
+is not installed. A peer dependency that stands in the app's own `devDependencies` is no production
+dependency: when it ships, the command fails until it moves to `dependencies`.
 
 Each entry is one name and licence text with all its versions. The text is the package's own
 `LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` files, then its `NOTICE`; a package that ships none
@@ -179,9 +181,9 @@ in `texts`, and an entry points to it by index.
 written file lists as the bundle, adds the native packages autolinking resolves now, and collects
 the licences of that set. The written file and the collected one must be the same bytes. A bump
 that changes a licence text, a version or the native code makes it fail with
-`licences: <file> is stale: run \`bascripts licences\` and commit it`; a listed package that
-`node_modules`no longer holds at that version fails too. The command exits 1 when a direct
-dependency neither ships nor stands in the app's`unshipped` field, when a package names no licence
+``licences: <file> is stale: run `bascripts licences` and commit it``; a listed package that
+`node_modules` no longer holds at that version fails too. The command exits 1 when a direct
+dependency neither ships nor stands in the app's `unshipped` field, when a package names no licence
 and the app names none for it, and when a licence has no standard text.
 
 ### The project file
