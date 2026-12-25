@@ -1465,6 +1465,17 @@
       ]
     },
     {
+      "id": "agent-skills-release",
+      "name": "The byarcadia-app-release skill",
+      "group": "agent-skills",
+      "summary": "From the approved design to App Review: an ordered list that says who does each step, and which cannot be undone",
+      "code": ["packages/agent-skills/skills/byarcadia-app-release"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-release",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",

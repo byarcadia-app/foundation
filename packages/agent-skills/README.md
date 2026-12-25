@@ -1,12 +1,12 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and seven skills of its own: one holds the design rules every app shares, one takes the dev's
+commit, and eight skills of its own: one holds the design rules every app shares, one takes the dev's
 remarks to tickets and to a verdict on each, one reviews an app's words in every language, one makes
-its store images, one takes a pass over the whole app before a store build, one says where the app's
-rules win over a vendor's, and one sets up a new app on the stack. The Package holds no runtime code:
-the app installs it as a dev dependency, and the `skills` CLI puts every skill in the app's
-`.agents/skills/` and `.claude/skills/`.
+its store images, one takes a pass over the whole app before a store build, one leads the app from
+its approved design to App Review, one says where the app's rules win over a vendor's, and one sets up
+a new app on the stack. The Package holds no runtime code: the app installs it as a dev dependency,
+and the `skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -66,8 +66,8 @@ and its `agents-map` Check reads the links to them.
 
 The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
 `skills/byarcadia-app-copy/`, `skills/byarcadia-app-store-shots/`, `skills/byarcadia-app-polish/`,
-`skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`,
-and the `skills` field above. Sync them with the command in [Setup](#setup).
+`skills/byarcadia-app-release/`, `skills/byarcadia-app-stack-rules/` and
+`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ### byarcadia-app-design
 
@@ -144,6 +144,22 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
 - one list with a screenshot, a size and a proposal for each defect. The small ones are fixed, and the
   rest wait for the dev.
 
+### byarcadia-app-release
+
+The way from an approved design to App Review, `skills/byarcadia-app-release/`, in an ordered list
+that says for each step whether a script, an agent or the dev does it, and what Apple keeps for good:
+
+- beside the code, once the design is approved: the name and the App Store Connect record, the
+  agreements, the keywords, the in-app purchases with RevenueCat, the price, and the App Privacy
+  answers;
+- near the end: `byarcadia-app-polish`, the listing in every language through `byarcadia-app-copy`,
+  the images through `byarcadia-app-store-shots`, and the App Review notes;
+- at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
+
+The dev submits, applies a price and creates a product; the skill hands them the command or the page. How a step is done stays
+in the skill, doc or command it names. The code, the website and marketing after the launch are
+outside it.
+
 ### byarcadia-app-stack-rules
 
 The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
@@ -169,7 +185,7 @@ the [Starter](../../GLOSSARY.md), `starter/` of this repository, made by
 ([ADR 0022](../../docs/adr/0022-a-new-app-is-copied-from-the-starter.md)). The skill runs the command
 and keeps what a copy cannot do, saying for each step what the dev does and what the agent does:
 
-- name, bundle id, analytics or none, and how the app earns;
+- name, bundle id, analytics or none, how the app earns, and widgets and a Live Activity;
 - the machine's agent config (`dw-sdlc setup`) and the remote repository;
 - the EAS project, Sentry, PostHog, RevenueCat and the keys, which the dev types and the agent never
   asks for;
