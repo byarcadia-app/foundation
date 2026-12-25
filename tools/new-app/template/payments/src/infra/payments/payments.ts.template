@@ -1,0 +1,51 @@
+import {
+  isTestStoreKeyInRelease,
+  type PaymentsOperation,
+  shouldReportPaymentsError,
+} from "@byarcadia-app/payments";
+import Purchases, { LOG_LEVEL } from "react-native-purchases";
+
+import { env } from "@/config";
+import { captureException, reportRejection } from "@/infra/error-reporting";
+
+/** The entitlement every product grants, as RevenueCat names it, case included. */
+export const ENTITLEMENT = "Pro";
+
+let isConfigured = false;
+
+/**
+ * Configures RevenueCat once, at module scope in the root layout: `PaymentsProvider` checks it as it
+ * mounts. Without a key the app runs and sells nothing.
+ */
+export function configurePayments(): void {
+  const apiKey = env.revenueCatKey;
+
+  if (apiKey === undefined || isConfigured) {
+    return;
+  }
+
+  // RevenueCat aborts a Release build configured with a Test Store key.
+  if (isTestStoreKeyInRelease(apiKey)) {
+    captureException(new Error("A Test Store key in a Release build"), {
+      operation: "payments.configure",
+    });
+
+    return;
+  }
+
+  Purchases.setLogLevel(LOG_LEVEL.ERROR).catch(reportRejection("payments.configure"));
+  Purchases.configure({ apiKey });
+  isConfigured = true;
+}
+
+/** The provider's `onError`, by the Package's policy: an offline read and a missing key pass. */
+export function reportPayments(
+  cause: unknown,
+  { operation }: { operation: PaymentsOperation },
+): void {
+  if (shouldReportPaymentsError(cause, { operation, isConfigured })) {
+    captureException(cause, { operation: `payments.${operation}` });
+  }
+}
+
+export { Purchases as purchases };

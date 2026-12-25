@@ -1,13 +1,14 @@
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-import { analyticsEdits } from "./analytics.ts";
 import { makeApp } from "./app.ts";
 import { identityOf } from "./identity.ts";
 import type { Identity } from "./identity.ts";
+import { missingOption, paymentsModelOf } from "./options.ts";
 import { git } from "./process.ts";
 import { describe, fetchReleases, lastRelease } from "./release.ts";
 import type { Release } from "./release.ts";
+import { holds } from "./sources.ts";
 
 export type Options = {
   /** Where the app goes, from the repository's root or absolute. */
@@ -16,6 +17,8 @@ export type Options = {
   bundleId?: string | undefined;
   /** Whether the app is made with `@byarcadia-app/analytics`. */
   analytics?: boolean | undefined;
+  /** How the app earns, one of `paymentsModels`. An app without it sells nothing. */
+  payments?: string | undefined;
 };
 
 export type Made = { app: string; identity: Identity; release: Release };
@@ -38,22 +41,19 @@ function insideRepository(root: string, path: string): boolean {
   });
 }
 
-function holds(root: string, commit: string, file: string): boolean {
-  return git(root, ["ls-tree", "--name-only", commit, "--", file]) !== "";
-}
-
 /**
- * Makes a new app from the Starter of the last release of the repository at `root`. The name and the
- * path are checked first, then the tags of `origin` fetched, and `warn` told when they cannot be.
- * Everything is read before anything is written, so a refusal writes no app.
+ * Makes a new app from the Starter of the last release of the repository at `root`. The name, the
+ * options and the path are checked first, then the tags of `origin` fetched, and `warn` told when
+ * they cannot be. Everything is read before anything is written, so a refusal writes no app.
  */
 export function newApp(
   root: string,
-  { path, name, bundleId, analytics }: Options,
+  { path, name, bundleId, analytics, payments }: Options,
   warn: (message: string) => void = console.error,
 ): Made {
   const app = resolve(root, path);
   const identity = identityOf(app, { name, bundleId });
+  const options = { analytics, payments: paymentsModelOf(payments) };
   if (insideRepository(root, app)) {
     throw new Error(`${app} is inside this repository: an app goes beside it`);
   }
@@ -74,11 +74,12 @@ export function newApp(
       `The last release, ${describe(release)}, holds no starter/. Nothing is written: an app can be made once a release holds it.`,
     );
   }
-  if (analytics === true && !holds(root, release.commit, analyticsEdits)) {
+  const missing = missingOption(options, { root, ref: release.commit });
+  if (missing !== undefined) {
     throw new Error(
-      `The last release, ${describe(release)}, holds no analytics option. Nothing is written: --analytics works once a release holds it.`,
+      `The last release, ${describe(release)}, holds no ${missing} option. Nothing is written: --${missing} works once a release holds it.`,
     );
   }
-  makeApp(root, { ref: release.commit, target: app, identity, analytics });
+  makeApp(root, { ref: release.commit, target: app, identity, options });
   return { app, identity, release };
 }

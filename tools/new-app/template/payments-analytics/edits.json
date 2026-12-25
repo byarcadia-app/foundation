@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/infra/payments/index.ts",
+    "at": "from \"./payments\";\n",
+    "becomes": "from \"./payments\";\nexport { trackPayments } from \"./track\";\n"
+  },
+  {
+    "file": "src/providers/payments-provider.tsx",
+    "at": "import { ENTITLEMENT, purchases, reportPayments } from \"@/infra/payments\";\n",
+    "becomes": "import { ENTITLEMENT, purchases, reportPayments, trackPayments } from \"@/infra/payments\";\n"
+  },
+  {
+    "file": "src/providers/payments-provider.tsx",
+    "at": "        onError: reportPayments,\n",
+    "becomes": "        onError: reportPayments,\n        onTrackEvent: trackPayments,\n"
+  },
+  {
+    "file": "src/infra/analytics/registry.ts",
+    "at": "// Every event the app sends and the props each carries.",
+    "becomes": "// The props of the events `@byarcadia-app/payments` tracks, with every value it sends, whatever the\n// app sells: `track` takes no event whose values the registry leaves out.\nconst plan = { type: { kind: \"oneOf\", values: [\"monthly\", \"annual\"] } } as const;\nconst purchase = {\n  type: { kind: \"oneOf\", values: [\"monthly\", \"annual\", \"lifetime\", \"rescue\", \"rescue_lifetime\"] },\n  is_rescue_offer: { kind: \"boolean\" },\n} as const;\nconst paywall = { is_rescue_offer: { kind: \"boolean\" } } as const;\nconst restore = { source: { kind: \"oneOf\", values: [\"paywall\", \"rescue_paywall\"] } } as const;\n\n// Every event the app sends and the props each carries."
+  },
+  {
+    "file": "src/infra/analytics/registry.ts",
+    "at": "export const events = {} as const;\n",
+    "becomes": "export const events = {\n  paywall_subscription_type_changed: plan,\n  paywall_purchase_package: purchase,\n  paywall_purchase_success: purchase,\n  paywall_purchase_pending: purchase,\n  paywall_purchase_cancelled: purchase,\n  paywall_purchase_failed: purchase,\n  paywall_close_button_pressed: paywall,\n  paywall_terms_pressed: paywall,\n  paywall_privacy_pressed: paywall,\n  restore_purchases: restore,\n  restore_purchases_success: restore,\n  restore_failed: restore,\n} as const;\n"
+  },
+  {
+    "file": "docs/agents/payments.md",
+    "at": "\n\nThe app draws the rest itself,",
+    "becomes": "\n- `trackPayments` hands each event of the Package to `track`, and the registry in `src/infra/analytics/registry.ts` declares it. A restore row adds its source to both.\n\nThe app draws the rest itself,"
+  }
+]

@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 
 import { onTestFinished } from "vite-plus/test";
 
+import { newApp } from "#src/new-app.ts";
+import type { Options } from "#src/new-app.ts";
 import { cleanEnv } from "#src/process.ts";
 import type { Manifest } from "#src/sources.ts";
 
@@ -169,4 +171,25 @@ export function starterRepository(): string {
   commit(root);
   git(root, ["tag", "@byarcadia-app/ui@0.24.0"]);
   return root;
+}
+
+/** Makes an app from this checkout's Starter with the options given. */
+export function appWith(options: Omit<Options, "path">): string {
+  const app = join(directory(), "daylight-arc");
+  newApp(starterRepository(), { path: app, ...options });
+  return app;
+}
+
+/** The files of `app` under `paths` that match `pattern`, whatever the case. */
+export function filesWith(app: string, pattern: string, paths: string[] = ["."]): string[] {
+  const { status, stdout } = spawnSync(
+    "git",
+    ["grep", "--untracked", "-liIE", pattern, "--", ...paths],
+    { cwd: app, encoding: "utf8" },
+  );
+  // `git grep` exits 1 when no file matches, and higher when it cannot search.
+  if (status !== 0 && status !== 1) {
+    throw new Error(`git grep cannot search ${app}`);
+  }
+  return stdout.split("\n").filter((file) => file !== "");
 }

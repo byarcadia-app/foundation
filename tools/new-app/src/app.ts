@@ -3,10 +3,11 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "nod
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { addAnalytics, withAnalytics } from "./analytics.ts";
 import { rename } from "./identity.ts";
 import type { Identity } from "./identity.ts";
 import { appManifest } from "./manifest.ts";
+import { addOptions, withOptions } from "./options.ts";
+import type { AppOptions } from "./options.ts";
 import { cleanEnv, git, inTemporaryDirectory, outputOf } from "./process.ts";
 import { catalogsAt, manifestAt, unitsAt } from "./sources.ts";
 import type { Manifest } from "./sources.ts";
@@ -87,7 +88,7 @@ export type AppToMake = {
   ref: string;
   target: string;
   identity: Identity;
-  analytics?: boolean | undefined;
+  options?: AppOptions;
   overrides?: Overrides;
 };
 
@@ -97,14 +98,14 @@ export type AppToMake = {
  */
 export function makeApp(
   root: string,
-  { ref, target, identity, analytics = false, overrides = {} }: AppToMake,
+  { ref, target, identity, options = {}, overrides = {} }: AppToMake,
 ): void {
   const { packageManager } = manifestAt(root, ref, ".");
   if (packageManager === undefined) {
     throw new Error("package.json names no packageManager");
   }
   const starter = manifestAt(root, ref, "starter");
-  const manifest = appManifest(analytics ? withAnalytics(starter) : starter, identity.slug, {
+  const manifest = appManifest(withOptions(starter, options), identity.slug, {
     units: unitsAt(root, ref),
     catalogs: catalogsAt(root, ref),
     packageManager,
@@ -114,9 +115,7 @@ export function makeApp(
     const staging = join(directory, "app");
     mkdirSync(staging);
     extractStarter(root, ref, staging);
-    if (analytics) {
-      addAnalytics(root, ref, staging);
-    }
+    addOptions(staging, options, { root, ref });
     renameIn(staging, identity);
     writeFileSync(join(staging, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(staging, "pnpm-workspace.yaml"), workspaceFile(manifest, overrides));

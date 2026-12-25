@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-app-setup
-description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, the remote repository, the EAS project, Sentry, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
+description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, how the app earns, the remote repository, the EAS project, Sentry, RevenueCat, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
 ---
 
 # Set up a new byArcadia app
@@ -21,19 +21,19 @@ A secret stays out of the conversation: name the variable and where it goes, and
 is in. Leave `.env.local` unread. If the dev pastes a secret anyway, say so and ask them to replace
 it.
 
-| step                                 | dev                                        | agent                                     |
-| ------------------------------------ | ------------------------------------------ | ----------------------------------------- |
-| 1. name, bundle id, analytics        | decides                                    | asks, with the defaults                   |
-| 2. the app                           | says yes to the machine's agent config     | makes the app and runs its Gate           |
-| 3. remote repository                 | decides the owner, name and visibility     | commits, creates, pushes, adds the labels |
-| 4. EAS project                       | runs `eas init`                            | writes the ids into `app.config.ts`       |
-| 5. Sentry, and PostHog for analytics | creates the projects and the token         | names each place                          |
-| 6. keys                              | types each one                             | names the variable and where it goes      |
-| 7. App Store data                    | creates the record, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
+| step                                                       | dev                                                                        | agent                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
+| 1. name, bundle id, analytics, how the app earns           | decides                                                                    | asks, with the defaults                   |
+| 2. the app                                                 | says yes to the machine's agent config                                     | makes the app and runs its Gate           |
+| 3. remote repository                                       | decides the owner, name and visibility                                     | commits, creates, pushes, adds the labels |
+| 4. EAS project                                             | runs `eas init`                                                            | writes the ids into `app.config.ts`       |
+| 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token                                         | names each place                          |
+| 6. keys                                                    | types each one                                                             | names the variable and where it goes      |
+| 7. App Store data                                          | creates the record, the products and the offerings, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
 
 ## 1. Decide
 
-Ask for all four at once:
+Ask for all five at once:
 
 - **Folder**: where the app goes, outside foundation, a path that does not exist, a relative one
   counted from foundation's root. Its name is lowercase words joined by hyphens, the first opening
@@ -42,15 +42,25 @@ Ask for all four at once:
 - **Bundle id**: by default `com.byarcadia.` and the words joined. App Store Connect keeps it for
   good from the first uploaded build.
 - **Analytics** or none. An app that promises its users none takes none.
+- **How the app earns**, the value of `--payments`, or nothing sold and the option left out:
 
-Done when the dev has answered all four.
+  | value                 | what the app sells                                              |
+  | --------------------- | --------------------------------------------------------------- |
+  | `lifetime`            | one Lifetime unlock                                             |
+  | `lifetime-rescue`     | a Lifetime unlock, and the same one cheaper as a rescue offer   |
+  | `subscription`        | a monthly and an annual plan, the free trial on the annual      |
+  | `subscription-rescue` | the same two plans, and a cheaper annual plan as a rescue offer |
+
+  The command takes no other model. It draws no paywall, which is the app's own screen.
+
+Done when the dev has answered all five.
 
 ## 2. The app
 
 In the dev's clone of foundation, with its dependencies installed:
 
 ```bash
-pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics]
+pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics] [--payments <value>]
 ```
 
 It takes the Starter of the last release and names that release. It installs, writes the licence
@@ -83,7 +93,7 @@ The dev runs `pnpm dlx eas-cli init` in the app, signed in to their Expo account
 code, which EAS cannot edit: add `extra.eas.projectId` from the command's output, and as `owner`
 the account it made the project in. Done when `pnpm dlx eas-cli project:info` names the project.
 
-## 5. Sentry, and PostHog
+## 5. Sentry, PostHog and RevenueCat
 
 In byArcadia's Sentry, in the EU region, the dev creates a project named after the folder, the
 `project` that `app.config.ts` holds (edit that line for another name). They copy its DSN and create
@@ -93,23 +103,34 @@ fails: until an environment holds the token, set `SENTRY_DISABLE_AUTO_UPLOAD=tru
 With analytics, the dev creates a PostHog project in the EU region. A project in the US region
 takes its host in `src/infra/analytics/index.ts`.
 
-Done when the dev has the DSN, the token and, for analytics, the project key.
+With `--payments`, the dev creates a RevenueCat project with the entitlement `Pro`, and in it an App
+Store app with the bundle id of step 1. The project has a Test Store key, `test_…`, for development
+builds, and the App Store app a public key, `appl_…`, for production. The Test Store has products of
+its own: the dev creates one there for each row of the table in the app's `docs/agents/payments.md`
+and attaches it to the same package, so a development build sells before App Store Connect holds
+anything. `references/store-setup.md` of the app's `byarcadia-app-payments` skill walks through the
+project. An entitlement of another name goes in `ENTITLEMENT` of `src/infra/payments/payments.ts`.
+
+Done when the dev has the DSN, the token and, for what the app was made with, the PostHog project key
+and both RevenueCat keys.
 
 ## 6. Keys
 
 The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
 environments of the Expo dashboard:
 
-| variable                      | value                                             | `.env.local` | EAS environments                 | visibility |
-| ----------------------------- | ------------------------------------------------- | ------------ | -------------------------------- | ---------- |
-| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally     | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                           | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…` | yes          | development, preview, production | plaintext  |
-| `SENTRY_AUTH_TOKEN`           | the organization auth token                       | no           | preview, production              | secret     |
+| variable                      | value                                                                                                 | `.env.local` | EAS environments                 | visibility |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | ---------- |
+| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally                                                         | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                                                                               | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…`                                                     | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_REVENUECAT_KEY`  | `--payments` only: `test_…` locally and in development, `appl_…` in production, never a secret `sk_…` | yes          | development, production          | plaintext  |
+| `SENTRY_AUTH_TOKEN`           | the organization auth token                                                                           | no           | preview, production              | secret     |
 
 An `EXPO_PUBLIC_*` key is optional: without it its feature is off, and a preview or production build
-on EAS names it in its log. A feature's own key, such as a purchase key, comes with that Package's
-skill.
+on EAS names it in its log. A preview build takes no RevenueCat key and sells nothing: it refuses a
+Test Store key, and its bundle id, `<id>.preview`, is no app of RevenueCat. The key of a Package the
+app adds later comes with that Package's skill.
 
 Done when the dev says, for each row, that the key is in or left for later.
 
@@ -123,13 +144,24 @@ This step waits for the app's record in App Store Connect, so it may come well a
 - `node_modules/@byarcadia-app/scripts/README.md` holds the `store` scripts for `package.json` and
   what each file under `store/` holds. `pnpm store:listing --pull` writes the Listing's fields
   from the record.
-- `store/pricing/prices.json` holds the dev's prices. A free app that sells an in-app purchase names
-  it as `inAppPurchase`, so the prices are the purchase's and the app stays free.
+- With `--payments`, `docs/agents/payments.md` of the app lists the products, packages and offerings
+  it needs. The dev creates the products in App Store Connect, connects RevenueCat to it and fills
+  the offerings, by `references/store-setup.md` of the `byarcadia-app-payments` skill, and by its
+  `references/lifetime.md` for a Lifetime unlock.
+- `store/pricing/prices.json` holds the dev's prices. For a Lifetime unlock it names the product's App
+  Store Connect id as `inAppPurchase`, so the prices are the product's and the app stays free.
+- `lifetime-rescue` takes a second file, `store/pricing/offer.json`: the cheaper product's id as
+  `inAppPurchase`, and `fullPrice` with the `file` of the full price and the `minimumDiscount` the
+  offer keeps under it. The scripts README holds the `pricing:check` that checks both files.
+- A subscription takes no prices file, since `bascripts store pricing` prices the app or an in-app
+  purchase. The dev sets the price of each plan in App Store Connect, the rescue plan's under the
+  annual one's.
 - Each offline check, `listing:check`, `shots:check` and `pricing:check`, joins `gate.steps` of
   `.ai/agentic.config.json` with the first file it reads.
 - `byarcadia-app-store-shots` makes the images `shots:check` reads, once the app's screens are built.
 
-Done when each Step that joined is green in `pnpm check`.
+Done when each Step that joined is green in `pnpm check` and, with `--payments`, the dev says that
+every row of the table in `docs/agents/payments.md` exists in RevenueCat.
 
 ## Done
 

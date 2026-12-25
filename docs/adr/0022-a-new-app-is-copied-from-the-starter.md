@@ -23,3 +23,5 @@ A copied file never gets a fix from here, so the Starter holds wiring and no beh
 - The Starter changes in a pull request that changes a Package it uses, or when the setup of a new app shows a gap in it, and for no other reason.
 - After the first app copied from it, the files that app had to rewrite are counted. If they are more than half, the Starter goes and the skill stays.
 - Analytics is an option of `pnpm new-app`, since an app may promise its users that it has none.
+- How an app earns is an option too, `--payments`. The RevenueCat wiring is the same in every app that sells, and an app that sells nothing holds none of it. The value decides the products and the offerings to create and what the paywall reads, so it writes those into the app's docs.
+- The paywall is no option. Each app draws its own, so a copied one is rewritten in every app, and one that is kept never gets a fix from here. The option ends where the drawing starts: the paywall, the restore row and their messages come from the app, by the `byarcadia-app-payments` skill.
