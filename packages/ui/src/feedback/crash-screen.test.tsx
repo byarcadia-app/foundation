@@ -13,6 +13,14 @@ describe("CrashScreen", () => {
     expect(screen.getByText("Your data is safe.")).toBeDefined();
   });
 
+  test("grows the title as iOS grows a title, so it breaks fewer words at the AX sizes", async () => {
+    const { ui } = await launchApp();
+
+    render(<ui.CrashScreen title="Something went wrong" message="Your data is safe." />);
+
+    expect(screen.getByRole("heading").dataset.dynamicTypeRamp).toBe("title2");
+  });
+
   test("draws a retry button that calls its onPress", async () => {
     const { ui } = await launchApp();
     const onPress = vi.fn();

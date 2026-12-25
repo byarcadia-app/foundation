@@ -34,6 +34,8 @@ export function CrashScreen({ title, message, retry }: CrashScreenProps): ReactN
         contentInsetAdjustmentBehavior="automatic"
         alwaysBounceVertical={false}>
         <Text
+          // At the AX sizes the body's ramp makes a title so large that iOS breaks a word in two.
+          dynamicTypeRamp="title2"
           accessibilityRole="header"
           className="text-center text-2xl leading-[30px] font-semibold text-foreground">
           {title}
