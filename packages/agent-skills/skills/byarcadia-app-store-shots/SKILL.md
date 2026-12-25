@@ -166,10 +166,9 @@ Check the exported PNGs, not the Board:
 3. **The files.** `pnpm exec bascripts store shots --offline`.
 4. **The sizes, against App Store Connect.** `pnpm store:shots-sync`, without a flag, only prints a
    plan: it asks App Store Connect which sizes it takes now, and refuses when one of ours is not
-   among them. It asks for the portrait size of an iPhone Duo set alone, so look a landscape set up
-   yourself: `asc asset-library specs` prints `imageSpecs`, and one of them has to hold 2853 × 2007
-   in its `dimensions` and `APP_SCREENSHOT` in its `compatiblePlacementTypes`. Before the app has a
-   version there to plan for, look every size up this way, and run the plan before the upload.
+   among them. Before the app has a version there to plan for, look every size up in
+   `asc asset-library specs`: one of its `imageSpecs` has to hold the size in its `dimensions` and
+   the placement type in its `compatiblePlacementTypes`. Run the plan before the upload.
 
 Mend what breaks a rule on the Board and export again. When the dev only asked whether the images
 are ready, the answer ends here, with the breaks listed and nothing changed.

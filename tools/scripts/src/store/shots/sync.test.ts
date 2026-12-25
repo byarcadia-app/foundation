@@ -330,6 +330,18 @@ describe("store shots", () => {
     expect(result.stdout).toContain(`pl · iPhone Duo screenshots — missing: ${duo[0]}, ${duo[1]}`);
     expect(writes(result)).toEqual([]);
   });
+  it("asks App Store Connect for the size the iPhone Duo files have", async () => {
+    // Specs that take a portrait Duo image alone.
+    const ref = structuredClone(refData);
+    ref.data[0]?.attributes.imageSpecs.splice(2, 1);
+    const result = await run(["--check"], {
+      ...held,
+      ref,
+      dirs: folder(true, DUO_LANDSCAPE_BYTES),
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("for a 2853×2007 image");
+  });
   it("--confirm places the universal asset in both slots from one upload, and the iPhone Duo set", async () => {
     const result = await run(["--confirm"], { ...held, dirs: folder(true), line: "y" });
     expect(result.status).toBe(0);
