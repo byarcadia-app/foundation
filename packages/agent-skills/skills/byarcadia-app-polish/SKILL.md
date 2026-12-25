@@ -23,19 +23,13 @@ List every screen, sheets included, from the routes in `src/app/`, with:
 - how to reach it;
 - the Screen States it can show, from its Board, or from the spec and the code where no Board draws
   it. The states no one decided on are one row of the answer together, not one each;
-- the values it shows that come from the person or a server, for the worst data of step 3.
+- the values it shows that come from the person or a server, for the worst data of step 4.
 
 Add what stands in no route file: the crash screen, and the gate that opens the database.
 
 The step is done when every route file is in the list or is a layout.
 
-## 2. Replay the critical paths
-
-A replay runs a recorded path again in seconds and with no model, so a crash on a main path shows
-before you spend the pass on looks. Read [`references/replays.md`](references/replays.md) and run the
-app's replays, or record them when it has none. A path that breaks is the first defect of the list.
-
-## 3. Prepare
+## 2. Prepare
 
 - **Simulators.** Two: the smallest iPhone that runs an installed runtime and the app's lowest iOS
   version, such as `iPhone SE (3rd generation)`, and `iPhone Duo`. Make each the way the simulator doc
@@ -49,6 +43,22 @@ app's replays, or record them when it has none. A path that breaks is the first 
   `xcrun simctl spawn <udid> defaults write <bundle id> EXDevMenuShowFloatingActionButton -bool false`,
   again after each `settings clear-app-state`. The first launch on a new simulator can wait behind
   "Open in …?": press its "Open" and open the app again.
+- **A folder for the screenshots**, outside the repository.
+
+The step is done when the current build opens on both simulators with no Tools button on it.
+
+## 3. Replay the critical paths
+
+A replay runs a recorded path again in seconds and with no model, so a crash on a main path shows
+before you spend the pass on looks. Read [`references/replays.md`](references/replays.md) and run the
+app's replays, or record them when it has none. A path that breaks is the first defect of the list.
+
+The step is done when each critical path has passed, or is a row of the answer.
+
+## 4. Look
+
+Prepare what the screens show, after the replays, which wipe the app:
+
 - **The worst realistic data.** Take the values from `CATALOG.md` of the `break-ui` skill, by
   `byarcadia-app-stack-rules`: a long name and a one-letter one, a missing optional field, a large
   number. About 25 rows that mix them serve the five runs. Zero, one and a thousand items get one look
@@ -58,11 +68,8 @@ app's replays, or record them when it has none. A path that breaks is the first 
 - **The longest language.** Compare the bundles key by key and take the language that is longest on
   the most keys. Note each button, tab and row label another language makes longer still, and look at
   those screens in that language in run 2.
-- **A folder for the screenshots**, outside the repository.
 
-## 4. Look
-
-Five runs, each through every screen of the map. One run holds several conditions, since a wrong
+Then five runs, each through every screen of the map. One run holds several conditions, since a wrong
 colour and a cut text do not hide each other:
 
 | run | simulator     | set with `sim settings`                                                             |
@@ -84,14 +91,16 @@ lists a text that is cut off, or black on black, as if it were fine.
 - Where `sim scroll bottom` answers that nothing moved, drag with `sim swipe <x1> <y1> <x2> <y2>`
   before you call it a defect.
 - A screen whose button is out of reach is that button's defect. Go on to the screen by its link,
-  `xcrun simctl openurl <udid> "<scheme>:///<route>"`, and press "Open" in the prompt.
+  `sim open <bundle id> "<scheme>:///<route>"`. When iOS asks "Open in …?",
+  `sim press 'role=button label="Open"'` answers it.
 
 **The Screen States** are looked at in run 1, each one the map lists. Reach a state as a person would
-where that works: no data, a search with no match, `sim settings permission deny <name>`. For one that
-does not, such as failed, loading or a crash, force it by an edit where the data enters, and undo the
-edit once you have the screenshot. The simulator's Wi-Fi setting changes only its status bar, so
-offline is forced too. The red error screen of a development build covers the app's own:
-`sim react-native dismiss-overlay` removes it.
+where that works: no data, a search with no match, `sim settings permission deny <name>`, or
+`sim alert dismiss` for notifications, which that setting does not reach. For one that does not, such as
+failed, loading or a crash, force it by an edit where the data enters, and undo the edit once you have
+the screenshot. The simulator's Wi-Fi setting changes only its status bar, so offline is forced too. The
+red error screen of a development build covers the app's own: `sim react-native dismiss-overlay`
+removes it.
 
 **iPhone Duo**, folded with `sim fold closed` and open with `sim fold open`, is asked four things and
 no more:
@@ -102,8 +111,8 @@ no more:
 4. every action is reachable.
 
 A screenshot taken right after a fold can be black, of the panel that went dark. Run `sim wait stable`
-first, and check the size: 466 × 678 folded, 669 × 951 open, either way round. When a tap fails with `the display size
-could not be read`, shut that simulator down and boot it again.
+first, and check the size: 466 × 678 folded, 669 × 951 open, either way round. When a tap fails with
+`the display size could not be read`, shut that simulator down and boot it again.
 
 An app that answers yes four times is done there. A layout of two panes, or one that uses the open
 screen better, is no defect.
@@ -113,9 +122,13 @@ has one, or stands in the answer as not looked at, with the reason.
 
 ## 5. The words
 
-Call the Skill tool for `byarcadia-app-copy` on the app's surface. Its rows come back to you, and join
-the answer as they are, under their own numbers. Where a text is cut off, its row and the row of the
-screen name each other: a shorter text does not mend a button that cuts, nor the other way round.
+Call the Skill tool for `byarcadia-app-copy` on the app's surface. Its rows come back to you and join
+the one list: each keeps its own number, such as `de-3`, its text and reason are the defect, its
+proposal stays, and the screenshot is the one of a run that shows the text. Where a text is cut off,
+its row and the row of the screen name each other: a shorter text does not mend a button that cuts, nor
+the other way round.
+
+The step is done when every row of every language is in the list.
 
 ## 6. The answer
 
@@ -128,6 +141,7 @@ One list, the worst first:
 - The defect says what the person sees. The proposal says what to change, with the file and line.
 - The screenshot is the path of a file you opened and that shows the defect. A broken replay gives
   the screenshot of the step it stopped at.
+- A row of the copy review is medium: its words are the dev's to agree to.
 - The size decides what happens next:
 
 | size   | when                                                                         | then                 |
@@ -141,8 +155,10 @@ something on the phones where nothing was wrong, or that needs a copy row the de
 A cause inside an `@byarcadia-app/*` Package is not small either: it goes to Foundation the way the app's
 `AGENTS.md` says, and the row says so.
 
-Show the list before you change anything. Below it stand the replays with their results, the tables
-of `byarcadia-app-copy`, and what was not looked at.
+Show the list before you fix anything. Below it stand the replays with their results, and what was not
+looked at.
+
+The step is done when every defect you saw has its row, with all six columns filled.
 
 ## 7. Fix the small ones
 
