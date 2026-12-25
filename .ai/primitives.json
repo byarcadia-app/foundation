@@ -1454,6 +1454,17 @@
       ]
     },
     {
+      "id": "agent-skills-polish",
+      "name": "The byarcadia-app-polish skill",
+      "group": "agent-skills",
+      "summary": "One pass over the whole app before a store build: one list of defects, and the replays of its critical paths",
+      "code": ["packages/agent-skills/skills/byarcadia-app-polish"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-polish",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-app-setup",
       "name": "The byarcadia-app-app-setup skill",
       "group": "agent-skills",
