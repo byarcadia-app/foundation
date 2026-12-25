@@ -163,11 +163,11 @@ describe("collectAcknowledgements with shipped", () => {
   });
 });
 
-/** An app whose one dependency, `router`, has the fields of `manifest`, with `masked` installed. */
-const router = (manifest: Partial<Manifest>): Project => ({
+/** An app that depends on `router`, which has the fields of `manifest`, and on what `root` adds. */
+const router = (manifest: Manifest, root: Manifest = {}): Project => ({
   ...base,
   tree: project(
-    { dependencies: { router: "1.0.0" } },
+    { ...root, dependencies: { router: "1.0.0", ...root.dependencies } },
     [
       {
         dir: "node_modules/router",
@@ -178,6 +178,11 @@ const router = (manifest: Partial<Manifest>): Project => ({
         dir: "node_modules/masked",
         manifest: { name: "masked", version: "0.3.2", license: "MIT" },
         licence: MIT("Masked Authors"),
+      },
+      {
+        dir: "node_modules/base",
+        manifest: { name: "base", version: "1.0.0", license: "MIT" },
+        licence: MIT("Base Authors"),
       },
     ],
     STANDARD_TEXTS,
@@ -192,6 +197,35 @@ describe("collectAcknowledgements with peer dependencies", () => {
     });
     const { works } = collectAcknowledgements(app, new Set(["router@1.0.0", "masked@0.3.2"]));
     expect(works.map((entry) => entry.name)).toEqual(["masked", "router"]);
+  });
+
+  test("lists what a package installed as a peer dependency depends on", () => {
+    const app = router({ peerDependencies: { masked: "*" } });
+    app.tree.write(
+      `${ROOT}/node_modules/masked/package.json`,
+      JSON.stringify({
+        name: "masked",
+        version: "0.3.2",
+        license: "MIT",
+        peerDependencies: { base: "1" },
+      }),
+    );
+    const { works } = collectAcknowledgements(app);
+    expect(works.map((entry) => entry.name)).toEqual(["base", "masked", "router"]);
+  });
+
+  test("keeps the list when a dependency of the app is a peer dependency too", () => {
+    const root = { dependencies: { masked: "0.3.2", base: "1.0.0" } };
+    const app = router({ peerDependencies: { base: "1" } }, root);
+    expect(collectAcknowledgements(app)).toEqual(collectAcknowledgements(router({}, root)));
+  });
+
+  test("fails on a shipped peer dependency that the app installs as a devDependency", () => {
+    const root = { devDependencies: { masked: "0.3.2" } };
+    const app = router({ peerDependencies: { masked: "*" } }, root);
+    expect(() => collectAcknowledgements(app, new Set(["masked@0.3.2"]))).toThrow(
+      "masked@0.3.2 ships, but no production dependency installs it",
+    );
   });
 
   test("leaves out a peer dependency that is not installed", () => {

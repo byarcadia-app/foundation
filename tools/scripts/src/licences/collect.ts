@@ -77,7 +77,7 @@ function standardText(
 
 type Found = { dir: string; pkg: Manifest };
 
-/** Each installed package that `dependencies` reach from the root, with its directory. */
+/** Each installed package the root's `dependencies` reach, through peers too, with its directory. */
 function productionPackages({ tree, root }: Project): Found[] {
   const top = tree.realpath(root);
   if (top === null) {
@@ -126,6 +126,20 @@ function productionPackages({ tree, root }: Project): Found[] {
       throw new Error(`${name} is not installed: run \`pnpm install\``);
     }
     visit(dir);
+  }
+  // The peers go last: the order of the packages is the order of the texts in the written file, so a
+  // peer the dependencies reach too keeps its place. The loop also takes the packages it adds. A peer
+  // the app installs for development is no production dependency.
+  const development = new Set(
+    directDependencies(tree, top, "devDependencies").map((name) => resolvePackage(top, name)),
+  );
+  for (const { dir, pkg } of found.values()) {
+    for (const name of pkg.peers) {
+      const peer = resolvePackage(dir, name);
+      if (peer !== null && !development.has(peer) && !readManifest(tree, peer).isPlatformBinary) {
+        visit(peer);
+      }
+    }
   }
   return [...found.values()];
 }

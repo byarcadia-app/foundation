@@ -161,7 +161,8 @@ variable and no `.env.local`, so the list is the same on every machine. The pack
 the root's `dependencies` reach in `node_modules`, through the dependencies and the peer dependencies
 of each package. A build tool a production dependency also installs stays off the list, and so does a
 platform binary (`os`, `cpu` or `libc` in its `package.json`) and an optional or peer dependency that
-is not installed.
+is not installed. A peer dependency that stands in the app's own `devDependencies` is no production
+dependency: when it ships, the command fails until it moves to `dependencies`.
 
 Each entry is one name and licence text with all its versions. The text is the package's own
 `LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` files, then its `NOTICE`; a package that ships none
