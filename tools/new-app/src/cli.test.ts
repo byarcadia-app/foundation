@@ -12,7 +12,7 @@ import { cleanEnv } from "./process.ts";
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 
 const usage =
-  "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments lifetime|lifetime-rescue|subscription|subscription-rescue]\n";
+  "Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments lifetime|lifetime-rescue|subscription|subscription-rescue] [--widgets] [--live-activity]\n";
 
 function run(root: string, ...args: string[]): { status: number | null; stderr: string } {
   const { status, stderr } = spawnSync(process.execPath, [cli, ...args], {
@@ -138,6 +138,19 @@ test("with --payments, says where the RevenueCat key goes and which doc lists th
   expect(stdout).toContain(`${app}/docs/agents/payments.md`);
   expect(stdout).not.toContain("POSTHOG");
 });
+
+test.each(["--widgets", "--live-activity"])(
+  "with %s, says what its first signed build needs",
+  (flag) => {
+    const app = join(directory(), "daylight-arc");
+
+    const { status, stdout } = made(app, flag);
+
+    expect(status).toBe(0);
+    expect(stdout).toContain("eas-cli build");
+    expect(stdout).toContain(`${app}/docs/agents/widgets.md`);
+  },
+);
 
 test("without an option, says nothing of a key", () => {
   const { status, stdout } = made(join(directory(), "daylight-arc"));

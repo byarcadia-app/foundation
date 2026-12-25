@@ -1,0 +1,8 @@
+import { i18n } from "@/localization";
+
+import { exampleWidget } from "./example-widget";
+
+/** Hands the widget what it shows, ready to draw: iOS redraws it at once. */
+export function writeWidget(): void {
+  exampleWidget.updateSnapshot({ text: i18n.t("widget.example") });
+}

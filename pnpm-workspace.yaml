@@ -126,6 +126,10 @@ catalog:
   expo-localization: 58.0.5
   expo-splash-screen: 58.0.14
   expo-symbols: 58.0.5
+  # What `pnpm new-app --widgets` and `--live-activity` install. expo-widgets brings a second
+  # @expo/ui unless its own range takes this one, so a bump of it checks both.
+  "@expo/ui": 58.0.30
+  expo-widgets: 58.0.30
   babel-preset-expo: 58.0.26
   babel-plugin-inline-import: 3.0.0
   # 0.21 holds `replay` and `test`; 0.22 needs a plugin of its own for both, which each machine

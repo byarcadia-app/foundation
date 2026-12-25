@@ -34,7 +34,12 @@ const packedSchema = z.object({ name: z.string(), filename: z.string() });
  * Every option at once, so one app beside the bare one covers them all. The values of `--payments`
  * share their wiring: they differ in one doc.
  */
-const everyOption: AppOptions = { analytics: true, payments: "subscription-rescue" };
+const everyOption: AppOptions = {
+  analytics: true,
+  payments: "subscription-rescue",
+  widgets: true,
+  liveActivity: true,
+};
 
 /** The names of `manifest`'s dependencies that are units of the workspace. */
 function workspaceNames({ dependencies, devDependencies, peerDependencies }: Manifest): string[] {

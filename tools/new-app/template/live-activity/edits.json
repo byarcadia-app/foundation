@@ -1,0 +1,17 @@
+[
+  {
+    "file": "src/infra/widgets/index.ts",
+    "at": "(`docs/agents/widgets.md`).\n",
+    "becomes": "(`docs/agents/widgets.md`).\nexport {\n  endLiveActivity,\n  onLiveActivityStop,\n  startLiveActivity,\n  updateLiveActivity,\n} from \"./live-activity\";\n"
+  },
+  {
+    "file": "src/infra/error-reporting/operation.ts",
+    "at": "  // What `ui` reports: haptics, accessibility reads and links.\n",
+    "becomes": "  | \"live-activity.start\"\n  | \"live-activity.update\"\n  | \"live-activity.end\"\n  // What `ui` reports: haptics, accessibility reads and links.\n"
+  },
+  {
+    "file": "docs/agents/widgets.md",
+    "at": "A Module works out the values and passes them in.\n",
+    "becomes": "A Module works out the values and passes them in.\n- `example-live-activity.tsx` draws the Live Activity on the Lock Screen and in the Dynamic Island. Nothing starts it yet: the app calls `startLiveActivity`, `updateLiveActivity` and `endLiveActivity` with texts in its language, and `onLiveActivityStop` hears its button. The button needs iOS 17, and its tap is heard only while the app's process is alive: listen from the root layout, and tell buttons apart by a `target` no other layout uses. A Live Activity outlives that process: end one the app no longer stands behind as it starts.\n"
+  }
+]

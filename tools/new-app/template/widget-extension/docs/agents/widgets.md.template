@@ -1,0 +1,18 @@
+# Widgets and Live Activities
+
+iOS draws them in the app's widget extension, a process of its own that `expo-widgets` adds to the build. Read this before you draw one, change what it shows, or add one.
+
+## What holds for every layout
+
+- **A layout is compiled alone.** The build turns the function marked `"widget"` into text, and the extension runs that text. It cannot call app code, read the theme or see a constant beside it in the same file: its colours and helpers live inside the function. Every value arrives ready in its props, a text in the app's language included.
+- **The placeholder comes from one file.** For a widget, the build bundles the file `initialLayout` names in `app.config.ts`, and leaves each of its imports empty but the relative ones and `expo-widgets`. That file holds the layout, its `createWidget` and the first props, and calls nothing else as it loads. A Live Activity has none.
+- **Starting a Live Activity can throw.** A person can turn them off for the app in iOS, so the app goes on without one.
+- **The ids follow the build variant.** The extension's bundle id and the app group both start from the app's bundle id in `app.config.ts`, so the variants install side by side. A widget reads what the app wrote through that group.
+
+A change of `app.config.ts` needs a new build, `pnpm ios --no-bundler`. A change of a layout shows once the app has run again.
+
+## The examples
+
+They are bare, to show that the wiring works: replace each one, its name, its texts and this section with what the app draws.
+
+- `src/infra/widgets/` is the one folder that imports `expo-widgets`, and `index.ts` holds what the app calls. A Module works out the values and passes them in.
