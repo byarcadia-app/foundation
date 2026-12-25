@@ -216,7 +216,8 @@ export default defineConfig({
     ],
   },
   test: {
-    // One project per Package and per Tool; each one's `vite.config.ts` holds its own test setup.
+    // One project per Package and per Tool; each one's `vite.config.ts` holds its own test setup,
+    // `isolate: false` included: a project file takes nothing from this block.
     projects: ["packages/*", "tools/*"],
   },
   // The pre-commit hook: format, lint and type check on the staged files.

@@ -15,6 +15,7 @@ export default defineProject({
     ],
   },
   test: {
+    isolate: false,
     // `renderHook` renders into a DOM.
     environment: "happy-dom",
     include: ["src/**/*.test.{ts,tsx}"],

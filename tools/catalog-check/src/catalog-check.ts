@@ -38,12 +38,13 @@ export const oldestSdkIgnores: Record<string, string[]> = {
 
 /**
  * The Expo SDK's modules that the Starter installs beside those above, as Dependabot's name
- * patterns, and the updates it ignores for them, so none moves to another SDK.
+ * patterns, and the updates it ignores for them, so none moves to another SDK. `babel-preset-expo`
+ * takes none: a later patch asks for a newer `expo-widgets`.
  */
 export const starterSdkIgnores: Record<string, string[]> = {
   "expo-*": [major, minor],
   "@expo/*": [major, minor],
-  "babel-preset-expo": [major, minor],
+  "babel-preset-expo": [],
 };
 
 /** How the comment that opens the catalog's block of the oldest supported Expo SDK begins. */

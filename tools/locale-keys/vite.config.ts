@@ -13,7 +13,7 @@ const config: UserWorkspaceConfig = defineProject({
     entry: "src/cli.ts",
     exports: { bin: "src/cli.ts", exclude: ["cli"] },
   },
-  test: { include: ["src/**/*.test.ts"] },
+  test: { isolate: false, include: ["src/**/*.test.ts"] },
 });
 
 export default config;

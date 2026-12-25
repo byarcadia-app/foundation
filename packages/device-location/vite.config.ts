@@ -14,5 +14,5 @@ export default defineProject({
       { find: /^react-native$/, replacement: fromHere("./test/react-native.ts") },
     ],
   },
-  test: { include: ["src/**/*.test.ts"] },
+  test: { isolate: false, include: ["src/**/*.test.ts"] },
 });

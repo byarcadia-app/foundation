@@ -7,7 +7,7 @@ import { base } from "../../pack.base.ts";
 // `.d.ts` extensions are those of every unit, which `api-report` reads.
 const config: UserWorkspaceConfig = defineProject({
   pack: { ...base, platform: "node", fixedExtension: false, entry: "src/index.ts" },
-  test: { setupFiles: ["./vitest.setup.ts"] },
+  test: { isolate: false, setupFiles: ["./vitest.setup.ts"] },
 });
 
 export default config;

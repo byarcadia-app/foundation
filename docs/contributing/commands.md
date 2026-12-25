@@ -39,6 +39,16 @@ Vite+ leaves an existing `core.hooksPath` alone, and that setting is shared by e
 clone, so a clone where another hook manager set it gets no hook until
 `git config --unset core.hooksPath && pnpm install`.
 
+## Tests
+
+Each project sets `isolate: false` in its `vite.config.ts`: a worker runs several of the project's
+test files and evaluates a module they share once, so the run is shorter than with Vitest's default.
+The next file in a worker inherits what a test file leaves behind: a value a module holds, a global,
+a stubbed environment variable, fake timers. Restore what a later file would read differently;
+`unstubGlobals` restores a stubbed global before each test, not after a file's last one. A new
+Package takes the setting from `templates/package/`; a new Tool sets it itself, since a root
+`isolate` reaches no project.
+
 ## The Gate
 
 `pnpm check` prints one line per Step and per Check and the last 50 lines of a command that fails;

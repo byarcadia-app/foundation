@@ -39,8 +39,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@expo/*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # A later patch of babel-preset-expo can ask for a newer optional peer than the app holds, which
+      # fails `pnpm peers check`: `pnpm expo install` moves them together, with the SDK.
       - dependency-name: "babel-preset-expo"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # heroui-native 1 takes tailwind-variants 3, and throws at module load on 4.
       - dependency-name: "tailwind-variants"
         update-types: ["version-update:semver-major"]

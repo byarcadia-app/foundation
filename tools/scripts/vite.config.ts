@@ -26,7 +26,7 @@ const config: UserWorkspaceConfig = defineProject({
       },
     },
   },
-  test: { include: ["src/**/*.test.ts"] },
+  test: { isolate: false, include: ["src/**/*.test.ts"] },
 });
 
 export default config;
