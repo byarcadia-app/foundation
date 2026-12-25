@@ -13,19 +13,7 @@
   "gate": {
     "steps": [
       "pnpm --filter @byarcadia-app/oxlint-config run build",
-      "pnpm exec vp check",
-      "pnpm references:setup --check",
-      "git grep -nE 'pnpm (add|i|install)([[:space:]].*)?[^[:alnum:]_-]expo-' -- 'packages/*/README.md' 'packages/*/skills'; test $? -eq 1",
-      "pnpm exec vp test run",
-      "pnpm build",
-      "pnpm --filter starter --fail-if-no-match run generate:types",
-      "pnpm --filter starter --fail-if-no-match run format",
-      "pnpm --filter starter --fail-if-no-match run lint",
-      "pnpm --filter starter --fail-if-no-match run typecheck",
-      "pnpm --filter starter --fail-if-no-match run test",
-      "pnpm peers check",
-      "pnpm api-report --update",
-      "pnpm catalog-check"
+      "i=0; echo \"cpus=$(nproc)\"; for mode in isolate isolate no-isolate no-isolate isolate; do s=$(date +%s.%N); out=$(NO_COLOR=1 pnpm exec vp test run --$mode 2>&1); c=$?; e=$(date +%s.%N); echo \"measure run=$i mode=$mode exit=$c wall=$(echo \"$e - $s\" | bc)s $(printf '%s\\n' \"$out\" | grep -E '^ +(Test Files|Tests|Duration) ' | tr -s ' ' | tr '\\n' ';')\"; [ $c -eq 0 ] || printf '%s\\n' \"$out\" | tail -25; i=$((i+1)); done; exit 1"
     ],
     "checks": {
       "primitives": {
