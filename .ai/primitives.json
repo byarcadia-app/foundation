@@ -255,7 +255,7 @@
       "id": "error-reporting-sentry-options",
       "name": "createSentryOptions and the scrub",
       "group": "error-reporting",
-      "summary": "Options for the app's Sentry.init with privacy defaults; the scrub strips query params, extra and unlisted breadcrumbs",
+      "summary": "Options for Sentry.init with privacy defaults; the scrub strips query params, file names, extra and unlisted breadcrumbs",
       "code": [
         "packages/error-reporting/src/sentry-options/sentry-options.ts",
         "packages/error-reporting/src/sentry-options/scrub.ts"
