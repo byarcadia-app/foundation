@@ -27,35 +27,36 @@ command or page. Put `ASC_READ_ONLY=1` ahead of every command you run that reach
 
 The app's own docs on its store win where they say more, such as a command they keep for the dev.
 
-| step                            | script                                 | agent                            | dev                                          | permanent                                           |
-| ------------------------------- | -------------------------------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------- |
-| **Once the design is approved** |                                        |                                  |                                              |                                                     |
-| 1. name and record              |                                        | proposes names                   | picks one, creates the record                | the SKU; the bundle id from the first build (11) on |
-| 2. account                      |                                        | names what is open               | signs agreements, tax, bank, trader status   |                                                     |
-| 3. keywords                     | checks the listing                     | researches, writes the fields    | agrees                                       |                                                     |
-| 4. in-app purchases             |                                        | lists what to create             | creates them, fills RevenueCat               | each product id; Family Sharing once on             |
-| 5. price                        | derives it, checks it, prints the plan | writes the file                  | gives the numbers, applies                   |                                                     |
-| 6. App Privacy                  |                                        | drafts the answers from the code | publishes them                               |                                                     |
-| **Near the end**                |                                        |                                  |                                              |                                                     |
-| 7. polish                       | replays                                | the pass, the small fixes        | picks the other defects to fix               |                                                     |
-| 8. listing, every language      | checks it, prints the plan             | writes it, has it reviewed       | agrees, applies                              |                                                     |
-| 9. store images                 | exports, checks, prints the plan       | draws them                       | approves, uploads                            |                                                     |
-| 10. review notes                |                                        | writes them                      | pastes them, uploads the product screenshots |                                                     |
-| **At submission**               |                                        |                                  |                                              |                                                     |
-| 11. build                       | the Gate, the replays                  | says what it holds               | builds, uploads, tries and records it        | the bundle id, from the first upload on             |
-| 12. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                     |
-| 13. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                       |
+| step                            | script                                 | agent                            | dev                                          | permanent                                       |
+| ------------------------------- | -------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------- |
+| **Once the design is approved** |                                        |                                  |                                              |                                                 |
+| 1. name and record              |                                        | proposes names                   | picks one, creates the record                | the SKU; the bundle id from the first upload on |
+| 2. account                      |                                        | names what is open               | signs agreements, tax, bank, trader status   |                                                 |
+| 3. keywords                     | checks the listing                     | researches, writes the fields    | agrees                                       |                                                 |
+| 4. in-app purchases             |                                        | lists what to create             | creates them, fills RevenueCat               | each product id; Family Sharing once on         |
+| 5. price                        | derives it, checks it, prints the plan | writes the file                  | gives the numbers, applies                   |                                                 |
+| 6. App Privacy                  |                                        | drafts the answers from the code | publishes them                               |                                                 |
+| **Near the end**                |                                        |                                  |                                              |                                                 |
+| 7. polish                       | replays the critical paths             | the pass, the small fixes        | picks the other defects to fix               |                                                 |
+| 8. listing, every language      | checks it, prints the plan             | writes it, has it reviewed       | agrees, applies                              |                                                 |
+| 9. store images                 | exports, checks, prints the plan       | draws them                       | approves, uploads                            |                                                 |
+| 10. review notes                |                                        | writes them                      | pastes them, uploads the product screenshots |                                                 |
+| **At submission**               |                                        |                                  |                                              |                                                 |
+| 11. build                       | the Gate, the replays                  | says what it holds               | builds, uploads, tries and records it        | the bundle id, if this is the first upload      |
+| 12. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                 |
+| 13. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                   |
 
 ## Where the app stands
 
 Read the state from its source, not from memory or from an issue's ticks:
 
 - the files under `store/`;
-- once the record exists, `pnpm store:status`, for what is missing. It exits 1 for as long as
-  something is, which is its answer and no failure, and only the dev can confirm what it lists as
-  "check by hand";
+- once the record exists, `pnpm store:status`, for what is missing. A list of what the version misses
+  is its answer, though it exits 1; any other message is a refusal to mend first. Only the dev can
+  confirm what it lists as "check by hand";
 - `pnpm store:listing --check`, `pnpm store:pricing --check` and `pnpm store:shots-sync --check`, for
-  what differs between the repository and the store.
+  what differs between the repository and the store. A rescue offer has a prices file of its own, so
+  there the pricing command runs once more, with `--prices store/pricing/offer.json`.
 
 An app that lacks one of these scripts takes its line from
 `node_modules/@byarcadia-app/scripts/README.md`, the **scripts README** below. When that README does not
@@ -92,31 +93,32 @@ the dev read it against `app.config.ts` letter by letter. A record deleted to st
 name](https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app/). Done
 when `eas.json` holds the record's id and the first pull is committed.
 
-**2. Account.** For an app that sells anything, the Paid Apps agreement, tax and banking: without the
-agreement, creating a subscription fails and says nothing. For the EU, the [trader
+**2. Account.** For an app that sells anything, the Paid Apps agreement, tax and banking, which
+products and prices wait for. For the EU, the [trader
 status](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/).
 Both belong to the account, so a second app often finds them done. Done when the dev says they are
 active.
 
 **3. Keywords.** Research them in the `astro` MCP server, which `pnpm mcp:setup` registers and which
 answers while the dev has Astro open. The name, the subtitle and the keyword field of each Locale are
-one budget, and each word counts once across them. The files, the Blocked terms and the statistics are
-in "`bascripts store listing`" of the scripts README. Done when every Locale has its three fields and
-`pnpm listing:check` is green.
+one budget, and each word counts once across them. The files are in "The data" of the scripts README,
+the Blocked terms and the statistics in "`bascripts store listing`". Done when every Locale has its
+three fields and `pnpm listing:check` is green.
 
 **4. In-app purchases.** `docs/agents/payments.md` of the app lists the products, packages and
 offerings, and the `byarcadia-app-payments` skill walks through App Store Connect and RevenueCat.
 Before the dev creates one, agree on its product id and its type: Apple [never gives an id out
 twice](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/),
-even after the product is deleted. Family Sharing is permanent too, once it is on. Done when the dev
-says that every row of the doc exists in both places.
+even after the product is deleted. Family Sharing is permanent too, once it is on, and so is the
+bundle id when the walkthrough's build is the app's first upload. Done when the dev says that every
+row of the doc exists in both places.
 
 **5. Price.** The dev gives the base price and the numbers of the rule, and "`bascripts store
 price-levels`" of the scripts README derives the rest. For an in-app purchase the file names its id
 from step 4, and what it holds replaces the price the dev typed there. A subscription has no file: the
 dev prices it in App Store Connect. Show the plan of `pnpm store:pricing` and give the command that
-applies it. Done when `pnpm store:pricing --check` exits 0, or the dev says the subscriptions are
-priced.
+applies it. Done when `pnpm store:pricing --check` exits 0 for each prices file, or the dev says the
+subscriptions are priced.
 
 **6. App Privacy.** Draft the answers from what leaves the phone, not from what the app is meant to
 do: every SDK in `package.json` that sends something, such as error reporting, analytics and
@@ -181,22 +183,21 @@ dev says it works and the notes hold the link.
 
 **12. Store status.** After the dev has attached the build to the version, run `pnpm store:status`.
 Take each finding to the step it belongs to; the age rating, the category and the content rights are
-the dev's to answer, on the page it names. Hold `app-privacy.md` and `notes.md` against the code once
-more. Done when it exits 0.
+the dev's to answer, in the app's App Information. Hold `app-privacy.md` and `notes.md` against the
+code once more. Done when it exits 0.
 
-**13. By hand.** Give the dev one numbered list, each line with its page and what to choose, made from
-what the command lists as "check by hand" and from what is left here:
+**13. By hand.** Give the dev one numbered list, each line with its page and what to choose, first
+what the command lists as "check by hand", then:
 
-1. App Privacy is published, and the agreements are active.
-2. The countries the app is available in are those the dev wants.
-3. Every in-app purchase and subscription is
+1. The countries the app is available in are those the dev wants.
+2. Every in-app purchase and subscription is
    [in this version's submission](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/).
    The first of each type is reviewed only with a version, and one left out leaves an empty paywall.
-4. The [release option](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/):
+3. The [release option](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/):
    by hand, on approval, or from a date. Propose "by hand" for a first release. A released version is
    permanent: only a newer one replaces it.
-5. The preview of the product page looks right in each language.
-6. Add for Review, then Submit. Until the release it can be
+4. The preview of the product page looks right in each language.
+5. Add for Review, then Submit. Until the release it can be
    [taken back](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/remove-a-submission-from-review/),
    and the review then starts over.
 

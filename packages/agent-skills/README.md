@@ -156,9 +156,9 @@ that says for each step whether a script, an agent or the dev does it, and what 
   the images through `byarcadia-app-store-shots`, and the App Review notes;
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
-The dev submits, applies a price and creates a product; the skill hands them the command or the page. How a step is done stays
-in the skill, doc or command it names. The code, the website and marketing after the launch are
-outside it.
+The dev submits, applies a price and creates a product; the skill hands them the command or the page.
+How a step is done stays in the skill, doc or command it names. The code, the website and marketing
+after the launch are outside it.
 
 ### byarcadia-app-stack-rules
 
