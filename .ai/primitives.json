@@ -869,6 +869,23 @@
       ]
     },
     {
+      "id": "new-app-widgets",
+      "name": "pnpm new-app --widgets and --live-activity",
+      "group": "new-app",
+      "summary": "Wires a widget extension into the copy of the Starter, with one bare widget, one bare Live Activity or both",
+      "code": [
+        "tools/new-app/src/options.ts",
+        "tools/new-app/template/widget-extension",
+        "tools/new-app/template/widgets",
+        "tools/new-app/template/live-activity"
+      ],
+      "docs": [
+        "tools/new-app/README.md#widgets-and-a-live-activity",
+        "tools/new-app/README.md#what-an-option-adds",
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md"
+      ]
+    },
+    {
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",

@@ -11,7 +11,7 @@ types.
 ## Usage
 
 ```sh
-pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments <value>]
+pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity]
 pnpm new-app ../daylight-arc   # "Daylight Arc", com.byarcadia.daylightarc
 ```
 
@@ -100,12 +100,45 @@ offering. It never asks for the RevenueCat key, and prints where the key goes.
 part of the doc each value has of its own in `models/`, and
 [`template/payments-analytics/`](template/payments-analytics) what only an app with both options holds.
 
+## Widgets and a Live Activity
+
+Two options, since an app may want one without the other:
+
+| option            | the app starts with                                                          |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `--widgets`       | one bare Home Screen widget, and the write of its value as the app starts    |
+| `--live-activity` | one bare Live Activity, its start, update and end, and the tap on its button |
+
+Without them the app holds no `expo-widgets` and no extension. With either, or with both, the app
+also holds:
+
+- `expo-widgets` and the `@expo/ui` its layouts import, at the release's versions. The app's
+  Dependabot leaves `expo-widgets` alone: a later patch of it brings a second `@expo/ui`;
+- one extension target and one app group in `app.config.ts`, whose ids follow the bundle id of the
+  build variant;
+- `src/infra/widgets/`, the one folder that imports `expo-widgets`, with its lint rule and its
+  Primitive;
+- `docs/agents/widgets.md`: what holds for a layout that is compiled alone, and the examples the app
+  replaces.
+
+The base ends where the drawing starts. An example is a system text on a system colour, and nothing
+in the app starts the Live Activity. The command registers no id: it prints that the first build for
+a device does, in the dev's own Apple account.
+
+[`template/widget-extension/`](template/widget-extension) holds [what both add](#what-an-option-adds),
+[`template/widgets/`](template/widgets) and [`template/live-activity/`](template/live-activity) what
+each adds of its own.
+
 ## What an option adds
 
 A folder of `template/` holds the option's new files, each at its path in the app plus `.template`,
 and `edits.json`, the lines it adds to files the app has. The command reads them from the release it
 takes the Starter from, so they match it. An edit whose line the app does not hold exactly once
 writes no app, and a test of the Gate fails on the Starter change that loses one.
+
+What an option installs beyond the Packages' own peers, `expo-widgets` and `@expo/ui`, this Tool lists
+as a dev dependency: nothing here imports them, and the lockfile holds them to the seven days and the
+audit.
 
 ## The check of a pull request
 
@@ -114,8 +147,8 @@ pnpm new-app:check [--since <ref>]
 ```
 
 It builds, packs each public Package and Tool an app is made of, makes an app with no option and one
-with `--analytics --payments subscription-rescue` from the Starter of `HEAD`, each installing those
-tarballs, runs each step above but `mcp:setup`, makes each app's first commit and runs its Gate,
+with `--analytics --payments subscription-rescue --widgets --live-activity` from the Starter of
+`HEAD`, each installing those tarballs, runs each step above but `mcp:setup`, makes each app's first commit and runs its Gate,
 `pnpm check`. The commit fails the check when the hooks are off, when they refuse it and when they
 change a file. It removes the apps either way. It reads commits, so an uncommitted edit of the
 Starter or of an option's `template/` folder stays out.

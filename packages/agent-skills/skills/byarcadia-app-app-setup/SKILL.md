@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-app-setup
-description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, how the app earns, the remote repository, the EAS project, Sentry, RevenueCat, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
+description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, how the app earns, widgets and a Live Activity, the remote repository, the EAS project, Sentry, RevenueCat, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
 ---
 
 # Set up a new byArcadia app
@@ -23,17 +23,17 @@ it.
 
 | step                                                       | dev                                                                        | agent                                     |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
-| 1. name, bundle id, analytics, how the app earns           | decides                                                                    | asks, with the defaults                   |
+| 1. name, bundle id, analytics, how the app earns, widgets  | decides                                                                    | asks, with the defaults                   |
 | 2. the app                                                 | says yes to the machine's agent config                                     | makes the app and runs its Gate           |
 | 3. remote repository                                       | decides the owner, name and visibility                                     | commits, creates, pushes, adds the labels |
-| 4. EAS project                                             | runs `eas init`                                                            | writes the ids into `app.config.ts`       |
+| 4. EAS project, and the signing of a widget extension      | runs `eas init` and the first build                                        | writes the ids into `app.config.ts`       |
 | 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token                                         | names each place                          |
 | 6. keys                                                    | types each one                                                             | names the variable and where it goes      |
 | 7. App Store data                                          | creates the record, the products and the offerings, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
 
 ## 1. Decide
 
-Ask for all five at once:
+Ask for all six at once:
 
 - **Folder**: where the app goes, outside foundation, a path that does not exist, a relative one
   counted from foundation's root. Its name is lowercase words joined by hyphens, the first opening
@@ -53,14 +53,18 @@ Ask for all five at once:
 
   The command takes no other model. It draws no paywall, which is the app's own screen.
 
-Done when the dev has answered all five.
+- **Widgets**, a **Live Activity**, both or neither: what the app draws on the Home Screen, or on the
+  Lock Screen and in the Dynamic Island. `--widgets` and `--live-activity` wire the extension and one
+  bare example of each, which the app replaces.
+
+Done when the dev has answered all six.
 
 ## 2. The app
 
 In the dev's clone of foundation, with its dependencies installed:
 
 ```bash
-pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics] [--payments <value>]
+pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity]
 ```
 
 It takes the Starter of the last release and names that release. It installs, writes the licence
@@ -92,6 +96,23 @@ Done when the quality gate's run of that push is green (`gh run watch`).
 The dev runs `pnpm dlx eas-cli init` in the app, signed in to their Expo account. `app.config.ts` is
 code, which EAS cannot edit: add `extra.eas.projectId` from the command's output, and as `owner`
 the account it made the project in. Done when `pnpm dlx eas-cli project:info` names the project.
+
+With `--widgets` or `--live-activity`, the app holds a second target, `ExpoWidgetsTarget`, which needs
+an App ID and a provisioning profile of its own, and an app group it shares with the app. No one
+creates them by hand: `app.config.ts` declares the target, and `eas build` makes
+[the credentials of an extension](https://docs.expo.dev/build-reference/app-extensions/) and
+[registers the app group](https://docs.expo.dev/build-reference/ios-capabilities/#capability-identifiers).
+The dev does two things:
+
+- For the first build of each variant for a device, they run
+  `pnpm dlx eas-cli build --platform ios --profile <profile>` in their own terminal, sign in to their
+  Apple Developer account and say yes to the credentials of both targets. An App Store Connect API key cannot register an app group, so a build
+  with `--non-interactive`, or in CI, comes after that one.
+- If a build fails because a provisioning profile lacks the App Groups capability, they run it again
+  signed in to Apple. The capability belongs to both App IDs, `<id>` and `<id>.ExpoWidgetsTarget`,
+  with the group `group.<id>`, where `<id>` is the variant's bundle id.
+
+A simulator build needs none of it.
 
 ## 5. Sentry, PostHog and RevenueCat
 
