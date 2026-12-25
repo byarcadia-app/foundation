@@ -23,7 +23,7 @@ In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, 
 | workflow                    | runs                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `quality-gate.yaml`         | `pnpm check` and a secrets scan on a ready pull request and on a dispatched run; `pnpm check` on a direct push |
-| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`                                                                      |
+| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`; fails on commits it cannot read, as on the first push of `main`     |
 | `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                                         |
 | `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills                             |
 
