@@ -1,11 +1,12 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and six skills of its own: one holds the design rules every app shares, one takes the dev's
+commit, and seven skills of its own: one holds the design rules every app shares, one takes the dev's
 remarks to tickets and to a verdict on each, one reviews an app's words in every language, one makes
-its store images, one says where the app's rules win over a vendor's, and one sets up a new app on
-the stack. The Package holds no runtime code: the app installs it as a dev dependency, and the
-`skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
+its store images, one takes a pass over the whole app before a store build, one says where the app's
+rules win over a vendor's, and one sets up a new app on the stack. The Package holds no runtime code:
+the app installs it as a dev dependency, and the `skills` CLI puts every skill in the app's
+`.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -64,7 +65,7 @@ and its `agents-map` Check reads the links to them.
 ## Agent skill
 
 The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
-`skills/byarcadia-app-copy/`, `skills/byarcadia-app-store-shots/`,
+`skills/byarcadia-app-copy/`, `skills/byarcadia-app-store-shots/`, `skills/byarcadia-app-polish/`,
 `skills/byarcadia-app-stack-rules/` and `skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`,
 and the `skills` field above. Sync them with the command in [Setup](#setup).
 
@@ -128,6 +129,20 @@ language:
 
 It links to `app-store-screenshots` of ParthJadhav, `apple-design` and Apple's asset best practices
 rather than repeating them.
+
+### byarcadia-app-polish
+
+One pass over the whole app before a store build, `skills/byarcadia-app-polish/`:
+
+- every screen on the smallest iPhone, at the largest text, in dark mode and in the longest language,
+  with every Screen State and the worst realistic data;
+- iPhone Duo folded and open, asked four things: nothing under the clock or in its side column, every
+  text readable, every sheet closable, every action reachable;
+- about four recorded replays of the critical paths, by
+  [`replays.md`](skills/byarcadia-app-polish/references/replays.md);
+- the words, through `byarcadia-app-copy`;
+- one list with a screenshot, a size and a proposal for each defect. The small ones are fixed, and the
+  rest wait for the dev.
 
 ### byarcadia-app-stack-rules
 
