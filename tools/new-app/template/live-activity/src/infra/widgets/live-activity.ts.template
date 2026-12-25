@@ -4,14 +4,25 @@ import { captureException, reportRejection } from "@/infra/error-reporting";
 
 import { exampleLiveActivity, type LiveActivityProps } from "./example-live-activity";
 
-/** Whether it started. It does not when the person has Live Activities off, or iOS refuses one. */
+/** The person has Live Activities off in iOS, which is their choice and no failure. */
+function isTurnedOff(cause: unknown): boolean {
+  return (
+    cause instanceof Error &&
+    "code" in cause &&
+    cause.code === "ERR_LIVE_ACTIVITIES_NOT_SUPPORTED"
+  );
+}
+
+/** Whether it started: the app goes on without one that did not. */
 export function startLiveActivity(props: LiveActivityProps): boolean {
   try {
     exampleLiveActivity.start(props);
 
     return true;
   } catch (cause) {
-    captureException(cause, { operation: "live-activity.start" });
+    if (!isTurnedOff(cause)) {
+      captureException(cause, { operation: "live-activity.start" });
+    }
 
     return false;
   }
@@ -29,10 +40,13 @@ export function endLiveActivity(): void {
   }
 }
 
-/** Calls `stop` for each tap on the button, until the returned function is called. */
+/**
+ * Calls `stop` for each tap on the button, until the returned function is called. A tap names its
+ * button and the id iOS gave the Live Activity, never the name in `createLiveActivity`.
+ */
 export function onLiveActivityStop(stop: () => void): () => void {
-  const subscription = addUserInteractionListener(({ source, target }) => {
-    if (source === "ExampleLiveActivity" && target === "stop") {
+  const subscription = addUserInteractionListener(({ target }) => {
+    if (target === "stop-live-activity") {
       stop();
     }
   });

@@ -13,7 +13,8 @@ function layout({ text, stop }: LiveActivityProps) {
     <HStack modifiers={[padding({ all: 16 })]}>
       <Text>{text}</Text>
       <Spacer />
-      <Button label={stop} target="stop" />
+      {/* `onLiveActivityStop` listens for this target. */}
+      <Button label={stop} target="stop-live-activity" />
     </HStack>
   );
 

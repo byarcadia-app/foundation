@@ -29,7 +29,7 @@ function paymentsNotice(app: string): string {
   ].join("\n");
 }
 
-/** What the dev does in their own Apple account before the first build for a device. */
+/** The build that signs the extension, which only the dev can start. */
 function widgetsNotice(app: string): string {
   return [
     `The app draws outside itself through a widget extension, which the first build for a device signs:`,
