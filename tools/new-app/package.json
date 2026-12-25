@@ -11,6 +11,8 @@
   },
   "devDependencies": {
     "@byarcadia-app/tool-shared": "workspace:*",
+    "@expo/ui": "catalog:",
+    "expo-widgets": "catalog:",
     "zod": "catalog:"
   }
 }

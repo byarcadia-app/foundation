@@ -1,0 +1,43 @@
+import { addUserInteractionListener } from "expo-widgets";
+
+import { captureException, reportRejection } from "@/infra/error-reporting";
+
+import { exampleLiveActivity, type LiveActivityProps } from "./example-live-activity";
+
+/** Whether it started. It does not when the person has Live Activities off, or iOS refuses one. */
+export function startLiveActivity(props: LiveActivityProps): boolean {
+  try {
+    exampleLiveActivity.start(props);
+
+    return true;
+  } catch (cause) {
+    captureException(cause, { operation: "live-activity.start" });
+
+    return false;
+  }
+}
+
+export function updateLiveActivity(props: LiveActivityProps): void {
+  for (const activity of exampleLiveActivity.getInstances()) {
+    activity.update(props).catch(reportRejection("live-activity.update"));
+  }
+}
+
+export function endLiveActivity(): void {
+  for (const activity of exampleLiveActivity.getInstances()) {
+    activity.end("immediate").catch(reportRejection("live-activity.end"));
+  }
+}
+
+/** Calls `stop` for each tap on the button, until the returned function is called. */
+export function onLiveActivityStop(stop: () => void): () => void {
+  const subscription = addUserInteractionListener(({ source, target }) => {
+    if (source === "ExampleLiveActivity" && target === "stop") {
+      stop();
+    }
+  });
+
+  return () => {
+    subscription.remove();
+  };
+}

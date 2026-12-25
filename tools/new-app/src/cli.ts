@@ -29,6 +29,16 @@ function paymentsNotice(app: string): string {
   ].join("\n");
 }
 
+/** What the dev does in their own Apple account before the first build for a device. */
+function widgetsNotice(app: string): string {
+  return [
+    `The app draws outside itself through a widget extension, which the first build for a device signs:`,
+    `  \`pnpm dlx eas-cli build --platform ios\` in your own terminal, signed in to Apple: it registers`,
+    `  the extension's bundle id and the app group of each variant you build`,
+    `  ${app}/docs/agents/widgets.md: what holds for a layout, and the examples to replace`,
+  ].join("\n");
+}
+
 /** One path and the options, or `undefined` for any other list. */
 function parse(args: string[]): Options | undefined {
   try {
@@ -40,6 +50,8 @@ function parse(args: string[]): Options | undefined {
         "bundle-id": { type: "string" },
         analytics: { type: "boolean" },
         payments: { type: "string" },
+        widgets: { type: "boolean" },
+        "live-activity": { type: "boolean" },
       },
     });
     const [path] = positionals;
@@ -50,6 +62,8 @@ function parse(args: string[]): Options | undefined {
           bundleId: values["bundle-id"],
           analytics: values.analytics,
           payments: values.payments,
+          widgets: values.widgets,
+          liveActivity: values["live-activity"],
         }
       : undefined;
   } catch {
@@ -71,6 +85,9 @@ function run(options: Options): number {
   if (options.payments !== undefined) {
     console.log(paymentsNotice(app));
   }
+  if (options.widgets === true || options.liveActivity === true) {
+    console.log(widgetsNotice(app));
+  }
   if (left.length === 0) {
     console.log(`${app} is ready.`);
     return 0;
@@ -83,7 +100,7 @@ function run(options: Options): number {
 }
 
 runCli({
-  usage: `Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments ${paymentsModels.join("|")}]`,
+  usage: `Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments ${paymentsModels.join("|")}] [--widgets] [--live-activity]`,
   parse,
   run,
   errorPrefix: "new-app: ",

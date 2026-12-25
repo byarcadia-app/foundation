@@ -24,6 +24,10 @@ export type AppOptions = {
   analytics?: boolean | undefined;
   /** How the app earns, through `@byarcadia-app/payments`. */
   payments?: PaymentsModel | undefined;
+  /** Whether the app starts with a Home Screen widget. */
+  widgets?: boolean | undefined;
+  /** Whether the app starts with a Live Activity. */
+  liveActivity?: boolean | undefined;
 };
 
 /** The model `value` names, or an error that lists them. */
@@ -39,7 +43,7 @@ export function paymentsModelOf(value: string | undefined): PaymentsModel | unde
 /** Where a commit holds what each option adds to the Starter. */
 const templates = "tools/new-app/template";
 
-const analyticsEdits = `${templates}/analytics/edits.json`;
+const editsOf = (folder: string): string => `${templates}/${folder}/edits.json`;
 
 /** What an app of `model` sells: the first part of its `paymentsDoc`, whose rest every model shares. */
 const modelDoc = (model: PaymentsModel): string =>
@@ -55,7 +59,12 @@ type Addition = {
 };
 
 /** What `options` add, in order: a later one may edit what an earlier one added. */
-function additionsOf({ analytics = false, payments }: AppOptions): Addition[] {
+function additionsOf({
+  analytics = false,
+  payments,
+  widgets = false,
+  liveActivity = false,
+}: AppOptions): Addition[] {
   const sells = payments !== undefined;
   return [
     ...(analytics
@@ -82,6 +91,17 @@ function additionsOf({ analytics = false, payments }: AppOptions): Addition[] {
       : []),
     // The purchase events, which only an app with both can track.
     ...(analytics && sells ? [{ folder: "payments-analytics", dependencies: {} }] : []),
+    // The one target and app group, which a widget and a Live Activity share.
+    ...(widgets || liveActivity
+      ? [
+          {
+            folder: "widget-extension",
+            dependencies: { "@expo/ui": "catalog:", "expo-widgets": "catalog:" },
+          },
+        ]
+      : []),
+    ...(widgets ? [{ folder: "widgets", dependencies: {} }] : []),
+    ...(liveActivity ? [{ folder: "live-activity", dependencies: {} }] : []),
   ];
 }
 
@@ -90,13 +110,20 @@ type Source = { root: string; ref: string };
 
 /** The option of `options` that `ref` does not hold, by the name of its flag. */
 export function missingOption(
-  { analytics = false, payments }: AppOptions,
+  { analytics = false, payments, widgets = false, liveActivity = false }: AppOptions,
   { root, ref }: Source,
 ): string | undefined {
-  if (analytics && !holds(root, ref, analyticsEdits)) {
-    return "analytics";
-  }
-  return payments !== undefined && !holds(root, ref, modelDoc(payments)) ? "payments" : undefined;
+  // Each flag, and the file its option cannot do without.
+  const needed: Record<string, string | undefined> = {
+    analytics: analytics ? editsOf("analytics") : undefined,
+    payments: payments === undefined ? undefined : modelDoc(payments),
+    widgets: widgets ? editsOf("widgets") : undefined,
+    "live-activity": liveActivity ? editsOf("live-activity") : undefined,
+  };
+  return Object.keys(needed).find((flag) => {
+    const file = needed[flag];
+    return file !== undefined && !holds(root, ref, file);
+  });
 }
 
 const editsSchema = z.array(z.object({ file: z.string(), at: z.string(), becomes: z.string() }));
@@ -122,7 +149,7 @@ function applyEdits(directory: string, edits: string, { root, ref }: Source): vo
 export function addOptions(directory: string, options: AppOptions, { root, ref }: Source): void {
   for (const { folder } of additionsOf(options)) {
     const added = `${templates}/${folder}`;
-    applyEdits(directory, `${added}/edits.json`, { root, ref });
+    applyEdits(directory, editsOf(folder), { root, ref });
     // Each new file lies at its path in the app, plus `.template`.
     const paths = ["src", "docs"].map((path) => `${added}/${path}/`);
     const files = git(root, ["ls-tree", "-r", "--name-only", ref, "--", ...paths]);

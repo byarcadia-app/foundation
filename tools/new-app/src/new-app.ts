@@ -19,6 +19,10 @@ export type Options = {
   analytics?: boolean | undefined;
   /** How the app earns, one of `paymentsModels`. An app without it sells nothing. */
   payments?: string | undefined;
+  /** Whether the app starts with a Home Screen widget. */
+  widgets?: boolean | undefined;
+  /** Whether the app starts with a Live Activity. */
+  liveActivity?: boolean | undefined;
 };
 
 export type Made = { app: string; identity: Identity; release: Release };
@@ -48,12 +52,12 @@ function insideRepository(root: string, path: string): boolean {
  */
 export function newApp(
   root: string,
-  { path, name, bundleId, analytics, payments }: Options,
+  { path, name, bundleId, payments, ...switches }: Options,
   warn: (message: string) => void = console.error,
 ): Made {
   const app = resolve(root, path);
   const identity = identityOf(app, { name, bundleId });
-  const options = { analytics, payments: paymentsModelOf(payments) };
+  const options = { ...switches, payments: paymentsModelOf(payments) };
   if (insideRepository(root, app)) {
     throw new Error(`${app} is inside this repository: an app goes beside it`);
   }
