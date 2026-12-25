@@ -1,7 +1,8 @@
 name: Quality gate
 
 # The Gate in CI: `pnpm install --frozen-lockfile` and `pnpm check`, with a secrets scan of a pull
-# request's commits. The reusable workflow pins every action it uses to a commit.
+# request's commits, or of a dispatched branch's. The reusable workflow pins every action it uses to a
+# commit.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -65,7 +66,7 @@ jobs:
     uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@46b5e83f0f99ca8ac55efe21a169075fc0eb20ed # v1.3.0
     with:
       node-version: "24.22.1"
-      # The secrets scan reads the commits between the pull request's base and head.
+      # The secrets scan reads the commits between the branch's base and head.
       fetch-depth: 0
       secrets-scan: true
       timeout-minutes: 10

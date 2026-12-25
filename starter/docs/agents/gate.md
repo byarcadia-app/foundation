@@ -20,11 +20,11 @@ In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, 
 
 ## CI
 
-| workflow                    | runs                                                                                   |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| `quality-gate.yaml`         | `pnpm check` and a secrets scan on a ready pull request; `pnpm check` on a direct push |
-| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`                                              |
-| `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                 |
-| `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills     |
+| workflow                    | runs                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `quality-gate.yaml`         | `pnpm check` and a secrets scan on a ready pull request and on a dispatched run; `pnpm check` on a direct push |
+| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`                                                                      |
+| `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                                         |
+| `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills                             |
 
 Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again.
