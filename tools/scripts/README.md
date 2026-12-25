@@ -133,8 +133,10 @@ The worktree's simulator is the one `dw-sdlc-simulators` in its git directory li
 The Sweep of dw-sdlc deletes what that file lists once the worktree goes. Create one and record it:
 
 ```sh
-xcrun simctl create <name> "iPhone 18 Pro" | tee -a "$(git rev-parse --git-path dw-sdlc-simulators)"
+udid=$(xcrun simctl create <name> "iPhone 18 Pro") && echo "$udid" >> "$(git rev-parse --git-path dw-sdlc-simulators)"
 ```
+
+The `&&` keeps a failed `create` out of the file: it prints its error where the udid would be.
 
 | the file lists, of the simulators this machine has | the command                                            |
 | -------------------------------------------------- | ------------------------------------------------------ |
