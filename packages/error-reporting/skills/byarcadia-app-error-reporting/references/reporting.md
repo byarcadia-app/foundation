@@ -55,5 +55,6 @@ failure:
 - The root `ErrorBoundary`, built by `createErrorBoundary`, reports the render error, then renders
   the app's crash screen with a retry. It renders in place of the root layout, so no provider of the
   layout stands above it.
-- Throw an `Error`, never another value, so the report keeps its message and stack. A `code` you set on
-  a thrown value is a fixed word, never what a person typed: a capitalized word reaches Sentry.
+- Throw an `Error`, never another value, so the report keeps its message and stack. The `code`
+  of a thrown value is never what a person typed: one word in capitals, or a whole number, reaches
+  Sentry.

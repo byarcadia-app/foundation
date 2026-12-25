@@ -76,6 +76,23 @@ describe("in a release build", () => {
     );
   });
 
+  it("reports the code it checked when a getter answers another one later", () => {
+    const { captureException } = createErrorReporter<Operation>();
+    const codes = ["ERR_NO_FILE", "Dear diary"];
+    const cause = {
+      get code() {
+        return codes.shift();
+      },
+    };
+
+    captureException(cause, { operation: "post.create" });
+
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      new Error("A thrown non-Error value: ERR_NO_FILE"),
+      { tags: { operation: "post.create" } },
+    );
+  });
+
   it("reports a rejection as a catch handler, tagged with its operation", async () => {
     const { reportRejection } = createErrorReporter<Operation>();
     const error = new Error("Disk full");

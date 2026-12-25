@@ -118,6 +118,12 @@ describe("the scrub before an event is sent", () => {
     ]);
   });
 
+  it("takes an apostrophe inside a word as part of the file name", async () => {
+    expect(await sentValue("ENOENT: '/data/user/0/x/files/Mum's diary, l'été.md', open")).toBe(
+      "ENOENT: '/data/user/0/x/files/<file>', open",
+    );
+  });
+
   it("scrubs every path of a message, and the event message too", async () => {
     const sent = await send({
       type: undefined,
@@ -223,6 +229,32 @@ describe("the scrub before an event is sent", () => {
       name: "holds a line break",
       message: "The file “Dear\ndiary.md” doesn’t exist.",
       scrubbed: "The file “<file>” doesn’t exist.",
+    },
+    {
+      name: "holds a word in marks that mix two languages",
+      message: "Plik „Mój “dobry“ dzień.md” nie istnieje.",
+      scrubbed: "Plik „<file>” nie istnieje.",
+    },
+    {
+      name: "is cut short inside a quoted word",
+      message: "The file “My “best da...",
+      scrubbed: "The file “<file>",
+    },
+    {
+      name: "is cut short in single curly marks",
+      message: "‘일기.md’을(를) ‘내 삶...",
+      scrubbed: "‘<file>",
+    },
+    {
+      name: "holds an apostrophe and follows a path",
+      message:
+        "file:///var/mobile/x/a.md: You don’t have permission to save the file “My dogs' diary.md” in the folder “shared”.",
+      scrubbed: "file:///var/mobile/x/<file>” in the folder “<file>”.",
+    },
+    {
+      name: "is a whole path",
+      message: "The file “/var/mobile/x/Dear diary.md” doesn’t exist.",
+      scrubbed: "The file “<file>",
     },
   ])("leaves nothing of a quoted name that $name", async ({ message, scrubbed }) => {
     expect(await sentValue(message)).toBe(scrubbed);

@@ -5,44 +5,81 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/react-native";
 const PARAMS = "\nparams:";
 
 // A native file error quotes the path, and an app's file name can carry what a person wrote. The
-// directories stay; the last segment, which may hold spaces, runs to a quote, the end of the line or
-// the next path.
+// directories stay; the last segment, which may hold spaces and an apostrophe inside a word, runs to a
+// quote, the end of the line or the next path.
 const FILE_PATH =
-  /((?:file:\/\/|\/private\/var\/|\/var\/mobile\/|\/data\/user\/|\/data\/data\/|\/storage\/|\/sdcard\/|\/Users\/)[^\s"'`]*\/)(?:(?!file:\/\/|\s\/)[^\n"'`])*/g;
+  /((?:file:\/\/|\/private\/var\/|\/var\/mobile\/|\/data\/user\/|\/data\/data\/|\/storage\/|\/sdcard\/|\/Users\/)[^\s"'`]*\/)(?:(?!file:\/\/|\s\/)(?:[^\n"'`]|'(?=[^\s!-/:-@[-`{-~])))*/g;
 const FILE_PLACEHOLDER = "<file>";
 
 // A Cocoa message quotes a file, a folder or a volume by its name, with no path, in the marks of the
 // app's language. Straight quotes stay out of the list: an error of the code names its own parts in them.
-const MARKS = "“”„‟«»「」״";
-const UNMARKED = `[^${MARKS}]*`;
-const PAIR = `(?:“${UNMARKED}”|„${UNMARKED}[“”‟]|«${UNMARKED}»|「${UNMARKED}」)`;
-const EACH_PAIR = new RegExp(PAIR, "g");
-const ONLY_PAIRS = new RegExp(`^${UNMARKED}(?:${PAIR}${UNMARKED})*$`);
-const EVEN_MARKS = new RegExp(`^${UNMARKED}(?:[${MARKS}]${UNMARKED}[${MARKS}]${UNMARKED})*$`);
-const FIRST_TO_LAST_MARK = new RegExp(`([${MARKS}]).*([${MARKS}])`, "s");
-const FIRST_MARK_ON = new RegExp(`([${MARKS}]).*`, "s");
-// Korean marks. The closing one is also the apostrophe, so it counts only after an opening one.
-const SINGLE_MARKS = /‘(?:.*’|.*)/s;
+const QUOTE_MARK = /[“”„‟«»「」״]/g;
+// Both match the marks of a text alone, in their order. One pair, over and over, quotes one name each.
+const PAIR_AFTER_PAIR = /^(?:(?:“”)+|(?:„”)+|(?:„“)+|(?:„‟)+|(?:«»)+|(?:「」)+)$/;
+const LAST_CLOSES_FIRST = /^(?:“.*”|„.*[”“‟]|«.*»|».*«|「.*」|”.*”|״.*״)$/;
+
+type Span = { start: number; end: number };
 
 function withoutParams(text: string): string {
   const start = text.indexOf(PARAMS);
   return start === -1 ? text : text.slice(0, start);
 }
 
-// A name may hold quote marks of its own. Where they leave open which mark closes the name, the text
-// between two names goes with them, and after an odd mark the rest of the text does.
-function withoutQuotedNames(text: string): string {
-  if (ONLY_PAIRS.test(text)) {
-    return text.replace(EACH_PAIR, (pair) => `${pair.at(0)}${FILE_PLACEHOLDER}${pair.at(-1)}`);
-  }
-  return EVEN_MARKS.test(text)
-    ? text.replace(FIRST_TO_LAST_MARK, `$1${FILE_PLACEHOLDER}$2`)
-    : text.replace(FIRST_MARK_ON, `$1${FILE_PLACEHOLDER}`);
+function fileNamesInPaths(text: string): Span[] {
+  return [...text.matchAll(FILE_PATH)].map(({ 0: path, 1: directories = "", index }) => ({
+    start: index + directories.length,
+    end: index + path.length,
+  }));
 }
 
-function scrubText(text: string): string {
-  const withoutPaths = withoutParams(text).replace(FILE_PATH, `$1${FILE_PLACEHOLDER}`);
-  return withoutQuotedNames(withoutPaths).replace(SINGLE_MARKS, `‘${FILE_PLACEHOLDER}’`);
+// A name may hold quote marks of its own. Where they leave open which mark closes the name, the span
+// runs to the last mark, or to the end of the text when that mark may open a name cut short.
+function quotedNames(text: string): Span[] {
+  const marks = [...text.matchAll(QUOTE_MARK)];
+  const order = marks.map(([mark]) => mark).join("");
+  const at = marks.map(({ index }) => index);
+  const [first] = at;
+  if (first === undefined) {
+    return [];
+  }
+  if (PAIR_AFTER_PAIR.test(order)) {
+    return at.flatMap((open, i) =>
+      i % 2 === 0 ? [{ start: open + 1, end: at[i + 1] ?? text.length }] : [],
+    );
+  }
+  const closed = at.length % 2 === 0 && LAST_CLOSES_FIRST.test(order);
+  return [{ start: first + 1, end: (closed ? at.at(-1) : undefined) ?? text.length }];
+}
+
+// Korean marks. The closing one is also the apostrophe, so it counts only after an opening one.
+function namesInSingleMarks(text: string): Span[] {
+  const open = text.indexOf("‘");
+  if (open === -1) {
+    return [];
+  }
+  const close = text.lastIndexOf("’");
+  return [{ start: open + 1, end: close > text.lastIndexOf("‘") ? close : text.length }];
+}
+
+// Each kind of name is found in the text as it came, as the scrub of one could hide a mark of another.
+function scrubText(original: string): string {
+  const text = withoutParams(original);
+  const spans = [
+    ...fileNamesInPaths(text),
+    ...quotedNames(text),
+    ...namesInSingleMarks(text),
+    // `sort`, not `toSorted`: ES2022 is the ceiling (ADR 0003).
+  ].sort((a, b) => a.start - b.start);
+
+  let scrubbed = "";
+  let end = -1;
+  for (const span of spans) {
+    if (span.start > end) {
+      scrubbed += text.slice(Math.max(end, 0), span.start) + FILE_PLACEHOLDER;
+    }
+    end = Math.max(end, span.end);
+  }
+  return scrubbed + text.slice(Math.max(end, 0));
 }
 
 export function keepsBreadcrumb(
