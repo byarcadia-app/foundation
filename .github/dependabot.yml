@@ -60,8 +60,9 @@ updates:
       # What an option of `pnpm new-app` installs. A later patch of expo-widgets brings a second
       # @expo/ui, a minor ahead of the catalog's, so it moves by hand, with the SDK.
       - dependency-name: "expo-widgets"
+      # A later patch of babel-preset-expo asks for a newer expo-widgets as its peer, so `pnpm peers
+      # check` fails beside the version held above. The two move together by hand, with the SDK.
       - dependency-name: "babel-preset-expo"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # `payments` is tested on react-native-purchases 10: a Consumer App on the oldest supported
       # SDK cannot build 11 on iOS until CocoaPods serves the `PurchasesHybridCommon` 20.x pod.
       # Issue #178 moves it to 11 and drops this rule.
