@@ -1,5 +1,12 @@
 # @byarcadia-app/scripts
 
+## 0.11.1
+
+### Patch Changes
+
+- 4fe378c: `bascripts skills sync` passes `--no-gitignore`, so `skills` 1.11.0 and later leave the app's
+  `.gitignore` as it is. Nothing breaks: an earlier `skills` ignores the flag.
+
 ## 0.11.0
 
 ### Minor Changes
