@@ -14,6 +14,10 @@ Part of the `byarcadia-app-error-reporting` skill. Read it to report a failure, 
 - An operation is a tag, never a message: a fixed list cannot carry what a person wrote.
 - What it sends of a thrown value, and what it does in development, is in
   [Errors](../SKILL.md#errors).
+- A native library may reject with a plain `{ message, code }`, which is no `Error`. The report keeps
+  the `code` when it is a string of capital letters and underscores that opens with a letter, such as
+  `ERR_NO_FILE`, or a whole number, such as `257` or `-1009`. Any other code stays on the device, a
+  string with a digit such as `"E2BIG"` or `"257"` included, and so does the `message`.
 - In development it logs with `console.log`: `console.error` and `console.warn` would raise LogBox
   over the screen.
 
@@ -51,4 +55,5 @@ failure:
 - The root `ErrorBoundary`, built by `createErrorBoundary`, reports the render error, then renders
   the app's crash screen with a retry. It renders in place of the root layout, so no provider of the
   layout stands above it.
-- Throw an `Error`, never another value, so the report keeps its message and stack.
+- Throw an `Error`, never another value, so the report keeps its message and stack. Never put
+  what a person typed in the `code` of a thrown value.

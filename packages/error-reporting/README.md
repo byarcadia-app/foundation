@@ -106,9 +106,10 @@ does add serves nothing this setup sends:
 
 The Package shows nothing. `captureException` and `reportRejection` send an error to Sentry tagged
 with its operation. In development, `__DEV__`, they log
-`[sentry] <operation>` with the cause and send nothing. An `Error` keeps its stack; any other
+`[sentry] <operation>` with the cause and send nothing. An `Error` keeps its stack. Any other
 thrown value is reported as an `Error` with the message `A thrown non-Error value`, without the
-value, which may be a person's text (`references/reporting.md`).
+value, which may be a person's text. Its `code` follows when it is a fixed word or a whole number, as
+in `A thrown non-Error value: ERR_NO_FILE` (`references/reporting.md`).
 
 The Package throws nothing of its own.
 

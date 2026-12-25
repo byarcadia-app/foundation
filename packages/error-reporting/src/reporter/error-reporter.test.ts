@@ -32,6 +32,67 @@ describe("in a release build", () => {
     );
   });
 
+  it.each([
+    { code: "ERR_NO_FILE", kind: "a fixed word" },
+    { code: 257, kind: "a whole number" },
+    { code: -1009, kind: "a negative whole number" },
+  ])("keeps the code of a thrown value when it is $kind", ({ code }) => {
+    const { captureException } = createErrorReporter<Operation>();
+
+    captureException(
+      { message: "What I am grateful for today", code },
+      { operation: "settings.export-journal" },
+    );
+
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      new Error(`A thrown non-Error value: ${code}`),
+      { tags: { operation: "settings.export-journal" } },
+    );
+  });
+
+  it.each([
+    { cause: { code: "Dear diary" }, kind: "a code in a person's words" },
+    { cause: { code: "ERR_NO_FILE Dear diary" }, kind: "a fixed word with text after it" },
+    { cause: { code: "ERR_NO_FILE\nDear diary" }, kind: "a fixed word with a line after it" },
+    { cause: { code: "ERR_NO_FILE\n" }, kind: "a fixed word with a line break after it" },
+    { cause: { code: "48123456789" }, kind: "a code of digits in a string" },
+    { cause: { code: 52.2297 }, kind: "a fraction" },
+    { cause: { code: Number.NaN }, kind: "a code that is no number" },
+    { cause: { code: { text: "Dear diary" } }, kind: "an object as its code" },
+    { cause: { code: ["ERR_NO_FILE"] }, kind: "a list as its code" },
+    { cause: { message: "Dear diary" }, kind: "no code" },
+    { cause: null, kind: "null" },
+    { cause: undefined, kind: "undefined" },
+    { cause: 257, kind: "a bare number" },
+    { cause: "ERR_NO_FILE", kind: "a bare word" },
+  ])("reports nothing of a thrown value with $kind", ({ cause }) => {
+    const { captureException } = createErrorReporter<Operation>();
+
+    captureException(cause, { operation: "post.create" });
+
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      new Error("A thrown non-Error value"),
+      { tags: { operation: "post.create" } },
+    );
+  });
+
+  it("reports the code it checked when a getter answers another one later", () => {
+    const { captureException } = createErrorReporter<Operation>();
+    const codes = ["ERR_NO_FILE", "Dear diary"];
+    const cause = {
+      get code() {
+        return codes.shift();
+      },
+    };
+
+    captureException(cause, { operation: "post.create" });
+
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      new Error("A thrown non-Error value: ERR_NO_FILE"),
+      { tags: { operation: "post.create" } },
+    );
+  });
+
   it("reports a rejection as a catch handler, tagged with its operation", async () => {
     const { reportRejection } = createErrorReporter<Operation>();
     const error = new Error("Disk full");

@@ -2,6 +2,14 @@
 
 Part of the `byarcadia-app-error-reporting` skill. Read it to build the options of `Sentry.init`, or to tell what an event carries to Sentry.
 
+## Contents
+
+- [createSentryOptions](#createsentryoptions)
+  - [The scrub](#the-scrub)
+  - [Quoted names](#quoted-names)
+  - [What the scrub misses](#what-the-scrub-misses)
+- [What the scrub keeps](#what-the-scrub-keeps)
+
 ## createSentryOptions
 
 | parameter                  | type                  |                                                   |
@@ -35,6 +43,9 @@ its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
 - It replaces the last segment of a `file://` or app-container path with `<file>`, in the message and
   in each exception value, causes included. A native file error quotes the path, and a file name can
   carry what a person wrote.
+- It replaces a name in curly or angled quote marks with `<file>`, in the same places. A Cocoa file
+  error quotes the file and its folder with no path: `You don’t have permission to save the file
+  “<file>” in the folder “<file>”.` See [Quoted names](#quoted-names).
 - It drops `extra`.
 - It keeps only the breadcrumbs whose category is listed.
 
@@ -45,9 +56,49 @@ The Setup lists only `expo.updates`. The SDK builds that category from its own s
 `sentry.event` repeats the previous event's message. The other categories can carry what a person
 typed or touched.
 
+### Quoted names
+
+iOS writes a Cocoa message in the app's language, and the scrub goes by the quote marks, not by the
+words. It knows `“…”`, `„…”`, `„…“`, `„…‟`, `«…»`, `»…«`, `”…”`, `「…」`, `״…״` and `‘…’`. Any other text in
+these marks becomes `<file>` too, so an `Error` the app throws names its own parts in straight quotes
+or in none.
+
+A name can hold quote marks of its own. When they leave open where the name ends, the scrub takes all
+from the first mark to the last, or to the end of the text.
+
+### What the scrub misses
+
+The scrub leaves straight quotes, `'…'` and `"…"`, as they are: a JavaScript error names a property
+or a function in them. It cannot tell a name in no marks from the words around it. The languages below
+come from Foundation's own table of messages on macOS. A name with no path reaches Sentry when:
+
+- the app runs in Dutch or Arabic, where Cocoa puts each name in straight quotes;
+- the app runs in Brazilian Portuguese, where some messages leave a name bare, such as
+  `A pasta Diário não existe.`;
+- the app runs in European Portuguese or Hungarian, and the file already exists, or, in Hungarian,
+  the message names the folder it cannot save to;
+- the app runs in Latin American Spanish or Vietnamese, and the message names a disk;
+- a library writes the name in no marks, or in others than Cocoa's, such as `` `…` ``, `’…’`, `‚…‘`,
+  `‹…›` or `『…』`.
+
+Of a path, or of part of a name, this reaches Sentry:
+
+- each folder of a path, as only the last segment goes: name a folder by an id, never by what a person
+  wrote;
+- a path the scrub does not know, such as a `content://` URI of Android;
+- the rest of a file name in a path after a straight quote mark, or after an apostrophe with no letter
+  or digit behind it, as in `/Users/me/My dogs' diary.md`;
+- the middle of a name that reads as two, as `“A” secret “B.md”` does;
+- the rest of a name that holds quote marks or an apostrophe, when the message is cut inside it.
+  Sentry cuts one only when the app sets `maxValueLength`.
+
+An app that names a file after what a person wrote, and meets one of these, reports the failure
+without the message: `captureException({ code }, { operation })` sends the error's `code` alone, as
+[createErrorReporter](reporting.md#createerrorreporter) says.
+
 ## What the scrub keeps
 
-The scrub strips the three things [The scrub](#the-scrub) above lists, and keeps the rest as the app and the SDK
+The scrub strips what [The scrub](#the-scrub) above lists, and keeps the rest as the app and the SDK
 set it: the rest of each message and exception value, the stack, every tag, `contexts`, `user`, and
 the breadcrumbs of the listed categories. So what the app puts into an event reaches Sentry:
 
