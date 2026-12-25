@@ -39,7 +39,7 @@
     "@oxlint/plugins": "1.93.0"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "oxlint": "1.93.0",
     "vite-plus": "catalog:"
   },

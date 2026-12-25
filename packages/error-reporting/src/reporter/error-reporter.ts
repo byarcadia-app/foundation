@@ -6,6 +6,15 @@ export type ErrorReporter<Operation extends string> = {
   reportRejection: (operation: Operation) => (cause: unknown) => void;
 };
 
+// No digit, as a string that holds one may be a number a person typed.
+const FIXED_WORD = /^[A-Z][A-Z_]*$/;
+
+const isSafeCode = (code: unknown): code is string | number =>
+  typeof code === "string" ? FIXED_WORD.test(code) : Number.isSafeInteger(code);
+
+const hasCode = (cause: unknown): cause is { code: unknown } =>
+  typeof cause === "object" && cause !== null && "code" in cause;
+
 export function createErrorReporter<Operation extends string>(): ErrorReporter<Operation> {
   function captureException(cause: unknown, { operation }: { operation: Operation }): void {
     if (__DEV__) {
@@ -14,9 +23,12 @@ export function createErrorReporter<Operation extends string>(): ErrorReporter<O
       return;
     }
 
-    // The original error keeps its stack. Anything else thrown is reported without its value,
-    // which may be a person's text.
-    const reported = cause instanceof Error ? cause : new Error("A thrown non-Error value");
+    // The original error keeps its stack. Anything else thrown is reported by its code alone, as the
+    // rest of it may be a person's text.
+    const code = hasCode(cause) ? cause.code : undefined;
+    const suffix = isSafeCode(code) ? `: ${code}` : "";
+    const reported =
+      cause instanceof Error ? cause : new Error(`A thrown non-Error value${suffix}`);
     Sentry.captureException(reported, { tags: { operation } });
   }
 
