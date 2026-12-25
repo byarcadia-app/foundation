@@ -1,5 +1,18 @@
 # @byarcadia-app/error-reporting
 
+## 0.3.8
+
+### Patch Changes
+
+- 6698ceb: `createSentryOptions` replaces a name that a message quotes with no path by `<file>`, as in Cocoa's
+  `You don’t have permission to save the file “<file>” in the folder “<file>”.` It goes by curly and angled quote marks, so
+  any other text in them becomes `<file>` too. A file name in a path is taken whole when it holds an apostrophe inside a
+  word. Some languages, such as Dutch and Arabic, write a name in straight quotes or in none, and it still reaches
+  Sentry: the Topic file `references/sentry-options.md` lists each case. Nothing breaks: no export changes.
+- 6698ceb: `captureException` and `reportRejection` keep the `code` of a thrown value that is no `Error` when it is a fixed word or a
+  whole number, so the report says `A thrown non-Error value: ERR_NO_FILE`. The rest of the value stays on the device.
+  Nothing breaks: a value with no such code is reported as `A thrown non-Error value`.
+
 ## 0.3.7
 
 ### Patch Changes
