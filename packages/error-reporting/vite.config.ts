@@ -18,6 +18,7 @@ export default defineProject({
     ],
   },
   test: {
+    isolate: false,
     // The boundary renders into a DOM.
     environment: "happy-dom",
     include: ["src/**/*.test.{ts,tsx}"],

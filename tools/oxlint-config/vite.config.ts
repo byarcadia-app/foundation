@@ -16,6 +16,7 @@ const config: UserWorkspaceConfig = defineProject({
       testing: "src/testing.ts",
     },
   },
+  test: { isolate: false },
 });
 
 export default config;
