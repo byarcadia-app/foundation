@@ -89,6 +89,8 @@ Without it the app holds no purchase code, dependency or key. With it, the app a
 - `docs/agents/payments.md`: the products, packages and offerings of the value to create, and what
   its paywall reads from `useOfferings` and `usePaywall`;
 - its Primitive, and the lint rule that keeps `react-native-purchases` in that folder;
+- in `.github/dependabot.yml`, an ignore of a new major of `react-native-purchases`, since the
+  Package takes one major of it as its peer: the app's Dependabot holds it back;
 - with `--analytics` too, each event of the Package in the app's event registry, and the handler
   that sends it there.
 
