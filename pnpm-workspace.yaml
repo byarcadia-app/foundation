@@ -103,7 +103,8 @@ catalog:
   uniwind: 1.14.1
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
-  # release's Metro bundle install: the newest the peer range takes.
+  # release's Metro bundle install: the newest the peer range takes, but `tailwind-variants`, which
+  # stays on 3, since no test here renders `heroui-native` on 4.
   "@gorhom/bottom-sheet": 5.2.14
   tailwind-merge: 3.7.3
   tailwind-variants: 3.3.1

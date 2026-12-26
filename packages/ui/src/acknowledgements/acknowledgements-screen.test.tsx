@@ -139,7 +139,7 @@ describe("AcknowledgementsScreen", () => {
   });
 
   // `tailwind-merge` drops an earlier `leading-*` for a later font size, so the row's name takes
-  // the line height of the app's size.
+  // the font's own line height.
   test("puts each of classNames on its part, over ui's own class", async () => {
     const app = await launchApp();
 
