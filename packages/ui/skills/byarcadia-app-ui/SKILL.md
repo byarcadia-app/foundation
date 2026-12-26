@@ -39,6 +39,8 @@ Take the Package's export in place of code of the app's own:
 - A palette colour for a native prop: `usePaletteColor`, not `useCSSVariable` parsed by hand; the app's error tags: `UiOperation`, whole.
 
 Content, cards, forms and lists stay plain HeroUI. Glass is for chrome that floats above content.
+Inside a `Card` or another surface, give each HeroUI field, checkbox and radio
+`variant="secondary"`: from `heroui-native` 1.1.2 one with no variant draws as `primary` there.
 
 ## Set it up in an Expo Router app
 

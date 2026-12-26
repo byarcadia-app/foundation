@@ -68,6 +68,10 @@ updates:
       # Issue #178 moves it to 11 and drops this rule.
       - dependency-name: "react-native-purchases"
         update-types: ["version-update:semver-major"]
+      # heroui-native 1.1.2 allows tailwind-variants 4, but no test here renders heroui-native on it:
+      # ui's tests mock it. The hold goes once that is shown.
+      - dependency-name: "tailwind-variants"
+        update-types: ["version-update:semver-major"]
       # agent-device 0.22 moves `replay` and `test` into a plugin that each machine installs apart from
       # the lockfile, and the simulator proofs replay their flows: patches only.
       - dependency-name: "agent-device"
