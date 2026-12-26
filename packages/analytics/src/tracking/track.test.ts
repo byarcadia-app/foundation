@@ -111,6 +111,15 @@ describe("the registry", () => {
     );
   });
 
+  it("refuses a prop named with PostHog's `$`, which would replace the SDK's own", () => {
+    expect(() => analyticsOver({}, { $app_version: { kind: "oneOf", values: ["beta"] } })).toThrow(
+      'PostHog keeps for its own: "$app_version" in the person properties',
+    );
+    expect(() => analyticsOver({ post_saved: { $session_id: { kind: "integer" } } }, {})).toThrow(
+      '"$session_id" in post_saved',
+    );
+  });
+
   it("takes one prop name in several events with one kind", () => {
     expect(() =>
       analyticsOver(

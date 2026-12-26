@@ -8,10 +8,16 @@ type AppAnalyticsOptions = {
   isEnabled?: boolean;
   /** Whether the app has a PostHog key to build a client with. */
   hasKey?: boolean;
+  /** What the app's storage throws as it writes the switch. */
+  writeError?: Error;
 };
 
 /** An app's analytics as an app declares it, over the fake client and an in-memory switch. */
-export function createAppAnalytics({ isEnabled = true, hasKey = true }: AppAnalyticsOptions = {}) {
+export function createAppAnalytics({
+  isEnabled = true,
+  hasKey = true,
+  writeError,
+}: AppAnalyticsOptions = {}) {
   const clients: FakePostHog[] = [];
   const stored = { isEnabled };
 
@@ -32,6 +38,9 @@ export function createAppAnalytics({ isEnabled = true, hasKey = true }: AppAnaly
     storage: {
       read: () => stored.isEnabled,
       write: (next) => {
+        if (writeError) {
+          throw writeError;
+        }
         stored.isEnabled = next;
       },
     },

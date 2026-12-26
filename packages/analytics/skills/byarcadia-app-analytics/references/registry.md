@@ -29,6 +29,8 @@ arrive in:
   property once per project. `createAnalytics` throws on a second kind.
 - No prop may be named `environment`: the allowlist stamps it on every event, and
   `createAnalytics` throws on one.
+- No prop name may start with `$`, PostHog's own prefix: the SDK sends a registered `$app_version` in
+  place of its own. `createAnalytics` throws on one.
 - `analytics_opted_out`, which `turnAnalyticsOff` sends, is the Package's own; the registry needs
   no entry for it.
 
@@ -61,6 +63,9 @@ reaches PostHog that a review of the registry has not seen:
   such as `$identify` or `$autocapture`.
 - A prop the registry does not declare for that event, or for the person, is cut, and so is a value
   its spec rejects: `1.5` for an `integer`, a string outside a `oneOf`. The event still goes.
+- A prop the app gives the client itself, through `posthog.capture` or `posthog.register`, under a
+  name the SDK stamps, such as `$app_version`, replaces the SDK's value and is sent. `track` and
+  `describePerson` cut it.
 - A dropped event and a cut prop raise nothing, and the development log prints before the
   allowlist runs. An event or a prop missing from PostHog points at the registry first.
 

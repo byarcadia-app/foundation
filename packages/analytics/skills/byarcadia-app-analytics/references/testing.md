@@ -54,6 +54,7 @@ it("sends a saved post with its props", () => {
         register: async () => undefined,
         reset: () => undefined,
         screen: async () => undefined,
+        setPersistedProperty: () => undefined,
         setPersonProperties: () => undefined,
       };
     },

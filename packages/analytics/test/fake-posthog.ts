@@ -4,7 +4,7 @@ import type { CaptureEvent } from "#src/allowlist/before-send.ts";
 import type { AnalyticsClient } from "#src/index.ts";
 
 /** A slice of what the SDK stamps on every event before `before_send` sees it. */
-export const SDK_STAMP = { $lib: "posthog-react-native", $lib_version: "4.83.0" } as const;
+export const SDK_STAMP = { $lib: "posthog-react-native", $lib_version: "5.5.0" } as const;
 
 export type FakePostHog = AnalyticsClient & {
   /** The options the Package built for the app's client. */
@@ -13,14 +13,14 @@ export type FakePostHog = AnalyticsClient & {
   readonly sent: CaptureEvent[];
   /** The calls that change what the SDK sends, in order. */
   readonly calls: string[];
-  /** Makes `flush()` reject, as it does offline. */
-  isOffline: boolean;
+  /** Makes `flush()` reject. Offline, the SDK's resolves and keeps the queue. */
+  isFlushFailing: boolean;
 };
 
 /**
- * A PostHog client that runs `before_send` as `posthog-react-native` does: every capture, screen
- * and person update passes the chain, `register()` stamps later events, an opt-out drops them, and
- * a reset clears the opt-out and every property it is not told to keep.
+ * A PostHog client that runs `before_send` as `posthog-react-native` does: `register()` stamps later
+ * events, an opt-out drops them, and a reset clears both, but for the properties it is told to keep.
+ * `real-posthog.ts` runs the SDK itself.
  */
 export function createFakePostHog(options: PostHogOptions): FakePostHog {
   const beforeSend = [options.before_send ?? []].flat();
@@ -53,7 +53,7 @@ export function createFakePostHog(options: PostHogOptions): FakePostHog {
     options,
     sent: [],
     calls: [],
-    isOffline: false,
+    isFlushFailing: false,
     capture: (event, properties) => {
       enqueue({ event, properties: stamped(properties) });
     },
@@ -74,9 +74,12 @@ export function createFakePostHog(options: PostHogOptions): FakePostHog {
     },
     flush: async () => {
       fake.calls.push("flush");
-      if (fake.isOffline) {
-        throw new Error("Network request failed");
+      if (fake.isFlushFailing) {
+        throw new Error("The flush failed");
       }
+    },
+    setPersistedProperty: (key, value) => {
+      fake.calls.push(`set ${key} ${String(value)}`);
     },
     optOut: async () => {
       fake.calls.push("optOut");
