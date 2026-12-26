@@ -331,8 +331,8 @@ catalogs:
       specifier: 24.19.5
       version: 24.19.5
     dw-sdlc:
-      specifier: 0.34.0
-      version: 0.34.0
+      specifier: 0.35.0
+      version: 0.35.0
     oxlint:
       specifier: 1.98.0
       version: 1.98.0
@@ -355,8 +355,8 @@ importers:
         specifier: 24.19.5
         version: 24.19.5
       dw-sdlc:
-        specifier: 0.34.0
-        version: 0.34.0
+        specifier: 0.35.0
+        version: 0.35.0
       heroui-native:
         specifier: 'catalog:'
         version: 1.1.2(d979a509d5c47222abb7c60d613e9ca9)
@@ -880,7 +880,7 @@ importers:
         version: 58.0.26(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@7.29.7)(expo-widgets@58.0.30)(expo@58.0.26)(react-refresh@0.14.2)(supports-color@8.1.1)
       dw-sdlc:
         specifier: catalog:starter
-        version: 0.34.0
+        version: 0.35.0
       husky:
         specifier: 'catalog:'
         version: 9.1.7
@@ -4312,8 +4312,8 @@ packages:
       sqlite3:
         optional: true
 
-  dw-sdlc@0.34.0:
-    resolution: {integrity: sha512-ix0yrZThePvCq/dglJv/godVpdZt/0KG0TRl/C0xNczXggrOs1a1Eaxnyp3dCmwSyMi/y2xB4kgk7jnpnhQO1A==}
+  dw-sdlc@0.35.0:
+    resolution: {integrity: sha512-fgyvwJm3MiRQCwzdio6W0ynwNQ4Mi4vuRMtc7q2vtUHC24g07i+HkK0RDBDGJIFDrcaorKa4FrkXOUl8AJQyCA==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -9412,7 +9412,7 @@ snapshots:
     optionalDependencies:
       expo-sqlite: 58.0.19(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
 
-  dw-sdlc@0.34.0: {}
+  dw-sdlc@0.35.0: {}
 
   ee-first@1.1.1: {}
 
