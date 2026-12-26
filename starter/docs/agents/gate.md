@@ -23,8 +23,8 @@ In `pre-commit`, oxlint and oxfmt each leave out what their own config ignores, 
 | workflow                    | runs                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `quality-gate.yaml`         | `pnpm check` and a secrets scan on a ready pull request and on a dispatched run; `pnpm check` on a direct push |
-| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`; fails on commits it cannot read, as on the first push of `main`     |
+| `secrets-scan-on-push.yaml` | a secrets scan of a direct push to `main`, the whole history on the first; fails on commits it cannot read     |
 | `security-audit.yaml`       | `pnpm audit`, every Monday and by hand                                                                         |
 | `acknowledgements.yaml`     | on a Dependabot npm pull request, writes the licence list, the lock and the skills                             |
 
-Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again. That commit carries `[skip ci]`, so set the repository's `squash_merge_commit_message` to `PR_BODY` or `BLANK`: with the commit messages in it, a squash merge starts no push workflow on `main`, the secrets scan included.
+Dependabot groups the weekly bumps and leaves what the Expo SDK pins to `pnpm expo install`. Squash-merge a bump. When its branch must move, comment `@dependabot recreate`, not `rebase`: the commit of the list is written again. That commit carries `[skip ci]`, so the repository's `squash_merge_commit_message` stays `PR_BODY`, as the app's setup leaves it: with the commit messages in it, a squash merge starts no push workflow on `main`, the secrets scan included.

@@ -87,9 +87,12 @@ From here on, work in the app, by its `AGENTS.md`:
 
 1. Commit what the app holds: `chore: start the app from the Starter`.
 2. `gh repo create <owner>/<name> --private --source . --push`, or `--public` if the dev chose that.
-3. `gh label create` each label of `docs/agents/triage-labels.md` that `gh label list` lacks.
+3. `gh api -X PATCH repos/<owner>/<name> -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY`,
+   so a skip marker quoted in a commit's body cannot stop CI or a release after a squash merge.
+4. `gh label create` each label of `docs/agents/triage-labels.md` that `gh label list` lacks.
 
-Done when the quality gate's run of that push is green (`gh run watch`).
+Done when both runs of that push, the quality gate and the secrets scan, are green (`gh run watch <run-id> --exit-status`
+for each).
 
 ## 4. EAS project
 
