@@ -1,5 +1,5 @@
-import { a as PaymentsEventParams, c as PaymentsOperation, i as PaymentsEventMap, n as PaymentsPurchases, o as PaymentsError, r as PaymentsEvent, s as PaymentsErrorCode, t as PaymentsConfig } from "./config-CKFDWZFU.js";
 import { JSX, ReactNode } from "react";
+import { a as PaymentsEventParams, c as PaymentsOperation, i as PaymentsEventMap, n as PaymentsPurchases, o as PaymentsError, r as PaymentsEvent, s as PaymentsErrorCode, t as PaymentsConfig } from "./config-9612f311.js";
 import { PurchasesPackage } from "react-native-purchases";
 type PaymentsContextValue = {
   isPro: boolean;

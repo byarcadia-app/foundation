@@ -48,8 +48,8 @@ For the type-aware rules in either setup, install `oxlint-tsgolint` and run
 ### An app on Vite+
 
 oxlint reads `lint` from `vite.config.ts` in place of a config of its own, and `vp lint` and
-`vp check` run it. Vite+ ships `oxlint-tsgolint`, and `options.typeAware` turns on the type-aware
-rules.
+`vp check` run it. Vite+ ships `tsrs` as the type checker, and `options.typeAware` turns on the
+type-aware rules.
 
 ```ts
 // vite.config.ts
@@ -78,7 +78,7 @@ export default defineConfig({
 | `reportUnusedDisableDirectives`                                                                  | A disable comment that disables nothing fails.                                                                                                                                                             |
 | `typescript/no-explicit-any`, `typescript/consistent-type-imports`                               | `any` has to be argued for. The second pairs with `verbatimModuleSyntax` in the app's `tsconfig.json` and fixes itself.                                                                                    |
 | 22 type-aware `typescript/*` rules                                                               | Their categories, `pedantic`, `style`, `restriction` and `nursery`, stay off. Foundation's root `vite.config.ts` runs them too.                                                                            |
-| `react/no-deriving-state-in-effects`, `react/rule-suppression`                                   | Two React Compiler checks outside the two categories: state an effect derives from props or state, and a React rule disabled inside a component.                                                           |
+| `react/no-deriving-state-in-effects`, `react/rule-suppression`                                   | Two React Compiler checks outside the two categories: state an effect derives from props or state, and a React rule disabled where the compiler does not check it itself.                                  |
 | `react/self-closing-comp`                                                                        | An element with no children closes itself.                                                                                                                                                                 |
 | `import/no-cycle`, `import/no-duplicates`                                                        | Modules import each other in one direction only, and each module is imported once per file.                                                                                                                |
 | `typescript/no-unsafe-assignment`, `-return`, `-argument`, `-call`, `-member-access`             | A value of type `any` flows nowhere unparsed. Off in `*.test.ts(x)` and `test/` files, where vitest's asymmetric matchers (`expect.any`) type as `any`.                                                    |
@@ -103,12 +103,17 @@ of `no-unused-vars`, which ignores a name that starts with `_` by default. `no-u
 
 ### The React Compiler's checks
 
-oxlint 1.93.0 reports each kind of React Compiler check as a rule of its own, such as
+oxlint 1.98.0 reports each kind of React Compiler check as a rule of its own, such as
 `react/set-state-in-effect`. Grateful Me's oxlint 1.76.0 reports them under one rule,
 `react/react-compiler`. The categories turn on the rules in `correctness` and `suspicious`, and the
 preset adds two more that 1.76.0 reports. `react/todo` and `react/unsupported-syntax` stay off: they
 report where the compiler skips a component, such as a `try` without `catch` or an `eval`, and 1.76.0
 reports neither.
+
+The compiler checks the hooks and dependency rules itself. A comment that disables one of them inside a
+component therefore fails under the compiler's own rule for the same fault, such as
+`react/exhaustive-effect-dependencies`, `react/memo-dependencies` or `react/hooks`. A comment that names
+that rule too passes: `react/rule-suppression` reports neither.
 
 ## The five bans
 
@@ -282,8 +287,8 @@ in a map with no `paired`.
 
 ## Versions
 
-The test lints a Consumer App in each setup with the oxlint and `oxlint-tsgolint` that Foundation's
-Vite+ ships: oxlint 1.93.0 and `oxlint-tsgolint` 7.0.2006. It type-checks its config in TypeScript
+The test lints a Consumer App in each setup with the oxlint and `tsrs` that Foundation's Vite+
+ships: oxlint 1.98.0 and `tsrs` 7.1.0-rc.5. It type-checks its config in TypeScript
 with oxlint's `--type-check`. A TypeScript config needs Node 22.18.0 or later, which strips the
 types. An oxlint that lacks a rule the preset names refuses the config with
 `Rule '<name>' not found in plugin '<plugin>'`. oxlint 1.76.0 refuses it so: it has no

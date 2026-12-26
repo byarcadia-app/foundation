@@ -11,24 +11,31 @@ import { cleanText, copyrightHolder } from "./text.ts";
 import { readRequired, type Tree } from "./tree.ts";
 
 /** One entry of the list: a name and a licence text, with every version that shares them. */
-export const Acknowledgement = z.object({
+export type Acknowledgement = {
+  name: string;
+  versions: string[];
+  licence: string;
+  holder: string | null;
+  /** The index of its text in `texts`. */
+  text: number;
+  /** Whether the text is the standard one, not a file the package ships. */
+  standard: boolean;
+};
+export const Acknowledgement: z.ZodMiniType<Acknowledgement> = z.object({
   name: z.string(),
   versions: z.array(z.string()),
   licence: z.string(),
   holder: z.nullable(z.string()),
-  /** The index of its text in `texts`. */
   text: z.number(),
-  /** Whether the text is the standard one, not a file the package ships. */
   standard: z.boolean(),
 });
-export type Acknowledgement = z.infer<typeof Acknowledgement>;
 
 /** The written list: its entries, and each licence text once. */
-export const Acknowledgements = z.object({
+export type Acknowledgements = { works: Acknowledgement[]; texts: string[] };
+export const Acknowledgements: z.ZodMiniType<Acknowledgements> = z.object({
   works: z.array(Acknowledgement),
   texts: z.array(z.string()),
 });
-export type Acknowledgements = z.infer<typeof Acknowledgements>;
 
 type Entry = Omit<Acknowledgement, "text" | "versions"> & {
   version: string | null;

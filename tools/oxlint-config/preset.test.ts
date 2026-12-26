@@ -95,7 +95,7 @@ test("state an effect derives from props fails, as the React Compiler reports it
   ]);
 });
 
-test("a React rule disabled inside a component fails, as the React Compiler reports it", () => {
+test("a React rule disabled inside a component fails, as the React Compiler reports the same fault", () => {
   const greeting = component([
     "const [count] = useState(0);",
     "useEffect(() => {",
@@ -104,7 +104,7 @@ test("a React rule disabled inside a component fails, as the React Compiler repo
     "}, []);",
   ]);
 
-  expect(findings({ "greeting.tsx": greeting })).toEqual(["react(rule-suppression)"]);
+  expect(findings({ "greeting.tsx": greeting })).toEqual(["react(exhaustive-effect-dependencies)"]);
 });
 
 test("a disable directive that disables nothing fails", () => {

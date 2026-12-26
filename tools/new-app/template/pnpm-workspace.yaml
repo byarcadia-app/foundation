@@ -25,14 +25,16 @@ minimumReleaseAgeExclude:
   - "@byarcadia-app/*"
   - dw-sdlc
 
-trustPolicyExclude:
-  # npm's backport of a ReDoS fix to the 6.x line, published by hand after 7.5.2 shipped with
-  # provenance, so no attested version satisfies @babel/core's range. Drop once it moves off 6.
-  - semver@6.3.1
-
 # Each entry is a decision: `true` once the script was read and accepted.
 allowBuilds:
   # Downloads a binary that the optional dependency already brings.
   "@sentry/cli": false
   # drizzle-kit and Vite bring the platform binary as an optional dependency.
   esbuild: false
+
+# Each entry names the reason it exists and when it goes.
+overrides:
+  # react-native-svg asks for css-select ^5.1.0, whose domutils 3 has no fix for GHSA-42h4-gpjh-8xhf
+  # and GHSA-67qx-9g9r-35qr. Only its `react-native-svg/css` entry loads css-select. Drop once
+  # react-native-svg asks for a css-select that takes domutils 4.1.0.
+  "react-native-svg>css-select": 7.0.0

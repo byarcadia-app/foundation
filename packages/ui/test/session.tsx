@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, render, type RenderResult } from "@testing-library/react";
 import { createContext, StrictMode } from "react";
 import type { ReactElement } from "react";
 import type { EdgeInsets } from "react-native-safe-area-context";
@@ -93,7 +93,10 @@ export async function launchApp({
       <router.Host />
     </>
   );
-  const renderInApp = async (element: ReactElement, { strict = false } = {}) => {
+  const renderInApp = async (
+    element: ReactElement,
+    { strict = false } = {},
+  ): Promise<RenderResult> => {
     const app = inProvider(element);
     const result = render(strict ? <StrictMode>{app}</StrictMode> : app);
     await act(async () => {});

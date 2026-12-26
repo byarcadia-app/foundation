@@ -1,5 +1,5 @@
-import { t as Db } from "./db.js";
 import { ExpoSQLiteDatabase, drizzle } from "drizzle-orm/expo-sqlite/driver";
+import { t as Db } from "./db.js";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { ReactNode } from "react";
 import { QueryClientConfig } from "@tanstack/react-query";

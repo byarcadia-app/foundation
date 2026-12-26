@@ -12,7 +12,7 @@ import { cleanEnv, git, inTemporaryDirectory, outputOf } from "./process.ts";
 import { catalogsAt, manifestAt, unitsAt } from "./sources.ts";
 import type { Manifest } from "./sources.ts";
 
-/** The settings of an app's `pnpm-workspace.yaml` but the two that follow from its dependencies. */
+/** An app's `pnpm-workspace.yaml` but its `permissions` and the overrides that follow its dependencies. */
 const workspaceTemplate = fileURLToPath(
   new URL("../template/pnpm-workspace.yaml", import.meta.url),
 );
@@ -20,10 +20,9 @@ const workspaceTemplate = fileURLToPath(
 /** What the skills sync wrote, whose hashes `skills-lock.json` records. */
 const synced = /^(?:\.agents\/|\.claude\/skills\/|skills-lock\.json$)/;
 
-const overridesHeader = `
-# pnpm installs a missing peer at its newest release, which the SDK's React and React Native do not
-# satisfy. Each moves with them, and goes once the app lists it or the newest release satisfies them.
-overrides:
+/** The comment above the SDK's peers, which join the `overrides` that close the template. */
+const sdkPeersComment = `  # pnpm installs a missing peer at its newest release, which the SDK's React and React Native do not
+  # satisfy. Each moves with them, and goes once the app lists it or the newest release satisfies them.
 `;
 
 /** The peers an app does not list, at the versions that go with the ones it does. */
@@ -45,10 +44,10 @@ function workspaceFile({ dependencies, devDependencies }: Manifest, overrides: O
   );
   return [
     readFileSync(workspaceTemplate, "utf8"),
+    ...(overridden.length > 0 ? [sdkPeersComment, ...overridden] : []),
     "\n# `skills sync` links each Package's skill; pnpm's own link would be a second one.\n",
     "permissions:\n",
     ...permissions,
-    ...(overridden.length > 0 ? [overridesHeader, ...overridden] : []),
   ].join("");
 }
 

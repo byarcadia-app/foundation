@@ -26,8 +26,6 @@ test("the README names the oxlint the tests run on", () => {
   expect(versions).toMatch(new RegExp(`oxlint ${escaped(lintVersions.oxlint)}(?!\\d)`));
 });
 
-test("the README names the `oxlint-tsgolint` the tests run on", () => {
-  expect(versions).toMatch(
-    new RegExp(`\`oxlint-tsgolint\` ${escaped(lintVersions.tsgolint)}(?!\\d)`),
-  );
+test("the README names the `tsrs` the tests run on", () => {
+  expect(versions).toMatch(new RegExp(`\`tsrs\` ${escaped(lintVersions.tsrs)}(?!\\d)`));
 });

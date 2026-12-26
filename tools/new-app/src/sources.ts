@@ -7,9 +7,20 @@ import * as z from "zod/mini";
 import { git, inTemporaryDirectory, outputOf } from "./process.ts";
 
 const versionsSchema = z.optional(z.record(z.string(), z.string()));
+type Versions = Record<string, string> | undefined;
 
-/** A `package.json`: every field is written back, and these are read. */
-export const manifestSchema = z.looseObject({
+/** A `package.json`: a parse keeps every field, to be written back, and these are read. */
+export type Manifest = {
+  name: string;
+  version?: string | undefined;
+  private?: boolean | undefined;
+  packageManager?: string | undefined;
+  dependencies?: Versions;
+  devDependencies?: Versions;
+  peerDependencies?: Versions;
+};
+
+export const manifestSchema: z.ZodMiniType<Manifest> = z.looseObject({
   name: z.string(),
   version: z.optional(z.string()),
   private: z.optional(z.boolean()),
@@ -19,17 +30,19 @@ export const manifestSchema = z.looseObject({
   peerDependencies: versionsSchema,
 });
 
-export type Manifest = z.output<typeof manifestSchema>;
-
 export type Unit = {
   /** From the repository's root, as `packages/ui`. */
   dir: string;
   manifest: Manifest;
 };
 
-const catalogsSchema = z.record(z.string(), z.record(z.string(), z.string()));
+/** The versions each named catalog holds, by dependency. */
+export type Catalogs = Record<string, Record<string, string>>;
 
-export type Catalogs = z.output<typeof catalogsSchema>;
+const catalogsSchema: z.ZodMiniType<Catalogs> = z.record(
+  z.string(),
+  z.record(z.string(), z.string()),
+);
 
 /** The text of `file` at `ref`. */
 export function show(root: string, ref: string, file: string): string {

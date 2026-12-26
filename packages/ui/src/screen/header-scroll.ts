@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { type Context, createContext } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
 import type { SideInsets } from "./side-insets.ts";
@@ -14,4 +14,6 @@ export type HeaderScroll = {
   insets: SideInsets & { top: number };
 };
 
-export const HeaderScrollContext = createContext<HeaderScroll | null>(null);
+export const HeaderScrollContext: Context<HeaderScroll | null> = createContext<HeaderScroll | null>(
+  null,
+);

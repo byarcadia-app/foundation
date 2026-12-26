@@ -1,5 +1,5 @@
-import { r as Pattern } from "./bans-C7Yrcaf4.js";
 import { OxlintOverride } from "oxlint";
+import { r as Pattern } from "./bans-5f54172a.js";
 type NamedPair = {
   readonly folder: string;
   readonly importNames: readonly string[];

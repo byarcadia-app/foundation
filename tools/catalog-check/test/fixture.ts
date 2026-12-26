@@ -36,7 +36,10 @@ export const viteCore = "npm:@voidzero-dev/vite-plus-core@1.6.0";
  * The `pnpm-workspace.yaml` with a catalog that holds the oldest-SDK block, then `vite`,
  * `vite-plus` and `others`.
  */
-export function workspace(others: Record<string, string> = {}, sdk = oldestSdkIgnores): string {
+export function workspace(
+  others: Record<string, string> = {},
+  sdk: Record<string, string[]> = oldestSdkIgnores,
+): string {
   const block = catalogLines(Object.fromEntries(Object.keys(sdk).map((name) => [name, "1.2.3"])));
   const rest = catalogLines({ vite: viteCore, "vite-plus": "1.6.0", ...others });
   return `catalog:\n  # ${oldestSdkComment}.\n${block}  # The rest.\n${rest}\npeerDependencyRules: {}\n`;
