@@ -22,7 +22,16 @@ const EDITABLE = new Set([
   "INVALID_BINARY",
 ]);
 
-const versionSchema = z.object({
+export type Version = {
+  id: string;
+  attributes: {
+    versionString: string;
+    appVersionState?: string | undefined;
+    appStoreState?: string | undefined;
+  };
+};
+
+const versionSchema: z.ZodMiniType<Version> = z.object({
   id: z.string(),
   attributes: z.object({
     versionString: z.string(),
@@ -31,8 +40,6 @@ const versionSchema = z.object({
   }),
 });
 const versionsSchema = z.object({ data: z.array(versionSchema) });
-
-export type Version = z.infer<typeof versionSchema>;
 
 /** The one version whose listing may change, or why there is none to write to. */
 export function editableVersion(versions: Version[]): { version: Version } | { refusal: string } {

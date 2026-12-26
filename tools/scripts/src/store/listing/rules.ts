@@ -32,8 +32,10 @@ export function measure(field: Field, value: string | null | undefined): number 
   return field === "keywords" ? Buffer.byteLength(value, "utf8") : Array.from(value).length;
 }
 
-// The Listing's settings: the brand its name opens with and each locale it holds.
-const settingsSchema = z.strictObject({
+/** The Listing's settings: the brand its name opens with and each locale it holds. */
+export type Settings = { brand: string; locales: string[] };
+
+const settingsSchema: z.ZodMiniType<Settings> = z.strictObject({
   brand: z.string().check(z.minLength(1)),
   locales: z
     .array(
@@ -48,14 +50,32 @@ const settingsSchema = z.strictObject({
 // its file, and `null` clears one of the three asc lets a file clear: subtitle, privacyPolicyUrl,
 // promotionalText.
 const optionalText = z.nullish(z.string());
-export const appInfoSchema = z.strictObject({
+type OptionalText = string | null | undefined;
+
+export type AppInfo = {
+  name?: OptionalText;
+  subtitle?: OptionalText;
+  privacyPolicyUrl?: OptionalText;
+  privacyChoicesUrl?: OptionalText;
+  privacyPolicyText?: OptionalText;
+};
+export type VersionFields = {
+  description?: OptionalText;
+  keywords?: OptionalText;
+  marketingUrl?: OptionalText;
+  promotionalText?: OptionalText;
+  supportUrl?: OptionalText;
+  whatsNew?: OptionalText;
+};
+
+export const appInfoSchema: z.ZodMiniType<AppInfo> = z.strictObject({
   name: optionalText,
   subtitle: optionalText,
   privacyPolicyUrl: optionalText,
   privacyChoicesUrl: optionalText,
   privacyPolicyText: optionalText,
 });
-export const versionSchema = z.strictObject({
+export const versionSchema: z.ZodMiniType<VersionFields> = z.strictObject({
   description: optionalText,
   keywords: optionalText,
   marketingUrl: optionalText,
@@ -70,9 +90,6 @@ const trackedKeywordsSchema = z.record(
   z.array(z.string().check(z.trim(), z.minLength(1, "a keyword is not empty"))),
 );
 
-export type AppInfo = z.infer<typeof appInfoSchema>;
-export type VersionFields = z.infer<typeof versionSchema>;
-export type Settings = z.infer<typeof settingsSchema>;
 export type Rule =
   | "blocked term"
   | "blocked terms"

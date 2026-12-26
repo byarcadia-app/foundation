@@ -55,15 +55,32 @@ const validatedSchema = z.object({
   ),
   valid: z.boolean(),
 });
-// One field of asc's plan: `from` is the store's value and `to` the listing's, each absent when empty.
-const plannedSchema = z.object({
+/** One field of asc's plan: `from` is the store's value and `to` the listing's, each absent when empty. */
+type PlannedField = {
+  locale: string;
+  field: string;
+  from?: string | undefined;
+  to?: string | undefined;
+};
+const plannedSchema: z.ZodMiniType<PlannedField> = z.object({
   locale: z.string(),
   field: z.string(),
   from: z.optional(z.string()),
   to: z.optional(z.string()),
 });
-// `metadata plan` prints its review envelope around the plan itself, with `apiCalls` left out when empty.
-const planSchema = z.object({
+/** `metadata plan` prints its review envelope around the plan itself, with `apiCalls` left out when empty. */
+type Planned = {
+  planHash: string;
+  plan: {
+    version: string;
+    versionId: string;
+    adds: PlannedField[];
+    updates: PlannedField[];
+    deletes: PlannedField[];
+    apiCalls: { operation: string; scope: string; count: number }[];
+  };
+};
+const planSchema: z.ZodMiniType<Planned> = z.object({
   planHash: z.string(),
   plan: z.object({
     version: z.string(),
@@ -86,7 +103,6 @@ export type Options = {
   listing: string | undefined;
   app: string | undefined;
 };
-type Planned = z.infer<typeof planSchema>;
 /** One field that differs: the store's value and the listing's, null when empty; `gone` when the listing has no file for the locale. */
 export type Drift = {
   locale: string;
@@ -163,7 +179,7 @@ export function versionDirectoryRefusal(
   return `the editable version is ${version} and the listing has no version/${version}; a new release is a rename: git mv ${listing}/version/${from} ${listing}/version/${version}`;
 }
 
-const asDrift = (items: z.infer<typeof plannedSchema>[], gone: boolean): Drift[] =>
+const asDrift = (items: PlannedField[], gone: boolean): Drift[] =>
   items.map(({ locale, field, from, to }) => ({
     locale,
     field,

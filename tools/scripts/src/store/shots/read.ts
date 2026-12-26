@@ -8,7 +8,10 @@ import { withDefault } from "#src/store/defaults.ts";
 
 import type { Placed } from "./plan.ts";
 
-const localizationsSchema = z.object({
+/** A version's localization: its id and locale. */
+export type Localization = { id: string; attributes: { locale: string } };
+
+const localizationsSchema: z.ZodMiniType<{ data: Localization[] }> = z.object({
   data: z.array(z.object({ id: z.string(), attributes: z.object({ locale: z.string() }) })),
 });
 const linkSchema = z.object({ data: z.nullable(z.object({ type: z.string(), id: z.string() })) });
@@ -32,7 +35,6 @@ const placementsSchema = z.object({
     [],
   ),
 });
-export type Localization = z.infer<typeof localizationsSchema>["data"][number];
 
 /** The localizations of the version `versionId`, each its id and locale. */
 export function readLocalizations(asc: Asc, versionId: string): Localization[] {

@@ -85,7 +85,7 @@ export function setsIn(dirs: readonly string[]): SetSpec[] {
 // The states of a library image, as Apple's OpenAPI lists them. One processed, in review or approved
 // is placed; one still processing waits, since asc's upload ends only at PREPARE_FOR_SUBMISSION; one
 // awaiting its bytes, failed, rejected or archived never will be, so the library lacks its file.
-export const imageStateSchema = z.enum([
+const IMAGE_STATES = [
   "AWAITING_UPLOAD",
   "UPLOAD_COMPLETE",
   "COMPLETE",
@@ -98,8 +98,9 @@ export const imageStateSchema = z.enum([
   "FAILED",
   "REJECTED",
   "ARCHIVED",
-]);
-type ImageState = z.infer<typeof imageStateSchema>;
+] as const;
+type ImageState = (typeof IMAGE_STATES)[number];
+export const imageStateSchema: z.ZodMiniType<ImageState> = z.enum(IMAGE_STATES);
 const PLACEABLE = new Set<ImageState>([
   "PREPARE_FOR_SUBMISSION",
   "READY_FOR_REVIEW",
@@ -112,7 +113,25 @@ const PROCESSING = new Set<ImageState>(["UPLOAD_COMPLETE", "COMPLETE"]);
 
 // The parts of `asc asset-library specs` the plan reads: each image spec's size and the placement
 // types it suits, and each placement type's asset categories and groups with the specs each takes.
-export const refDataSchema = z.object({
+type RefData = {
+  data: [
+    {
+      attributes: {
+        imageSpecs: {
+          specId: string;
+          dimensions: { minWidth: number; maxWidth: number; minHeight: number; maxHeight: number };
+          compatiblePlacementTypes: string[];
+        }[];
+        placementTypes: {
+          placementTypeId: string;
+          acceptsAssetCategories: string[];
+          specMappings: { placementGroupId: string; specs: string[] }[];
+        }[];
+      };
+    },
+  ];
+};
+export const refDataSchema: z.ZodMiniType<RefData> = z.object({
   data: z.tuple([
     z.object({
       attributes: z.object({
@@ -141,7 +160,6 @@ export const refDataSchema = z.object({
     }),
   ]),
 });
-type RefData = z.infer<typeof refDataSchema>;
 
 /** A Store shot: where it is, the name it is uploaded under, and the library category it goes to. */
 export type Upload = { path: string; name: string; category: string };

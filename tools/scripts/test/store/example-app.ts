@@ -41,7 +41,7 @@ export function removeTemporary(): void {
 }
 
 /** In a fresh directory, a Listing of `version` in every locale of `SETTINGS` that keeps every rule; its path. */
-export function keptListing(version = VERSION): string {
+export function keptListing(version: string = VERSION): string {
   const dir = temporaryDirectory();
   for (const locale of SETTINGS.locales) {
     write(
@@ -84,7 +84,7 @@ export function keptPrices(prices: Prices = PRICES): string {
 }
 
 /** A fresh directory whose `eas.json` names `ascAppId` for `eas submit`; its path. */
-export function writeEas(ascAppId = ASC_APP_ID): string {
+export function writeEas(ascAppId: string = ASC_APP_ID): string {
   const root = temporaryDirectory();
   write(join(root, "eas.json"), JSON.stringify({ submit: { production: { ios: { ascAppId } } } }));
   return root;

@@ -2,19 +2,24 @@ import * as z from "zod/mini";
 
 import type { Tree } from "./tree.ts";
 
-const Work = z.object({
-  name: z.string().check(z.minLength(1)),
-  licence: z.string().check(z.minLength(1)),
-  holder: z.optional(z.string()),
-  files: z.array(z.string().check(z.minLength(1))).check(z.minLength(1)),
-});
-
 /**
  * A work outside `node_modules` that the app ships: its licence texts are files of the project.
  * `holder` is the holder to list; without it, the first copyright line of the texts. `files` are
  * the paths of its texts, from the project root.
  */
-export type Work = z.infer<typeof Work>;
+export type Work = {
+  name: string;
+  licence: string;
+  holder?: string | undefined;
+  files: string[];
+};
+
+const Work: z.ZodMiniType<Work> = z.object({
+  name: z.string().check(z.minLength(1)),
+  licence: z.string().check(z.minLength(1)),
+  holder: z.optional(z.string()),
+  files: z.array(z.string().check(z.minLength(1))).check(z.minLength(1)),
+});
 
 const StringMap = z.record(z.string(), z.string());
 

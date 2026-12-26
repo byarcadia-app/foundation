@@ -18,7 +18,21 @@ const Person = z.union([
 ]);
 
 /** What the list reads from a package.json, with each shape npm allows for a field made one. */
-const Manifest = z.pipe(
+export type Manifest = {
+  name: string;
+  /** `name@version`. */
+  key: string;
+  version: string;
+  licence: string | null;
+  author: string | null;
+  /** The names in `dependencies` and `optionalDependencies`. */
+  dependencies: string[];
+  optional: Set<string>;
+  peers: string[];
+  isPlatformBinary: boolean;
+};
+
+const Manifest: z.ZodMiniType<Manifest> = z.pipe(
   z.object({
     name: z.string(),
     version: z.string(),
@@ -59,14 +73,17 @@ const Manifest = z.pipe(
   })),
 );
 
-export type Manifest = z.infer<typeof Manifest>;
-
 /** The package.json in `dir`, or an error that names the missing file. */
 export function readManifest(tree: Tree, dir: string): Manifest {
   return Manifest.parse(JSON.parse(readRequired(tree, join(dir, "package.json"))));
 }
 
-const RootManifest = z.object({
+type RootManifest = {
+  dependencies?: Record<string, string> | undefined;
+  devDependencies?: Record<string, string> | undefined;
+};
+
+const RootManifest: z.ZodMiniType<RootManifest> = z.object({
   dependencies: z.optional(Names),
   devDependencies: z.optional(Names),
 });
@@ -75,7 +92,7 @@ const RootManifest = z.object({
 export function directDependencies(
   tree: Tree,
   root: string,
-  field: keyof z.infer<typeof RootManifest> = "dependencies",
+  field: keyof RootManifest = "dependencies",
 ): string[] {
   const manifest = RootManifest.parse(JSON.parse(readRequired(tree, join(root, "package.json"))));
   return Object.keys(manifest[field] ?? {});
