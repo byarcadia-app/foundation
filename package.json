@@ -29,7 +29,7 @@
     "@byarcadia-app/oxlint-config": "workspace:*",
     "@changesets/cli": "3.2.0",
     "@types/node": "24.19.5",
-    "dw-sdlc": "0.34.0",
+    "dw-sdlc": "0.35.0",
     "heroui-native": "catalog:",
     "publint": "0.3.25",
     "typescript": "catalog:",
