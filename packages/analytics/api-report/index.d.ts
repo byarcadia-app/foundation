@@ -21,7 +21,7 @@ type ValueOf<Spec extends PropSpec> = Spec extends {
 /** The values a registry's props take: a listed literal, a boolean or an integer. */
 type PropValues<Props extends PropRegistry> = { readonly [Name in keyof Props]: ValueOf<Props[Name]>; };
 /** The calls the Package makes on the app's PostHog client. */
-type AnalyticsClient = Pick<PostHog, "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersonProperties">;
+type AnalyticsClient = Pick<PostHog, "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersistedProperty" | "setPersonProperties">;
 /** Where the app keeps the analytics switch. */
 type AnalyticsStorage = {
   read: () => boolean;

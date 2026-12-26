@@ -2,14 +2,27 @@ import type PostHog from "posthog-react-native";
 import type { PostHogOptions, PostHogPersistedProperty } from "posthog-react-native";
 import { useEffect } from "react";
 
-import { createBeforeSend, OPTED_OUT_EVENT, screenNameOf } from "#src/allowlist/before-send.ts";
+import {
+  createBeforeSend,
+  createPropFilter,
+  OPTED_OUT_EVENT,
+  screenNameOf,
+} from "#src/allowlist/before-send.ts";
 import { assertRegistry } from "#src/registry/registry.ts";
 import type { EventRegistry, PropRegistry, PropValue, PropValues } from "#src/registry/registry.ts";
 
 /** The calls the Package makes on the app's PostHog client. */
 export type AnalyticsClient = Pick<
   PostHog,
-  "capture" | "flush" | "optIn" | "optOut" | "register" | "reset" | "screen" | "setPersonProperties"
+  | "capture"
+  | "flush"
+  | "optIn"
+  | "optOut"
+  | "register"
+  | "reset"
+  | "screen"
+  | "setPersistedProperty"
+  | "setPersonProperties"
 >;
 
 /** Where the app keeps the analytics switch. */
@@ -34,23 +47,21 @@ export type AnalyticsConfig<Events extends EventRegistry, Person extends PropReg
  * What a reset keeps: the build and version, so the lifecycle events do not fire as a fresh install,
  * and the described person, which a wipe of the app's data does not change.
  */
-const KEPT_ON_RESET = ["installed_app_build", "installed_app_version", "props"] satisfies [
-  `${PostHogPersistedProperty.InstalledAppBuild}`,
-  `${PostHogPersistedProperty.InstalledAppVersion}`,
-  `${PostHogPersistedProperty.Props}`,
+const KEPT_ON_RESET = [
+  persistedKey("installed_app_build"),
+  persistedKey("installed_app_version"),
+  persistedKey("props"),
 ];
 
-/** The values of `properties` that are set; JSON, and so PostHog, has no `undefined`. */
-function definedValues(
-  properties: Readonly<Record<string, PropValue | undefined>>,
-): Record<string, PropValue> {
-  const defined: Record<string, PropValue> = {};
-  for (const [key, value] of Object.entries(properties)) {
-    if (value !== undefined) {
-      defined[key] = value;
-    }
-  }
-  return defined;
+/** Where the SDK keeps the events it has not delivered. */
+const QUEUE_KEY = persistedKey("queue");
+
+/** The SDK's enum member for a key it stores under. */
+function persistedKey(key: `${PostHogPersistedProperty}`): PostHogPersistedProperty {
+  // SAFETY: the parameter holds `key` to a member's value, which is that string at run time. The enum
+  // itself is never imported: that loads React Native, which a Consumer App's Node test cannot.
+  // oxlint-disable-next-line typescript/no-unsafe-enum-assignment, typescript/no-unsafe-type-assertion
+  return key as PostHogPersistedProperty;
 }
 
 type PropsArgument<Props extends PropRegistry> = keyof Props extends never
@@ -75,6 +86,10 @@ export function createAnalytics<
   const Person extends PropRegistry,
 >(config: AnalyticsConfig<Events, Person>): Analytics<Events, Person> {
   assertRegistry(config.events, config.personProperties);
+  const keepDeclaredPerson = createPropFilter(config.personProperties);
+  const keepDeclaredProps = new Map(
+    Object.entries(config.events).map(([event, props]) => [event, createPropFilter(props)]),
+  );
   let client: AnalyticsClient | null = null;
 
   const startAnalytics: Analytics<Events, Person>["startAnalytics"] = () => {
@@ -102,7 +117,8 @@ export function createAnalytics<
       console.info(`[analytics] ${event}`, props ?? {});
     }
 
-    client?.capture(event, props);
+    // The allowlist cannot tell a tracked `$app_version` from the SDK's own, which it replaces.
+    client?.capture(event, props && keepDeclaredProps.get(event)?.(props));
   };
 
   const track: Analytics<Events, Person>["track"] = (event, ...[props]) => {
@@ -116,7 +132,7 @@ export function createAnalytics<
       return;
     }
 
-    const described = definedValues(properties);
+    const described = keepDeclaredPerson(properties);
     void client.register(described);
     // `false`: no feature flags to reload, so no `/flags` request goes out.
     client.setPersonProperties(described, undefined, false);
@@ -141,9 +157,12 @@ export function createAnalytics<
 
     capture(OPTED_OUT_EVENT);
     try {
+      // Before the flush, which an opt-out does not stop, so nothing captured meanwhile joins it.
+      await client.optOut();
       await client.flush();
     } finally {
-      await client.optOut();
+      // The SDK sends what a flush left, offline for one, again on a timer an opt-out does not stop.
+      client.setPersistedProperty(QUEUE_KEY, null);
     }
   };
 
@@ -162,13 +181,10 @@ export function createAnalytics<
     try {
       await client.flush();
     } catch {
-      // Offline, the queue leaves under the new id rather than holding the reset back.
+      // A failed flush does not hold the reset back: the queue leaves later, under the old id.
     }
 
-    // SAFETY: `satisfies` holds each value to its enum member, which is that string at run time. The
-    // enum itself is never imported: that loads React Native, which a Consumer App's Node test cannot.
-    // oxlint-disable-next-line typescript/no-unsafe-enum-assignment, typescript/no-unsafe-type-assertion
-    client.reset(KEPT_ON_RESET as PostHogPersistedProperty[]);
+    client.reset(KEPT_ON_RESET);
 
     // A reset clears the opt-out with the rest.
     if (!config.storage.read()) {

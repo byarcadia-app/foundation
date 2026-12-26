@@ -12,6 +12,8 @@ describe("events outside the allowlist", () => {
     "$exception",
     "$feature_flag_called",
     "$identify",
+    // SDK 5 sends `Application Opened` in its place.
+    "Application Became Active",
     "survey shown",
     "post_published",
   ]) {
@@ -85,10 +87,21 @@ describe("the environment", () => {
 });
 
 describe("lifecycle events", () => {
-  it("cuts the deep link off Application Opened", () => {
+  it("cuts the deep link off Application Opened, and keeps from_background", () => {
     const { client } = startedAnalytics();
 
-    client.capture("Application Opened", { url: "my-app://post/12?text=Mama" });
+    client.capture("Application Opened", {
+      url: "my-app://post/12?text=Mama",
+      from_background: false,
+    });
+
+    expect(sentProperties(client)).toEqual([{ ...STAMP, from_background: false }]);
+  });
+
+  it("cuts a from_background that is no boolean", () => {
+    const { client } = startedAnalytics();
+
+    client.capture("Application Opened", { from_background: "Mama" });
 
     expect(sentProperties(client)).toEqual([{ ...STAMP }]);
   });
@@ -107,11 +120,7 @@ describe("lifecycle events", () => {
     ]);
   });
 
-  for (const event of [
-    "Application Installed",
-    "Application Became Active",
-    "Application Backgrounded",
-  ]) {
+  for (const event of ["Application Installed", "Application Backgrounded"]) {
     it(`keeps ${event} with the SDK's props alone`, () => {
       const { client } = startedAnalytics();
 

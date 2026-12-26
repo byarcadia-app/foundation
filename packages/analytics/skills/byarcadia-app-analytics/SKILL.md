@@ -48,6 +48,9 @@ never move one the app has.
    pnpm expo install expo-application expo-device expo-file-system expo-localization
    ```
 
+   The SDK's migration guide asks every app for `@posthog/react-native-plugin`, but events leave
+   without it: add it only for session replay, native crash reports, push or gzip.
+
 3. Store the switch as an entry of the app's storage, on by default, as the Setup section shows.
 4. Create `src/infra/analytics/index.ts` with `createAnalytics`, the registry inline in the call, or
    in a file beside it when the app tests it, as `references/testing.md` shows. Ask the owner for:
@@ -85,7 +88,7 @@ pnpm add @byarcadia-app/analytics posthog-react-native zod
 
 | peer dependency        | version |
 | ---------------------- | ------- |
-| `posthog-react-native` | ^4.78.0 |
+| `posthog-react-native` | ^5.0.0  |
 | `react`                | ^19.0.0 |
 | `zod`                  | ^4.0.0  |
 
@@ -212,20 +215,21 @@ out:
 
 The Package shows nothing. Tracking never fails where the person sees it.
 
-- `createAnalytics` throws on a registry it refuses: a prop name that takes a second kind, and a prop
-  named `environment`. It runs at module scope, so the app fails at its first launch in development.
-  Fix the registry; there is nothing to report.
+- `createAnalytics` throws on a registry it refuses: a prop name that takes a second kind, a prop
+  named `environment`, and one that starts with `$`. It runs at module scope, so the app fails at its
+  first launch in development. Fix the registry; there is nothing to report.
 - Before the client is built, or without one, each call sends nothing and throws nothing.
-- `turnAnalyticsOff` rejects with the failure of a flush that fails offline, after it has written the
-  switch off and opted out, so the person needs no message: drop the rejection, as the Setup's
-  `AnalyticsSwitch` does.
+- `turnAnalyticsOff` resolves offline too: it opts out and drops what the flush could not deliver. It
+  rejects when `storage.write` throws, before it opts out, or when the SDK fails to flush, after it
+  has opted out. The person needs no message: drop the rejection, as the Setup's `AnalyticsSwitch`
+  does.
 - `turnAnalyticsOn` rejects when a function the app passed throws, `createClient` or `storage.write`
   among them, or the SDK's `optIn` rejects. The `AnalyticsSwitch` drops this one too. An app with
   `@byarcadia-app/error-reporting` reports it instead, as
   `turnAnalyticsOn().catch(reportRejection("analytics.turn-on"))`, under an operation of its own
   `Operation` union.
-- `resetAnalytics` goes on when its flush fails, offline for one, so a data wipe still gives the
-  install a new id. The wipe awaits it, and reports a rejection as above.
+- `resetAnalytics` goes on when its flush delivers nothing, offline for one, so a data wipe still
+  gives the install a new id. The wipe awaits it, and reports a rejection as above.
 
 <!-- /README.md#errors -->
 

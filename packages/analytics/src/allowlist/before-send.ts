@@ -2,7 +2,7 @@ import type { PostHogOptions } from "posthog-react-native";
 import * as z from "zod/mini";
 
 import { ENVIRONMENT_PROP } from "#src/registry/registry.ts";
-import type { EventRegistry, PropRegistry, PropSpec } from "#src/registry/registry.ts";
+import type { EventRegistry, PropRegistry, PropSpec, PropValue } from "#src/registry/registry.ts";
 
 /** One link of the SDK's `before_send` chain. */
 export type BeforeSend = Exclude<NonNullable<PostHogOptions["before_send"]>, readonly object[]>;
@@ -14,12 +14,14 @@ type Allows = (key: string, value: Properties[string]) => boolean;
 /** Sent and flushed as the switch turns off: the one event the Package sends of its own. */
 export const OPTED_OUT_EVENT = "analytics_opted_out";
 
-/** The SDK's lifecycle events and the props each keeps: `Application Opened`'s `url` is the deep link. */
+/**
+ * The SDK's lifecycle events and the props each keeps. `from_background` tells a return from a launch;
+ * the `url` of `Application Opened`, the deep link, is cut.
+ */
 const LIFECYCLE_EVENTS = new Map<string, readonly string[]>([
   ["Application Installed", []],
   ["Application Updated", ["previous_version", "previous_build"]],
-  ["Application Opened", []],
-  ["Application Became Active", []],
+  ["Application Opened", ["from_background"]],
   ["Application Backgrounded", []],
 ]);
 
@@ -27,8 +29,6 @@ const LIFECYCLE_EVENTS = new Map<string, readonly string[]>([
 const SDK_PROPERTIES = new Set([
   "$lib",
   "$lib_version",
-  "$session_id",
-  "$process_person_profile",
   "$is_identified",
   "$app_build",
   "$app_name",
@@ -46,8 +46,14 @@ const SDK_PROPERTIES = new Set([
   "$screen_width",
 ]);
 
+/** Of a call's options, the one the SDK sets itself; `product_tour_id`, for one, holds any text. */
+const optionsSchema = z.object({ process_person_profile: z.optional(z.boolean()) });
+
 /** Route segments as `useSegments()` gives them: templates such as `[id]`, never a value. */
 const screenNameSchema = z.string().check(z.regex(/^[a-z0-9_+()[\]-]+(?:\/[a-z0-9_+()[\]-]+)*$/));
+
+/** The SDK's own is a UUID; a registered or tracked `$session_id` replaces it and may hold any text. */
+const sessionIdSchema = z.uuid();
 
 /** A screen's name, its segments joined; `null` for the root or a segment that is not a template. */
 export function screenNameOf(segments: readonly string[]): string | null {
@@ -73,10 +79,21 @@ function allowsOf(registry: PropRegistry): Allows {
   };
 }
 
-function keep(from: Properties | undefined, allows: Allows): Properties {
-  const kept: Properties = {};
+/** Cuts a value to the props `registry` declares, each with a value its spec accepts. */
+export function createPropFilter(
+  registry: PropRegistry,
+): (props: Readonly<Record<string, PropValue | undefined>>) => Record<string, PropValue> {
+  const allows = allowsOf(registry);
+  return (props) => keep(props, allows);
+}
+
+function keep<Value extends Properties[string]>(
+  from: Readonly<Record<string, Value | undefined>> | undefined,
+  allows: Allows,
+): Record<string, Value> {
+  const kept: Record<string, Value> = {};
   for (const [key, value] of Object.entries(from ?? {})) {
-    if (allows(key, value)) {
+    if (value !== undefined && allows(key, value)) {
       kept[key] = value;
     }
   }
@@ -105,7 +122,9 @@ export function createBeforeSend({ events, personProperties, environment }: Allo
   const allowsFor = (event: string): Allows | null => {
     const lifecycle = LIFECYCLE_EVENTS.get(event);
     if (lifecycle) {
-      return (key) => lifecycle.includes(key);
+      return (key, value) =>
+        lifecycle.includes(key) &&
+        (key !== "from_background" || z.safeParse(z.boolean(), value).success);
     }
     if (event === "$screen" || event === "$set") {
       return () => false;
@@ -123,16 +142,21 @@ export function createBeforeSend({ events, personProperties, environment }: Allo
       if (key === "$screen_name") {
         return z.safeParse(screenNameSchema, value).success;
       }
+      if (key === "$session_id") {
+        return z.safeParse(sessionIdSchema, value).success;
+      }
       return SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value);
     });
 
-    const { $set: _set, $set_once: _setOnce, ...rest } = captured;
+    const { $set: _set, $set_once: _setOnce, options, ...rest } = captured;
     const person = captured.event === "$set" ? keep(captured.$set, personAllows) : undefined;
 
     return {
       ...rest,
       properties: { ...properties, [ENVIRONMENT_PROP]: environment },
       ...(person === undefined ? {} : { $set: person }),
+      // Left out, the SDK would send the call's own options.
+      ...(options === undefined ? {} : { options: z.safeParse(optionsSchema, options).data ?? {} }),
     };
   };
 }

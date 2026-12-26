@@ -30,7 +30,7 @@ test("with it, the app depends on the Package and PostHog", () => {
   const app = appWith({ analytics: true });
 
   expect(read(app, "package.json")).toMatch(/"@byarcadia-app\/analytics": "\d+\.\d+\.\d+"/);
-  expect(read(app, "package.json")).toMatch(/"posthog-react-native": "\d+\.\d+\.\d+"/);
+  expect(read(app, "package.json")).toMatch(/"posthog-react-native": "5\.\d+\.\d+"/);
   expect(read(app, "pnpm-workspace.yaml")).toContain(
     '  "@byarcadia-app/analytics":\n    skills: false\n',
   );

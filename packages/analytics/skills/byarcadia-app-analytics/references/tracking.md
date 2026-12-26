@@ -21,13 +21,16 @@ Part of the `byarcadia-app-analytics` skill. Read it to track an event or a scre
 
 `before_send` changes each event before it leaves the device:
 
-- It drops any event other than the registry's, `analytics_opted_out`, PostHog's five lifecycle
+- It drops any event other than the registry's, `analytics_opted_out`, PostHog's four lifecycle
   events, `$screen` and `$set`.
 - It cuts each prop to what the registry declares for that event or the person, with a value its
   spec accepts, plus the props the SDK stamps itself, such as `$lib`, `$app_version` and `$locale`.
   A prop a later SDK adds is cut until the Package names it.
-- `Application Updated` keeps `previous_version` and `previous_build`. The other lifecycle events,
-  `Application Opened` among them, lose every prop of their own: its `url` is the deep link.
+- `Application Updated` keeps `previous_version` and `previous_build`. `Application Opened` keeps
+  `from_background`, `false` at a launch and `true` on a return from the background, and loses its
+  `url`, the deep link. `Application Installed` and `Application Backgrounded` keep no prop of their
+  own.
+- Of the `options` a call on the client passes, it keeps `process_person_profile` alone.
 - `$screen_name` stays only as a route template.
 - `$set` carries only the declared person properties, and `$set_once` is dropped.
 - It stamps `environment` last, so the app's value wins. `register()` would wait for the SDK's

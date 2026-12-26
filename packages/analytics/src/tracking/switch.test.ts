@@ -50,14 +50,19 @@ describe("startAnalytics", () => {
 });
 
 describe("turnAnalyticsOff", () => {
-  it("stores the switch off, sends analytics_opted_out, flushes it, then opts out", async () => {
+  it("stores the switch off, sends analytics_opted_out, opts out, then drops what a flush left", async () => {
     const { startAnalytics, turnAnalyticsOff, stored, client } = createAppAnalytics();
     startAnalytics();
 
     await turnAnalyticsOff();
 
     expect(stored.isEnabled).toBe(false);
-    expect(client().calls).toEqual(["capture analytics_opted_out", "flush", "optOut"]);
+    expect(client().calls).toEqual([
+      "capture analytics_opted_out",
+      "optOut",
+      "flush",
+      "set queue null",
+    ]);
     expect(client().sent.map(({ event }) => event)).toEqual(["analytics_opted_out"]);
   });
 
@@ -71,13 +76,24 @@ describe("turnAnalyticsOff", () => {
     expect(client().sent.map(({ event }) => event)).toEqual(["analytics_opted_out"]);
   });
 
-  it("opts out when the flush fails offline, and rejects with the failure", async () => {
+  it("opts out when the flush rejects, and rejects with the failure", async () => {
     const { startAnalytics, turnAnalyticsOff, client } = createAppAnalytics();
     startAnalytics();
-    client().isOffline = true;
+    client().isFlushFailing = true;
 
-    await expect(turnAnalyticsOff()).rejects.toThrow("Network request failed");
-    expect(client().calls.at(-1)).toBe("optOut");
+    await expect(turnAnalyticsOff()).rejects.toThrow("The flush failed");
+    expect(client().calls.slice(-3)).toEqual(["optOut", "flush", "set queue null"]);
+  });
+
+  it("rejects, and stays on, when the app's storage throws", async () => {
+    const { startAnalytics, turnAnalyticsOff, stored, client } = createAppAnalytics({
+      writeError: new Error("Storage is locked"),
+    });
+    startAnalytics();
+
+    await expect(turnAnalyticsOff()).rejects.toThrow("Storage is locked");
+    expect(stored.isEnabled).toBe(true);
+    expect(client().calls).toEqual([]);
   });
 
   it("stores the switch off when no client was built", async () => {
@@ -143,10 +159,10 @@ describe("resetAnalytics", () => {
     ]);
   });
 
-  it("resets when the flush fails offline, so the queue leaves under the new id", async () => {
+  it("resets when the flush rejects", async () => {
     const { startAnalytics, resetAnalytics, client } = createAppAnalytics();
     startAnalytics();
-    client().isOffline = true;
+    client().isFlushFailing = true;
 
     await resetAnalytics();
 

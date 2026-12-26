@@ -32,7 +32,8 @@ export const ENVIRONMENT_PROP = "environment";
 
 /**
  * Throws when a prop name takes two kinds across the events and the person properties, since
- * PostHog types a property once per project, or when a prop is named as the stamped environment.
+ * PostHog types a property once per project, or when a prop is named as the stamped environment or
+ * with PostHog's `$`: the SDK sends a registered `$app_version` in place of its own.
  */
 export function assertRegistry(events: EventRegistry, personProperties: PropRegistry): void {
   const owners: [owner: string, props: PropRegistry][] = [
@@ -46,6 +47,11 @@ export function assertRegistry(events: EventRegistry, personProperties: PropRegi
       if (name === ENVIRONMENT_PROP) {
         throw new Error(
           `"${ENVIRONMENT_PROP}" is stamped on every event; the registry may not declare it, as ${owner} does.`,
+        );
+      }
+      if (name.startsWith("$")) {
+        throw new Error(
+          `A prop name may not start with "$", which PostHog keeps for its own: "${name}" in ${owner}.`,
         );
       }
       const first = seen.get(name);
