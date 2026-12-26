@@ -65,6 +65,11 @@
     "becomes": "    {\n      \"id\": \"infra-payments\",\n      \"name\": \"Payments\",\n      \"group\": \"infra\",\n      \"summary\": \"RevenueCat configured once, the entitlement, its provider and the failures the app reports\",\n      \"code\": [\"src/infra/payments\", \"src/providers/payments-provider.tsx\"],\n      \"docs\": [\"docs/agents/payments.md\"]\n    },\n    {\n      \"id\": \"infra-storage\",\n"
   },
   {
+    "file": ".github/dependabot.yml",
+    "at": "      - dependency-name: \"@types/node\"\n        update-types: [\"version-update:semver-major\"]\n",
+    "becomes": "      - dependency-name: \"@types/node\"\n        update-types: [\"version-update:semver-major\"]\n      # `@byarcadia-app/payments` takes one major of react-native-purchases as its peer. A new one\n      # moves by hand, once a version of the Package takes it.\n      - dependency-name: \"react-native-purchases\"\n        update-types: [\"version-update:semver-major\"]\n"
+  },
+  {
     "file": "AGENTS.md",
     "at": "i18next (en, de, pl) and Sentry.",
     "becomes": "i18next (en, de, pl), Sentry and RevenueCat."

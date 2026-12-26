@@ -19,12 +19,33 @@ import { newApp } from "./new-app.ts";
 // The third-party skills, whose examples sell things, are no part of the option.
 const ownFiles = [".", ":(exclude).agents"];
 
+/** The Dependabot rule that ignores a new major of `dependency`, and nothing else of it. */
+const holdsMajor = (dependency: string): string =>
+  `      - dependency-name: "${dependency}"\n        update-types: ["version-update:semver-major"]\n`;
+
 test.each([{ analytics: false }, { analytics: true }])(
   "without the option the app holds no trace of a purchase, with %j",
   (options) => {
     expect(filesWith(appWith(options), "payments|purchase|revenue_?cat|paywall", ownFiles)).toEqual(
       [],
     );
+  },
+);
+
+test("without any option, the app's Dependabot holds the Node types and no RevenueCat SDK", () => {
+  const config = read(appWith({}), ".github/dependabot.yml");
+
+  expect(config).toContain(holdsMajor("@types/node"));
+  expect(config).not.toContain("react-native-purchases");
+});
+
+test.each(["lifetime", "lifetime-rescue", "subscription", "subscription-rescue"])(
+  "with %s, the app's Dependabot holds RevenueCat's SDK and the Node types at their major",
+  (payments) => {
+    const config = read(appWith({ payments }), ".github/dependabot.yml");
+
+    expect(config).toContain(holdsMajor("react-native-purchases"));
+    expect(config).toContain(holdsMajor("@types/node"));
   },
 );
 
