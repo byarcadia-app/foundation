@@ -170,7 +170,7 @@ export function AcknowledgementsContent({
               classNames?.card,
               index === 0 && classNames?.cardTop,
               index === last && classNames?.cardBottom,
-            ) ?? ""
+            ) || ""
           }>
           {index === 0 ? null : <Separator className={classNames?.separator ?? ""} />}
           <WorkRow
@@ -236,7 +236,7 @@ export function FeaturedAcknowledgementsContent({
   return (
     <Animated.ScrollView
       {...scroll}
-      contentContainerClassName={cn("gap-[22px]", contentContainerClassName) ?? ""}>
+      contentContainerClassName={cn("gap-[22px]", contentContainerClassName) || ""}>
       {header}
       {list === undefined ? null : (
         <>

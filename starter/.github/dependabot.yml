@@ -42,7 +42,8 @@ updates:
       # A later patch of babel-preset-expo can ask for a newer optional peer than the app holds, which
       # fails `pnpm peers check`: `pnpm expo install` moves them together, with the SDK.
       - dependency-name: "babel-preset-expo"
-      # heroui-native 1 takes tailwind-variants 3, and throws at module load on 4.
+      # heroui-native 1.1.2 allows tailwind-variants 4, but no test here renders heroui-native on it.
+      # The hold goes once that is shown.
       - dependency-name: "tailwind-variants"
         update-types: ["version-update:semver-major"]
       # agent-device 0.22 moves `replay` and `test` into a plugin that each machine installs apart from

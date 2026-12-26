@@ -107,16 +107,16 @@ export function SettingsRow({
       accessibilityState={accessibilityState}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      className={cn("min-h-[52px] gap-x-3 px-4 py-2.5", classNames?.row) ?? ""}>
+      className={cn("min-h-[52px] gap-x-3 px-4 py-2.5", classNames?.row) || ""}>
       {icon === undefined ? null : (
         <ListGroup.ItemPrefix>
           <IconSymbol name={icon} size={ROW_ICON_SIZE} color="accent" />
         </ListGroup.ItemPrefix>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className={cn(TITLE_CLASS[variant], classNames?.title) ?? ""}>{title}</Text>
+        <Text className={cn(TITLE_CLASS[variant], classNames?.title) || ""}>{title}</Text>
         {subtitle === undefined ? null : (
-          <Text className={cn("text-[13px] leading-[18px] text-muted", classNames?.subtitle) ?? ""}>
+          <Text className={cn("text-[13px] leading-[18px] text-muted", classNames?.subtitle) || ""}>
             {subtitle}
           </Text>
         )}
@@ -235,7 +235,7 @@ export function SettingsSection({
           {title}
         </Text>
       )}
-      <ListGroup className={cn("rounded-2xl", classNames?.card) ?? ""}>
+      <ListGroup className={cn("rounded-2xl", classNames?.card) || ""}>
         {rows.map((row, index) => (
           <Fragment key={isValidElement(row) ? row.key : index}>
             {index > 0 ? <Separator className={classNames?.separator ?? ""} /> : null}

@@ -172,7 +172,7 @@ export function IconButton({
           hasHairline && "border border-border",
           className,
           dimClassName,
-        ) ?? ""
+        ) || ""
       }
       isDisabled={isDisabled}
       {...appPressProps(pressScale)}
@@ -236,7 +236,7 @@ export function CapsuleButton({
   const colorScheme = usePaintedScheme();
 
   const hasHairline = variant === "default";
-  const labelClassName = cn("text-[15px] font-semibold", CAPSULE_LABEL_COLOR[variant]) ?? "";
+  const labelClassName = cn("text-[15px] font-semibold", CAPSULE_LABEL_COLOR[variant]) || "";
   const spokenLabel = accessibilityLabel === undefined ? {} : { accessibilityLabel };
 
   const handlePress = () => {
@@ -286,7 +286,7 @@ export function CapsuleButton({
           hasHairline && "border border-border",
           className,
           dimClassName,
-        ) ?? ""
+        ) || ""
       }
       isDisabled={isDisabled}
       {...appPressProps(pressScale)}

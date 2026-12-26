@@ -95,7 +95,7 @@ catalog:
   # install the same version.
   "@tanstack/react-query": 5.108.9
   drizzle-orm: 0.45.4
-  heroui-native: 1.1.1
+  heroui-native: 1.1.2
   i18next: 27.2.15
   posthog-react-native: 5.5.0
   react-native-mmkv: 4.3.2
@@ -103,9 +103,10 @@ catalog:
   uniwind: 1.14.1
   zod: 4.6.7
   # The peers of `heroui-native` that the oldest SDK does not name, which `ui`'s type check and the
-  # release's Metro bundle install: the newest the peer range takes.
+  # release's Metro bundle install: the newest the peer range takes, but `tailwind-variants`, which
+  # stays on 3, since no test here renders `heroui-native` on 4.
   "@gorhom/bottom-sheet": 5.2.14
-  tailwind-merge: 3.7.1
+  tailwind-merge: 3.7.3
   tailwind-variants: 3.3.1
   # What only the Starter installs: the Expo SDK's modules at the versions its
   # `bundledNativeModules.json` names, and the toolchain a Consumer App runs: `oxfmt` and `vitest`

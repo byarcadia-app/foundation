@@ -140,7 +140,7 @@ export function screenContentClasses(
       GUTTER[padding],
       flowHeader || nativeHeader ? NO_TOP_INSET : TOP_INSET[padding],
       footer ? BOTTOM_INSET[padding].footed : bare,
-    ) ?? ""
+    ) || ""
   );
 }
 
@@ -291,7 +291,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         nativeHeader: hasNativeHeader,
       }),
       contentContainerClassName,
-    ) ?? "";
+    ) || "";
   const childScroll = useMemo<ScreenScroll>(
     () => ({
       onScroll,
@@ -325,12 +325,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         <StyledKeyboardAwareScrollView
           ref={scrollViewRef}
           bottomOffset={keyboardCover}
-          className={cn("flex-1", className) ?? ""}
+          className={cn("flex-1", className) || ""}
           style={footerRoom}
           testID={testID}
           // iOS adds its insets around the content, so content grown to the whole view would scroll
           // by them under a native header.
-          contentContainerClassName={cn(hasNativeHeader ? "" : "grow", contentClasses) ?? ""}
+          contentContainerClassName={cn(hasNativeHeader ? "" : "grow", contentClasses) || ""}
           contentContainerStyle={contentStyle}
           onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={
@@ -358,7 +358,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
       ) : (
         <View
-          className={cn("flex-1", contentClasses, className) ?? ""}
+          className={cn("flex-1", contentClasses, className) || ""}
           style={{ ...contentStyle, ...footerRoom }}
           testID={testID}>
           {children}
@@ -373,7 +373,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {/* Over the content, and `box-none` so a drag between the chrome's nodes still scrolls. */}
       {isHeaderFloating ? (
         <View
-          className={cn("absolute inset-x-0 top-0", headerInset) ?? ""}
+          className={cn("absolute inset-x-0 top-0", headerInset) || ""}
           style={sideMargin}
           onLayout={onHeaderLayout}
           pointerEvents="box-none">
@@ -384,7 +384,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {hasFooter ? (
         <StyledKeyboardStickyView
           className={
-            cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) ?? ""
+            cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || ""
           }
           style={sideMargin}
           offset={{ opened: bottom }}
@@ -398,7 +398,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
       {fab ? (
         <View
-          className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) ?? ""}
+          className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) || ""}
           style={sideMargin}
           pointerEvents="box-none">
           {fab}

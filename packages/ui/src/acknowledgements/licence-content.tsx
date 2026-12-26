@@ -91,7 +91,7 @@ function LicenceHead({
 }): ReactNode {
   const { onParentLayout } = useLargeTitle();
   const versions = versionsOf(work, labels);
-  const creditClassName = cn("px-2 text-[15px] leading-5 text-muted", classNames?.credit) ?? "";
+  const creditClassName = cn("px-2 text-[15px] leading-5 text-muted", classNames?.credit) || "";
 
   return (
     <View className="gap-1" {...(onParentLayout === undefined ? {} : { onLayout: onParentLayout })}>
@@ -126,7 +126,7 @@ export function LicenceContent({
   return (
     <Animated.ScrollView
       {...scroll}
-      contentContainerClassName={cn("gap-3.5", contentContainerClassName) ?? ""}>
+      contentContainerClassName={cn("gap-3.5", contentContainerClassName) || ""}>
       {licence.status === "found" ? (
         <>
           <LicenceHead
@@ -142,14 +142,14 @@ export function LicenceContent({
           ) : null}
           <View
             className={
-              cn("gap-3 rounded-2xl bg-surface px-4 py-3.5", classNames?.licenceCard) ?? ""
+              cn("gap-3 rounded-2xl bg-surface px-4 py-3.5", classNames?.licenceCard) || ""
             }>
             {paragraphsOf(licence.text).map((paragraph, index) => (
               <Text
                 key={index}
                 selectable
                 className={
-                  cn("text-[15px] leading-5 text-foreground", classNames?.licenceText) ?? ""
+                  cn("text-[15px] leading-5 text-foreground", classNames?.licenceText) || ""
                 }>
                 {paragraph}
               </Text>

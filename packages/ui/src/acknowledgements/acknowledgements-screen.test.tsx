@@ -138,6 +138,8 @@ describe("AcknowledgementsScreen", () => {
     );
   });
 
+  // `tailwind-merge` drops an earlier `leading-*` for a later font size, so the row's name takes
+  // the font's own line height.
   test("puts each of classNames on its part, over ui's own class", async () => {
     const app = await launchApp();
 
@@ -164,9 +166,7 @@ describe("AcknowledgementsScreen", () => {
       "overflow-hidden bg-surface border-x border-separator rounded-b-[22px]",
     ]);
     expect(hairlines()).toEqual(["h-[0.5px]", "h-[0.5px]", "h-[0.5px]", "h-[0.5px]"]);
-    expect(screen.getByText("suncalc").className).toBe(
-      "leading-[22px] text-foreground text-[19px]",
-    );
+    expect(screen.getByText("suncalc").className).toBe("text-foreground text-[19px]");
     expect(screen.getByText("MIT").className).toBe("text-[13px] leading-[18px] text-accent");
   });
 

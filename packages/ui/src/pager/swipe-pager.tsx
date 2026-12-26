@@ -192,7 +192,7 @@ export function SwipePager({
   return (
     <GestureDetector gesture={pan}>
       <View
-        className={cn("flex-1 overflow-hidden", className) ?? ""}
+        className={cn("flex-1 overflow-hidden", className) || ""}
         onLayout={onLayout}
         {...(testID === undefined ? {} : { testID })}>
         {width > 0 && (

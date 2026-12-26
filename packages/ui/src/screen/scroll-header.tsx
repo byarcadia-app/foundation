@@ -211,7 +211,7 @@ export function ScrollHeader({
             titleText({ ...spokenTitle, ...titleId, accessibilityRole: "header" })
           ) : (
             <PressableFeedback
-              className={cn("min-h-11 min-w-11 items-center justify-center", dimClassName) ?? ""}
+              className={cn("min-h-11 min-w-11 items-center justify-center", dimClassName) || ""}
               {...appPressProps(pressScale)}
               {...dimProps}
               onPress={handleTitlePress}

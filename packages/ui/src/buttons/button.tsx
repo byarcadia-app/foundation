@@ -56,7 +56,7 @@ function useGrownClassName({
   if (isIconOnly === true || keepsHeight) {
     return undefined;
   }
-  return cn(FLOOR[size], isAx && "py-2", className) ?? "";
+  return cn(FLOOR[size], isAx && "py-2", className) || "";
 }
 
 function HapticButton(ownProps: ButtonProps): ReactNode {
@@ -83,7 +83,7 @@ function HapticButton(ownProps: ButtonProps): ReactNode {
       {...(isPressOff ? {} : dimProps)}
       {...(isPressOff || dimClassName === false
         ? {}
-        : { className: cn(props.className, dimClassName) ?? "" })}
+        : { className: cn(props.className, dimClassName) || "" })}
       onPress={onPress}
     />
   );

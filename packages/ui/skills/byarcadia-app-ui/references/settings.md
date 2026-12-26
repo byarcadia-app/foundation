@@ -213,7 +213,8 @@ Tailwind's own names, so:
 
 - A size goes in brackets, such as `text-[13px]`. `cn` reads a size the app's theme names, such as
   `text-footnote`, as a colour: it drops the part's colour and leaves ui's size in the string.
-- A size that replaces one with a `leading-*` of ui's own names its line height too, such as
+- A size drops the `leading-*` of ui's own on that part: a size in brackets takes the font's line
+  height, and one such as `text-lg` brings its own. To set one, name it too, such as
   `text-[13px] leading-[18px]`.
 
 ### SettingsSheet

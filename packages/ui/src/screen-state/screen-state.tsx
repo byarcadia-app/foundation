@@ -29,9 +29,9 @@ function ScreenStateRoot({
       // Under a search field, the first tap on an action acts rather than only hiding the keyboard.
       keyboardShouldPersistTaps="handled"
       {...props}
-      className={cn(className) ?? ""}
+      className={cn(className) || ""}
       contentContainerClassName={
-        cn("grow items-center justify-center gap-4 p-6", contentContainerClassName) ?? ""
+        cn("grow items-center justify-center gap-4 p-6", contentContainerClassName) || ""
       }
     />
   );
@@ -39,7 +39,7 @@ function ScreenStateRoot({
 
 function Drawing({ className, ...props }: ScreenStateDrawingProps): ReactNode {
   return (
-    <View {...props} accessibilityElementsHidden className={cn("items-center", className) ?? ""} />
+    <View {...props} accessibilityElementsHidden className={cn("items-center", className) || ""} />
   );
 }
 
@@ -51,7 +51,7 @@ function Title({ className, ...props }: ScreenStateTitleProps): ReactNode {
       {...props}
       accessibilityRole="header"
       className={
-        cn("text-center text-2xl leading-[30px] font-semibold text-foreground", className) ?? ""
+        cn("text-center text-2xl leading-[30px] font-semibold text-foreground", className) || ""
       }
     />
   );
@@ -61,13 +61,13 @@ function Description({ className, ...props }: ScreenStateDescriptionProps): Reac
   return (
     <Text
       {...props}
-      className={cn("max-w-80 text-center text-[17px] leading-6 text-muted", className) ?? ""}
+      className={cn("max-w-80 text-center text-[17px] leading-6 text-muted", className) || ""}
     />
   );
 }
 
 function Actions({ className, ...props }: ScreenStateActionsProps): ReactNode {
-  return <View {...props} className={cn("items-center gap-3", className) ?? ""} />;
+  return <View {...props} className={cn("items-center gap-3", className) || ""} />;
 }
 
 /**
