@@ -47,7 +47,7 @@ export function PagerDots({
                 isShown ? "bg-foreground" : "bg-foreground/25",
                 classNames?.dot,
                 isShown && classNames?.activeDot,
-              ) ?? ""
+              ) || ""
             }
           />
         );

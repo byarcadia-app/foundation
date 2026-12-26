@@ -54,7 +54,7 @@ export function QueryScreenState<Data>({
 
   if (data !== undefined) {
     const notice = isError ? (
-      <Alert status="warning" className={cn(noticeClassName) ?? ""}>
+      <Alert status="warning" className={cn(noticeClassName) || ""}>
         <Alert.Indicator />
         <Alert.Content>
           <Alert.Title>{refreshFailedNotice}</Alert.Title>

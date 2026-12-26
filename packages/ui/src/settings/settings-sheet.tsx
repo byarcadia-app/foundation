@@ -98,7 +98,7 @@ export function SettingsTitle({ title, className }: SettingsTitleProps): ReactNo
         cn(
           "px-2 text-[34px] leading-[39px] font-bold tracking-[-0.68px] text-foreground",
           className,
-        ) ?? ""
+        ) || ""
       }>
       {title}
     </Text>

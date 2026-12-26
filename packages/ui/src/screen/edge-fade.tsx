@@ -24,7 +24,7 @@ export function EdgeFade({ edge, height, className }: EdgeFadeProps): ReactNode 
   return (
     <View
       pointerEvents="none"
-      className={cn("absolute inset-x-0", EDGE_CLASS[edge], className) ?? ""}
+      className={cn("absolute inset-x-0", EDGE_CLASS[edge], className) || ""}
       style={{ height }}
     />
   );

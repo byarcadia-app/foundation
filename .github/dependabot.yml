@@ -68,11 +68,6 @@ updates:
       # Issue #178 moves it to 11 and drops this rule.
       - dependency-name: "react-native-purchases"
         update-types: ["version-update:semver-major"]
-      # heroui-native 1.0.11 takes tailwind-variants `^3.2.2`, and on 4.0 its `tv` throws at module
-      # load: `twMergeConfig` is only supported by the `tailwind-variants/config` entry. ui's tests
-      # mock heroui-native, so the Gate cannot see it. A heroui-native release on `^4` drops this rule.
-      - dependency-name: "tailwind-variants"
-        update-types: ["version-update:semver-major"]
       # agent-device 0.22 moves `replay` and `test` into a plugin that each machine installs apart from
       # the lockfile, and the simulator proofs replay their flows: patches only.
       - dependency-name: "agent-device"
