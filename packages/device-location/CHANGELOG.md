@@ -1,5 +1,11 @@
 # @byarcadia-app/device-location
 
+## 0.1.2
+
+### Patch Changes
+
+- 6c8e7d5: Vite+ 1.11.1 builds the published files. Their declarations hold the same types, with the imports in another order.
+
 ## 0.1.1
 
 ### Patch Changes
