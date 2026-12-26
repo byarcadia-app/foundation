@@ -1,5 +1,5 @@
-import { t as Db } from "./db.js";
 import { DatabaseSync } from "node:sqlite";
+import { t as Db } from "./db.js";
 type TestDb<TSchema extends Record<string, unknown>> = {
   /** The Drizzle database, typed as the app's query functions take it. */
   db: Db<TSchema>;

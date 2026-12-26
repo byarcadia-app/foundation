@@ -29,13 +29,6 @@ strictDepBuilds: true
 minimumReleaseAgeExclude:
   - dw-sdlc
 
-# Each exclusion is one exact version, with the reason it exists and when it goes.
-trustPolicyExclude:
-  # Reached through react-native → @babel/core, which asks for ^6.3.1. 6.3.1 is npm's backport of
-  # the ReDoS fix to the 6.x line, published by hand after 7.5.2 shipped with provenance. It is the
-  # last 6.x, so no attested version satisfies the range. Drop once @babel/core moves off semver 6.
-  - semver@6.3.1
-
 # `strictDepBuilds` fails an install on an unreviewed lifecycle script. Every entry is a
 # decision: `true` means someone read that script and accepts it, `false` that it never runs. Each
 # one gets a comment on what its script does and why it may or may not run.
@@ -53,21 +46,21 @@ audit:
 
 # --- Overrides: each one names the reason it exists and when it goes ---
 overrides:
-  # Reached through @changesets/cli, which asks for ^2.14.1. 2.14.2 fixes GHSA-587h-7wmj-h5pm
-  # (Windows existence-check bypass). Drop once @changesets/cli asks for ^2.14.2.
-  launch-editor: 2.14.2
   # Every `vite` in the tree is Vite+'s core, the one vite-plus itself depends on. Stays while
   # Vite+ is the toolchain.
   vite@*: "catalog:"
+  # react-native-svg asks for css-select ^5.1.0, whose domutils 3 has no fix for GHSA-42h4-gpjh-8xhf
+  # and GHSA-67qx-9g9r-35qr. Only its `react-native-svg/css` entry loads css-select. Drop once
+  # react-native-svg asks for a css-select that takes domutils 4.1.0.
+  react-native-svg>css-select: 7.0.0
 
 # Every unit that lists one of these takes its version from here, as `catalog:`; `pnpm pack` writes
 # the concrete version into the packed `package.json`.
 #
 # One Vite+ bump is one change across seven pins: the `vite` and `vite-plus` entries here,
 # anti-slop's `@oxlint/plugins`, and the `oxlint` dev dependency and `oxlint` peer of anti-slop and
-# of oxlint-config (ADR 0008); and across the Starter's: `oxfmt`, `oxlint-tsgolint` and `vitest`
-# here, and `oxlint` in `catalogs.starter`. All but `vite-plus` take the exact version the new
-# vite-plus depends on.
+# of oxlint-config (ADR 0008); and across the Starter's: `oxfmt` and `vitest` here, and `oxlint` in
+# `catalogs.starter`. All but `vite-plus` take the exact version the new vite-plus depends on.
 #
 # `pnpm catalog-check` fails any pin of a vite-plus dependency that differs from the installed one's.
 #
@@ -75,8 +68,8 @@ overrides:
 # vite-plus in two. The type check then fails in `tools/anti-slop/vite.config.ts`, whose own vite-plus
 # is not the one `pack.base.ts` is typed against. `pnpm dedupe` joins them again.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
-  vite-plus: 1.6.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
   # The versions of the oldest Expo SDK the Packages support ("The versions a Package is tested on"
   # in `docs/contributing/adding-a-package.md`), with each peer of `ui`, of `heroui-native` or of
   # `error-reporting` that the SDK's `bundledNativeModules.json` names: one change moves them to the
@@ -100,10 +93,10 @@ catalog:
   "@sentry/react-native": 8.28.1
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
   # install the same version.
-  "@tanstack/react-query": 5.108.8
+  "@tanstack/react-query": 5.108.9
   drizzle-orm: 0.45.4
   heroui-native: 1.1.1
-  i18next: 27.2.14
+  i18next: 27.2.15
   posthog-react-native: 4.87.3
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.2
@@ -115,8 +108,8 @@ catalog:
   tailwind-merge: 3.7.1
   tailwind-variants: 3.3.1
   # What only the Starter installs: the Expo SDK's modules at the versions its
-  # `bundledNativeModules.json` names, and the toolchain a Consumer App runs, at the versions
-  # `vite-plus` depends on.
+  # `bundledNativeModules.json` names, and the toolchain a Consumer App runs: `oxfmt` and `vitest`
+  # at the versions `vite-plus` depends on, and `oxlint-tsgolint` in the peer range of `oxlint`.
   "@expo/log-box": 58.0.16
   expo-constants: 58.0.16
   expo-dev-client: 58.0.23
@@ -141,10 +134,10 @@ catalog:
   react-native-nitro-modules: 0.37.2
   skills: 1.11.0
   tailwindcss: 4.3.5
-  oxfmt: 0.78.0
-  oxlint-tsgolint: 7.0.2006
-  typescript: 7.0.2
-  vitest: 5.1.0
+  oxfmt: 0.83.0
+  oxlint-tsgolint: 7.1.2000
+  typescript: 7.1.2
+  vitest: 5.1.2
 
 # The Starter's pins that a Package, a Tool or the root holds exactly, so the default catalog cannot
 # take them without those manifests naming `catalog:`. Each moves with the pin there; the Gate's
@@ -153,11 +146,4 @@ catalogs:
   starter:
     "@types/node": 24.19.5
     dw-sdlc: 0.34.0
-    oxlint: 1.93.0
-
-# The core's version is not one vitest's `vite` peer range names.
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: "*"
+    oxlint: 1.98.0

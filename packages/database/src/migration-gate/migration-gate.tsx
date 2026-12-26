@@ -105,7 +105,7 @@ async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>
     const appliedBefore = countAppliedMigrations(db);
     // SAFETY: `migrate` calls only the dialect and session every synchronous Drizzle SQLite
     // database carries; its type names the Expo driver alone, which the test database is not.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unsafe-class-instance-assignment
     await migrate(db as ExpoSQLiteDatabase<TSchema>, migrations);
 
     // A violation is reported on the launch that caused it, never again by a launch with nothing new.

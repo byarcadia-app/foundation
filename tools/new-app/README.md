@@ -34,8 +34,8 @@ all it needs before it writes, so a refusal writes no app. Its steps:
    address, "the Starter" and the folder `starter/` name Foundation's, and stay.
 4. write `packageManager` and a `pnpm-workspace.yaml` of the app's own, from
    [`template/pnpm-workspace.yaml`](template/pnpm-workspace.yaml): the supply-chain settings, no
-   pnpm link of a Package's skill, and `react-dom` and `@react-native/metro-config` held to the
-   app's React and React Native.
+   pnpm link of a Package's skill, `react-dom` and `@react-native/metro-config` held to the app's
+   React and React Native, and a `css-select` with a patched `domutils` under `react-native-svg`.
 5. start a local git repository, with no commit and no remote.
 6. run, in the app, `pnpm install` and the app's scripts `format:fix`, `acknowledgements`,
    `skills:sync` and `mcp:setup`, and print each one that did not finish as the command that runs it

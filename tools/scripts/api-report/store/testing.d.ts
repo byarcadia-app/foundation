@@ -1,4 +1,4 @@
-import { i as Exit, n as Asc } from "../asc-DTMyN1mR.js";
+import { i as Exit, n as Asc } from "../asc-80675d6e.js";
 /** How a call ended, typed whole: for a failure, or a reply that is not JSON. */
 export declare const exited: (status: number, stdout?: string, stderr?: string) => Exit;
 /** One call of a fake `asc`: its arguments, and the directory it runs in. */

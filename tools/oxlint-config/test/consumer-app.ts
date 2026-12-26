@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { OxlintConfig } from "vite-plus/lint";
 import { onTestFinished } from "vite-plus/test";
 
-const toolDir = fileURLToPath(new URL("..", import.meta.url));
+const toolDir: string = fileURLToPath(new URL("..", import.meta.url));
 
 // pnpm links each package from its store; its own dependencies resolve from the real path.
 function installedDir(specifier: string, base: URL): string {
@@ -20,14 +20,14 @@ function installedDir(specifier: string, base: URL): string {
   return dirname(realpathSync(manifest));
 }
 
-// The oxlint and tsgolint Vite+ ships, which Foundation lints with.
+// The oxlint and tsrs Vite+ ships, which Foundation lints with.
 const vitePlusDir = installedDir("vite-plus", new URL(import.meta.url));
 const vitePlusManifest = pathToFileURL(join(vitePlusDir, "package.json"));
 const oxlintDir = installedDir("oxlint", vitePlusManifest);
-const tsgolintDir = installedDir("oxlint-tsgolint", vitePlusManifest);
+const tsrsDir = installedDir("tsrs", vitePlusManifest);
 
-// oxlint prints its version; tsgolint prints none, so its version comes from the store directory
-// pnpm names after it.
+// oxlint prints its version; tsrs-lint prints none, so its version comes from the store directory
+// pnpm names after tsrs.
 function oxlintVersion(): string {
   const run = spawnSync(process.execPath, [join(oxlintDir, "bin", "oxlint"), "--version"], {
     encoding: "utf8",
@@ -40,17 +40,20 @@ function oxlintVersion(): string {
   return version;
 }
 
-function tsgolintVersion(): string {
-  const version = /oxlint-tsgolint@(\d+\.\d+\.\d+)/.exec(tsgolintDir)?.[1];
+function tsrsVersion(): string {
+  const version = /\/tsrs@(\d+\.\d+\.\d+(?:-[\w.]+)?)\//.exec(tsrsDir)?.[1];
   if (version === undefined) {
-    throw new Error(`${tsgolintDir} is not a pnpm store directory named after its version`);
+    throw new Error(`${tsrsDir} is not a pnpm store directory named after its version`);
   }
 
   return version;
 }
 
-/** The versions of the oxlint and `oxlint-tsgolint` the tests lint with. */
-export const lintVersions = { oxlint: oxlintVersion(), tsgolint: tsgolintVersion() };
+/** The versions of the oxlint and `tsrs` the tests lint with. */
+export const lintVersions: { oxlint: string; tsrs: string } = {
+  oxlint: oxlintVersion(),
+  tsrs: tsrsVersion(),
+};
 
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -161,7 +164,7 @@ function oxlint(
     env: {
       ...process.env,
       VP_VERSION: setup.vitePlus ? process.env.VP_VERSION : undefined,
-      OXLINT_TSGOLINT_PATH: join(tsgolintDir, "bin", "tsgolint.js"),
+      OXLINT_TSGOLINT_PATH: join(tsrsDir, "bin", "tsrs-lint"),
     },
   });
   if (run.error !== undefined) {

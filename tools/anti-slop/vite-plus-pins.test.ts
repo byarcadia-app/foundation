@@ -46,7 +46,7 @@ function nameAtVersion({ name, version }: Installed): string {
 
 const here = new URL(import.meta.url);
 
-test("the `vite` catalog alias names the core of the `vite-plus` release the catalog pins", () => {
+test("the `vite` catalog alias names the core that the `vite-plus` the catalog pins depends on", () => {
   const workspace = readFileSync(new URL("../../pnpm-workspace.yaml", here), "utf8");
   // The `catalog:` block: its indented `name: version` lines, up to the first blank line.
   const block = /^catalog:\n((?: +.*\n)+)/m.exec(workspace)?.[1] ?? "";
@@ -54,7 +54,11 @@ test("the `vite` catalog alias names the core of the `vite-plus` release the cat
     [...block.matchAll(/^ +([^\s:#]+): (\S+)$/gm)].map(([, name, version]) => [name, version]),
   );
 
-  expect(catalog.get("vite")).toBe(`npm:@voidzero-dev/vite-plus-core@${catalog.get("vite-plus")}`);
+  const vitePlus = installed("vite-plus", here);
+  const manifest: unknown = JSON.parse(readFileSync(vitePlus.url, "utf8"));
+
+  expect(vitePlus.version).toBe(catalog.get("vite-plus"));
+  expect(manifest).toMatchObject({ dependencies: { vite: catalog.get("vite") } });
 });
 
 test.each(["oxlint", "@oxlint/plugins"])("anti-slop runs on the %s Vite+ ships", (name) => {

@@ -1,5 +1,5 @@
-import { n as PaymentsPurchases } from "./config-CKFDWZFU.js";
 import { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
+import { n as PaymentsPurchases } from "./config-9612f311.js";
 /** A `PaymentsPurchases` of one test, with the two things only a test does: emit and count listeners. */
 type FakePurchases = PaymentsPurchases & {
   /** What the native SDK does when RevenueCat reports new customer info: reaches this instance's listeners. */
