@@ -6,6 +6,13 @@ import { setAppState } from "#test/react-native.ts";
 const NOW = new Date("2026-10-31T18:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Local times, since a gap counts the device's calendar days.
+const askedAt = new Date(2026, 9, 1, 20);
+
+function dayAfterAsk(days: number, hour = 12): Date {
+  return new Date(2026, 9, 1 + days, hour);
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
   setAppState("active");
@@ -27,27 +34,14 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledOnce();
   });
 
-  it("spends the ask once the prompt returns: the time of the call, then onAsked", async () => {
+  it("spends the ask once the prompt returns: the time of the call and its number, then onAsked", async () => {
     const app = appStoreReview();
 
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(app.storedLastAskedAt()).toBe(NOW.getTime());
+    expect(app.storedLastAsk()).toEqual({ at: NOW.getTime(), count: 1 });
     expect(app.onAsked).toHaveBeenCalledOnce();
-  });
-
-  it("asks again 122 days after the last ask, and not a day sooner", async () => {
-    const lastAskedAt = new Date("2026-07-01T18:00:00.000Z").getTime();
-    const daySooner = appStoreReview({ lastAskedAt: lastAskedAt + DAY_MS });
-    const onTheDay = appStoreReview({ lastAskedAt });
-
-    daySooner.askForStoreReviewIfDue();
-    onTheDay.askForStoreReviewIfDue();
-    await vi.advanceTimersByTimeAsync(1000);
-
-    expect(daySooner.requestReview).not.toHaveBeenCalled();
-    expect(onTheDay.requestReview).toHaveBeenCalledOnce();
   });
 
   it("asks no one the app does not find eligible", async () => {
@@ -89,7 +83,7 @@ describe("askForStoreReviewIfDue", () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(app.requestReview).not.toHaveBeenCalled();
-    expect(app.storedLastAskedAt()).toBeNull();
+    expect(app.storedLastAsk()).toBeNull();
     expect(app.onAsked).not.toHaveBeenCalled();
 
     setAppState("active");
@@ -106,7 +100,7 @@ describe("askForStoreReviewIfDue", () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(app.requestReview).not.toHaveBeenCalled();
-    expect(app.storedLastAskedAt()).toBeNull();
+    expect(app.storedLastAsk()).toBeNull();
     expect(app.onAsked).not.toHaveBeenCalled();
   });
 
@@ -124,7 +118,7 @@ describe("askForStoreReviewIfDue", () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(onError).toHaveBeenCalledExactlyOnceWith(platformError, { operation: "requestReview" });
-    expect(app.storedLastAskedAt()).toBeNull();
+    expect(app.storedLastAsk()).toBeNull();
     expect(app.onAsked).not.toHaveBeenCalled();
 
     app.askForStoreReviewIfDue();
@@ -169,7 +163,7 @@ describe("askForStoreReviewIfDue", () => {
 
     expect(onError).toHaveBeenCalledExactlyOnceWith(sdkError, { operation: "isAvailable" });
     expect(app.requestReview).not.toHaveBeenCalled();
-    expect(app.storedLastAskedAt()).toBeNull();
+    expect(app.storedLastAsk()).toBeNull();
 
     isDown = false;
     app.askForStoreReviewIfDue();
@@ -219,16 +213,14 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).toHaveBeenCalledOnce();
   });
 
-  it("asks again 122 days after an ask whose write threw", async () => {
-    const app = appStoreReview({
-      write: () => {
-        throw new Error("storage is full");
-      },
-      onError: () => {},
+  it("keeps the gap and the number of an ask whose write threw", async () => {
+    const write = vi.fn(() => {
+      throw new Error("storage is full");
     });
+    const app = appStoreReview({ write, onError: () => {} });
 
     app.askForStoreReviewIfDue();
-    await vi.advanceTimersByTimeAsync(121 * DAY_MS);
+    await vi.advanceTimersByTimeAsync(2 * DAY_MS);
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
     expect(app.requestReview).toHaveBeenCalledOnce();
@@ -237,6 +229,7 @@ describe("askForStoreReviewIfDue", () => {
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
     expect(app.requestReview).toHaveBeenCalledTimes(2);
+    expect(write).toHaveBeenLastCalledWith(expect.objectContaining({ count: 2 }));
   });
 
   it("rethrows a throwing storage.write on a later task without onError, leaves no unhandled rejection, and keeps the ask spent", async () => {
@@ -281,7 +274,7 @@ describe("askForStoreReviewIfDue", () => {
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(app.storedLastAskedAt()).toBe(NOW.getTime());
+    expect(app.storedLastAsk()).toEqual({ at: NOW.getTime(), count: 1 });
     expect(() => vi.runOnlyPendingTimers()).toThrow(trackingBug);
 
     app.askForStoreReviewIfDue();
@@ -304,7 +297,7 @@ describe("askForStoreReviewIfDue", () => {
 
     expect(onError).toHaveBeenCalledExactlyOnceWith(trackingBug, { operation: "asked" });
     expect(() => vi.runOnlyPendingTimers()).not.toThrow();
-    expect(app.storedLastAskedAt()).toBe(NOW.getTime());
+    expect(app.storedLastAsk()).toEqual({ at: NOW.getTime(), count: 1 });
   });
 
   it("rethrows a throwing onError on a later task, and the ask still completes", async () => {
@@ -324,15 +317,53 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.onAsked).toHaveBeenCalledOnce();
     expect(() => vi.runOnlyPendingTimers()).toThrow(reporterBug);
   });
+});
 
-  it("asks once in the 122 days after an ask", async () => {
-    const app = appStoreReview();
+describe("the days between asks", () => {
+  it.each([
+    { count: 1, gap: 3 },
+    { count: 2, gap: 7 },
+    { count: 3, gap: 30 },
+    { count: 9, gap: 30 },
+  ])("asks $gap days after ask $count, and not a day sooner", async ({ count, gap }) => {
+    const app = appStoreReview({ lastAsk: { at: askedAt.getTime(), count } });
 
+    vi.setSystemTime(dayAfterAsk(gap - 1, 23));
     app.askForStoreReviewIfDue();
-    await vi.advanceTimersByTimeAsync(DAY_MS);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).not.toHaveBeenCalled();
+
+    vi.setSystemTime(dayAfterAsk(gap, 7));
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(app.requestReview).toHaveBeenCalledOnce();
+    expect(app.storedLastAsk()).toEqual({ at: dayAfterAsk(gap, 7).getTime(), count: count + 1 });
+  });
+
+  it("asks on days 2, 5, 12 and 42 of an app opened every day, with two days opened", async () => {
+    const app = appStoreReview({ daysOpenedCount: 2 });
+    const askedOn: number[] = [];
+
+    for (let day = 1; day <= 50; day += 1) {
+      vi.setSystemTime(dayAfterAsk(day - 1));
+      const before = app.requestReview.mock.calls.length;
+      app.askForStoreReviewIfDue();
+      await vi.advanceTimersByTimeAsync(1000);
+      if (app.requestReview.mock.calls.length > before) {
+        askedOn.push(day);
+      }
+    }
+
+    expect(askedOn).toEqual([2, 5, 12, 42]);
+  });
+
+  it("asks nothing while the clock stands before the last ask", async () => {
+    const app = appStoreReview({ lastAsk: { at: askedAt.getTime(), count: 1 } });
+
+    vi.setSystemTime(dayAfterAsk(-10));
     app.askForStoreReviewIfDue();
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(app.requestReview).toHaveBeenCalledOnce();
+    expect(app.requestReview).not.toHaveBeenCalled();
   });
 });

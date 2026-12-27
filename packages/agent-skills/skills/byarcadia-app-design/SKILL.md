@@ -95,6 +95,13 @@ one name on the Board, in the spec and in code:
 - **Going back is a plain "<" in a glass circle**, with no name beside it: the title of the screen
   says where the person is.
 
+## Rating prompt
+
+The native prompt comes after a success the person has had more than once, never in the introduction
+or on the paywall, and no Board draws a question before it. The rules for the moment are in
+[The moment](https://github.com/byarcadia-app/foundation/blob/main/packages/store-review/skills/byarcadia-app-store-review/references/asking.md#the-moment)
+of the `byarcadia-app-store-review` skill.
+
 ## Sheets
 
 - **A sheet closes with "×" on the right**, the paywall included, in place of "Done" or "Not now".

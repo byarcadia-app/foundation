@@ -1,11 +1,11 @@
 import { vi } from "vite-plus/test";
 
 import { createStoreReview } from "#src/index.ts";
-import type { StoreReview, StoreReviewOperation } from "#src/index.ts";
+import type { StoreReview, StoreReviewAsk, StoreReviewOperation } from "#src/index.ts";
 
 type Setup = {
-  /** The time of the last ask the app's storage holds, in epoch milliseconds. */
-  lastAskedAt?: number | null;
+  /** The last ask the app's storage holds. */
+  lastAsk?: StoreReviewAsk | null;
   /** The app's `isEligible`; the app passes none by default. */
   isEligible?: () => boolean;
   /** What `isAvailableAsync` from expo-store-review resolves to: `false` on TestFlight. */
@@ -13,12 +13,12 @@ type Setup = {
   /** `requestReview` from expo-store-review; it resolves by default. */
   requestReview?: () => Promise<void>;
   /** The app's write to its storage; it stores in memory by default. */
-  write?: (at: number) => void;
+  write?: (ask: StoreReviewAsk) => void;
   /** The app's `onAsked`; it does nothing by default. */
   onAsked?: () => void;
   /** What `isAvailableAsync` from expo-store-review does; it resolves `isAvailable` by default. */
   isAvailableAsync?: () => Promise<boolean>;
-  /** The count of days opened that earns the first ask; the app passes none by default. */
+  /** The count of days opened that earns an ask; 1 by default, so the day of the call is enough. */
   daysOpenedCount?: number;
   /** The days the app's storage holds as opened, as `YYYY-MM-DD` keys. */
   daysOpened?: readonly string[];
@@ -33,7 +33,7 @@ type Setup = {
 
 /** An app's `createStoreReview` over in-memory storage and fakes of expo-store-review. */
 export function appStoreReview(setup: Setup = {}) {
-  let lastAskedAt = setup.lastAskedAt ?? null;
+  let lastAsk = setup.lastAsk ?? null;
   let daysOpened: readonly string[] = setup.daysOpened ?? [];
   const requestReview = vi.fn(setup.requestReview ?? (async () => undefined));
   const onAsked = vi.fn(setup.onAsked ?? (() => {}));
@@ -43,29 +43,25 @@ export function appStoreReview(setup: Setup = {}) {
     requestReview,
     ...(setup.isEligible ? { isEligible: setup.isEligible } : {}),
     storage: {
-      read: () => lastAskedAt,
+      read: () => lastAsk,
       write:
         setup.write ??
-        ((at) => {
-          lastAskedAt = at;
+        ((ask) => {
+          lastAsk = ask;
         }),
     },
     onAsked,
-    ...(setup.daysOpenedCount === undefined
-      ? {}
-      : {
-          daysOpened: {
-            count: setup.daysOpenedCount,
-            storage: {
-              read: setup.daysOpenedStorage?.read ?? (() => daysOpened),
-              write:
-                setup.daysOpenedStorage?.write ??
-                ((days: readonly string[]) => {
-                  daysOpened = days;
-                }),
-            },
-          },
-        }),
+    daysOpened: {
+      count: setup.daysOpenedCount ?? 1,
+      storage: {
+        read: setup.daysOpenedStorage?.read ?? (() => daysOpened),
+        write:
+          setup.daysOpenedStorage?.write ??
+          ((days) => {
+            daysOpened = days;
+          }),
+      },
+    },
     ...(setup.onError ? { onError: setup.onError } : {}),
   });
 
@@ -74,7 +70,7 @@ export function appStoreReview(setup: Setup = {}) {
     /** The prompt expo-store-review was asked to show. */
     requestReview,
     onAsked,
-    storedLastAskedAt: () => lastAskedAt,
+    storedLastAsk: () => lastAsk,
     storedDaysOpened: () => daysOpened,
   };
 }

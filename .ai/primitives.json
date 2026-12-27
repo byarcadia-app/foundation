@@ -450,22 +450,24 @@
       "id": "store-review-ask",
       "name": "createStoreReview and the ask",
       "group": "store-review",
-      "summary": "Decides at the call whether an ask is due, 122 days apart, and asks a second later while the app is active",
+      "summary": "Decides at the call whether an ask is due, 3, 7, then 30 days apart, and asks a second later while the app is active",
       "code": [
         "packages/store-review/src/ask/create-store-review.ts",
         "packages/store-review/src/errors/report-error.ts"
       ],
       "docs": [
+        "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#the-moment",
         "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#createstorereview",
         "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#when-it-asks",
-        "packages/store-review/README.md#errors"
+        "packages/store-review/README.md#errors",
+        "docs/adr/0023-the-rating-prompt-asks-early-and-leaves-the-cap-to-ios.md"
       ]
     },
     {
       "id": "store-review-days-opened",
       "name": "The days opened option",
       "group": "store-review",
-      "summary": "Counts the distinct days the app opened and holds the first ask until the count is reached",
+      "summary": "Counts the distinct days the app opened since the last ask and holds the next ask until the count is reached",
       "code": ["packages/store-review/src/days-opened/days-opened.ts"],
       "docs": [
         "packages/store-review/skills/byarcadia-app-store-review/references/days-opened.md#days-opened"

@@ -1,8 +1,9 @@
 # @byarcadia-app/store-review
 
-The App Store and Google Play rating prompt for Expo apps, asked at a moment the app picks and at
-most three times a year. The app picks the moments to ask at and keeps the time of the last ask in
-its own storage; `createStoreReview` decides whether an ask is due and makes it a second later.
+The App Store and Google Play rating prompt for Expo apps, asked at a moment the app picks while a
+person is still new to the app: on day 2, 5 and 12 at the earliest. The app picks the moments and
+keeps the last ask and the days it was opened in its own storage; `createStoreReview` decides whether
+an ask is due and makes it a second later.
 
 ## Install
 
@@ -20,16 +21,17 @@ pnpm expo install expo-store-review
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
-SDK's major follows the app's Expo SDK. It keeps the time of the last ask as an entry of the app's one
-storage registry, in epoch milliseconds. With `@byarcadia-app/storage`:
+SDK's major follows the app's Expo SDK. It keeps the last ask and the days it was opened as two
+entries of the app's one storage registry. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
-  storeReviewAskedAt: {
-    key: "@my-app/store-review-asked-at",
-    schema: z.number().nullable(),
+  daysOpened: { key: "@my-app/days-opened", schema: z.array(z.string()), default: [] },
+  lastStoreReviewAsk: {
+    key: "@my-app/last-store-review-ask",
+    schema: z.object({ at: z.number(), count: z.int().min(1) }).nullable(),
     default: null,
   },
 });
@@ -43,14 +45,23 @@ import { isAvailableAsync, requestReview } from "expo-store-review";
 import { track } from "@/infra/analytics";
 import { getStored, setStored } from "@/infra/storage";
 
-export const { askForStoreReviewIfDue } = createStoreReview({
+export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
   isAvailableAsync,
   requestReview,
   isEligible: () => getStored("savedPostCount") >= 3,
+  daysOpened: {
+    count: 2,
+    storage: {
+      read: () => getStored("daysOpened"),
+      write: (days) => {
+        setStored("daysOpened", [...days]);
+      },
+    },
+  },
   storage: {
-    read: () => getStored("storeReviewAskedAt"),
-    write: (at) => {
-      setStored("storeReviewAskedAt", at);
+    read: () => getStored("lastStoreReviewAsk"),
+    write: (ask) => {
+      setStored("lastStoreReviewAsk", ask);
     },
   },
   onAsked: () => {
@@ -59,7 +70,13 @@ export const { askForStoreReviewIfDue } = createStoreReview({
 });
 ```
 
-Call it from the tap that ends a good moment, then navigate. The prompt opens a second later, over
+Count the days the app is opened, once, in the root layout:
+
+```tsx
+useEffect(() => watchDaysOpened(), []);
+```
+
+Ask from the tap that ends a good moment, then navigate. The prompt opens a second later, over
 the next screen:
 
 ```tsx
@@ -86,7 +103,7 @@ passes one straight to the other. It hears five operations:
 | `requestReview` | `requestReview` rejected    | not spent; next call asks   |
 | `write`         | `storage.write` threw       | spent; `onAsked` still runs |
 | `asked`         | `onAsked` threw             | spent                       |
-| `daysOpened`    | `daysOpened.storage` threw  | no ask involved             |
+| `daysOpened`    | recording a day threw       | not affected                |
 
 - A rejection from the SDK is the platform's answer, so without `onError` it is dropped, never
   rethrown. Nothing showed, so the next call asks.
