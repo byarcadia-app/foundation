@@ -174,14 +174,15 @@ that says for each step whether a script, an agent or the dev does it, and what 
   agreements, the keywords, the in-app purchases with RevenueCat, the price, and the App Privacy
   answers;
 - near the end: `byarcadia-app-polish`, the listing in every language through `byarcadia-app-copy`,
-  the images through `byarcadia-app-store-shots`, and the App Review notes;
+  the images through `byarcadia-app-store-shots`, the App Review notes, and, for an app with a site,
+  the dev's run of `byarcadia-app-website-sync` in the site's repository;
 - the App Store data: `store/`, the prices files and their checks in the Gate, by
   [`store-data.md`](skills/byarcadia-app-release/references/store-data.md);
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
-How a step is done stays in the skill, doc or command it names. The code, the website and marketing
-after the launch are outside it.
+How a step is done stays in the skill, doc or command it names. The code, the work on the site and
+marketing after the launch are outside it.
 
 ### byarcadia-app-stack-rules
 

@@ -10,8 +10,9 @@ the day the design is approved, beside the code, and the end holds only what nee
 
 This skill holds the order, who does each step and what is **permanent**: what Apple keeps for good
 once it is done. How a step is done stands in the skill, doc or command its section names: open that
-when the step comes up. The code, the website and marketing after the launch are outside it. A step
-that needs a page of the website, such as the privacy policy, asks the dev for its address.
+when the step comes up. The code, the work on the site and marketing after the launch are outside
+it, apart from the one look of step 11. A step that needs a page of the site, such as the privacy
+policy, asks the dev for its address.
 
 ## Who does what
 
@@ -41,10 +42,11 @@ The app's own docs on its store win where they say more, such as a command they 
 | 8. listing, every language      | checks it, prints the plan             | writes it, has it reviewed       | agrees, applies                              |                                                 |
 | 9. store images                 | exports, checks, prints the plan       | draws them                       | approves, uploads                            |                                                 |
 | 10. review notes                |                                        | writes them                      | pastes them, uploads the product screenshots |                                                 |
+| 11. site                        |                                        |                                  | runs the sync; nothing starts it by itself   |                                                 |
 | **At submission**               |                                        |                                  |                                              |                                                 |
-| 11. build                       | the Gate, the replays                  | says what it holds               | builds, uploads, tries and records it        | the bundle id, if this is the first upload      |
-| 12. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                 |
-| 13. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                   |
+| 12. build                       | the Gate, the replays                  | says what it holds               | builds, uploads, tries and records it        | the bundle id, if this is the first upload      |
+| 13. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                 |
+| 14. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                   |
 
 ## Where the app stands
 
@@ -135,12 +137,12 @@ person, whether it is used for tracking, and the `file:line` that sends it. It h
 app's privacy policy. The dev enters it under App Privacy and
 [publishes](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/).
 Answers can be published again, so draft now from the SDKs and the spec, mark a row whose code is not
-written yet, and hold them against the code at step 12. Done when the dev has published them.
+written yet, and hold them against the code at step 13. Done when the dev has published them.
 
 ## Near the end
 
-These start once the screens are built, in this order: polish changes screens, and the images show
-them.
+These start once the screens are built, in this order: polish changes screens, the images show them,
+and the site describes them.
 
 **7. Polish.** Call the Skill tool for `byarcadia-app-polish`. It covers the app's own words, so the
 later steps review only the store's. It returns its list to you: ask the dev which defects become
@@ -166,7 +168,7 @@ Write `store/review/notes.md`, in English, the text to paste at most 4,000 chara
 - what is for sale, where the paywall opens, and where Restore is;
 - each outside service and what it gets, in agreement with step 6;
 - on a new version, each [new feature by name](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata);
-- a link to a recording of the main path on a real iPhone, left open until step 11.
+- a link to a recording of the main path on a real iPhone, left open until step 12.
 
 Each in-app purchase needs an App Review screenshot of its own, of the paywall that offers it: take it
 on the simulator, and the dev uploads it on the product's page.
@@ -174,9 +176,16 @@ on the simulator, and the dev uploads it on the product's page.
 Done when every line is true of the built app and the dev has pasted it under App Review Information,
 with their contact details, the link aside.
 
+**11. Site.** App changes leave claims on the app's site untrue. Ask the dev to run
+`/byarcadia-app-website-sync` in the site's repository, which holds how it is done, and to take the
+privacy policy first: App Review reads it. Done when the dev says the sync ran on the app as it is
+now, each claim it found is corrected on the live site or waived by them, and the privacy policy
+matches `store/review/app-privacy.md`. Skip the step for an app with no site; until the dev says there
+is none, list it as open.
+
 ## At submission
 
-**11. Build.** From `main`, with `pnpm check` green, the version in `app.config.ts` that of the
+**12. Build.** From `main`, with `pnpm check` green, the version in `app.config.ts` that of the
 version in App Store Connect, and the replays of step 7 green on the code as it is now. The dev runs
 it, since it signs with their account:
 
@@ -190,12 +199,12 @@ and goes through the main path on their phone, a purchase and a restore included
 build proves the production keys. They record that run and put its link in the notes. Done when the
 dev says it works and the notes hold the link.
 
-**12. Store status.** After the dev has attached the build to the version, run `pnpm store:status`.
+**13. Store status.** After the dev has attached the build to the version, run `pnpm store:status`.
 Take each finding to the step it belongs to; the age rating, the category and the content rights are
 the dev's to answer, in the app's App Information. Hold `app-privacy.md` and `notes.md` against the
 code once more. Done when it exits 0.
 
-**13. By hand.** Give the dev one numbered list, each line with its page and what to choose, first
+**14. By hand.** Give the dev one numbered list, each line with its page and what to choose, first
 what the command lists as "check by hand", then:
 
 1. The countries the app is available in are those the dev wants.
@@ -212,4 +221,4 @@ what the command lists as "check by hand", then:
 
 Done when the dev says it is submitted. Write that in the release issue and stop there: the skill ends
 at App Review. If App Review refuses the version, take what it says to the step it touches, draft the
-reply for the dev to send, and go on from there to step 12.
+reply for the dev to send, and go on from there to step 13.
