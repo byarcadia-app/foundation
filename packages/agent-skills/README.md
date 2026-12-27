@@ -77,7 +77,8 @@ a Board or builds a screen:
 - what is fixed in every app, and what is the app's own;
 - the choice of a new app's look, by
   [`direction.md`](skills/byarcadia-app-design/references/direction.md): three directions that differ
-  in layout, compared by a fresh agent, and the dev's pick recorded in `docs/design/direction.md`,
+  in layout, planned against what real rivals show in the App Store, compared with them by a fresh
+  agent, and the dev's pick recorded in `docs/design/direction.md`,
   which [the Starter](../../starter/docs/design/direction.md) ships as an open template;
 - the Screen States, and the rules of interaction, layout, sheets, settings, the paywall, motion,
   charts and printed pages;
