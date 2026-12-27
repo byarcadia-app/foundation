@@ -1,5 +1,29 @@
 # @byarcadia-app/agent-skills
 
+## 0.7.0
+
+### Minor Changes
+
+- b43c100: An agent finds each of the eight skills by its description, runs only the steps a request needs, and reads the App Store data in one place.
+
+  - Each description opens with what the skill does and when to use it, so a client that cuts it short keeps both.
+  - `byarcadia-app-polish` answers a question about one condition, such as iPhone Duo, or a request for the replays alone, with those steps and no others.
+  - `byarcadia-app-release` holds the App Store data in `references/store-data.md`: the brand and the Locales, the record's id, the first pull, the prices files and their checks in the Gate. `byarcadia-app-app-setup` ends with the keys.
+  - `byarcadia-app-polish` answers whether the app is ready for a build, and `byarcadia-app-release` whether the release is.
+  - `byarcadia-app-stack-rules` says where `@expo/ui` ends: sheets, settings rows and switches come from `@byarcadia-app/ui`, and a native control it lacks from `@expo/ui`.
+  - `byarcadia-app-design` reads a craft skill that is not synced at the commit the Package pins.
+
+  Nothing breaks. Run `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump.
+
+- b3ce981: `byarcadia-app-copy` settles an app's message and voice, writes its words and reviews them for the product, beside the language checks.
+
+  - **The message.** An app keeps what it says about itself and its own voice in `docs/product/message.md`. The skill fills it from the brief and the spec, leaves what nobody answered open, and writes four texts in two or three voices for the dev to choose from.
+  - **Writing.** It writes the words of a screen, a paywall, a listing or the headlines of store images by the same rules.
+  - **The product review.** One reader of the source language asks whether the words do their job for the product, before the languages are read: at most fifteen rows, numbered `p-1` onwards. Asked for by the dev, the review stops after that table and goes on to the languages once they have decided.
+  - `byarcadia-app-app-setup` has the message settled before the first screen, and `byarcadia-app-design`, `byarcadia-app-release` and `byarcadia-app-store-shots` have their words written there.
+
+  Nothing breaks. Run `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump. An app made before this release has no message yet: ask for it with `byarcadia-app-copy`.
+
 ## 0.6.1
 
 ### Patch Changes
