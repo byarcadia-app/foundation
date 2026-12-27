@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-store-review
-description: "@byarcadia-app/store-review: the App Store and Google Play rating prompt, asked at most once in 122 days at a moment the app picks. Use when the app asks for a rating or review, picks the moment for the prompt, or bumps @byarcadia-app/store-review to a version with breaking changes."
+description: "@byarcadia-app/store-review: the App Store and Google Play rating prompt, asked on day 2, 5 and 12 at the earliest, after a moment that went well. Use when the app asks for a rating or review, picks the moment for the prompt, asks how often it may ask, or bumps @byarcadia-app/store-review to a version with breaking changes."
 ---
 
 # @byarcadia-app/store-review
@@ -13,11 +13,10 @@ from that version's README.
 
 - The app asks for a rating in the native prompt, `requestReview` of expo-store-review, after a
   moment that went well, such as a saved entry or a finished task.
-- It wants the three showings iOS allows a year spread over the year, not spent on three days in
-  a row.
+- It wants the three showings iOS allows a year spent while the person still opens the app.
 
-Call expo-store-review directly for a write-review link in Settings, through `storeUrl()`: a
-person opens it on purpose, and iOS does not limit it.
+A "Rate" row in Settings opens `reviewUrl()` of `@byarcadia-app/ui`, the App Store's write-review
+page: a person opens it on purpose, and iOS does not limit it.
 
 ## Set it up in an Expo Router app
 
@@ -34,20 +33,19 @@ never move one the app has.
    - the app's storage registry, and its analytics registry when it has one.
 2. Install with pnpm, as the Install section below shows. `expo-store-review` is a native module, so
    the development build needs a rebuild before it runs.
-3. Add an entry for the time of the last ask to the app's storage registry: a number or `null`,
-   `null` by default.
-4. Ask the owner which moments may ask: where the app calls the ask, and the rule `isEligible`
-   returns there. Pick a moment that went well, not launch. Ask too whether a person must have
-   opened the app on a few days first: that is `daysOpened`, with an array-of-strings entry in the
-   storage registry and a `watchDaysOpened()` call at launch, as [Days opened](references/days-opened.md#days-opened) shows.
-   When the days opened are the only rule, pass no `isEligible`.
+3. Add two entries to the app's storage registry: the last ask, `null` by default, and the days
+   opened, `[]` by default.
+4. Pick the moments by [The moment](references/asking.md#the-moment) and propose them to the owner:
+   where the app calls the ask, and the rule `isEligible` returns there, if any. Keep
+   `daysOpened.count` at 2 unless the owner wants to wait longer, and call `watchDaysOpened()` once
+   in the root layout.
 5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate. Pass
    `onError: captureException`, and with `@byarcadia-app/error-reporting` add the Package's five
    operations, as [Errors](#errors) lists them, to the app's list of operations.
 6. Wire `onAsked` to the app's analytics. With `@byarcadia-app/analytics`, the app's registry
    declares the event, or its allowlist drops it.
 7. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
-   development build, clear the stored time.
+   development build, clear the stored ask.
 
 <!-- README.md#install -->
 
@@ -75,16 +73,17 @@ pnpm expo install expo-store-review
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
-SDK's major follows the app's Expo SDK. It keeps the time of the last ask as an entry of the app's one
-storage registry, in epoch milliseconds. With `@byarcadia-app/storage`:
+SDK's major follows the app's Expo SDK. It keeps the last ask and the days it was opened as two
+entries of the app's one storage registry. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
-  storeReviewAskedAt: {
-    key: "@my-app/store-review-asked-at",
-    schema: z.number().nullable(),
+  daysOpened: { key: "@my-app/days-opened", schema: z.array(z.string()), default: [] },
+  lastStoreReviewAsk: {
+    key: "@my-app/last-store-review-ask",
+    schema: z.object({ at: z.number(), count: z.int().min(1) }).nullable(),
     default: null,
   },
 });
@@ -98,14 +97,23 @@ import { isAvailableAsync, requestReview } from "expo-store-review";
 import { track } from "@/infra/analytics";
 import { getStored, setStored } from "@/infra/storage";
 
-export const { askForStoreReviewIfDue } = createStoreReview({
+export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
   isAvailableAsync,
   requestReview,
   isEligible: () => getStored("savedPostCount") >= 3,
+  daysOpened: {
+    count: 2,
+    storage: {
+      read: () => getStored("daysOpened"),
+      write: (days) => {
+        setStored("daysOpened", [...days]);
+      },
+    },
+  },
   storage: {
-    read: () => getStored("storeReviewAskedAt"),
-    write: (at) => {
-      setStored("storeReviewAskedAt", at);
+    read: () => getStored("lastStoreReviewAsk"),
+    write: (ask) => {
+      setStored("lastStoreReviewAsk", ask);
     },
   },
   onAsked: () => {
@@ -114,7 +122,13 @@ export const { askForStoreReviewIfDue } = createStoreReview({
 });
 ```
 
-Call it from the tap that ends a good moment, then navigate. The prompt opens a second later, over
+Count the days the app is opened, once, in the root layout:
+
+```tsx
+useEffect(() => watchDaysOpened(), []);
+```
+
+Ask from the tap that ends a good moment, then navigate. The prompt opens a second later, over
 the next screen:
 
 ```tsx
@@ -128,8 +142,8 @@ const finish = () => {
 
 ## Topic files
 
-- [`references/asking.md`](references/asking.md): open it when the app calls `createStoreReview` or `askForStoreReviewIfDue`, asks why the prompt did not show, or tests the ask.
-- [`references/days-opened.md`](references/days-opened.md): open it when a person must have opened the app on a few days before the first ask.
+- [`references/asking.md`](references/asking.md): open it when the app picks the moment to ask, calls `createStoreReview` or `askForStoreReviewIfDue`, asks why the prompt did not show, or tests the ask.
+- [`references/days-opened.md`](references/days-opened.md): open it when the app wires `watchDaysOpened`, picks `count`, or asks which days count.
 
 <!-- README.md#errors -->
 
@@ -144,7 +158,7 @@ passes one straight to the other. It hears five operations:
 | `requestReview` | `requestReview` rejected    | not spent; next call asks   |
 | `write`         | `storage.write` threw       | spent; `onAsked` still runs |
 | `asked`         | `onAsked` threw             | spent                       |
-| `daysOpened`    | `daysOpened.storage` threw  | no ask involved             |
+| `daysOpened`    | recording a day threw       | not affected                |
 
 - A rejection from the SDK is the platform's answer, so without `onError` it is dropped, never
   rethrown. Nothing showed, so the next call asks.

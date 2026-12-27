@@ -31,6 +31,7 @@ it.
 | 6. keys                                                    | types each one                         | names the variable and where it goes      |
 | 7. the message and the voice                               | answers what is open, chooses a voice  | fills the message, writes the voices      |
 | 8. the look                                                | picks one of three directions          | draws them, records the choice            |
+| 9. the rating prompt                                       | nothing                                | files an issue for later                  |
 
 ## 1. Decide
 
@@ -172,6 +173,14 @@ Call `byarcadia-app-design` to choose the app's direction, `docs/design/directio
 the approved message, and the first Board starts from it.
 
 Done when the file holds the direction the dev picked.
+
+## 9. The rating prompt
+
+The app has no moment to ask for a rating at yet. File an issue in its repository, "Ask for a rating
+after the first repeated success", to do once the main action works: install
+`@byarcadia-app/store-review` and follow its skill, which holds the rules for the moment.
+
+Done when the issue exists.
 
 ## Done
 

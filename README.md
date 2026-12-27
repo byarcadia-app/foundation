@@ -44,7 +44,7 @@ versioned on its own.
 | [`reminders`](packages/reminders/README.md)             | local weekly reminders                       | [![npm](https://img.shields.io/npm/v/@byarcadia-app/reminders.svg)](https://www.npmjs.com/package/@byarcadia-app/reminders)             |
 | [`search`](packages/search/README.md)                   | text folded for search, matches marked       | [![npm](https://img.shields.io/npm/v/@byarcadia-app/search.svg)](https://www.npmjs.com/package/@byarcadia-app/search)                   |
 | [`storage`](packages/storage/README.md)                 | typed MMKV storage parsed with zod           | [![npm](https://img.shields.io/npm/v/@byarcadia-app/storage.svg)](https://www.npmjs.com/package/@byarcadia-app/storage)                 |
-| [`store-review`](packages/store-review/README.md)       | the store rating prompt, at most 3 a year    | [![npm](https://img.shields.io/npm/v/@byarcadia-app/store-review.svg)](https://www.npmjs.com/package/@byarcadia-app/store-review)       |
+| [`store-review`](packages/store-review/README.md)       | the store rating prompt, asked early         | [![npm](https://img.shields.io/npm/v/@byarcadia-app/store-review.svg)](https://www.npmjs.com/package/@byarcadia-app/store-review)       |
 | [`ui`](packages/ui/README.md)                           | screens, buttons and alerts on HeroUI Native | [![npm](https://img.shields.io/npm/v/@byarcadia-app/ui.svg)](https://www.npmjs.com/package/@byarcadia-app/ui)                           |
 
 ## Tools

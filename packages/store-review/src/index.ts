@@ -1,6 +1,7 @@
 export { createStoreReview } from "#src/ask/create-store-review.ts";
 export type {
   StoreReview,
+  StoreReviewAsk,
   StoreReviewConfig,
   StoreReviewStorage,
 } from "#src/ask/create-store-review.ts";

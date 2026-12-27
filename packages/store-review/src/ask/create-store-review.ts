@@ -1,14 +1,24 @@
 import { AppState } from "react-native";
 
-import { hasReachedCount, withDayOpened } from "#src/days-opened/days-opened.ts";
+import {
+  calendarDaysBetween,
+  hasReachedCount,
+  withDayOpened,
+} from "#src/days-opened/days-opened.ts";
 import type { DaysOpenedConfig } from "#src/days-opened/days-opened.ts";
 import { createReport } from "#src/errors/report-error.ts";
 import type { StoreReviewOperation } from "#src/errors/report-error.ts";
 
-/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
+/** The last ask: its time in epoch milliseconds, and how many asks went out with it, from 1. */
+export type StoreReviewAsk = {
+  at: number;
+  count: number;
+};
+
+/** Where the app keeps the last ask; `null` for none. */
 export type StoreReviewStorage = {
-  read: () => number | null;
-  write: (at: number) => void;
+  read: () => StoreReviewAsk | null;
+  write: (ask: StoreReviewAsk) => void;
 };
 
 export type StoreReviewConfig = {
@@ -23,15 +33,15 @@ export type StoreReviewConfig = {
   isEligible?: () => boolean;
   storage: StoreReviewStorage;
   /**
-   * The distinct days the app must have been opened before the first ask, checked before
-   * `isEligible`. `watchDaysOpened` records them.
+   * The distinct days the app must have been opened before the first ask, and again after each one,
+   * checked before `isEligible`. `watchDaysOpened` and each call that may ask record them.
    */
-  daysOpened?: DaysOpenedConfig;
+  daysOpened: DaysOpenedConfig;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
   /**
    * Called with each failure. Without it, a rejection from the SDK is dropped, and a throw from
-   * `storage.write` or `onAsked` is rethrown on a later task.
+   * `storage.write`, `onAsked` or `daysOpened.storage` is rethrown on a later task.
    */
   onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
@@ -41,7 +51,7 @@ export type StoreReview = {
   askForStoreReviewIfDue: () => void;
   /**
    * Counts today among the days the app was opened, now and at every return to the foreground,
-   * and returns the unsubscribe. It records nothing without `daysOpened`.
+   * and returns the unsubscribe.
    */
   watchDaysOpened: () => () => void;
 };
@@ -49,22 +59,52 @@ export type StoreReview = {
 /** Never inside the tap that calls it: StoreKit and Expo both say not to ask from a button. */
 const ASK_DELAY_MS = 1000;
 
-/** 3 × 122 = 366, so no 365-day window holds more than the three showings iOS allows. */
-const DAYS_BETWEEN_ASKS = 122;
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** The calendar days from the first ask to the second, and from the second to the third (ADR 0023). */
+const DAYS_TO_NEXT_ASK = [3, 7];
+/** From the third ask on: iOS caps the showings itself and never says whether one was shown. */
+const DAYS_BETWEEN_LATER_ASKS = 30;
 
-const NO_OP = () => {};
+function isGapOver(lastAsk: StoreReviewAsk, now: Date): boolean {
+  const gap = DAYS_TO_NEXT_ASK[lastAsk.count - 1] ?? DAYS_BETWEEN_LATER_ASKS;
+  return calendarDaysBetween(new Date(lastAsk.at), now) >= gap;
+}
 
-/** Asks for a store rating at most once in 122 days, keeping the time of the last ask in the app. */
+/**
+ * Asks for a store rating while a person is still new to the app: the second ask 3 days after the
+ * first, the third 7 days later, then every 30 days. The app keeps the last ask.
+ */
 export function createStoreReview(config: StoreReviewConfig): StoreReview {
-  // The time of the last ask this factory made: once the prompt returned the ask is spent, even when
-  // the app's storage cannot keep it.
-  let askedAt: number | null = null;
+  // The last ask this factory made: once the prompt returned the ask is spent, even when the app's
+  // storage cannot keep it.
+  let ownAsk: StoreReviewAsk | null = null;
   const report = createReport(config);
 
-  const isDue = (now: number) => {
-    const { daysOpened } = config;
-    if (daysOpened && !hasReachedCount(daysOpened.storage.read(), daysOpened.count)) {
+  const readLastAsk = (): StoreReviewAsk | null => {
+    const stored = config.storage.read();
+    return ownAsk && (!stored || ownAsk.at > stored.at) ? ownAsk : stored;
+  };
+
+  /** Counts the day of `now` and returns the days; a throwing read reaches the caller. */
+  const recordDayOpened = (now: Date, lastAsk: StoreReviewAsk | null): readonly string[] => {
+    const { count, storage } = config.daysOpened;
+    const days = storage.read();
+    const next = withDayOpened(days, now, { count, lastAskedAt: lastAsk?.at ?? null });
+
+    if (next !== days) {
+      try {
+        storage.write(next);
+      } catch (cause) {
+        report(cause, "daysOpened");
+      }
+    }
+
+    return next;
+  };
+
+  const isDue = (now: Date, lastAsk: StoreReviewAsk | null) => {
+    // Recorded here too, so an app that never calls `watchDaysOpened` still reaches the count.
+    const days = recordDayOpened(now, lastAsk);
+    if (!hasReachedCount(days, config.daysOpened.count, lastAsk?.at ?? null)) {
       return false;
     }
 
@@ -72,12 +112,11 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       return false;
     }
 
-    const lastAskedAt = Math.max(config.storage.read() ?? -Infinity, askedAt ?? -Infinity);
-    return now - lastAskedAt >= DAYS_BETWEEN_ASKS * DAY_MS;
+    return !lastAsk || isGapOver(lastAsk, now);
   };
 
   // `ask` runs inside a timer, so nothing in it may reject.
-  const ask = async (calledAt: number) => {
+  const ask = async (next: StoreReviewAsk) => {
     if (AppState.currentState !== "active") {
       return;
     }
@@ -100,9 +139,9 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
     }
 
     // The ask is spent: the prompt returned, whatever the app's storage and `onAsked` do next.
-    askedAt = calledAt;
+    ownAsk = next;
     try {
-      config.storage.write(calledAt);
+      config.storage.write(next);
     } catch (cause) {
       report(cause, "write");
     }
@@ -119,41 +158,39 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
   let isAskPending = false;
 
   const askForStoreReviewIfDue: StoreReview["askForStoreReviewIfDue"] = () => {
-    const calledAt = Date.now();
-    if (isAskPending || !isDue(calledAt)) {
+    if (isAskPending) {
       return;
     }
 
+    const now = new Date();
+    const lastAsk = readLastAsk();
+    if (!isDue(now, lastAsk)) {
+      return;
+    }
+
+    const next: StoreReviewAsk = { at: now.getTime(), count: (lastAsk?.count ?? 0) + 1 };
+
     isAskPending = true;
     setTimeout(() => {
-      void ask(calledAt).finally(() => {
+      void ask(next).finally(() => {
         isAskPending = false;
       });
     }, ASK_DELAY_MS);
   };
 
-  const recordDayOpened = (daysOpened: DaysOpenedConfig) => {
+  const recordToday = () => {
     try {
-      const days = daysOpened.storage.read();
-      const next = withDayOpened(days, new Date(), daysOpened.count);
-      if (next !== days) {
-        daysOpened.storage.write(next);
-      }
+      recordDayOpened(new Date(), readLastAsk());
     } catch (cause) {
       report(cause, "daysOpened");
     }
   };
 
   const watchDaysOpened: StoreReview["watchDaysOpened"] = () => {
-    const { daysOpened } = config;
-    if (!daysOpened) {
-      return NO_OP;
-    }
-
-    recordDayOpened(daysOpened);
+    recordToday();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
-        recordDayOpened(daysOpened);
+        recordToday();
       }
     });
 

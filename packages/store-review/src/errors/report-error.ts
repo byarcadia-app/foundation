@@ -2,7 +2,7 @@ import type { StoreReviewConfig } from "#src/ask/create-store-review.ts";
 
 /**
  * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
- * `onAsked`, or the app's `daysOpened.storage` while it records a day.
+ * `onAsked`, or the app's storage while the Package records a day.
  */
 export type StoreReviewOperation =
   | "isAvailable"
@@ -22,7 +22,7 @@ function rethrowLater(cause: unknown): void {
 
 /**
  * Hands each failure to `onError`. Without it, the SDK's failure is the platform's answer, not the
- * app's bug, and is dropped; a throw from the app's own `storage.write` or `onAsked` is rethrown.
+ * app's bug, and is dropped; a throw from the app's own storage or `onAsked` is rethrown.
  */
 export function createReport(
   config: Pick<StoreReviewConfig, "onError">,

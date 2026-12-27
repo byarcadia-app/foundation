@@ -3,21 +3,26 @@ type DaysOpenedStorage = {
   read: () => readonly string[];
   write: (days: readonly string[]) => void;
 };
-/** The days the app must have been opened before the first ask. */
+/** The days the app must have been opened before each ask, counted anew after every ask. */
 type DaysOpenedConfig = {
-  /** How many distinct days earn the first ask. The stored list stops growing at it. */
+  /** How many distinct days earn an ask; 2 keeps the first ask off the day of the install. */
   count: number;
   storage: DaysOpenedStorage;
 };
 /**
  * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
- * `onAsked`, or the app's `daysOpened.storage` while it records a day.
+ * `onAsked`, or the app's storage while the Package records a day.
  */
 type StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked" | "daysOpened";
-/** Where the app keeps the time of the last ask, in epoch milliseconds; `null` for none. */
+/** The last ask: its time in epoch milliseconds, and how many asks went out with it, from 1. */
+type StoreReviewAsk = {
+  at: number;
+  count: number;
+};
+/** Where the app keeps the last ask; `null` for none. */
 type StoreReviewStorage = {
-  read: () => number | null;
-  write: (at: number) => void;
+  read: () => StoreReviewAsk | null;
+  write: (ask: StoreReviewAsk) => void;
 };
 type StoreReviewConfig = {
   /** `isAvailableAsync` from expo-store-review: `false` on TestFlight and without the Play Store. */
@@ -31,15 +36,15 @@ type StoreReviewConfig = {
   isEligible?: () => boolean;
   storage: StoreReviewStorage;
   /**
-   * The distinct days the app must have been opened before the first ask, checked before
-   * `isEligible`. `watchDaysOpened` records them.
+   * The distinct days the app must have been opened before the first ask, and again after each one,
+   * checked before `isEligible`. `watchDaysOpened` and each call that may ask record them.
    */
-  daysOpened?: DaysOpenedConfig;
+  daysOpened: DaysOpenedConfig;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
   /**
    * Called with each failure. Without it, a rejection from the SDK is dropped, and a throw from
-   * `storage.write` or `onAsked` is rethrown on a later task.
+   * `storage.write`, `onAsked` or `daysOpened.storage` is rethrown on a later task.
    */
   onError?: (cause: unknown, context: {
     operation: StoreReviewOperation;
@@ -50,10 +55,13 @@ type StoreReview = {
   askForStoreReviewIfDue: () => void;
   /**
    * Counts today among the days the app was opened, now and at every return to the foreground,
-   * and returns the unsubscribe. It records nothing without `daysOpened`.
+   * and returns the unsubscribe.
    */
   watchDaysOpened: () => () => void;
 };
-/** Asks for a store rating at most once in 122 days, keeping the time of the last ask in the app. */
+/**
+ * Asks for a store rating while a person is still new to the app: the second ask 3 days after the
+ * first, the third 7 days later, then every 30 days. The app keeps the last ask.
+ */
 export declare function createStoreReview(config: StoreReviewConfig): StoreReview;
-export type { DaysOpenedConfig, DaysOpenedStorage, StoreReview, StoreReviewConfig, StoreReviewOperation, StoreReviewStorage };
+export type { DaysOpenedConfig, DaysOpenedStorage, StoreReview, StoreReviewAsk, StoreReviewConfig, StoreReviewOperation, StoreReviewStorage };
