@@ -208,7 +208,8 @@ and keeps what a copy cannot do, saying for each step what the dev does and what
 - name, bundle id, analytics or none, how the app earns, and widgets and a Live Activity;
 - the machine's agent config (`dw-sdlc setup`) and the remote repository;
 - the EAS project, Sentry, PostHog, RevenueCat and the keys, which the dev types and the agent never
-  asks for.
+  asks for;
+- the app's message and its voice, through `byarcadia-app-copy`, before the first screen is drawn.
 
 The App Store side is `byarcadia-app-release`, once the design is approved.
 

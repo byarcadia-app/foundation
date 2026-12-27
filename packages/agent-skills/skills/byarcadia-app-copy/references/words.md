@@ -45,7 +45,8 @@ The voice stays the same through the app. How much of it shows depends on the mo
 - It answers what the person wants to know at that place, and says one thing.
 - It keeps every `{{placeholder}}`, tag and line break that carries meaning, and reads well for each
   value and each plural form.
-- It uses the app's one word for each thing, and Apple's name for what belongs to iOS.
+- It uses the app's one word for each thing, and Apple's name, in that language, for what belongs to
+  iOS, such as Settings or Face ID.
 - It fits: a button, a tab, a row label and a widget are short in every language. In the listing,
   `pnpm bascripts store listing --stats` prints how much of Apple's limit each field uses; where it
   cannot run, count the field yourself: the keywords in UTF-8 bytes, every other field in characters.

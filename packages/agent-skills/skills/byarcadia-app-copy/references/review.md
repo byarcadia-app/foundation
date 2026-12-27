@@ -33,10 +33,11 @@ a surface the others have is noted for the answer.
 ## 2. Check the promises
 
 A promise is a text that says what the app does, holds, costs or leaves out: a feature, a number, a
-price, a trial, "works offline", "no account", "no tracking". List each one in the source language,
-on the surfaces under review, and look for what makes it true: the spec says what is meant, and only
-the code, the app config or `store/pricing/prices.json` shows that it is so. A feature with a ticket
-and no code is not in the app.
+price, a trial, "works offline", "no account", "no tracking". So is a text deep in the app that says
+what is going on or comes next: "a few seconds left", "it won't start over", "you can undo this".
+List each one in the source language, on the surfaces under review, and look for what makes it true:
+the spec says what is meant, and only the code, the app config or `store/pricing/prices.json` shows
+that it is so. A feature with a ticket and no code is not in the app.
 
 A promise that is true only in part is false when a person who believed it would be let down. For
 each false one, write the replacement in the source language now, and hold it to the same test.
@@ -60,15 +61,16 @@ Start one fresh agent, and give it:
 - the promises of step 2 with their verdicts and replacements;
 - the path of [`product-reviewer.md`](product-reviewer.md), to read first.
 
-Check its rows by step 5. Put each false promise of the source ahead of them as a row of its own, and
-number them all `p-1`, `p-2`. This is the **product table**.
+Check its rows by step 5: fifteen at most. Put each false promise of the source ahead of them, as a
+row of its own beside the fifteen, and number them all `p-1`, `p-2`. This is the **product table**.
 
 - **The dev asked for the review**: show the product table by step 6 and ask which rows to apply.
   Apply them to the source language by step 7, then go on with step 4. With no row, go straight on.
-- **Another skill asked, or the dev wants one answer**: go on at once. The source language's reviewer
-  reads every text, and the proposals of the product table too: a defect in one is mended in its own
-  row. In the other Locales the texts with such a row wait, and get their language review in step 7,
-  once the dev has decided.
+- **Another skill asked, or the dev wants one answer**: go on at once. The source language's
+  reviewer reads every text, and the proposals of the product table too: a defect in one is mended
+  in its own row. In the other Locales the texts with a row of the product reviewer wait, and get
+  their language review in step 7, once the dev has decided. A false promise does not wait: each
+  Locale answers it with the replacement of step 2.
 
 Done when each row is checked, and the dev has answered or the texts that wait are listed.
 
@@ -105,8 +107,9 @@ holds to "A row" of the file its reviewer read. A row that fails is mended or go
 
 Across the Locales:
 
-- A defect of the source text has a full row in each Locale that shares it. The proposals say the
-  same thing in each language, and the reason names the source's row.
+- A defect of the source text has a full row in each Locale that shares it, unless the text waits by
+  step 3. The proposals say the same thing in each language, and the reason names the source's row.
+- A false promise of the source has its row in the product table, and none in the source language's own.
 - Where two Locales draw one string, their rows say that they are applied together.
 - Where the same words stand in more places, such as a Board, another surface or a product doc, the
   row's "where" names each one, a Locale outside the review included, so the dev agrees to them all.
@@ -130,8 +133,9 @@ names it and how many texts were read:
   dev who does not read that Locale can still judge it.
 - A false promise has a choice: the proposal is a text that holds to the test of step 2, and the
   reason says what is missing in the app.
-- A text too long for a cell, such as a description, has its changed sentences in the row and the whole
-  new text in a block under the table.
+- A text too long for a cell, such as a description, has one row per passage, so the dev can take one
+  and leave another, and the whole new text in a block under the table.
+- A row whose proposal still lacks a fact only the dev knows is a question, below the tables.
 - A Locale with no defect gets its heading and one line that says so.
 
 Above the tables, when the app does not yet do the thing it is for: one line that says so. No

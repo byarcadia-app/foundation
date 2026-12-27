@@ -32,8 +32,7 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
 - **Meaning**: a text that says more, less or something other than the source.
 - **One word for one thing**: list the app's recurring terms, each with every word used for it,
   across the app, the listing and the images, those given only for their terms included. Two words
-  for one thing is a row, and so is one word for two. What belongs to iOS, such as Settings or Face
-  ID, takes Apple's name in that language.
+  for one thing is a row, and so is one word for two.
 - **Clarity on the screen**: the person has only the screen. A text that cannot be understood there,
   or that breaks a rule of `words.md` on buttons, errors and steps that take something away. An
   instruction is followed on its screen, step by step: does each step make sense there?
@@ -41,9 +40,9 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
   message.
 - **Length where space is short**: a text that does not fit by `words.md`, or a caption that takes
   more lines than the source's.
-- **Promises**: a false one from your list that your Locale makes too, with the given replacement in
-  your language, and any your Locale adds or makes stronger than the source. Check an added one
-  against the code.
+- **Promises**: a false one from your list that your Locale makes too (the source language's own are
+  settled already), with the given replacement in your language, and any your Locale adds or makes
+  stronger than the source. Check an added one against the code.
 
 The keywords field is a list for the search index, not prose. Report a misspelt word, one the field,
 the name or the subtitle already holds, and a list left in another language. Which keywords to aim
@@ -54,9 +53,10 @@ for is another job.
 A row is a defect with a reason a colleague would accept. A wording you would merely have chosen
 yourself is not one: each such row costs the dev a decision and hides the real ones.
 
-One text has one row, however many defects it has. The plural forms of one key share a row, and so
-do texts with the same words. The proposal is the whole new text, ready to paste, and fits its place
-by `words.md`. When the defect sits in the source text, say so in the reason.
+One text has one row, however many defects it has; a long field, such as a description, has one per
+passage. The plural forms of one key share a row, and so do texts with the same words. The proposal
+is the whole new text, ready to paste, and fits its place by `words.md`. When the defect sits in the
+source text, say so in the reason.
 
 A text whose source has changed takes a row too: its proposal says in your language what the new
 source says, and the reason is "the source changed".

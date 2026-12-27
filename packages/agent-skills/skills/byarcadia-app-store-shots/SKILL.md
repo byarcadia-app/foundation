@@ -184,7 +184,9 @@ set of each Locale side by side in store order, the same row at 160 px wide, and
 at the end. Open it for them. Beside it, give the tables of `byarcadia-app-copy` and anything you
 are unsure of, and ask two things: which rows to apply, and whether they approve the images.
 
-Apply the agreed rows on the Board, then go through steps 4 and 5 again and show what changed. Only
+Have `byarcadia-app-copy` apply the agreed rows on the Board and review the texts that waited for the
+dev's decision. Then go through steps 4 and 5 again, the words only where one changed since, and show
+what changed. Only
 the dev's yes to the images as they now are is an approval: a yes to the storyboard, to an earlier
 export or to one language covers nothing else.
 

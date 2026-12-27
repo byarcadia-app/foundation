@@ -2,9 +2,10 @@
 
 ## 1. Read before you write
 
-- **The message.** With none approved, settle it first by [`message.md`](message.md); a single label or
-  a small correction does not wait for it. Its four texts show the voice, and may be used as they are
-  where they still hold. Write around a field that is open, and ask.
+- **The message.** With none approved, settle it first by [`message.md`](message.md); a single label
+  or a small correction does not wait for it. With no dev at hand to approve it, write in the voice
+  you would take, and say so. Its four texts show the voice, and may be used as they are where they
+  still hold. Write around a field that is open, and ask.
 - **The place.** The screen's spec, its Board, its Screen States and the texts before and after it.
 - **What the texts state**, checked in the code or, for a screen not built yet, in the spec. Leave out
   what the spec itself calls unsure. Words the spec or a Board already has are a draft: say where yours
@@ -26,8 +27,8 @@ screen in front of you.
 - **A screen** has a text for each Screen State it draws.
 - **A paywall** opens on what the person gets for the thing they were just doing. Price, length and
   renewal are said once and plainly.
-- **A listing** says in its first lines what the app is, for whom, and what is free and what is paid:
-  the rest is folded away. The name, the subtitle and the keywords are chosen by `byarcadia-app-release`.
+- **A listing** opens on what the app is and for whom, then on what is free and what is paid: the
+  store folds the rest away. The name, the subtitle and the keywords are chosen by `byarcadia-app-release`.
 - **A store image** has one headline with one idea, read at the size of a thumbnail.
 
 Where you hesitate between two, show both and say what each gains. More than two leaves the work to

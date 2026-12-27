@@ -6,10 +6,9 @@ have reviewers of their own. You only read: propose, and leave every file as it 
 ## Read
 
 1. [`words.md`](words.md), the rules every app shares.
-2. The app's message, before any text under review. With none, write it down yourself from the brief,
-   the spec and the glossary, field by field: what it is, for whom and in which moment, what they do
-   today instead, what is true here and not of the usual rival with its proof, the first objection,
-   the honest limit, who speaks and how. Leave what they do not answer open.
+2. The app's message, before any text under review. With none approved, fill its fields yourself by
+   step 1 of [`message.md`](message.md), with who speaks and how the texts sound now, and leave open
+   what the sources do not answer.
 3. All the texts, as one piece, in the order a person meets them: the listing, the store images, the
    introduction, the first use, the paywall, the rest of the app.
 4. Where a text is shown, by its key in `src/`, whenever its words alone do not say.
@@ -43,10 +42,11 @@ a loss that few would meet is no row, and a proposal that grows a short text has
 Most apps that come here have been reviewed before. Few rows, or none, is a good answer: a list
 filled up to the limit hides the rows that count.
 
-One text has one row, and one cause that shows in many texts is one row that names them all. The
-proposal is the whole new text, held to "A text that fits its place" in `words.md`. It adds no fact,
-number or promise that you did not find in the message, the spec or the code. When only the dev knows
-the fact, the proposal says which one is missing. When the mend is a new text, name the place for it.
+One text has one row, a long field one per passage, and one cause that shows in many texts is one
+row that names them all. The proposal is the whole new text, held to "A text that fits its place" in
+`words.md`. It adds no fact, number or promise that you did not find in the message, the spec or the
+code. When only the dev knows the fact, the proposal says which one is missing. When the mend is a
+new text, name the place for it.
 
 ## Answer
 

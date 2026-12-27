@@ -36,7 +36,7 @@ same four texts in two or three voices, by [`words.md`](words.md):
 1. the first page of the introduction, title, text and button;
 2. an empty state, title, text and button;
 3. an error;
-4. the paywall: headline, up to three benefits, the button and the note. An app that sells nothing
+4. the offer, on the paywall: headline, up to three benefits, the button and the note. An app that sells nothing
    writes three texts.
 
 Each voice is a different idea of who is talking to this reader, such as someone who does the same
@@ -50,8 +50,9 @@ Put each through two tests:
 
 - **Nine other apps.** Put the app's name out of sight. A voice that would suit nine apps of other
   kinds is not one yet: bring in the reader's things, their moment and what they fear.
-- **Mixed up.** Take the first two texts of every voice without their headings. Where you cannot tell
-  whose a text is, move the voices apart or drop one.
+- **Mixed up.** Give the first two texts of every voice, shuffled and without their names, to a fresh
+  agent with one line on each voice. Where it cannot sort them, move the voices apart or drop one.
+  Where you cannot start an agent, sort them yourself.
 
 Done when each voice left has passed both.
 
