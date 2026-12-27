@@ -5,6 +5,8 @@ import type { ThemeName, Uniwind as RealUniwind, useUniwind as realUseUniwind } 
 
 import type { ColorScheme, GlassViewProps } from "#src/index.ts";
 
+import { resetAfterEachTest } from "./stand-in-reset.ts";
+
 export type SystemScheme = "light" | "dark";
 
 let systemScheme: SystemScheme = "light";
@@ -100,6 +102,10 @@ export function launchUniwind(scheme: SystemScheme): void {
   variables = { light: {}, dark: {} };
   listeners.clear();
 }
+
+resetAfterEachTest(() => {
+  launchUniwind("light");
+});
 
 /** The person switches the system appearance; React Native reports it unless the app forces one. */
 export function setSystemScheme(scheme: SystemScheme): void {

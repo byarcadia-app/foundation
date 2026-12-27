@@ -8,6 +8,7 @@ import type {
 } from "react-native-safe-area-context";
 
 import { View } from "./react-native.tsx";
+import { resetAfterEachTest } from "./stand-in-reset.ts";
 
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -17,6 +18,10 @@ let insets: EdgeInsets = NO_INSETS;
 export function setDeviceInsets(next: Partial<EdgeInsets>): void {
   insets = { ...NO_INSETS, ...next };
 }
+
+resetAfterEachTest(() => {
+  insets = NO_INSETS;
+});
 
 export const useSafeAreaInsets: typeof realUseSafeAreaInsets = () => insets;
 

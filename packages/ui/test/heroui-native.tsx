@@ -10,6 +10,8 @@ import { createContext, useContext } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
+import { resetAfterEachTest } from "./stand-in-reset.ts";
+
 export type RenderedButton = {
   /** HeroUI's own type: the stand-in keeps what it is given, and HeroUI reads it. */
   animation?: ButtonRootProps["animation"];
@@ -407,3 +409,9 @@ function ToastAction({
 
 export const Toast: typeof ToastRoot & { Title: typeof ToastTitle; Action: typeof ToastAction } =
   Object.assign(ToastRoot, { Title: ToastTitle, Action: ToastAction });
+
+resetAfterEachTest(() => {
+  renderedButtons.length = 0;
+  renderedPressableFeedbacks.length = 0;
+  renderedProviderConfigs.length = 0;
+});
