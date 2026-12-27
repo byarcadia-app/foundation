@@ -1,10 +1,10 @@
 # Choose the app's direction
 
-A direction is one idea of how this app looks and behaves, taken from its subject and carried
-through its screens. The dev picks one of three by looking, before the first Board, and
+A direction is one idea of how this app looks and behaves, taken from its subject and carried through
+its screens. The dev picks one of three by looking, before the first Board, and
 `docs/design/direction.md` keeps the choice. An app from the Starter has that file as an open
-template. For an app without one, take the shape of [the
-Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/docs/design/direction.md).
+template. For an app without one, take the shape of
+[the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/docs/design/direction.md).
 
 Only a new app, or a change of the whole look the dev asks for, draws directions. An app that has
 its look in its Boards, with the file missing or open, goes to [the last
@@ -35,10 +35,12 @@ curl -sG https://itunes.apple.com/search -d entity=software -d limit=25 -d count
 1. Search the store of the app's first country, with two or three terms a person would type for the
    job.
 2. Pick six to nine rivals by what each `description` says the app does. The number of ratings picks
-   the famous neighbours instead, such as recipe apps for one that times a dough.
-3. Save the `description` and the `screenshotUrls` of each to a temporary folder, with the
-   `320x480bb` in the address raised to `600x1300bb`, and open every picture. They belong to their
-   makers and stay in that folder: no repository, issue, pull request or published page holds one.
+   the famous neighbours instead, such as recipe apps for one that times a dough. With fewer
+   than six, take those there are.
+3. Save the `description` and the `screenshotUrls` of each to a temporary folder, and open every
+   picture. The last part of an address is its size, such as `320x480bb`: ask for `600x1300bb`. The
+   pictures belong to their makers and stay in that folder: no repository, issue, pull request or
+   published page holds one.
 
 Then write down, each with the rival and the number of the picture it comes from:
 
@@ -49,17 +51,17 @@ Then write down, each with the rival and the number of the picture it comes from
   picture shows it or only the description says it;
 - **the strongest look**: the one rival a person would know again, and by what.
 
-With no network, write the usual screens from memory, and say so at the top of the page the dev
-reads.
+With no network, write the usual screens from memory, and say so at the top of the page of step 4:
+this step is then done, and no idea counts as free of rivals.
 
 Done when every picture was opened, and each line cites one, cites a description or says "not seen".
 
 ## 3. Plan three layouts
 
-Each direction starts from one **constraint** of the subject's world, something its things cannot
-help doing, turned into **behaviour** of the screen. A paper ticket is punched once, so a used one
-stays in the pile with its hole and nothing needs a "used" label. The look of the material, such as
-paper, wood or enamel, is no constraint: it changes the surface and leaves the layout as it was.
+Each direction starts from one **constraint** of the subject's world, something its things cannot help
+doing, turned into **behaviour** of the screen. A paper ticket is punched once, so a used one stays in
+the pile with its hole and nothing needs a "used" label. The look of the material, such as paper,
+wood or enamel, is no constraint: it changes the surface and leaves the layout as it was.
 
 Hold each idea against what is taken. One a rival has gives way to another constraint, or stays with
 the reason it is still the right one here, which the dev will read. What the brief asks for, such as
@@ -77,9 +79,8 @@ The most ordinary list is the one that would look the same in any app, such as a
 items. It is where a direction usually gets lost, so the constraint shapes its rows too: their
 height, their order, the space between them or what stands beside them says something about the data.
 
-The first page of the introduction says what the app is. The constraint decides where its picture
-and its words stand and which comes first, and the picture may be the whole page. The button stays
-pinned.
+The first page of the introduction says what the app is. The constraint decides where its picture and
+its words stand and which comes first, and the picture may be the whole page. The button stays pinned.
 
 **The largest text** is where a bold layout breaks: narrow columns, words set sideways and blocks as
 tall as an hour have no room to grow. The last column says what gives way there, such as columns that
@@ -92,7 +93,8 @@ the usual screen, get another constraint. One exception: a usual screen that is 
 this subject may stay in one direction, with the reason the dev will read. A usual screen "not seen"
 is compared with nothing.
 
-Done when every row differs between the three, and from the usual screen or has that reason.
+Done when every row differs between the three, and from each usual screen that was seen, or has that
+reason, and every idea a rival has carries its own.
 
 ## 4. Draw them
 
@@ -133,32 +135,33 @@ give it:
   overview, the agent compares the three with each other and with the rivals, and its answer says
   so.
 
-It returns two tables. One says what repeats, between which screens, in ground, accent, type, layout
-or introduction, and what breaks the left column of the table. The other names, for each of the nine
-screens, the closest rival, its picture, and in what it is close: idea, layout, type or colour. Under
-it stands the direction closest to a rival as a whole.
+It returns two tables, and every line of your notes on the rivals that a picture or a description
+contradicts. One table says what repeats, between the three and with the usual screens, in ground,
+accent, type, layout or introduction, and what breaks the left column of the table. The other names,
+for each of the nine screens, the closest rival, its picture, and in what it is close: idea, layout,
+type or colour. Under it stands the direction closest to a rival as a whole.
 
 Mend every break, and a repeat between the three, or with a usual screen that has no reason to stay,
-and correct what you wrote down of the rivals. Then the same agent looks once more at the changed
-screens: a mend can bring one closer to a rival. Put the rest to the dev, beside the directions.
-Where you cannot start an agent, tell the dev that nobody fresh has looked.
+and correct those notes. Then the same agent looks once more at the changed screens: a mend can
+bring one closer to a rival. Put the rest to the dev, beside the directions. Where you cannot start
+an agent, tell the dev that nobody fresh has looked.
 
 Done when every row is mended or stands in what the dev reads.
 
 ## 6. The dev picks
 
-Add to the page what the fresh agent found and is still there, and the rivals: the name of each, what
-is taken, and the usual screens with their pictures cited. Beside each direction stands what a rival
-already has of it, and which rival.
+Add to the page what the fresh agent found and is still there, and the rivals: the name of each,
+what is taken, and the usual screens with their pictures cited. Beside each direction stands what a
+rival already has of it, which rival, and why it stays.
 
-Then open it for the dev, and recommend one direction, with its reason, its risk and what a rival
-already has. When it is the one closest to a rival, say so and why it still wins. The dev may take
-one, take a part from another or send all three back. A mix that changes a layout is drawn before it
-is chosen.
+Then open it for the dev, and recommend one direction, with its reason and its risk. When it is the
+one closest to a rival, say so and why it still wins. The dev may take one, take a part from another
+or send all three back. A mix that changes a layout is drawn before it is chosen.
 
-Then write `docs/design/direction.md`: what is true of this app alone, the chosen direction with
-what it decides and what a rival has of it, and each rejected one with the dev's reason in their
-words. Ask for a reason they did not give, and leave it `_Open_` when there is none.
+Then write `docs/design/direction.md`: what is true of this app alone, the usual screen, the chosen
+direction with what it decides and what a rival already has of it, and each rejected one with the
+dev's reason in their words. Ask for a reason they did not give, and leave it `_Open_` when there is
+none.
 
 With no dev at hand, return the page with the recommendation on it, and leave the file as it is.
 
