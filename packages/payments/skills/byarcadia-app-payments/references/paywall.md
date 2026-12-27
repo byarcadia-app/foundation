@@ -50,17 +50,19 @@ or the rescue paywall, which offers one discounted package: the annual plan or a
 ```tsx
 const { monthlyOffer, annualOffer, rescueOffer } = useOfferings();
 
-const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurchasePackage } =
-  usePaywall({
-    variant: "main",
-    monthlyOffer,
-    annualOffer,
-    termsUrl: "https://example.com/terms",
-    privacyUrl: "https://example.com/privacy",
-  });
+const legalLinks = {
+  termsUrl: "https://example.com/terms",
+  privacyUrl: "https://example.com/privacy",
+};
 
-const rescue = usePaywall({ variant: "rescue", rescueOffer });
+const { subscriptionType, isPurchasing, handleSubscriptionTypeChange, handlePurchasePackage } =
+  usePaywall({ variant: "main", monthlyOffer, annualOffer, ...legalLinks });
+
+const rescue = usePaywall({ variant: "rescue", rescueOffer, ...legalLinks });
 ```
+
+What the paywall has to show, such as the amount billed and the trial's terms, is in the Paywall
+section of the `byarcadia-app-design` skill.
 
 | option                        | meaning                                                                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -68,7 +70,7 @@ const rescue = usePaywall({ variant: "rescue", rescueOffer });
 | `monthlyOffer`, `annualOffer` | `"main"`: the plans from `useOfferings`; a purchase resolves `"failed"` while the chosen plan has no offer              |
 | `rescueOffer`                 | `"rescue"`: the package to sell, `rescueOffer` or `rescueLifetimeOffer`; a purchase resolves `"failed"` until it is set |
 | `onClose`                     | the close button was pressed                                                                                            |
-| `termsUrl`, `privacyUrl`      | opened with `Linking.openURL` by `handleTermsPress` and `handlePrivacyPress`                                            |
+| `termsUrl`, `privacyUrl`      | required, as Apple wants both in the app; `handleTermsPress` and `handlePrivacyPress` open them with `Linking.openURL`  |
 
 | field                                              | meaning                                                                                  |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -76,11 +78,10 @@ const rescue = usePaywall({ variant: "rescue", rescueOffer });
 | `handlePurchasePackage`                            | buys the chosen plan, or the rescue package; resolves a `PurchaseOutcome`                |
 | `handleRestorePurchases`                           | restores, with the source `"paywall"` or `"rescue_paywall"`; resolves a `RestoreOutcome` |
 | `handleClosePress`                                 | calls `onClose`                                                                          |
-| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl` when set                                                |
+| `handleTermsPress`, `handlePrivacyPress`           | open `termsUrl` and `privacyUrl`                                                         |
 | `subscriptionType`, `handleSubscriptionTypeChange` | `"main"` only: the chosen plan, `"annual"` at first, and the call that picks             |
 
-Each handler tracks its event before it acts, a legal link's event even without its URL, and every
-event carries `is_rescue_offer`. A purchase and a restore are `usePurchaseFlow`'s: the outcome and
+Each handler tracks its event before it acts, and every event carries `is_rescue_offer`. A purchase and a restore are `usePurchaseFlow`'s: the outcome and
 the events are the ones it names, and the paywall adds no callback for them. A purchase with no offer
 for the chosen plan resolves `"failed"` with no store call, event or `onError`. The rescue paywall
 names its plan from the package's type: `"rescue"` for an `ANNUAL` package, `"rescue_lifetime"` for

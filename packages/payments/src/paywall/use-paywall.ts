@@ -11,8 +11,10 @@ type SubscriptionType = "monthly" | "annual";
 
 type SharedPaywallOptions = {
   onClose?: () => void;
-  termsUrl?: string;
-  privacyUrl?: string;
+  /** The Terms of Use: Apple wants both links in an app that sells a subscription. */
+  termsUrl: string;
+  /** The Privacy Policy. */
+  privacyUrl: string;
 };
 
 /** The main paywall: a monthly and an annual plan to pick from. */
@@ -98,16 +100,12 @@ export function usePaywall(
 
   const handleTermsPress = () => {
     onTrackEvent("paywall_terms_pressed", screen);
-    if (termsUrl) {
-      void Linking.openURL(termsUrl);
-    }
+    void Linking.openURL(termsUrl);
   };
 
   const handlePrivacyPress = () => {
     onTrackEvent("paywall_privacy_pressed", screen);
-    if (privacyUrl) {
-      void Linking.openURL(privacyUrl);
-    }
+    void Linking.openURL(privacyUrl);
   };
 
   const actions: PaywallActions = {

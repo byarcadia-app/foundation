@@ -15,7 +15,7 @@ The full prices go in `store/pricing/prices.json` and the cheaper ones in `store
 
 ## The paywall
 
-The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app. `usePaywall` closes and opens a link only with the `onClose`, `termsUrl` and `privacyUrl` it is given.
+The app has no paywall: draw its Board first (`docs/agents/workflow.md`). A price on it is the `product.priceString` of its offer, never a text of the app. `usePaywall` needs `termsUrl` and `privacyUrl`, and closes only with the `onClose` it is given.
 
 The main paywall:
 

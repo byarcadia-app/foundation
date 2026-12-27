@@ -43,6 +43,8 @@ async function renderPaywall(callbacks: Callbacks) {
         variant: "main",
         annualOffer: annualPackage(),
         monthlyOffer: monthlyPackage(),
+        termsUrl: "https://example.com/terms",
+        privacyUrl: "https://example.com/privacy",
       }),
     }),
     { callbacks },
@@ -150,7 +152,7 @@ describe("a hook used outside PaymentsProvider", () => {
   const hooks: [string, () => void][] = [
     ["useOfferings", () => void useOfferings()],
     ["usePurchaseFlow", () => void usePurchaseFlow<"settings">("settings")],
-    ["usePaywall", () => void usePaywall({ variant: "rescue" })],
+    ["usePaywall", () => void usePaywall({ variant: "rescue", termsUrl: "", privacyUrl: "" })],
   ];
 
   it.each(hooks)("names %s in its error", (name, hook) => {

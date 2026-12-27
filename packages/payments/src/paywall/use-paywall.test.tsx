@@ -25,13 +25,18 @@ import { usePaywall, type MainPaywallOptions, type RescuePaywallOptions } from "
 type MainOptions = Omit<MainPaywallOptions, "variant">;
 type RescueOptions = Omit<RescuePaywallOptions, "variant">;
 
+const legalLinks = {
+  termsUrl: "https://example.com/terms",
+  privacyUrl: "https://example.com/privacy",
+};
+
 function renderPaywall(options: Partial<MainOptions> = {}) {
   const onTrackEvent = vi.fn();
   const onError = vi.fn();
   const annualOffer = annualPackage();
   const monthlyOffer = monthlyPackage();
   const rendered = renderInPayments(
-    () => usePaywall({ variant: "main", annualOffer, monthlyOffer, ...options }),
+    () => usePaywall({ variant: "main", annualOffer, monthlyOffer, ...legalLinks, ...options }),
     { callbacks: { onTrackEvent, onError } },
   );
 
@@ -42,7 +47,7 @@ function renderRescue(options: Partial<RescueOptions> = {}) {
   const onTrackEvent = vi.fn();
   const rescueOffer = options.rescueOffer ?? rescuePackage();
   const rendered = renderInPayments(
-    () => usePaywall({ variant: "rescue", rescueOffer, ...options }),
+    () => usePaywall({ variant: "rescue", rescueOffer, ...legalLinks, ...options }),
     { callbacks: { onTrackEvent } },
   );
 
@@ -244,14 +249,16 @@ describe("usePaywall main", () => {
     });
   });
 
-  it("opens the terms and privacy links it is given, and nothing without them", () => {
-    const { result, onTrackEvent } = renderPaywall({ termsUrl: "https://example.com/terms" });
+  it("opens the terms and the privacy link, and tracks each", () => {
+    const { result, onTrackEvent } = renderPaywall();
 
     act(() => result.current.handleTermsPress());
     act(() => result.current.handlePrivacyPress());
 
-    expect(Linking.openURL).toHaveBeenCalledOnce();
-    expect(Linking.openURL).toHaveBeenCalledWith("https://example.com/terms");
+    expect(vi.mocked(Linking.openURL).mock.calls).toEqual([
+      [legalLinks.termsUrl],
+      [legalLinks.privacyUrl],
+    ]);
     expect(onTrackEvent).toHaveBeenCalledWith("paywall_terms_pressed", { is_rescue_offer: false });
     expect(onTrackEvent).toHaveBeenCalledWith("paywall_privacy_pressed", {
       is_rescue_offer: false,

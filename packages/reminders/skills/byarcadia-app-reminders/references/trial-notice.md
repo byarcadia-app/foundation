@@ -7,7 +7,7 @@ Part of the `byarcadia-app-reminders` skill. Read it to add a trial-end notice.
 Do this when the app sells a free trial.
 
 1. Read the app's store state for the trial's end and whether it renews, and its i18n copy for the
-   notice.
+   notice: when the trial ends and what is billed then, with no offer and no other plan.
 2. Add `trialNotice: { href }` to the `createReminders` config, and export `idPrefix` and the
    `href` as constants.
 3. Call `applyTrialNotice` in an effect of the layout every signed-in screen shares, once the store

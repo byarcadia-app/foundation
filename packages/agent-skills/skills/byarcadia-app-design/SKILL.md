@@ -120,6 +120,14 @@ Privacy, Terms, the licences and the introduction again.
 - **One scene, up to three benefits, and the price stated once.** An empty sheet sells nothing, and a
   busy one hides what the person gets and what it costs. The scene comes from the motif, and the
   benefits stand in it or beside it, as text a person can read without the picture.
+- **The amount billed is the largest price.** An annual plan leads with the annual price; its price a
+  month, or the saving, stands smaller under it
+  ([Apple](https://developer.apple.com/app-store/subscriptions/)).
+- **A subscription names itself, its length and its renewal**, and a free trial its length and the
+  price after it, all before the button and each read from the store.
+- **The trial and the price stay as they first showed.** A switch that turns the trial on, and a
+  discount offered as the paywall closes, are what developers report rejections for: a rescue offer
+  comes on a later day.
 - **A benefit is marked as owned after the purchase**, such as with a tick, and not before it.
 
 ## Illustration and motion

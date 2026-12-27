@@ -42,7 +42,12 @@ tracks it as `"rescue_lifetime"`. `rescueLifetimeDiscountPercentage` says how mu
 ```tsx
 const { rescueLifetimeOffer } = useOfferings();
 
-const rescue = usePaywall({ variant: "rescue", rescueOffer: rescueLifetimeOffer });
+const rescue = usePaywall({
+  variant: "rescue",
+  rescueOffer: rescueLifetimeOffer,
+  termsUrl,
+  privacyUrl,
+});
 ```
 
 The main paywall's switch holds the monthly and the annual plan. A paywall that shows a Lifetime
@@ -53,7 +58,7 @@ calls `paywall.handlePurchasePackage()` for a subscription or `buyLifetime()`:
 
 ```tsx
 const { monthlyOffer, annualOffer, lifetimeOffer } = useOfferings();
-const paywall = usePaywall({ variant: "main", monthlyOffer, annualOffer });
+const paywall = usePaywall({ variant: "main", monthlyOffer, annualOffer, termsUrl, privacyUrl });
 const { purchase } = usePurchaseFlow<"paywall">("paywall");
 
 const buyLifetime = (): Promise<PurchaseOutcome> =>
