@@ -255,13 +255,15 @@
       "id": "error-reporting-sentry-options",
       "name": "createSentryOptions and the scrub",
       "group": "error-reporting",
-      "summary": "Options for Sentry.init with privacy defaults; the scrub strips query params, file names, extra and unlisted breadcrumbs",
+      "summary": "Options for Sentry.init with privacy defaults and one shared user; the scrub strips params, file names and extra",
       "code": [
         "packages/error-reporting/src/sentry-options/sentry-options.ts",
-        "packages/error-reporting/src/sentry-options/scrub.ts"
+        "packages/error-reporting/src/sentry-options/scrub.ts",
+        "packages/error-reporting/src/sentry-options/shared-user.ts"
       ],
       "docs": [
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#createsentryoptions",
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-shared-user",
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub"
       ]
     },
