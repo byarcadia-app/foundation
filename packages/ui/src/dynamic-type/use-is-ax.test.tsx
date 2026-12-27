@@ -30,7 +30,7 @@ describe("useIsAx", () => {
 });
 
 /** The second test reads what the first left behind, so the two run in this order. */
-describe("a text size a test left behind", () => {
+describe("a text size a test left behind", { shuffle: false }, () => {
   let launched: Awaited<ReturnType<typeof launchApp>>;
 
   test("is changed in the copy this file imports and in a launched one", async () => {

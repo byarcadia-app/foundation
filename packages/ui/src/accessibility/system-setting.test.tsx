@@ -143,7 +143,7 @@ describe("a rejected read of a system setting", () => {
 });
 
 /** The second test reads what the first left behind, so the two run in this order. */
-describe("a spy a test left on a stand-in", () => {
+describe("a spy a test left on a stand-in", { shuffle: false }, () => {
   let info: Awaited<ReturnType<typeof accessibilityInfo>>;
 
   test("answers for the stand-in", async () => {

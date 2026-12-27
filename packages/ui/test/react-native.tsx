@@ -118,10 +118,10 @@ type HostElement = {
   windowRect: () => Rect | undefined;
 };
 
-/** How many `measureInWindow` calls wait for their answer. */
-let pendingMeasures = 0;
+/** The timer of each `measureInWindow` call that waits for its answer. */
+const pendingMeasures = new Set<ReturnType<typeof setTimeout>>();
 
-const hasPendingMeasures = (): boolean => pendingMeasures > 0;
+const hasPendingMeasures = (): boolean => pendingMeasures.size > 0;
 
 /**
  * Lets every `measureInWindow` asked so far answer, and those their answers ask in turn. Await it
@@ -146,15 +146,15 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
     },
     // Native answers over the bridge, so the frame is read when the answer comes, not at the call.
     measureInWindow: (callback) => {
-      pendingMeasures += 1;
-      setTimeout(() => {
-        pendingMeasures -= 1;
+      const timer = setTimeout(() => {
+        pendingMeasures.delete(timer);
         const rect = element.current === null ? undefined : windowRects.get(element.current);
         if (rect === undefined) {
           throw new Error("measureInWindow on a view the test never placed in the window");
         }
         callback(rect.x, rect.y, rect.width, rect.height);
       }, 0);
+      pendingMeasures.add(timer);
     },
     windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
   };
@@ -411,8 +411,13 @@ export const Share = {
   },
 };
 
-// Listeners go as their hooks unmount, and a pending measure answers by itself.
+// Listeners go as their hooks unmount.
 resetAfterEachTest(() => {
+  // A measure nobody awaited would answer a view the next test never placed.
+  for (const timer of pendingMeasures) {
+    clearTimeout(timer);
+  }
+  pendingMeasures.clear();
   isEnabled.reduceMotionChanged = false;
   isEnabled.reduceTransparencyChanged = false;
   shownAlerts.length = 0;
