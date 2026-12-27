@@ -141,3 +141,20 @@ describe("a rejected read of a system setting", () => {
     expect(() => vi.runOnlyPendingTimers()).toThrow(handlerFailure);
   });
 });
+
+/** The second test reads what the first left behind, so the two run in this order. */
+describe("a spy a test left on a stand-in", () => {
+  let info: Awaited<ReturnType<typeof accessibilityInfo>>;
+
+  test("answers for the stand-in", async () => {
+    await launchAccessibility();
+    info = await accessibilityInfo();
+    vi.spyOn(info, "isReduceMotionEnabled").mockResolvedValue(true);
+
+    await expect(info.isReduceMotionEnabled()).resolves.toBe(true);
+  });
+
+  test("is gone by the next test", async () => {
+    await expect(info.isReduceMotionEnabled()).resolves.toBe(false);
+  });
+});
