@@ -101,8 +101,10 @@ export declare const usePurchaseFlow: <Source extends string = never>(source: No
 type SubscriptionType = "monthly" | "annual";
 type SharedPaywallOptions = {
   onClose?: () => void;
-  termsUrl?: string;
-  privacyUrl?: string;
+  /** The Terms of Use: Apple wants both links in an app that sells a subscription. */
+  termsUrl: string;
+  /** The Privacy Policy. */
+  privacyUrl: string;
 };
 /** The main paywall: a monthly and an annual plan to pick from. */
 type MainPaywallOptions = {

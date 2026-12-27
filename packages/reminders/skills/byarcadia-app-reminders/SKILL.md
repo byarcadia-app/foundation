@@ -53,7 +53,10 @@ never move one the app has.
 5. Set the notification handler and call `rescheduleStoredReminder()` at module scope in the root
    layout, and report its rejection.
 6. Ask the owner for the reminder's copy and whether any weekday says something else. `content`
-   returns it, from the app's i18n strings.
+   returns it, from the app's i18n strings. A notification reminds and informs: an offer, a price cut
+   or a new feature stays inside the app. Apple bars advertising in local notifications too, unless
+   the person opted in to it
+   ([Attachment 1, 2.2](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)).
 7. Wire the screens as [Build the permission flow](references/permission.md#build-the-permission-flow) says.
 8. Run the app's type check, then the app on a device: a weekly reminder a minute ahead fires.
 

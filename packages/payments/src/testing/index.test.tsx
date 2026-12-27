@@ -19,7 +19,13 @@ import {
 function Paywall() {
   const { isPro } = usePayments();
   const { annualOffer, monthlyOffer } = useOfferings();
-  const { handlePurchasePackage } = usePaywall({ variant: "main", annualOffer, monthlyOffer });
+  const { handlePurchasePackage } = usePaywall({
+    variant: "main",
+    annualOffer,
+    monthlyOffer,
+    termsUrl: "https://example.com/terms",
+    privacyUrl: "https://example.com/privacy",
+  });
 
   if (isPro) {
     return <output aria-label={ENTITLEMENT} />;
