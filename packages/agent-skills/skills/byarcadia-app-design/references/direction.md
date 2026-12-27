@@ -81,9 +81,9 @@ Look at the page as a picture, and judge the render instead of the plan:
 2. Take the colour, the type and the drawings away in your mind: the three still differ, on each
    screen.
 3. Hold each screen against the left column of the table, and the rules of the skill behind it. A
-   bold layout breaks them in small places: a clock and a battery that vanish over a picture, text
-   under 11 pt, words that touch, a title away from its native place, a shape on a work screen that
-   says nothing.
+   bold layout breaks them in small places: a clock and a battery that vanish over a picture, a level
+   that hardly parts from its ground, a bar whose length disagrees with its label, text under 11 pt,
+   words that touch, a title away from its native place, a shape on a work screen that says nothing.
 
 Done when all twenty-four screens pass the three.
 
