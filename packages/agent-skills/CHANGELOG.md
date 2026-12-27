@@ -1,5 +1,26 @@
 # @byarcadia-app/agent-skills
 
+## 0.9.0
+
+### Minor Changes
+
+- 969739a: `byarcadia-app-design` looks at real rivals in the App Store before it plans the three directions of a new app.
+
+  - **The rivals.** The agent finds six to nine apps that do the same job through Apple's public search, opens their store pictures, and writes down the usual screens, the ideas already taken and the strongest look. A screen no picture shows is "not seen". With no network, the page says the usual screens are from memory.
+  - **The comparison.** The fresh agent gets the rivals' pictures too, and names the closest rival of each screen, and in what it is close.
+  - **The pick.** Beside each direction the dev reads what a rival already has of it, and the recommendation says why the direction still wins.
+  - The pictures belong to their makers: they stay in a temporary folder, out of every repository, issue and pull request.
+
+  Nothing breaks. Run `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump. An app that has its direction keeps it.
+
+- a84808e: `byarcadia-app-release` has a step for the app's site before a version goes to App Review.
+
+  - **The look.** The dev runs `/byarcadia-app-website-sync` in the site's repository, the privacy policy first. The step is done once each claim it finds is corrected or waived and the privacy policy matches the App Privacy answers. Nothing else starts the sync, so the list of what is left before a release names it.
+  - **The numbers.** The site is step 11. The build, the store status and the list by hand are steps 12 to 14.
+  - An app with no site skips the step.
+
+  Nothing breaks. Run `pnpm dlx skills@1.10.0 sync -a claude-code -y` after the bump. Add the step to a release issue that is already open.
+
 ## 0.8.0
 
 ### Minor Changes
