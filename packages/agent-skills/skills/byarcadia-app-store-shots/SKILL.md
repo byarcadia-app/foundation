@@ -36,41 +36,44 @@ docs say so: name the difference and let the dev decide.
 
 **The set**
 
-- **It reads as one scene.** One ground, one light and one motif, the app's own from its design
-  rules, run through all the frames, so that side by side they are one picture. Each frame still
-  makes sense alone, since the search results show only the first ones: the ground, the motif and
-  even a phone may cross the edge between two frames, while a word, a number or a face stays whole
-  in one.
-- **It is all light or all dark.** Every ground, every app screen and everything that leaves a phone
+- **It reads as one scene.** One ground, one light and one motif, the app's own from its
+  direction, `docs/design/direction.md`, or its design rules, run through all the frames, so that
+  side by side they are one picture. Each frame still makes sense alone, since the search results
+  show only the first ones: the ground, the motif and even a phone may cross the edge between two
+  frames, while a word, a number or a face stays whole in one.
+- **It is all light or all dark.** Every ground, every app screen and everything lifted from one
   has the same appearance, a widget included. A surface iOS only draws dark has no place in a light
   set.
 - **The order sells.** Frame 1 is the main benefit, and the only one most people see. Frame 2 is
   what sets the app apart. Then one feature a frame, the strongest first.
-- **The last frame has no phone.** It closes the set with what is left when the phone is gone: the
-  thing the app gives, under a headline that sums up the app or earns trust.
+- **The last frame closes the set.** Its headline sums up the app or earns trust, and its picture is
+  the thing the app gives, composed unlike the frames before it: one more feature at the end reads
+  as more of the same.
 - **More than half of the frames show the app in use**, or [App Review refuses the
   set](https://developer.apple.com/help/app-review/guideline-reference/2-3-3-screenshots). Count
-  strictly: a frame counts when a screen of the app is readable on it, and a widget, the Lock Screen
-  or the last frame does not. So a set of four needs three such frames, and has no room for one that
-  shows only a widget.
+  strictly: a frame counts when a screen of the app is readable on it, and a widget or the Lock
+  Screen does not. So a set of four needs three such frames: with a last frame that shows no screen,
+  it has no room for one that shows only a widget.
 
 **A frame**
 
 - **One idea per headline.** A headline that needs "and" to join two benefits is two frames, or one
   benefit too many. It says what the person gets, in short words, in the same place and type in
-  every frame.
-- **One real thing leaves the phone.** A card, a chart, a row, a widget, a notification: one part of
-  the screen under it, be that the app, the Home Screen or the Lock Screen: the part the headline
-  speaks of, lifted out over the phone's edge and clearly larger than inside. Two lifted things
+  every frame but the last, which may move it.
+- **One real thing stands out.** A card, a chart, a row, a widget, a notification: the part of the
+  screen the headline speaks of, clearly larger than the phone would show it. Two such things
   compete, and none leaves a plain screenshot. It holds what the app really draws, never an
-  ornament. In the last frame, where there is no phone, it stands alone.
+  ornament.
+- **The composition is the app's own**: where the phone stands, or whether there is one, and how the
+  one thing stands out. It follows the app's direction, so that with the name covered the set
+  could not be another app's.
 - **No empty screens.** Each screen is full of believable data of one person, with numbers that
   agree from frame to frame and the names, dates, clock and units of the Locale. The set keeps to
   one place and one day, unless a frame's headline is about another.
 - **What it shows, the app does.** Every screen and number is one the built app can show. A feature
   that is planned stays out.
-- **It works as a thumbnail.** At 160 px wide the headline reads and the lifted thing is
-  recognisable.
+- **It works as a thumbnail.** At 160 px wide the headline reads and the one thing that stands
+  out is recognisable.
 
 **The universal asset**
 
@@ -107,9 +110,9 @@ as the last frame.
 
 ## 1. Take stock
 
-Read the app's design rules, its product docs, `store/listing/listing.json` for the Locales, and the
-store Board, `docs/design/boards/store/Shots.dc.html`, when there is one. Look at the app's finished
-screens, on its Boards and in the running app.
+Read the app's direction and design rules, its product docs, `store/listing/listing.json` for the
+Locales, and the store Board, `docs/design/boards/store/Shots.dc.html`, when there is one. Look at
+the app's finished screens, on its Boards and in the running app.
 
 An app with no `store/listing/listing.json` has no Locales to draw for: that file comes first, by
 "The brand and the Locales" in `references/store-data.md` of the `byarcadia-app-release` skill.
@@ -124,12 +127,12 @@ skill writes the headlines too, by the app's message and voice.
 Where two Locales speak that language, take the first in `listing.json`. Words are cheap to change,
 and a drawn set in four languages is not.
 
-| #   | headline | the screen and its data | what leaves the phone |
-| --- | -------- | ----------------------- | --------------------- |
+| #   | headline | the screen and its data | what stands out |
+| --- | -------- | ----------------------- | --------------- |
 
-Under it: the scene, light or dark, the line of the universal asset, and how many frames of how many
-show the app in use. Four to six frames say most apps; App Store Connect takes ten. Offer a second
-headline where you hesitate.
+Under it: the scene, the composition of a frame and of the last one, light or dark, the line of the
+universal asset, and how many frames of how many show the app in use. Four to six frames say most
+apps; App Store Connect takes ten. Offer a second headline where you hesitate.
 
 Done when the dev has agreed to the table.
 

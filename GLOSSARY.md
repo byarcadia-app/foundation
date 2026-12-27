@@ -68,6 +68,10 @@ _Avoid_: component, feature, module
 What a Consumer App says about itself and the voice it says it in, in its `docs/product/message.md`, approved once by the dev. Every text a person reads is written and reviewed by it.
 _Avoid_: positioning, tagline, brand guidelines, tone guide
 
+**Direction**:
+The one idea a Consumer App's look comes from, with the ground, accent, type, layout, introduction and motif it decides, in its `docs/design/direction.md`. The dev picks it from three before the first Board.
+_Avoid_: theme, style, palette, art direction
+
 **Screen State**:
 What a screen shows in place of its content, under one name on the Board, in the spec and in code: loading, empty, no results, failed, offline, no permission, working or locked.
 _Avoid_: placeholder, empty view, error page

@@ -4,6 +4,12 @@ The design is drawn on the Canvas, a design artifact of claude.ai, one Board per
 
 **Canvas:** none yet. Write its link and slug here when it is made.
 
+| file           | holds                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| `direction.md` | why the app looks as it does: its direction, and the rejected ones |
+| `rules.md`     | the app's exceptions to the design rules every app shares          |
+| `boards/`      | the copy of the Canvas's Boards                                    |
+
 ## The copy
 
 - `boards/` is a byte-identical copy of the Canvas's own files: `project/canvas.json` and every `project/**/*.dc.html`, with the path below `project/` kept.

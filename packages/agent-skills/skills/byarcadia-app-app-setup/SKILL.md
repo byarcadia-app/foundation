@@ -30,6 +30,7 @@ it.
 | 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token     | names each place                          |
 | 6. keys                                                    | types each one                         | names the variable and where it goes      |
 | 7. the message and the voice                               | answers what is open, chooses a voice  | fills the message, writes the voices      |
+| 8. the look                                                | picks one of three directions          | draws them, records the choice            |
 
 ## 1. Decide
 
@@ -165,9 +166,16 @@ screen is drawn, since every screen's words follow from it, and it waits for no 
 
 Done when the dev has approved the file.
 
+## 8. The look
+
+Call `byarcadia-app-design` to choose the app's direction, `docs/design/direction.md`. It starts from
+the approved message, and the first Board starts from it.
+
+Done when the file holds the direction the dev picked.
+
 ## Done
 
-Steps 4 to 7 edit the app after its first push: with `pnpm check` green, they land on a branch
+Steps 4 to 8 edit the app after its first push: with `pnpm check` green, they land on a branch
 through a pull request, since the app protects `main`. Then go down the table and report each row as
 done, or as what is left for the dev, with the exact place or command.
 
