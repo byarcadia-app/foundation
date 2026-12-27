@@ -29,6 +29,7 @@ it.
 | 4. EAS project, and the signing of a widget extension      | runs `eas init` and the first build    | writes the ids into `app.config.ts`       |
 | 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token     | names each place                          |
 | 6. keys                                                    | types each one                         | names the variable and where it goes      |
+| 7. the message and the voice                               | answers what is open, chooses a voice  | fills the message, writes the voices      |
 
 ## 1. Decide
 
@@ -157,9 +158,16 @@ app adds later comes with that Package's skill.
 
 Done when the dev says, for each row, that the key is in or left for later.
 
+## 7. The message and the voice
+
+Call `byarcadia-app-copy` to settle the message, `docs/product/message.md`. This comes before the first
+screen is drawn, since every screen's words follow from it, and it waits for no account or key.
+
+Done when the dev has approved the file.
+
 ## Done
 
-Steps 4 to 6 edit the app after its first push: with `pnpm check` green, they land on a branch
+Steps 4 to 7 edit the app after its first push: with `pnpm check` green, they land on a branch
 through a pull request, since the app protects `main`. Then go down the table and report each row as
 done, or as what is left for the dev, with the exact place or command.
 

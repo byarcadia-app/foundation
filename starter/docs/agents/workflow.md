@@ -4,9 +4,10 @@ Read this before you plan a change that touches the design, the spec or a Packag
 
 ## Design before code
 
-1. A screen is drawn on the Canvas, one Board at a time. The Board draws every Screen State of the screen or marks it "does not apply" (the `byarcadia-app-design` skill).
-2. The Board lands in `docs/design/boards/`, and the spec says what the screen does.
-3. The code follows once both are in the repository.
+1. The dev approves the message and the voice, `docs/product/message.md`, once, before the first screen (the `byarcadia-app-copy` skill).
+2. A screen is drawn on the Canvas, one Board at a time. The Board draws every Screen State of the screen or marks it "does not apply" (the `byarcadia-app-design` skill).
+3. The Board lands in `docs/design/boards/`, and the spec says what the screen does.
+4. The code follows once both are in the repository.
 
 A change to how a screen looks changes its Board in the same pull request (`docs/design/README.md`).
 
@@ -31,12 +32,13 @@ A change that contradicts one of them edits it in the same pull request.
 
 ## Where knowledge lives
 
-| question                                   | home                                    |
-| ------------------------------------------ | --------------------------------------- |
-| what a term means                          | `GLOSSARY.md`                           |
-| why a rule, a choice or a constraint holds | `docs/adr/`                             |
-| what a screen does, and its states         | `docs/product/spec/`                    |
-| how a screen looks                         | `docs/design/`                          |
-| how to do a task in the code               | `docs/agents/`, through the Task Router |
-| how a Package is used                      | the Package's skill                     |
-| what is still to be built                  | GitHub Issues                           |
+| question                                      | home                                    |
+| --------------------------------------------- | --------------------------------------- |
+| what a term means                             | `GLOSSARY.md`                           |
+| why a rule, a choice or a constraint holds    | `docs/adr/`                             |
+| what a screen does, and its states            | `docs/product/spec/`                    |
+| what the app says about itself, and its voice | `docs/product/message.md`               |
+| how a screen looks                            | `docs/design/`                          |
+| how to do a task in the code                  | `docs/agents/`, through the Task Router |
+| how a Package is used                         | the Package's skill                     |
+| what is still to be built                     | GitHub Issues                           |

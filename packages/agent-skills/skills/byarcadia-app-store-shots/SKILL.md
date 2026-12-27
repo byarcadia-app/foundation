@@ -119,7 +119,8 @@ sell it.
 
 ## 2. Agree on the storyboard
 
-Give the dev one table before drawing, in the source language as `byarcadia-app-copy` settles it.
+Give the dev one table before drawing, in the source language as `byarcadia-app-copy` settles it. That
+skill writes the headlines too, by the app's message and voice.
 Where two Locales speak that language, take the first in `listing.json`. Words are cheap to change,
 and a drawn set in four languages is not.
 
@@ -139,8 +140,8 @@ Draw every set in every Locale on the store Board, as
 the export refuses. Start with the source language and look at it as a thumbnail before you draw the
 others.
 
-Write each other Locale's headline anew for that language, with its own line breaks, rather than
-word for word. The words on the app's screens are those of its bundles.
+`byarcadia-app-copy` writes each other Locale's headline anew for that language. Give it line breaks
+of its own. The words on the app's screens are those of its bundles.
 
 Done when the Board holds the same frames for every Locale of `listing.json`.
 
@@ -161,8 +162,8 @@ Check the exported PNGs, not the Board:
    does what it says: hold its screens and numbers against the running app or the code. Then look at
    each set side by side, for the scene. A longer language breaks a headline or a screen that held
    in the source language, so look at each one.
-2. **The words.** Call `byarcadia-app-copy` for the store images in every Locale. It returns a table
-   per language, which you show the dev in step 6.
+2. **The words.** Call `byarcadia-app-copy` for the store images in every Locale. It returns its
+   tables, which you show the dev in step 6.
 3. **The files.** `pnpm exec bascripts store shots --offline`.
 4. **The sizes, against App Store Connect.** `pnpm store:shots-sync`, without a flag, only prints a
    plan: it asks App Store Connect which sizes it takes now, and refuses when one of ours is not
@@ -183,7 +184,9 @@ set of each Locale side by side in store order, the same row at 160 px wide, and
 at the end. Open it for them. Beside it, give the tables of `byarcadia-app-copy` and anything you
 are unsure of, and ask two things: which rows to apply, and whether they approve the images.
 
-Apply the agreed rows on the Board, then go through steps 4 and 5 again and show what changed. Only
+Have `byarcadia-app-copy` apply the agreed rows on the Board and review the texts that waited for the
+dev's decision. Then go through steps 4 and 5 again, the words only where one changed since, and show
+what changed. Only
 the dev's yes to the images as they now are is an approval: a yes to the storyboard, to an earlier
 export or to one language covers nothing else.
 

@@ -64,6 +64,10 @@ _Avoid_: dirty tree, stale output
 An entry of `.ai/primitives.json` that names a Package, hook, rule or helper, the code it covers and the docs that explain it. Every file under `packages/`, `tools/` and `starter/` but the tests belongs to one, and a Package's Primitives link the ADRs whose Consequences name it.
 _Avoid_: component, feature, module
 
+**Message**:
+What a Consumer App says about itself and the voice it says it in, in its `docs/product/message.md`, approved once by the dev. Every text a person reads is written and reviewed by it.
+_Avoid_: positioning, tagline, brand guidelines, tone guide
+
 **Screen State**:
 What a screen shows in place of its content, under one name on the Board, in the spec and in code: loading, empty, no results, failed, offline, no permission, working or locked.
 _Avoid_: placeholder, empty view, error page
