@@ -1,5 +1,11 @@
 # @byarcadia-app/agent-skills
 
+## 0.9.1
+
+### Patch Changes
+
+- 208295a: `byarcadia-app-design` sends the choice of the moment for the rating prompt to the `byarcadia-app-store-review` skill, and `byarcadia-app-app-setup` ends with an issue for the prompt, since a new app has no moment to ask at yet.
+
 ## 0.9.0
 
 ### Minor Changes
