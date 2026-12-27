@@ -35,6 +35,8 @@ The `byarcadia-app-design` skill fills it before the first Board, and the dev pi
 | the introduction                   | _Open_ |
 | the motif every drawing comes from | _Open_ |
 
+**What a rival already has of it, and why it stays:** _Open_
+
 **Its risk:** _Open_
 
 ## Rejected
