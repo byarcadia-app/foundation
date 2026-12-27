@@ -67,7 +67,7 @@ jobs:
     uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@01ad4f5793164a45570b3572c297a9ea491b15a3 # v1.3.2
     with:
       # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
-      node-version: "24.22.1"
+      node-version: "24.24.0"
       # `pnpm api-report` compares each API report with the one where HEAD leaves `origin/main`, and
       # the secrets scan reads the commits between the pull request's base and head.
       fetch-depth: 0

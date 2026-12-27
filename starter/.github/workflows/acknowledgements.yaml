@@ -26,4 +26,4 @@ jobs:
       statuses: write
     uses: byarcadia-app/gh-actions-public/.github/workflows/acknowledgements.yaml@01ad4f5793164a45570b3572c297a9ea491b15a3 # v1.3.2
     with:
-      node-version: "24.22.1"
+      node-version: "24.24.0"

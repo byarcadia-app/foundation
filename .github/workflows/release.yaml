@@ -23,7 +23,7 @@ permissions: {}
 
 env:
   # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
-  NODE_VERSION: "24.22.1"
+  NODE_VERSION: "24.24.0"
 
 jobs:
   select-mode:
