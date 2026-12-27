@@ -127,7 +127,9 @@ an organization auth token, which uploads source maps. A release build without `
 fails: until an environment holds the token, set `SENTRY_DISABLE_AUTO_UPLOAD=true` there.
 
 With analytics, the dev creates a PostHog project in the EU region. A project in the US region
-takes its host in `src/infra/analytics/index.ts`.
+takes its host in `src/infra/analytics/index.ts`. They turn on "Discard client IP data" in its
+settings. The first screen of the introduction says that the app counts usage, as
+`references/notice.md` of the app's `byarcadia-app-analytics` skill shows.
 
 With `--payments`, the dev creates a RevenueCat project with the entitlement `Pro`, and in it an App
 Store app with the bundle id of step 1. The project has a Test Store key, `test_…`, for development

@@ -26,7 +26,8 @@ function it passes to the Package. The Package calls that function only while th
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
 
-The switch is an entry of the app's one storage registry, on by default. With `@byarcadia-app/storage`:
+The switch is an entry of the app's one storage registry, on by default, and the app says so on its
+first screen, as `references/notice.md` shows. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
