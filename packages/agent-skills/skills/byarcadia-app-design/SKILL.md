@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-design
-description: "The design rules and Screen States all byArcadia apps share. Use before drawing a Board, building or changing a screen, sheet or paywall, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts, printed or shared pages and the words on a screen."
+description: "The design rules and Screen States all byArcadia apps share, and the choice of an app's own look. Use before drawing a Board, building or changing a screen, sheet or paywall, when a new app needs its look or direction, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts, printed or shared pages and the words on a screen."
 ---
 
 # byArcadia design rules
@@ -15,6 +15,26 @@ with no repository yet has no exceptions.
 In code, `@byarcadia-app/ui` holds the screen frame, the insets, the headers, the glass buttons, the
 settings rows and the sheets. Take its export by the `byarcadia-app-ui` skill, rather than a value of
 the screen's own.
+
+## What is fixed, and what is the app's own
+
+Be plain in the left column and bold in the right one. The left makes an app honest and at home on
+iOS; an app that is plain in the right one too looks like every other.
+
+| the same in every app                                                          | the app's own                                       |
+| ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| navigation, system controls, sheets, the shape of Settings, the Screen States  | ground, neutral colours, accent, display type       |
+| accessibility, light and dark, Reduce Motion, contrast                         | the layout of the main screen and of the lists      |
+| the honesty of the paywall: the price stated once, one button, the small links | the scene of the paywall, and how it shows benefits |
+| what a store image may claim and show                                          | the scene and composition of the store images       |
+| no ornament on a work screen                                                   | how a work screen presents its data                 |
+
+The right column is decided once, in the app's `docs/design/direction.md`: read it before you draw.
+An app with Boards and no such file has its look in the Boards.
+
+[`references/direction.md`](references/direction.md) holds how the look is chosen. Open it only for a
+new app, before its first Board, for a change of the whole look, or when the dev wants an app's look
+written down. A single screen or a correction never needs it.
 
 ## Screen States
 
@@ -88,18 +108,20 @@ Privacy, Terms, the licences and the introduction again.
 ## Paywall
 
 - **One button.** Restore, Terms and Privacy are a row of small links under it.
-- **One illustration, three benefits as a list with icons, and the price stated once**, on a plain
-  background with no charts, tiles or second drawing. An empty sheet sells nothing, and a busy one
-  hides what the person gets and what it costs.
-- **The icons turn into ticks after the purchase**, and not before it.
+- **One scene, up to three benefits, and the price stated once.** An empty sheet sells nothing, and a
+  busy one hides what the person gets and what it costs. The scene comes from the motif, and the
+  benefits stand in it or beside it, as text a person can read without the picture.
+- **A benefit is marked as owned after the purchase**, such as with a tick, and not before it.
 
 ## Illustration and motion
 
-- **Each app has one motif**, one object or scene of that app, picked in design, and every drawing of
-  the app comes from it.
+- **Each app has one motif**, one object or scene of that app, picked with its direction, and every
+  drawing of the app comes from it.
 - **The introduction, an empty state, a failed state with a way out and the paywall each carry a
-  drawing** from the motif, never a generic icon: they make the app feel finished and its own. Work
-  screens carry none.
+  drawing** from the motif, never a generic icon: they make the app feel finished and its own.
+- **A work screen carries no drawing, and the idea of the app still shows there**, in how it presents
+  its data. A shape that stands for a value, such as a level, is data; one that would look the same
+  with other values is a drawing. A list that would look the same in any app has lost the idea.
 - **Each drawing has a motion, a light form, a dark form and a Reduce Motion form.**
 
 | motion helps                                       | motion does not help                        |
@@ -126,6 +148,8 @@ such as an introduction, an empty state, an error or a paywall.
 - **A chart on a Board is drawn from data the app can really have**, through the app's own rules.
   Every number on the screen agrees with the chart, and a mark is never wider than the time it stands
   for, except for a stated minimum width.
+- **On a scale, a bar or a track, colour marks only what was measured**, and the rest is one neutral
+  tone. Colour on the empty part draws the eye to where there is nothing to read.
 
 ## Printed and shared pages
 

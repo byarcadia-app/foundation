@@ -31,6 +31,7 @@ Match this table before researching or coding: read every row that matches.
 | write or change a text a person reads; what the app says about itself, and its voice   | `docs/product/message.md`, the `byarcadia-app-copy` skill                               |
 | how a screen looks; import or publish a Board                                          | `docs/design/README.md`                                                                 |
 | draw a Board or build a screen: the design rules                                       | `docs/design/rules.md`                                                                  |
+| why the app looks as it does: its direction; draw a Board, the offer or a store image  | `docs/design/direction.md`, the `byarcadia-app-design` skill                            |
 | why a rule, a choice or a constraint holds: the decision record                        | `docs/adr/README.md`, `docs/adr/`                                                       |
 | where a new file goes in `src/`, what a Layer imports, a `no-restricted-imports` error | `src/AGENTS.md`                                                                         |
 | which Primitive owns a file and the docs to read before you change it                  | `.ai/primitives.json`                                                                   |

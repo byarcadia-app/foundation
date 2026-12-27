@@ -74,15 +74,17 @@ The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback
 The design rules every Consumer App shares, `skills/byarcadia-app-design/`, for the agent that draws
 a Board or builds a screen:
 
-- the Screen States, and the decision each Board takes on every one;
-- interaction, scroll, headers and spacing, sheets, settings, the paywall, illustration and motion,
-  words on a screen, charts and printed pages;
+- what is fixed in every app, and what is the app's own;
+- the choice of a new app's look, by
+  [`direction.md`](skills/byarcadia-app-design/references/direction.md): three directions that differ
+  in layout, compared by a fresh agent, and the dev's pick recorded in `docs/design/direction.md`,
+  which [the Starter](../../starter/docs/design/direction.md) ships as an open template;
+- the Screen States, and the rules of interaction, layout, sheets, settings, the paywall, motion,
+  charts and printed pages;
 - where a correction of the dev goes: a Foundation issue labelled `needs-triage` when it holds for
   every app, the app's own design rules when it holds for one.
 
-An app keeps only its exceptions, in its own design rules, and those win. The skill links to
-`apple-design`, `animate-expo`, `find-animation-opportunities` and `learn-taste` rather than
-repeating them.
+An app keeps only its exceptions, in its own design rules, and those win.
 
 ### byarcadia-app-feedback
 
@@ -124,8 +126,6 @@ All three follow one set of rules,
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
 
-The dev runs it on its own, and another skill can call it.
-
 ### byarcadia-app-store-shots
 
 The App Store images, `skills/byarcadia-app-store-shots/`, made by one method in every app and every
@@ -133,8 +133,8 @@ language:
 
 - the 6.9" screenshots, one universal asset for the header and the search results, and an iPhone Duo
   set that may come after the first release;
-- byArcadia's own rules: one scene through the set, one idea per headline, one real thing that leaves
-  the phone, a last frame with no phone, all light or all dark, and a check as a thumbnail;
+- byArcadia's own rules: one scene through the set, one idea per headline, one real thing that stands
+  out, all light or all dark, and a check as a thumbnail, in a composition that is the app's own;
 - a storyboard the dev agrees to, one Board, and the `store` commands of `@byarcadia-app/scripts`
   ([`board.md`](skills/byarcadia-app-store-shots/references/board.md));
 - the words, written and reviewed through `byarcadia-app-copy`, and the sizes against App Store Connect;
@@ -209,7 +209,8 @@ and keeps what a copy cannot do, saying for each step what the dev does and what
 - the machine's agent config (`dw-sdlc setup`) and the remote repository;
 - the EAS project, Sentry, PostHog, RevenueCat and the keys, which the dev types and the agent never
   asks for;
-- the app's message and its voice, through `byarcadia-app-copy`, before the first screen is drawn.
+- the app's message and voice, through `byarcadia-app-copy`, then its look, through
+  `byarcadia-app-design`, before the first Board.
 
 The App Store side is `byarcadia-app-release`, once the design is approved.
 

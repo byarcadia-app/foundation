@@ -1413,7 +1413,7 @@
       "id": "agent-skills-design",
       "name": "The byarcadia-app-design skill",
       "group": "agent-skills",
-      "summary": "The design rules every Consumer App shares: Screen States, layout, sheets, settings, paywall, motion",
+      "summary": "The design rules every Consumer App shares, what is an app's own, and its direction chosen from three",
       "code": ["packages/agent-skills/skills/byarcadia-app-design"],
       "docs": [
         "packages/agent-skills/README.md#byarcadia-app-design",
