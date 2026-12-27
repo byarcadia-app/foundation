@@ -144,12 +144,13 @@ them.
 
 **7. Polish.** Call the Skill tool for `byarcadia-app-polish`. It covers the app's own words, so the
 later steps review only the store's. It returns its list to you: ask the dev which defects become
-tickets and which copy rows to apply. Done when the pass is, and the defects the dev picked are fixed.
+tickets and which copy rows to apply, through `byarcadia-app-copy`. Done when the pass is, and the
+defects the dev picked are fixed.
 
-**8. Listing.** Write the fields still empty in the source language, and the other Locales anew from
-it. Then call `byarcadia-app-copy` on the surface "listing" and apply the rows the dev agrees to. An
-app with subscriptions names its Terms of Use in the description. Show the plan of `pnpm
-store:listing`. Done when `pnpm store:listing --check` exits 0.
+**8. Listing.** Call `byarcadia-app-copy` to write the fields still empty, in every Locale, and then
+to review the surface "listing". Apply through it the rows the dev agrees to. An app with
+subscriptions names its Terms of Use in the description. Show the plan of `pnpm store:listing`. Done
+when `pnpm store:listing --check` exits 0.
 
 **9. Store images.** Call `byarcadia-app-store-shots`. Done when `pnpm store:shots-sync --check` exits 0.
 

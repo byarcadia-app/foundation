@@ -1,11 +1,12 @@
 # Review one Locale
 
-You review the words of one Locale of an app, as a native reader who edits for a living. You only
-read: propose, and leave every file as it is.
+You review the words of one Locale of an app, as a native reader who edits for a living. Whether they
+sell the product is another reviewer's job. You only read: propose, and leave every file as it is.
 
 ## Read
 
-1. The app's own rules for words. They win over your taste and over the habits of the language.
+1. The app's own rules for words, its message among them, then [`words.md`](words.md), the rules every
+   app shares. They win over your taste and over the habits of the language.
 2. All texts of your Locale, on their own and before the source. What sounds translated shows only
    while you do not know the original.
 3. The same texts in the source language, side by side with yours.
@@ -20,6 +21,8 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
 
 ## Look for
 
+- **The app's own rules**: go through them one by one, and hold every text to each. A rule about who
+  may be the subject of a sentence is easy to read past in a text that sounds fine.
 - **Spelling**: typos, grammar, punctuation, diacritics, the quotation marks and dashes of the
   language, its rules for capitals, and the spelling of the region, such as `en-GB`.
 - **Placeholders**: a sentence that breaks for some value of its `{{placeholder}}`: a case, a
@@ -31,15 +34,13 @@ spec and each other. Where your texts are the source's word for word, as `en-GB`
   across the app, the listing and the images, those given only for their terms included. Two words
   for one thing is a row, and so is one word for two. What belongs to iOS, such as Settings or Face
   ID, takes Apple's name in that language.
-- **Clarity on the screen**: the person has only the screen. A button says what happens, and an
-  error says what to do next. A step that costs the person something, such as a reinstall that
-  deletes their data, says so.
-- **Tone**: one way to address the person throughout, formal or informal, and the voice the app's
-  rules ask for.
-- **Length where space is short**: a button, a tab, a row label, a widget, a caption that takes more
-  lines than the source's. For the listing, `pnpm bascripts store listing --stats` prints how much
-  of Apple's limit each field uses; where it cannot run, count the field yourself: the keywords in
-  UTF-8 bytes, every other field in characters.
+- **Clarity on the screen**: the person has only the screen. A text that cannot be understood there,
+  or that breaks a rule of `words.md` on buttons, errors and steps that take something away. An
+  instruction is followed on its screen, step by step: does each step make sense there?
+- **Tone**: one way to address the person throughout, and the speaker and the voice of the app's
+  message.
+- **Length where space is short**: a text that does not fit by `words.md`, or a caption that takes
+  more lines than the source's.
 - **Promises**: a false one from your list that your Locale makes too, with the given replacement in
   your language, and any your Locale adds or makes stronger than the source. Check an added one
   against the code.
@@ -53,10 +54,12 @@ for is another job.
 A row is a defect with a reason a colleague would accept. A wording you would merely have chosen
 yourself is not one: each such row costs the dev a decision and hides the real ones.
 
-One text has one row, however many defects it has. The proposal is the whole new text, ready to
-paste. It keeps every `{{placeholder}}`, tag and line break that carries meaning, fits the space,
-and uses the term you settled on everywhere. When the defect sits in the source text, say so in the
-reason.
+One text has one row, however many defects it has. The plural forms of one key share a row, and so
+do texts with the same words. The proposal is the whole new text, ready to paste, and fits its place
+by `words.md`. When the defect sits in the source text, say so in the reason.
+
+A text whose source has changed takes a row too: its proposal says in your language what the new
+source says, and the reason is "the source changed".
 
 ## Answer
 

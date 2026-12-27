@@ -101,15 +101,28 @@ only the dev starts. An app copied from the Starter has all three.
 
 ### byarcadia-app-copy
 
-The review of an app's words, `skills/byarcadia-app-copy/`, in the app, its App Store listing or its
-store images:
+The words of an app, `skills/byarcadia-app-copy/`, in the app, its App Store listing and its store
+images. The app writes down its message and its own voice once, in `docs/product/message.md`, which
+[the Starter](../../starter/docs/product/message.md) ships as an open template. A request opens only
+the files it needs:
 
+- **to settle the message**: the fields filled from the brief and the spec, each with its source, and
+  the same four texts in two or three voices, so the dev chooses by reading;
+- **to write** the words of a screen, a paywall, a listing or a store image;
+- **to review** them, first for the product and then for each language.
+
+All three follow one set of rules,
+[`words.md`](skills/byarcadia-app-copy/references/words.md). The review has:
+
+- one reader of the source language who asks whether the words do their job for the product, by
+  [`product-reviewer.md`](skills/byarcadia-app-copy/references/product-reviewer.md): at most fifteen
+  rows, each with the person, the moment and what they lose;
 - every Locale the app or its listing ships, each read by an agent of its own against the source
   language and the app's glossary, by [`reviewer.md`](skills/byarcadia-app-copy/references/reviewer.md);
 - spelling, natural wording, one word for one thing, clarity, tone, and length where space is short;
 - each text that promises what the app does not do;
-- one table per language with the text, the proposal and the reason. Nothing changes before the dev
-  agrees.
+- one table for the product and one per language, with the text, the proposal and the reason. Nothing
+  changes before the dev agrees.
 
 The dev runs it on its own, and another skill can call it.
 
@@ -124,7 +137,7 @@ language:
   the phone, a last frame with no phone, all light or all dark, and a check as a thumbnail;
 - a storyboard the dev agrees to, one Board, and the `store` commands of `@byarcadia-app/scripts`
   ([`board.md`](skills/byarcadia-app-store-shots/references/board.md));
-- the words through `byarcadia-app-copy`, and the sizes against App Store Connect;
+- the words, written and reviewed through `byarcadia-app-copy`, and the sizes against App Store Connect;
 - the dev approves the images and runs the upload.
 
 It links to `app-store-screenshots` of ParthJadhav, `apple-design` and Apple's asset best practices

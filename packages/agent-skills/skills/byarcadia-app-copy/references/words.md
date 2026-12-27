@@ -1,0 +1,53 @@
+# The rules for words
+
+They hold in every byArcadia app, on every surface and in every language. What the app adds, its
+message and its own voice, stands in its `docs/product/message.md`.
+
+## In every app
+
+- **True.** A text says only what the app does today, or, for a part not built yet, what its spec
+  says. A fact, a number or a promise comes from the spec, the code or the prices file. A missing
+  one is a question to the dev.
+- **Plain.** The words the person would use for the thing, not the app's inside words or the
+  developer's view of it.
+- **To one person, as "you"**, informal in a language that has the choice.
+- **Every word carries something.** A text without the word that says the same is the better text.
+  Words that fit any product, such as seamless, effortless, powerful, unlock your potential, stand
+  where a fact is missing: put the fact there.
+- **The app shows, it does not praise itself.** "Simple", "honest" and "beautiful" are the person's
+  to say. Say the thing that would make them say it.
+- **Free and paid are clear before the person puts work in**: at the start of the listing's
+  description and in the introduction. The description names no amount, since prices differ by
+  country.
+- **An error says three things**: what happened, whether the person's data is safe, and what to do
+  now. It leaves out one that has no answer here, such as data where none is at stake. "Something
+  went wrong" is for the crash screen alone.
+- **A button says what happens when it is pressed.** Before a step that takes something away, such as
+  a deletion or a reinstall, the text says what is lost for good, what stays, and what the person can
+  no longer do.
+
+## Who speaks
+
+The app speaks by its name or as "I", as its message says, in every language alike. "We" is out: the
+person cannot tell who that is. Most texts need no speaker at all.
+
+## The voice and the moment
+
+The voice stays the same through the app. How much of it shows depends on the moment:
+
+| more of the voice                                | plain, the voice barely heard                                          |
+| ------------------------------------------------ | ---------------------------------------------------------------------- |
+| the introduction, an empty state, a store image, | a payment, an error, a deletion, a permission: the person is deciding, |
+| a thing finished                                 | or worried, and wants the fact                                         |
+
+## A text that fits its place
+
+- It answers what the person wants to know at that place, and says one thing.
+- It keeps every `{{placeholder}}`, tag and line break that carries meaning, and reads well for each
+  value and each plural form.
+- It uses the app's one word for each thing, and Apple's name for what belongs to iOS.
+- It fits: a button, a tab, a row label and a widget are short in every language. In the listing,
+  `pnpm bascripts store listing --stats` prints how much of Apple's limit each field uses; where it
+  cannot run, count the field yourself: the keywords in UTF-8 bytes, every other field in characters.
+- In the listing it holds no Blocked term of its field: one marked `indexed:` is kept out of the
+  name, the subtitle and the keywords only.

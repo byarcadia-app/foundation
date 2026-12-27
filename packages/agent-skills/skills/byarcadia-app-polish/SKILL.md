@@ -140,13 +140,16 @@ has one, or stands in the answer as not looked at, with the reason.
 
 ## 5. The words
 
-Call the Skill tool for `byarcadia-app-copy` on the app's surface. Its rows come back to you and join
-the one list: each keeps its own number, such as `de-3`, its text and reason are the defect, its
-proposal stays, and the screenshot is the one of a run that shows the text. Where a text is cut off,
-its row and the row of the screen name each other: a shorter text does not mend a button that cuts, nor
-the other way round.
+Call the Skill tool for `byarcadia-app-copy` on the app's surface. Its rows, for the product and for
+each language, come back to you and join the one list: each keeps its own number, such as `p-2` or
+`de-3`, its text and reason are the defect, its proposal stays, and the screenshot is the one of a
+run that shows the text. Where a text is cut off, its row and the row of the screen name each other:
+a shorter text does not mend a button that cuts, nor the other way round.
 
-The step is done when every row of every language is in the list.
+In the other languages, a text with a `p-` row gets its review once the dev has decided on that row,
+when `byarcadia-app-copy` applies it: name those texts under the list.
+
+The step is done when every row for the product and for every language is in the list.
 
 ## 6. The answer
 
@@ -186,7 +189,7 @@ the size. Commit them the way the app's workflow doc says, and mark each row fix
 screenshot. Then run the replays again.
 
 Then ask the dev, in one message, which medium and large rows become tickets, and which copy rows to
-apply. Called by another skill, return the list to it instead.
+apply, through `byarcadia-app-copy`. Called by another skill, return the list to it instead.
 
 The pass is done when the app's Gate is green, the replays pass, and every small row is fixed or has
 another size.

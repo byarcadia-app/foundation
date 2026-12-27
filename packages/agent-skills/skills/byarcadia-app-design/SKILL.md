@@ -117,7 +117,9 @@ Motion every motion becomes a fade or stands still.
 - **A default name says what happened** and leaves out the date and hour shown beside it: a list of
   equal names tells nothing apart.
 
-`byarcadia-app-copy` reviews the finished words, in every language.
+`byarcadia-app-copy` writes the words of a Board and a screen, by the app's message and voice, and
+reviews the finished ones in every language. Call it before you draw a screen with words of its own,
+such as an introduction, an empty state, an error or a paywall.
 
 ## Charts
 
