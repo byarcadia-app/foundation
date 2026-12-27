@@ -2,6 +2,8 @@ import { useImperativeHandle, useRef } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
 import type { ViewStyle } from "react-native";
 
+import { resetAfterEachTest } from "./stand-in-reset.ts";
+
 type SettingEvent = "reduceMotionChanged" | "reduceTransparencyChanged";
 
 type Listener = (isEnabled: boolean) => void;
@@ -49,7 +51,7 @@ export type AlertButton = { text?: string; onPress?: () => void; style?: "cancel
 /** One `Alert.alert` call: what the person reads and the buttons they can press. */
 export type ShownAlert = { title: string; message?: string | undefined; buttons: AlertButton[] };
 
-/** Every alert shown since the stand-in loaded, in order. */
+/** Every alert shown in this test, in order. */
 export const shownAlerts: ShownAlert[] = [];
 
 /** The slice of react-native's `Alert` that the Package calls. */
@@ -116,10 +118,10 @@ type HostElement = {
   windowRect: () => Rect | undefined;
 };
 
-/** How many `measureInWindow` calls wait for their answer. */
-let pendingMeasures = 0;
+/** The timer of each `measureInWindow` call that waits for its answer. */
+const pendingMeasures = new Set<ReturnType<typeof setTimeout>>();
 
-const hasPendingMeasures = (): boolean => pendingMeasures > 0;
+const hasPendingMeasures = (): boolean => pendingMeasures.size > 0;
 
 /**
  * Lets every `measureInWindow` asked so far answer, and those their answers ask in turn. Await it
@@ -144,15 +146,15 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
     },
     // Native answers over the bridge, so the frame is read when the answer comes, not at the call.
     measureInWindow: (callback) => {
-      pendingMeasures += 1;
-      setTimeout(() => {
-        pendingMeasures -= 1;
+      const timer = setTimeout(() => {
+        pendingMeasures.delete(timer);
         const rect = element.current === null ? undefined : windowRects.get(element.current);
         if (rect === undefined) {
           throw new Error("measureInWindow on a view the test never placed in the window");
         }
         callback(rect.x, rect.y, rect.width, rect.height);
       }, 0);
+      pendingMeasures.add(timer);
     },
     windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
   };
@@ -353,7 +355,7 @@ export function ScrollView({
   );
 }
 
-/** Every URL `Linking.openURL` was asked to open since the stand-in loaded, in order. */
+/** Every URL `Linking.openURL` was asked to open in this test, in order. */
 export const openedUrls: string[] = [];
 
 let canOpenUrls = true;
@@ -363,7 +365,7 @@ export function setCanOpenUrls(next: boolean): void {
   canOpenUrls = next;
 }
 
-/** How many times `Linking.openSettings` was called since the stand-in loaded. */
+/** How many times `Linking.openSettings` was called in this test. */
 export let openedSettings = 0;
 
 let settingsFailure: Error | undefined;
@@ -389,7 +391,7 @@ export const Linking = {
 
 export type SharedContent = { message: string; url?: string };
 
-/** Every share the share sheet was asked for since the stand-in loaded, in order. */
+/** Every share the share sheet was asked for in this test, in order. */
 export const shared: SharedContent[] = [];
 
 let shareFailure: Error | undefined;
@@ -408,3 +410,22 @@ export const Share = {
       : Promise.reject(shareFailure);
   },
 };
+
+// Listeners go as their hooks unmount.
+resetAfterEachTest(() => {
+  // A measure nobody awaited would answer a view the next test never placed.
+  for (const timer of pendingMeasures) {
+    clearTimeout(timer);
+  }
+  pendingMeasures.clear();
+  isEnabled.reduceMotionChanged = false;
+  isEnabled.reduceTransparencyChanged = false;
+  shownAlerts.length = 0;
+  fontScale = 1;
+  openedUrls.length = 0;
+  canOpenUrls = true;
+  openedSettings = 0;
+  settingsFailure = undefined;
+  shared.length = 0;
+  shareFailure = undefined;
+});

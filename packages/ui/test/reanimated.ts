@@ -4,6 +4,7 @@ import type { SharedValue } from "react-native-reanimated";
 import { FlatList } from "./flat-list.tsx";
 import { View } from "./react-native.tsx";
 import { ScrollView } from "./scroll-view.tsx";
+import { resetAfterEachTest } from "./stand-in-reset.ts";
 
 export const ReduceMotion = { System: "system", Always: "always", Never: "never" } as const;
 
@@ -58,7 +59,7 @@ export function mountedConfigCount(): number {
   return mountedConfigs;
 }
 
-/** The warnings every `ReducedMotionConfig` mounted so far has logged. */
+/** The warnings every `ReducedMotionConfig` mounted in this test has logged. */
 export function reducedMotionWarnings(): readonly string[] {
   return warnings;
 }
@@ -203,7 +204,7 @@ export type StartedAnimation = {
   config: AnimationConfig | undefined;
 };
 
-/** Every `withTiming` and `withSpring` started since the stand-in loaded. */
+/** Every `withTiming` and `withSpring` started in this test. */
 export const startedAnimations: StartedAnimation[] = [];
 
 /** Animations end at once, unless held. */
@@ -293,6 +294,17 @@ export function interpolate(value: number, input: number[], output: number[]): n
   const progress = Math.min(Math.max((value - inMin) / (inMax - inMin), 0), 1);
   return outMin + progress * (outMax - outMin);
 }
+
+// The mounted overrides are counted down as `ReducedMotionConfig` unmounts.
+resetAfterEachTest(() => {
+  launchWithReduceMotion(false);
+  isHolding = false;
+  isNextWriteHeld = false;
+  isNextWriteLoop = false;
+  loops.clear();
+  startedAnimations.length = 0;
+  warnings.length = 0;
+});
 
 const Animated = { View, FlatList, ScrollView };
 

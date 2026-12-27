@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import type { ViewStyle } from "react-native";
 
+import { resetAfterEachTest } from "./stand-in-reset.ts";
+
 /** gesture-handler's root, drawn as a `div` that keeps its style. */
 export function GestureHandlerRootView({
   children,
@@ -117,3 +119,9 @@ export function pan({
   }
   return true;
 }
+
+// Without this, `pan` drives the pan an earlier test rendered.
+resetAfterEachTest(() => {
+  pans.clear();
+  failed.clear();
+});

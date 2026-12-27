@@ -12,6 +12,7 @@ import type { LayoutEvent } from "./react-native.tsx";
 import { makeMutable } from "./reanimated.ts";
 import { registerScroller } from "./scrollers.ts";
 import type { ScrollEvent } from "./scrollers.ts";
+import { resetAfterEachTest } from "./stand-in-reset.ts";
 
 export type RenderedScrollView = {
   className?: string | undefined;
@@ -209,3 +210,12 @@ export function hideKeyboard(): void {
 export function KeyboardProvider({ children }: { children?: ReactNode }): ReactElement {
   return <div data-testid="keyboard-provider">{children}</div>;
 }
+
+resetAfterEachTest(() => {
+  renderedScrollViews.length = 0;
+  scrolledTo.length = 0;
+  renderedStickyViews.length = 0;
+  keyboardAnimation.progress.set(0);
+  keyboardAnimation.height.set(0);
+  focusedInput.set(null);
+});
