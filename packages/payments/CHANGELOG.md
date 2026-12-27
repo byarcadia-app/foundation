@@ -1,5 +1,16 @@
 # @byarcadia-app/payments
 
+## 0.10.0
+
+### Minor Changes
+
+- cc9466d: **Breaking:** `usePaywall` requires `termsUrl` and `privacyUrl`, on the main and the rescue paywall. Apple wants both links in an app that sells a subscription, and without a URL the button opened nothing.
+
+  ```diff
+  - usePaywall({ variant: "rescue", rescueOffer });
+  + usePaywall({ variant: "rescue", rescueOffer, termsUrl, privacyUrl });
+  ```
+
 ## 0.9.3
 
 ### Patch Changes

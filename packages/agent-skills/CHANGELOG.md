@@ -1,5 +1,15 @@
 # @byarcadia-app/agent-skills
 
+## 0.10.0
+
+### Minor Changes
+
+- cc9466d: `byarcadia-app-design` says what a paywall shows: the amount billed as the largest price, the plan's name, length and renewal, a trial's length and the price after it, and no trial switch or discount as it closes. The `reminders` skill keeps advertising out of notifications, which Apple bars in local ones too.
+
+### Patch Changes
+
+- 07914c4: The `analytics` skill says how an app tells people that it counts usage: one line on the first screen of the introduction, one beside the switch in Settings, and what its privacy policy names. It also shows how an app asks first instead. `byarcadia-app-app-setup` and `byarcadia-app-copy` point there.
+
 ## 0.9.1
 
 ### Patch Changes

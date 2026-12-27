@@ -1,5 +1,11 @@
 # @byarcadia-app/analytics
 
+## 0.3.1
+
+### Patch Changes
+
+- 07914c4: The `analytics` skill says how an app tells people that it counts usage: one line on the first screen of the introduction, one beside the switch in Settings, and what its privacy policy names. It also shows how an app asks first instead. `byarcadia-app-app-setup` and `byarcadia-app-copy` point there.
+
 ## 0.3.0
 
 ### Minor Changes
