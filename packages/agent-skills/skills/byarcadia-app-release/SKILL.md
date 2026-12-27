@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-release
-description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers, and says for each step who does it and what cannot be undone. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
+description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
 ---
 
 # From the approved design to App Review
@@ -107,7 +107,8 @@ active.
 answers while the dev has Astro open. The name, the subtitle and the keyword field of each Locale are
 one budget, and each word counts once across them. The files are in "The data" of the scripts README,
 the Blocked terms and the statistics in "`bascripts store listing`". Done when every Locale has its
-three fields and `pnpm listing:check` is green.
+three fields and `pnpm listing:check` is green and a Step of the Gate, by
+[`references/store-data.md`](references/store-data.md).
 
 **4. In-app purchases.** `docs/agents/payments.md` of the app lists the products, packages and
 offerings. The dev creates the products in App Store Connect, connects RevenueCat to it and fills the

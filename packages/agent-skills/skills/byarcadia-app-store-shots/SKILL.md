@@ -112,7 +112,7 @@ store Board, `docs/design/boards/store/Shots.dc.html`, when there is one. Look a
 screens, on its Boards and in the running app.
 
 An app with no `store/listing/listing.json` has no Locales to draw for: that file comes first, by
-"The settings" in `references/store-data.md` of the `byarcadia-app-release` skill.
+"The brand and the Locales" in `references/store-data.md` of the `byarcadia-app-release` skill.
 
 Done when you can name the sets to make, the Locales, the app's motif, and the built screens that
 sell it.

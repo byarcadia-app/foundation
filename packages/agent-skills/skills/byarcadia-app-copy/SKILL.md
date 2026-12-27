@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-copy
-description: "Review the words of a byArcadia app in every language. Use for its texts or translations, its App Store listing, the captions on its store images, or a text that promises what the app lacks. Use it too when another skill needs the words checked before a store build or an upload. One agent reads each Locale, and the answer is one table of proposals per language. Not for wiring i18next or adding a plural key: that is byarcadia-app-i18n."
+description: "Review the words of a byArcadia app in every language. Use for its texts or translations, its App Store listing, the captions on its store images, or a text that promises what the app lacks. Use it too when another skill needs the words checked before a store build or an upload. Not for wiring i18next or adding a plural key: that is byarcadia-app-i18n."
 ---
 
 # Review an app's words

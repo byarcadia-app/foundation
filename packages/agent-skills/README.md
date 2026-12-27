@@ -145,7 +145,7 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
   rest wait for the dev.
 
 A question about one condition, such as iPhone Duo, or a request for the replays runs only the steps it
-needs, and changes nothing before the dev picks.
+needs.
 
 ### byarcadia-app-release
 

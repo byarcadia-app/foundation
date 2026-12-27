@@ -15,6 +15,10 @@ A look you would have drawn otherwise is not one.
 The pass answers for the build. What the release still needs beside it is `byarcadia-app-release`,
 which calls this skill.
 
+The app's `AGENTS.md` routes to its spec, its Boards, its design rules and its simulator doc. Read
+the simulator doc first: every command below goes through `pnpm exec bascripts simulator`, written
+here as `sim`.
+
 Where to start:
 
 - **The whole app**, before a store build or after a run of merges: step 1, then every step in order.
@@ -22,19 +26,15 @@ Where to start:
   step 2 for the smallest iPhone, then step 3. Answer with each path and its result, and a row of
   step 6 for one that broke.
 - **One condition alone**, such as iPhone Duo, a small phone, large text, dark mode, a language or the
-  Screen States: step 1, step 2 for the simulator the condition needs, then step 4 with the runs of
-  that condition and no other. iPhone Duo is runs 4 and 5; any other condition is one run on the
-  smallest iPhone, with that setting changed and the rest at the defaults. Answer with the list of
-  step 6.
+  Screen States: step 1, step 2 for the simulator the condition needs, then step 4. iPhone Duo is
+  runs 4 and 5. Any other condition replaces the five runs with one on the smallest iPhone, with that
+  setting changed and the rest at the defaults. Answer with the list of step 6.
 
 A part needs each step's "done" only for what it takes. It ends with its answer, which names what was
-looked at. Before the dev picks the rows to fix, the app takes only what recording a replay adds.
+looked at. Until the dev picks the rows to fix, nothing in the app changes but its replays and the
+`testID`s they need.
 
 ## 1. Map the app
-
-The app's `AGENTS.md` routes to its spec, its Boards, its design rules and its simulator doc. Read
-the simulator doc: every command below goes through `pnpm exec bascripts simulator`, written here as
-`sim`.
 
 List every screen, sheets included, from the routes in `src/app/`, with:
 
@@ -49,9 +49,9 @@ The step is done when every route file is in the list or is a layout.
 
 ## 2. Prepare
 
-- **Simulators.** Two for the whole pass: the smallest iPhone that runs an installed runtime and the app's lowest iOS
-  version, such as `iPhone SE (3rd generation)`, and `iPhone Duo`. Make each the way the simulator doc
-  says, with these differences:
+- **Simulators.** Two for the whole pass: the smallest iPhone that runs an installed runtime and the
+  app's lowest iOS version, such as `iPhone SE (3rd generation)`, and `iPhone Duo`. Make each the way
+  the simulator doc says, with these differences:
   - Name no runtime for the Duo: it has one of its own. Record a udid only once you have read it,
     since a failed `create` prints its error in the udid's place.
   - With two in the list, each command takes `--udid <udid>`, and those for the Duo `--session duo`.
