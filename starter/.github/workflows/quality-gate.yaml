@@ -65,7 +65,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && needs.squash-merge.outputs.squash != 'true')) }}
     uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@01ad4f5793164a45570b3572c297a9ea491b15a3 # v1.3.2
     with:
-      node-version: "24.22.1"
+      node-version: "24.24.0"
       # The secrets scan reads the commits between the branch's base and head.
       fetch-depth: 0
       secrets-scan: true
