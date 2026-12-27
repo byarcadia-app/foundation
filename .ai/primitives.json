@@ -366,6 +366,8 @@
         "packages/analytics/skills/byarcadia-app-analytics/references/registry.md#createanalytics",
         "packages/analytics/skills/byarcadia-app-analytics/references/tracking.md#tracking",
         "packages/analytics/skills/byarcadia-app-analytics/references/switch.md#the-switch",
+        "packages/analytics/skills/byarcadia-app-analytics/references/notice.md#the-notice",
+        "docs/adr/0024-an-app-tells-people-that-it-counts-usage.md",
         "packages/analytics/skills/byarcadia-app-analytics/references/testing.md#testing"
       ]
     },
