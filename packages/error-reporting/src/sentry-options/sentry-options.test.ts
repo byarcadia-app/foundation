@@ -1,7 +1,11 @@
+import { Scope } from "@sentry/react-native";
 import type { Breadcrumb, ErrorEvent, ReactNativeOptions } from "@sentry/react-native";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createSentryOptions } from "#src/index.ts";
+import { isolationScope, setUser } from "#test/fake-sentry.ts";
+
+import { setSharedUser } from "./shared-user.ts";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
@@ -41,7 +45,7 @@ describe("in a release build", () => {
       sampleRate: 1,
       attachScreenshot: false,
       attachViewHierarchy: false,
-      enableAutoSessionTracking: true,
+      enableAutoSessionTracking: false,
     });
     expect(options).not.toHaveProperty("sendDefaultPii");
   });
@@ -54,6 +58,38 @@ describe("in a release build", () => {
     });
 
     expect(options.enabled).toBe(false);
+  });
+});
+
+describe("the user of a report", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+    isolationScope.setUser(null);
+  });
+
+  it("is one shared user, set inside Sentry.init", () => {
+    const scope = new Scope();
+
+    expect(optionsKeeping([]).initialScope).toBe(setSharedUser);
+    expect(setSharedUser(scope)).toBe(scope);
+
+    expect(isolationScope.getUser()).toEqual({ id: "app" });
+  });
+
+  it("reaches the native SDK once it has started", () => {
+    isolationScope.setUser({ id: "app" });
+
+    optionsKeeping([]).onReady?.({ didCallNativeInit: true });
+
+    expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: "app" });
+  });
+
+  it("stays the app's own when the app set one before the native SDK started", () => {
+    isolationScope.setUser({ id: "tester" });
+
+    optionsKeeping([]).onReady?.({ didCallNativeInit: true });
+
+    expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: "tester" });
   });
 });
 

@@ -1,6 +1,7 @@
 import type { ReactNativeOptions } from "@sentry/react-native";
 
 import { keepsBreadcrumb, scrubEvent } from "./scrub.ts";
+import { sendUserToNative, setSharedUser } from "./shared-user.ts";
 
 export type SentryOptionsConfig = {
   dsn: string | undefined;
@@ -26,7 +27,10 @@ export function createSentryOptions({
     // `sendDefaultPii` stays unset, which is off: when on, integrations attach personal data.
     attachScreenshot: false,
     attachViewHierarchy: false,
-    enableAutoSessionTracking: true,
+    // A session would leave the device at each use of the app, with no error to report.
+    enableAutoSessionTracking: false,
+    initialScope: setSharedUser,
+    onReady: sendUserToNative,
     beforeSend: (event) => scrubEvent(event, keptCategories),
     beforeBreadcrumb: (breadcrumb) =>
       keepsBreadcrumb(breadcrumb, keptCategories) ? breadcrumb : null,

@@ -5,6 +5,7 @@ Part of the `byarcadia-app-error-reporting` skill. Read it to build the options 
 ## Contents
 
 - [createSentryOptions](#createsentryoptions)
+  - [The shared user](#the-shared-user)
   - [The scrub](#the-scrub)
   - [Quoted names](#quoted-names)
   - [What the scrub misses](#what-the-scrub-misses)
@@ -20,19 +21,32 @@ Part of the `byarcadia-app-error-reporting` skill. Read it to build the options 
 
 It returns `ReactNativeOptions` with:
 
-| option                      | value                           | why                                                          |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------ |
-| `enabled`                   | `!__DEV__ && dsn !== undefined` | development logs instead of reporting                        |
-| `sampleRate`                | `1`                             | every error is sent                                          |
-| `sendDefaultPii`            | unset, which is off             | integrations attach no personal data                         |
-| `attachScreenshot`          | `false`                         | the screen shows what a person wrote                         |
-| `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device |
-| `enableAutoSessionTracking` | `true`                          | release health counts crash-free sessions                    |
-| `beforeSend`                | the scrub                       | see below                                                    |
-| `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                    |
+| option                      | value                           | why                                                                            |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| `enabled`                   | `!__DEV__ && dsn !== undefined` | development logs instead of reporting                                          |
+| `sampleRate`                | `1`                             | every error is sent                                                            |
+| `sendDefaultPii`            | unset, which is off             | integrations attach no personal data                                           |
+| `attachScreenshot`          | `false`                         | the screen shows what a person wrote                                           |
+| `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device                   |
+| `enableAutoSessionTracking` | `false`                         | only errors leave the device, so Sentry shows no crash-free rate               |
+| `initialScope`, `onReady`   | set one shared user             | a report carries no id of the install, see [The shared user](#the-shared-user) |
+| `beforeSend`                | the scrub                       | see below                                                                      |
+| `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                                      |
 
 Every other option is the app's: spread the result into `Sentry.init` and add it. An app that sets
-its own `beforeSend` or `beforeBreadcrumb` replaces the scrub.
+its own `beforeSend` or `beforeBreadcrumb` replaces the scrub, and one that sets its own
+`initialScope` or `onReady` replaces the shared user.
+
+### The shared user
+
+To an event with no user, the Sentry SDK of iOS and of Android adds a random id it keeps for the
+install, which ties together all the reports of one person. The options set the user `app` for every
+install in its place: inside `Sentry.init` for JavaScript errors, and again once the native SDK has
+started, for native crashes.
+
+- Sentry counts one affected user for each issue: go by its number of events.
+- A `Sentry.setUser` of the app replaces the shared user.
+- A native crash between the start of the native SDK and `onReady` can still carry the id.
 
 ### The scrub
 
