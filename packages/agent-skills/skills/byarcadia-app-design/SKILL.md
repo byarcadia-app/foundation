@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-design
-description: "@byarcadia-app/agent-skills: the design rules every byArcadia app shares, and the Screen States each Board decides on. Use before drawing a Board, and before building or changing a screen: its header, scrolling or spacing, a sheet, settings, a paywall, onboarding, an empty, loading or failed state, a drawing, a motion, a chart, a printed or shared page, or the words on it. Use too when the dev corrects how something looks or behaves."
+description: "The design rules and Screen States all byArcadia apps share. Use before drawing a Board, building or changing a screen, sheet or paywall, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts, printed or shared pages and the words on a screen."
 ---
 
 # byArcadia design rules
@@ -144,10 +144,17 @@ places:
 
 ## Craft
 
-These skills, synced beside this one, hold the craft; open the one the task needs. Where one is not
-synced, read it in
-[`emilkowalski/skills`](https://github.com/emilkowalski/skills/tree/main/skills). Where their advice
+These skills, synced beside this one, hold the craft; open the one the task needs. Where their advice
 clashes with this stack, `byarcadia-app-stack-rules` says what wins.
+
+Where one is not synced, read it at the commit the Package pins, since a later one may have dropped it.
+`<ref>` is the `ref` of the `emilkowalski/skills` entry in
+`node_modules/@byarcadia-app/agent-skills/package.json`, or, with no app yet, in
+[the same file of Foundation](https://github.com/byarcadia-app/foundation/blob/main/packages/agent-skills/package.json):
+
+```sh
+gh api -H "Accept: application/vnd.github.raw" "repos/emilkowalski/skills/contents/skills/<skill>/SKILL.md?ref=<ref>"
+```
 
 | skill                          | open it for                                            |
 | ------------------------------ | ------------------------------------------------------ |

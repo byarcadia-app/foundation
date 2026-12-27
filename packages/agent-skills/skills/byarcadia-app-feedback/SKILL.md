@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-feedback
-description: "@byarcadia-app/agent-skills: takes the dev's rough list of remarks about a byArcadia app, with or without images, to tickets, and after the merge to a verdict on each remark. Use when the dev pastes several remarks, screenshots or notes from trying the app, in any language and however rough, even with no word on what to do with them; and when the dev asks whether the remarks of an earlier round are fixed. Not for one correction to make right now: `byarcadia-app-design` covers it."
+description: "Take the dev's remarks on a byArcadia app to tickets, then to a verdict on each. Use when they paste several remarks, notes or screenshots, or ask whether the remarks of an earlier round are fixed. In any language and however rough, even with no word on what to do with them. Not for one correction to make right now: byarcadia-app-design covers it."
 ---
 
 # Feedback: from remarks to verdicts

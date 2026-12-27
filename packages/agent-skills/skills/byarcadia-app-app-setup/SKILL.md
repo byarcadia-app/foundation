@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-app-setup
-description: "@byarcadia-app/agent-skills: start a new byArcadia Expo app with `pnpm new-app`, then take it through what the command leaves open: name and bundle id, analytics or none, how the app earns, widgets and a Live Activity, the remote repository, the EAS project, Sentry, RevenueCat, the keys and the App Store data. Use when the dev starts a new Consumer App, asks to scaffold, bootstrap or set up an app on the byArcadia stack, or asks what is left to do after `pnpm new-app`. Not for an app that already runs the stack: wire one Package there with that Package's skill."
+description: "Set up a new byArcadia Expo app, not one that already runs. Use when the dev starts or scaffolds an app on the stack, or asks what is left after `pnpm new-app`: repository, EAS, Sentry, keys. In an app that already runs, each Package's own skill wires it. Not for the App Store side, which byarcadia-app-release leads."
 ---
 
 # Set up a new byArcadia app
@@ -21,15 +21,14 @@ A secret stays out of the conversation: name the variable and where it goes, and
 is in. Leave `.env.local` unread. If the dev pastes a secret anyway, say so and ask them to replace
 it.
 
-| step                                                       | dev                                                                        | agent                                     |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
-| 1. name, bundle id, analytics, how the app earns, widgets  | decides                                                                    | asks, with the defaults                   |
-| 2. the app                                                 | says yes to the machine's agent config                                     | makes the app and runs its Gate           |
-| 3. remote repository                                       | decides the owner, name and visibility                                     | commits, creates, pushes, adds the labels |
-| 4. EAS project, and the signing of a widget extension      | runs `eas init` and the first build                                        | writes the ids into `app.config.ts`       |
-| 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token                                         | names each place                          |
-| 6. keys                                                    | types each one                                                             | names the variable and where it goes      |
-| 7. App Store data                                          | creates the record, the products and the offerings, signs `asc` in, prices | writes the files, scripts and Gate Steps  |
+| step                                                       | dev                                    | agent                                     |
+| ---------------------------------------------------------- | -------------------------------------- | ----------------------------------------- |
+| 1. name, bundle id, analytics, how the app earns, widgets  | decides                                | asks, with the defaults                   |
+| 2. the app                                                 | says yes to the machine's agent config | makes the app and runs its Gate           |
+| 3. remote repository                                       | decides the owner, name and visibility | commits, creates, pushes, adds the labels |
+| 4. EAS project, and the signing of a widget extension      | runs `eas init` and the first build    | writes the ids into `app.config.ts`       |
+| 5. Sentry, PostHog for analytics, RevenueCat for purchases | creates the projects and the token     | names each place                          |
+| 6. keys                                                    | types each one                         | names the variable and where it goes      |
 
 ## 1. Decide
 
@@ -158,37 +157,11 @@ app adds later comes with that Package's skill.
 
 Done when the dev says, for each row, that the key is in or left for later.
 
-## 7. App Store data
-
-This step waits for the app's record in App Store Connect, so it may come well after the others.
-
-- The dev creates the record with the bundle id of step 1, and signs the `asc` CLI in with their own
-  App Store Connect API key.
-- `eas.json` takes the record's Apple ID as `submit.production.ios.ascAppId`.
-- `node_modules/@byarcadia-app/scripts/README.md` holds the `store` scripts for `package.json` and
-  what each file under `store/` holds. `pnpm store:listing --pull` writes the Listing's fields
-  from the record.
-- With `--payments`, `docs/agents/payments.md` of the app lists the products, packages and offerings
-  it needs. The dev creates the products in App Store Connect, connects RevenueCat to it and fills
-  the offerings, by `references/store-setup.md` of the `byarcadia-app-payments` skill, and by its
-  `references/lifetime.md` for a Lifetime unlock.
-- `store/pricing/prices.json` holds the dev's prices. For a Lifetime unlock it names the product's App
-  Store Connect id as `inAppPurchase`, so the prices are the product's and the app stays free.
-- `lifetime-rescue` takes a second file, `store/pricing/offer.json`: the cheaper product's id as
-  `inAppPurchase`, and `fullPrice` with the `file` of the full price and the `minimumDiscount` the
-  offer keeps under it. The scripts README holds the `pricing:check` that checks both files.
-- A subscription takes no prices file, since `bascripts store pricing` prices the app or an in-app
-  purchase. The dev sets the price of each plan in App Store Connect, the rescue plan's under the
-  annual one's.
-- Each offline check, `listing:check`, `shots:check` and `pricing:check`, joins `gate.steps` of
-  `.ai/agentic.config.json` with the first file it reads.
-- `byarcadia-app-store-shots` makes the images `shots:check` reads, once the app's screens are built.
-
-Done when each Step that joined is green in `pnpm check` and, with `--payments`, the dev says that
-every row of the table in `docs/agents/payments.md` exists in RevenueCat.
-
 ## Done
 
-Steps 4 to 7 edit the app after its first push: with `pnpm check` green, they land on a branch
+Steps 4 to 6 edit the app after its first push: with `pnpm check` green, they land on a branch
 through a pull request, since the app protects `main`. Then go down the table and report each row as
 done, or as what is left for the dev, with the exact place or command.
+
+The store side, from the App Store Connect record on, is `byarcadia-app-release`, once the design is
+approved.

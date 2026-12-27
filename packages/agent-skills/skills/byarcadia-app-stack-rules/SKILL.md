@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-stack-rules
-description: "@byarcadia-app/agent-skills: the rules of a byArcadia Expo app that win where a third-party skill it syncs says otherwise. Use before following the advice of the expo-overview, expo-router, expo-ui, expo-upgrade, react-native-best-practices, heroui-native, uniwind, animate-expo, apple-design, learn-taste, find-animation-opportunities or break-ui skill, and when one tells the agent to run npm, npx, yarn or bun, to style with StyleSheet or NativeWind, to write CSS, Pointer Events or Framer Motion, to call expo-haptics or Reanimated's useReducedMotion, to start Metro or `expo run:ios`, to open Expo Go, to write a DESIGN.md, or to send feedback to its vendor."
+description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
 ---
 
 # byArcadia app stack rules
@@ -15,6 +15,13 @@ and the skill's other advice stands.
   `bun`. A skill's `npx expo install` is `pnpm expo install`; its `npm install` is `pnpm add`.
 - **Styling.** Uniwind's `className`, with HeroUI Native's theme tokens. Never `StyleSheet`, never
   NativeWind. A skill that styles with either is read as "the same in `className`".
+- **Where `@expo/ui` ends.** `expo-ui` takes `@expo/ui` for every sheet, switch and grouped form. Here
+  `@byarcadia-app/ui` draws those: a sheet is a route framed by `ScreenLayout` or `SettingsSheet`, with
+  `useFormSheetOptions` for a form sheet; a settings row is `SettingsRow` in a `SettingsSection`, and a
+  switch is `SwitchRow`. A small native control the Package does not export, such as a picker, a
+  slider, a menu or a date picker, comes from `@expo/ui`, added with `pnpm expo install @expo/ui`. The
+  one menu that differs opens from a glass button: HeroUI's `Menu` around `GlassChromeDisc`, by the
+  `byarcadia-app-ui` skill.
 - **Metro and the simulator.** An agent never runs Metro, `expo start` or `expo run:ios` in the
   foreground: each holds the terminal until it is killed. Where the app must run, start it in the
   background, read its log from a file, and stop it when done; or give the developer the exact command
