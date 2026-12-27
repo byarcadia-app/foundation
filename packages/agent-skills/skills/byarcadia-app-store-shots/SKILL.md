@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-store-shots
-description: '@byarcadia-app/agent-skills: make a byArcadia app''s App Store images by one method, in every language: the 6.9" screenshots, the universal asset for the product page header and the search results, and an iPhone Duo set. Use when the dev asks for store images, App Store screenshots, a header or search image or iPhone Duo screenshots; when they correct one, or a new language or a changed screen makes the set stale; when they ask whether the images are ready to upload; or when another skill needs the images for a release. Not for the listing''s texts, which byarcadia-app-copy reviews.'
+description: "Make a byArcadia app's App Store images in every language. Use for its screenshots, header or search image or iPhone Duo set: a new one, a correction, a stale one, or whether they are ready to upload. A new language or a changed screen makes the set stale. Use it too when another skill needs the images for a release. Not for reviewing the words on them or in the listing: that is byarcadia-app-copy."
 ---
 
 # Make an app's store images
@@ -112,7 +112,7 @@ store Board, `docs/design/boards/store/Shots.dc.html`, when there is one. Look a
 screens, on its Boards and in the running app.
 
 An app with no `store/listing/listing.json` has no Locales to draw for: that file comes first, by
-step 7 of `byarcadia-app-app-setup`.
+"The settings" in `references/store-data.md` of the `byarcadia-app-release` skill.
 
 Done when you can name the sets to make, the Locales, the app's motif, and the built screens that
 sell it.

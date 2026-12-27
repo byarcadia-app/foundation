@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-release
-description: "@byarcadia-app/agent-skills: lead a byArcadia app from its approved design to App Review, in an ordered list that says for each step whether a script, an agent or the dev does it, and which cannot be undone. Use when an app's design is approved and its store side can start beside the code: name, App Store Connect record, keywords, price, in-app purchases, App Privacy answers; when the dev asks what is left before the release or what waits for them; when they want to release or submit the app, or a new version of it; and for its App Review notes. Not for the store images alone, which byarcadia-app-store-shots makes, nor for a new app's repository and keys: byarcadia-app-app-setup."
+description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers, and says for each step who does it and what cannot be undone. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
 ---
 
 # From the approved design to App Review
@@ -62,6 +62,9 @@ An app that lacks one of these scripts takes its line from
 `node_modules/@byarcadia-app/scripts/README.md`, the **scripts README** below. When that README does not
 know the command, `@byarcadia-app/scripts` needs a bump first.
 
+"Is it ready for the store?" is a question about the release: these sources answer it. Whether the app
+itself holds up is step 7, open until `byarcadia-app-polish` has passed on the code as it is now.
+
 Answer with the open steps in the order of the table:
 
 | step | who acts next | what is left | permanent |
@@ -86,10 +89,11 @@ time. The price of an in-app purchase waits for step 4. The rest run beside each
 [2.3.7](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata). A name is only
 known to be free once the record takes it, so have a second one agreed. The dev makes the record by
 Apple's [add a new
-app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/), and step
-7 of `byarcadia-app-app-setup` says what follows from it in the repository: the id, the store scripts
-and the first pull. Permanent: the SKU, at once, and the bundle id once a build is uploaded, so have
-the dev read it against `app.config.ts` letter by letter. A record deleted to start over [gives up its
+app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/), with the
+bundle id of `app.config.ts`. Then set up `store/` and take the first pull by
+[`references/store-data.md`](references/store-data.md). Permanent: the SKU, at once, and the bundle id
+once a build is uploaded, so have the dev hold it against `app.config.ts` letter by letter. A record
+deleted to start over [gives up its
 name](https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app/). Done
 when `eas.json` holds the record's id and the first pull is committed.
 
@@ -106,17 +110,19 @@ the Blocked terms and the statistics in "`bascripts store listing`". Done when e
 three fields and `pnpm listing:check` is green.
 
 **4. In-app purchases.** `docs/agents/payments.md` of the app lists the products, packages and
-offerings, and the `byarcadia-app-payments` skill walks through App Store Connect and RevenueCat.
-Before the dev creates one, agree on its product id and its type: Apple [never gives an id out
+offerings. The dev creates the products in App Store Connect, connects RevenueCat to it and fills the
+offerings, by `references/store-setup.md` of the `byarcadia-app-payments` skill, and by its
+`references/lifetime.md` for a Lifetime unlock. Before the dev creates one, agree on its product id
+and its type: Apple [never gives an id out
 twice](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/),
 even after the product is deleted. Family Sharing is permanent too, once it is on, and so is the
 bundle id when the walkthrough's build is the app's first upload. Done when the dev says that every
 row of the doc exists in both places.
 
 **5. Price.** The dev gives the base price and the numbers of the rule, and "`bascripts store
-price-levels`" of the scripts README derives the rest. For an in-app purchase the file names its id
-from step 4, and what it holds replaces the price the dev typed there. A subscription has no file: the
-dev prices it in App Store Connect. Show the plan of `pnpm store:pricing` and give the command that
+price-levels`" of the scripts README derives the rest. "The prices" in
+[`references/store-data.md`](references/store-data.md) says which file holds them, and what a
+subscription takes instead. Show the plan of `pnpm store:pricing` and give the command that
 applies it. Done when `pnpm store:pricing --check` exits 0 for each prices file, or the dev says the
 subscriptions are priced.
 

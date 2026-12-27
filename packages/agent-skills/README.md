@@ -144,6 +144,9 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
 - one list with a screenshot, a size and a proposal for each defect. The small ones are fixed, and the
   rest wait for the dev.
 
+A question about one condition, such as iPhone Duo, or a request for the replays runs only the steps it
+needs, and changes nothing before the dev picks.
+
 ### byarcadia-app-release
 
 The way from an approved design to App Review, `skills/byarcadia-app-release/`, in an ordered list
@@ -154,6 +157,8 @@ that says for each step whether a script, an agent or the dev does it, and what 
   answers;
 - near the end: `byarcadia-app-polish`, the listing in every language through `byarcadia-app-copy`,
   the images through `byarcadia-app-store-shots`, and the App Review notes;
+- the App Store data: `store/`, the prices files and their checks in the Gate, by
+  [`store-data.md`](skills/byarcadia-app-release/references/store-data.md);
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
@@ -172,6 +177,8 @@ their advice clashes with this one's, the rules win:
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;
 - `find-animation-opportunities` hunts in React Native, not in web code;
+- sheets, settings rows and switches come from `@byarcadia-app/ui`, and a native control it lacks, such
+  as a picker or a slider, from `@expo/ui`;
 - `break-ui` gives its data catalogue, not its CSS;
 - `learn-taste` writes into the app's design rules, never a new `DESIGN.md`;
 - an agent never sends a skill's feedback to its vendor;
@@ -188,8 +195,9 @@ and keeps what a copy cannot do, saying for each step what the dev does and what
 - name, bundle id, analytics or none, how the app earns, and widgets and a Live Activity;
 - the machine's agent config (`dw-sdlc setup`) and the remote repository;
 - the EAS project, Sentry, PostHog, RevenueCat and the keys, which the dev types and the agent never
-  asks for;
-- the App Store record, the products and offerings, and the `store/` data.
+  asks for.
+
+The App Store side is `byarcadia-app-release`, once the design is approved.
 
 The config, the root layout, the Layers of `src/`
 ([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), CI and the agent docs and
