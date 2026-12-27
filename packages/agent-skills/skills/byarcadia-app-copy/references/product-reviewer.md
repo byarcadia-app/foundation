@@ -45,8 +45,8 @@ filled up to the limit hides the rows that count.
 One text has one row, a long field one per passage, and one cause that shows in many texts is one
 row that names them all. The proposal is the whole new text, held to "A text that fits its place" in
 `words.md`. It adds no fact, number or promise that you did not find in the message, the spec or the
-code. When only the dev knows the fact, the proposal says which one is missing. When the mend is a
-new text, name the place for it.
+code. When only the dev knows the fact, ask for it under the table, in place of a row. When the mend
+is a new text, name the place for it.
 
 ## Answer
 

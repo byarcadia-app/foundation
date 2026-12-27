@@ -10,11 +10,11 @@ says so. The app keeps it in `docs/product/message.md`, or where its `AGENTS.md`
 
 Find the request, and open only the files of its row:
 
-| the request                                                              | read                                                                                                                                      |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| settle the message or the voice, or change either                        | [`message.md`](references/message.md), [`words.md`](references/words.md)                                                                  |
-| write or rewrite texts: a screen, a paywall, a listing, a store image    | [`write.md`](references/write.md), [`words.md`](references/words.md); with no message approved, [`message.md`](references/message.md) too |
-| review texts or translations, or look for promises the app does not keep | [`review.md`](references/review.md), [`words.md`](references/words.md); its agents read files of their own                                |
+| the request                                                              | read                                                                                                                                           |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| settle the message or the voice, or change either                        | [`message.md`](references/message.md), [`words.md`](references/words.md)                                                                       |
+| write or rewrite texts: a screen, a paywall, a listing, a store image    | [`write.md`](references/write.md), [`words.md`](references/words.md); with no message approved, [`message.md`](references/message.md) too      |
+| review texts or translations, or look for promises the app does not keep | [`review.md`](references/review.md), [`words.md`](references/words.md); its agents read files of their own, which you open to check their rows |
 
 Settle two things from the files first, for any of them:
 

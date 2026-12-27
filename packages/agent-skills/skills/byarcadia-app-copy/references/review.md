@@ -80,8 +80,9 @@ Start a fresh agent for each Locale, the source language included, all at once. 
 several languages lets the last ones pass on the strength of the first. Give each:
 
 - its Locale, and the surfaces under review;
-- the paths of its texts and of the same texts in the source language, with the count from step 1, less
-  the texts that wait for the dev by step 3. A plural form counts as a text, a web address does not;
+- the paths of its texts and of the same texts in the source language, with the count from step 1,
+  less the texts that wait for the dev by step 3 in a Locale that is not the source. A plural form
+  counts as a text, a web address does not;
 - the paths of the Locale's other surfaces, when not all are under review: they are read for the
   app's terms and stay out of the count, so a caption cannot name a thing otherwise than the screen
   does;
@@ -103,7 +104,8 @@ reviewer that read fewer back for the rest.
 
 A row is a claim until you check it: the text stands in the named file, word for word. The proposal
 fits its place by [`words.md`](words.md), and makes no promise that step 2 would call false. The row
-holds to "A row" of the file its reviewer read. A row that fails is mended or goes out.
+holds to "A row" of the file its reviewer read. A row that fails is mended or goes out, and so does
+one that nobody would miss: a dev who reads thirty small rows misses the three that count.
 
 Across the Locales:
 
@@ -135,17 +137,16 @@ names it and how many texts were read:
   reason says what is missing in the app.
 - A text too long for a cell, such as a description, has one row per passage, so the dev can take one
   and leave another, and the whole new text in a block under the table.
-- A row whose proposal still lacks a fact only the dev knows is a question, below the tables.
 - A Locale with no defect gets its heading and one line that says so.
 
 Above the tables, when the app does not yet do the thing it is for: one line that says so. No
 wording mends that, so it takes no row, and the proposals take the thing as done.
 
-Below the tables: the texts that wait for their language review, each promise that is not provable,
-with what you looked for, two documents of the app that disagree on a word, and what was not reviewed,
-such as a Locale with no listing. The true promises stay out. Then ask the
-dev which rows to apply, and stop. Called by another skill, return the tables to it instead: it asks
-the dev, in its own list.
+Below the tables: what only the dev can answer, the texts that wait for their language review, each
+promise that is not provable, with what you looked for, two documents of the app that disagree on a
+word, and what was not reviewed, such as a Locale with no listing. The true promises stay out. Then
+ask the dev which rows to apply, and stop. Called by another skill, return the tables to it instead:
+it asks the dev, in its own list.
 
 A question the product review left open about the message goes to the dev with the tables. When the app
 has no approved message, offer to settle it by [`message.md`](message.md).
@@ -160,6 +161,8 @@ Change each agreed row, in every place its "where" names, and nothing else:
 - **a bundle or a listing file**: edit the text in place, so the rest of the file keeps its format;
 - **a Board**: change it the way the app's `docs/design/README.md` says, and export the store images
   again when it is theirs;
+- **a text the app has no place for yet**: add its key in every language and show it where the row
+  says. One that changes the layout of a screen is a ticket;
 - **a word the dev settled**: offer to add it to the app's `GLOSSARY.md`, or to its message when it is
   about the voice, so the next review holds to it.
 

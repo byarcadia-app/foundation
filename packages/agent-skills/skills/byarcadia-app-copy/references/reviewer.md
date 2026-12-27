@@ -16,8 +16,9 @@ sell the product is another reviewer's job. You only read: propose, and leave ev
    temporary folder.
 
 If your Locale is the source language, step 3 falls away: judge the texts by the app's rules, its
-spec and each other. Where your texts are the source's word for word, as `en-GB` often is of
-`en-US`, look only for what your region changes: spelling, words, the clock and the order of a date.
+spec and each other. When you are given a product table, read its proposals too. Where your texts
+are the source's word for word, as `en-GB` often is of `en-US`, look only for what your region
+changes: spelling, words, the clock and the order of a date.
 
 ## Look for
 
@@ -51,7 +52,8 @@ for is another job.
 ## A row
 
 A row is a defect with a reason a colleague would accept. A wording you would merely have chosen
-yourself is not one: each such row costs the dev a decision and hides the real ones.
+yourself is not one: each such row costs the dev a decision and hides the real ones. Few rows, or
+none, is a good answer.
 
 One text has one row, however many defects it has; a long field, such as a description, has one per
 passage. The plural forms of one key share a row, and so do texts with the same words. The proposal
@@ -71,4 +73,5 @@ source says, and the reason is "the source changed".
 | ---------------------------------- | ----------------------- | -------------- | ----------------------------------------------------------------- |
 | the file, and the key or the image | the text, word for word | the whole text | the kind of defect, what the text says now and what it should say |
 
-Write the reason in English. With no defect, say so in place of the table.
+Write the reason in English. With no defect, say so in place of the table. A defect in a
+proposal of the product table goes below your own table: the proposal, and the text as it should be.

@@ -22,9 +22,10 @@ message and its own voice, stands in its `docs/product/message.md`.
 - **An error says three things**: what happened, whether the person's data is safe, and what to do
   now. It leaves out one that has no answer here, such as data where none is at stake. "Something
   went wrong" is for the crash screen alone.
-- **A button says what happens when it is pressed.** Before a step that takes something away, such as
-  a deletion or a reinstall, the text says what is lost for good, what stays, and what the person can
-  no longer do.
+- **A button says what happens when it is pressed.** Before a step that takes something away, such
+  as a deletion or a reinstall, the text says what goes that the person might not expect, and what
+  stays that they might fear for. That a deletion is final needs no sentence of its own, unless
+  everything goes at once.
 
 ## Who speaks
 
