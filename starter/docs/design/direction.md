@@ -4,7 +4,7 @@ Why this app looks the way it does: the one idea its screens come from, and the 
 
 The `byarcadia-app-design` skill fills it before the first Board, and the dev picks the direction by looking. `_Open_` marks a field nobody has answered: put the question beside it, and ask the dev instead of guessing. What the direction decides stands here, and an exception to a rule every app shares goes to `docs/design/rules.md`.
 
-**Chosen:** not yet
+**Chosen, with the date:** not yet
 
 ## True of this app alone
 

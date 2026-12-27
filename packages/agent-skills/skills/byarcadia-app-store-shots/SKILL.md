@@ -59,13 +59,13 @@ docs say so: name the difference and let the dev decide.
 
 - **One idea per headline.** A headline that needs "and" to join two benefits is two frames, or one
   benefit too many. It says what the person gets, in short words, in the same place and type in
-  every frame.
+  every frame but the last, which may move it.
 - **One real thing stands out.** A card, a chart, a row, a widget, a notification: the part of the
   screen the headline speaks of, clearly larger than the phone would show it. Two such things
   compete, and none leaves a plain screenshot. It holds what the app really draws, never an
   ornament.
 - **The composition is the app's own**: where the phone stands, or whether there is one, and how the
-  one thing leaves the screen. It follows the app's direction, so that with the name covered the set
+  one thing stands out. It follows the app's direction, so that with the name covered the set
   could not be another app's.
 - **No empty screens.** Each screen is full of believable data of one person, with numbers that
   agree from frame to frame and the names, dates, clock and units of the Locale. The set keeps to
@@ -131,8 +131,8 @@ and a drawn set in four languages is not.
 | --- | -------- | ----------------------- | --------------- |
 
 Under it: the scene, the composition of a frame and of the last one, light or dark, the line of the
-universal asset, and how many frames of how many show the app in use. Four to six frames say most apps; App Store Connect takes ten. Offer a second
-headline where you hesitate.
+universal asset, and how many frames of how many show the app in use. Four to six frames say most
+apps; App Store Connect takes ten. Offer a second headline where you hesitate.
 
 Done when the dev has agreed to the table.
 

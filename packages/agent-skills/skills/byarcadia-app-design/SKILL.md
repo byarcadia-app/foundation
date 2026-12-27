@@ -29,12 +29,14 @@ iOS; an app that is plain in the right one too looks like every other.
 | what a store image may claim and show                                          | the scene and composition of the store images       |
 | no ornament on a work screen                                                   | how a work screen presents its data                 |
 
-The right column is decided once, in the app's `docs/design/direction.md`: read it before you draw.
-An app with Boards and no such file has its look in the Boards.
+The right column follows the app's direction, `docs/design/direction.md`: read it before you draw. It
+decides the look, the layouts, the introduction and the motif, and the paywall and the store images
+are composed from them on their own Boards. Where the file is missing or still open and the app has
+Boards, its look is in the Boards.
 
 [`references/direction.md`](references/direction.md) holds how the look is chosen. Open it only for a
 new app, before its first Board, for a change of the whole look, or when the dev wants an app's look
-written down. A single screen or a correction never needs it.
+written down.
 
 ## Screen States
 

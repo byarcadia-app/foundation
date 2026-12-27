@@ -84,7 +84,9 @@ a Board or builds a screen:
 - where a correction of the dev goes: a Foundation issue labelled `needs-triage` when it holds for
   every app, the app's own design rules when it holds for one.
 
-An app keeps only its exceptions, in its own design rules, and those win.
+An app keeps only its exceptions, in its own design rules, and those win. The skill links to
+`apple-design`, `animate-expo`, `find-animation-opportunities` and `learn-taste` rather than
+repeating them.
 
 ### byarcadia-app-feedback
 
@@ -125,6 +127,8 @@ All three follow one set of rules,
 - each text that promises what the app does not do;
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
+
+The dev runs it on its own, and another skill can call it.
 
 ### byarcadia-app-store-shots
 

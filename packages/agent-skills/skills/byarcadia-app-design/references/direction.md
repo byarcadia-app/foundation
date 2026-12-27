@@ -6,11 +6,12 @@ its screens. The dev picks one of three by looking, before the first Board, and
 template. For an app without one, take the shape of
 [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/docs/design/direction.md).
 
-Only a new app, or a change of the whole look the dev asks for, draws directions. An app that has its
-look and lacks the file goes to [the last section](#an-app-that-has-its-look).
+Only a new app, or a change of the whole look the dev asks for, draws directions. An app that has
+its look in its Boards, with the file missing or open, goes to [the last
+section](#an-app-that-has-its-look).
 
-What a direction may change is the right column of "What is fixed" in [the skill](../SKILL.md). The
-left column holds on every screen you draw here.
+A direction decides the introduction, the motif and the look and layouts in the right column of "What
+is fixed" in [the skill](../SKILL.md). The left column holds on every screen you draw here.
 
 ## 1. Write down two things
 
@@ -55,10 +56,10 @@ become one, and how the idea still shows. A layout with no answer is not one yet
 
 Then compare the three tables row by row, the last column aside. Three palettes over one layout are
 one direction. Two directions with the same answers in a row, or one with the answers of the usual
-screen, get another constraint. The usual screen may stay as one of the three when it is the right
-one for this subject: the dev then reads why.
+screen, get another constraint. One exception: a usual screen that is the right one for this subject
+may stay in one direction, with the reason the dev will read.
 
-Done when every row differs between the three, on all three screens.
+Done when every row differs between the three, and from the usual screen or has that reason.
 
 ## 3. Draw them
 
@@ -102,9 +103,9 @@ It returns one table: what repeats, between which screens, in ground, accent, ty
 introduction, whether a rival could ship each of the nine screens as it is, and what breaks the left
 column of the table.
 
-Mend every break, and a repeat between the three or with the usual screen, then look at the changed
-screens again. Put the rest to the dev, beside the directions. Where you cannot start an agent, tell
-the dev that nobody fresh has looked.
+Mend every break, and a repeat between the three, or with a usual screen that has no reason to stay,
+then look at the changed screens again yourself. Put the rest to the dev, beside the directions.
+Where you cannot start an agent, tell the dev that nobody fresh has looked.
 
 Done when every row is mended or stands in what the dev reads.
 
