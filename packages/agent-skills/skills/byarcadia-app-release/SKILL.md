@@ -10,8 +10,8 @@ the day the design is approved, beside the code, and the end holds only what nee
 
 This skill holds the order, who does each step and what is **permanent**: what Apple keeps for good
 once it is done. How a step is done stands in the skill, doc or command its section names: open that
-when the step comes up. The code, the work on the website and marketing after the launch are outside
-it, apart from the one look of step 11. A step that needs a page of the website, such as the privacy
+when the step comes up. The code, the work on the site and marketing after the launch are outside
+it, apart from the one look of step 11. A step that needs a page of the site, such as the privacy
 policy, asks the dev for its address.
 
 ## Who does what
@@ -176,12 +176,12 @@ on the simulator, and the dev uploads it on the product's page.
 Done when every line is true of the built app and the dev has pasted it under App Review Information,
 with their contact details, the link aside.
 
-**11. Site.** List this step as open until the dev says the app has no site, and then skip it. App
-changes leave claims on a site untrue, and nothing starts a look for them by itself, so ask the dev to
-run `/byarcadia-app-website-sync` in the site's repository, the privacy policy first: App Review reads
-it, and it has to match `store/review/app-privacy.md`. That skill holds how it is done. Done when the
-dev says it ran on the app as it is now, and each claim it found is corrected on the live site or
-waived by them.
+**11. Site.** App changes leave claims on the app's site untrue. Ask the dev to run
+`/byarcadia-app-website-sync` in the site's repository, which holds how it is done, and to take the
+privacy policy first: App Review reads it. Done when the dev says the sync ran on the app as it is
+now, each claim it found is corrected on the live site or waived by them, and the privacy policy
+matches `store/review/app-privacy.md`. Skip the step for an app with no site; until the dev says there
+is none, list it as open.
 
 ## At submission
 
