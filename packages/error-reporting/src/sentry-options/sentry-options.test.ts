@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+import * as Sentry from "@sentry/react-native";
 import type { Breadcrumb, ErrorEvent, ReactNativeOptions } from "@sentry/react-native";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createSentryOptions } from "#src/index.ts";
 import { hooks, isolationScope, setUser } from "#test/fake-sentry.ts";
-
-import { sharedUserIntegration } from "./shared-user.ts";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
@@ -75,7 +74,14 @@ function takenOutByTheSdk(): string[] {
 
 /** Runs what `Sentry.init` sets up, and returns the hook the SDK calls once the native one starts. */
 function startSdk(): () => void {
-  sharedUserIntegration.setup();
+  const client = Sentry.getClient<Sentry.ReactNativeClient>();
+  const { integrations } = optionsKeeping([]);
+
+  for (const integration of Array.isArray(integrations) ? integrations : []) {
+    if (client !== undefined) {
+      integration.setup?.(client);
+    }
+  }
 
   return () => hooks.get("afterInit")?.();
 }
@@ -106,7 +112,6 @@ describe("the user of a report", () => {
   });
 
   it("is one shared user, set inside Sentry.init", () => {
-    expect(optionsKeeping([]).integrations).toEqual([sharedUserIntegration]);
     startSdk();
 
     expect(isolationScope.getUser()).toEqual({ id: "app" });

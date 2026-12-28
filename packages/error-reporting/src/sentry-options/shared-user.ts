@@ -13,10 +13,9 @@ const SHARED_USER = { id: "app" };
  */
 export const sharedUserIntegration = {
   name: "SharedUser",
-  setup(): void {
+  setup(client: Sentry.ReactNativeClient): void {
     Sentry.getIsolationScope().setUser(SHARED_USER);
-    // `Sentry.init` makes its client the current one before it sets the integrations up.
-    Sentry.getClient<Sentry.ReactNativeClient>()?.on("afterInit", () => {
+    client.on("afterInit", () => {
       Sentry.setUser(Sentry.getIsolationScope().getUser() ?? SHARED_USER);
     });
   },
