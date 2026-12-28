@@ -8,6 +8,7 @@ import {
   DUO_LANDSCAPE_SIZE,
   DUO_SIZE,
   sameOrientation,
+  sha256Of,
   SHOT_SIZE,
   type Size,
   UNIVERSAL,
@@ -48,28 +49,70 @@ export function duoMixed(shots: readonly { file: string; size: Size }[]): string
 /** The Canvas's file of a Board: `boards/` holds the files below `project/` (docs/design/README.md). */
 export const canvasPathOf = (boardPath: string): string => `project/${boardPath}`;
 
-const manifestSchema = z.object({
+const replySchema = z.object({
   files: z.array(z.object({ path: z.string(), sha256: z.optional(z.string()) })),
+  // Files of the artifact type that `files` leaves out, one `<path> <bytes>` a line.
+  of_type_paths_and_bytes: z.optional(z.string()),
 });
+const BYTE_COUNT_LINE = /^(.+) (\d+)$/u;
 
 /** The `sha256` of each file the Canvas's `list_files` reply names, by its path on the Canvas. */
 export type Manifest = ReadonlyMap<string, string>;
 
-/** The Canvas's `list_files` reply as saved in the cache; null when it is not one. */
-export function parseManifest(text: string): Manifest | null {
+/** A `list_files` reply: the files it gives a `sha256` for, and those it gives a byte count for. */
+export type Reply = { manifest: Manifest; byteCounts: ReadonlyMap<string, number> };
+
+/** What a saved `list_files` reply says of each file; null when `text` is not such a reply. */
+export function parseReply(text: string): Reply | null {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     return null;
   }
-  const parsed = manifestSchema.safeParse(json);
+  const parsed = replySchema.safeParse(json);
   if (!parsed.success) {
     return null;
   }
-  return new Map(
-    parsed.data.files.flatMap(({ path, sha256 }) => (sha256 === undefined ? [] : [[path, sha256]])),
-  );
+  const { files, of_type_paths_and_bytes: lines = "" } = parsed.data;
+  return {
+    manifest: new Map(
+      files.flatMap(({ path, sha256 }) => (sha256 === undefined ? [] : [[path, sha256]])),
+    ),
+    byteCounts: new Map(
+      lines.split("\n").flatMap((line): [string, number][] => {
+        const [, path, bytes] = BYTE_COUNT_LINE.exec(line) ?? [];
+        return path === undefined ? [] : [[path, Number(bytes)]];
+      }),
+    ),
+  };
+}
+
+/** The Canvas's `list_files` reply as saved in the cache; null when it is not one. */
+export function parseManifest(text: string): Manifest | null {
+  return parseReply(text)?.manifest ?? null;
+}
+
+/**
+ * Why `copy` is not the file the reply names at `path`, in words that follow the copy's name; null
+ * when it is. A `sha256` decides where the reply gives one, else the byte count.
+ */
+export function copyProblem(
+  { manifest, byteCounts }: Reply,
+  path: string,
+  copy: Uint8Array,
+): string | null {
+  const sha256 = manifest.get(path);
+  if (sha256 !== undefined) {
+    return sha256 === sha256Of(copy) ? null : "is not the one files.json lists";
+  }
+  const bytes = byteCounts.get(path);
+  if (bytes === undefined) {
+    return "is not named in files.json";
+  }
+  return bytes === copy.length
+    ? null
+    : `is ${copy.length} bytes, not the ${bytes} files.json lists`;
 }
 
 /** One line per Board whose bytes are not the Canvas's, as the manifest lists them. */

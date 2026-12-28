@@ -13,10 +13,12 @@ import {
 
 import {
   boardDrift,
+  copyProblem,
   duoMixed,
   loadsGoogleFonts,
   loadsStaticFonts,
   parseManifest,
+  parseReply,
   previewWidthOf,
   shotFiles,
   sizeOf,
@@ -169,6 +171,48 @@ describe("parseManifest and boardDrift", () => {
       `store/Shots.dc.html: ${"c".repeat(12)} here, ${"b".repeat(12)} on the Canvas`,
       "store/New.dc.html: not on the Canvas",
     ]);
+  });
+});
+
+const RUNTIME = "artifact-type/dc-runtime.js";
+
+/** `of_type_paths_and_bytes` with the runtime's line between two others. */
+const byteCountLines = (bytes: number): string =>
+  `artifact-type/app.js 801\n${RUNTIME} ${bytes}\nartifact-type/x.json 8`;
+
+/** What a test's `list_files` reply holds beside an empty `files`. */
+type ReplyFields = {
+  files?: { path: string; sha256: string }[];
+  of_type_paths_and_bytes?: string;
+};
+
+describe("parseReply and copyProblem", () => {
+  const copy = new TextEncoder().encode("// runtime\n");
+  /** The problem of the 11-byte `copy` under a reply that holds `fields`. */
+  const problem = (fields: ReplyFields): string | null => {
+    const reply = parseReply(JSON.stringify({ files: [], ...fields }));
+    return reply === null ? "not a reply" : copyProblem(reply, RUNTIME, copy);
+  };
+
+  it("holds a file to the byte count of its of_type_paths_and_bytes line", () => {
+    expect(problem({ of_type_paths_and_bytes: byteCountLines(11) })).toBeNull();
+    expect(problem({ of_type_paths_and_bytes: byteCountLines(12) })).toBe(
+      "is 11 bytes, not the 12 files.json lists",
+    );
+  });
+  it("holds a file to its sha256, where the reply gives one, over its byte count", () => {
+    expect(
+      problem({
+        files: [{ path: RUNTIME, sha256: "0".repeat(64) }],
+        of_type_paths_and_bytes: `${RUNTIME} 11`,
+      }),
+    ).toBe("is not the one files.json lists");
+  });
+  it("names a file the reply does not name", () => {
+    expect(problem({})).toBe("is not named in files.json");
+    expect(problem({ of_type_paths_and_bytes: "artifact-type/app.js 11" })).toBe(
+      "is not named in files.json",
+    );
   });
 });
 

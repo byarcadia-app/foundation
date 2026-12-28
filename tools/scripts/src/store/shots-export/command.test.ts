@@ -1,17 +1,40 @@
-// Holds `store shots-export` to the refusals that need no browser: a flag it does not take and a
-// Canvas runtime cache that is missing.
+// Holds `store shots-export` to the refusals that need no browser: a flag it does not take, and a
+// Canvas runtime cache that is missing or holds another runtime than its `list_files` reply names.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { afterEach, describe, it } from "vite-plus/test";
 
-import { removeTemporary, temporaryDirectory } from "#test/store/example-app.ts";
-import { inProcess } from "#test/store/test-tools.ts";
+import { removeTemporary, temporaryDirectory, write } from "#test/store/example-app.ts";
+import { inProcess, type Run } from "#test/store/test-tools.ts";
 
 import { main } from "./command.ts";
 
 afterEach(removeTemporary);
+
+/** A made-up runtime; the reply's `of_type` line gives its length in bytes. */
+const RUNTIME_SOURCE = "// runtime\n";
+
+/** What a test's saved `list_files` reply holds. */
+type SavedReply = {
+  files: { path: string; sha256: string }[];
+  of_type_paths_and_bytes?: string;
+};
+
+/** The command on an app whose cache holds `reply` and `RUNTIME_SOURCE`, with a Board the Canvas lacks. */
+function exportWith(reply: SavedReply): Promise<Run> {
+  const root = temporaryDirectory();
+  write(join(root, ".cache/canvas/files.json"), JSON.stringify(reply));
+  write(join(root, ".cache/canvas/artifact-type/dc-runtime.js"), RUNTIME_SOURCE);
+  write(join(root, "docs/design/boards/store/Shots.dc.html"), "<x-dc></x-dc>\n");
+  return inProcess("store shots-export", () => main([], root));
+}
+
+// The Board check comes after the runtime's, so its refusal shows that the runtime passed.
+const PAST_THE_RUNTIME = /store\/Shots\.dc\.html: not on the Canvas/;
 
 describe("main", () => {
   it("takes no flag", async () => {
@@ -36,4 +59,44 @@ describe("main", () => {
       assert.match(readme, /^#### The runtime cache$/m);
     },
   );
+});
+
+describe.skipIf(process.platform !== "darwin")("main on a filled cache", () => {
+  it("takes the runtime of the byte count a reply gives for it", async () => {
+    const result = await exportWith({
+      files: [],
+      of_type_paths_and_bytes: `artifact-type/app.js 9\nartifact-type/dc-runtime.js ${RUNTIME_SOURCE.length}`,
+    });
+    assert.match(result.stderr, PAST_THE_RUNTIME);
+  });
+  it("takes the runtime of the sha256 an older reply gives for it", async () => {
+    const result = await exportWith({
+      files: [
+        {
+          path: "artifact-type/dc-runtime.js",
+          sha256: createHash("sha256").update(RUNTIME_SOURCE).digest("hex"),
+        },
+      ],
+    });
+    assert.match(result.stderr, PAST_THE_RUNTIME);
+  });
+  it("refuses a runtime of another size", async () => {
+    const result = await exportWith({
+      files: [],
+      of_type_paths_and_bytes: "artifact-type/dc-runtime.js 233422",
+    });
+    assert.equal(result.status, 1);
+    assert.match(
+      result.stderr,
+      /artifact-type\/dc-runtime\.js is 11 bytes, not the 233422 files\.json lists: see .+#the-runtime-cache/,
+    );
+  });
+  it("says so when the reply does not name the runtime", async () => {
+    const result = await exportWith({
+      files: [],
+      of_type_paths_and_bytes: "artifact-type/app.js 11",
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /artifact-type\/dc-runtime\.js is not named in files\.json: see/);
+  });
 });

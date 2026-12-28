@@ -36,10 +36,11 @@ import {
 } from "./playwright.ts";
 import {
   boardDrift,
+  copyProblem,
   loadsGoogleFonts,
   loadsStaticFonts,
   type Manifest,
-  parseManifest,
+  parseReply,
   previewWidthOf,
   duoMixed,
   shotFiles,
@@ -97,14 +98,15 @@ function readCache(root: string): { manifest: Manifest; runtime: string } {
   if (!existsSync(manifestPath) || !existsSync(runtime)) {
     throw new Refusal(`the Canvas runtime cache is missing in ${CACHE}/: ${HOW_TO}`);
   }
-  const manifest = parseManifest(readFileSync(manifestPath, "utf8"));
-  if (manifest === null) {
+  const reply = parseReply(readFileSync(manifestPath, "utf8"));
+  if (reply === null) {
     throw new Refusal(`${CACHE}/files.json is not a list_files reply: ${HOW_TO}`);
   }
-  if (manifest.get(RUNTIME) !== sha256Of(readFileSync(runtime))) {
-    throw new Refusal(`${CACHE}/${RUNTIME} is not the one files.json lists: ${HOW_TO}`);
+  const problem = copyProblem(reply, RUNTIME, readFileSync(runtime));
+  if (problem !== null) {
+    throw new Refusal(`${CACHE}/${RUNTIME} ${problem}: ${HOW_TO}`);
   }
-  return { manifest, runtime };
+  return { manifest: reply.manifest, runtime };
 }
 
 /** Serves `boards/` as the Canvas does, with the runtime as every Board's `support.js`. */
