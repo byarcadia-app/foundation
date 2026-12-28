@@ -62,7 +62,7 @@ export type Manifest = ReadonlyMap<string, string>;
 /** A `list_files` reply: the files it gives a `sha256` for, and those it gives a byte count for. */
 export type Reply = { manifest: Manifest; byteCounts: ReadonlyMap<string, number> };
 
-/** The Canvas's `list_files` reply as saved in the cache; null when it is not one. */
+/** What a saved `list_files` reply says of each file; null when `text` is not such a reply. */
 export function parseReply(text: string): Reply | null {
   let json: unknown;
   try {
