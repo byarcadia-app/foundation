@@ -126,7 +126,9 @@ it ships.
 
 Dependabot never moves `react`, `react-dom`, `react-native` or `react-native-reanimated`
 (`.github/dependabot.yml`), nor the three peers `bundledNativeModules.json` pins exactly. It moves
-the two type packages, `expo` and each dependency with a `~` range by a patch only.
+the two type packages, `expo` and each dependency with a `~` range by a patch only, but for
+`expo-router`, which it never moves: a later patch of it asks for a newer `@expo/ui` than
+`expo-widgets` takes.
 `pnpm catalog-check` fails when a rule for one of the seventeen differs from these.
 
 When the oldest supported SDK changes, one change moves the seventeen in the catalog to the new

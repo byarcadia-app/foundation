@@ -45,8 +45,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-blur"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # A later patch of expo-router asks for a newer @expo/ui than expo-widgets takes, which fails
+      # `pnpm peers check` in an app with widgets or a Live Activity: it moves by hand, with the SDK.
       - dependency-name: "expo-router"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-sqlite"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@sentry/react-native"

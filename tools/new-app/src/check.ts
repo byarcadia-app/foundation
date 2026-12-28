@@ -120,8 +120,8 @@ function passesFirstCommit(run: Run, app: string): boolean {
 }
 
 /**
- * Makes an app from the Starter of HEAD that installs `tarballs`, and says whether it passes its first
- * commit and its Gate.
+ * Makes an app from the Starter of HEAD that installs `tarballs`, and says whether its installed peers
+ * satisfy each other and it passes its first commit and its Gate.
  */
 function appPasses(root: string, run: Run, { target, options, tarballs }: AppToCheck): boolean {
   const names = new Set(unitsOfApp(root, "HEAD", options).map(({ manifest }) => manifest.name));
@@ -140,13 +140,18 @@ function appPasses(root: string, run: Run, { target, options, tarballs }: AppToC
     console.error(`These failed in the app made from the Starter: ${left.join(", ")}`);
     return false;
   }
-  return passesFirstCommit(run, target) && run("pnpm", ["run", "check"], target);
+  // An option may add what turns an optional peer on, which the Starter's own install never checks.
+  return (
+    run("pnpm", ["peers", "check"], target) &&
+    passesFirstCommit(run, target) &&
+    run("pnpm", ["run", "check"], target)
+  );
 }
 
 /**
  * Builds and packs the Packages and Tools of HEAD, makes an app with no option and one with every
  * option from the Starter of HEAD, each installing them in place of the published ones, and runs each
- * app's first commit and Gate. It removes the apps either way.
+ * app's peers check, first commit and Gate. It removes the apps either way.
  */
 export function checkNewApp(root: string, run: Run): boolean {
   // A tarball holds the `dist` the build writes.

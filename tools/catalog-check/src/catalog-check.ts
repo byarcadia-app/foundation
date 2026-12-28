@@ -31,7 +31,8 @@ export const oldestSdkIgnores: Record<string, string[]> = {
   "@types/react-dom": [major, minor],
   expo: [major, minor],
   "expo-blur": [major, minor],
-  "expo-router": [major, minor],
+  // Its later patches ask for a newer `@expo/ui` than `expo-widgets` takes.
+  "expo-router": [],
   "expo-sqlite": [major, minor],
   "@sentry/react-native": [major, minor],
 };

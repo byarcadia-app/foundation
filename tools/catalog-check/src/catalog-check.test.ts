@@ -91,11 +91,11 @@ test("Dependabot that holds an Expo module or Sentry at its version, not its pat
   write(
     root,
     ".github/dependabot.yml",
-    dependabot({ ...oldestSdkIgnores, "expo-router": [], "@sentry/react-native": [] }),
+    dependabot({ ...oldestSdkIgnores, "expo-sqlite": [], "@sentry/react-native": [] }),
   );
 
   expect(checkCatalog(root)).toEqual([
-    ".github/dependabot.yml: expo-router needs version-update:semver-major, version-update:semver-minor ignored, and has every update ignored.",
+    ".github/dependabot.yml: expo-sqlite needs version-update:semver-major, version-update:semver-minor ignored, and has every update ignored.",
     ".github/dependabot.yml: @sentry/react-native needs version-update:semver-major, version-update:semver-minor ignored, and has every update ignored.",
   ]);
 });

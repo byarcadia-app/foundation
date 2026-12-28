@@ -39,7 +39,8 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 - `tools/bundle-check` lists each peer of a public Package as `catalog:`, so Metro bundles the
   version the Package's tests run ([`bundle-check`](../bundle-check/README.md#the-fixture)).
 - `.github/dependabot.yml` ignores the updates that move the seventeen off the oldest Expo SDK:
-  every update for an exact pin, major and minor for the rest.
+  every update for an exact pin and for `expo-router`, whose later patches ask for a newer
+  `@expo/ui` than `expo-widgets` takes, major and minor for the rest.
 - It ignores major and minor updates of `expo-*` and `@expo/*`, so the Expo SDK's modules that the
   Starter installs stay on that SDK, and every update of `babel-preset-expo`, whose later patches
   ask for a newer `expo-widgets`.

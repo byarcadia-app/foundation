@@ -74,6 +74,9 @@ catalog:
   # in `docs/contributing/adding-a-package.md`), with each peer of `ui`, of `heroui-native` or of
   # `error-reporting` that the SDK's `bundledNativeModules.json` names: one change moves them to the
   # next SDK's.
+  # `expo-router` stays on 58.0.33, the newest patch that takes `@expo/ui` 58.0.30: 58.0.34 asks for
+  # ^58.1.0, which `expo-widgets` 58.0.30 does not take, so an app with widgets or a Live Activity
+  # fails `pnpm peers check`, as `pnpm new-app:check` shows. It moves by hand, with the SDK.
   react: 19.3.0
   react-dom: 19.3.0
   react-native: 0.88.1
@@ -88,7 +91,7 @@ catalog:
   "@types/react-dom": 19.3.0
   expo: 58.0.26
   expo-blur: 58.0.7
-  expo-router: 58.0.35
+  expo-router: 58.0.33
   expo-sqlite: 58.0.19
   "@sentry/react-native": 8.28.1
   # Each other peer of a public Package: its own tests and the release's Metro bundle (`bundle-check`)
