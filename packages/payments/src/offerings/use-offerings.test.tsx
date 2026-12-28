@@ -1,5 +1,9 @@
 import { act, waitFor } from "@testing-library/react";
-import type { IntroEligibility, PurchasesOfferings } from "react-native-purchases";
+import type {
+  IntroEligibility,
+  PurchasesOfferings,
+  PurchasesPackage,
+} from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -321,6 +325,58 @@ describe("useOfferings", () => {
 
     await waitFor(() => expect(purchases.getOfferings).toHaveBeenCalledTimes(2));
   });
+});
+
+/** `pack` at `price`, and at `price` a year. */
+const pricedAt = (pack: PurchasesPackage, price: number): PurchasesPackage => ({
+  ...pack,
+  product: { ...pack.product, price, pricePerYear: price },
+});
+
+describe.each([
+  {
+    field: "annualDiscountPercentage" as const,
+    offersAt: (price: number, cheaper: number) =>
+      offerings(
+        offering("default", [
+          pricedAt(monthlyPackage(), price),
+          pricedAt(annualPackage(), cheaper),
+        ]),
+      ),
+  },
+  {
+    field: "rescueOffsetDiscountPercentage" as const,
+    offersAt: (price: number, cheaper: number) =>
+      offerings(
+        offering("default", [pricedAt(annualPackage(), price)]),
+        offering("rescue", [pricedAt(rescuePackage(), cheaper)]),
+      ),
+  },
+  {
+    field: "rescueLifetimeDiscountPercentage" as const,
+    offersAt: (price: number, cheaper: number) =>
+      standardOfferings({
+        lifetime: pricedAt(lifetimePackage(), price),
+        rescueLifetime: pricedAt(rescueLifetimePackage(), cheaper),
+      }),
+  },
+])("useOfferings $field", ({ field, offersAt }) => {
+  it.each([
+    { price: 4, cheaper: 3.2, saving: "exactly 20%", percentage: 20 },
+    { price: 14.95, cheaper: 11.96, saving: "exactly 20%", percentage: 20 },
+    { price: 49.9, cheaper: 39.92, saving: "exactly 20%", percentage: 20 },
+    { price: 100, cheaper: 80.1, saving: "19.9%", percentage: 19 },
+    { price: 1999.99, cheaper: 1600, saving: "19.9996%", percentage: 19 },
+  ])(
+    "reads a saving of $saving, from $price to $cheaper, as $percentage",
+    async ({ price, cheaper, percentage }) => {
+      vi.mocked(purchases.getOfferings).mockResolvedValue(offersAt(price, cheaper));
+
+      const { result } = await renderLoaded();
+
+      expect(result.current[field]).toBe(percentage);
+    },
+  );
 });
 
 /** A load that never settles until the test resolves `answer`, on fake timers. */
