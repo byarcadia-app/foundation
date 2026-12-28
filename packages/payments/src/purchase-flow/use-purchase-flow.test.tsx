@@ -572,6 +572,19 @@ describe("an app callback that throws during the flow", () => {
   });
 });
 
+/** A person who asked to buy the Lifetime unlock: the purchase waits for approval. */
+async function renderAwaitingApproval(callbacks: NonNullable<ProviderProps["callbacks"]> = {}) {
+  const rendered = await renderFlow(callbacks);
+  vi.mocked(purchases.purchasePackage).mockRejectedValueOnce(
+    purchasesError(PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR),
+  );
+  await act(async () => {
+    await rendered.result.current.flow.purchase(lifetimePackage(), "lifetime");
+  });
+
+  return rendered;
+}
+
 describe("usePurchaseFlow purchase awaiting approval (Ask to Buy)", () => {
   it("resolves pending, tracks it and reports nothing", async () => {
     const { result, onTrackEvent, onError } = await renderFlow();
@@ -596,13 +609,7 @@ describe("usePurchaseFlow purchase awaiting approval (Ask to Buy)", () => {
 
   it("calls onPurchaseApproved once, when the approved purchase arrives", async () => {
     const onPurchaseApproved = vi.fn();
-    const { result } = await renderFlow({ onPurchaseApproved });
-    vi.mocked(purchases.purchasePackage).mockRejectedValue(
-      purchasesError(PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR),
-    );
-    await act(async () => {
-      await result.current.flow.purchase(lifetimePackage(), "lifetime");
-    });
+    const { result } = await renderAwaitingApproval({ onPurchaseApproved });
 
     act(() => {
       purchases.emitCustomerInfo(customerInfo());
@@ -620,6 +627,69 @@ describe("usePurchaseFlow purchase awaiting approval (Ask to Buy)", () => {
     expect(onPurchaseApproved).toHaveBeenCalledOnce();
   });
 
+  it("still calls onPurchaseApproved for an approval that comes after a restore found nothing", async () => {
+    const onPurchaseApproved = vi.fn();
+    const { result } = await renderAwaitingApproval({ onPurchaseApproved });
+    vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo());
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.flow.restore();
+    });
+    expect(outcome).toBe("nothingFound");
+    expect(onPurchaseApproved).not.toHaveBeenCalled();
+
+    act(() => {
+      purchases.emitCustomerInfo(customerInfo([lifetimeEntitlement]));
+    });
+
+    expect(result.current.payments.isPro).toBe(true);
+    expect(onPurchaseApproved).toHaveBeenCalledOnce();
+  });
+
+  it("still calls onPurchaseApproved for an approval that comes after another purchase did not grant the entitlement", async () => {
+    const onPurchaseApproved = vi.fn();
+    const { result } = await renderAwaitingApproval({ onPurchaseApproved });
+    const pack = monthlyPackage();
+    vi.mocked(purchases.purchasePackage).mockResolvedValue(purchaseResult(customerInfo(), pack));
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.flow.purchase(pack, "monthly");
+    });
+    expect(outcome).toBe("failed");
+    expect(onPurchaseApproved).not.toHaveBeenCalled();
+
+    act(() => {
+      purchases.emitCustomerInfo(customerInfo([lifetimeEntitlement]));
+    });
+
+    expect(onPurchaseApproved).toHaveBeenCalledOnce();
+  });
+
+  it.each(["restore", "purchase"] as const)(
+    "never calls onPurchaseApproved once a %s grants the entitlement first",
+    async (action) => {
+      const onPurchaseApproved = vi.fn();
+      const { result } = await renderAwaitingApproval({ onPurchaseApproved });
+      const pack = annualPackage();
+      const granted = customerInfo([entitlement()]);
+      vi.mocked(purchases.restorePurchases).mockResolvedValue(granted);
+      vi.mocked(purchases.purchasePackage).mockResolvedValue(purchaseResult(granted, pack));
+
+      await act(async () => {
+        const { restore, purchase } = result.current.flow;
+        await (action === "restore" ? restore() : purchase(pack, "annual"));
+      });
+      act(() => {
+        purchases.emitCustomerInfo(granted);
+      });
+
+      expect(result.current.payments.isPro).toBe(true);
+      expect(onPurchaseApproved).not.toHaveBeenCalled();
+    },
+  );
+
   it("never calls onPurchaseApproved for an entitlement no pending purchase waited for", async () => {
     const onPurchaseApproved = vi.fn();
     await renderFlow({ onPurchaseApproved });
@@ -632,12 +702,8 @@ describe("usePurchaseFlow purchase awaiting approval (Ask to Buy)", () => {
   });
 
   it("reports a throw from onPurchaseApproved as purchaseApproved, and keeps the entitlement", async () => {
-    const { result, onError } = await renderFlow({ onPurchaseApproved: throwing() });
-    vi.mocked(purchases.purchasePackage).mockRejectedValue(
-      purchasesError(PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR),
-    );
-    await act(async () => {
-      await result.current.flow.purchase(lifetimePackage(), "lifetime");
+    const { result, onError } = await renderAwaitingApproval({
+      onPurchaseApproved: throwing(),
     });
 
     act(() => {

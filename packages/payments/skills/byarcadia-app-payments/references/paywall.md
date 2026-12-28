@@ -123,8 +123,9 @@ tracked, `pending` clears, and the promise resolves.
 A `"pending"` purchase has not granted the entitlement. With Ask to Buy a parent approves it later,
 maybe on another device; the transaction then arrives through the SDK's listener, `isPro` turns
 `true`, and the provider calls `onPurchaseApproved` once. A purchase or restore that grants the
-entitlement first answers the person, and the callback is not called. The app shows the person a
-waiting state for `"pending"`, never a failure.
+entitlement first answers the person, and the callback is not called. One that does not grant it,
+such as a restore that resolves `"nothingFound"`, leaves the purchase waiting, and its approval still
+calls `onPurchaseApproved`. The app shows the person a waiting state for `"pending"`, never a failure.
 
 One purchase or restore runs at a time under a `PaymentsProvider`, from any screen. A call while one
 runs, even two taps in one frame or a restore from a second screen while the paywall purchases,
