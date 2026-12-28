@@ -71,7 +71,7 @@ never move one the app has.
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
    expo-router's `router` and `HeaderShownContext` as `headerShownContext`, the translated `labels` of the alert buttons, if the app reports
    errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
-   `toastPlacement`, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
+   `toastPlacement`, with `toastInsets` over a native tab bar, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
    `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the

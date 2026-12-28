@@ -15,8 +15,10 @@ const SAVE = "Save";
 
 type App = Awaited<ReturnType<typeof launchApp>>;
 
+type ToastProps = Pick<Parameters<App["ui"]["UiProviders"]>[0], "toastPlacement" | "toastInsets">;
+
 /** Renders `UiProviders` over a button of the Package, once iOS has answered the settings' reads. */
-async function renderProviders(app: App, toastPlacement?: "top" | "bottom") {
+async function renderProviders(app: App, toast: ToastProps = {}) {
   const haptics = createFakeHaptics();
   render(
     <app.ui.UiProviders
@@ -26,7 +28,7 @@ async function renderProviders(app: App, toastPlacement?: "top" | "bottom") {
       router={createFakeRouter()}
       headerShownContext={createContext(false)}
       labels={alertLabels}
-      {...(toastPlacement === undefined ? {} : { toastPlacement })}>
+      {...toast}>
       <app.ui.Button>
         <app.ui.Button.Label>{SAVE}</app.ui.Button.Label>
       </app.ui.Button>
@@ -53,7 +55,7 @@ describe("UiProviders", () => {
   test("hands HeroUI the toast placement, and no toast config without one", async () => {
     const app = await launchApp();
 
-    await renderProviders(app, "bottom");
+    await renderProviders(app, { toastPlacement: "bottom" });
     expect(app.renderedProviderConfigs.at(-1)).toEqual({
       toast: { defaultProps: { placement: "bottom" } },
     });
@@ -63,10 +65,23 @@ describe("UiProviders", () => {
     expect(next.renderedProviderConfigs.at(-1)).toEqual({});
   });
 
+  test("hands HeroUI the toast insets, beside the placement and without one", async () => {
+    const app = await launchApp();
+
+    await renderProviders(app, { toastPlacement: "bottom", toastInsets: { bottom: 90 } });
+    expect(app.renderedProviderConfigs.at(-1)).toEqual({
+      toast: { defaultProps: { placement: "bottom" }, insets: { bottom: 90 } },
+    });
+
+    const next = await launchApp();
+    await renderProviders(next, { toastInsets: { top: 20 } });
+    expect(next.renderedProviderConfigs.at(-1)).toEqual({ toast: { insets: { top: 20 } } });
+  });
+
   test("turns HeroUI's animations off while Reduce Motion is on", async () => {
     const app = await launchApp();
 
-    await renderProviders(app, "bottom");
+    await renderProviders(app, { toastPlacement: "bottom" });
     act(() => {
       app.setSystemSetting("reduceMotionChanged", true);
     });

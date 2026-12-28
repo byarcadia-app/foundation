@@ -13,9 +13,18 @@ import type { UiProviderProps } from "./ui-provider.tsx";
 // The gesture root is no React Native view Uniwind styles, so it takes no `className`.
 const ROOT_STYLE = { flex: 1 };
 
+// HeroUI exports its whole config and not the toast's part of it.
+type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
+
 export type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
   toastPlacement?: "top" | "bottom";
+  /**
+   * HeroUI's toast insets: how far a toast stays from each edge of the screen, in points. An edge
+   * given here replaces HeroUI's distance, the safe area inset included, and an edge left out keeps
+   * it. `{ bottom: 90 }` stands a bottom toast above a native tab bar.
+   */
+  toastInsets?: ToastConfig["insets"];
 };
 
 /**
@@ -23,12 +32,18 @@ export type UiProvidersProps = UiProviderProps & {
  * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
  * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
-export function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement {
+export function UiProviders({
+  toastPlacement,
+  toastInsets,
+  ...ui
+}: UiProvidersProps): ReactElement {
   const isReduceMotion = useReduceMotion();
+  const toast: ToastConfig = {
+    ...(toastPlacement === undefined ? {} : { defaultProps: { placement: toastPlacement } }),
+    ...(toastInsets === undefined ? {} : { insets: toastInsets }),
+  };
   const config: HeroUINativeConfig = {
-    ...(toastPlacement === undefined
-      ? {}
-      : { toast: { defaultProps: { placement: toastPlacement } } }),
+    ...(Object.keys(toast).length === 0 ? {} : { toast }),
     ...(isReduceMotion ? { animation: "disable-all" } : {}),
   };
 
