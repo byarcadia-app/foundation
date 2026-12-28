@@ -7,7 +7,9 @@ Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` 
 `UiProviders` nests the providers of the app's root, outermost first: react-native-gesture-handler's
 `GestureHandlerRootView`, which a toast's swipe needs, `ReduceMotionBridge`, keyboard-controller's
 `KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`. It takes every prop of `UiProvider`,
-and `toastPlacement`, where HeroUI's toasts sit: `top` or `bottom`, HeroUI's `top` when absent.
+and `toastPlacement`, where HeroUI's toasts sit: `top` or `bottom`, HeroUI's `top` when absent,
+with `toastInsets`, how far they stay from the screen's edges
+([Toasts above a tab bar](#toasts-above-a-tab-bar)).
 Under Reduce Motion it sets HeroUI's `animation: "disable-all"`, so every HeroUI animation stops,
 the press scale with them, and a button of the Package dims while pressed instead. An app that
 renders a provider of its own between these renders `UiProvider` itself, inside
@@ -71,6 +73,25 @@ it at the Package's build. The Expo modules' versions follow the app's Expo SDK.
 development build, `react-native-keyboard-controller` fails as the app launches. `UiProvider` reads both of expo-glass-effect's gates once, as it
 mounts: neither changes while the app runs. A component of the Package that calls `openMail` or
 `openOutside`, or reads the Acknowledgements list, fills their `onError` from `UiProvider`'s.
+
+## Toasts above a tab bar
+
+HeroUI keeps a bottom toast 6 pt above the safe area, which is where a native tab bar sits, so the
+toast covers it. An app with such a bar passes both:
+
+```tsx
+<Providers toastPlacement="bottom" toastInsets={{ bottom: 90 }}>
+```
+
+`toastInsets` is HeroUI's `toast.insets`, `{ top, bottom, left, right }` in points. An edge given
+there **replaces** HeroUI's distance, the safe area inset included, so the number counts from the
+screen's edge; HeroUI's own doc comment calls it an addition, and its code does not add. An edge left
+out keeps HeroUI's.
+
+90 clears iOS's floating tab bar, whose top is about 84 pt from the bottom edge with a home indicator
+or without one, as seen on an iPhone 18 Pro and an iPhone SE (3rd generation) on iOS 27.2. The
+insets are the root's, so they hold on every screen: a toast over a screen with no tab bar sits as
+high.
 
 ## What reads UiProvider
 

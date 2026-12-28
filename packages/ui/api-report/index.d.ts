@@ -2,7 +2,7 @@ import { ComponentType, Context, ReactElement, ReactNode, RefObject } from "reac
 import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, TextProps, View, ViewInstance, ViewProps } from "react-native";
 import * as z from "zod/mini";
 import { AnimatedRef, ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
-import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
+import { Button as Button$1, ButtonRootProps, HeroUINativeConfig, ThemeColor, ToastComponentProps } from "heroui-native";
 import { ThemeName } from "uniwind";
 import "react-native-keyboard-controller";
 /**
@@ -1363,16 +1363,23 @@ type UiProviderProps = {
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
 export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
   toastPlacement?: "top" | "bottom";
+  /**
+   * HeroUI's toast insets: how far a toast stays from each edge of the screen, in points. An edge
+   * given here replaces HeroUI's distance, the safe area inset included, and an edge left out keeps
+   * it. `{ bottom: 90 }` stands a bottom toast above a native tab bar.
+   */
+  toastInsets?: ToastConfig["insets"];
 };
 /**
  * The providers of the app's root, outermost first: the gesture root, `ReduceMotionBridge`,
  * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
  * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
-export declare function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement;
+export declare function UiProviders({ toastPlacement, toastInsets, ...ui }: UiProvidersProps): ReactElement;
 /** A view of the app's that keeps a touch from the pager while its page shows. */
 type PagerClaim = {
   /** The page the view sits on, from 0. */
