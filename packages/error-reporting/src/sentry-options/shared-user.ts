@@ -6,13 +6,18 @@ import * as Sentry from "@sentry/react-native";
  */
 const SHARED_USER = { id: "app" };
 
-/** Runs inside `Sentry.init` as its `initialScope`, so a later `Sentry.setUser` of the app wins. */
-export function setSharedUser(scope: Sentry.Scope): Sentry.Scope {
-  Sentry.getIsolationScope().setUser(SHARED_USER);
-  return scope;
-}
-
-/** The native SDK starts after `Sentry.init` returns, and takes the user only from then on. */
-export function sendUserToNative(): void {
-  Sentry.setUser(Sentry.getIsolationScope().getUser() ?? SHARED_USER);
-}
+/**
+ * Sets the shared user inside `Sentry.init`, so a later `setUser` of the app wins, then for native.
+ * An integration stays in JavaScript: below @sentry/react-native 8.30.0 a function in
+ * `initialScope` reaches iOS, which crashes on it.
+ */
+export const sharedUserIntegration = {
+  name: "SharedUser",
+  setup(): void {
+    Sentry.getIsolationScope().setUser(SHARED_USER);
+    // `Sentry.init` makes its client the current one before it sets the integrations up.
+    Sentry.getClient<Sentry.ReactNativeClient>()?.on("afterInit", () => {
+      Sentry.setUser(Sentry.getIsolationScope().getUser() ?? SHARED_USER);
+    });
+  },
+};

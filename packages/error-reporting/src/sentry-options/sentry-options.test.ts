@@ -1,11 +1,13 @@
-import { Scope } from "@sentry/react-native";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
 import type { Breadcrumb, ErrorEvent, ReactNativeOptions } from "@sentry/react-native";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createSentryOptions } from "#src/index.ts";
-import { isolationScope, setUser } from "#test/fake-sentry.ts";
+import { hooks, isolationScope, setUser } from "#test/fake-sentry.ts";
 
-import { setSharedUser } from "./shared-user.ts";
+import { sharedUserIntegration } from "./shared-user.ts";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
@@ -61,33 +63,68 @@ describe("in a release build", () => {
   });
 });
 
+/** The callbacks the tested SDK takes out of the options before it starts the native SDK. */
+function takenOutByTheSdk(): string[] {
+  const wrapper = readFileSync(
+    createRequire(import.meta.url).resolve("@sentry/react-native/dist/js/wrapper.js"),
+    "utf8",
+  );
+  const list = /__rest\(options, \[([^\]]+)\]\)/.exec(wrapper)?.[1] ?? "";
+  return list.split(",").map((name) => name.trim().slice(1, -1));
+}
+
+/** Runs what `Sentry.init` sets up, and returns the hook the SDK calls once the native one starts. */
+function startSdk(): () => void {
+  sharedUserIntegration.setup();
+
+  return () => hooks.get("afterInit")?.();
+}
+
+describe("the start of the native SDK", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+  });
+
+  // A function that crosses to iOS as `initialScope` crashes the app at launch.
+  it("gets no function among the options", () => {
+    const takenOut = takenOutByTheSdk();
+    const crossing = Object.fromEntries(
+      Object.entries(optionsKeeping([])).filter(([name]) => !takenOut.includes(name)),
+    );
+
+    expect(takenOut).toContain("beforeSend");
+    // A function cannot be cloned, at any depth.
+    expect(() => structuredClone(crossing)).not.toThrow();
+  });
+});
+
 describe("the user of a report", () => {
   beforeEach(() => {
     vi.stubGlobal("__DEV__", false);
     isolationScope.setUser(null);
+    hooks.clear();
   });
 
   it("is one shared user, set inside Sentry.init", () => {
-    const scope = new Scope();
-
-    expect(optionsKeeping([]).initialScope).toBe(setSharedUser);
-    expect(setSharedUser(scope)).toBe(scope);
+    expect(optionsKeeping([]).integrations).toEqual([sharedUserIntegration]);
+    startSdk();
 
     expect(isolationScope.getUser()).toEqual({ id: "app" });
   });
 
   it("reaches the native SDK once it has started", () => {
-    isolationScope.setUser({ id: "app" });
+    const afterNativeStart = startSdk();
 
-    optionsKeeping([]).onReady?.({ didCallNativeInit: true });
+    afterNativeStart();
 
     expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: "app" });
   });
 
   it("stays the app's own when the app set one before the native SDK started", () => {
+    const afterNativeStart = startSdk();
     isolationScope.setUser({ id: "tester" });
 
-    optionsKeeping([]).onReady?.({ didCallNativeInit: true });
+    afterNativeStart();
 
     expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: "tester" });
   });
