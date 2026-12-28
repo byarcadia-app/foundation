@@ -4,8 +4,12 @@ import { vi } from "vite-plus/test";
 /** The slice of `@sentry/react-native` the reporter calls. */
 export const captureException = vi.fn<typeof Sentry.captureException>();
 
-/** The slice of a scope the options touch: the user of the reports. */
+type Extras = Parameters<Sentry.Scope["setExtras"]>[0];
+
+/** The slice of a scope the options touch: the user, the extra data and the breadcrumbs. */
 export class Scope {
+  breadcrumbs: Sentry.Breadcrumb[] = [];
+  extra: Extras = {};
   private user: Sentry.User | undefined;
 
   getUser(): Sentry.User | undefined {
@@ -16,10 +20,59 @@ export class Scope {
     this.user = user ?? undefined;
     return this;
   }
+
+  setExtra(key: string, value: Extras[string]): this {
+    this.extra = { ...this.extra, [key]: value };
+    return this;
+  }
+
+  setExtras(extras: Extras): this {
+    this.extra = { ...this.extra, ...extras };
+    return this;
+  }
+
+  addBreadcrumb(breadcrumb: Sentry.Breadcrumb, _maxBreadcrumbs?: number): this {
+    this.breadcrumbs = [...this.breadcrumbs, breadcrumb];
+    return this;
+  }
+
+  clear(): this {
+    this.breadcrumbs = [];
+    this.extra = {};
+    this.user = undefined;
+    return this;
+  }
 }
 
-/** The scope the SDK keeps for the app; a test clears its user before it starts. */
+/** The one scope of the native SDK. A native crash report carries it as it is. */
+export const nativeScope = new Scope();
+
+const globalScope = new Scope();
+
+/** The scope the SDK keeps for the app. */
 export const isolationScope = new Scope();
+
+/** Empties each scope and makes both of JavaScript write to the native one, as `Sentry.init` does. */
+export function resetScopes(): void {
+  nativeScope.clear();
+  for (const scope of [globalScope, isolationScope]) {
+    scope.clear();
+    scope.setExtra = (key, value) => {
+      nativeScope.setExtra(key, value);
+      return Scope.prototype.setExtra.call(scope, key, value);
+    };
+    scope.setExtras = (extras) => {
+      nativeScope.setExtras(extras);
+      return Scope.prototype.setExtras.call(scope, extras);
+    };
+    scope.addBreadcrumb = (breadcrumb, maxBreadcrumbs) => {
+      nativeScope.addBreadcrumb(breadcrumb);
+      return Scope.prototype.addBreadcrumb.call(scope, breadcrumb, maxBreadcrumbs);
+    };
+  }
+}
+
+export const getGlobalScope = () => globalScope;
 
 export const getIsolationScope = () => isolationScope;
 

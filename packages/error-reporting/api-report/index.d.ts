@@ -44,6 +44,6 @@ type SentryOptionsConfig = {
   /** The breadcrumb categories an event may carry; every other breadcrumb is dropped. */
   keptBreadcrumbCategories: readonly string[];
 };
-/** Options for the app's own `Sentry.init`: errors only, never content and never the screen. */
+/** Options for the app's own `Sentry.init`: errors only, never the screen, and no content but the message of a native crash. */
 export declare function createSentryOptions({ dsn, environment, keptBreadcrumbCategories }: SentryOptionsConfig): ReactNativeOptions;
 export type { ErrorBoundaryConfig, ErrorBoundaryProps, ErrorReporter, RenderErrorProps, SentryOptionsConfig };
