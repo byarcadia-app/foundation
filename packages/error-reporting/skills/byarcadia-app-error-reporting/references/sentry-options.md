@@ -29,13 +29,19 @@ It returns `ReactNativeOptions` with:
 | `attachScreenshot`          | `false`                         | the screen shows what a person wrote                                           |
 | `attachViewHierarchy`       | `false`                         | the views on screen and their identifiers stay on the device                   |
 | `enableAutoSessionTracking` | `false`                         | only errors leave the device, so Sentry shows no crash-free rate               |
-| `initialScope`, `onReady`   | set one shared user             | a report carries no id of the install, see [The shared user](#the-shared-user) |
+| `integrations`              | `SharedUser`, which sets a user | a report carries no id of the install, see [The shared user](#the-shared-user) |
 | `beforeSend`                | the scrub                       | see below                                                                      |
 | `beforeBreadcrumb`          | the breadcrumb filter           | see below                                                                      |
 
 Every other option is the app's: spread the result into `Sentry.init` and add it. An app that sets
 its own `beforeSend` or `beforeBreadcrumb` replaces the scrub, and one that sets its own
-`initialScope` or `onReady` replaces the shared user.
+`integrations` replaces the shared user. So an app adds an integration with `Sentry.addIntegration`,
+after `Sentry.init`. One whose options the native SDK reads at its start, such as mobile replay, goes
+in `integrations`, beside those of the options.
+
+`SharedUser` comes on top of the SDK's default integrations, which stay. Below
+`@sentry/react-native` 8.30.0 the app sets no function as `initialScope`: the SDK hands it to the
+native one, and iOS crashes at launch.
 
 ### The shared user
 
@@ -46,7 +52,10 @@ started, for native crashes.
 
 - Sentry counts one affected user for each issue: go by its number of events.
 - A `Sentry.setUser` of the app replaces the shared user.
-- A native crash between the start of the native SDK and `onReady` can still carry the id.
+- With `enabled: false`, as in development, the SDK sets up no integration, so no user is set. The
+  native SDK starts all the same, and Android's does not read `enabled`.
+- A native crash right after the start of the native SDK, before it takes the user, can still carry
+  the id.
 
 ### The scrub
 

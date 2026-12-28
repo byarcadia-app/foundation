@@ -25,3 +25,8 @@ export const getIsolationScope = () => isolationScope;
 
 /** The call the SDK hands on to its native half. */
 export const setUser = vi.fn<typeof Sentry.setUser>();
+
+/** The client of the started SDK, down to the hooks an integration registers on it. */
+export const hooks = new Map<string, () => void>();
+
+export const getClient = () => ({ on: (hook: string, run: () => void) => hooks.set(hook, run) });
