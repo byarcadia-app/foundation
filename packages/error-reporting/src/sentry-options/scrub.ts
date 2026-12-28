@@ -102,6 +102,10 @@ export function scrubEvent(event: ErrorEvent, keptCategories: ReadonlySet<string
 
   delete event.extra;
 
+  // Each stays the same from report to report, and so ties together the reports of one person.
+  delete event.contexts?.app?.device_app_hash;
+  delete event.contexts?.device?.id;
+
   if (event.breadcrumbs !== undefined) {
     event.breadcrumbs = event.breadcrumbs.filter((breadcrumb) =>
       keepsBreadcrumb(breadcrumb, keptCategories),

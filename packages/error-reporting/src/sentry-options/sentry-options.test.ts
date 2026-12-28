@@ -6,7 +6,15 @@ import type { Breadcrumb, ErrorEvent, ReactNativeOptions } from "@sentry/react-n
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createSentryOptions } from "#src/index.ts";
-import { hooks, isolationScope, setUser } from "#test/fake-sentry.ts";
+import {
+  getGlobalScope,
+  getIsolationScope,
+  hooks,
+  isolationScope,
+  nativeScope,
+  resetScopes,
+  setUser,
+} from "#test/fake-sentry.ts";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
@@ -73,9 +81,9 @@ function takenOutByTheSdk(): string[] {
 }
 
 /** Runs what `Sentry.init` sets up, and returns the hook the SDK calls once the native one starts. */
-function startSdk(): () => void {
+function startSdk(keptBreadcrumbCategories: readonly string[] = []): () => void {
   const client = Sentry.getClient<Sentry.ReactNativeClient>();
-  const { integrations } = optionsKeeping([]);
+  const { integrations } = optionsKeeping(keptBreadcrumbCategories);
 
   for (const integration of Array.isArray(integrations) ? integrations : []) {
     if (client !== undefined) {
@@ -104,10 +112,55 @@ describe("the start of the native SDK", () => {
   });
 });
 
+// A native crash passes neither `beforeSend` nor `beforeBreadcrumb`.
+describe("what the native SDK holds for a native crash", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__DEV__", false);
+    resetScopes();
+  });
+
+  it.each([
+    { name: "isolation", scope: getIsolationScope() },
+    { name: "global", scope: getGlobalScope() },
+  ])("is no extra data of the $name scope", ({ scope }) => {
+    startSdk();
+
+    scope.setExtra("entry", "What I am grateful for today");
+    scope.setExtras({ draft: "Dear diary" });
+
+    expect(nativeScope.extra).toEqual({});
+    expect(scope.extra).toEqual({ entry: "What I am grateful for today", draft: "Dear diary" });
+  });
+
+  it("is only the breadcrumbs of a listed category, added to a scope directly too", () => {
+    startSdk(["expo.updates"]);
+    const kept = { category: "expo.updates", message: "Update downloaded" };
+
+    getIsolationScope().addBreadcrumb(kept);
+    getIsolationScope().addBreadcrumb({ category: "ui.input", message: "Dear diary" });
+    getGlobalScope().addBreadcrumb({ message: "A breadcrumb without a category" });
+
+    expect(nativeScope.breadcrumbs).toEqual([kept]);
+  });
+
+  it("is no breadcrumb of the native SDK's own and no memory near the crash", () => {
+    expect(optionsKeeping(["expo.updates"])).toMatchObject({
+      enableAutoBreadcrumbTracking: false,
+      enableNetworkBreadcrumbs: false,
+      enableActivityLifecycleBreadcrumbs: false,
+      enableAppLifecycleBreadcrumbs: false,
+      enableSystemEventBreadcrumbs: false,
+      enableAppComponentBreadcrumbs: false,
+      enableNetworkEventBreadcrumbs: false,
+      enableMemoryIntrospection: false,
+    });
+  });
+});
+
 describe("the user of a report", () => {
   beforeEach(() => {
     vi.stubGlobal("__DEV__", false);
-    isolationScope.setUser(null);
+    resetScopes();
     hooks.clear();
   });
 
@@ -383,6 +436,21 @@ describe("the scrub before an event is sent", () => {
     expect(sent).toEqual({ type: undefined, message: "Export failed" });
   });
 
+  it("drops the ids of the device the native SDKs add to the contexts", async () => {
+    const sent = await send({
+      type: undefined,
+      contexts: {
+        app: { app_version: "1.0.0", device_app_hash: "5f2b" },
+        device: { model: "iPhone18,3", id: "8a1c" },
+      },
+    });
+
+    expect(sent?.contexts).toEqual({
+      app: { app_version: "1.0.0" },
+      device: { model: "iPhone18,3" },
+    });
+  });
+
   it("keeps only the breadcrumbs of a listed category", async () => {
     const sent = await send({
       type: undefined,
@@ -423,13 +491,14 @@ describe("in a development build", () => {
     vi.stubGlobal("__DEV__", true);
   });
 
-  it("is off, although a DSN is set", () => {
+  // The native SDK of Android does not read `enabled`, so it must not start.
+  it("is off in JavaScript and in native code, although a DSN is set", () => {
     const options = createSentryOptions({
       dsn: DSN,
       environment: "development",
       keptBreadcrumbCategories: [],
     });
 
-    expect(options.enabled).toBe(false);
+    expect(options).toMatchObject({ enabled: false, enableNative: false });
   });
 });

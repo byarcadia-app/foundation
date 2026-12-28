@@ -21,6 +21,9 @@ config, source maps, and any option `createSentryOptions` leaves unset. The app 
 SDK, so every Sentry call stays in reach; `references/sentry-options.md` says what
 each one sends.
 
+A native crash skips the scrub: its message arrives as it is, with an id of the device.
+`references/sentry-options.md` lists all it carries, for the app's privacy policy.
+
 ## Set it up in an Expo Router app
 
 Take these steps in order; the Setup section below holds the code they put in the app.
@@ -160,7 +163,7 @@ does add serves nothing this setup sends:
 
 ## Topic files
 
-- [`references/sentry-options.md`](references/sentry-options.md): open it when the app changes `Sentry.init` or a breadcrumb category, or asks what an event carries to Sentry.
+- [`references/sentry-options.md`](references/sentry-options.md): open it when the app changes `Sentry.init` or a breadcrumb category, or asks what an event or a native crash carries to Sentry.
 - [`references/reporting.md`](references/reporting.md): open it when the app reports a caught error, a rejected promise or another Package's `onError`, or adds an operation.
 - [`references/crash-screen.md`](references/crash-screen.md): open it when the app adds or changes its root `ErrorBoundary` or crash screen.
 - [`references/testing.md`](references/testing.md): open it when the app tests code that reports an error.
