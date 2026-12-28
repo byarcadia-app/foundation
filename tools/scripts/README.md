@@ -455,6 +455,11 @@ stays out of git. Fill it with the artifact file tools on the Canvas the app's
 2. `read_file` with `paths: ["artifact-type/dc-runtime.js"]`: copy the file it saves to
    `.cache/canvas/artifact-type/dc-runtime.js`.
 
+The reply lists the Canvas's own files under `files`, each with its `sha256`, and the artifact type's
+larger files, the runtime among them, in the string `of_type_paths_and_bytes`, one `<path> <bytes>` a
+line. The export holds the runtime to that byte count, the one fact the reply gives about it, or to
+its `sha256` in a reply that lists it under `files`.
+
 Save `list_files` again after every import or publish of the Board. The Canvas, not the cache, is
 what the Board must equal.
 
