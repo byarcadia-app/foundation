@@ -115,7 +115,8 @@ Without them the app holds no `expo-widgets` and no extension. With either, or w
 also holds:
 
 - `expo-widgets` and the `@expo/ui` its layouts import, at the release's versions. The app's
-  Dependabot leaves `expo-widgets` alone: a later patch of it brings a second `@expo/ui`;
+  Dependabot leaves `expo-widgets` alone, since a later patch of it brings a second `@expo/ui`, and
+  `expo-router`, since a later patch of it asks for a newer one;
 - one extension target and one app group in `app.config.ts`, whose ids follow the bundle id of the
   build variant;
 - `src/infra/widgets/`, the one folder that imports `expo-widgets`, with its lint rule and its
@@ -150,10 +151,12 @@ pnpm new-app:check [--since <ref>]
 
 It builds, packs each public Package and Tool an app is made of, makes an app with no option and one
 with `--analytics --payments subscription-rescue --widgets --live-activity` from the Starter of
-`HEAD`, each installing those tarballs, runs each step above but `mcp:setup`, makes each app's first commit and runs its Gate,
-`pnpm check`. The commit fails the check when the hooks are off, when they refuse it and when they
-change a file. It removes the apps either way. It reads commits, so an uncommitted edit of the
-Starter or of an option's `template/` folder stays out.
+`HEAD`, each installing those tarballs, runs each step above except `mcp:setup`, then
+`pnpm peers check`, makes each app's first commit and runs its Gate, `pnpm check`. The commit fails
+the check when the hooks are off, when they refuse it and when they change a file. It removes the
+apps either way. It reads commits, so an uncommitted edit of the Starter or of an option's
+`template/` folder stays out. The peers check is there for what an option adds, which may turn on an
+optional peer that the Starter's own install never checks.
 
 `.github/workflows/new-app.yaml` runs it on a pull request that is no draft. With `--since`, it
 does nothing unless `HEAD` changes, since it left that ref, something an app is made of: the

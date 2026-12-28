@@ -52,6 +52,7 @@ test.each(forms)("with %j, the app's docs, catalogue, lint and Dependabot know i
   expect(read(app, ".ai/primitives.json")).toContain(`"code": ["${folder}"]`);
   expect(read(app, "oxlint.config.mts")).toContain(`"expo-widgets": "${folder}/"`);
   expect(read(app, ".github/dependabot.yml")).toContain('- dependency-name: "expo-widgets"\n');
+  expect(read(app, ".github/dependabot.yml")).toContain('- dependency-name: "expo-router"\n');
 });
 
 test("with --widgets, the app registers a widget, draws it and writes its value", () => {
