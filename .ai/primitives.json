@@ -259,12 +259,14 @@
       "code": [
         "packages/error-reporting/src/sentry-options/sentry-options.ts",
         "packages/error-reporting/src/sentry-options/scrub.ts",
+        "packages/error-reporting/src/sentry-options/native-scope.ts",
         "packages/error-reporting/src/sentry-options/shared-user.ts"
       ],
       "docs": [
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#createsentryoptions",
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-shared-user",
-        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub"
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub",
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#what-a-native-crash-carries"
       ]
     },
     {
