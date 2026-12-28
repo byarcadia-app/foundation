@@ -285,6 +285,23 @@ export const PaymentsProvider = <Source extends string = never>({
     };
   }, [purchases, updateCustomerInformation, update, onError]);
 
+  /** Applies the store's answer to a purchase or a restore; true when it grants the entitlement. */
+  const applyAnswer = useCallback(
+    (info: CustomerInfo): boolean => {
+      const isGranted = info.entitlements.active[latest.current.entitlementName] !== undefined;
+
+      // An entitlement the action brings answers the person, not an approval. Without it, the
+      // purchase that waits still does.
+      if (isGranted) {
+        awaitsApproval.current = false;
+      }
+      updateCustomerInformation(info);
+
+      return isGranted;
+    },
+    [updateCustomerInformation],
+  );
+
   const purchase = useCallback(
     async (pack: PurchasesPackage): Promise<Exclude<PurchaseOutcome, "busy">> => {
       let result: MakePurchaseResult;
@@ -305,11 +322,7 @@ export const PaymentsProvider = <Source extends string = never>({
         return "failed";
       }
 
-      // The store completed this purchase: it is no one's approval.
-      awaitsApproval.current = false;
-      updateCustomerInformation(result.customerInfo);
-
-      if (result.customerInfo.entitlements.active[latest.current.entitlementName] === undefined) {
+      if (!applyAnswer(result.customerInfo)) {
         onError(errors.PURCHASE_NOT_ENTITLED(pack));
 
         return "failed";
@@ -317,7 +330,7 @@ export const PaymentsProvider = <Source extends string = never>({
 
       return "purchased";
     },
-    [purchases, updateCustomerInformation, onError],
+    [purchases, applyAnswer, onError],
   );
 
   const restore = useCallback(async (): Promise<Exclude<RestoreOutcome, "busy">> => {
@@ -331,14 +344,8 @@ export const PaymentsProvider = <Source extends string = never>({
       return "failed";
     }
 
-    // A restore that finds the entitlement answers the person, not an approval.
-    awaitsApproval.current = false;
-    updateCustomerInformation(info);
-
-    return info.entitlements.active[latest.current.entitlementName] === undefined
-      ? "nothingFound"
-      : "restored";
-  }, [purchases, updateCustomerInformation, onError]);
+    return applyAnswer(info) ? "restored" : "nothingFound";
+  }, [purchases, applyAnswer, onError]);
 
   const [pending, setPending] = useState<PendingAction | null>(null);
   // A ref as well as state: two taps in one frame both run before `pending` renders.
