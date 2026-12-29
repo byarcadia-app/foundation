@@ -1065,9 +1065,9 @@
     },
     {
       "id": "ui-alerts",
-      "name": "showNotice, showDestructiveConfirm and useAlerts",
+      "name": "showNotice, showConfirm, showDestructiveConfirm and useAlerts",
       "group": "ui",
-      "summary": "The system's notice and destructive-confirm alerts, with button labels from the app through UiProvider",
+      "summary": "The system's notice, confirm and destructive-confirm alerts, with button labels from the app through UiProvider",
       "code": ["packages/ui/src/feedback/alerts.ts"],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/alerts-and-writes.md#alerts"]
     },
