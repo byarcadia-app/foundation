@@ -1,5 +1,16 @@
 # @byarcadia-app/ui
 
+## 0.28.0
+
+### Minor Changes
+
+- ff4b968: `SettingsRow` takes `isDisabled`, which mutes the title, takes no press and tells VoiceOver that the row is dimmed.
+
+  A row with neither `onPress` nor a `control`, such as "Last copy, Dec 12", reads as text in VoiceOver, not as a button that does nothing. Nothing breaks: no export or prop changes, and no code has to change. A row that should read as a button all the same passes `accessibilityRole="button"`, and a test that finds such a row by its `button` role finds it as `text`.
+
+- ff4b968: `showConfirm`, also on `useAlerts()`, shows a cancel button and a plain button that acts, such as Try Again. It takes what `showDestructiveConfirm` takes, which draws that button as destructive. Nothing breaks.
+- ff4b968: `SwitchRow` and `UsageSwitch` take `onColors`, the `track`, the `thumb` or both of an on switch, each by palette token, as `offColors` takes the off ones. Nothing breaks: without it a switch draws as before.
+
 ## 0.27.0
 
 ### Minor Changes
