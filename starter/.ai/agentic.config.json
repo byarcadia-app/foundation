@@ -15,6 +15,9 @@
   "commit": {
     "convention": "conventional"
   },
+  "worktree": {
+    "setup": ["pnpm install"]
+  },
   "gate": {
     "steps": [
       {
