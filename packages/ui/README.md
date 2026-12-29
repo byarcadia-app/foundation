@@ -80,7 +80,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `Button` | Adds a haptic to a button. | [btn] |
 | `BackHeader` | Draws a screen's back row. | [btn] |
 | `goBackOrHome`, `useGoBackOrHome` | Go back, or home; the hook binds the router. | [btn] |
-| `useAlerts`, `showNotice`, `showDestructiveConfirm` | Show notices and destructive confirms. | [alert] |
+| `useAlerts`, `showNotice`, `showConfirm`, `showDestructiveConfirm` | Show notices and confirms, plain or destructive. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast`, `UNDO_MS` | Offer to undo a removal, for a set time. | [alert] |
 | `FirstRunGate` | Routes a first run. | [alert] |

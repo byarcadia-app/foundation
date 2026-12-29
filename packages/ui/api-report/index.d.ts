@@ -505,11 +505,14 @@ type ConfirmContent = NoticeContent & {
 export declare function showNotice({ title, message, dismissText, onDismiss }: NoticeContent, labels: AlertLabels): void;
 /** `confirmText` is always the button that acts, drawn as destructive. */
 export declare function showDestructiveConfirm({ title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent, labels: AlertLabels): void;
+/** As `showDestructiveConfirm`, with a plain button that acts, such as Try Again. */
+export declare function showConfirm({ title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent, labels: AlertLabels): void;
 type Alerts = {
   showNotice: (content: NoticeContent) => void;
   showDestructiveConfirm: (content: ConfirmContent) => void;
+  showConfirm: (content: ConfirmContent) => void;
 };
-/** The two alerts with the labels `UiProvider` holds; it throws outside the provider. */
+/** The three alerts with the labels `UiProvider` holds; it throws outside the provider. */
 export declare function useAlerts(): Alerts;
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 type IconButtonSize = "icon" | "fab";
