@@ -98,7 +98,7 @@ high.
 `CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`,
 `usePaletteColors`, `useScreenOptions`, `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`,
 `useIsAx`, `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`,
-`showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`, `appVersion`, `reviewUrl`,
+`showConfirm`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`, `appVersion`, `reviewUrl`,
 `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and `createAcknowledgements` read nothing
 from `UiProvider`; the Acknowledgements screens read it through `SettingsSheet`; a `SettingsRow`
 reads it for its `icon` or its ↗ alone. Any other component or hook used outside it throws on its

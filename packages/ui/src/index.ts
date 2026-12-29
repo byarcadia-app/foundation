@@ -42,7 +42,7 @@ export type { LicenceClassNames, LicenceScreenProps } from "./acknowledgements/l
 export { acknowledgementsSchema } from "./acknowledgements/schema.ts";
 export type { Acknowledgement, Acknowledgements } from "./acknowledgements/schema.ts";
 export type { AcknowledgementsScrollProps } from "./acknowledgements/scroll-props.ts";
-export { showDestructiveConfirm, showNotice, useAlerts } from "./feedback/alerts.ts";
+export { showConfirm, showDestructiveConfirm, showNotice, useAlerts } from "./feedback/alerts.ts";
 export type { Alerts, ConfirmContent, NoticeContent } from "./feedback/alerts.ts";
 export { BackHeader } from "./screen/back-header.tsx";
 export type { BackHeaderProps } from "./screen/back-header.tsx";
@@ -175,7 +175,7 @@ export { LanguageRow } from "./settings/language-row.tsx";
 export type { LanguageRowLabels, LanguageRowProps } from "./settings/language-row.tsx";
 export { UsageSwitch } from "./settings/usage-switch.tsx";
 export type { UsageSwitchProps } from "./settings/usage-switch.tsx";
-export type { SwitchOffColors } from "./settings/use-off-colors.ts";
+export type { SwitchOffColors, SwitchOnColors } from "./settings/use-switch-colors.ts";
 export type {
   SettingsRowClassNames,
   SettingsRowProps,

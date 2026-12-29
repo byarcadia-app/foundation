@@ -20,7 +20,7 @@ Take the Package's export in place of code of the app's own:
 - A close, back or floating button: `IconButton`; a word in the chrome: `CapsuleButton`; other glass
   chrome: `GlassChromeDisc`; a labelled button: `Button`, not HeroUI's; an SF Symbol: `IconSymbol`.
 - A back row or a back that a deep link may strand: `BackHeader`, `goBackOrHome`.
-- A notice or a destructive confirm: `useAlerts`, not `Alert.alert`; a write behind a tap:
+- A notice or a confirm, destructive or not: `useAlerts`, not `Alert.alert`; a write behind a tap:
   `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,

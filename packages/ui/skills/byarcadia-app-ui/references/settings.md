@@ -51,7 +51,8 @@ hairline, each [merged over ui's own](#classnames).
 | `suffix`             | `"none"`    | `push`, HeroUI's chevron, for a screen of the app; `out`, a ↗, for one outside  |
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
-| `accessibilityRole`  | `"button"`  | `link` for a row that leaves the app, `switch` for one that toggles             |
+| `isDisabled`         | `false`     | mutes the title, takes no press and reads as dimmed                             |
+| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles             |
 | `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
@@ -66,6 +67,20 @@ its ground sets a lighter `--link` in dark; a theme that sets none draws the tit
 VoiceOver names a row by its `title`, `subtitle` and `value`, never by the symbols it draws, so
 `accessibilityHint` says what a mark means. A row whose `control` shows words of its own passes them
 in `accessibilityLabel`, which takes the place of that name.
+
+A row's `accessibilityRole` is `button` when it has an `onPress` or a `control`. A row with neither
+only states a value, such as "Last copy, Dec 12", and VoiceOver reads it as text. A role the app
+names wins over both.
+
+`isDisabled` is for an action the person cannot take for now, such as "Copy now" while a copy runs.
+The row keeps its `button` role, takes no press, and VoiceOver reads it as dimmed. Its title is
+`muted`, under `classNames.title`, so a colour set there holds while disabled. A `control` stays the
+app's to disable.
+
+```tsx
+<SettingsRow key="copy" title={t("settings.row.copyNow")} isDisabled={isCopying} onPress={copy} />
+<SettingsRow key="last" title={t("settings.row.lastCopy")} value={lastCopy} isStacked={isStacked} />
+```
 
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
@@ -93,19 +108,26 @@ given. A switch at the iOS size, 51 × 31 pt, takes both.
 />
 ```
 
-`offColors` sets the colours of the switch while it is off, `track`, `thumb` or both, which no
-class reaches: HeroUI animates them. Each is a palette token of the app's theme, as
-[`usePaletteColor`](color-scheme.md) takes it, so it follows light and dark; the entry exports the
-type, `SwitchOffColors`. A part with no token, or with one the theme does not set, keeps HeroUI's
-colour: `--default` for the track and white for the thumb. The on colours, the timing of the change
-and Reduce Motion stay HeroUI's. Under HeroUI's `glass` theme, its frosted layer lies over the off
-track, this colour included.
+`offColors` and `onColors` set the colours of the switch while it is off and while it is on,
+`track`, `thumb` or both, which no class reaches: HeroUI animates them. Each is a palette token of
+the app's theme, as [`usePaletteColor`](color-scheme.md) takes it, so it follows light and dark; the
+entry exports the types, `SwitchOffColors` and `SwitchOnColors`. A part with no token, or with one
+the theme does not set, keeps HeroUI's colour:
+
+| part  | off         | on                    |
+| ----- | ----------- | --------------------- |
+| track | `--default` | `--accent`            |
+| thumb | white       | `--accent-foreground` |
+
+The timing of the change and Reduce Motion stay HeroUI's. Under HeroUI's `glass` theme, its frosted
+layer lies over the off track, its colour included.
 
 ```tsx
 <SwitchRow
   key="wifi"
   label={t("settings.row.wifiOnly")}
   offColors={{ track: "--color-surface-tertiary" }}
+  onColors={{ track: "--color-foreground", thumb: "--color-background" }}
   value={isWifiOnly}
   onToggle={setWifiOnly}
 />
@@ -176,8 +198,8 @@ rows 50 pt high at least and hairlines inset by 16 pt.
 `SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored
 value, and calls `onTurnOn` or `onTurnOff`. The app's two calls write the stored value before their
 first await, so the switch flips at once, and a flush that fails offline leaves it off. A rejection
-of either goes to `UiProvider`'s `onError`. It takes an optional `hint` and `offColors`, as
-`SwitchRow` does.
+of either goes to `UiProvider`'s `onError`. It takes an optional `hint`, `offColors` and `onColors`,
+as `SwitchRow` does.
 
 `AppFooter` is the two lines Settings and About end with: `versionLabel`, given the installed
 version and build, such as "Cardpost 1.4 (37)", and `maker`. It reads no provider.

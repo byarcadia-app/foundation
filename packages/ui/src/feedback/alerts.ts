@@ -38,12 +38,24 @@ export function showDestructiveConfirm(
   ]);
 }
 
+/** As `showDestructiveConfirm`, with a plain button that acts, such as Try Again. */
+export function showConfirm(
+  { title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent,
+  labels: AlertLabels,
+): void {
+  Alert.alert(title, message, [
+    { text: dismissText ?? labels.cancel, onPress: onDismiss, style: "cancel" },
+    { text: confirmText ?? labels.confirm, onPress: onConfirm },
+  ]);
+}
+
 export type Alerts = {
   showNotice: (content: NoticeContent) => void;
   showDestructiveConfirm: (content: ConfirmContent) => void;
+  showConfirm: (content: ConfirmContent) => void;
 };
 
-/** The two alerts with the labels `UiProvider` holds; it throws outside the provider. */
+/** The three alerts with the labels `UiProvider` holds; it throws outside the provider. */
 export function useAlerts(): Alerts {
   const { labels } = useUi("useAlerts");
 
@@ -54,6 +66,9 @@ export function useAlerts(): Alerts {
       },
       showDestructiveConfirm: (content) => {
         showDestructiveConfirm(content, labels);
+      },
+      showConfirm: (content) => {
+        showConfirm(content, labels);
       },
     }),
     [labels],
