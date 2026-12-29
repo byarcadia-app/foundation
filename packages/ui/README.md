@@ -85,7 +85,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `UndoToast`, `UNDO_MS` | Offer to undo a removal, for a set time. | [alert] |
 | `FirstRunGate` | Routes a first run. | [alert] |
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
-| `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors`. | [set] |
+| `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors` and `onColors`. | [set] |
 | `SettingsSheet`, `SettingsTitle`, `settingsContentClasses`, `SheetBand` | Frame a page sheet: screen, large title, content classes and header band. | [set] |
 | `useSheetTitle`, `useLargeTitle` | Fade a title into the band; give a large title's props. | [set] |
 | `HelpSection` | Draws Rate, Share and Contact rows, with `classNames`. | [set] |

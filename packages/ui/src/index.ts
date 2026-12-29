@@ -175,7 +175,7 @@ export { LanguageRow } from "./settings/language-row.tsx";
 export type { LanguageRowLabels, LanguageRowProps } from "./settings/language-row.tsx";
 export { UsageSwitch } from "./settings/usage-switch.tsx";
 export type { UsageSwitchProps } from "./settings/usage-switch.tsx";
-export type { SwitchOffColors } from "./settings/use-off-colors.ts";
+export type { SwitchOffColors, SwitchOnColors } from "./settings/use-switch-colors.ts";
 export type {
   SettingsRowClassNames,
   SettingsRowProps,

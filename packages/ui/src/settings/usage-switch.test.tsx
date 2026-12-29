@@ -62,6 +62,23 @@ describe("UsageSwitch", () => {
     expect(screen.getByTestId("switch").dataset.color).toBe("tertiary-in-light");
   });
 
+  test("hands onColors to its switch", async () => {
+    const app = await launchApp();
+    app.setCSSVariables({ light: { "--color-foreground": "ink-in-light" }, dark: {} });
+
+    await app.renderInApp(
+      <app.ui.UsageSwitch
+        label="Share anonymous usage"
+        onColors={{ track: "--color-foreground" }}
+        value
+        onTurnOn={() => Promise.resolve()}
+        onTurnOff={() => Promise.resolve()}
+      />,
+    );
+
+    expect(screen.getByTestId("switch").dataset.color).toBe("ink-in-light");
+  });
+
   test("turns on from off and off from on", async () => {
     const app = await launchApp();
     const calls: string[] = [];

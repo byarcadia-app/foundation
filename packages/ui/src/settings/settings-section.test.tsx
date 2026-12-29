@@ -18,8 +18,18 @@ const texts = (element: HTMLElement) => [...element.children].map((child) => chi
 
 /** The app's palette in light and in dark. */
 const PALETTE = {
-  light: { "--color-surface-tertiary": "tertiary-in-light", "--color-muted": "muted-in-light" },
-  dark: { "--color-surface-tertiary": "tertiary-in-dark", "--color-muted": "muted-in-dark" },
+  light: {
+    "--color-surface-tertiary": "tertiary-in-light",
+    "--color-muted": "muted-in-light",
+    "--color-foreground": "ink-in-light",
+    "--color-background": "ground-in-light",
+  },
+  dark: {
+    "--color-surface-tertiary": "tertiary-in-dark",
+    "--color-muted": "muted-in-dark",
+    "--color-foreground": "ink-in-dark",
+    "--color-background": "ground-in-dark",
+  },
 };
 
 /** The colours the one switch on screen draws. */
@@ -305,6 +315,20 @@ function HapticsSwitch({
   );
 }
 
+/** A switch row with a colour of its own off and on, over the app's state. */
+function RecolouredSwitch({ ui }: { ui: Ui }): ReactNode {
+  const [isOn, setIsOn] = useState(false);
+  return (
+    <ui.SwitchRow
+      label="Wi-Fi only"
+      offColors={{ track: "--color-surface-tertiary" }}
+      onColors={{ track: "--color-foreground" }}
+      value={isOn}
+      onToggle={setIsOn}
+    />
+  );
+}
+
 describe("SwitchRow", () => {
   test("is one switch for VoiceOver, named by its label, with its hint and state", async () => {
     const { ui, renderInApp } = await launchApp();
@@ -483,6 +507,105 @@ describe("SwitchRow", () => {
     );
 
     expect(drawnColors()).toEqual({ track: "theme(default)", thumb: "white" });
+  });
+
+  test("draws an on track and thumb in the palette tokens onColors names", async () => {
+    const app = await launchApp();
+    app.setCSSVariables(PALETTE);
+
+    await app.renderInApp(
+      <app.ui.SwitchRow
+        label="Wi-Fi only"
+        onColors={{ track: "--color-foreground", thumb: "--color-background" }}
+        value
+        onToggle={() => {}}
+      />,
+    );
+
+    expect(drawnColors()).toEqual({ track: "ink-in-light", thumb: "ground-in-light" });
+  });
+
+  test.each([
+    {
+      part: "track",
+      onColors: { track: "--color-foreground" },
+      drawn: { track: "ink-in-light", thumb: "theme(accent-foreground)" },
+    },
+    {
+      part: "thumb",
+      onColors: { thumb: "--color-background" },
+      drawn: { track: "theme(accent)", thumb: "ground-in-light" },
+    },
+  ] as const)("colours the on $part alone, and leaves the other its own", async (named) => {
+    const app = await launchApp();
+    app.setCSSVariables(PALETTE);
+
+    await app.renderInApp(
+      <app.ui.SwitchRow label="Wi-Fi only" onColors={named.onColors} value onToggle={() => {}} />,
+    );
+
+    expect(drawnColors()).toEqual(named.drawn);
+  });
+
+  test("keeps the off colours under onColors", async () => {
+    const app = await launchApp();
+    app.setCSSVariables(PALETTE);
+
+    await app.renderInApp(
+      <app.ui.SwitchRow
+        label="Wi-Fi only"
+        onColors={{ track: "--color-foreground", thumb: "--color-background" }}
+        value={false}
+        onToggle={() => {}}
+      />,
+    );
+
+    expect(drawnColors()).toEqual({ track: "theme(default)", thumb: "white" });
+  });
+
+  test("draws both onColors and offColors on the part each names", async () => {
+    const app = await launchApp();
+    app.setCSSVariables(PALETTE);
+
+    await app.renderInApp(<RecolouredSwitch ui={app.ui} />);
+    const off = drawnColors().track;
+    fireEvent.click(screen.getByRole("switch", { name: "Wi-Fi only" }));
+
+    expect([off, drawnColors().track]).toEqual(["tertiary-in-light", "ink-in-light"]);
+  });
+
+  test("follows a change of colour scheme with its on colours", async () => {
+    const app = await launchApp();
+    app.setCSSVariables(PALETTE);
+
+    await app.renderInApp(
+      <app.ui.SwitchRow
+        label="Wi-Fi only"
+        onColors={{ track: "--color-foreground", thumb: "--color-background" }}
+        value
+        onToggle={() => {}}
+      />,
+    );
+    act(() => {
+      app.paintTheme("dark");
+    });
+
+    expect(drawnColors()).toEqual({ track: "ink-in-dark", thumb: "ground-in-dark" });
+  });
+
+  test("leaves an on part its own colour for a token the theme does not set", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SwitchRow
+        label="Wi-Fi only"
+        onColors={{ track: "--color-missing", thumb: "--color-missing" }}
+        value
+        onToggle={() => {}}
+      />,
+    );
+
+    expect(drawnColors()).toEqual({ track: "theme(accent)", thumb: "theme(accent-foreground)" });
   });
 
   test("throws an error that names it and UiProvider when rendered outside the provider", async () => {
