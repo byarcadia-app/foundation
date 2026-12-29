@@ -10,6 +10,9 @@
   "pr": {
     "merge": "auto"
   },
+  "worktree": {
+    "setup": ["pnpm install"]
+  },
   "gate": {
     "steps": [
       "pnpm --filter @byarcadia-app/oxlint-config run build",
