@@ -180,13 +180,17 @@ type ListGroupItemProps = {
   children?: ReactNode;
   className?: string;
   onPress?: () => void;
-  accessibilityRole?: "button" | "link" | "switch";
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityState?: { checked?: boolean };
+  disabled?: boolean;
 };
 
-/** HeroUI's `ListGroup.Item`: a pressable row that keeps its role, label, hint and checked state. */
+/**
+ * HeroUI's `ListGroup.Item`: a pressable row that keeps its role, label, hint and checked state. A
+ * disabled one takes no press and says so, as React Native's `Pressable` does.
+ */
 function ListGroupItem({
   children,
   className,
@@ -195,6 +199,7 @@ function ListGroupItem({
   accessibilityLabel,
   accessibilityHint,
   accessibilityState,
+  disabled,
 }: ListGroupItemProps): ReactElement {
   return (
     <div
@@ -203,8 +208,13 @@ function ListGroupItem({
       aria-label={accessibilityLabel}
       aria-description={accessibilityHint}
       aria-checked={accessibilityState?.checked}
+      aria-disabled={disabled}
       tabIndex={0}
-      onClick={onPress}>
+      onClick={() => {
+        if (disabled !== true) {
+          onPress?.();
+        }
+      }}>
       {children}
     </div>
   );

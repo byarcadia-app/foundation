@@ -8,8 +8,7 @@ import { launchApp } from "#test/session.tsx";
 type Ui = Awaited<ReturnType<typeof launchApp>>["ui"];
 
 /** A row by its title, the start of the name VoiceOver reads with what follows it. */
-const row = (title: string): HTMLElement =>
-  screen.getByRole("button", { name: new RegExp(`^${title}`) });
+const row = (title: string): HTMLElement => screen.getByLabelText(new RegExp(`^${title}`));
 
 /** The classes of the element that holds `text`. */
 const classesOf = (text: string): string => screen.getByText(text).className;
@@ -152,6 +151,7 @@ describe("SettingsRow", () => {
           isStacked={false}
           icon="globe"
           suffix="out"
+          onPress={() => {}}
         />
         <ui.SettingsRow
           title="Preset"
@@ -209,6 +209,76 @@ describe("SettingsRow", () => {
 
     expect(onPress).toHaveBeenCalledOnce();
     expect(link.getAttribute("aria-description")).toBe("Opens outside the app");
+  });
+});
+
+describe("a disabled SettingsRow", () => {
+  test("takes no press, is dimmed for VoiceOver and mutes its title", async () => {
+    const { ui, renderInApp } = await launchApp();
+    const onPress = vi.fn();
+
+    await renderInApp(<ui.SettingsRow title="Copy now" isDisabled onPress={onPress} />);
+    fireEvent.click(row("Copy now"));
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(row("Copy now").getAttribute("aria-disabled")).toBe("true");
+    expect(classesOf("Copy now")).toBe("text-[17px] leading-[22px] text-muted");
+  });
+
+  test("mutes a link title too", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SettingsRow title="Restore purchase" variant="link" isDisabled />);
+
+    expect(classesOf("Restore purchase")).toContain("text-muted");
+    expect(classesOf("Restore purchase")).not.toContain("text-link");
+  });
+
+  test("stays a button with no onPress, so VoiceOver reads a dimmed button", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SettingsRow title="Copy now" isDisabled />);
+
+    const button = screen.getByRole("button", { name: "Copy now" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  test("says nothing of it, and keeps its classes, while enabled", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SettingsRow title="Copy now" isDisabled={false} onPress={() => {}} />);
+
+    expect(row("Copy now").getAttribute("aria-disabled")).toBeNull();
+    expect(classesOf("Copy now")).toBe("text-[17px] leading-[22px] text-foreground");
+  });
+});
+
+describe("a SettingsRow that only states a value", () => {
+  test("reads as text, named by its title and value", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SettingsRow title="Last copy" value="Dec 12" isStacked={false} />);
+
+    expect(screen.getByRole("text", { name: "Last copy, Dec 12" })).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  test("keeps the role the app names", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(<ui.SettingsRow title="Terms" accessibilityRole="link" />);
+
+    expect(screen.getByRole("link", { name: "Terms" })).toBeDefined();
+  });
+
+  test("stays a button with a control", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsRow title="Preset" control={<ui.IconSymbol name="chevron.up.chevron.down" />} />,
+    );
+
+    expect(screen.getByRole("button", { name: "Preset" })).toBeDefined();
   });
 });
 

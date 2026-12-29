@@ -1136,9 +1136,11 @@ type SettingsRowProps = RowValue & {
   /** A control at the end of the row, such as a switch, in place of the suffix. */
   control?: ReactNode;
   onPress?: () => void;
+  /** Mutes the title, takes no press and reads as dimmed; a `control` is the app's to disable. */
+  isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default. */
+  /** `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. */
   accessibilityRole?: "button" | "link" | "switch";
   accessibilityState?: {
     checked: boolean;
@@ -1147,7 +1149,7 @@ type SettingsRowProps = RowValue & {
   accessibilityHint?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
 /** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
 type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
   /** The root of HeroUI's `Switch`, such as its size. */

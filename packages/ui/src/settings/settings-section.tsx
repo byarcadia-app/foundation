@@ -54,9 +54,11 @@ export type SettingsRowProps = RowValue & {
   /** A control at the end of the row, such as a switch, in place of the suffix. */
   control?: ReactNode;
   onPress?: () => void;
+  /** Mutes the title, takes no press and reads as dimmed; a `control` is the app's to disable. */
+  isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default. */
+  /** `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. */
   accessibilityRole?: "button" | "link" | "switch";
   accessibilityState?: { checked: boolean };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
@@ -92,21 +94,25 @@ export function SettingsRow({
   suffix = "none",
   control,
   onPress,
+  isDisabled = false,
   accessibilityLabel,
-  accessibilityRole = "button",
+  accessibilityRole,
   accessibilityState,
   accessibilityHint,
 }: SettingsRowProps): ReactNode {
   const isValueBeside = value !== undefined && !isStacked;
   const spoken = [title, subtitle, value].filter(Boolean).join(", ");
+  const readsAsText = onPress === undefined && control === undefined && !isDisabled;
 
   return (
     <ListGroup.Item
-      accessibilityRole={accessibilityRole}
+      accessibilityRole={accessibilityRole ?? (readsAsText ? "text" : "button")}
       accessibilityLabel={accessibilityLabel ?? spoken}
       accessibilityState={accessibilityState}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
+      // React Native's `Pressable` adds it to `accessibilityState`, so VoiceOver reads it dimmed.
+      {...(isDisabled ? { disabled: true } : {})}
       className={cn("min-h-[52px] gap-x-3 px-4 py-2.5", classNames?.row) || ""}>
       {icon === undefined ? null : (
         <ListGroup.ItemPrefix>
@@ -114,7 +120,10 @@ export function SettingsRow({
         </ListGroup.ItemPrefix>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className={cn(TITLE_CLASS[variant], classNames?.title) || ""}>{title}</Text>
+        <Text
+          className={cn(TITLE_CLASS[variant], isDisabled && "text-muted", classNames?.title) || ""}>
+          {title}
+        </Text>
         {subtitle === undefined ? null : (
           <Text className={cn("text-[13px] leading-[18px] text-muted", classNames?.subtitle) || ""}>
             {subtitle}

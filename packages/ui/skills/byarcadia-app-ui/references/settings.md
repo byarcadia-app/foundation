@@ -51,7 +51,8 @@ hairline, each [merged over ui's own](#classnames).
 | `suffix`             | `"none"`    | `push`, HeroUI's chevron, for a screen of the app; `out`, a ↗, for one outside  |
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
-| `accessibilityRole`  | `"button"`  | `link` for a row that leaves the app, `switch` for one that toggles             |
+| `isDisabled`         | `false`     | mutes the title, takes no press and reads as dimmed                             |
+| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles             |
 | `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
@@ -66,6 +67,20 @@ its ground sets a lighter `--link` in dark; a theme that sets none draws the tit
 VoiceOver names a row by its `title`, `subtitle` and `value`, never by the symbols it draws, so
 `accessibilityHint` says what a mark means. A row whose `control` shows words of its own passes them
 in `accessibilityLabel`, which takes the place of that name.
+
+A row's `accessibilityRole` is `button` when it has an `onPress` or a `control`. A row with neither
+only states a value, such as "Last copy, Dec 12", and VoiceOver reads it as text. A role the app
+names wins over both.
+
+`isDisabled` is for an action the person cannot take for now, such as "Copy now" while a copy runs.
+The row keeps its `button` role, takes no press, and VoiceOver reads it as dimmed. Its title is
+`muted`, under `classNames.title`, so a colour set there holds while disabled. A `control` stays the
+app's to disable.
+
+```tsx
+<SettingsRow key="copy" title={t("settings.row.copyNow")} isDisabled={isCopying} onPress={copy} />
+<SettingsRow key="last" title={t("settings.row.lastCopy")} value={lastCopy} isStacked={isStacked} />
+```
 
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
