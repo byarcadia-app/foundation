@@ -317,6 +317,8 @@ type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClo
  */
 type ScreenScroll = {
   onScroll: ScrollHandlerProcessed;
+  /** Returns the offset to rest as another scroll view mounts, which sends no `onScroll`. */
+  onLayout: (event: LayoutChangeEvent) => void;
   /** A floating header's measured height and the side insets. */
   contentContainerStyle: {
     paddingTop?: number;

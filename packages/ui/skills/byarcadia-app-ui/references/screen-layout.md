@@ -183,6 +183,7 @@ content's offset, for a header of the app's own that reacts to it.
 | key                              | what the child scroll view does with it                                 |
 | -------------------------------- | ----------------------------------------------------------------------- |
 | `onScroll`                       | a Reanimated handler, so the child is an `Animated` list or scroll view |
+| `onLayout`                       | returns the offset to rest as another scroll view mounts                |
 | `contentContainerStyle`          | reserves a floating header's height and the side insets                 |
 | `contentContainerClassName`      | the shape's padding and the layout's `contentContainerClassName`        |
 | `contentInsetAdjustmentBehavior` | `"automatic"` under a native header, `"never"` elsewhere                |
@@ -191,7 +192,22 @@ content's offset, for a header of the app's own that reacts to it.
 
 `contentContainerStyle` is `undefined` with nothing to reserve, so a floating header's first frame
 keeps the shape's top inset. A child that sets one of these keys itself merges its value in after
-the spread. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+the spread, and one with its own `onLayout` calls both:
+
+```tsx
+<Animated.FlatList
+  {...scroll}
+  onLayout={(event) => {
+    scroll.onLayout(event);
+    measureList(event);
+  }}
+/>
+```
+
+A scroll view that takes another's place, such as a list after its Screen State, sends no
+`onScroll`, so its first layout returns the offset and `scrollOffset` to 0; a resize keeps them.
+Under a native header the offset is left to iOS, whose rest is below 0. `useScreenScroll()` throws
+anywhere but in a `scrolls="child"` layout.
 
 ```tsx
 function Licences() {
@@ -319,13 +335,12 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's own headings
   take it, so the title has the face the app's HeroUI text has. As a button its target is at least
   44 pt.
-- The title is centred on the frame and keeps 60 pt from each edge, past a 44 pt button and the
-  8 pt on either side of it. Where a view of the row reaches further in than that, such as a second
-  trailing button, the title keeps 8 pt from that view, by the same distance on both sides, so it
-  stays centred and ends with an ellipsis sooner.
-- The header reads the row's views on each render of the header and as the row's size changes. It
-  takes a view that stays 8 pt or more to one side of the row's middle for a button. It takes a view
-  that comes nearer, such as a `flex-1` wrapper or a spacer, for layout, and reads what is inside.
+- The title keeps 60 pt from each edge, past a 44 pt button and the 8 pt on either side of it.
+  Where a view of the row reaches further in, such as a second trailing button, both sides keep
+  8 pt from that view, so the title stays centred and ends with an ellipsis sooner.
+- The header reads the row on each render and size change. A view that stays 8 pt or more to one
+  side of the row's middle counts as a button. A nearer one, such as a `flex-1` wrapper, is layout:
+  the header reads what is inside it.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
   SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.

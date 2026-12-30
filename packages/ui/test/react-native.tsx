@@ -65,7 +65,11 @@ export const Alert = {
 export type Rect = { x: number; y: number; width: number; height: number };
 
 /** The event `onLayout` gets, without the synthetic event's fields no caller reads. */
-export type LayoutEvent = { nativeEvent: { layout: Rect } };
+export type LayoutEvent = {
+  nativeEvent: { layout: Rect };
+  /** The host instance the event comes from, one per mounted view. */
+  target: unknown;
+};
 
 /** An `onLayout` checked both ways, so a handler typed with React Native's `LayoutChangeEvent` fits. */
 type OnLayout = { bivarianceHack(event: LayoutEvent): void }["bivarianceHack"];
@@ -197,7 +201,7 @@ export function fireLayout(element: Element, layout: Partial<Rect>): void {
   if (onLayout === undefined) {
     throw new Error("fireLayout on a view that takes no onLayout");
   }
-  onLayout({ nativeEvent: { layout: frameOf(layout) } });
+  onLayout({ nativeEvent: { layout: frameOf(layout) }, target: element });
 }
 
 /** The style the host view drawn as `element` received, flattened. */

@@ -1,5 +1,5 @@
 import { cn } from "heroui-native";
-import { useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
@@ -257,6 +257,23 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     scrollOffset?.set(event.contentOffset.y);
   });
 
+  // A child scroll view mounts at rest and says so with no `onScroll`, only with its first layout.
+  const [childViews] = useState(() => new Set<LayoutChangeEvent["target"]>());
+  const onChildLayout = useCallback(
+    ({ target }: LayoutChangeEvent) => {
+      // A resize repeats a view; under a native header iOS keeps the offset, whose rest is below 0.
+      if (childViews.has(target)) {
+        return;
+      }
+      childViews.add(target);
+      if (!hasNativeHeader) {
+        scrollY.set(0);
+        scrollOffset?.set(0);
+      }
+    },
+    [childViews, hasNativeHeader, scrollY, scrollOffset],
+  );
+
   useImperativeHandle(
     ownScroll?.scrollRef,
     () => ({
@@ -295,6 +312,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const childScroll = useMemo<ScreenScroll>(
     () => ({
       onScroll,
+      onLayout: onChildLayout,
       contentContainerStyle: contentStyle,
       contentContainerClassName: childContentClassName,
       contentInsetAdjustmentBehavior: insetAdjustment,
@@ -302,7 +320,16 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       ...(className === undefined ? {} : { className }),
       ...(testID === undefined ? {} : { testID }),
     }),
-    [onScroll, contentStyle, childContentClassName, insetAdjustment, footerRoom, className, testID],
+    [
+      onScroll,
+      onChildLayout,
+      contentStyle,
+      childContentClassName,
+      insetAdjustment,
+      footerRoom,
+      className,
+      testID,
+    ],
   );
 
   const onContentSizeChange = (width: number, height: number) => {
