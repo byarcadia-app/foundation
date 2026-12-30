@@ -10,8 +10,8 @@ const TITLE_GAP = 8;
 const MIDDLE_REACH = 8;
 /** The most a button spares around what it holds, such as HeroUI's padding on both of its sides. */
 const BUTTON_SPARE = 48;
-/** A FAB's 56 pt, the widest of the round buttons; a wider empty view is a spacer or a backdrop. */
-const WIDEST_BARE_BUTTON = 56;
+/** Past a FAB's 56 pt and iOS 26's `Switch`; a wider empty view is a spacer or a backdrop. */
+const WIDEST_BARE_CONTROL = 72;
 
 type RowView = Pick<ViewInstance, "children" | "getBoundingClientRect" | "textContent">;
 
@@ -47,10 +47,10 @@ function reachIntoRow(row: RowView): number {
         visit(child);
         continue;
       }
-      // A label counts wherever it reaches; an empty view only as a button off the middle.
+      // A label counts wherever it reaches; an empty view only as a control off the middle.
       const isBare = inside.length === 0 && child.textContent === "";
-      const isDrawn = !isBare || (!isAtMiddle && childWidth <= WIDEST_BARE_BUTTON);
-      if (isDrawn && childEnd > start && x < end) {
+      const isCounted = !isBare || (!isAtMiddle && childWidth <= WIDEST_BARE_CONTROL);
+      if (isCounted && childEnd > start && x < end) {
         reach = Math.max(reach, Math.min(childEnd - start, end - x));
       }
     }

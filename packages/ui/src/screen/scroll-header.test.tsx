@@ -799,6 +799,28 @@ describe("ScrollHeader's title beside the row's buttons", () => {
     expect(app.titleSides()).toEqual({ left: 120, right: 120 });
   });
 
+  test("reads the row as the title starts to arrive, with no render to read it on", async () => {
+    const app = await renderRow(backRow([ACTIONS]), { bar: BAR, back: BACK });
+
+    app.stopFrameRenders();
+    for (const [id, frame] of Object.entries(TWO_TRAILING)) {
+      app.placeInWindow(screen.getByTestId(id), frame);
+    }
+    app.scrollContent(scrollView(), 1);
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+  });
+
+  test("counts a control as wide as iOS 26's switch", async () => {
+    const app = await renderRow(backRow([{ id: "switch" }]), {
+      bar: BAR,
+      back: BACK,
+      switch: { x: 320, width: 65 },
+    });
+
+    expect(app.titleSides()).toEqual({ left: 81, right: 81 });
+  });
+
   test("follows the buttons as a render adds and removes them", async () => {
     const app = await renderRow(backRow([]), { bar: BAR, back: BACK });
 

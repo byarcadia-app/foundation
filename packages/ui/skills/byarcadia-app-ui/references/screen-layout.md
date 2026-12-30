@@ -337,9 +337,9 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 - The title keeps 60 pt from each edge, past a 44 pt button and 8 pt on either side. Where a view
   of the row reaches further in, such as a second trailing button, both sides keep 8 pt from it.
 - The header reads the row as it renders, as the row resizes and as the title starts to arrive. A
-  view within 8 pt of the row's middle, or with over 48 pt to spare around what it holds, is
-  layout: the header reads inside it. An empty view over 56 pt wide is a spacer. A button that
-  reaches the middle leaves the title no room.
+  view holding views that comes within 8 pt of the row's middle, or has over 48 pt to spare around
+  them, is layout. An empty view over 72 pt wide is a spacer. A text box that reaches the middle,
+  such as a `flex-1` label, leaves the title no room.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
   SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.

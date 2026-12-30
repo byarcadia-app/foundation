@@ -122,7 +122,7 @@ export function ScrollHeader({
   useAnimatedReaction(
     () => offset.get() > titleArrivalOffset,
     (isArriving, wasArriving) => {
-      if (isArriving && isArriving !== wasArriving) {
+      if (isArriving && !wasArriving) {
         scheduleOnRN(measureRow);
       }
     },
