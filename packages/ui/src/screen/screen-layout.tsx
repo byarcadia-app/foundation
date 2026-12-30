@@ -258,11 +258,11 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   });
 
   // A child scroll view mounts at rest and says so with no `onScroll`, only with its first layout.
-  const [childViews] = useState(() => new Set<LayoutChangeEvent["target"]>());
+  const [childViews] = useState(() => new WeakSet());
   const onChildLayout = useCallback(
     ({ target }: LayoutChangeEvent) => {
       // A resize repeats a view; under a native header iOS keeps the offset, whose rest is below 0.
-      if (childViews.has(target)) {
+      if (!(target instanceof Object) || childViews.has(target)) {
         return;
       }
       childViews.add(target);
