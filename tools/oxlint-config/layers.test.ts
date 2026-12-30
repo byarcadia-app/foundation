@@ -40,6 +40,7 @@ const map: LayerMap = {
   deepImports: {
     "src/app/_layout.ts": ["@/infra/vendor/init"],
     "src/app/boot.ts": ["@/db/client"],
+    "src/modules/maps/tile/boot.ts": ["@/infra/vendor/init"],
   },
   // The folder inside another comes first, so the generator, not the map, puts it last.
   owners: { "inner-sdk": "src/infra/vendor/inner/", "vendor-sdk": "src/infra/vendor/" },
@@ -139,7 +140,63 @@ const rules: Readonly<Record<string, readonly Import[]>> = {
     { file: "src/shared/nested/near.ts", from: "../format" },
     { file: "src/app/src.ts", from: "../../src/shared", refused: "from src/ through @/" },
   ],
+  "a topic folder": [
+    { file: "src/modules/maps/tile/near.ts", from: "../pair" },
+    { file: "src/modules/maps/tile/near.ts", from: "../route/line" },
+    { file: "src/modules/maps/tile/near.ts", from: "./grid" },
+    { file: "src/modules/maps/entry.ts", from: "./tile/grid" },
+    { file: "src/modules/solo/tile/near.ts", from: "../route/line" },
+    { file: "src/infra/vendor/inner/near.ts", from: "../init" },
+    { file: "src/modules/maps/tile/pair.ts", from: "@/modules/cities" },
+    { file: "src/modules/maps/tile/asset.ts", from: "../../../../assets/icon.png" },
+    {
+      file: "src/modules/maps/tile/own.ts",
+      from: "@/modules/maps/route/line",
+      refused: "index.ts",
+    },
+    {
+      file: "src/modules/maps/tile/up.ts",
+      from: "../../cities",
+      refused: "stays inside its folder",
+    },
+    {
+      file: "src/modules/maps/tile/up.ts",
+      from: "../../solo/x",
+      refused: "stays inside its folder",
+    },
+    {
+      file: "src/modules/maps/tile/out.ts",
+      from: "../../../infra/vendor/init",
+      refused: "stays inside its folder",
+    },
+    {
+      file: "src/modules/solo/tile/out.ts",
+      from: "../../../app/routes",
+      refused: "stays inside its folder",
+    },
+    {
+      file: "src/infra/vendor/inner/out.ts",
+      from: "../../../modules/maps/pair",
+      refused: "stays inside its folder",
+    },
+  ],
+  "a folder inside a topic": [
+    { file: "src/modules/maps/tile/deep/near.ts", from: "./grid" },
+    { file: "src/modules/maps/tile/deep/up.ts", from: "../grid", refused: "one level deep" },
+    {
+      file: "src/modules/solo/tile/deep/out.ts",
+      from: "../../../../infra/vendor/init",
+      refused: "one level deep",
+    },
+  ],
   deepImports: [
+    { file: "src/modules/maps/tile/boot.ts", from: "@/infra/vendor/init" },
+    { file: "src/modules/maps/tile/boot.ts", from: "../route/line" },
+    {
+      file: "src/modules/maps/tile/boot.ts",
+      from: "../../../infra/vendor/init",
+      refused: "stays inside its folder",
+    },
     { file: "src/app/_layout.ts", from: "@/infra/vendor/init" },
     { file: "src/app/screen.ts", from: "@/infra/vendor/init", refused: "index.ts" },
   ],
@@ -344,7 +401,11 @@ describe("a map with no paired Layer and no deepImports", () => {
       ["src/app/**"],
       ["src/shared/**"],
       ["src/infra/**"],
+      ["src/infra/*/*/**/*"],
+      ["src/infra/*/*/*/**/*"],
       ["src/infra/vendor/**"],
+      ["src/infra/vendor/*/**/*"],
+      ["src/infra/vendor/*/*/**/*"],
       ["src/infra/*/index.ts"],
     ]);
   });

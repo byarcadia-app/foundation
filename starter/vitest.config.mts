@@ -8,7 +8,7 @@ export default defineConfig({
     alias: [{ find: /^@\//, replacement: fileURLToPath(new URL("src/", import.meta.url)) }],
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["*.test.ts", "src/**/*.test.ts"],
     // UTC+14, far from the tests' own, so code that reads the machine's zone fails.
     env: { TZ: "Pacific/Kiritimati" },
   },
