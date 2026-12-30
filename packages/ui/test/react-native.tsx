@@ -116,6 +116,8 @@ type HostElement = {
   measureInWindow: (callback: WindowCallback) => void;
   /** The frame now, as Reanimated's `measure` reads it on the UI thread; a view never placed has none. */
   windowRect: () => Rect | undefined;
+  /** The view as React Native's DOM reads it; `undefined` before it mounts. */
+  node: () => HostNode | undefined;
 };
 
 /** The timer of each `measureInWindow` call that waits for its answer. */
@@ -134,6 +136,20 @@ export async function settleMeasures(): Promise<void> {
     });
   }
 }
+
+/** The slice of a `ReactNativeElement` the Package reads: its frame and the views inside it. */
+type HostNode = {
+  readonly children: HostNode[];
+  getBoundingClientRect: () => Rect;
+};
+
+/** The DOM reads a host view's ref answers; a view never placed in the window has a flat frame. */
+const hostNode = (element: Element): HostNode => ({
+  get children() {
+    return [...element.children].map(hostNode);
+  },
+  getBoundingClientRect: () => windowRects.get(element) ?? frameOf({ width: 0 }),
+});
 
 /** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
 export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
@@ -157,6 +173,7 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
       pendingMeasures.add(timer);
     },
     windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
+    node: () => (element.current === null ? undefined : hostNode(element.current)),
   };
 }
 
@@ -232,6 +249,10 @@ export function View({
   useImperativeHandle(ref, () => ({
     measureInWindow: host.measureInWindow,
     windowRect: host.windowRect,
+    get children() {
+      return host.node()?.children ?? [];
+    },
+    getBoundingClientRect: () => host.node()?.getBoundingClientRect() ?? frameOf({ width: 0 }),
   }));
   return (
     <div

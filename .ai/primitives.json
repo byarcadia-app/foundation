@@ -1274,7 +1274,10 @@
       "name": "ScrollHeader",
       "group": "ui",
       "summary": "A floating header's blur band that fades in as content scrolls under it, with a title that arrives with it",
-      "code": ["packages/ui/src/screen/scroll-header.tsx"],
+      "code": [
+        "packages/ui/src/screen/scroll-header.tsx",
+        "packages/ui/src/screen/title-clearance.ts"
+      ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#scrollheader"]
     },
     {

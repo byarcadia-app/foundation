@@ -538,6 +538,199 @@ describe("ScrollHeader's title", () => {
   });
 });
 
+/** A view of the row: its `testID`, and what it holds. */
+type RowView = { id: string; holds?: RowView[] };
+
+/** Where each view of the row lies, in the 393 pt the row takes. */
+type Frames = Record<string, { x: number; width: number }>;
+
+/** A `plain` `BackHeader`'s 44 pt button, 8 pt from the edge. */
+const BACK = { x: 8, width: 44 };
+
+/** Two 44 pt buttons and the 8 pt between them, ending 16 pt from the trailing edge. */
+const TWO_TRAILING = { x: 281, width: 96 };
+
+const rowViews = (views: RowView[], View: App["View"]): ReactNode =>
+  views.map(({ id, holds = [] }) => (
+    <View key={id} testID={id}>
+      {rowViews(holds, View)}
+    </View>
+  ));
+
+/**
+ * A header whose row is `views`, laid out as `frames` says before iOS answers `onLayout`. `setRow`
+ * replaces the row, as a screen's render would.
+ */
+async function renderRow(views: RowView[], frames: Frames) {
+  const app = await launchApp();
+  let replaceViews: ((next: RowView[]) => void) | undefined;
+  let laidOut = frames;
+
+  function Screen(): ReactNode {
+    const [row, setRow] = useState(views);
+    replaceViews = setRow;
+    return (
+      <app.ui.ScreenLayout
+        padding="standalone"
+        headerMode="floating"
+        header={
+          <app.ui.ScrollHeader title="A long title a person typed">
+            {rowViews(row, app.View)}
+          </app.ui.ScrollHeader>
+        }>
+        <span />
+      </app.ui.ScreenLayout>
+    );
+  }
+
+  const layOut = () => {
+    const rowElement = screen.getByTestId("scroll-header-row");
+    app.placeInWindow(rowElement, { x: 0, width: 393 });
+    for (const [id, frame] of Object.entries(laidOut)) {
+      const view = screen.queryByTestId(id);
+      if (view !== null) {
+        app.placeInWindow(view, frame);
+      }
+    }
+    app.fireLayout(rowElement, { height: 52 });
+  };
+
+  await app.renderInApp(<Screen />);
+  layOut();
+
+  return Object.assign(app, {
+    setRow: (next: RowView[], nextFrames: Frames) => {
+      laidOut = nextFrames;
+      act(() => {
+        replaceViews?.(next);
+      });
+      layOut();
+    },
+    /** The title's own distance from each edge: `undefined` where its class's 60 pt holds. */
+    titleSides: () => {
+      const { left, right } = app.styleOf(title());
+      return { left, right };
+    },
+  });
+}
+
+/** A `BackHeader`'s row: the back button and, opposite it, what the screen adds. */
+const backRow = (trailing: RowView[]): RowView[] => [
+  { id: "bar", holds: [{ id: "back" }, ...trailing] },
+];
+
+/** The title keeps the 60 pt of its class. */
+const CLASS_SIDES = { left: undefined, right: undefined };
+
+describe("ScrollHeader's title beside the row's buttons", () => {
+  const BAR = { x: 0, width: 393 };
+
+  test("keeps 8 pt clear of two trailing buttons, by the same on both sides", async () => {
+    const app = await renderRow(backRow([{ id: "actions" }]), {
+      bar: BAR,
+      back: BACK,
+      actions: TWO_TRAILING,
+    });
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+  });
+
+  test("stays at its class's 60 pt with a back button alone", async () => {
+    const app = await renderRow(backRow([]), { bar: BAR, back: BACK });
+
+    expect(app.titleSides()).toEqual(CLASS_SIDES);
+  });
+
+  test("stays at its class's 60 pt with one trailing button", async () => {
+    const app = await renderRow(backRow([{ id: "action" }]), {
+      bar: BAR,
+      back: BACK,
+      action: { x: 337, width: 44 },
+    });
+
+    expect(app.titleSides()).toEqual(CLASS_SIDES);
+  });
+
+  test("keeps clear of a wide leading button", async () => {
+    const app = await renderRow([{ id: "bar", holds: [{ id: "edit" }, { id: "close" }] }], {
+      bar: BAR,
+      edit: { x: 14, width: 80 },
+      close: { x: 335, width: 44 },
+    });
+
+    expect(app.titleSides()).toEqual({ left: 102, right: 102 });
+  });
+
+  test("measures the buttons inside a view that spans the middle, not the view", async () => {
+    const app = await renderRow(
+      backRow([{ id: "stretched", holds: [{ id: "first" }, { id: "second" }] }]),
+      {
+        bar: BAR,
+        back: BACK,
+        stretched: { x: 60, width: 317 },
+        first: { x: 281, width: 44 },
+        second: { x: 333, width: 44 },
+      },
+    );
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+  });
+
+  test("measures the buttons inside two halves of the row that meet in the middle", async () => {
+    const app = await renderRow(
+      [
+        {
+          id: "bar",
+          holds: [
+            { id: "start-half", holds: [{ id: "back" }] },
+            { id: "end-half", holds: [{ id: "actions" }] },
+          ],
+        },
+      ],
+      {
+        bar: BAR,
+        "start-half": { x: 0, width: 196.5 },
+        back: BACK,
+        "end-half": { x: 196.5, width: 196.5 },
+        actions: TWO_TRAILING,
+      },
+    );
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+  });
+
+  test("takes no notice of a view that stands outside the row", async () => {
+    const app = await renderRow(backRow([{ id: "off-screen" }]), {
+      bar: BAR,
+      back: BACK,
+      "off-screen": { x: -500, width: 100 },
+    });
+
+    expect(app.titleSides()).toEqual(CLASS_SIDES);
+  });
+
+  test("reads the row again as the title arrives, though the row's own layout stayed", async () => {
+    const app = await renderRow(backRow([{ id: "actions" }]), { bar: BAR, back: BACK });
+
+    app.placeInWindow(screen.getByTestId("actions"), TWO_TRAILING);
+    app.scrollContent(scrollView(), 28);
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+  });
+
+  test("follows the buttons as a render adds and removes them", async () => {
+    const app = await renderRow(backRow([]), { bar: BAR, back: BACK });
+
+    app.setRow(backRow([{ id: "actions" }]), { bar: BAR, back: BACK, actions: TWO_TRAILING });
+
+    expect(app.titleSides()).toEqual({ left: 120, right: 120 });
+
+    app.setRow(backRow([]), { bar: BAR, back: BACK });
+
+    expect(app.titleSides()).toEqual(CLASS_SIDES);
+  });
+});
+
 describe("ScrollHeader's setup errors", () => {
   test("throws outside a floating ScreenLayout header", async () => {
     const app = await launchApp();
