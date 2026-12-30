@@ -104,7 +104,7 @@ export function ScrollHeader({
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
   const [hasTitleArrived, setHasTitleArrived] = useState(false);
-  const { rowRef, onRowLayout, clearance } = useTitleClearance();
+  const { rowRef, measureRow, clearance } = useTitleClearance();
   const toldArrived = useRef(false);
   const arrivalListener = useRef(onTitleArrivedChange);
 
@@ -113,6 +113,17 @@ export function ScrollHeader({
     (hasArrived, hadArrived) => {
       if (hasArrived !== hadArrived) {
         scheduleOnRN(setHasTitleArrived, hasArrived);
+      }
+    },
+  );
+
+  // A view of the row can add a button from its own state, which renders no header: read the row
+  // again before the title shows.
+  useAnimatedReaction(
+    () => offset.get() > titleArrivalOffset,
+    (isArriving, wasArriving) => {
+      if (isArriving && isArriving !== wasArriving) {
+        scheduleOnRN(measureRow);
       }
     },
   );
@@ -198,7 +209,7 @@ export function ScrollHeader({
         />
       </Animated.View>
 
-      <View ref={rowRef} onLayout={onRowLayout} pointerEvents="box-none" testID="scroll-header-row">
+      <View ref={rowRef} onLayout={measureRow} pointerEvents="box-none" testID="scroll-header-row">
         {children}
       </View>
 

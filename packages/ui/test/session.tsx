@@ -138,6 +138,7 @@ export async function launchApp({
     setDeviceInsets: safeArea.setDeviceInsets,
     /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
     View: reactNative.View,
+    dropDomReads: reactNative.dropDomReads,
     windowSize: reactNative.WINDOW,
     makeMutable: reanimated.makeMutable,
     /** Every `withTiming` and `withSpring` started since launch, in order. */

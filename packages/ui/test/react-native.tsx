@@ -141,9 +141,10 @@ export async function settleMeasures(): Promise<void> {
   }
 }
 
-/** The slice of a `ReactNativeElement` the Package reads: its frame and the views inside it. */
+/** The slice of a `ReactNativeElement` the Package reads: its frame, its text and its views. */
 type HostNode = {
   readonly children: HostNode[];
+  readonly textContent: string;
   getBoundingClientRect: () => Rect;
 };
 
@@ -151,6 +152,9 @@ type HostNode = {
 const hostNode = (element: Element): HostNode => ({
   get children() {
     return [...element.children].map(hostNode);
+  },
+  get textContent() {
+    return element.textContent;
   },
   getBoundingClientRect: () => windowRects.get(element) ?? frameOf({ width: 0 }),
 });
@@ -236,6 +240,13 @@ export function useWindowDimensions(): { width: number; height: number; fontScal
   return { ...WINDOW, fontScale };
 }
 
+let answersDomReads = true;
+
+/** A `View` ref as React Native's Jest preset hands it: its native methods alone. */
+export function dropDomReads(): void {
+  answersDomReads = false;
+}
+
 /** A host view, drawn as a `div` that keeps its class and `testID`. */
 export function View({
   children,
@@ -250,14 +261,22 @@ export function View({
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
-  useImperativeHandle(ref, () => ({
-    measureInWindow: host.measureInWindow,
-    windowRect: host.windowRect,
-    get children() {
-      return host.node()?.children ?? [];
-    },
-    getBoundingClientRect: () => host.node()?.getBoundingClientRect() ?? frameOf({ width: 0 }),
-  }));
+  useImperativeHandle(ref, () => {
+    const native = { measureInWindow: host.measureInWindow, windowRect: host.windowRect };
+    if (!answersDomReads) {
+      return native;
+    }
+    return {
+      ...native,
+      get children() {
+        return host.node()?.children ?? [];
+      },
+      get textContent() {
+        return host.node()?.textContent ?? "";
+      },
+      getBoundingClientRect: () => host.node()?.getBoundingClientRect() ?? frameOf({ width: 0 }),
+    };
+  });
   return (
     <div
       ref={(node) => {
@@ -447,6 +466,7 @@ resetAfterEachTest(() => {
   isEnabled.reduceTransparencyChanged = false;
   shownAlerts.length = 0;
   fontScale = 1;
+  answersDomReads = true;
   openedUrls.length = 0;
   canOpenUrls = true;
   openedSettings = 0;
