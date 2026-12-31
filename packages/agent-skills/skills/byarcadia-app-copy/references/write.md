@@ -43,6 +43,9 @@ ones that carry the message.
 Show the dev the texts in a table: the place, the text, and a reason only where a choice needs one.
 Called by another skill, return the table to it.
 
+A new or changed privacy promise goes through every place that holds it, by step 2 of
+[`review.md`](review.md).
+
 After the yes, put them where the app keeps them: a bundle, a listing file, or a Board by the app's
 `docs/design/README.md`. Write each other language anew from the message and the agreed text, as a
 native would say it, rather than word for word.

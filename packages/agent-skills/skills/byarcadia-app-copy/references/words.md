@@ -8,6 +8,10 @@ message and its own voice, stands in its `docs/product/message.md`.
 - **True.** A text says only what the app does today, or, for a part not built yet, what its spec
   says. A fact, a number or a promise comes from the spec, the code or the prices file. A missing
   one is a question to the dev.
+- **A privacy promise says what the app itself does.** "The app adds no notes to an error report",
+  never "no error report holds your notes": iOS writes the message of a crash, which can quote the
+  name of a file, and an SDK adds data of its own, so the app's code cannot bear out what a report
+  never holds. It holds for every text, the listing included.
 - **Plain.** The words the person would use for the thing, not the app's inside words or the
   developer's view of it.
 - **To one person, as "you"**, informal in a language that has the choice.

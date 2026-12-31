@@ -51,8 +51,10 @@ subscriptions are priced.
 do: every SDK in `package.json` that sends something, such as error reporting, analytics and
 purchases, the app's own requests, and what the vendor says it collects. Write
 `store/review/app-privacy.md`: one row per data type, with its purpose, whether it is linked to the
-person, whether it is used for tracking, and the `file:line` that sends it. It has to agree with the
-app's privacy policy. The dev enters it under App Privacy and
+person, whether it is used for tracking, and the `file:line` that sends it. It has to agree with
+every privacy promise, in each place that step 2 of `references/review.md` of the
+`byarcadia-app-copy` skill lists: the app, its listing and its site. A promise the rows do not bear
+out, or one that changes, changes in all of them. The dev enters it under App Privacy and
 [publishes](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/).
 Answers can be published again, so draft now from the SDKs and the spec, mark a row whose code is not
 written yet, and hold them against the code at step 13. Done when the dev has published them.

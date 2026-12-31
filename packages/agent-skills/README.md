@@ -119,7 +119,7 @@ All three follow one set of rules,
 - every Locale the app or its listing ships, each read by an agent of its own against the source
   language and the app's glossary, by [`reviewer.md`](skills/byarcadia-app-copy/references/reviewer.md);
 - spelling, natural wording, one word for one thing, clarity, tone, and length where space is short;
-- each text that promises what the app does not do;
+- each text that promises what the app does not do, and each place a privacy promise stands;
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
 
