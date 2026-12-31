@@ -27,6 +27,8 @@ import {
   type PaymentsInternals,
   type PendingAction,
 } from "./internals.ts";
+import { holdsProduct } from "./pending-purchase.ts";
+import { usePendingPurchase } from "./use-pending-purchase.ts";
 
 const hasCode = (error: unknown, code: string): error is { code: string } =>
   typeof error === "object" && error !== null && "code" in error && error.code === code;
@@ -105,6 +107,7 @@ export const PaymentsProvider = <Source extends string = never>({
   entitlementName,
   devOverride,
   offerings,
+  pendingPurchaseStorage,
   callbacks,
 }: PaymentsProviderProps<Source>): JSX.Element => {
   const [state, setState] = useState<ProviderState>(INITIAL_STATE);
@@ -121,14 +124,15 @@ export const PaymentsProvider = <Source extends string = never>({
 
   // Bumped on every customer info applied, so the start-up read can tell it was overtaken.
   const customerInfoVersion = useRef(0);
-  // A purchase resolved `"pending"`: the entitlement that arrives next is its approval.
-  const awaitsApproval = useRef(false);
+  const latestInfo = useRef<CustomerInfo | null>(null);
+  // A ref as well as `pending`: two taps in one frame both run before the state renders.
+  const inFlight = useRef(false);
 
   // The SDK listener and the actions read these through a ref, so a new callbacks object or
   // entitlement name never starts the provider again.
-  const latest = useRef({ entitlementName, callbacks });
+  const latest = useRef({ entitlementName, pendingPurchaseStorage, callbacks });
   useLayoutEffect(() => {
-    latest.current = { entitlementName, callbacks };
+    latest.current = { entitlementName, pendingPurchaseStorage, callbacks };
   });
 
   const report = useCallback((cause: unknown, operation: PaymentsOperation) => {
@@ -155,6 +159,8 @@ export const PaymentsProvider = <Source extends string = never>({
     },
     [report],
   );
+
+  const approval = usePendingPurchase(latest, callApp);
 
   const onTrackEvent = useCallback(
     (...event: PaymentsEvent<string>) => {
@@ -184,6 +190,7 @@ export const PaymentsProvider = <Source extends string = never>({
       const newExpirationDate = entitlement?.expirationDate ?? null;
 
       customerInfoVersion.current += 1;
+      latestInfo.current = customerInfo;
       update({
         isPro: newIsPro,
         isInTrial: newIsInTrial,
@@ -203,14 +210,13 @@ export const PaymentsProvider = <Source extends string = never>({
         });
       });
 
-      if (newIsPro && awaitsApproval.current) {
-        awaitsApproval.current = false;
-        callApp("purchaseApproved", () => {
-          latest.current.callbacks?.onPurchaseApproved?.();
-        });
+      // The SDK may report a purchase here before the action that made it resolves: `endAction`
+      // settles the approval once the outcome is known.
+      if (!inFlight.current) {
+        approval.settle(customerInfo);
       }
     },
-    [update, callApp],
+    [update, callApp, approval],
   );
 
   useEffect(() => {
@@ -288,22 +294,17 @@ export const PaymentsProvider = <Source extends string = never>({
   /** Applies the store's answer to a purchase or a restore; true when it grants the entitlement. */
   const applyAnswer = useCallback(
     (info: CustomerInfo): boolean => {
-      const isGranted = info.entitlements.active[latest.current.entitlementName] !== undefined;
-
-      // An entitlement the action brings answers the person, not an approval. Without it, the
-      // purchase that waits still does.
-      if (isGranted) {
-        awaitsApproval.current = false;
-      }
       updateCustomerInformation(info);
 
-      return isGranted;
+      return info.entitlements.active[latest.current.entitlementName] !== undefined;
     },
     [updateCustomerInformation],
   );
 
   const purchase = useCallback(
     async (pack: PurchasesPackage): Promise<Exclude<PurchaseOutcome, "busy">> => {
+      const { identifier: productIdentifier } = pack.product;
+      const askedAt = Date.now();
       let result: MakePurchaseResult;
 
       try {
@@ -313,7 +314,7 @@ export const PaymentsProvider = <Source extends string = never>({
           return "cancelled";
         }
         if (hasCode(error, purchases.PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR)) {
-          awaitsApproval.current = true;
+          approval.start({ productIdentifier, askedAt });
           return "pending";
         }
 
@@ -322,7 +323,10 @@ export const PaymentsProvider = <Source extends string = never>({
         return "failed";
       }
 
-      if (!applyAnswer(result.customerInfo)) {
+      const isGranted = applyAnswer(result.customerInfo);
+      approval.endFor((awaited) => awaited === productIdentifier);
+
+      if (!isGranted) {
         onError(errors.PURCHASE_NOT_ENTITLED(pack));
 
         return "failed";
@@ -330,7 +334,7 @@ export const PaymentsProvider = <Source extends string = never>({
 
       return "purchased";
     },
-    [purchases, applyAnswer, onError],
+    [purchases, approval, applyAnswer, onError],
   );
 
   const restore = useCallback(async (): Promise<Exclude<RestoreOutcome, "busy">> => {
@@ -344,12 +348,22 @@ export const PaymentsProvider = <Source extends string = never>({
       return "failed";
     }
 
-    return applyAnswer(info) ? "restored" : "nothingFound";
-  }, [purchases, applyAnswer, onError]);
+    const isGranted = applyAnswer(info);
+    approval.endFor((awaited) => holdsProduct(info, awaited));
+
+    return isGranted ? "restored" : "nothingFound";
+  }, [purchases, approval, applyAnswer, onError]);
 
   const [pending, setPending] = useState<PendingAction | null>(null);
-  // A ref as well as state: two taps in one frame both run before `pending` renders.
-  const inFlight = useRef(false);
+
+  const endAction = useCallback(() => {
+    inFlight.current = false;
+    setPending(null);
+
+    if (latestInfo.current !== null) {
+      approval.settle(latestInfo.current);
+    }
+  }, [approval]);
 
   const runExclusive = useCallback(
     async <Outcome,>(kind: PendingAction, action: () => Promise<Outcome>) => {
@@ -360,14 +374,9 @@ export const PaymentsProvider = <Source extends string = never>({
       inFlight.current = true;
       setPending(kind);
 
-      try {
-        return await action();
-      } finally {
-        inFlight.current = false;
-        setPending(null);
-      }
+      return action().finally(endAction);
     },
-    [],
+    [endAction],
   );
 
   const defaultOffering = offerings?.default ?? "default";

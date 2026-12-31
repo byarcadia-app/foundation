@@ -62,7 +62,11 @@ never move one the app has.
    `source` as a `oneOf` of
    `"paywall"`, `"rescue_paywall"` and each source of `RestoreSource`. The handler then passes each
    event to `track` as it arrives, one `case` per event.
-8. Run the app's type check, then the app: `usePayments().isReady` turns `true` once the provider
+8. Give the provider `pendingPurchaseStorage`, an entry of the app's storage, and `onPurchaseApproved`,
+   which tells the person that a parent approved their purchase. Without the storage the notice comes
+   only while the app stays open: see
+   [A purchase that waits for approval](references/provider.md#a-purchase-that-waits-for-approval).
+9. Run the app's type check, then the app: `usePayments().isReady` turns `true` once the provider
    listens to RevenueCat.
 
 <!-- README.md#install -->
@@ -196,7 +200,7 @@ interface PaymentsError {
 | `"trialEligibility"`    | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
 | `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restore` resolves `"failed"`                     |
 | `"customerInfoUpdated"` | none                       | your `onCustomerInfoUpdated` throws                                           | none                                              |
-| `"purchaseApproved"`    | none                       | your `onPurchaseApproved` throws                                              | none                                              |
+| `"purchaseApproved"`    | none                       | your `onPurchaseApproved` or `pendingPurchaseStorage` throws                  | none                                              |
 | `"trackEvent"`          | none                       | your `onTrackEvent` throws                                                    | none                                              |
 
 A throw from one of your own callbacks is not a store failure. The Package settles the store's
@@ -260,6 +264,17 @@ The changelog is the migration guide, and it ships in the Package:
 5. Rename each tracked event the changelog renames in the app's analytics registry and its
    dashboards.
 6. Run the app's type check and tests, then the app.
+
+### Approvals after a restart in 0.11.0
+
+0.11.0 tells an approval by the product the person asked for, where 0.10.1 took the next entitlement
+for it. No export breaks, and two steps are left to the app:
+
+1. Pass `pendingPurchaseStorage`, as
+   [A purchase that waits for approval](references/provider.md#a-purchase-that-waits-for-approval)
+   shows. Without it an approval that comes after the app closed gives no notice, as in 0.10.1.
+2. Date the purchase in a test that emits an approval, as
+   [An approval](references/testing.md#an-approval) shows: the fixtures are bought on 1 September 2026.
 
 ### Ask to Buy in 0.9.0
 
