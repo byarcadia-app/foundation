@@ -55,7 +55,8 @@ An app with a first-launch seed takes one of two ways:
 
 - Pass `seed.run` as `reseed`. The seed's flag stays `true`, and the default rows are there at once.
 - Leave `reseed` out and remove the seed's flag from the app's storage, before the app restarts:
-  `MigrationGate` then seeds at the next launch.
+  `MigrationGate` then seeds at the next launch. A deletion that fails between the two leaves the app
+  without its default rows, so prefer the first way.
 
 ## The screens
 

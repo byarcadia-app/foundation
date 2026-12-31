@@ -2,10 +2,16 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { MMKV } from "react-native-mmkv";
 import * as z from "zod/v4/core";
 
+import {
+  createDeletion as createDeletionOver,
+  type Deletion,
+  type DeletionOptions,
+} from "#src/deletion/create-deletion.ts";
+
 /** The calls the Package makes on the app's MMKV instance. */
 export type StorageInstance = Pick<
   MMKV,
-  "addOnValueChangedListener" | "getString" | "remove" | "set"
+  "addOnValueChangedListener" | "byteSize" | "getAllKeys" | "getString" | "remove" | "set" | "trim"
 >;
 
 /** One stored value: the MMKV key it lives under, the schema it is parsed with, and its default. */
@@ -28,6 +34,8 @@ export type Storage<Schemas extends SchemaMap> = {
   useStored: <Name extends keyof Schemas>(
     name: Name,
   ) => [value: z.output<Schemas[Name]>, setValue: (value: Written<Schemas[Name]>) => void];
+  /** The app's one deletion of all data, which the next launch finishes after a quit. */
+  createDeletion: (options: DeletionOptions<keyof Schemas>) => Deletion;
 };
 
 function parseStored<Schema extends z.$ZodType>(
@@ -112,5 +120,8 @@ export function createStorage<Schemas extends SchemaMap>(
     return [value, setValue];
   };
 
-  return { getStored, setStored, removeStored, useStored };
+  const createDeletion: Storage<Schemas>["createDeletion"] = (options) =>
+    createDeletionOver(instance, entries, options);
+
+  return { getStored, setStored, removeStored, useStored, createDeletion };
 }

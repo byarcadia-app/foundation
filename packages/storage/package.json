@@ -48,7 +48,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-native-mmkv": "^4.0.0",
+    "react-native-mmkv": "^4.2.0",
     "zod": "^4.0.0"
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-storage
-description: "@byarcadia-app/storage: typed MMKV storage, one registry whose entries each hold a key, a zod schema and a default. Use when the app adds a setting, a switch or another small value it keeps on the device; when a stored value keeps reading as its default; when it changes an entry's schema or key; when it moves its own MMKV calls onto the Package; or when it bumps @byarcadia-app/storage to a version with breaking changes."
+description: "@byarcadia-app/storage: typed MMKV storage, one registry whose entries each hold a key, a zod schema and a default. Use when the app adds a setting, a switch or another small value it keeps on the device; when a stored value keeps reading as its default; when it changes an entry's schema or key; when it moves its own MMKV calls onto the Package; when it deletes all of the person's data; or when it bumps @byarcadia-app/storage to a version with breaking changes."
 ---
 
 # @byarcadia-app/storage
@@ -13,6 +13,7 @@ from that version's README.
 
 - The app keeps a setting or a small value on the device under a fixed key: a switch, the colour
   scheme, the time of a reminder.
+- The app deletes all of the person's data, stored values, rows and files alike.
 - Code outside React and a component read the same value, and must agree on its default.
 
 Call `react-native-mmkv` directly for a key the app composes at run time, such as one per id: an
@@ -61,7 +62,7 @@ pnpm add @byarcadia-app/storage react-native-mmkv zod
 | peer dependency     | version |
 | ------------------- | ------- |
 | `react`             | ^19.0.0 |
-| `react-native-mmkv` | ^4.0.0  |
+| `react-native-mmkv` | ^4.2.0  |
 | `zod`               | ^4.0.0  |
 
 <!-- /README.md#peers -->
@@ -82,28 +83,31 @@ import { z } from "zod";
 
 export const mmkv = createMMKV({ id: "my-app-storage" });
 
-export const { getStored, setStored, removeStored, useStored } = createStorage(mmkv, {
-  hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
-  colorScheme: {
-    key: "@my-app/color-scheme",
-    schema: z.enum(["light", "dark", "system"]),
-    default: "system",
+export const { getStored, setStored, removeStored, useStored, createDeletion } = createStorage(
+  mmkv,
+  {
+    hapticsEnabled: { key: "@my-app/haptics-enabled", schema: z.boolean(), default: true },
+    colorScheme: {
+      key: "@my-app/color-scheme",
+      schema: z.enum(["light", "dark", "system"]),
+      default: "system",
+    },
+    reminder: {
+      key: "@my-app/reminder",
+      schema: z.object({ hour: z.int().min(0).max(23), weekdays: z.array(z.int()) }).nullable(),
+      default: null,
+    },
+    // A codec stores a Date as an ISO string and reads it back as a Date.
+    lastBackup: {
+      key: "@my-app/last-backup",
+      schema: z.codec(z.iso.datetime(), z.date(), {
+        decode: (iso) => new Date(iso),
+        encode: (date) => date.toISOString(),
+      }),
+      default: new Date(0),
+    },
   },
-  reminder: {
-    key: "@my-app/reminder",
-    schema: z.object({ hour: z.int().min(0).max(23), weekdays: z.array(z.int()) }).nullable(),
-    default: null,
-  },
-  // A codec stores a Date as an ISO string and reads it back as a Date.
-  lastBackup: {
-    key: "@my-app/last-backup",
-    schema: z.codec(z.iso.datetime(), z.date(), {
-      decode: (iso) => new Date(iso),
-      encode: (date) => date.toISOString(),
-    }),
-    default: new Date(0),
-  },
-});
+);
 ```
 
 Code outside React and a component read the same entry, and get the same default:
@@ -132,12 +136,16 @@ export function HapticsSwitch() {
 
 - [`references/registry.md`](references/registry.md): open it when the app adds an entry, reads or writes one, or tests code that does.
 - [`references/entry-schemas.md`](references/entry-schemas.md): open it when the app changes an entry's schema or key, or moves its own MMKV calls onto the Package.
+- [`references/deletion.md`](references/deletion.md): open it when the app deletes all of the person's data, or when a new entry needs its owner.
 
 <!-- README.md#errors -->
 
 ## Errors
 
-The Package shows nothing and reports nothing. A write the schema refuses throws from `setStored`
+The Package shows nothing and reports nothing. A deletion that fails rejects with the error the
+app's `report` builds: the app reports it, tells the person that the deletion did not finish, and
+lets them start it again, as `references/deletion.md` says.
+`createDeletion` throws at once when its `markKey` is the key of an entry: the app's bug, to fix there. A write the schema refuses throws from `setStored`
 and from the setter of `useStored`, and the app catches it where it writes. A stored value that
 will not read gives the entry's default, never an error, as Reading and writing in
 `references/registry.md` says. A schema that throws on its own, with an async refinement or a

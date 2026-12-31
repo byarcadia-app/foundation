@@ -16,4 +16,6 @@ Each key string opens with the app's prefix, such as `@<app>/`. A key is part of
 ## Consequences
 
 - `storage`: a new value is a registry entry, never a new MMKV call, and a key composed at run time stays out of the registry.
+- The deletion of all data belongs to `storage`, since the registry knows every stored value: each entry has an owner, the person or the app, and a new one does not compile without it. Rows and files are steps the app passes in, so `storage` imports neither `database` nor a file SDK.
+- The deletion's mark is the one key outside the registry: it outlives the values it removes.
 - The app's doc of its storage lists its instance id, its prefix and its entries.

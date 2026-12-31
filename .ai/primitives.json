@@ -310,7 +310,7 @@
       "id": "storage-skill",
       "name": "The storage Package skill",
       "group": "storage",
-      "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, migration; README parts copied",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, deletion, migration; README parts copied",
       "code": ["packages/storage/skills"],
       "docs": [
         "packages/storage/README.md#agent-skill",
@@ -327,6 +327,17 @@
       "docs": [
         "packages/storage/skills/byarcadia-app-storage/references/registry.md#createstorage",
         "packages/storage/skills/byarcadia-app-storage/references/registry.md#reading-and-writing"
+      ]
+    },
+    {
+      "id": "storage-deletion",
+      "name": "createDeletion",
+      "group": "storage",
+      "summary": "Deletes all of the person's data in the app's order, marked so that the next launch finishes one a quit cut short",
+      "code": ["packages/storage/src/deletion"],
+      "docs": [
+        "packages/storage/skills/byarcadia-app-storage/references/deletion.md",
+        "docs/adr/0018-an-app-keeps-its-stored-values-in-one-registry.md"
       ]
     },
     {
