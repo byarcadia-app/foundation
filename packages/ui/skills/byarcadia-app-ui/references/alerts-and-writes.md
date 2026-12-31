@@ -147,10 +147,16 @@ export const redirectSystemPath = createRedirectSystemPath({
 });
 ```
 
-| link                     | before the first run                    | after it |
-| ------------------------ | --------------------------------------- | -------- |
-| cold (`initial` is true) | `gateHref`, the route of `FirstRunGate` | the path |
-| warm (the app is open)   | dropped (`null`)                        | the path |
+| link                     | before the first run                    | after it | after it, unreadable |
+| ------------------------ | --------------------------------------- | -------- | -------------------- |
+| cold (`initial` is true) | `gateHref`, the route of `FirstRunGate` | the path | `gateHref`           |
+| warm (the app is open)   | dropped (`null`)                        | the path | dropped (`null`)     |
 
 A warm link is dropped because `gateHref` would stack the first run over the screen on show.
+
+An unreadable link is one the router throws on. The router takes the address out of a development
+launch link, such as `myapp://expo-development-client/?url=…` or `myapp://x?__expo_url=…`, in a
+Release build too, and throws on one that is no valid URL, such as `http://[`, which would end the
+app at launch. The app writes no check of its own.
+
 `+native-intent.tsx` runs outside React, so the guard takes no router.

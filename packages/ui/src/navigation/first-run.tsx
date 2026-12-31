@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { UiHref } from "#src/provider/ui-modules.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
+import { isReadableLink } from "./readable-link.ts";
+
 export type FirstRunGateProps = {
   /** The app's read of its first-run flag, such as onboarding done. Synchronous, read once. */
   isComplete: () => boolean;
@@ -37,27 +39,30 @@ export function FirstRunGate({ isComplete, firstRunHref, homeHref }: FirstRunGat
   return null;
 }
 
-/** What expo-router hands `redirectSystemPath`; `path` is often a whole URL, never parsed here. */
+/** What expo-router hands `redirectSystemPath`; `path` is often a whole URL. */
 export type SystemPathEvent = { path: string; initial: boolean };
 
 export type RedirectSystemPathConfig = {
   /** The app's read of its first-run flag. Called for each link, never subscribed. */
   isComplete: () => boolean;
-  /** The route that renders `FirstRunGate`; a cold link before the first run goes here. */
+  /**
+   * The route that renders `FirstRunGate`; a cold link before the first run goes here, and one the
+   * router cannot read.
+   */
   gateHref?: string;
 };
 
 /**
- * The guard for `+native-intent.tsx`: every URL from outside the app passes it, a plain launch too.
- * Before the first run a cold link goes to the gate, and a warm one is dropped, since the gate
- * would stack the first run over the screen on show.
+ * The guard for `+native-intent.tsx`, which every URL from outside the app passes. Before the first
+ * run, and for a link the router would throw on, a cold link goes to the gate and a warm one is
+ * dropped, since the gate would stack the first run over the screen on show.
  */
 export function createRedirectSystemPath({
   isComplete,
   gateHref = "/",
 }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null {
   return ({ path, initial }) => {
-    if (isComplete()) {
+    if (isComplete() && isReadableLink({ path, initial })) {
       return path;
     }
     return initial ? gateHref : null;

@@ -1118,7 +1118,10 @@
       "name": "FirstRunGate and createRedirectSystemPath",
       "group": "ui",
       "summary": "The index route that replaces on the app's first-run flag, and the deep-link guard: cold to the gate, warm dropped",
-      "code": ["packages/ui/src/navigation/first-run.tsx"],
+      "code": [
+        "packages/ui/src/navigation/first-run.tsx",
+        "packages/ui/src/navigation/readable-link.ts"
+      ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/alerts-and-writes.md#first-run"]
     },
     {
