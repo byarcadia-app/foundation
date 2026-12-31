@@ -26,6 +26,8 @@ type SheetLayout = {
 type FittedSheet = {
   sideInsets: SideInsets;
   maxHeight: number;
+  /** The home indicator's inset, which iOS adds below the frame; 0 while the keyboard covers it. */
+  insetBelow: number;
   /** For the view iOS sizes the sheet by. */
   onSheetLayout: (event: LayoutChangeEvent) => void;
 };
@@ -82,5 +84,5 @@ export function useFittedSheet(): FittedSheet {
     ]);
   };
 
-  return { sideInsets, maxHeight, onSheetLayout };
+  return { sideInsets, maxHeight, insetBelow: keyboardHeight > 0 ? 0 : bottom, onSheetLayout };
 }
