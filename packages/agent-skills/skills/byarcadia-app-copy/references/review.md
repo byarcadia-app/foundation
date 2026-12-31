@@ -66,11 +66,8 @@ row of its own beside the fifteen, and number them all `p-1`, `p-2`. This is the
 
 - **The dev asked for the review**: show the product table by step 6 and ask which rows to apply.
   Apply them to the source language by step 7, then go on with step 4. With no row, go straight on.
-- **Another skill asked, or the dev wants one answer**: go on at once. The source language's
-  reviewer reads every text, and the proposals of the product table too: a defect in one is mended
-  in its own row. In the other Locales the texts with a row of the product reviewer wait, and get
-  their language review in step 7, once the dev has decided. A false promise does not wait: each
-  Locale answers it with the replacement of step 2.
+- **Another skill asked, or the dev wants one answer**: go on at once, by
+  [Texts that wait](#texts-that-wait).
 
 Done when each row is checked, and the dev has answered or the texts that wait are listed.
 
@@ -81,8 +78,8 @@ several languages lets the last ones pass on the strength of the first. Give eac
 
 - its Locale, and the surfaces under review;
 - the paths of its texts and of the same texts in the source language, with the count from step 1,
-  less the texts that wait for the dev by step 3 in a Locale that is not the source. A plural form
-  counts as a text, a web address does not;
+  less the [texts that wait](#texts-that-wait). A plural form counts as a text, a web address does
+  not;
 - the paths of the Locale's other surfaces, when not all are under review: they are read for the
   app's terms and stay out of the count, so a caption cannot name a thing otherwise than the screen
   does;
@@ -109,8 +106,9 @@ one that nobody would miss: a dev who reads thirty small rows misses the three t
 
 Across the Locales:
 
-- A defect of the source text has a full row in each Locale that shares it, unless the text waits by
-  step 3. The proposals say the same thing in each language, and the reason names the source's row.
+- A defect of the source text has a full row in each Locale that shares it, unless the text
+  [waits](#texts-that-wait). The proposals say the same thing in each language, and the reason names
+  the source's row.
 - A false promise of the source has its row in the product table, and none in the source language's own.
 - Where two Locales draw one string, their rows say that they are applied together.
 - Where the same words stand in more places, such as a Board, another surface or a product doc, the
@@ -142,7 +140,7 @@ names it and how many texts were read:
 Above the tables, when the app does not yet do the thing it is for: one line that says so. No
 wording mends that, so it takes no row, and the proposals take the thing as done.
 
-Below the tables: what only the dev can answer, the texts that wait for their language review, each
+Below the tables: what only the dev can answer, the [texts that wait](#texts-that-wait), each
 promise that is not provable, with what you looked for, two documents of the app that disagree on a
 word, and what was not reviewed, such as a Locale with no listing. The true promises stay out. Then
 ask the dev which rows to apply, and stop. Called by another skill, return the tables to it instead:
@@ -166,8 +164,20 @@ Change each agreed row, in every place its "where" names, and nothing else:
 - **a word the dev settled**: offer to add it to the app's `GLOSSARY.md`, or to its message when it is
   about the voice, so the next review holds to it.
 
-Texts that waited in step 3 get their language review now, changed or not: steps 4 to 6 on those
-texts alone.
+Then review the [texts that waited](#texts-that-wait).
 
 Done when the app's Gate is green, and `pnpm bascripts store listing --offline` too after a change
 to the listing. The upload to App Store Connect stays with the dev.
+
+## Texts that wait
+
+When step 3 goes on before the dev has decided on the product table, a text with a row of the product
+reviewer waits for that decision in every Locale but the source:
+
+- **The source language** has none that wait: its reviewer reads every text, and the proposals of the
+  product table too. A defect in one is mended in its own row.
+- **In the other Locales** a text that waits gets no language review yet: it stays out of the count of
+  step 4 and takes no row in step 5.
+- **A false promise does not wait**: each Locale answers it with the replacement of step 2.
+- **Once the dev has decided**, in step 7, the texts that waited get their language review, changed or
+  not: steps 4 to 6 on those texts alone.

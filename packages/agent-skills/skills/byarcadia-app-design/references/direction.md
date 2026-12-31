@@ -7,8 +7,8 @@ template. For an app without one, take the shape of
 [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/docs/design/direction.md).
 
 Only a new app, or a change of the whole look the dev asks for, draws directions. An app that has
-its look in its Boards, with the file missing or open, goes to [the last
-section](#an-app-that-has-its-look).
+its look in its Boards, with the file missing or open, goes to [An app that
+has its look](#an-app-that-has-its-look).
 
 A direction decides the introduction, the motif and the look and layouts in the right column of "What
 is fixed" in [the skill](../SKILL.md). The left column holds on every screen you draw here.
@@ -174,6 +174,18 @@ The app keeps it: nothing is drawn. Fill `docs/design/direction.md` from its Boa
 rules, each answer with the Board it comes from. What nobody recorded, such as the rejected
 directions, stays `_Open_` with the question beside it. Done when every field has a source or a
 question, and the dev has read it.
+
+## A craft skill that is not synced
+
+The skills are those under "Craft" in [the skill](../SKILL.md#craft). Where one is not synced, read it
+at the commit the Package pins, since a later one may have dropped it.
+`<ref>` is the `ref` of the `emilkowalski/skills` entry in
+`node_modules/@byarcadia-app/agent-skills/package.json`, or, with no app yet, in
+[the same file of Foundation](https://github.com/byarcadia-app/foundation/blob/main/packages/agent-skills/package.json):
+
+```sh
+gh api -H "Accept: application/vnd.github.raw" "repos/emilkowalski/skills/contents/skills/<skill>/SKILL.md?ref=<ref>"
+```
 
 ## Sources
 

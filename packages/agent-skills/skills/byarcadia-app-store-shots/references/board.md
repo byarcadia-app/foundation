@@ -14,12 +14,14 @@ The Board lives on the Canvas. Change it there and import it, by the app's `docs
   slug is lower case with hyphens.
 - The element is drawn at the exact size in points, and clips what runs over its edge:
 
-  | image                 | points      | exported at |
-  | --------------------- | ----------- | ----------- |
-  | 6.9" screenshot       | 440 × 956   | 3x          |
-  | iPhone Duo, landscape | 951 × 669   | 3x          |
-  | iPhone Duo, portrait  | 669 × 951   | 3x          |
-  | universal asset       | 2622 × 1475 | 2x          |
+  | image                 | points      | exported at | pixels      |
+  | --------------------- | ----------- | ----------- | ----------- |
+  | 6.9" screenshot       | 440 × 956   | 3x          | 1320 × 2868 |
+  | iPhone Duo, landscape | 951 × 669   | 3x          | 2853 × 2007 |
+  | iPhone Duo, portrait  | 669 × 951   | 3x          | 2007 × 2853 |
+  | universal asset       | 2622 × 1475 | 2x          | 5244 × 2950 |
+
+  An iPhone Duo set has one orientation for the whole set.
 
 - Every Locale of `store/listing/listing.json` holds the same `data-shot` names, and no other Locale
   stands on the Board. So a new frame, or an iPhone Duo set, comes in every Locale at once.

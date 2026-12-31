@@ -41,9 +41,7 @@ The step is done when every sentence and every image of the message is in a row.
 
 ## 2. Research
 
-Find out for each remark, by reading and running rather than by asking. A remark on how something
-looks or moves is reproduced on the simulator, with a screenshot, or marked "not reproduced" with the
-reason:
+Find out for each remark, by reading and running rather than by asking:
 
 - **the cause**, in the code, with its file and line;
 - **what was decided**: what the Board, the spec, the decision records, `byarcadia-app-design` and
@@ -55,6 +53,9 @@ reason:
 - **where it holds**: in this app alone, in every app, or in both. A cause inside an
   `@byarcadia-app/*` Package, and a rule the next app would need too, hold in every app; what this
   app still has to change, the bump to the fixed Package included, is its own half.
+
+A remark on how something looks or moves is reproduced on the simulator, with a screenshot, or marked
+"not reproduced" with the reason.
 
 Report by number: the cause, the other screens, and what you propose. The step is done when every
 number has all three, and "none" in the other screens means you looked at each.
