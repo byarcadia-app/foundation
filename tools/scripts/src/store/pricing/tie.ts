@@ -1,6 +1,6 @@
-// The tie between an offer's prices file and the full price it belongs to: the offer is at least the
-// file's `minimumDiscount` under the full price in every territory the two set, both set the same
-// territories and `priceLevels`, and each names an in-app purchase of its own. Pure but for reading the full price's file.
+// The tie of an offer's prices file to its full price: at least `minimumDiscount` under it in every
+// territory the two set, the same territories and `priceLevels`, and an in-app purchase of its own
+// for each. Pure but for reading the full price's file.
 
 import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";

@@ -324,7 +324,8 @@ way, and the app's own price stays free. Only the prices by hand reach the store
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
 whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
 unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
-default. `--offline` checks only the shape of the file. `store price-levels` derives its numbers.
+default. `--offline` checks the shape of the file, and for an offer
+[its tie](#an-offer-and-its-full-price). `store price-levels` derives its numbers.
 
 ### `bascripts store price-levels`
 
@@ -396,9 +397,8 @@ The full price's file does not name the offer, and a file with no `fullPrice` is
   hand, the base territory's included, that is under the full price by less than
   `minimumDiscount`, and on a territory only one of the two files sets. It also fails when the two
   files carry different `priceLevels`, when either names no `inAppPurchase`, and when both name the
-  same one. `--check` counts the same
-  findings and `--confirm` applies nothing while there is one. The app's Gate runs it beside the
-  full price's:
+  same one. `--check` counts the same findings and `--confirm` applies nothing while there is one.
+  The app's Gate runs it beside the full price's:
 
   ```json
   {
