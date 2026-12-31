@@ -1,5 +1,11 @@
 # @byarcadia-app/anti-slop
 
+## 0.10.1
+
+### Patch Changes
+
+- fbf1d4b: The tarball ships `CHANGELOG.md`, so the breaks of a bump read in `node_modules`.
+
 ## 0.10.0
 
 ### Minor Changes
