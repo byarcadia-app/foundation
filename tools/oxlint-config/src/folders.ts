@@ -49,7 +49,7 @@ const read = (root: string, folder: string): Content => {
   };
 };
 
-const tooHigh = (folder: string, count: number, listed: number): string[] =>
+const tooHighProblems = (folder: string, count: number, listed: number): string[] =>
   count < listed
     ? [`crowded lists ${folder} with ${listed} files, and it holds ${count}: lower the number.`]
     : [];
@@ -67,7 +67,7 @@ const crowdProblems = (folder: string, count: number, listed: number | undefined
     ];
   }
 
-  return tooHigh(folder, count, listed);
+  return tooHighProblems(folder, count, listed);
 };
 
 const looseProblems = (files: readonly string[], listed: number | undefined): string[] => {
@@ -83,7 +83,7 @@ const looseProblems = (files: readonly string[], listed: number | undefined): st
     ? [
         `${shared} holds ${files.length} files outside a topic folder, more than ${listed}: move each new one into a topic folder.`,
       ]
-    : tooHigh(shared, files.length, listed);
+    : tooHighProblems(shared, files.length, listed);
 };
 
 /**
