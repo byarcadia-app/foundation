@@ -14,9 +14,9 @@ export type HeaderScroll = {
    * none in a sheet, and the side insets, or a sheet's own overlap with them.
    */
   insets: SideInsets & { top: number };
-  /** The layout's `className`, whose background a soft edge fades into. */
+  /** The layout's `className`, whose background a soft or a solid band stands on. */
   screenClassName: string | undefined;
-  /** The ground of the layout's shape, which the soft edge fades into without that background. */
+  /** The ground of the layout's shape, which such a band stands on without that background. */
   groundToken: PaletteToken;
 };
 

@@ -342,9 +342,9 @@ that fades in as content scrolls under it, with a hairline at its foot or, by `h
   them, is layout. An empty view over 72 pt wide is a spacer. A text box that reaches the middle,
   such as a `flex-1` label, leaves the title no room.
 - With `"hairline"` the band is expo-blur's `BlurView` at intensity 24, tinted with the scheme
-  Uniwind paints: the SDK's default follows iOS. Its opacity fades; its intensity never animates, since an animated
-  intensity redraws the blur every frame.
-- Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
+  Uniwind paints: the SDK's default follows iOS. Its opacity fades: an animated
+  intensity would redraw the blur every frame.
+- Under Reduce Transparency the band is solid, on [the screen's ground](providers.md#the-edge-of-the-headers).
 - The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
   with. In a `sheet` the layout pads it with none, so the band starts at the sheet's top edge. It
   climbs out of the [side insets](#the-side-insets) too, so it runs to the screen's edges while the
