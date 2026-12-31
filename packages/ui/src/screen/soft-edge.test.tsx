@@ -114,7 +114,7 @@ describe("a header's soft edge", () => {
 
     const light = paintOf(app);
     expect(light.solid).toBe("paper");
-    expect(light.stops).toMatch(/^linear-gradient\(to bottom, paper\/1 0%, .*paper\/0 100%\)$/u);
+    expect(light.stops).toMatch(/^linear-gradient\(to bottom, paper 0%, .*paper\/0 100%\)$/u);
 
     act(() => {
       app.paintTheme("dark");
@@ -122,7 +122,7 @@ describe("a header's soft edge", () => {
 
     const dark = paintOf(app);
     expect(dark.solid).toBe("ink");
-    expect(dark.stops).toContain("ink/1 0%");
+    expect(dark.stops).toContain("ink 0%");
   });
 
   test("fades into the colour a screen's className gives it", async () => {
@@ -130,6 +130,21 @@ describe("a header's soft edge", () => {
     await app.renderInApp(<>{listScreen(app, undefined, "bg-overlay")}</>);
 
     expect(paintOf(app).solid).toBe("sheet");
+  });
+
+  test.each([
+    ["see-through", "sheet/0.5", "sheet"],
+    ["clear", "sheet/0", "paper"],
+    ["transparent", "transparent", "paper"],
+  ])("stands on a whole colour where the screen's own is %s", async (_, own, ground) => {
+    const app = await launchApp({ headerEdge: "soft" });
+    const colors = { "--color-background": "paper", "--color-own": own };
+    app.setCSSVariables({ light: colors, dark: colors });
+    await app.renderInApp(<>{listScreen(app, undefined, "bg-own")}</>);
+
+    const { solid, stops } = paintOf(app);
+    expect(solid).toBe(ground);
+    expect(stops).toContain(`(to bottom, ${ground} 0%`);
   });
 
   test("paints nothing where the theme sets no background", async () => {

@@ -2,6 +2,13 @@
 
 Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` or `UiProvider`, their props, to give the app's headers a soft edge, or to find why a component throws outside them.
 
+## Contents
+
+- [UiProviders and UiProvider](#uiproviders-and-uiprovider)
+- [Toasts above a tab bar](#toasts-above-a-tab-bar)
+- [The edge of the headers](#the-edge-of-the-headers)
+- [What reads UiProvider](#what-reads-uiprovider)
+
 ## UiProviders and UiProvider
 
 `UiProviders` nests the providers of the app's root, outermost first: react-native-gesture-handler's
@@ -112,7 +119,7 @@ those of the Acknowledgements screens included. One value covers the app:
   the provider's, for one screen that differs.
 - Pick `soft` in an app that also shows native bars with a soft scroll edge,
   `scrollEdgeEffects: { top: "soft" }`. Content fades out under both. Under a native bar it stays
-  faintly visible behind the title; under this one it is gone by the title, which stays readable
+  faintly visible behind the title; under this one it is all but gone by the title, which stays readable
   over a dark button or a large figure.
 - The fade is 40 pt: full 24 pt above the header's foot, clear 16 pt below it. At rest the band is
   clear, so the fade hides nothing of the first frame, and it comes in over the first 24 pt of
@@ -120,10 +127,12 @@ those of the Acknowledgements screens included. One value covers the app:
 - It fades into the background the `ScreenLayout`'s `className` sets, such as `bg-overlay`, or into
   `--color-background` without one, live in light and dark. A sheet that gets its colour elsewhere,
   such as from the `contentStyle` of its route, passes the same colour as `className`, or the fade
-  shows as a patch. Over a `background` drawing the fade is the plain colour.
+  shows as a patch. A see-through `className` colour is
+  drawn whole, and a clear one counts as none, so over a `background` drawing the band is plain.
 - Under Reduce Transparency the band is the solid one with its hairline, with either value.
 - `scrollRef`'s `scrollTo` lands a point at the header's foot, inside the fade: pass a `y` 16 pt
-  less, and the point is clear of it.
+  less, and the point is clear of it. A `keyboardBlock` as tall as the room above the keyboard
+  stands at the foot too, with its top edge lightly faded.
 - `ScrollHeader` needs `blur` with either value.
 
 ## What reads UiProvider

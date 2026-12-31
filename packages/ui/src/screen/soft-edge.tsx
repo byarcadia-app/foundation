@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useResolveClassNames } from "uniwind";
 
-import { Color, usePaletteColor } from "#src/palette/use-palette-color.ts";
+import { PaintedColor, usePaletteColor } from "#src/palette/use-palette-color.ts";
 
 /** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
 export type HeaderEdge = "hairline" | "soft";
@@ -18,7 +18,10 @@ const OVERLAP = 1;
 /** Enough stops that the eased curve shows no band. */
 const STEPS = 8;
 
-/** `color` from full to clear, eased at both ends: a straight ramp shows a line where it starts. */
+/**
+ * `color` from full to clear, eased at both ends: a straight ramp, as `EdgeFade` draws from the
+ * theme's background, shows a line where it starts.
+ */
 function fadeOf(color: string): string {
   const stops = Array.from({ length: STEPS + 1 }, (_, step) => {
     const way = step / STEPS;
@@ -29,13 +32,23 @@ function fadeOf(color: string): string {
 }
 
 /**
+ * What the edge stands on, whole: a see-through ground would let content through behind the title.
+ * A screen that is clear, as one over a drawing is, shows the theme's background.
+ */
+function groundOf(own: string | undefined, theme: string | undefined): string | undefined {
+  const isClear = own === undefined || own === "transparent" || colorKit.getAlpha(own) === 0;
+  const color = isClear ? theme : own;
+  return color === undefined ? undefined : colorKit.setAlpha(color, 1).hex();
+}
+
+/**
  * The soft ground of a header: the screen's own colour behind the row, which fades out across the
  * header's foot. It has no blur, whose own lower edge would be a line.
  */
 export function SoftEdge({ screenClassName }: { screenClassName: string | undefined }): ReactNode {
   const { backgroundColor: ownColor } = useResolveClassNames(cn(screenClassName));
   const themeColor = usePaletteColor("--color-background");
-  const color = Color.parse(ownColor) ?? themeColor;
+  const color = groundOf(PaintedColor.parse(ownColor), themeColor);
 
   return (
     <>

@@ -91,12 +91,15 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return twMerge(classes.filter(Boolean).join(" "));
 }
 
-/** HeroUI's `colorKit.setAlpha`, which writes the colour and its alpha for a test to read. */
+/** HeroUI's `colorKit` over colours a test writes as a name, or as `name/alpha`. */
 export const colorKit = {
+  getAlpha: (color: string): number => Number(color.split("/")[1] ?? 1),
   setAlpha: (color: string, alpha: number): { hex: () => string } => ({
-    hex: () => `${color}/${alpha}`,
+    hex: () => (alpha === 1 ? nameOf(color) : `${nameOf(color)}/${alpha}`),
   }),
 };
+
+const nameOf = (color: string): string => color.replace(/\/.*/u, "");
 
 export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["animation"] };
 
