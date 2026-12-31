@@ -1,8 +1,9 @@
 // The tie between an offer's prices file and the full price it belongs to: the offer is at least the
-// file's `minimumDiscount` under the full price in every territory the two set, and both set the same
-// territories. Pure but for reading the full price's file.
+// file's `minimumDiscount` under the full price in every territory the two set, both set the same
+// territories and `priceLevels`, and each names an in-app purchase of its own. Pure but for reading the full price's file.
 
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { shownPath } from "#src/store/script.ts";
 
@@ -67,9 +68,29 @@ export function breachesOf(full: FullPrice, offer: { prices: Prices; shown: stri
     });
 }
 
+/** Each way the two files of a tie disagree outside their prices: the rule's numbers and the purchases. */
+function mismatchesOf(full: FullPrice, offer: { prices: Prices; shown: string }): string[] {
+  const findings: string[] = [];
+  if (!isDeepStrictEqual(offer.prices.priceLevels, full.prices.priceLevels)) {
+    findings.push(`${offer.shown} · priceLevels — differs from that of ${full.shown}`);
+  }
+  for (const { prices, shown } of [full, offer]) {
+    if (prices.inAppPurchase === undefined) {
+      findings.push(`${shown} · inAppPurchase — is missing, and each file of a tie names one`);
+    }
+  }
+  const { inAppPurchase } = offer.prices;
+  if (inAppPurchase !== undefined && inAppPurchase === full.prices.inAppPurchase) {
+    findings.push(
+      `${offer.shown} · inAppPurchase — ${inAppPurchase} is that of ${full.shown} too, and each needs its own`,
+    );
+  }
+  return findings;
+}
+
 /**
- * The findings of the tie the prices in `shown` name, none without one: each breach, or each way the
- * full price's file breaks its shape.
+ * The findings of the tie the prices in `shown` name, none without one: each mismatch and breach, or
+ * each way the full price's file breaks its shape.
  */
 export function tieFindings(prices: Prices, shown: string, root: string): string[] {
   if (prices.fullPrice === undefined) {
@@ -80,5 +101,9 @@ export function tieFindings(prices: Prices, shown: string, root: string): string
     return loaded.findings;
   }
   const full = fullPriceOf(loaded.prices, prices.fullPrice, root);
-  return breachesOf(full, { prices, shown }).map((breach) => `${shown} · ${breach}`);
+  const offer = { prices, shown };
+  return [
+    ...mismatchesOf(full, offer),
+    ...breachesOf(full, offer).map((breach) => `${shown} · ${breach}`),
+  ];
 }

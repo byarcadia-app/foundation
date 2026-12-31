@@ -13,6 +13,7 @@ import { main as pricing } from "#src/store/pricing/sync.ts";
 import { Refusal } from "#src/store/script.ts";
 import {
   ASC_APP_ID,
+  FULL_PRICE,
   keptOffer,
   keptPrices,
   OFFER,
@@ -204,7 +205,7 @@ const offerLadders = {
 const tiedEconomies = { ...economies, KEN: { level: 0.25, highIncome: false } };
 
 const FULL: typeof PRICES = {
-  ...PRICES,
+  ...FULL_PRICE,
   territories: { BRA: "22.90", IND: "149.00", POL: "19.99" },
 };
 

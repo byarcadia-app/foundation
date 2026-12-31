@@ -90,7 +90,10 @@ export function writeEas(ascAppId: string = ASC_APP_ID): string {
   return root;
 }
 
-/** Example's offer: its cheaper price for the same thing, at least 20% under `PRICES` everywhere. */
+/** `PRICES` as the full price of a tie: an in-app purchase's, which an offer is sold beside. */
+export const FULL_PRICE: Prices = { ...PRICES, inAppPurchase: "2000000001" };
+
+/** Example's offer: its cheaper price for the same thing, at least 20% under `FULL_PRICE` everywhere. */
 export const OFFER: Prices = {
   ...PRICES,
   inAppPurchase: "2000000002",
@@ -100,7 +103,7 @@ export const OFFER: Prices = {
 };
 
 /** A fresh app root whose `store/pricing/` holds `full` and the tied `offer`, Example's unless given. */
-export function keptOffer(offer: Prices = OFFER, full: Prices = PRICES): string {
+export function keptOffer(offer: Prices = OFFER, full: Prices = FULL_PRICE): string {
   const root = temporaryDirectory();
   write(join(root, "store/pricing/prices.json"), `${JSON.stringify(full, null, 2)}\n`);
   write(join(root, "store/pricing/offer.json"), `${JSON.stringify(offer, null, 2)}\n`);
