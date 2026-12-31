@@ -1,5 +1,23 @@
 # @byarcadia-app/ui
 
+## 0.30.1
+
+### Patch Changes
+
+- a110c70: The footer of a `ScreenLayout` lifts only while the keyboard has a height. After iPhone Duo folded or
+  unfolded under an open sheet, it could stay lifted with no keyboard on the screen: its last line was
+  cut, and it stood on another ground. Nothing breaks.
+- a110c70: The footer of a `ScreenLayout` with `padding="sheet"` stands on the ground of its sheet, lifted and at
+  rest. Its layer and the fade of the content into it take the colour of the layout's `className`, or
+  `--color-overlay` without one, in place of `--color-background`.
+
+  No signature changes. A sheet that is not on the overlay, such as one on the `contentStyle` of
+  `useScreenOptions`, passes its colour as the `className`:
+
+  ```tsx
+  <ScreenLayout padding="sheet" className="bg-background" footer={<Save />}>
+  ```
+
 ## 0.30.0
 
 ### Minor Changes
