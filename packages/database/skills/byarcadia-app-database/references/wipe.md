@@ -43,8 +43,8 @@ row throws.
 - The throw does not say which of the two it is. The app reports it, tells the person that the
   deletion did not finish, and lets them run it again.
 - `VACUUM` needs free space for a copy of what is left, and fails while a statement of the
-  connection still runs. Drizzle's `get` on raw SQL, `db.get(sql`…`)`, leaves its statement running
-  on the device: read with `db.all` or `db.values` in its place, or run the wipe again after a restart.
+  connection still runs: one the app made with expo-sqlite itself and read halfway, or a
+  `.prepare()` of a query that returns rows, run with `.run()`. Read those with `.all()`.
 - The WAL stays while another connection reads the database, such as a second one the app opened.
   `wipeDatabase` throws then rather than leave the text on the disk in silence.
 - A call inside `db.transaction` throws, and that transaction rolls back.

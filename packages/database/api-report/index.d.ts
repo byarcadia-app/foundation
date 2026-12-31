@@ -1,4 +1,8 @@
 import { ExpoSQLiteDatabase, drizzle } from "drizzle-orm/expo-sqlite/driver";
+import "drizzle-orm/expo-sqlite/session";
+import "drizzle-orm/relations";
+import "drizzle-orm/sqlite-core/dialect";
+import "drizzle-orm/sqlite-core/session";
 import { t as Db } from "./db.js";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { ReactNode } from "react";
@@ -6,8 +10,8 @@ import { QueryClientConfig } from "@tanstack/react-query";
 /** The connection the app opens once with expo-sqlite's `openDatabaseSync`. */
 type Connection = Parameters<typeof drizzle>[0];
 /**
- * Turns on the app connection's pragmas and returns the Drizzle database over it. The app opens
- * the connection and keeps it; this never opens one.
+ * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
+ * statement of each query once it has run. The app opens the connection and keeps it.
  */
 export declare function createDatabase<TSchema extends Record<string, unknown>>(connection: Connection, schema: TSchema): ExpoSQLiteDatabase<TSchema> & {
   $client: Connection;

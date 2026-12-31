@@ -58,8 +58,12 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
   `onDelete: "cascade"` in the schema leaves the child rows behind.
 - `PRAGMA journal_mode = WAL`.
 
-It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the Package skill shows.
+That database frees the statement of each query once it has run. One made with `.prepare()` stays
+for its owner, who makes it once, as `references/queries.md` of the Package skill shows.
+
+`createDatabase` never opens a connection. The app keeps `sqlite` for what takes the connection
+itself, such as Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the
+Package skill shows.
 
 ## Exports
 
