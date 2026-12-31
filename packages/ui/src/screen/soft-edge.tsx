@@ -2,6 +2,7 @@ import { colorKit } from "heroui-native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import type { HeaderScroll } from "./header-scroll.ts";
 import { useScreenGround } from "./screen-ground.ts";
 
 /** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
@@ -34,8 +35,11 @@ function fadeOf(color: string): string {
  * The soft ground of a header: the screen's own colour behind the row, which fades out across the
  * header's foot. It has no blur, whose own lower edge would be a line.
  */
-export function SoftEdge({ screenClassName }: { screenClassName: string | undefined }): ReactNode {
-  const color = useScreenGround(screenClassName, "--color-background");
+export function SoftEdge({
+  screenClassName,
+  groundToken,
+}: Pick<HeaderScroll, "screenClassName" | "groundToken">): ReactNode {
+  const color = useScreenGround(screenClassName, groundToken);
 
   return (
     <>
