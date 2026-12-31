@@ -4,7 +4,8 @@ The on-device database of an Expo app: one SQLite file, opened with
 [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) and queried with
 [Drizzle ORM](https://orm.drizzle.team/) (ADR 0010). `createDatabase` turns on the pragmas of the
 connection the app opens and returns its Drizzle database. `Db` types the app's query functions.
-`MigrationGate` holds the app's tree back until its migrations, and a first-launch seed, have run.
+`MigrationGate` holds the app's tree back until its migrations, and a first-launch seed, have run,
+and draws the app's error screen when the file does not open.
 `queryClientOptions` holds the options of the app's `QueryClient` for a local database, and
 `useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
 the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
@@ -32,8 +33,8 @@ pnpm expo install expo-sqlite
 
 ## Setup
 
-The app installs expo-sqlite, opens its database once and passes the connection in. The Package
-never imports expo-sqlite.
+The app installs expo-sqlite and passes `createDatabase` the function that opens its database, once.
+The Package never imports expo-sqlite.
 
 ```ts
 // src/db/client.ts
@@ -43,15 +44,13 @@ import { openDatabaseSync } from "expo-sqlite";
 import * as schema from "./schema";
 
 /** The app's one connection: import `db`, never call `openDatabaseSync` a second time. */
-export const sqlite = openDatabaseSync("my-app.db");
-
-export const db = createDatabase(sqlite, schema);
+export const db = createDatabase(() => openDatabaseSync("my-app.db"), schema);
 
 /** What every query function takes first. */
 export type AppDb = Db<typeof schema>;
 ```
 
-`createDatabase(connection, schema)` runs two pragmas on the connection and returns the database
+`createDatabase(open, schema)` opens the connection, runs two pragmas on it and returns the database
 Drizzle's expo-sqlite driver builds over it, with the schema for relational queries:
 
 - `PRAGMA foreign_keys = ON`. SQLite ships with foreign keys off; without it, an
@@ -61,16 +60,19 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
 That database frees the statement of each query once it has run. One made with `.prepare()` stays
 for its owner, who makes it once, as `references/queries.md` of the Package skill shows.
 
-`createDatabase` never opens a connection. The app keeps `sqlite` for what takes the connection
-itself, such as Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the
-Package skill shows.
+A file that does not open throws nothing here, where a throw would stop the app as it loads:
+`MigrationGate` reports it and draws the error screen, as `references/migration-gate.md` of the
+Package skill shows. `createDatabase` also takes a connection the app has opened, and then throws.
+
+`db.$client` is the connection, for what takes it as it is, such as Drizzle Studio's bridge in
+development, which `references/drizzle-studio.md` of the Package skill shows.
 
 ## Exports
 
 <!-- oxfmt-ignore -->
 | export | what it does | docs |
 | --- | --- | --- |
-| `createDatabase` | Returns Drizzle over the app's connection. | [setup] |
+| `createDatabase` | Opens the database, with Drizzle over it. | [setup] |
 | `MigrationGate` | Holds the tree until migrations run. | [gate] |
 | `queryClientOptions` | Holds a local database's query options. | [reads] |
 | `useAppStateFocus` | Refetches on return to the foreground. | [reads] |
@@ -94,17 +96,18 @@ The app's side of the database has files of its own: [query functions](skills/by
 The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
 both:
 
-| failure                                       | where it lands                                                                                                                                 | the app                                                                                   |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                               |
-| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                     |
-| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                  |
-| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                                                    |
-| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words                                            |
-| the wipe                                      | a throw at its caller: before its commit every row is there, after it the rows are gone and their bytes may be on the disk                     | reports it, tells the person that the deletion did not finish, and lets them run it again |
-| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`                                          |
+| failure                                       | where it lands                                                                                                                                 | the app                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| a file that does not open                     | as a failed migration, with `"open"`; the migrations and the seed do not run                                                                   | reports it, hides its splash screen, renders its own screen, and never closes the connection |
+| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                                  |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                        |
+| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                     |
+| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                                                       |
+| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words                                               |
+| the wipe                                      | a throw at its caller: before its commit every row is there, after it the rows are gone and their bytes may be on the disk                     | reports it, tells the person that the deletion did not finish, and lets them run it again    |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`                                             |
 
-A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
+A report carries the Package's operation, `"open"`, `"migrate"` or `"seed"`, and the error.
 
 ## Testing
 
