@@ -85,7 +85,8 @@ in the lint config is still used.
 
 - More than 15 files beside each other, tests aside, fail too. The 15 are a backstop: a second use
   case asks for folders long before.
-- An app that adopts the test late lists its full folders in `crowded` and splits them one by one.
+- An app that adopts the test late lists in `crowded` its full folders, and `src/shared/` with the
+  number of its files outside a topic folder, and lowers each number as it moves files.
 
 Whether a file sits in the right topic, no tool can say: in a review, hold each new file to "Place a
 file".

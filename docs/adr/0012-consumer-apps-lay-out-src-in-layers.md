@@ -40,7 +40,8 @@ A folder of `modules/` is laid out by topic, one use case each, as a Package is 
 
 - A module with one use case is flat. A second one gives each a folder from the start, such as `modules/playback/search/`.
 - A folder is named for its topic, never for a kind of file, such as `hooks/` or `utils/`.
-- The root of a module holds `index.ts`, its main screen and what two or more topics use. `shared/` holds no file outside a topic.
+- A file about one topic lies in that topic, also when another topic imports it.
+- The root of a module holds `index.ts`, its main screen with its parts, and what no single topic owns. `shared/` holds no file outside a topic.
 - Folders go one level deep and have no `index.ts`: topics import each other's files by `../`, and the module keeps one entry.
 
 The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its Package skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
