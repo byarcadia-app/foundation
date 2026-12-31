@@ -81,6 +81,43 @@ describe("SettingsSheet", () => {
     ).toEqual(["Close"]);
   });
 
+  test("draws end in place of the × on a pushed screen, and keeps the back chevron", async () => {
+    const app = await launchApp();
+    const onAdd = vi.fn();
+
+    await app.renderInApp(
+      <app.ui.SettingsSheet
+        title="Places"
+        backLabel="Back, Settings"
+        end={<app.ui.IconButton icon="plus" accessibilityLabel="Add a place" onPress={onAdd} />}>
+        <span />
+      </app.ui.SettingsSheet>,
+    );
+    press("Add a place");
+
+    expect(onAdd).toHaveBeenCalledOnce();
+    expect(
+      screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Back, Settings", "Add a place"]);
+  });
+
+  test("takes end only with backLabel, and in place of the ×", async () => {
+    const { ui } = await launchApp();
+
+    expectTypeOf(
+      // @ts-expect-error A sheet with no × and no back chevron has no way out in its band.
+      <ui.SettingsSheet end={<span />}>
+        <span />
+      </ui.SettingsSheet>,
+    ).toBeObject();
+    expectTypeOf(
+      // @ts-expect-error The × is not drawn, so nothing labels or closes it.
+      <ui.SettingsSheet end={<span />} backLabel="Back" closeLabel="Close" onClose={() => {}}>
+        <span />
+      </ui.SettingsSheet>,
+    ).toBeObject();
+  });
+
   test("draws its title large over the content, and in the band once it scrolls under it", async () => {
     const app = await launchApp();
 
@@ -288,8 +325,37 @@ describe("SheetBand and useSheetTitle", () => {
     expect(screen.getByText(EDIT)).toBeDefined();
   });
 
+  test("draws end where the × stands, on a band that draws no ×", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding="sheet"
+        headerMode="floating"
+        header={
+          <app.ui.SheetBand
+            start={<span data-testid="start" />}
+            canClose={false}
+            end={<span data-testid="end" />}
+          />
+        }>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    const row = screen.getByTestId("end").closest(".min-h-18");
+    expect(row?.firstElementChild?.contains(screen.getByTestId("start"))).toBe(true);
+    expect(row?.lastElementChild?.contains(screen.getByTestId("end"))).toBe(true);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   test("takes no close label or action on a sheet that cannot close", async () => {
     const { ui } = await launchApp();
+
+    expectTypeOf(
+      // @ts-expect-error end stands in place of the ×, never beside it.
+      <ui.SheetBand closeLabel="Close" onClose={() => {}} end={<span />} />,
+    ).toBeObject();
 
     expectTypeOf(
       // @ts-expect-error No × is drawn, so nothing labels or closes it.

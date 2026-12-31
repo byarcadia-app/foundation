@@ -222,6 +222,36 @@ describe("SettingsRow", () => {
   });
 });
 
+describe("testID", () => {
+  test("names the pressable of a SettingsRow and of a SwitchRow, whatever their labels say", async () => {
+    const { ui, renderInApp } = await launchApp();
+    const onPress = vi.fn();
+    const onToggle = vi.fn();
+
+    await renderInApp(
+      <>
+        <ui.SettingsRow
+          testID="settings.calibration"
+          title="Calibration"
+          value="0.0 dB"
+          isStacked={false}
+          onPress={onPress}
+        />
+        <ui.SwitchRow testID="settings.haptics" label="Haptics" value={false} onToggle={onToggle} />
+      </>,
+    );
+    const calibration = screen.getByTestId("settings.calibration");
+    const haptics = screen.getByTestId("settings.haptics");
+    fireEvent.click(calibration);
+    fireEvent.click(haptics);
+
+    expect(calibration).toBe(screen.getByRole("button", { name: "Calibration, 0.0 dB" }));
+    expect(haptics).toBe(screen.getByRole("switch", { name: "Haptics" }));
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith(true);
+  });
+});
+
 describe("a disabled SettingsRow", () => {
   test("takes no press, is dimmed for VoiceOver and mutes its title", async () => {
     const { ui, renderInApp } = await launchApp();
@@ -279,6 +309,23 @@ describe("a SettingsRow that only states a value", () => {
     await renderInApp(<ui.SettingsRow title="Terms" accessibilityRole="link" />);
 
     expect(screen.getByRole("link", { name: "Terms" })).toBeDefined();
+  });
+
+  test("reads as text with a control that is only drawn, where the app says so", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsRow
+        title="Last copy"
+        control={<span data-testid="placeholder" />}
+        accessibilityLabel="Last copy, loading"
+        accessibilityRole="text"
+      />,
+    );
+
+    expect(screen.getByRole("text", { name: "Last copy, loading" })).toBeDefined();
+    expect(screen.getByTestId("placeholder")).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   test("stays a button with a control", async () => {

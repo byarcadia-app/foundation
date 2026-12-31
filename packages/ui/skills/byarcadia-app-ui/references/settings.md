@@ -52,8 +52,9 @@ hairline, each [merged over ui's own](#classnames).
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
 | `isDisabled`         | `false`     | mutes the title, takes no press and reads as dimmed                             |
-| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles             |
+| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles, or `text`  |
 | `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
+| `testID`             | none        | the [automation id](buttons-and-icons.md#test-ids), on the pressable of the row |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
 action, not a place to go. Its title reads `text-link`, HeroUI's `--link` token, which the app's
@@ -70,7 +71,18 @@ in `accessibilityLabel`, which takes the place of that name.
 
 A row's `accessibilityRole` is `button` when it has an `onPress` or a `control`. A row with neither
 only states a value, such as "Last copy, Dec 12", and VoiceOver reads it as text. A role the app
-names wins over both.
+names wins over both: a row whose `control` is only drawn, such as a placeholder bar while a value
+loads, takes no press, so it passes `text`.
+
+```tsx
+<SettingsRow
+  key="last"
+  title={t("settings.row.lastCopy")}
+  control={<PlaceholderBar />}
+  accessibilityRole="text"
+  accessibilityLabel={t("settings.row.lastCopyLoading")}
+/>
+```
 
 `isDisabled` is for an action the person cannot take for now, such as "Copy now" while a copy runs.
 The row keeps its `button` role, takes no press, and VoiceOver reads it as dimmed. Its title is
@@ -85,6 +97,10 @@ app's to disable.
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
 the screen says when.
+
+`SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID` too, and `HelpSection` takes `testIDs`. A row's label carries its value, such
+as "Calibration, 0.0 dB", so a replay that finds the row by its id holds as the value or the
+language changes.
 
 `SwitchRow` is a row that is itself the switch, as iOS Settings draws one. A tap anywhere on it, or
 on the switch, calls `onToggle` with the value the person asks for, then plays the provider's
@@ -193,6 +209,7 @@ rows 50 pt high at least and hairlines inset by 16 pt.
 | `application`      | the app's `expo-application` module, for the version and build in the mail             |
 | `labels`           | the rows' words, `shareMessage`, `opensOutside`, the mail's subject and body, `noMail` |
 | `classNames`       | `row`, `title`, `card` and `separator`; none by default                                |
+| `testIDs`          | `rate`, `share` and `contact`, the automation id of each row; none by default          |
 
 `UsageSwitch` is the "Share anonymous usage" switch, a bare row the app puts in a
 `SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored
@@ -242,8 +259,9 @@ Tailwind's own names, so:
 ### SettingsSheet
 
 `SettingsSheet` is a screen of a page sheet such as Settings: a `ScreenLayout` with
-`padding="sheet"` under a floating `SheetBand`. The band holds the glass × at the end and, on a
-pushed screen, the glass back chevron at the start; the sheet's title arrives in it as the large
+`padding="sheet"` under a floating `SheetBand`. The band holds the glass × at the end, or
+[an action](#an-action-in-place-of-the-) on a pushed screen that asks for it, and, on a pushed
+screen, the glass back chevron at the start; the sheet's title arrives in it as the large
 title scrolls under it.
 
 A button that opens a sheet, or a screen in one, calls `router.navigate`, never `router.push`: a
@@ -261,18 +279,19 @@ double tap then opens one sheet or screen, not two.
 </SettingsSheet>
 ```
 
-| prop            | default  | what it does                                                                                                  |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `closeLabel`    | required | VoiceOver's label of the ×                                                                                    |
-| `onClose`       | required | the ×, such as `router.dismissTo("/")`                                                                        |
-| `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
-| `title`         | none     | the large title the sheet draws over the content, and the band's title                                        |
-| `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                           |
-| `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
-| `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                              |
-| `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                          |
-| `headerEdge`    | none     | how the band ends, [over `UiProvider`'s](providers.md#the-edge-of-the-headers)                                |
-| `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls` |
+| prop            | default  | what it does                                                                                                                       |
+| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `closeLabel`    | required | VoiceOver's label of the ×; not with `end`                                                                                         |
+| `onClose`       | required | the ×, such as `router.dismissTo("/")`; not with `end`                                                                             |
+| `end`           | none     | an action in place of the ×, on a pushed screen; takes `backLabel`, and no `closeLabel` or `onClose`                               |
+| `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it; required with `end` |
+| `title`         | none     | the large title the sheet draws over the content, and the band's title                                                             |
+| `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                                                |
+| `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                                        |
+| `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                                                   |
+| `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                                               |
+| `headerEdge`    | none     | how the band ends, [over `UiProvider`'s](providers.md#the-edge-of-the-headers)                                                     |
+| `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls`                      |
 
 - A screen that draws its own large title, inside `SettingsSheet`, draws `SettingsTitle`, or
   spreads the `largeTitle` props of `useLargeTitle()` on its own. They place the band's title and
@@ -285,7 +304,23 @@ double tap then opens one sheet or screen, not two.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
-  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`. It takes `headerEdge` too.
+  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`; an `end` slot then stands in
+  its place. It takes `headerEdge` too.
+
+#### An action in place of the ×
+
+A pushed screen whose list a person adds to passes the action as `end`. The × is not drawn, so the
+screen passes no `closeLabel` or `onClose`, and `backLabel` is required: the back chevron and a
+swipe down are the ways out. An `IconButton` at its default size stands where the × does.
+
+```tsx
+<SettingsSheet
+  title={t("settings.places")}
+  backLabel={`${t("common.back")}, ${t("settings.title")}`}
+  end={<IconButton icon="plus" accessibilityLabel={t("places.add")} onPress={addPlace} />}>
+  <SettingsSection>{rows}</SettingsSection>
+</SettingsSheet>
+```
 
 ## Help links
 

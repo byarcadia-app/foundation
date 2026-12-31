@@ -172,6 +172,27 @@ describe("a header's soft edge", () => {
 });
 
 describe("a sheet's soft edge", () => {
+  test.each([
+    ["the overlay without a className", undefined, "sheet"],
+    ["the overlay under a clear className", "bg-transparent", "sheet"],
+    ["the colour of its className", "bg-background", "paper"],
+  ])("stands on %s, as the sheet's footer does", async (_, className, ground) => {
+    const app = await launchWithColors({ headerEdge: "soft" });
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding="sheet"
+        headerMode="floating"
+        {...(className === undefined ? {} : { className })}
+        header={<app.ui.ScrollHeader title="Terms" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    const { solid, stops } = paintOf(app);
+    expect(solid).toBe(ground);
+    expect(stops).toContain(`(to bottom, ${ground} 0%`);
+  });
+
   test("reaches SettingsSheet from UiProvider, in the sheet's own colour", async () => {
     const app = await launchWithColors({ headerEdge: "soft" });
     await app.renderInApp(

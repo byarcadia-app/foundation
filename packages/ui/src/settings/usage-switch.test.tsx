@@ -42,6 +42,22 @@ describe("UsageSwitch", () => {
     expect(toggle.getAttribute("aria-description")).toBe("Helps make the app better");
   });
 
+  test("passes testID to the row", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.UsageSwitch
+        testID="settings.usage"
+        label="Share anonymous usage"
+        value={false}
+        onTurnOn={() => Promise.resolve()}
+        onTurnOff={() => Promise.resolve()}
+      />,
+    );
+
+    expect(screen.getByTestId("settings.usage")).toBe(screen.getByRole("switch"));
+  });
+
   test("hands offColors to its switch", async () => {
     const app = await launchApp();
     app.setCSSVariables({
