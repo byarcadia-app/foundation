@@ -217,3 +217,5 @@ export type { UndoToastProps } from "./feedback/toast/undo-toast.tsx";
 export { useGuardedWrite } from "./feedback/use-guarded-write.ts";
 export { useKeyboardSqueeze } from "./screen/use-keyboard-block.ts";
 export { useLiquidGlass } from "./buttons/use-liquid-glass.ts";
+export { SheetFrame } from "./screen/sheet-frame.tsx";
+export type { SheetFrameProps } from "./screen/sheet-frame.tsx";
