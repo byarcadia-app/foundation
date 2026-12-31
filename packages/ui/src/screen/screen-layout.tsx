@@ -13,7 +13,9 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
+import type { HeaderScroll } from "./header-scroll.ts";
 import { ScreenFooter, SheetFooter } from "./screen-footer.tsx";
+import { SHEET_GROUND } from "./screen-ground.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import type { ScreenScroll } from "./screen-scroll.ts";
@@ -293,13 +295,15 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     bottomCover: keyboardCover,
   });
 
-  const headerScroll = useMemo(
+  const groundToken = padding === "sheet" ? SHEET_GROUND : "--color-background";
+  const headerScroll = useMemo<HeaderScroll>(
     () => ({
       offset: scrollY,
       insets: { top: headerTakesInset ? top : 0, ...sideInsets },
       screenClassName: className,
+      groundToken,
     }),
-    [scrollY, headerTakesInset, top, sideInsets, className],
+    [scrollY, headerTakesInset, top, sideInsets, className, groundToken],
   );
   const insetAdjustment = hasNativeHeader ? "automatic" : "never";
   // No `gap-6`, which would space a list's rows.

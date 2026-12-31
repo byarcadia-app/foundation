@@ -1,6 +1,8 @@
 import { type Context, createContext } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
+import type { PaletteToken } from "#src/palette/use-palette-color.ts";
+
 import type { SideInsets } from "./side-insets.ts";
 
 /** What a floating `ScreenLayout` gives its `header`. */
@@ -14,6 +16,8 @@ export type HeaderScroll = {
   insets: SideInsets & { top: number };
   /** The layout's `className`, whose background a soft edge fades into. */
   screenClassName: string | undefined;
+  /** The ground of the layout's shape, which the soft edge fades into without that background. */
+  groundToken: PaletteToken;
 };
 
 export const HeaderScrollContext: Context<HeaderScroll | null> = createContext<HeaderScroll | null>(

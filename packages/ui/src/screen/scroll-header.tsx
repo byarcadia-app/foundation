@@ -106,7 +106,7 @@ export function ScrollHeader({
     );
   }
 
-  const { offset, insets, screenClassName } = scroll;
+  const { offset, insets, screenClassName, groundToken } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
@@ -206,7 +206,7 @@ export function ScrollHeader({
         style={[{ ...FILL, top: -insets.top, left: -insets.left, right: -insets.right }, bandStyle]}
         testID="scroll-header-band">
         {isSoft && !isTransparencyReduced ? (
-          <SoftEdge screenClassName={screenClassName} />
+          <SoftEdge screenClassName={screenClassName} groundToken={groundToken} />
         ) : (
           <>
             {isTransparencyReduced ? (

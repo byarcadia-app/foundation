@@ -7,17 +7,24 @@ import { IconButton } from "#src/buttons/icon-button.tsx";
 import { ScrollHeader } from "#src/screen/scroll-header.tsx";
 import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
-/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
-type SheetBandClose =
+/** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
+type SheetBandTrailing =
   | {
       canClose?: true;
       /** VoiceOver's label of the ×. */
       closeLabel: string;
       onClose: () => void;
+      end?: never;
     }
-  | { canClose: false; closeLabel?: never; onClose?: never };
+  | {
+      canClose: false;
+      closeLabel?: never;
+      onClose?: never;
+      /** What sits at the end in place of the ×: an action, such as "+" on a list. */
+      end?: ReactNode;
+    };
 
-export type SheetBandProps = SheetBandClose & {
+export type SheetBandProps = SheetBandTrailing & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -121,8 +128,8 @@ export function useLargeTitle(): LargeTitle {
 
 /**
  * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
- * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
- * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
+ * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
 export function SheetBand({
   title,
@@ -131,7 +138,7 @@ export function SheetBand({
   onTitleArrivedChange,
   start,
   headerEdge,
-  ...close
+  ...trailing
 }: SheetBandProps): ReactNode {
   // 14 pt above and below the 44 pt ×: iOS 26's glass grows while pressed, and the grown circle
   // meets neither the sheet's top edge nor the band's hairline.
@@ -141,8 +148,14 @@ export function SheetBand({
       pointerEvents="box-none"
       className="min-h-18 flex-row items-center justify-between px-3.5 py-3.5">
       <View>{start}</View>
-      {close.canClose === false ? null : (
-        <IconButton icon="xmark" accessibilityLabel={close.closeLabel} onPress={close.onClose} />
+      {trailing.canClose === false ? (
+        <View>{trailing.end}</View>
+      ) : (
+        <IconButton
+          icon="xmark"
+          accessibilityLabel={trailing.closeLabel}
+          onPress={trailing.onClose}
+        />
       )}
     </View>
   );

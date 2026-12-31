@@ -125,9 +125,10 @@ those of the Acknowledgements screens included. One value covers the app:
   clear, so the fade hides nothing of the first frame, and it comes in over the first 24 pt of
   scroll, as the blur does.
 - It fades into the background the `ScreenLayout`'s `className` sets, such as `bg-overlay`, or into
-  `--color-background` without one, live in light and dark. A sheet that gets its colour elsewhere,
-  such as from the `contentStyle` of its route, passes the same colour as `className`, or the fade
-  shows as a patch. A see-through `className` colour is
+  `--color-background` without one, live in light and dark. With `padding="sheet"` and no
+  `className` it fades into `--color-overlay`, as the sheet's footer does. A sheet on another colour,
+  such as one its route's `contentStyle` sets, passes it as `className`, or the fade shows as a
+  patch. A see-through `className` colour is
   drawn whole, and a clear one counts as none, so over a `background` drawing the band is plain.
 - Under Reduce Transparency the band is the solid one with its hairline, with either value.
 - `scrollRef`'s `scrollTo` lands a point at the header's foot, inside the fade: pass a `y` 16 pt

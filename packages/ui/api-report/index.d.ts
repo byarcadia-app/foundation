@@ -231,6 +231,20 @@ type AcknowledgementsSource = {
 };
 /** The app's acknowledgements list, loaded once and parsed with `acknowledgementsSchema`. */
 export declare function createAcknowledgements({ load, featured, onError }: AcknowledgementsConfig): AcknowledgementsSource;
+/** A palette token, such as `--color-accent`. */
+type PaletteToken = `--${string}`;
+/**
+ * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
+ * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
+ * the theme does not set.
+ */
+export declare function usePaletteColor(token: PaletteToken): string | undefined;
+/**
+ * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
+ * constant list declared once, outside the component: Uniwind hands back stale values for one
+ * render when the list changes.
+ */
+export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
 type HeaderEdge = "hairline" | "soft";
 /** The sheet's gutter, then the gap between the content's children, as whole literals. */
@@ -279,16 +293,27 @@ type SheetScrolling = (SheetTitleSource & {
   gap?: never;
   keyboardBlock?: never;
 };
-type SettingsSheetProps = SheetScrolling & {
+/** What the band holds: the ×, or on a pushed screen that asks for it an action in its place. */
+type SheetControls = {
   /** VoiceOver's label of the ×, such as the app's "Close". */
   closeLabel: string;
   /** The ×, such as the app's `router.dismissTo("/")`. */
   onClose: () => void;
   /**
-   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
-   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a
+   * sheet without one draws no chevron. It goes back through `UiProvider`'s `router`.
    */
   backLabel?: string;
+  end?: never;
+} | {
+  /** An action at the end of the band in place of the ×, such as "+" on a list. */
+  end: ReactNode;
+  /** Required: with no ×, the back chevron is the way out. */
+  backLabel: string;
+  closeLabel?: never;
+  onClose?: never;
+};
+type SettingsSheetProps = SheetScrolling & SheetControls & {
   /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
   headerEdge?: HeaderEdge;
   children: ReactNode;
@@ -301,11 +326,11 @@ type SettingsTitleProps = {
 /** The large title a screen of a `SettingsSheet` opens with. */
 export declare function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode;
 /**
- * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
- * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
+ * in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content reads
+ * `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, end, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
 type AcknowledgementsLabels = {
   /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
@@ -531,8 +556,8 @@ type GlassChromeDiscProps = {
   size?: IconButtonSize;
 };
 /**
- * The glass disc alone, behind chrome that must own its outer node, such as a menu trigger that
- * measures its child. Where glass cannot render, it draws the surface behind a hairline.
+ * The glass disc alone, behind chrome that must own its outer node, such as the `Host` of a native
+ * menu. Where glass cannot render, it draws the surface behind a hairline.
  */
 export declare function GlassChromeDisc({ size }: GlassChromeDiscProps): ReactNode;
 type IconButtonProps = {
@@ -832,20 +857,6 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
-/** A palette token, such as `--color-accent`. */
-type PaletteToken = `--${string}`;
-/**
- * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
- * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
- * the theme does not set.
- */
-export declare function usePaletteColor(token: PaletteToken): string | undefined;
-/**
- * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
- * constant list declared once, outside the component: Uniwind hands back stale values for one
- * render when the list changes.
- */
-export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /** The part of expo-router's screen options that draws a screen's background. */
 type ScreenOptions = {
   contentStyle: {
@@ -1153,16 +1164,21 @@ type SettingsRowProps = RowValue & {
   isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. */
-  accessibilityRole?: "button" | "link" | "switch";
+  /**
+   * `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. A row
+   * whose `control` is only drawn, such as a placeholder bar, passes `text`.
+   */
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityState?: {
     checked: boolean;
   };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
+  /** On the pressable of the row: the automation id, such as `settings.reminders`. */
+  testID?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint, testID }: SettingsRowProps): ReactNode;
 /** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
 type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
   /** The root of HeroUI's `Switch`, such as its size. */
@@ -1185,12 +1201,14 @@ type SwitchRowProps = {
   value: boolean;
   /** Told the value the person asks for; the row shows it once `value` carries it. */
   onToggle: (next: boolean) => void;
+  /** On the pressable of the row: the automation id, such as `settings.haptics`. */
+  testID?: string;
 };
 /**
  * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
-export declare function SwitchRow({ label, classNames, offColors, onColors, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+export declare function SwitchRow({ label, classNames, offColors, onColors, hint, icon, value, onToggle, testID }: SwitchRowProps): ReactNode;
 /** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type SettingsSectionClassNames = {
   card?: string | undefined;
@@ -1247,9 +1265,15 @@ type HelpSectionProps = {
   labels: HelpSectionLabels;
   /** `row` and `title` reach all three rows; `card` and `separator`, the card. */
   classNames?: HelpSectionClassNames;
+  /** The automation id of each row, on its pressable, such as `settings.contact`. */
+  testIDs?: {
+    rate?: string;
+    share?: string;
+    contact?: string;
+  };
 };
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
-export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames }: HelpSectionProps): ReactNode;
+export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames, testIDs }: HelpSectionProps): ReactNode;
 /** The app's words for `LanguageRow`: the Package ships no language. */
 type LanguageRowLabels = {
   /** VoiceOver's hint on a row that leaves the app, such as "Opens outside the app". */
@@ -1265,12 +1289,14 @@ type LanguageRowProps = {
   labels: LanguageRowLabels;
   /** `SettingsRow`'s, such as the size the app's other settings rows have. */
   classNames?: SettingsRowClassNames;
+  /** On the pressable of the row: the automation id, such as `settings.language`. */
+  testID?: string;
 };
 /**
  * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
  * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
  */
-export declare function LanguageRow({ title, value, isStacked, labels, classNames }: LanguageRowProps): ReactNode;
+export declare function LanguageRow({ title, value, isStacked, labels, classNames, testID }: LanguageRowProps): ReactNode;
 type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
   label: string;
@@ -1286,24 +1312,29 @@ type UsageSwitchProps = {
   onTurnOn: () => Promise<void>;
   /** The app's call that turns analytics off, which writes `value` before its first await. */
   onTurnOff: () => Promise<void>;
+  /** On the pressable of the row: the automation id, such as `settings.usage`. */
+  testID?: string;
 };
 /**
  * The "Share anonymous usage" switch, a bare row the app puts in its own `SettingsSection`. It moves
  * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
  */
-export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
-/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
-type SheetBandClose = {
+export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff, testID }: UsageSwitchProps): ReactNode;
+/** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
+type SheetBandTrailing = {
   canClose?: true;
   /** VoiceOver's label of the ×. */
   closeLabel: string;
   onClose: () => void;
+  end?: never;
 } | {
   canClose: false;
   closeLabel?: never;
   onClose?: never;
+  /** What sits at the end in place of the ×: an action, such as "+" on a list. */
+  end?: ReactNode;
 };
-type SheetBandProps = SheetBandClose & {
+type SheetBandProps = SheetBandTrailing & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -1348,10 +1379,10 @@ type LargeTitle = {
 export declare function useLargeTitle(): LargeTitle;
 /**
  * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
- * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
- * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
+ * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
-export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...close }: SheetBandProps): ReactNode;
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...trailing }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;

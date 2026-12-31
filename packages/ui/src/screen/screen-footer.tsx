@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useDerivedValue } from "react-native-reanim
 import type { DerivedValue } from "react-native-reanimated";
 
 import { FooterLayer } from "./footer-layer.tsx";
-import { useScreenGround } from "./screen-ground.ts";
+import { SHEET_GROUND, useScreenGround } from "./screen-ground.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import type { SideInsets } from "./side-insets.ts";
 
@@ -58,10 +58,10 @@ export function ScreenFooter({
   );
 }
 
-/** A sheet's footer: on the colour of its `className`, or on the overlay `useBarOptions` paints it in. */
+/** A sheet's footer: on the colour of its `className`, or on the sheet's own. */
 export function SheetFooter({
   screenClassName,
   ...props
 }: Omit<ScreenFooterProps, "ground"> & { screenClassName: string | undefined }): ReactNode {
-  return <ScreenFooter {...props} ground={useScreenGround(screenClassName, "--color-overlay")} />;
+  return <ScreenFooter {...props} ground={useScreenGround(screenClassName, SHEET_GROUND)} />;
 }
