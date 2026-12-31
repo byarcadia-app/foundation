@@ -231,6 +231,20 @@ type AcknowledgementsSource = {
 };
 /** The app's acknowledgements list, loaded once and parsed with `acknowledgementsSchema`. */
 export declare function createAcknowledgements({ load, featured, onError }: AcknowledgementsConfig): AcknowledgementsSource;
+/** A palette token, such as `--color-accent`. */
+type PaletteToken = `--${string}`;
+/**
+ * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
+ * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
+ * the theme does not set.
+ */
+export declare function usePaletteColor(token: PaletteToken): string | undefined;
+/**
+ * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
+ * constant list declared once, outside the component: Uniwind hands back stale values for one
+ * render when the list changes.
+ */
+export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
 type HeaderEdge = "hairline" | "soft";
 /** The sheet's gutter, then the gap between the content's children, as whole literals. */
@@ -832,20 +846,6 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
-/** A palette token, such as `--color-accent`. */
-type PaletteToken = `--${string}`;
-/**
- * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
- * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
- * the theme does not set.
- */
-export declare function usePaletteColor(token: PaletteToken): string | undefined;
-/**
- * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
- * constant list declared once, outside the component: Uniwind hands back stale values for one
- * render when the list changes.
- */
-export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /** The part of expo-router's screen options that draws a screen's background. */
 type ScreenOptions = {
   contentStyle: {
@@ -1153,8 +1153,11 @@ type SettingsRowProps = RowValue & {
   isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. */
-  accessibilityRole?: "button" | "link" | "switch";
+  /**
+   * `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. A row
+   * whose `control` is only drawn, such as a placeholder bar, passes `text`.
+   */
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityState?: {
     checked: boolean;
   };

@@ -52,7 +52,7 @@ hairline, each [merged over ui's own](#classnames).
 | `control`            | none        | a control at the end, such as a switch, in place of the suffix                  |
 | `onPress`            | none        | the tap                                                                         |
 | `isDisabled`         | `false`     | mutes the title, takes no press and reads as dimmed                             |
-| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles             |
+| `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles, or `text`  |
 | `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
@@ -70,7 +70,18 @@ in `accessibilityLabel`, which takes the place of that name.
 
 A row's `accessibilityRole` is `button` when it has an `onPress` or a `control`. A row with neither
 only states a value, such as "Last copy, Dec 12", and VoiceOver reads it as text. A role the app
-names wins over both.
+names wins over both: a row whose `control` is only drawn, such as a placeholder bar while a value
+loads, takes no press, so it passes `text`.
+
+```tsx
+<SettingsRow
+  key="last"
+  title={t("settings.row.lastCopy")}
+  control={<PlaceholderBar />}
+  accessibilityRole="text"
+  accessibilityLabel={t("settings.row.lastCopyLoading")}
+/>
+```
 
 `isDisabled` is for an action the person cannot take for now, such as "Copy now" while a copy runs.
 The row keeps its `button` role, takes no press, and VoiceOver reads it as dimmed. Its title is

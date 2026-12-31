@@ -281,6 +281,23 @@ describe("a SettingsRow that only states a value", () => {
     expect(screen.getByRole("link", { name: "Terms" })).toBeDefined();
   });
 
+  test("reads as text with a control that is only drawn, where the app says so", async () => {
+    const { ui, renderInApp } = await launchApp();
+
+    await renderInApp(
+      <ui.SettingsRow
+        title="Last copy"
+        control={<span data-testid="placeholder" />}
+        accessibilityLabel="Last copy, loading"
+        accessibilityRole="text"
+      />,
+    );
+
+    expect(screen.getByRole("text", { name: "Last copy, loading" })).toBeDefined();
+    expect(screen.getByTestId("placeholder")).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   test("stays a button with a control", async () => {
     const { ui, renderInApp } = await launchApp();
 

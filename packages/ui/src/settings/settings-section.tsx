@@ -58,8 +58,11 @@ export type SettingsRowProps = RowValue & {
   isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. */
-  accessibilityRole?: "button" | "link" | "switch";
+  /**
+   * `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. A row
+   * whose `control` is only drawn, such as a placeholder bar, passes `text`.
+   */
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityState?: { checked: boolean };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
