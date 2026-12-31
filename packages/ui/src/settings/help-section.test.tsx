@@ -59,6 +59,28 @@ describe("HelpSection", () => {
     expect(rowTitles()).toEqual(["Contact support"]);
   });
 
+  test("puts each of testIDs on its row, and none on a row without one", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.HelpSection
+        supportAddress="help@byarcadia.app"
+        appStoreId="6740000000"
+        application={application}
+        labels={labels}
+        testIDs={{ rate: "settings.rate", contact: "settings.contact" }}
+      />,
+    );
+
+    expect(screen.getByTestId("settings.rate")).toBe(
+      screen.getByRole("link", { name: "Rate Cardpost" }),
+    );
+    expect(screen.getByTestId("settings.contact")).toBe(
+      screen.getByRole("link", { name: "Contact support" }),
+    );
+    expect(screen.getByRole("button", { name: "Share Cardpost" }).dataset.testid).toBeUndefined();
+  });
+
   test("marks Rate and Contact as links that leave the app", async () => {
     const app = await launchApp();
 

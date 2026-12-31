@@ -98,7 +98,7 @@ app's to disable.
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
 the screen says when.
 
-`SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID` too. A row's label carries its value, such
+`SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID` too, and `HelpSection` takes `testIDs`. A row's label carries its value, such
 as "Calibration, 0.0 dB", so a replay that finds the row by its id holds as the value or the
 language changes.
 
@@ -209,6 +209,7 @@ rows 50 pt high at least and hairlines inset by 16 pt.
 | `application`      | the app's `expo-application` module, for the version and build in the mail             |
 | `labels`           | the rows' words, `shareMessage`, `opensOutside`, the mail's subject and body, `noMail` |
 | `classNames`       | `row`, `title`, `card` and `separator`; none by default                                |
+| `testIDs`          | `rate`, `share` and `contact`, the automation id of each row; none by default          |
 
 `UsageSwitch` is the "Share anonymous usage" switch, a bare row the app puts in a
 `SettingsSection` of its own, with the section's `note` if it has one. It shows `value`, the stored
@@ -278,19 +279,19 @@ double tap then opens one sheet or screen, not two.
 </SettingsSheet>
 ```
 
-| prop            | default  | what it does                                                                                                  |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `closeLabel`    | required | VoiceOver's label of the ×                                                                                    |
-| `onClose`       | required | the ×, such as `router.dismissTo("/")`                                                                        |
-| `end`           | none     | an action in place of the ×, on a pushed screen; takes `backLabel`, and no `closeLabel` or `onClose`          |
-| `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
-| `title`         | none     | the large title the sheet draws over the content, and the band's title                                        |
-| `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                           |
-| `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
-| `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                              |
-| `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                          |
-| `headerEdge`    | none     | how the band ends, [over `UiProvider`'s](providers.md#the-edge-of-the-headers)                                |
-| `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls` |
+| prop            | default  | what it does                                                                                                                       |
+| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `closeLabel`    | required | VoiceOver's label of the ×; not with `end`                                                                                         |
+| `onClose`       | required | the ×, such as `router.dismissTo("/")`; not with `end`                                                                             |
+| `end`           | none     | an action in place of the ×, on a pushed screen; takes `backLabel`, and no `closeLabel` or `onClose`                               |
+| `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it; required with `end` |
+| `title`         | none     | the large title the sheet draws over the content, and the band's title                                                             |
+| `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                                                |
+| `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                                        |
+| `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                                                   |
+| `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                                               |
+| `headerEdge`    | none     | how the band ends, [over `UiProvider`'s](providers.md#the-edge-of-the-headers)                                                     |
+| `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls`                      |
 
 - A screen that draws its own large title, inside `SettingsSheet`, draws `SettingsTitle`, or
   spreads the `largeTitle` props of `useLargeTitle()` on its own. They place the band's title and

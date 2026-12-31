@@ -327,8 +327,8 @@ type SettingsTitleProps = {
 export declare function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode;
 /**
  * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
- * in the band, which fades in as the content scrolls under it. A push may draw `end` for the ×. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
+ * in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content reads
+ * `useScreenScroll()` for its own scroll view.
  */
 export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, end, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
@@ -1265,9 +1265,15 @@ type HelpSectionProps = {
   labels: HelpSectionLabels;
   /** `row` and `title` reach all three rows; `card` and `separator`, the card. */
   classNames?: HelpSectionClassNames;
+  /** The automation id of each row, on its pressable, such as `settings.contact`. */
+  testIDs?: {
+    rate?: string;
+    share?: string;
+    contact?: string;
+  };
 };
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
-export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames }: HelpSectionProps): ReactNode;
+export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames, testIDs }: HelpSectionProps): ReactNode;
 /** The app's words for `LanguageRow`: the Package ships no language. */
 type LanguageRowLabels = {
   /** VoiceOver's hint on a row that leaves the app, such as "Opens outside the app". */
@@ -1315,7 +1321,7 @@ type UsageSwitchProps = {
  */
 export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff, testID }: UsageSwitchProps): ReactNode;
 /** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
-type SheetBandClose = {
+type SheetBandTrailing = {
   canClose?: true;
   /** VoiceOver's label of the ×. */
   closeLabel: string;
@@ -1328,7 +1334,7 @@ type SheetBandClose = {
   /** What sits at the end in place of the ×: an action, such as "+" on a list. */
   end?: ReactNode;
 };
-type SheetBandProps = SheetBandClose & {
+type SheetBandProps = SheetBandTrailing & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -1376,7 +1382,7 @@ export declare function useLargeTitle(): LargeTitle;
  * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
  * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
-export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...close }: SheetBandProps): ReactNode;
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...trailing }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;

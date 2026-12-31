@@ -49,6 +49,8 @@ export type HelpSectionProps = {
   labels: HelpSectionLabels;
   /** `row` and `title` reach all three rows; `card` and `separator`, the card. */
   classNames?: HelpSectionClassNames;
+  /** The automation id of each row, on its pressable, such as `settings.contact`. */
+  testIDs?: { rate?: string; share?: string; contact?: string };
 };
 
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
@@ -58,6 +60,7 @@ export function HelpSection({
   application,
   labels,
   classNames,
+  testIDs = {},
 }: HelpSectionProps): ReactNode {
   const { onError } = useUi("HelpSection");
   const { showNotice } = useAlerts();
@@ -89,6 +92,7 @@ export function HelpSection({
         <SettingsRow
           key="rate"
           title={labels.rate}
+          {...(testIDs.rate === undefined ? {} : { testID: testIDs.rate })}
           classNames={rowClassNames}
           suffix="out"
           accessibilityRole="link"
@@ -102,6 +106,7 @@ export function HelpSection({
         <SettingsRow
           key="share"
           title={labels.share}
+          {...(testIDs.share === undefined ? {} : { testID: testIDs.share })}
           classNames={rowClassNames}
           onPress={() => {
             // A share sheet that fails is the platform's answer: dropped without `onError` (ADR 0007).
@@ -118,6 +123,7 @@ export function HelpSection({
       <SettingsRow
         key="contact"
         title={labels.contact}
+        {...(testIDs.contact === undefined ? {} : { testID: testIDs.contact })}
         classNames={rowClassNames}
         suffix="out"
         accessibilityRole="link"

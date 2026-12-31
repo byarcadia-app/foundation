@@ -111,8 +111,11 @@ The menu is the `Menu` of `@expo/ui/swift-ui`, in a `Host` over the disc. The ap
 with `pnpm expo install @expo/ui`:
 
 ```tsx
+// src/modules/entry/components/entry-menu.tsx
+import { GlassChromeDisc } from "@byarcadia-app/ui";
 import { Button, Host, Image, Menu } from "@expo/ui/swift-ui";
 import { accessibilityLabel, contentShape, frame, shapes } from "@expo/ui/swift-ui/modifiers";
+import { View } from "react-native";
 
 <View className="size-11">
   <GlassChromeDisc />
@@ -268,7 +271,8 @@ Every interactive component takes `testID` and forwards it to the native element
 reads: the accessibility identifier on iOS. `Button` passes it to HeroUI's `Button`, `IconButton`
 and `CapsuleButton` put it on the pressable, glass or fallback, and `BackHeader` hands it to its
 `IconButton`. `ScrollHeader`'s title takes `titleTestID`, on the button when `onTitlePress` is set.
-`SettingsRow`, `SwitchRow`, `LanguageRow` and `UsageSwitch` put it on the pressable of the row.
+`SettingsRow`, `SwitchRow`, `LanguageRow` and `UsageSwitch` put it on the pressable of the row,
+and `HelpSection` takes `testIDs` for its three.
 `ScreenLayout` takes `testID` too, for its scroll view, or for content that does not scroll.
 
 ```tsx
