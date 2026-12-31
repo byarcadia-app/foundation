@@ -1,5 +1,5 @@
 import { JSX, ReactNode } from "react";
-import { a as PaymentsEventParams, c as PaymentsOperation, i as PaymentsEventMap, n as PaymentsPurchases, o as PaymentsError, r as PaymentsEvent, s as PaymentsErrorCode, t as PaymentsConfig } from "./config-9612f311.js";
+import { a as PaymentsEvent, c as PaymentsError, i as PendingPurchaseStorage, l as PaymentsErrorCode, n as PaymentsPurchases, o as PaymentsEventMap, r as PendingPurchase, s as PaymentsEventParams, t as PaymentsConfig, u as PaymentsOperation } from "./config-9793f31f.js";
 import { PurchasesPackage } from "react-native-purchases";
 type PaymentsContextValue = {
   isPro: boolean;
@@ -33,7 +33,7 @@ type PaymentsProviderProps<Source extends string> = {
  * Reads the person's customer info from `purchases` once the app has configured RevenueCat, and
  * shares entitlement state with every hook of this Package below it. `Source` is the union the app gives `usePurchaseFlow`.
  */
-export declare const PaymentsProvider: <Source extends string = never>({ children, purchases, entitlementName, devOverride, offerings, callbacks }: PaymentsProviderProps<Source>) => JSX.Element;
+export declare const PaymentsProvider: <Source extends string = never>({ children, purchases, entitlementName, devOverride, offerings, pendingPurchaseStorage, callbacks }: PaymentsProviderProps<Source>) => JSX.Element;
 /**
  * Entitlement state from the nearest `PaymentsProvider`.
  */
@@ -148,4 +148,4 @@ export declare const shouldReportPaymentsError: (cause: unknown, context: {
   operation: PaymentsOperation;
   isConfigured: boolean;
 }) => boolean;
-export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PaymentsPurchases, PurchaseOutcome, RestoreOutcome };
+export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PaymentsPurchases, PendingPurchase, PendingPurchaseStorage, PurchaseOutcome, RestoreOutcome };

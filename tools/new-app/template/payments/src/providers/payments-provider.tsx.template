@@ -2,6 +2,7 @@ import { PaymentsProvider as Provider } from "@byarcadia-app/payments";
 import type { ReactNode } from "react";
 
 import { ENTITLEMENT, purchases, reportPayments } from "@/infra/payments";
+import { getStored, setStored } from "@/infra/storage";
 
 /** RevenueCat for every screen: the entitlement, the offerings, a purchase and a restore. */
 export function PaymentsProvider({ children }: { children: ReactNode }) {
@@ -9,6 +10,12 @@ export function PaymentsProvider({ children }: { children: ReactNode }) {
     <Provider
       purchases={purchases}
       entitlementName={ENTITLEMENT}
+      pendingPurchaseStorage={{
+        read: () => getStored("pendingPurchase"),
+        write: (purchase) => {
+          setStored("pendingPurchase", purchase);
+        },
+      }}
       callbacks={{
         onError: reportPayments,
       }}>

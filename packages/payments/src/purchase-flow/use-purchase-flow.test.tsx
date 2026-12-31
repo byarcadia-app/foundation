@@ -572,8 +572,12 @@ describe("an app callback that throws during the flow", () => {
   });
 });
 
-/** A person who asked to buy the Lifetime unlock: the purchase waits for approval. */
+/**
+ * A person who asked to buy the Lifetime unlock, on the day `lifetimeEntitlement` is bought: the
+ * purchase waits for approval.
+ */
 async function renderAwaitingApproval(callbacks: NonNullable<ProviderProps["callbacks"]> = {}) {
+  vi.useFakeTimers({ toFake: ["Date"], now: lifetimeEntitlement.latestPurchaseDateMillis });
   const rendered = await renderFlow(callbacks);
   vi.mocked(purchases.purchasePackage).mockRejectedValueOnce(
     purchasesError(PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR),
@@ -668,7 +672,7 @@ describe("usePurchaseFlow purchase awaiting approval (Ask to Buy)", () => {
   });
 
   it.each(["restore", "purchase"] as const)(
-    "never calls onPurchaseApproved once a %s grants the entitlement first",
+    "never calls onPurchaseApproved for the entitlement a %s of another plan grants",
     async (action) => {
       const onPurchaseApproved = vi.fn();
       const { result } = await renderAwaitingApproval({ onPurchaseApproved });

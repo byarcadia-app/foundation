@@ -156,7 +156,7 @@ interface PaymentsError {
 | `"trialEligibility"`    | `TRIAL_ELIGIBILITY_FAILED` | the iOS trial eligibility check fails; the offers still load                  | none                                              |
 | `"restore"`             | `RESTORE_FAILED`           | restoring purchases fails                                                     | `restore` resolves `"failed"`                     |
 | `"customerInfoUpdated"` | none                       | your `onCustomerInfoUpdated` throws                                           | none                                              |
-| `"purchaseApproved"`    | none                       | your `onPurchaseApproved` throws                                              | none                                              |
+| `"purchaseApproved"`    | none                       | your `onPurchaseApproved` or `pendingPurchaseStorage` throws                  | none                                              |
 | `"trackEvent"`          | none                       | your `onTrackEvent` throws                                                    | none                                              |
 
 A throw from one of your own callbacks is not a store failure. The Package settles the store's

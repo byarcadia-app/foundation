@@ -1,5 +1,5 @@
 import { CustomerInfo, INTRO_ELIGIBILITY_STATUS as INTRO_ELIGIBILITY_STATUS$1, IntroEligibility, MakePurchaseResult, PACKAGE_TYPE as PACKAGE_TYPE$1, PURCHASES_ERROR_CODE as PURCHASES_ERROR_CODE$1, PurchasesEntitlementInfo, PurchasesError, PurchasesIntroPrice, PurchasesOffering, PurchasesOfferings, PurchasesPackage } from "react-native-purchases";
-import { n as PaymentsPurchases } from "./config-9612f311.js";
+import { n as PaymentsPurchases } from "./config-9793f31f.js";
 /** A `PaymentsPurchases` of one test, with the two things only a test does: emit and count listeners. */
 type FakePurchases = PaymentsPurchases & {
   /** What the native SDK does when RevenueCat reports new customer info: reaches this instance's listeners. */
@@ -33,7 +33,8 @@ export declare function entitlement(overrides?: Partial<PurchasesEntitlementInfo
 export declare const lifetimeEntitlement: PurchasesEntitlementInfo;
 /**
  * A person who owns the `active` entitlements; none is a fresh install. One with no end date is a
- * Lifetime unlock: its product is a purchase that is no subscription.
+ * Lifetime unlock: its product is a purchase that is no subscription. Each product carries the
+ * purchase dates of its entitlement.
  */
 export declare function customerInfo(active?: PurchasesEntitlementInfo[], managementURL?: string | null): CustomerInfo;
 /** A free first week, the intro price `annualPackage()` carries by default. */

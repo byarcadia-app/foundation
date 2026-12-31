@@ -42,6 +42,22 @@ states. `purchases.emitCustomerInfo(info)` does what the native SDK does when Re
 customer info, such as a renewal, and `purchases.listenerCount()` says how many listeners the fake
 holds.
 
+### An approval
+
+A purchase that waits is approved by its product and its purchase date, and the fixtures are bought on
+1 September 2026. `customerInfo` takes the date of each product from the `latestPurchaseDate` of its
+entitlement, so a test of `onPurchaseApproved` sets it:
+
+```ts
+purchases.purchasePackage = () =>
+  Promise.reject(purchasesError(PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR));
+// … ask for `lifetimePackage()`, then:
+const latestPurchaseDate = new Date().toISOString();
+purchases.emitCustomerInfo(customerInfo([{ ...lifetimeEntitlement, latestPurchaseDate }]));
+```
+
+### What the fake holds
+
 The fake implements `PaymentsPurchases`: the calls the Package makes and the enums it reads. Any
 other SDK method is `undefined` on it, and it has no `configure` or `setLogLevel`: the app configures
 the real SDK at its root, outside the provider. The module also exports the SDK's enums

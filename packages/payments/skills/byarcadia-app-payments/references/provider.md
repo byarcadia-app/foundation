@@ -2,21 +2,32 @@
 
 Part of the `byarcadia-app-payments` skill. Read it to render `PaymentsProvider`, to read the entitlement, or to handle a start-up that fails.
 
+## Contents
+
+- [PaymentsProvider](#paymentsprovider): its props and callbacks
+  - [Start-up](#start-up)
+  - [Customer info](#customer-info)
+  - [A purchase that waits for approval](#a-purchase-that-waits-for-approval)
+  - [devOverride](#devoverride)
+  - [A Test Store key in a Release build](#a-test-store-key-in-a-release-build)
+- [usePayments](#usepayments): the entitlement's state
+
 ## PaymentsProvider
 
-| prop              | type                                    | default                                    |
-| ----------------- | --------------------------------------- | ------------------------------------------ |
-| `entitlementName` | `string`                                | required                                   |
-| `offerings`       | `{ default?: string; rescue?: string }` | `{ default: "default", rescue: "rescue" }` |
-| `devOverride`     | `boolean`                               | none: the store decides                    |
-| `callbacks`       | see below                               | none                                       |
+| prop                     | type                                                                | default                                    |
+| ------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
+| `entitlementName`        | `string`                                                            | required                                   |
+| `offerings`              | `{ default?: string; rescue?: string }`                             | `{ default: "default", rescue: "rescue" }` |
+| `devOverride`            | `boolean`                                                           | none: the store decides                    |
+| `pendingPurchaseStorage` | `{ read, write }`, [see below](#a-purchase-that-waits-for-approval) | none: the wait lives in memory             |
+| `callbacks`              | see below                                                           | none                                       |
 
-| callback                | called with                                                                            | when                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `onError`               | the `cause` and `{ operation }` ([Errors](../SKILL.md#errors))                         | each failure of the provider or a hook                                                           |
-| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`                  | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore    |
-| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](events.md#events)) | each event a hook tracks                                                                         |
-| `onPurchaseApproved`    | nothing                                                                                | once, when customer info grants the entitlement while a purchase that resolved `"pending"` waits |
+| callback                | called with                                                                            | when                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `onError`               | the `cause` and `{ operation }` ([Errors](../SKILL.md#errors))                         | each failure of the provider or a hook                                                                       |
+| `onCustomerInfoUpdated` | `CustomerInfo` and the store's `{ isPro, isInTrial, expirationDate }`                  | each time customer info arrives: the start-up read, the SDK's listener, a purchase, a restore                |
+| `onTrackEvent`          | an event name and its params, typed by `PaymentsEventMap` ([Events](events.md#events)) | each event a hook tracks                                                                                     |
+| `onPurchaseApproved`    | nothing                                                                                | once, when the store has approved the purchase that waits ([see below](#a-purchase-that-waits-for-approval)) |
 
 `onCustomerInfoUpdated` gets what the store says, even while `devOverride` stands in for it.
 
@@ -56,6 +67,59 @@ Each customer info that arrives sets these fields of `usePayments()`, then calls
 | `managementURL`        | its `managementURL`                                                 |
 | `isCustomerInfoLoaded` | `true`                                                              |
 | `customerInfoError`    | `null`                                                              |
+
+### A purchase that waits for approval
+
+A purchase that resolves `"pending"` waits for someone else, such as a parent with Ask to Buy. The
+approval often takes hours, so it mostly comes after the app was closed. Hand the provider a place to
+keep the wait, and `onPurchaseApproved` runs at the next start. With `@byarcadia-app/storage` it is
+one entry of the registry:
+
+```ts
+// src/infra/storage/index.ts
+pendingPurchase: {
+  key: "@my-app/pending-purchase",
+  schema: z.object({ productIdentifier: z.string(), askedAt: z.number() }).nullable(),
+  default: null,
+},
+```
+
+```tsx
+// src/providers/payments-provider.tsx
+<PaymentsProvider
+  purchases={Purchases}
+  entitlementName="Pro"
+  pendingPurchaseStorage={{
+    read: () => getStored("pendingPurchase"),
+    write: (purchase) => {
+      setStored("pendingPurchase", purchase);
+    },
+  }}
+  callbacks={{ onError: reportPayments, onPurchaseApproved: showApproved }}>
+```
+
+Without `pendingPurchaseStorage` the wait lives in memory, and the notice comes only while the app
+stays open.
+
+- **What counts as the approval.** Customer info names the product the person asked for, bought at
+  most 7 days after the ask, and the entitlement is active. The entitlement alone is no approval: a
+  subscriber who asks for a Lifetime unlock hears nothing before it is approved.
+- **When the app opens late.** The 7 days are held against the purchase date, so an approval gives its
+  notice whenever the app opens next.
+- **A refusal** sends the app nothing. Its wait stays, and gives no notice for a purchase dated after
+  the 7 days.
+- **The end of the wait.** It ends with its approval. It ends with no notice when the person buys that
+  product or a restore brings it, since the outcome answers them. A purchase or a restore of another
+  product leaves it.
+- **One wait.** A newer purchase that waits takes the place of the older one.
+
+Two approvals give no notice, as their dates do not tell them from a renewal. One is for a
+subscription that is active at the ask, or whose failed payment the store still retries. The other is
+for a plan the person comes back to or changes to, when the app first opens after that plan has
+renewed past the 7 days.
+
+A throw from `read` or `write` reaches `onError` as `"purchaseApproved"`, and the wait goes on in
+memory. An end that `write` could not store gives the notice again after a restart.
 
 ### devOverride
 

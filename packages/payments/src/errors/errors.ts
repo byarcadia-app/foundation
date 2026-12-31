@@ -11,7 +11,8 @@ export type PaymentsErrorCode =
 
 /**
  * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
- * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
+ * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`. A throw from the
+ * app's `pendingPurchaseStorage` reports as `"purchaseApproved"`, the notice it keeps.
  */
 export type PaymentsOperation =
   | "init"
