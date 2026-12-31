@@ -23,6 +23,8 @@ Declare the entries inline in the call. TypeScript then checks each default agai
 keeps a literal default, such as `"system"`, as the literal. A key string is part of what people
 have stored: renaming one leaves every value written under the old one behind.
 
+An app that deletes all data gives each entry an owner too ([Delete all data](deletion.md#owners)).
+
 ## Reading and writing
 
 | function                 | what it does                                                    |
@@ -51,5 +53,6 @@ have stored: renaming one leaves every value written under the old one behind.
 ## Testing
 
 The Package ships no `./testing` entry: it reaches MMKV only through the instance the app passes in.
-In the app's tests, pass `createMockMMKV()` from `react-native-mmkv`, or a fake that holds the four
-calls the Package makes: `getString`, `set`, `remove` and `addOnValueChangedListener`.
+In the app's tests, pass `createMockMMKV()` from `react-native-mmkv`, or a fake that holds what the
+Package uses: `getString`, `set`, `remove` and `addOnValueChangedListener`, and the three only a
+deletion calls: `getAllKeys`, `byteSize` and `trim`.
