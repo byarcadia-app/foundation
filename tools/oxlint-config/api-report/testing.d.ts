@@ -4,7 +4,8 @@ type Folders = {
   readonly root: string;
   /**
    * The folders an app has yet to split, each with its trailing `/` and the number of files beside
-   * each other in it, tests aside. The number only goes down.
+   * each other in it, tests aside. For `src/shared/` they are the files outside a topic folder. The
+   * number only goes down.
    */
   readonly crowded?: Readonly<Record<string, number>>;
 };
