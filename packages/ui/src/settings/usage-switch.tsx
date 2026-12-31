@@ -39,6 +39,8 @@ export type UsageSwitchProps = {
   onTurnOn: () => Promise<void>;
   /** The app's call that turns analytics off, which writes `value` before its first await. */
   onTurnOff: () => Promise<void>;
+  /** On the pressable of the row: the automation id, such as `settings.usage`. */
+  testID?: string;
 };
 
 /**
@@ -53,6 +55,7 @@ export function UsageSwitch({
   value,
   onTurnOn,
   onTurnOff,
+  testID,
 }: UsageSwitchProps): ReactNode {
   const { onError } = useUi("UsageSwitch");
 
@@ -62,6 +65,7 @@ export function UsageSwitch({
       {...(hint === undefined ? {} : { hint })}
       {...(offColors === undefined ? {} : { offColors })}
       {...(onColors === undefined ? {} : { onColors })}
+      {...(testID === undefined ? {} : { testID })}
       value={value}
       onToggle={(next) => {
         if (next) {

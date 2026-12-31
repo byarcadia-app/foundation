@@ -66,6 +66,8 @@ export type SettingsRowProps = RowValue & {
   accessibilityState?: { checked: boolean };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
+  /** On the pressable of the row: the automation id, such as `settings.reminders`. */
+  testID?: string;
 };
 
 function Suffix({ suffix, control }: Pick<SettingsRowProps, "suffix" | "control">): ReactNode {
@@ -102,6 +104,7 @@ export function SettingsRow({
   accessibilityRole,
   accessibilityState,
   accessibilityHint,
+  testID,
 }: SettingsRowProps): ReactNode {
   const isValueBeside = value !== undefined && !isStacked;
   const spoken = [title, subtitle, value].filter(Boolean).join(", ");
@@ -113,6 +116,7 @@ export function SettingsRow({
       accessibilityLabel={accessibilityLabel ?? spoken}
       accessibilityState={accessibilityState}
       accessibilityHint={accessibilityHint}
+      testID={testID}
       onPress={onPress}
       // React Native's `Pressable` adds it to `accessibilityState`, so VoiceOver reads it dimmed.
       {...(isDisabled ? { disabled: true } : {})}
@@ -167,6 +171,8 @@ export type SwitchRowProps = {
   value: boolean;
   /** Told the value the person asks for; the row shows it once `value` carries it. */
   onToggle: (next: boolean) => void;
+  /** On the pressable of the row: the automation id, such as `settings.haptics`. */
+  testID?: string;
 };
 
 /**
@@ -182,6 +188,7 @@ export function SwitchRow({
   icon,
   value,
   onToggle,
+  testID,
 }: SwitchRowProps): ReactNode {
   const { haptics } = useUi("SwitchRow");
   const colors = useSwitchColors(offColors, onColors);
@@ -197,6 +204,7 @@ export function SwitchRow({
       classNames={{ row: classNames?.row, title: classNames?.title }}
       {...(icon === undefined ? {} : { icon })}
       {...(hint === undefined ? {} : { accessibilityHint: hint })}
+      {...(testID === undefined ? {} : { testID })}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       onPress={toggle}

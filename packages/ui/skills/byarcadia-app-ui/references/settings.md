@@ -54,6 +54,7 @@ hairline, each [merged over ui's own](#classnames).
 | `isDisabled`         | `false`     | mutes the title, takes no press and reads as dimmed                             |
 | `accessibilityRole`  | see below   | `link` for a row that leaves the app, `switch` for one that toggles, or `text`  |
 | `classNames`         | none        | `row`, `title` and `subtitle`, each [merged over ui's own](#classnames)         |
+| `testID`             | none        | the [automation id](buttons-and-icons.md#test-ids), on the pressable of the row |
 
 A row that acts in place, such as "Restore purchase", takes `variant="link"` and no suffix: an
 action, not a place to go. Its title reads `text-link`, HeroUI's `--link` token, which the app's
@@ -96,6 +97,10 @@ app's to disable.
 `accessibilityLabel`, `accessibilityState` and `accessibilityHint` pass to the row. A row with a
 `value` takes `isStacked` too: at an accessibility text size the value wraps under the title, and
 the screen says when.
+
+`SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID` too. A row's label carries its value, such
+as "Calibration, 0.0 dB", so a replay that finds the row by its id holds as the value or the
+language changes.
 
 `SwitchRow` is a row that is itself the switch, as iOS Settings draws one. A tap anywhere on it, or
 on the switch, calls `onToggle` with the value the person asks for, then plays the provider's

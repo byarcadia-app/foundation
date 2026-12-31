@@ -222,6 +222,36 @@ describe("SettingsRow", () => {
   });
 });
 
+describe("testID", () => {
+  test("names the pressable of a SettingsRow and of a SwitchRow, whatever their labels say", async () => {
+    const { ui, renderInApp } = await launchApp();
+    const onPress = vi.fn();
+    const onToggle = vi.fn();
+
+    await renderInApp(
+      <>
+        <ui.SettingsRow
+          testID="settings.calibration"
+          title="Calibration"
+          value="0.0 dB"
+          isStacked={false}
+          onPress={onPress}
+        />
+        <ui.SwitchRow testID="settings.haptics" label="Haptics" value={false} onToggle={onToggle} />
+      </>,
+    );
+    const calibration = screen.getByTestId("settings.calibration");
+    const haptics = screen.getByTestId("settings.haptics");
+    fireEvent.click(calibration);
+    fireEvent.click(haptics);
+
+    expect(calibration).toBe(screen.getByRole("button", { name: "Calibration, 0.0 dB" }));
+    expect(haptics).toBe(screen.getByRole("switch", { name: "Haptics" }));
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith(true);
+  });
+});
+
 describe("a disabled SettingsRow", () => {
   test("takes no press, is dimmed for VoiceOver and mutes its title", async () => {
     const { ui, renderInApp } = await launchApp();

@@ -1163,9 +1163,11 @@ type SettingsRowProps = RowValue & {
   };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
+  /** On the pressable of the row: the automation id, such as `settings.reminders`. */
+  testID?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint, testID }: SettingsRowProps): ReactNode;
 /** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
 type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
   /** The root of HeroUI's `Switch`, such as its size. */
@@ -1188,12 +1190,14 @@ type SwitchRowProps = {
   value: boolean;
   /** Told the value the person asks for; the row shows it once `value` carries it. */
   onToggle: (next: boolean) => void;
+  /** On the pressable of the row: the automation id, such as `settings.haptics`. */
+  testID?: string;
 };
 /**
  * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
-export declare function SwitchRow({ label, classNames, offColors, onColors, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+export declare function SwitchRow({ label, classNames, offColors, onColors, hint, icon, value, onToggle, testID }: SwitchRowProps): ReactNode;
 /** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type SettingsSectionClassNames = {
   card?: string | undefined;
@@ -1268,12 +1272,14 @@ type LanguageRowProps = {
   labels: LanguageRowLabels;
   /** `SettingsRow`'s, such as the size the app's other settings rows have. */
   classNames?: SettingsRowClassNames;
+  /** On the pressable of the row: the automation id, such as `settings.language`. */
+  testID?: string;
 };
 /**
  * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
  * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
  */
-export declare function LanguageRow({ title, value, isStacked, labels, classNames }: LanguageRowProps): ReactNode;
+export declare function LanguageRow({ title, value, isStacked, labels, classNames, testID }: LanguageRowProps): ReactNode;
 type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
   label: string;
@@ -1289,12 +1295,14 @@ type UsageSwitchProps = {
   onTurnOn: () => Promise<void>;
   /** The app's call that turns analytics off, which writes `value` before its first await. */
   onTurnOff: () => Promise<void>;
+  /** On the pressable of the row: the automation id, such as `settings.usage`. */
+  testID?: string;
 };
 /**
  * The "Share anonymous usage" switch, a bare row the app puts in its own `SettingsSection`. It moves
  * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
  */
-export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
+export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff, testID }: UsageSwitchProps): ReactNode;
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose = {
   canClose?: true;

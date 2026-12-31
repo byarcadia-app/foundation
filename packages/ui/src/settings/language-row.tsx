@@ -24,6 +24,8 @@ export type LanguageRowProps = {
   labels: LanguageRowLabels;
   /** `SettingsRow`'s, such as the size the app's other settings rows have. */
   classNames?: SettingsRowClassNames;
+  /** On the pressable of the row: the automation id, such as `settings.language`. */
+  testID?: string;
 };
 
 /** Opens the app's page in Settings; a rejection goes to `onError`, and is dropped without one. */
@@ -46,6 +48,7 @@ export function LanguageRow({
   isStacked,
   labels,
   classNames,
+  testID,
 }: LanguageRowProps): ReactNode {
   const { onError } = useUi("LanguageRow");
 
@@ -56,6 +59,7 @@ export function LanguageRow({
       isStacked={isStacked}
       suffix="out"
       {...(classNames !== undefined && { classNames })}
+      {...(testID !== undefined && { testID })}
       accessibilityRole="link"
       accessibilityHint={labels.opensOutside}
       onPress={() => {

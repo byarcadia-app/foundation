@@ -243,6 +243,7 @@ Every interactive component takes `testID` and forwards it to the native element
 reads: the accessibility identifier on iOS. `Button` passes it to HeroUI's `Button`, `IconButton`
 and `CapsuleButton` put it on the pressable, glass or fallback, and `BackHeader` hands it to its
 `IconButton`. `ScrollHeader`'s title takes `titleTestID`, on the button when `onTitlePress` is set.
+`SettingsRow`, `SwitchRow`, `LanguageRow` and `UsageSwitch` put it on the pressable of the row.
 `ScreenLayout` takes `testID` too, for its scroll view, or for content that does not scroll.
 
 ```tsx

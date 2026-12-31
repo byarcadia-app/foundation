@@ -62,6 +62,22 @@ describe("LanguageRow", () => {
     expect(app.errors.reported).toEqual([]);
   });
 
+  test("passes testID to the row", async () => {
+    const app = await launchApp();
+
+    await app.renderInApp(
+      <app.ui.LanguageRow
+        testID="settings.language"
+        title="App language"
+        value="Polski"
+        isStacked={false}
+        labels={{ opensOutside: "Opens outside the app" }}
+      />,
+    );
+
+    expect(screen.getByTestId("settings.language")).toBe(screen.getByRole("link"));
+  });
+
   test("passes classNames to the row", async () => {
     const app = await launchApp();
 
