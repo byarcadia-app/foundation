@@ -6,8 +6,9 @@ dev dependency in place of a vendored copy.
 ships as a plugin alone, pinned to one oxlint. To change the Tool itself, read [`AGENTS.md`](AGENTS.md).
 
 A Consumer App gets built JS, never raw `.ts`: Node does not strip types inside `node_modules`.
-The build bundles the vendored upstream code into `dist/index.js`, and `files` lists `dist` and
-`upstream/LICENSE`, so upstream's licence ships with its code.
+The build bundles the vendored upstream code into `dist/index.js`, and `files` lists `upstream/LICENSE`
+beside `dist`, so upstream's licence ships with its code. The tarball also ships `CHANGELOG.md`, whose
+**Breaking:** entries say how to migrate between versions.
 
 ## Setup
 

@@ -15,12 +15,13 @@ export function write(root: string, path: string, content: string): void {
 export type ManifestJson = {
   name: string;
   private?: boolean;
+  files?: string[];
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
 };
 
 export function writeManifest(root: string, path: string, manifest: ManifestJson): void {
-  write(root, path, JSON.stringify(manifest));
+  write(root, path, JSON.stringify({ files: ["CHANGELOG.md"], ...manifest }));
 }
 
 function catalogLines(versions: Record<string, string>): string {

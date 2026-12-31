@@ -269,7 +269,17 @@ function workspaceEntriesCarryReasons(root: string): string[] {
   );
 }
 
-/** What breaks the repository's catalog and Dependabot policy; empty when it holds. */
+/** An app reads the breaks of a bump in the unit's changelog, which npm packs only when `files` lists it. */
+function publicUnitsShipChangelog(root: string): string[] {
+  return unitManifests(root)
+    .filter((manifest) => !manifest.private && !manifest.files.includes("CHANGELOG.md"))
+    .map(
+      ({ name }) =>
+        `${name}: is published, and its \`files\` does not list CHANGELOG.md. Add it, so a bump's breaks read in node_modules.`,
+    );
+}
+
+/** What breaks the repository's manifest, catalog and Dependabot policy; empty when it holds. */
 export function checkCatalog(root: string): string[] {
   return [
     ...oldestSdkBlock(root),
@@ -283,5 +293,6 @@ export function checkCatalog(root: string): string[] {
     ...namedCatalogsHoldOneVersion(root),
     ...pinsFollowVitePlus(root),
     ...workspaceEntriesCarryReasons(root),
+    ...publicUnitsShipChangelog(root),
   ];
 }

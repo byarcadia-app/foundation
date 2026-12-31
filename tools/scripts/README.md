@@ -16,6 +16,8 @@ The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:syn
 Daylight Arc installs the Tool in place of them
 ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
+The tarball ships `CHANGELOG.md`, whose **Breaking:** entries say how to migrate between versions.
+
 ## Setup
 
 Install it as an exact dev dependency, and call it from the scripts of the app's `package.json`:

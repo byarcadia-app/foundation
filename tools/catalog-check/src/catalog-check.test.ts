@@ -297,3 +297,13 @@ test("a named catalog may hold a dependency only the Starter uses, or the versio
 
   expect(checkCatalog(root)).toEqual([]);
 });
+
+test("a published unit whose `files` leaves CHANGELOG.md out fails, a private one passes", () => {
+  const root = repository();
+  writeManifest(root, "packages/b/package.json", { name: "@fixture/b", files: ["dist"] });
+  writeManifest(root, "tools/c/package.json", { name: "@fixture/c", private: true, files: [] });
+
+  expect(checkCatalog(root)).toEqual([
+    "@fixture/b: is published, and its `files` does not list CHANGELOG.md. Add it, so a bump's breaks read in node_modules.",
+  ]);
+});
