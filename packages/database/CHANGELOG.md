@@ -1,5 +1,37 @@
 # @byarcadia-app/database
 
+## 0.6.0
+
+### Minor Changes
+
+- d58ce70: **Breaking:** the `onError` of `MigrationGate` hears a third operation, `"open"`. An app that keeps `createDatabase(sqlite, schema)` never receives it and runs as before; one that types its operations adds the name:
+
+  ```diff
+  - type Operation = "migrate" | "seed";
+  + type Operation = "open" | "migrate" | "seed";
+  ```
+
+  A database file that does not open shows the app's error screen in place of a crash at each start. Pass `createDatabase` the function that opens the connection. A file SQLite refuses to open, damaged or one the app may not read, then reaches `onError` with `"open"` and `renderError`, and the connection stays open, so SQLite changes neither the file nor its log. Hide the splash screen on `"open"` too, or it covers the error screen:
+
+  ```diff
+  - export const sqlite = openDatabaseSync("my-app.db");
+  - export const db = createDatabase(sqlite, schema);
+  + export const db = createDatabase(() => openDatabaseSync("my-app.db"), schema);
+  ```
+
+  ```diff
+  - if (operation === "migrate") {
+  + if (operation !== "seed") {
+      void SplashScreen.hideAsync();
+    }
+  ```
+
+  What takes the connection itself, such as Drizzle Studio's bridge, reads it from `db.$client`.
+
+### Patch Changes
+
+- d275dba: An app that writes often no longer grows in memory with each write. `createDatabase` returns a database that frees the statement of each query once it has run or thrown, the `begin`, `commit` and `rollback` of `db.transaction` among them. Drizzle's own session frees none until the connection closes. A statement made with `.prepare()` stays with its owner: make it once, not on each run.
+
 ## 0.5.0
 
 ### Minor Changes
