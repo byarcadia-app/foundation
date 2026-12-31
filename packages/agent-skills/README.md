@@ -193,6 +193,7 @@ their advice clashes with this one's, the rules win:
 - `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
+- the router's sitemap is off, and a `+not-found` route leads to the first screen;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;

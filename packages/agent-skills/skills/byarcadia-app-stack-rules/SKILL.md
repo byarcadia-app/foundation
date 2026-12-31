@@ -1,14 +1,14 @@
 ---
 name: byarcadia-app-stack-rules
-description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package or running the app, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
+description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package or running the app, when a link opens a page of the router's own, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
 ---
 
 # byArcadia app stack rules
 
 The skills this app syncs come from their vendors, pinned by `@byarcadia-app/agent-skills`.
 They know their subject, not this app. Where one of them clashes with a rule below, the rule below wins,
-and the skill's other advice stands. The rules on the package manager and on Metro also hold when no
-vendor skill is open.
+and the skill's other advice stands. The rules on the package manager, on Metro and on the router's own
+pages also hold when no vendor skill is open.
 
 ## Rules
 
@@ -21,6 +21,12 @@ vendor skill is open.
   `useFormSheetOptions` for a form sheet; a settings row is `SettingsRow` in a `SettingsSection`, and a
   switch is `SwitchRow`. A small native control the Package does not export, such as a picker, a
   slider or a date picker, comes from `@expo/ui`, added with `pnpm expo install @expo/ui`.
+- **The router's own pages.** expo-router adds a sitemap, `_sitemap`, and an "Unmatched Route" page to
+  every app, and any link can open both. The sitemap ends a Release build of Expo SDK 58. Turn it off
+  with `["expo-router", { sitemap: false }]` in the `plugins` of the app config, which takes a new
+  build, and add a `+not-found` route that leads to the first screen, as
+  [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/src/app/%2Bnot-found.tsx)
+  does. An app that already runs needs both.
 - **Menus are native, never HeroUI's `Menu`.** In a native bar a menu is expo-router's
   `Stack.Toolbar.Menu`. Everywhere else it is the SwiftUI `Menu` of `@expo/ui` in a `Host`, which in
   a header of the screen's own lies over the `GlassChromeDisc` of `@byarcadia-app/ui`.
