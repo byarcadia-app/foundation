@@ -20,6 +20,8 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
 
 import { HeaderScrollContext } from "./header-scroll.ts";
+import { SoftEdge } from "./soft-edge.tsx";
+import type { HeaderEdge } from "./soft-edge.tsx";
 import { useTitleClearance } from "./title-clearance.ts";
 
 /**
@@ -64,11 +66,13 @@ type ScrollHeaderTitleProps = {
 export type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 } & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never });
 
 /**
- * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
- * ended by a hairline, and a title that arrives with it over the row.
+ * The header of a floating `ScreenLayout`: a band that fades in as content scrolls under it, a blur
+ * ended by a hairline or a soft edge, and a title that arrives with it over the row.
  */
 export function ScrollHeader({
   title,
@@ -77,9 +81,12 @@ export function ScrollHeader({
   onTitlePress,
   onTitleArrivedChange,
   titleArrivalOffset = 0,
+  headerEdge,
   children,
 }: ScrollHeaderProps): ReactNode {
-  const { pressHaptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
+  const ui = useUi("ScrollHeader");
+  const { pressHaptics, BlurView, pressScale, onError } = ui;
+  const isSoft = (headerEdge ?? ui.headerEdge) === "soft";
   const { dimClassName, dimProps } = usePressDim();
   const scroll = useContext(HeaderScrollContext);
   if (scroll === null) {
@@ -99,7 +106,7 @@ export function ScrollHeader({
     );
   }
 
-  const { offset, insets } = scroll;
+  const { offset, insets, screenClassName } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
@@ -198,15 +205,21 @@ export function ScrollHeader({
         pointerEvents="none"
         style={[{ ...FILL, top: -insets.top, left: -insets.left, right: -insets.right }, bandStyle]}
         testID="scroll-header-band">
-        {isTransparencyReduced ? (
-          <View className="flex-1 bg-background" testID="scroll-header-solid" />
+        {isSoft && !isTransparencyReduced ? (
+          <SoftEdge screenClassName={screenClassName} />
         ) : (
-          <BlurView intensity={BLUR_INTENSITY} tint={colorScheme} style={FILL} />
+          <>
+            {isTransparencyReduced ? (
+              <View className="flex-1 bg-background" testID="scroll-header-solid" />
+            ) : (
+              <BlurView intensity={BLUR_INTENSITY} tint={colorScheme} style={FILL} />
+            )}
+            <View
+              className="absolute inset-x-0 bottom-0 h-px bg-border"
+              testID="scroll-header-hairline"
+            />
+          </>
         )}
-        <View
-          className="absolute inset-x-0 bottom-0 h-px bg-border"
-          testID="scroll-header-hairline"
-        />
       </Animated.View>
 
       <View ref={rowRef} onLayout={measureRow} pointerEvents="box-none" testID="scroll-header-row">

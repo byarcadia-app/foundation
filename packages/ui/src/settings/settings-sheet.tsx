@@ -7,6 +7,7 @@ import type { ViewInstance } from "react-native";
 import { IconButton } from "#src/buttons/icon-button.tsx";
 import { useUi } from "#src/provider/ui-provider.tsx";
 import { ScreenLayout } from "#src/screen/screen-layout.tsx";
+import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
 import { LargeTitleProvider, SheetBand, useLargeTitle, useSheetTitle } from "./sheet-band.tsx";
 
@@ -76,6 +77,8 @@ export type SettingsSheetProps = SheetScrolling & {
    * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
    */
   backLabel?: string;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
   children: ReactNode;
 };
 
@@ -120,6 +123,7 @@ export function SettingsSheet({
   scrolls,
   gap = "base",
   keyboardBlock,
+  headerEdge,
   children,
 }: SettingsSheetProps): ReactNode {
   const { router } = useUi("SettingsSheet");
@@ -145,6 +149,7 @@ export function SettingsSheet({
     <SheetBand
       {...band}
       {...(bandsTitle === undefined ? {} : { title: bandsTitle })}
+      {...(headerEdge === undefined ? {} : { headerEdge })}
       start={start}
       closeLabel={closeLabel}
       onClose={onClose}

@@ -161,7 +161,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 
 ## Topic files
 
-- [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, or a component throws outside them.
+- [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, gives its headers a soft edge in place of the hairline, or a component throws outside them.
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
 - [`references/native-options.md`](references/native-options.md): open it when a screen shows a native header or sets its title, back button, search field or blur, when a header stays light in dark mode, or when a screen presents a form sheet.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a button, an SF Symbol, a word in the chrome, a glass control of its own, a press, a test id, a `BackHeader` or a `goBackOrHome`.

@@ -12,6 +12,8 @@ export type HeaderScroll = {
    * none in a sheet, and the side insets, or a sheet's own overlap with them.
    */
   insets: SideInsets & { top: number };
+  /** The layout's `className`, whose background a soft edge fades into. */
+  screenClassName: string | undefined;
 };
 
 export const HeaderScrollContext: Context<HeaderScroll | null> = createContext<HeaderScroll | null>(

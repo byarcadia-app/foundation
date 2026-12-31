@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import { toScaleAnimation } from "#src/buttons/press-feedback.ts";
 import type { PressFeedback, HeroScale } from "#src/buttons/press-feedback.ts";
 import type { Haptics } from "#src/haptics/create-haptics.ts";
+import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
 import type {
   AlertLabels,
@@ -31,6 +32,11 @@ export type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's module, `import * as Blur from "expo-blur"`, for `ScrollHeader`'s band alone. */
   blur?: BlurModule;
+  /**
+   * How every `ScrollHeader`, `SheetBand` and `SettingsSheet` ends its band: `hairline` when absent.
+   * A header's own `headerEdge` wins over it.
+   */
+  headerEdge?: HeaderEdge;
   /** The app's expo-router `router`. */
   router: UiRouter;
   /**
@@ -76,6 +82,7 @@ type UiContextValue = {
   glass: ResolvedGlass;
   SymbolView: SymbolsModule["SymbolView"];
   BlurView: BlurModule["BlurView"] | undefined;
+  headerEdge: HeaderEdge;
   /** The app's `pressFeedback` as HeroUI's scale animation. */
   pressScale: HeroScale | undefined;
 };
@@ -98,6 +105,7 @@ export function UiProvider({
   glassEffect,
   symbols,
   blur,
+  headerEdge = "hairline",
   router,
   headerShownContext,
   labels,
@@ -127,6 +135,7 @@ export function UiProvider({
       glass,
       SymbolView: symbols.SymbolView,
       BlurView: blur?.BlurView,
+      headerEdge,
       pressScale,
     }),
     [
@@ -139,6 +148,7 @@ export function UiProvider({
       glass,
       symbols.SymbolView,
       blur?.BlurView,
+      headerEdge,
       pressScale,
     ],
   );

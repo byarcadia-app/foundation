@@ -265,8 +265,8 @@ parent is positioned; `className` merges after its own classes. `ScreenLayout`'s
 ### ScrollHeader
 
 `<ScrollHeader title onTitlePress>` is the header of a floating `ScreenLayout`. It is a blur band
-that fades in as content scrolls under it, with a hairline at its foot, and a title that arrives
-with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
+that fades in as content scrolls under it, with a hairline at its foot or, by `headerEdge`, a
+[soft edge](providers.md#the-edge-of-the-headers), and a title that arrives with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
 `IconButton` may stand in that row, on the band.
 
 ```tsx
@@ -298,6 +298,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 | `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
 | `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
 | `titleArrivalOffset`      | `0`     | the scroll at which the title starts to arrive; with `title`         |
+| `headerEdge`              |         | `"hairline"` or `"soft"`; wins over `UiProvider`'s                   |
 
 - The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
   no `scrollOffset` for it.
@@ -340,8 +341,8 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   view holding views that comes within 8 pt of the row's middle, or has over 48 pt to spare around
   them, is layout. An empty view over 72 pt wide is a spacer. A text box that reaches the middle,
   such as a `flex-1` label, leaves the title no room.
-- The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
-  SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
+- With `"hairline"` the band is expo-blur's `BlurView` at intensity 24, tinted with the scheme
+  Uniwind paints: the SDK's default follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.
 - Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
 - The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
@@ -350,11 +351,8 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   row stands clear of them.
 - Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
   ([Scrolling](#scrolling)).
-- The reveal distances, the title's font scale cap, the intensity and the hairline are fixed: a
-  screen sets none of them, only where the title starts to arrive.
-- Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
-  render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
-  render that passes it ([Setup errors](#setup-errors)).
+- The reveal distances, the title's font scale cap and the blur's intensity are fixed.
+- It throws on a wrong setup ([Setup errors](#setup-errors)).
 
 ### Setup errors
 

@@ -231,6 +231,8 @@ type AcknowledgementsSource = {
 };
 /** The app's acknowledgements list, loaded once and parsed with `acknowledgementsSchema`. */
 export declare function createAcknowledgements({ load, featured, onError }: AcknowledgementsConfig): AcknowledgementsSource;
+/** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
+type HeaderEdge = "hairline" | "soft";
 /** The sheet's gutter, then the gap between the content's children, as whole literals. */
 declare const CONTENT: {
   readonly base: "px-4 pt-2";
@@ -287,6 +289,8 @@ type SettingsSheetProps = SheetScrolling & {
    * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
    */
   backLabel?: string;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
   children: ReactNode;
 };
 type SettingsTitleProps = {
@@ -301,7 +305,7 @@ export declare function SettingsTitle({ title, className }: SettingsTitleProps):
  * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
  * reads `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
 type AcknowledgementsLabels = {
   /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
@@ -1054,12 +1058,14 @@ type ScrollHeaderTitleProps = {
 type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 } & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never; });
 /**
- * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
- * ended by a hairline, and a title that arrives with it over the row.
+ * The header of a floating `ScreenLayout`: a band that fades in as content scrolls under it, a blur
+ * ended by a hairline or a soft edge, and a title that arrives with it over the row.
  */
-export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, headerEdge, children }: ScrollHeaderProps): ReactNode;
 /** What the component reads of a query result, such as TanStack Query's. */
 type ScreenQuery<Data> = {
   /** `undefined` until a read succeeds. */
@@ -1308,6 +1314,8 @@ type SheetBandProps = SheetBandClose & {
   onTitleArrivedChange?: (hasArrived: boolean) => void;
   /** What sits at the start: a back button, or an action such as "Edit". */
   start?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 };
 /** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
 type LargeTitleProps = {
@@ -1343,7 +1351,7 @@ export declare function useLargeTitle(): LargeTitle;
  * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
  * fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
-export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, ...close }: SheetBandProps): ReactNode;
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...close }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -1358,6 +1366,11 @@ type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's module, `import * as Blur from "expo-blur"`, for `ScrollHeader`'s band alone. */
   blur?: BlurModule;
+  /**
+   * How every `ScrollHeader`, `SheetBand` and `SettingsSheet` ends its band: `hairline` when absent.
+   * A header's own `headerEdge` wins over it.
+   */
+  headerEdge?: HeaderEdge;
   /** The app's expo-router `router`. */
   router: UiRouter;
   /**
@@ -1378,7 +1391,7 @@ type UiProviderProps = {
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, headerEdge, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
 type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
@@ -1467,4 +1480,4 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchOnColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HeaderEdge, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchOnColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };
