@@ -1,5 +1,62 @@
 # @byarcadia-app/ui
 
+## 0.32.0
+
+### Minor Changes
+
+- 3891b62: `SettingsRow`, `SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID`, on the pressable of the
+  row. A replay then finds a row by its id, not by a label that carries the value and changes with the
+  language. `HelpSection` takes `testIDs`, with an id for `rate`, `share` and `contact`. Nothing breaks.
+
+  ```tsx
+  <SettingsRow
+    testID="settings.calibration"
+    title="Calibration"
+    value="0.0 dB"
+    isStacked={isStacked}
+  />
+  ```
+
+- 3891b62: `SettingsRow` takes `accessibilityRole="text"`. A row whose `control` is only drawn, such as a
+  placeholder bar while a value loads, has nothing to press, and VoiceOver now reads it as text where
+  the app says so. A row with a `control` that names no role stays a button. Nothing breaks.
+
+  ```tsx
+  <SettingsRow
+    title="Last copy"
+    control={<PlaceholderBar />}
+    accessibilityRole="text"
+    accessibilityLabel="Last copy, loading"
+  />
+  ```
+
+- 3891b62: A pushed screen of a `SettingsSheet` may draw an action at the end of its band, in place of the ×. It
+  passes `end` with its `backLabel`, and no `closeLabel` or `onClose`. `SheetBand` takes `end` too, with
+  `canClose={false}`. A screen without `end` keeps its ×. Nothing breaks.
+
+  ```tsx
+  <SettingsSheet
+    title="Places"
+    backLabel="Back, Settings"
+    end={<IconButton icon="plus" accessibilityLabel="Add a place" onPress={addPlace} />}>
+  ```
+
+### Patch Changes
+
+- 3891b62: The skill shows the native menu for an ellipsis, in place of HeroUI's: the `Menu` of
+  `@expo/ui/swift-ui` in a `Host` over `GlassChromeDisc` in a header the screen draws, and
+  `Stack.Toolbar.Menu` in a native bar. No code changes.
+- 3891b62: The soft header of a `ScreenLayout` with `padding="sheet"` fades into the ground of its sheet: the
+  colour of the layout's `className`, or `--color-overlay` without one, as the sheet's footer does. It
+  faded into `--color-background` without a `className`, which showed as a patch at the sheet's top.
+
+  No signature changes. A sheet that is not on the overlay, such as one on the `contentStyle` of
+  `useScreenOptions`, passes its colour as the `className`:
+
+  ```tsx
+  <ScreenLayout padding="sheet" className="bg-background" headerMode="floating" header={<SheetBar />}>
+  ```
+
 ## 0.31.0
 
 ### Minor Changes
