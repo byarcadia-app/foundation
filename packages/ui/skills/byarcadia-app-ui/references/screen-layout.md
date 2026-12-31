@@ -368,7 +368,8 @@ scrolls="child".` All four are errors for the developer, never shown to the pers
 ### The keyboard
 
 - The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
-  right on the keyboard.
+  right on the keyboard. It lifts only while the keyboard has a height: iPhone Duo folding makes iOS
+  announce a keyboard of height 0, which lifts nothing.
 - The caret of a focused input stays 8 pt above the keyboard, or above the lifted footer and its
   24 pt fade.
 - On a scrolling screen with a footer, the content fades into the footer over its last 40 pt while

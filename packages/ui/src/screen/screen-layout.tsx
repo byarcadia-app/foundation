@@ -3,7 +3,7 @@ import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
-import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,18 +11,17 @@ import { withUniwind } from "uniwind";
 
 import { useUi } from "#src/provider/ui-provider.tsx";
 
-import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
+import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
+import { ScreenFooter } from "./screen-footer.tsx";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import type { ScreenScroll } from "./screen-scroll.ts";
-import { ScrollFade } from "./scroll-fade.tsx";
 import { useSideInsets } from "./side-insets.ts";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
 
-/** Third-party views: Uniwind's wrap turns each `{name}ClassName` into `{name}Style`. */
+/** A third-party view: Uniwind's wrap turns each `{name}ClassName` into `{name}Style`. */
 const StyledKeyboardAwareScrollView = withUniwind(KeyboardAwareScrollView);
-const StyledKeyboardStickyView = withUniwind(KeyboardStickyView);
 
 /**
  * One whole literal per axis, chosen by key and joined: `cn` cannot merge `*-safe-*` classes, and
@@ -413,18 +412,17 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       ) : null}
 
       {hasFooter ? (
-        <StyledKeyboardStickyView
+        <ScreenFooter
           className={
             cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || ""
           }
-          style={sideMargin}
-          offset={{ opened: bottom }}
+          bottomInset={bottom}
+          sideInsets={sideInsets}
+          sideMargin={sideMargin}
+          remaining={hasScrollFade ? remaining : undefined}
           onLayout={onFooterLayout}>
-          {hasScrollFade ? <ScrollFade remaining={remaining} sideInsets={sideInsets} /> : null}
-          {/* Before the footer, so the footer paints over its own layer. */}
-          <FooterLayer sideInsets={sideInsets} />
           {footer}
-        </StyledKeyboardStickyView>
+        </ScreenFooter>
       ) : null}
 
       {fab ? (

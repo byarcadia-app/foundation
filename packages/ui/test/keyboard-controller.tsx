@@ -92,31 +92,6 @@ export function KeyboardAwareScrollView({
   );
 }
 
-export type RenderedStickyView = { className?: string; offset?: { opened?: number } };
-
-/** The props of every `KeyboardStickyView` rendered, in order. */
-export const renderedStickyViews: RenderedStickyView[] = [];
-
-type StickyViewProps = RenderedStickyView & {
-  children?: ReactNode;
-  style?: ViewStyle | undefined;
-  onLayout?: (event: LayoutEvent) => void;
-};
-
-export function KeyboardStickyView({
-  children,
-  style,
-  onLayout,
-  ...props
-}: StickyViewProps): ReactElement {
-  renderedStickyViews.push(props);
-  return (
-    <div ref={hostRef(onLayout, style)} className={props.className}>
-      {children}
-    </div>
-  );
-}
-
 /** How far the keyboard is up, 0 to 1, and its height, negative while up, as the library animates them. */
 const keyboardAnimation = { progress: makeMutable(0), height: makeMutable(0) };
 
@@ -214,7 +189,6 @@ export function KeyboardProvider({ children }: { children?: ReactNode }): ReactE
 resetAfterEachTest(() => {
   renderedScrollViews.length = 0;
   scrolledTo.length = 0;
-  renderedStickyViews.length = 0;
   keyboardAnimation.progress.set(0);
   keyboardAnimation.height.set(0);
   focusedInput.set(null);

@@ -1267,6 +1267,7 @@
         "packages/ui/src/screen/screen-layout.tsx",
         "packages/ui/src/screen/screen-layout.types.ts",
         "packages/ui/src/screen/screen-scroll.ts",
+        "packages/ui/src/screen/screen-footer.tsx",
         "packages/ui/src/screen/footer-layer.tsx",
         "packages/ui/src/screen/scroll-fade.tsx",
         "packages/ui/src/screen/use-keyboard-block.ts",
