@@ -53,6 +53,9 @@ function paintOf(app: App): { solid: unknown; stops: unknown } {
   };
 }
 
+const solidOf = (app: App) =>
+  app.styleOf(screen.getByTestId("scroll-header-solid")).backgroundColor;
+
 describe("a header's soft edge", () => {
   test("is off by default: the band is a blur that ends at a hairline", async () => {
     const app = await launchWithColors({});
@@ -238,5 +241,49 @@ describe("a sheet's soft edge", () => {
 
     expect(paintOf(app).solid).toBe("sheet");
     expect(hairline()).toBeNull();
+  });
+});
+
+describe("the solid band under Reduce Transparency", () => {
+  test.each([
+    ["a sheet without a className", "sheet", undefined, "sheet", "sheet-dark"],
+    ["a sheet with a clear className", "sheet", "bg-transparent", "sheet", "sheet-dark"],
+    ["a sheet with a colour of its own", "sheet", "bg-card", "card", "card-dark"],
+    ["a screen without a className", "standalone", undefined, "paper", "ink"],
+    ["a screen with a colour of its own", "standalone", "bg-card", "card", "card-dark"],
+  ] as const)("stands on the ground of %s, over its hairline", async (...row) => {
+    const [, padding, className, light, dark] = row;
+    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    app.setCSSVariables({
+      light: { ...COLORS.light, "--color-card": "card" },
+      dark: { ...COLORS.dark, "--color-card": "card-dark" },
+    });
+    await app.renderInApp(
+      <app.ui.ScreenLayout
+        padding={padding}
+        headerMode="floating"
+        {...(className === undefined ? {} : { className })}
+        header={<app.ui.ScrollHeader title="Terms" />}>
+        <span />
+      </app.ui.ScreenLayout>,
+    );
+
+    expect(solidOf(app)).toBe(light);
+    expect(hairline()).not.toBeNull();
+
+    act(() => {
+      app.paintTheme("dark");
+    });
+
+    expect(solidOf(app)).toBe(dark);
+  });
+
+  test("is whole where the screen's own colour is see-through", async () => {
+    const app = await launchApp({ isReduceTransparencyEnabled: true });
+    const colors = { "--color-background": "paper", "--color-own": "sheet/0.5" };
+    app.setCSSVariables({ light: colors, dark: colors });
+    await app.renderInApp(<>{listScreen(app, undefined, "bg-own")}</>);
+
+    expect(solidOf(app)).toBe("sheet");
   });
 });

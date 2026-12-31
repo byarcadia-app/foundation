@@ -20,6 +20,8 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
 
 import { HeaderScrollContext } from "./header-scroll.ts";
+import type { HeaderScroll } from "./header-scroll.ts";
+import { useScreenGround } from "./screen-ground.ts";
 import { SoftEdge } from "./soft-edge.tsx";
 import type { HeaderEdge } from "./soft-edge.tsx";
 import { useTitleClearance } from "./title-clearance.ts";
@@ -69,6 +71,23 @@ export type ScrollHeaderProps = {
   /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
   headerEdge?: HeaderEdge;
 } & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never });
+
+/** The band under Reduce Transparency: the colour a soft edge stands on, with no fade. */
+function SolidGround({
+  screenClassName,
+  groundToken,
+}: Pick<HeaderScroll, "screenClassName" | "groundToken">): ReactNode {
+  const color = useScreenGround(screenClassName, groundToken);
+
+  return (
+    <View
+      className="flex-1 bg-background"
+      // No key at all without a colour: an undefined one would win over the class.
+      style={color === undefined ? undefined : { backgroundColor: color }}
+      testID="scroll-header-solid"
+    />
+  );
+}
 
 /**
  * The header of a floating `ScreenLayout`: a band that fades in as content scrolls under it, a blur
@@ -210,7 +229,7 @@ export function ScrollHeader({
         ) : (
           <>
             {isTransparencyReduced ? (
-              <View className="flex-1 bg-background" testID="scroll-header-solid" />
+              <SolidGround screenClassName={screenClassName} groundToken={groundToken} />
             ) : (
               <BlurView intensity={BLUR_INTENSITY} tint={colorScheme} style={FILL} />
             )}

@@ -730,7 +730,7 @@ type FirstRunGateProps = {
  * expo-router runs its queue in an effect, so the replace lands after the first commit.
  */
 export declare function FirstRunGate({ isComplete, firstRunHref, homeHref }: FirstRunGateProps): ReactNode;
-/** What expo-router hands `redirectSystemPath`; `path` is often a whole URL, never parsed here. */
+/** What expo-router hands `redirectSystemPath`; `path` is often a whole URL. */
 type SystemPathEvent = {
   path: string;
   initial: boolean;
@@ -738,13 +738,16 @@ type SystemPathEvent = {
 type RedirectSystemPathConfig = {
   /** The app's read of its first-run flag. Called for each link, never subscribed. */
   isComplete: () => boolean;
-  /** The route that renders `FirstRunGate`; a cold link before the first run goes here. */
+  /**
+   * The route that renders `FirstRunGate`; a cold link before the first run goes here, and one the
+   * router cannot read.
+   */
   gateHref?: string;
 };
 /**
- * The guard for `+native-intent.tsx`: every URL from outside the app passes it, a plain launch too.
- * Before the first run a cold link goes to the gate, and a warm one is dropped, since the gate
- * would stack the first run over the screen on show.
+ * The guard for `+native-intent.tsx`, which every URL from outside the app passes. Before the first
+ * run, and for a link the router would throw on, a cold link goes to the gate and a warm one is
+ * dropped, since the gate would stack the first run over the screen on show.
  */
 export declare function createRedirectSystemPath({ isComplete, gateHref }: RedirectSystemPathConfig): (event: SystemPathEvent) => string | null;
 /** Whether Dynamic Type is at one of the AX sizes; each screen decides what it lays out there. */
