@@ -17,8 +17,7 @@ which calls this skill.
 
 The app's `AGENTS.md` routes to its spec, its Boards, its design rules and its simulator doc. Read
 the simulator doc first: every command below goes through `pnpm exec bascripts simulator`, written
-here as `sim`. Then read [`references/simulator.md`](references/simulator.md), what the simulator gets
-wrong and the way round it.
+here as `sim`.
 
 Where to start:
 
@@ -57,8 +56,8 @@ The step is done when every route file is in the list or is a layout.
     since a failed `create` prints its error in the udid's place.
   - With two in the list, each command takes `--udid <udid>`, and those for the Duo `--session duo`.
   - One build serves both: `xcrun simctl install <udid> <the .app>`.
-- **The Tools button** of the development client hidden, by
-  [`references/simulator.md`](references/simulator.md#the-development-client).
+- **The development client.** Hide its Tools button, and answer the first launch when it waits behind
+  "Open in …?", both by [`references/simulator.md`](references/simulator.md).
 - **A folder for the screenshots**, outside the repository.
 
 The step is done when the current build opens on both simulators with no Tools button on it.
@@ -103,14 +102,17 @@ On each screen take a screenshot, scroll to its end and take another. Open every
 lists a text that is cut off, or black on black, as if it were fine.
 
 A screen whose button is out of reach is that button's defect. Go on to the screen by its link.
+[Open, scroll and look close](references/simulator.md#open-scroll-and-look-close) holds the commands, and
+what to try before you call a screen that does not scroll a defect.
 
 **The Screen States** are looked at in run 1, each one the map lists. Reach a state as a person would
 where that works: no data, a search with no match, a permission denied. For one that does not, such as
 failed, loading, offline or a crash, force it by an edit where the data enters, and undo the edit once
-you have the screenshot.
+you have the screenshot. [Screen States](references/simulator.md#screen-states) says which simulator
+settings do not reach a state.
 
 **iPhone Duo**, folded with `sim fold closed` and open with `sim fold open`, is asked four things and
-no more:
+no more. Read [its traps](references/simulator.md#iphone-duo) before the first fold:
 
 1. nothing lies under the clock or in the 84 pt column at the side, which both poses have;
 2. every text is readable;

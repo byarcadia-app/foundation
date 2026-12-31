@@ -30,8 +30,8 @@ Its own chrome is not in the store build.
 
 - **No permission**: `sim settings permission deny <name>`, or `sim alert dismiss` for notifications,
   which that setting does not reach.
-- **Offline**: the simulator's Wi-Fi setting changes only its status bar, so the state is forced by an
-  edit.
+- **Offline**: the simulator's Wi-Fi setting changes only its status bar, so it does not
+  bring the state.
 
 ## iPhone Duo
 

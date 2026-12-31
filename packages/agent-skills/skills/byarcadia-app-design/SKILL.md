@@ -35,8 +35,8 @@ are composed from them on their own Boards. Where the file is missing or still o
 Boards, its look is in the Boards.
 
 [`references/direction.md`](references/direction.md) holds how the look is chosen. Open it only for a
-new app, before its first Board, for a change of the whole look, or when the dev wants an app's look
-written down.
+new app, before its first Board, for a change of the whole look, when the dev wants an app's look
+written down, or for a skill of [Craft](#craft) that is not synced.
 
 ## Screen States
 
@@ -97,7 +97,7 @@ one name on the Board, in the spec and in code:
 
 ## Rating prompt
 
-No Board draws a question before the native prompt. The rules for the moment are in
+No Board draws a question before the native prompt. Before you place the prompt, read
 [The moment](https://github.com/byarcadia-app/foundation/blob/main/packages/store-review/skills/byarcadia-app-store-review/references/asking.md#the-moment)
 of the `byarcadia-app-store-review` skill.
 

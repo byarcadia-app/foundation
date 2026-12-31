@@ -85,8 +85,8 @@ what's new. Of steps 1 to 6 it takes only what changed.
 
 ## The steps
 
-Open the file of a phase when you take one of its steps, or when the sources above leave open whether
-one is done: each step there ends with its "Done when".
+Open the file of a phase when you take one of its steps. For a question about what is left, open it only
+for a step the sources above leave in doubt, and read that step's "Done when" alone.
 
 | phase                       | steps    | file                                                                                                |
 | --------------------------- | -------- | --------------------------------------------------------------------------------------------------- |

@@ -7,8 +7,8 @@ template. For an app without one, take the shape of
 [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/docs/design/direction.md).
 
 Only a new app, or a change of the whole look the dev asks for, draws directions. An app that has
-its look in its Boards, with the file missing or open, goes to [the last
-section](#an-app-that-has-its-look).
+its look in its Boards, with the file missing or open, goes to [An app that
+has its look](#an-app-that-has-its-look).
 
 A direction decides the introduction, the motif and the look and layouts in the right column of "What
 is fixed" in [the skill](../SKILL.md). The left column holds on every screen you draw here.

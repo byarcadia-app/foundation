@@ -7,8 +7,8 @@ description: "The rules of a byArcadia app that win over the vendor skills it sy
 
 The skills this app syncs come from their vendors, pinned by `@byarcadia-app/agent-skills`.
 They know their subject, not this app. Where one of them clashes with a rule below, the rule below wins,
-and the skill's other advice stands. The rules on the package manager and on Metro hold with no vendor
-skill open too.
+and the skill's other advice stands. The rules on the package manager and on Metro also hold when no
+vendor skill is open.
 
 ## Rules
 

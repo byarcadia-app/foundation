@@ -175,7 +175,7 @@ that says for each step whether a script, an agent or the dev does it, and what 
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
-How a step is done stays in the skill, doc or command it names. The code, the work on the site and
+How a step is done stands in one reference per phase, or in the skill, doc or command it names. The code, the work on the site and
 marketing after the launch are outside it.
 
 ### byarcadia-app-structure
@@ -188,9 +188,9 @@ to split a folder that has grown, `skills/byarcadia-app-structure/`.
 ### byarcadia-app-stack-rules
 
 The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
-their advice clashes with this one's, the rules win. It loads before an install or a run of the app too:
+their advice clashes with this one's, the rules win:
 
-- `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;
+- `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
