@@ -121,13 +121,34 @@ Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of 
 
 <!-- /README.md#setup -->
 
+<!-- README.md#errors -->
+
+## Errors
+
+The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
+both:
+
+| failure                                       | where it lands                                                                                                                                 | the app                                                                                   |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                               |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                     |
+| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                  |
+| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                                                    |
+| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words                                            |
+| the wipe                                      | a throw at its caller: before its commit every row is there, after it the rows are gone and their bytes may be on the disk                     | reports it, tells the person that the deletion did not finish, and lets them run it again |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`                                          |
+
+A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
+
+<!-- /README.md#errors -->
+
 ## References
 
 - [`references/migrations.md`](references/migrations.md): open it when the app adds its database or changes its schema.
 - [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate` or seeds default rows.
 - [`references/queries.md`](references/queries.md): open it when the app writes a query function or adds a table.
 - [`references/reads.md`](references/reads.md): open it when the app creates its `QueryClient`, or reads or invalidates rows.
-- [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data.
+- [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data with `wipeDatabase`.
 - [`references/drizzle-studio.md`](references/drizzle-studio.md): open it when the app mounts Drizzle Studio.
 - [`references/lint.md`](references/lint.md): open it when the app turns on the database's lint rules.
 - [`references/testing.md`](references/testing.md): open it when the app tests a query function on `openTestDb`.

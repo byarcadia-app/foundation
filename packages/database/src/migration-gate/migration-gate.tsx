@@ -2,8 +2,11 @@ import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { brokenForeignKeys } from "#src/database/broken-foreign-keys.ts";
 import type { Db } from "#src/database/db.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/database/pragmas.ts";
+
+import { MIGRATIONS_TABLE } from "./migrations-table.ts";
 
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
 export type Migrations = Parameters<typeof migrate>[1];
@@ -56,27 +59,12 @@ type ForeignKeyCheck = { brokenKeys: string[] } | { failure: Error };
 function checkForeignKeys<TSchema extends Record<string, unknown>>(
   db: Db<TSchema>,
 ): ForeignKeyCheck {
-  let rows: unknown[][];
   try {
-    rows = db.values("PRAGMA foreign_key_check");
+    return { brokenKeys: brokenForeignKeys(db) };
   } catch (cause) {
     return { failure: toError(cause) };
   }
-  const counts = new Map<string, number>();
-  for (const [table, , parent] of rows) {
-    const key = `${String(table)} → ${String(parent)}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-
-  return {
-    brokenKeys: [...counts].map(
-      ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
-    ),
-  };
 }
-
-/** Drizzle's table of applied migrations: its migrator creates it and adds one row for each. */
-const MIGRATIONS_TABLE = "__drizzle_migrations";
 
 /** How many migrations the database has applied; none before Drizzle creates its table. */
 function countAppliedMigrations<TSchema extends Record<string, unknown>>(db: Db<TSchema>): number {

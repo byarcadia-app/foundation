@@ -764,7 +764,6 @@
         "packages/database/README.md#setup",
         "packages/database/README.md#errors",
         "packages/database/skills/byarcadia-app-database/references/queries.md",
-        "packages/database/skills/byarcadia-app-database/references/wipe.md",
         "packages/database/skills/byarcadia-app-database/references/lint.md",
         "packages/database/skills/byarcadia-app-database/references/drizzle-studio.md",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
@@ -803,6 +802,17 @@
       "docs": [
         "packages/database/skills/byarcadia-app-database/references/migration-gate.md",
         "packages/database/README.md#errors",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
+      ]
+    },
+    {
+      "id": "database-wipe",
+      "name": "wipeDatabase",
+      "group": "database",
+      "summary": "Empties every table but the applied migrations in one transaction, reseeds, then clears the bytes from file and WAL",
+      "code": ["packages/database/src/wipe"],
+      "docs": [
+        "packages/database/skills/byarcadia-app-database/references/wipe.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
