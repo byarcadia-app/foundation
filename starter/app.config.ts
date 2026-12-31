@@ -37,7 +37,8 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
-    "expo-router",
+    // Without it any link to `_sitemap` opens the router's own page, which ends a Release build.
+    ["expo-router", { sitemap: false }],
     ["expo-localization", { supportedLocales: { ios: ["en", "de", "pl"] } }],
     // Uploads source maps and dSYMs from Release builds with `SENTRY_AUTH_TOKEN`; a build without one
     // fails unless `SENTRY_DISABLE_AUTO_UPLOAD` or `SENTRY_ALLOW_FAILURE` is true.

@@ -46,8 +46,21 @@ Reviewers that each invent their own bring back a different idea per language.
 Do this once, here: a reviewer then checks against the code only what its Locale promises beyond the
 source.
 
-Done when each promise reads true, false or not provable, with the `file:line` that shows it, and
-each false one has its replacement.
+A **privacy promise** says what the app keeps, sends or leaves out about the person. One about what
+the phone or a vendor never does reads false, not merely unprovable: iOS and the SDKs add data of
+their own. Its replacement says what the app itself does, by [`words.md`](words.md).
+
+A privacy promise stands in more than one place, and a change to one is a search through all of
+them, those outside the surfaces under review too:
+
+- the app's privacy screen and its introduction;
+- the App Store description;
+- the App Privacy answers, in `store/review/app-privacy.md` and as published in App Store Connect;
+- the Privacy Policy and the landing page of the app's site, which the app's repository does not hold.
+
+Done when each promise reads true, false or not provable, with the `file:line` that shows it, each
+false one has its replacement, and each privacy promise that is false or changing has the list of
+the places that hold it.
 
 ## 3. The product, in the source language
 
@@ -113,6 +126,8 @@ Across the Locales:
 - Where two Locales draw one string, their rows say that they are applied together.
 - Where the same words stand in more places, such as a Board, another surface or a product doc, the
   row's "where" names each one, a Locale outside the review included, so the dev agrees to them all.
+- A row that changes a privacy promise names every place of step 2 that holds it, in the same words
+  or in others.
 
 Done when every row is checked and every defect of the source has been looked for in each Locale.
 
@@ -162,7 +177,9 @@ Change each agreed row, in every place its "where" names, and nothing else:
 - **a text the app has no place for yet**: add its key in every language and show it where the row
   says. One that changes the layout of a screen is a ticket;
 - **a word the dev settled**: offer to add it to the app's `GLOSSARY.md`, or to its message when it is
-  about the voice, so the next review holds to it.
+  about the voice, so the next review holds to it;
+- **a privacy promise**: the App Privacy answers in App Store Connect and the site are the dev's. Give
+  them the text for each, and ask them to run `/byarcadia-app-website-sync` in the site's repository.
 
 Then review the [texts that waited](#texts-that-wait).
 

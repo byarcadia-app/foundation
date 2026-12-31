@@ -119,7 +119,7 @@ All three follow one set of rules,
 - every Locale the app or its listing ships, each read by an agent of its own against the source
   language and the app's glossary, by [`reviewer.md`](skills/byarcadia-app-copy/references/reviewer.md);
 - spelling, natural wording, one word for one thing, clarity, tone, and length where space is short;
-- each text that promises what the app does not do;
+- each text that promises what the app does not do, and each place a privacy promise stands;
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
 
@@ -193,6 +193,7 @@ their advice clashes with this one's, the rules win:
 - `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
+- the router's sitemap is off, and a `+not-found` route leads to the first screen;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;

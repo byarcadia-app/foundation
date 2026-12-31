@@ -8,6 +8,10 @@ message and its own voice, stands in its `docs/product/message.md`.
 - **True.** A text says only what the app does today, or, for a part not built yet, what its spec
   says. A fact, a number or a promise comes from the spec, the code or the prices file. A missing
   one is a question to the dev.
+- **A privacy promise says what the app itself does.** "The app adds no notes to an error report",
+  never "no error report holds your notes": iOS writes the message of a crash, which can quote the
+  name of a file, and an SDK adds data of its own, so the app's code cannot bear out what a report
+  never holds. It holds for every text, the listing included.
 - **Plain.** The words the person would use for the thing, not the app's inside words or the
   developer's view of it.
 - **To one person, as "you"**, informal in a language that has the choice.
@@ -50,7 +54,9 @@ empty field.
 - **One fact stands once.** A title, a status line and a row do not repeat each other.
 - **A default name or heading is a fact the app knows**, never a guess at what happened. It leaves out
   the date and hour shown beside it, and tells this item from the next.
-- **A placeholder names the field**, or gives an example any person could have.
+- **A placeholder names the field**, or gives an example any person could have. The one exception is
+  a title field the person emptied, which shows the title the app composed, by "A list of saved
+  items" of `byarcadia-app-design`.
 - **An optional field stands without a line that explains or excuses it**: it is optional because
   nothing asks for it.
 

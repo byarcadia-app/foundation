@@ -16,7 +16,7 @@ The data stays on the device. The stack has no sync, no backend and no CRDT, and
 
 ## Consequences
 
-- The app opens the database once, with `openDatabaseSync`, and hands the connection to the Package, because expo-sqlite's own peer is all of `expo` (ADR 0007). `anti-slop` bans opening it anywhere else.
+- The app opens the database once, with `openDatabaseSync`, in a function it hands to the Package, so a file that does not open reaches the migration gate rather than a throw as the app loads. The Package also takes a connection the app has opened, and then throws. It imports no expo-sqlite, whose own peer is all of `expo` (ADR 0007). `anti-slop` bans opening the database anywhere else.
 - `database` declares `drizzle-orm` and `@tanstack/react-query` peers. It builds the QueryClient options, `networkMode: "always"` among them, and the app creates its `QueryClient` and renders `QueryClientProvider` itself.
 - The Package renders no UI. The migration gate hands its error to the app's `onError` and draws the app's `renderError`; the app hides its splash screen in `onError`, since a gate that renders nothing on failure leaves the native splash up.
 - `database` ships `wipeDatabase`, which empties the tables it finds in the file rather than a list the app keeps, so a new table is never left out. The app clears its `QueryClient` itself. A throw of the app's `reseed` reaches the caller, where ADR 0007 hands a callback's throw to `onError`: it rolls the wipe back.
