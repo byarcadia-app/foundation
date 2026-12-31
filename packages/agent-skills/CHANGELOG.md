@@ -1,5 +1,11 @@
 # @byarcadia-app/agent-skills
 
+## 0.11.0
+
+### Minor Changes
+
+- 014bc2b: `byarcadia-app-structure` says where a file goes inside a Module, `shared/` and `infra/<name>/`, one folder for each use case, and how to split a folder that has grown. Its checks need `@byarcadia-app/oxlint-config` 0.10.0. Run the skills sync after the bump.
+
 ## 0.10.1
 
 ### Patch Changes
