@@ -57,7 +57,10 @@ const savingsPercentage = (
     return undefined;
   }
 
-  return Math.floor(((price - cheaper) / price) * 100);
+  const percentage = ((price - cheaper) / price) * 100;
+
+  // From 4 to 3.2 divides to 19.999999999999996. Six decimals drop that noise and keep a real 19.9996.
+  return Math.floor(Number(percentage.toFixed(6)));
 };
 
 const findPackage = (

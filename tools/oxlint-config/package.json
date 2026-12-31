@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/oxlint-config",
-  "version": "0.9.0",
+  "version": "0.11.1",
   "description": "oxlint preset for Expo apps: the categories and rules byArcadia's apps share.",
   "keywords": [
     "expo",
@@ -19,6 +19,7 @@
     "directory": "tools/oxlint-config"
   },
   "files": [
+    "CHANGELOG.md",
     "dist"
   ],
   "type": "module",

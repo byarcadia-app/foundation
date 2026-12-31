@@ -36,7 +36,8 @@ Read `sim help scripting` first. Metro runs, and the app is the development buil
 
 1. Bring the app to where the path starts. For the first start that is a fresh install:
    `sim settings clear-app-state <bundle id>` and `sim settings reset-keychain clear`, since the first
-   leaves the keychain alone. The first also brings the Tools button back: hide it again.
+   leaves the keychain alone. The first also brings the Tools button back: hide it again, by
+   [`simulator.md`](simulator.md#the-development-client).
 2. Drive the path once without recording, to learn its steps.
 3. Record it, one step at a time, and stop at the first that fails:
 
@@ -83,7 +84,12 @@ On the smallest iPhone, in the language they were recorded in, at the default te
 sim close   # your own session holds the simulator; with none open it answers SESSION_NOT_FOUND
 sim settings clear-app-state <bundle id>
 sim settings reset-keychain clear
-xcrun simctl spawn <udid> defaults write <bundle id> EXDevMenuShowFloatingActionButton -bool false
+```
+
+The wiped app shows the Tools button again: hide it by
+[`simulator.md`](simulator.md#the-development-client) before you go on.
+
+```sh
 sim test flows/first-start.ad flows/main-task.ad flows/purchase.ad flows/settings.ad --artifacts-dir <a folder outside the repository>
 ```
 

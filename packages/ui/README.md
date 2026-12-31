@@ -66,12 +66,13 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | --- | --- | --- |
 | `UiProviders`, `UiProvider` | Nest the root's providers, or hand the app's modules in. | [root] |
 | `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
+| `SheetFrame` | Frames a native sheet, as tall as its content or filled by its child. | [sheet] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
 | `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useBarMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
 | `screenContentClasses` | Holds screen content classes. | [layout] |
 | `useScreenScroll` | Feeds scroll to the header. | [layout] |
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
-| `ScrollHeader` | Blurs a header over content. | [layout] |
+| `ScrollHeader` | Blurs or fades content under a header. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
 | `ScreenState`, `QueryScreenState` | Draw a Screen State, or pick one from a query. | [state] |
 | `IconButton`, `CapsuleButton`, `GlassChromeDisc` | Draw a glass icon button, word button or bare disc. | [btn] |
@@ -80,12 +81,12 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `Button` | Adds a haptic to a button. | [btn] |
 | `BackHeader` | Draws a screen's back row. | [btn] |
 | `goBackOrHome`, `useGoBackOrHome` | Go back, or home; the hook binds the router. | [btn] |
-| `useAlerts`, `showNotice`, `showDestructiveConfirm` | Show notices and destructive confirms. | [alert] |
+| `useAlerts`, `showNotice`, `showConfirm`, `showDestructiveConfirm` | Show notices and confirms, plain or destructive. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast`, `UNDO_MS` | Offer to undo a removal, for a set time. | [alert] |
 | `FirstRunGate` | Routes a first run. | [alert] |
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
-| `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors`. | [set] |
+| `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors` and `onColors`. | [set] |
 | `SettingsSheet`, `SettingsTitle`, `settingsContentClasses`, `SheetBand` | Frame a page sheet: screen, large title, content classes and header band. | [set] |
 | `useSheetTitle`, `useLargeTitle` | Fade a title into the band; give a large title's props. | [set] |
 | `HelpSection` | Draws Rate, Share and Contact rows, with `classNames`. | [set] |
@@ -110,6 +111,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
+[sheet]: skills/byarcadia-app-ui/references/sheet-frame.md
 [opts]: skills/byarcadia-app-ui/references/native-options.md
 [state]: skills/byarcadia-app-ui/references/screen-states.md
 [btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
@@ -183,8 +185,8 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
   `arc-colors.ts`.
 - Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
   `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
-- New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
-  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange` and motions.
+- New to Foundation: `CapsuleButton`, `SheetFrame`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
+  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange`, `headerEdge` and motions.
 
 ## License
 

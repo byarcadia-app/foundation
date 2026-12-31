@@ -1,8 +1,8 @@
 # @byarcadia-app/catalog-check
 
 The Gate's step that holds the pnpm catalogs and Dependabot's ignores to the repository's policy:
-which versions the units and the [Starter](../../GLOSSARY.md) install, and which updates may move
-them. The policy covers the whole repository, not bundling, so it has a Tool of its own.
+which versions the units and the [Starter](../../GLOSSARY.md) install, which updates may move
+them, and that each published unit ships its changelog. The policy covers the whole repository, not bundling, so it has a Tool of its own.
 
 The Tool is private and never packed: `pnpm catalog-check` runs `src/cli.ts` with Node, which strips
 the types.
@@ -47,6 +47,8 @@ exits 2) and writes nothing. A line it cannot parse, such as a peer range of ano
 - Each catalog version lies in every peer range of a Package or Tool that names it.
 - No Package lists `analytics`, `error-reporting` or `storage` in `dependencies` or
   `peerDependencies` ([ADR 0007](../../docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md)).
+- The `files` of each public Package and Tool lists `CHANGELOG.md`, so an app reads the breaks of a
+  bump in `node_modules`.
 - Every version in the manifest of the root, a Package or a Tool is exact, `workspace:` or
   `catalog:`, and every version in a named catalog is exact.
 - A pin that follows Vite+ is the version the installed `vite-plus` depends on. A pin follows Vite+

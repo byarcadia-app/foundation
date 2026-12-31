@@ -1,5 +1,39 @@
 # @byarcadia-app/scripts
 
+## 0.12.1
+
+### Patch Changes
+
+- fbf1d4b: The tarball ships `CHANGELOG.md`, so the breaks of a bump read in `node_modules`.
+
+## 0.12.0
+
+### Minor Changes
+
+- 7370412: **Breaking:** `store pricing` fails on an offer, a prices file with `fullPrice`, when it and the
+  full price's file carry different `priceLevels`, when either names no `inAppPurchase`, or when both
+  name the same one. Give the two files the same `priceLevels`, and each its own in-app purchase:
+
+  ```diff
+    // store/pricing/prices.json, the full price
+  + "inAppPurchase": "1111111111",
+    "priceLevels": { "anchor": "POL", "floor": 0.3, "keepAbove": 0.9, ... }
+
+    // store/pricing/offer.json
+  + "inAppPurchase": "2222222222",
+  - "priceLevels": { "anchor": "POL", "floor": 0.4, "keepAbove": 0.9, ... }
+  + "priceLevels": { "anchor": "POL", "floor": 0.3, "keepAbove": 0.9, ... }
+  ```
+
+## 0.11.3
+
+### Patch Changes
+
+- ccfa294: `store shots-export` takes a runtime cache filled from today's `list_files` reply, which names
+  `artifact-type/dc-runtime.js` in `of_type_paths_and_bytes` with its byte count and no `sha256`. It
+  refused every such cache. A runtime of another size is still refused, and a reply that does not name
+  it says so. Nothing breaks: a saved reply that gives the runtime's `sha256` works as before.
+
 ## 0.11.2
 
 ### Patch Changes

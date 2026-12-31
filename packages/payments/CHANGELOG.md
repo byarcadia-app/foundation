@@ -1,5 +1,12 @@
 # @byarcadia-app/payments
 
+## 0.10.1
+
+### Patch Changes
+
+- 0b7e688: `useOfferings` gives an exact saving its whole number: from 4 to 3.2, `annualDiscountPercentage`, `rescueOffsetDiscountPercentage` and `rescueLifetimeDiscountPercentage` are 20, where 0.10.0 gives 19. A saving of 19.9% stays 19. An app that shows an offer from a least saving, such as 20%, shows it for prices that save exactly that. Nothing breaks: no export changes.
+- 0b7e688: `onPurchaseApproved` runs for an Ask to Buy approval that comes after a restore found nothing, or after another purchase completed without the entitlement. In 0.10.0 either one drops the wait: the approval turns `isPro` true and the callback stays silent. A restore or a purchase that grants the entitlement first still answers the person, with no callback. Nothing breaks: no export changes.
+
 ## 0.10.0
 
 ### Minor Changes

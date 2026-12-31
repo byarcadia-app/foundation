@@ -259,12 +259,14 @@
       "code": [
         "packages/error-reporting/src/sentry-options/sentry-options.ts",
         "packages/error-reporting/src/sentry-options/scrub.ts",
+        "packages/error-reporting/src/sentry-options/native-scope.ts",
         "packages/error-reporting/src/sentry-options/shared-user.ts"
       ],
       "docs": [
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#createsentryoptions",
         "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-shared-user",
-        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub"
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#the-scrub",
+        "packages/error-reporting/skills/byarcadia-app-error-reporting/references/sentry-options.md#what-a-native-crash-carries"
       ]
     },
     {
@@ -308,7 +310,7 @@
       "id": "storage-skill",
       "name": "The storage Package skill",
       "group": "storage",
-      "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, migration; README parts copied",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, entry schemas, deletion, migration; README parts copied",
       "code": ["packages/storage/skills"],
       "docs": [
         "packages/storage/README.md#agent-skill",
@@ -325,6 +327,17 @@
       "docs": [
         "packages/storage/skills/byarcadia-app-storage/references/registry.md#createstorage",
         "packages/storage/skills/byarcadia-app-storage/references/registry.md#reading-and-writing"
+      ]
+    },
+    {
+      "id": "storage-deletion",
+      "name": "createDeletion",
+      "group": "storage",
+      "summary": "Deletes all of the person's data in the app's order, marked so that the next launch finishes one a quit cut short",
+      "code": ["packages/storage/src/deletion"],
+      "docs": [
+        "packages/storage/skills/byarcadia-app-storage/references/deletion.md",
+        "docs/adr/0018-an-app-keeps-its-stored-values-in-one-registry.md"
       ]
     },
     {
@@ -685,9 +698,20 @@
       "name": "The Layer overrides",
       "group": "oxlint-config",
       "summary": "The ./layers export: an app's map of its src/ Layers as no-restricted-imports overrides, and the ban on export *",
-      "code": ["tools/oxlint-config/src/layers.ts"],
+      "code": ["tools/oxlint-config/src/layers.ts", "tools/oxlint-config/src/relative.ts"],
       "docs": [
         "tools/oxlint-config/README.md#the-layers-layers",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
+    },
+    {
+      "id": "oxlint-config-folders",
+      "name": "The folder check",
+      "group": "oxlint-config",
+      "summary": "folderProblems of ./testing: topic folders, none named for a kind of file, and 15 files beside each other at most",
+      "code": ["tools/oxlint-config/src/folders.ts"],
+      "docs": [
+        "tools/oxlint-config/README.md#the-folders-of-src-folderproblems",
         "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
@@ -707,7 +731,7 @@
       "id": "catalog-check-tool",
       "name": "catalog-check Tool",
       "group": "catalog-check",
-      "summary": "The Gate's step that fails on a breach of the pnpm catalog or Dependabot policy",
+      "summary": "The Gate's step that fails on a broken catalog or Dependabot policy, or a published unit with no changelog",
       "code": ["tools/catalog-check"],
       "docs": [
         "tools/catalog-check/README.md#usage",
@@ -751,7 +775,6 @@
         "packages/database/README.md#setup",
         "packages/database/README.md#errors",
         "packages/database/skills/byarcadia-app-database/references/queries.md",
-        "packages/database/skills/byarcadia-app-database/references/wipe.md",
         "packages/database/skills/byarcadia-app-database/references/lint.md",
         "packages/database/skills/byarcadia-app-database/references/drizzle-studio.md",
         "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
@@ -790,6 +813,17 @@
       "docs": [
         "packages/database/skills/byarcadia-app-database/references/migration-gate.md",
         "packages/database/README.md#errors",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
+      ]
+    },
+    {
+      "id": "database-wipe",
+      "name": "wipeDatabase",
+      "group": "database",
+      "summary": "Empties every table but the applied migrations in one transaction, reseeds, then clears the bytes from file and WAL",
+      "code": ["packages/database/src/wipe"],
+      "docs": [
+        "packages/database/skills/byarcadia-app-database/references/wipe.md",
         "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md"
       ]
     },
@@ -1063,9 +1097,9 @@
     },
     {
       "id": "ui-alerts",
-      "name": "showNotice, showDestructiveConfirm and useAlerts",
+      "name": "showNotice, showConfirm, showDestructiveConfirm and useAlerts",
       "group": "ui",
-      "summary": "The system's notice and destructive-confirm alerts, with button labels from the app through UiProvider",
+      "summary": "The system's notice, confirm and destructive-confirm alerts, with button labels from the app through UiProvider",
       "code": ["packages/ui/src/feedback/alerts.ts"],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/alerts-and-writes.md#alerts"]
     },
@@ -1254,7 +1288,10 @@
         "packages/ui/src/screen/screen-layout.tsx",
         "packages/ui/src/screen/screen-layout.types.ts",
         "packages/ui/src/screen/screen-scroll.ts",
+        "packages/ui/src/screen/screen-footer.tsx",
         "packages/ui/src/screen/footer-layer.tsx",
+        "packages/ui/src/screen/ground-fade.ts",
+        "packages/ui/src/screen/screen-ground.ts",
         "packages/ui/src/screen/scroll-fade.tsx",
         "packages/ui/src/screen/use-keyboard-block.ts",
         "packages/ui/src/screen/header-scroll.ts",
@@ -1268,11 +1305,23 @@
       ]
     },
     {
+      "id": "ui-sheet-frame",
+      "name": "SheetFrame",
+      "group": "ui",
+      "summary": "A native sheet's frame: side insets, and for one as tall as its content a height cap, a bar's room and a footer",
+      "code": ["packages/ui/src/screen/sheet-frame.tsx", "packages/ui/src/screen/fitted-sheet.ts"],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/sheet-frame.md#sheetframe"]
+    },
+    {
       "id": "ui-scroll-header",
       "name": "ScrollHeader",
       "group": "ui",
       "summary": "A floating header's blur band that fades in as content scrolls under it, with a title that arrives with it",
-      "code": ["packages/ui/src/screen/scroll-header.tsx"],
+      "code": [
+        "packages/ui/src/screen/scroll-header.tsx",
+        "packages/ui/src/screen/soft-edge.tsx",
+        "packages/ui/src/screen/title-clearance.ts"
+      ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#scrollheader"]
     },
     {
@@ -1402,6 +1451,17 @@
         "packages/agent-skills/README.md#install",
         "packages/agent-skills/README.md#setup",
         "docs/adr/0004-dependencies-wait-seven-days-and-are-pinned-exactly.md"
+      ]
+    },
+    {
+      "id": "agent-skills-structure",
+      "name": "The byarcadia-app-structure skill",
+      "group": "agent-skills",
+      "summary": "Where a file goes inside a Module, shared/ and infra/, and how to split a folder that has grown by topic",
+      "code": ["packages/agent-skills/skills/byarcadia-app-structure"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-structure",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
       ]
     },
     {

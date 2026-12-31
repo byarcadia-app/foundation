@@ -91,6 +91,16 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return twMerge(classes.filter(Boolean).join(" "));
 }
 
+/** HeroUI's `colorKit` over colours a test writes as a name, or as `name/alpha`. */
+export const colorKit = {
+  getAlpha: (color: string): number => Number(color.split("/")[1] ?? 1),
+  setAlpha: (color: string, alpha: number): { hex: () => string } => ({
+    hex: () => (alpha === 1 ? nameOf(color) : `${nameOf(color)}/${alpha}`),
+  }),
+};
+
+const nameOf = (color: string): string => color.replace(/\/.*/u, "");
+
 export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["animation"] };
 
 /** The props of every HeroUI `PressableFeedback` rendered, in order. */
@@ -180,13 +190,18 @@ type ListGroupItemProps = {
   children?: ReactNode;
   className?: string;
   onPress?: () => void;
-  accessibilityRole?: "button" | "link" | "switch";
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityState?: { checked?: boolean };
+  disabled?: boolean;
+  testID?: string;
 };
 
-/** HeroUI's `ListGroup.Item`: a pressable row that keeps its role, label, hint and checked state. */
+/**
+ * HeroUI's `ListGroup.Item`: a pressable row that keeps its role, label, hint, checked state and
+ * `testID`. A disabled one takes no press and says so, as React Native's `Pressable` does.
+ */
 function ListGroupItem({
   children,
   className,
@@ -195,16 +210,24 @@ function ListGroupItem({
   accessibilityLabel,
   accessibilityHint,
   accessibilityState,
+  disabled,
+  testID,
 }: ListGroupItemProps): ReactElement {
   return (
     <div
       role={accessibilityRole}
+      data-testid={testID}
       className={className}
       aria-label={accessibilityLabel}
       aria-description={accessibilityHint}
       aria-checked={accessibilityState?.checked}
+      aria-disabled={disabled}
       tabIndex={0}
-      onClick={onPress}>
+      onClick={() => {
+        if (disabled !== true) {
+          onPress?.();
+        }
+      }}>
       {children}
     </div>
   );

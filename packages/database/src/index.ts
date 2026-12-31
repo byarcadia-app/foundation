@@ -9,3 +9,4 @@ export type {
 } from "./migration-gate/migration-gate.tsx";
 export { queryClientOptions } from "./query-client/query-client-options.ts";
 export { useAppStateFocus } from "./query-client/use-app-state-focus.ts";
+export { wipeDatabase, type WipeOptions } from "./wipe/wipe-database.ts";

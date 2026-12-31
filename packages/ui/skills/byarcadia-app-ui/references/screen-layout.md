@@ -137,7 +137,7 @@ under the system UI.
 - A gutter adds to the side inset. The shape's gutter, and a gutter an app passes in
   `contentContainerClassName` or `footerClassName`, such as `px-6`, are padding inside the margin:
   the content starts 24 pt inside the inset, not 24 pt from the screen's edge. An app passes a
-  gutter, never a side inset of its own.
+  gutter, never a side inset.
 - `pager`'s content takes no side inset, so its pages run edge to edge. Each `step` page takes it.
 - The content's margin lands on the scaffold's content container, so its scroll view still runs to
   the screen's edges and a drag beside the content still scrolls. Under `scrolls={false}` it lands
@@ -158,9 +158,9 @@ under the system UI.
     the window's height less the sheet's height and the bottom inset, or the keyboard while it is up,
     which lifts a fitted sheet. A device that insets both sides, such as an iPhone on its side, has
     no such column, and its sheets take their overlap whatever their height.
-  - Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
+  - Only `padding="sheet"` and `SheetFrame` do this: every other shape takes the window's insets, so a screen in a
     page sheet takes `sheet`.
-- On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
+- An iPhone in portrait has no side inset, so no margin.
 
 ### Scrolling
 
@@ -183,6 +183,7 @@ content's offset, for a header of the app's own that reacts to it.
 | key                              | what the child scroll view does with it                                 |
 | -------------------------------- | ----------------------------------------------------------------------- |
 | `onScroll`                       | a Reanimated handler, so the child is an `Animated` list or scroll view |
+| `onLayout`                       | returns the offset to rest as another scroll view mounts                |
 | `contentContainerStyle`          | reserves a floating header's height and the side insets                 |
 | `contentContainerClassName`      | the shape's padding and the layout's `contentContainerClassName`        |
 | `contentInsetAdjustmentBehavior` | `"automatic"` under a native header, `"never"` elsewhere                |
@@ -191,7 +192,21 @@ content's offset, for a header of the app's own that reacts to it.
 
 `contentContainerStyle` is `undefined` with nothing to reserve, so a floating header's first frame
 keeps the shape's top inset. A child that sets one of these keys itself merges its value in after
-the spread. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+the spread, and one with its own `onLayout` calls both:
+
+```tsx
+<Animated.FlatList
+  {...scroll}
+  onLayout={(event) => {
+    scroll.onLayout(event);
+    measureList(event);
+  }}
+/>
+```
+
+A scroll view that takes another's place, such as a list after its Screen State, sends no
+`onScroll`: its first layout returns the offset and `scrollOffset` to 0, but under a native header,
+where iOS owns it. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
 
 ```tsx
 function Licences() {
@@ -238,7 +253,7 @@ const termTop = useRef<number | null>(null);
 the background at one edge. The background is full at the edge and clear `height` points inwards.
 It draws the Uniwind gradient from the `--background` token, so it follows light and dark with no
 `react-native-svg`, and it takes no touch. It is absolutely positioned on its parent's edge, so the
-parent is positioned; `className` merges after its own classes. `ScreenLayout`'s footer fade is one.
+parent is positioned; `className` merges after its own classes.
 
 ```tsx
 <View className="flex-1">
@@ -250,8 +265,8 @@ parent is positioned; `className` merges after its own classes. `ScreenLayout`'s
 ### ScrollHeader
 
 `<ScrollHeader title onTitlePress>` is the header of a floating `ScreenLayout`. It is a blur band
-that fades in as content scrolls under it, with a hairline at its foot, and a title that arrives
-with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
+that fades in as content scrolls under it, with a hairline at its foot or, by `headerEdge`, a
+[soft edge](providers.md#the-edge-of-the-headers), and a title that arrives with the band. Its children are the row: a `BackHeader`, or the screen's own buttons. A `plain`
 `IconButton` may stand in that row, on the band.
 
 ```tsx
@@ -283,6 +298,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 | `onTitlePress`            |         | makes the title a button; called after a `light` haptic              |
 | `onTitleArrivedChange`    |         | called with `true` as the title takes over, `false` as it gives back |
 | `titleArrivalOffset`      | `0`     | the scroll at which the title starts to arrive; with `title`         |
+| `headerEdge`              |         | `"hairline"` or `"soft"`; wins over `UiProvider`'s                   |
 
 - The band reads the content's scroll offset from the `ScreenLayout` around it, so the screen wires
   no `scrollOffset` for it.
@@ -315,13 +331,18 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 - As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
   `pressFeedback`.
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
-  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
-  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's
-  `font-semibold`, a weight on the active family, as HeroUI's own headings take it, so the title
-  has the face the app's HeroUI text has. It stays 60 pt clear of each edge, past a 44 pt button
-  and the 8 pt on either side of it. As a button its target is at least 44 pt.
-- The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
-  SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
+  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title. Its
+  `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's own headings
+  take it, so the title has the face the app's HeroUI text has. As a button its target is at least
+  44 pt.
+- The title keeps 60 pt from each edge, past a 44 pt button and 8 pt on either side. Where a view
+  of the row reaches further in, such as a second trailing button, both sides keep 8 pt from it.
+- The header reads the row as it renders, as the row resizes and as the title starts to arrive. A
+  view holding views that comes within 8 pt of the row's middle, or has over 48 pt to spare around
+  them, is layout. An empty view over 72 pt wide is a spacer. A text box that reaches the middle,
+  such as a `flex-1` label, leaves the title no room.
+- With `"hairline"` the band is expo-blur's `BlurView` at intensity 24, tinted with the scheme
+  Uniwind paints: the SDK's default follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.
 - Under Reduce Transparency the band is solid `bg-background`, live as the setting changes.
 - The band reaches the top of the screen: it climbs out of the top inset the layout pads the header
@@ -330,11 +351,7 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
   row stands clear of them.
 - Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
   ([Scrolling](#scrolling)).
-- The reveal distances, the title's font scale cap, the intensity and the hairline are fixed: a
-  screen sets none of them, only where the title starts to arrive.
-- Outside a floating `ScreenLayout` header, or with no `blur` in `UiProvider`, it throws on its first
-  render, and with a `titleArrivalOffset` that is not a finite number of points, 0 or more, on the
-  render that passes it ([Setup errors](#setup-errors)).
+- The reveal distances, the title's font scale cap and the blur's intensity are fixed.
 
 ### Setup errors
 
@@ -350,12 +367,14 @@ scrolls="child".` All four are errors for the developer, never shown to the pers
 ### The keyboard
 
 - The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
-  right on the keyboard.
+  right on the keyboard. The keyboard of height 0 that iOS announces as iPhone Duo folds lifts nothing.
 - The caret of a focused input stays 8 pt above the keyboard, or above the lifted footer and its
   24 pt fade.
 - On a scrolling screen with a footer, the content fades into the footer over its last 40 pt while
-  more scrolls below. While the keyboard is up, the footer stands on the background colour instead,
-  which fades in above it.
+  more scrolls below. While the keyboard is up, the footer stands on the background colour, which
+  fades in above it.
+- In a `sheet` both take the `className`'s colour, or `--color-overlay` without one. A sheet on
+  another colour passes it there, not in `contentStyle`.
 - keyboard-controller tracks only the caret. `keyboardBlock` takes a ref on the block that holds a
   field and what belongs to it, such as a link below it. As the keyboard opens, the scaffold
   scrolls that block whole into the band between the chrome and the lifted footer. Where the band

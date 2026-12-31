@@ -20,6 +20,9 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
 
 import { HeaderScrollContext } from "./header-scroll.ts";
+import { SoftEdge } from "./soft-edge.tsx";
+import type { HeaderEdge } from "./soft-edge.tsx";
+import { useTitleClearance } from "./title-clearance.ts";
 
 /**
  * The scroll over which the band reaches full opacity. Under `BackHeader`'s 8 pt foot, content
@@ -63,11 +66,13 @@ type ScrollHeaderTitleProps = {
 export type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 } & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never });
 
 /**
- * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
- * ended by a hairline, and a title that arrives with it over the row.
+ * The header of a floating `ScreenLayout`: a band that fades in as content scrolls under it, a blur
+ * ended by a hairline or a soft edge, and a title that arrives with it over the row.
  */
 export function ScrollHeader({
   title,
@@ -76,9 +81,12 @@ export function ScrollHeader({
   onTitlePress,
   onTitleArrivedChange,
   titleArrivalOffset = 0,
+  headerEdge,
   children,
 }: ScrollHeaderProps): ReactNode {
-  const { pressHaptics, BlurView, pressScale, onError } = useUi("ScrollHeader");
+  const ui = useUi("ScrollHeader");
+  const { pressHaptics, BlurView, pressScale, onError } = ui;
+  const isSoft = (headerEdge ?? ui.headerEdge) === "soft";
   const { dimClassName, dimProps } = usePressDim();
   const scroll = useContext(HeaderScrollContext);
   if (scroll === null) {
@@ -98,11 +106,12 @@ export function ScrollHeader({
     );
   }
 
-  const { offset, insets } = scroll;
+  const { offset, insets, screenClassName, groundToken } = scroll;
   const colorScheme = usePaintedScheme();
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
   const [hasTitleArrived, setHasTitleArrived] = useState(false);
+  const { rowRef, measureRow, clearance } = useTitleClearance();
   const toldArrived = useRef(false);
   const arrivalListener = useRef(onTitleArrivedChange);
 
@@ -111,6 +120,17 @@ export function ScrollHeader({
     (hasArrived, hadArrived) => {
       if (hasArrived !== hadArrived) {
         scheduleOnRN(setHasTitleArrived, hasArrived);
+      }
+    },
+  );
+
+  // A view of the row can add a button from its own state, which renders no header: read the row
+  // again before the title shows.
+  useAnimatedReaction(
+    () => offset.get() > titleArrivalOffset,
+    (isArriving, wasArriving) => {
+      if (isArriving && !wasArriving) {
+        scheduleOnRN(measureRow);
       }
     },
   );
@@ -185,27 +205,43 @@ export function ScrollHeader({
         pointerEvents="none"
         style={[{ ...FILL, top: -insets.top, left: -insets.left, right: -insets.right }, bandStyle]}
         testID="scroll-header-band">
-        {isTransparencyReduced ? (
-          <View className="flex-1 bg-background" testID="scroll-header-solid" />
+        {isSoft && !isTransparencyReduced ? (
+          <SoftEdge screenClassName={screenClassName} groundToken={groundToken} />
         ) : (
-          <BlurView intensity={BLUR_INTENSITY} tint={colorScheme} style={FILL} />
+          <>
+            {isTransparencyReduced ? (
+              <View className="flex-1 bg-background" testID="scroll-header-solid" />
+            ) : (
+              <BlurView intensity={BLUR_INTENSITY} tint={colorScheme} style={FILL} />
+            )}
+            <View
+              className="absolute inset-x-0 bottom-0 h-px bg-border"
+              testID="scroll-header-hairline"
+            />
+          </>
         )}
-        <View
-          className="absolute inset-x-0 bottom-0 h-px bg-border"
-          testID="scroll-header-hairline"
-        />
       </Animated.View>
 
-      {children}
+      <View ref={rowRef} onLayout={measureRow} pointerEvents="box-none" testID="scroll-header-row">
+        {children}
+      </View>
 
-      {/* Over the row, never in it: centred on the frame, and 60 pt clear of each edge, past a
-          44 pt button and the 8 pt on either side of it. */}
+      {/* Over the row, never in it: centred on the frame, and clear of each edge by 60 pt, past a
+          44 pt button and the 8 pt on either side of it, or by more where the row reaches further. */}
       {title === undefined ? null : (
         <Animated.View
           pointerEvents={hasTitleArrived ? "box-none" : "none"}
           accessibilityElementsHidden={!hasTitleArrived}
-          className="absolute inset-y-0 inset-x-15 items-center justify-center"
-          style={titleStyle}
+          className={
+            cn(
+              "absolute inset-y-0 items-center justify-center",
+              clearance === undefined && "inset-x-15",
+            ) || ""
+          }
+          style={[
+            clearance === undefined ? undefined : { left: clearance, right: clearance },
+            titleStyle,
+          ]}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
             titleText({ ...spokenTitle, ...titleId, accessibilityRole: "header" })

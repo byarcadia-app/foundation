@@ -41,16 +41,33 @@ const imports: readonly Import[] = [
   { file: "src/modules/print/up.ts", from: "../other", refused: "imports nothing" },
   { file: "src/modules/print/sneaky.ts", from: "./sub/../../x", refused: "imports nothing" },
   { file: "src/modules/print/own.ts", from: "./helper" },
+  { file: "src/modules/print/page/near.ts", from: "../helper" },
+  { file: "src/modules/print/page/near.ts", from: "../margin/inset" },
+  { file: "src/modules/print/page/up.ts", from: "../../other", refused: "imports nothing" },
+  { file: "src/modules/print/page/up.ts", from: "../../../infra/x", refused: "imports nothing" },
+  { file: "src/modules/print/page/up.ts", from: "../a/../../x", refused: "imports nothing" },
+  { file: "src/modules/print/page/app.ts", from: "@/infra/storage", refused: "imports nothing" },
+  { file: "src/modules/print/page/sdk.ts", from: "vendor-sdk", refused: "imported only in" },
+  { file: "src/modules/print/page/deep/up.ts", from: "../inset", refused: "imports nothing" },
   { file: "src/modules/print/sdk.ts", from: "vendor-sdk", refused: "imported only in" },
 ];
 
 describe("packageCandidateOverrides", () => {
-  it("scopes one override to each folder", () => {
+  it("scopes its overrides to each folder and the folders inside it", () => {
     expect(
-      packageCandidateOverrides({ folders: ["src/a/", "src/b/"], owners, docs }).map(
-        (override) => override.files,
-      ),
-    ).toEqual([["src/a/**"], ["src/b/**"]]);
+      packageCandidateOverrides({
+        folders: ["src/modules/a/", "src/modules/b/"],
+        owners,
+        docs,
+      }).map((override) => override.files),
+    ).toEqual([
+      ["src/modules/a/**"],
+      ["src/modules/a/*/**/*"],
+      ["src/modules/a/*/*/**/*"],
+      ["src/modules/b/**"],
+      ["src/modules/b/*/**/*"],
+      ["src/modules/b/*/*/**/*"],
+    ]);
   });
 
   it("throws on a folder without its trailing /", () => {
@@ -60,7 +77,7 @@ describe("packageCandidateOverrides", () => {
   });
 
   it("names the docs in its messages", () => {
-    const [override] = packageCandidateOverrides({ folders: ["src/a/"], owners, docs });
+    const [override] = packageCandidateOverrides({ folders: ["src/modules/a/"], owners, docs });
 
     expect(JSON.stringify(override)).toContain("(layers.md)");
   });

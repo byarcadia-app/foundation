@@ -42,13 +42,13 @@ never move one the app has.
 4. Add `drizzle.config.ts`, the Babel plugin, `withMigrations` in `metro.config.js` and the two
    scripts, as `references/migrations.md` shows. `withMigrations` goes inside the app's other Metro
    wrappers; Uniwind's `withUniwindConfig` stays the outermost. Run `pnpm db:generate`, and add `pnpm db:check` to the app's Gate.
-5. Create `src/db/client.ts`: the one `openDatabaseSync`, `createDatabase` over it, and the app's
-   `Db` type.
+5. Create `src/db/client.ts`: `createDatabase` over the one `openDatabaseSync`, and the app's `Db`
+   type.
 6. When the app ships default rows, add the seed's flag to the app's storage and write
    `src/db/seed.ts`. Its `run` deletes its own rows, named by fixed ids, then inserts them.
 7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`, as `references/migration-gate.md` shows. Its `onError` reports
-   through the app's error reporter and hides the splash screen on `"migrate"`; `renderError` is
-   the app's own screen. With `@byarcadia-app/error-reporting`, add `"migrate"` and `"seed"`, the Package's own names, to
+   through the app's error reporter and hides the splash screen on `"open"` and `"migrate"`; `renderError` is
+   the app's own screen. With `@byarcadia-app/error-reporting`, add `"open"`, `"migrate"` and `"seed"`, the Package's own names, to
    the app's list of operations.
 8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`, in
    `src/infra/query-client/index.ts`. Render `QueryClientProvider` in
@@ -90,8 +90,8 @@ pnpm expo install expo-sqlite
 
 ## Setup
 
-The app installs expo-sqlite, opens its database once and passes the connection in. The Package
-never imports expo-sqlite.
+The app installs expo-sqlite and passes `createDatabase` the function that opens its database, once.
+The Package never imports expo-sqlite.
 
 ```ts
 // src/db/client.ts
@@ -101,33 +101,60 @@ import { openDatabaseSync } from "expo-sqlite";
 import * as schema from "./schema";
 
 /** The app's one connection: import `db`, never call `openDatabaseSync` a second time. */
-export const sqlite = openDatabaseSync("my-app.db");
-
-export const db = createDatabase(sqlite, schema);
+export const db = createDatabase(() => openDatabaseSync("my-app.db"), schema);
 
 /** What every query function takes first. */
 export type AppDb = Db<typeof schema>;
 ```
 
-`createDatabase(connection, schema)` runs two pragmas on the connection and returns the database
+`createDatabase(open, schema)` opens the connection, runs two pragmas on it and returns the database
 Drizzle's expo-sqlite driver builds over it, with the schema for relational queries:
 
 - `PRAGMA foreign_keys = ON`. SQLite ships with foreign keys off; without it, an
   `onDelete: "cascade"` in the schema leaves the child rows behind.
 - `PRAGMA journal_mode = WAL`.
 
-It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the Package skill shows.
+That database frees the statement of each query once it has run. One made with `.prepare()` stays
+for its owner, who makes it once, as `references/queries.md` of the Package skill shows.
+
+A file that does not open throws nothing here, where a throw would stop the app as it loads:
+`MigrationGate` reports it and draws the error screen, as `references/migration-gate.md` of the
+Package skill shows. `createDatabase` also takes a connection the app has opened, and then throws.
+
+`db.$client` is the connection, for what takes it as it is, such as Drizzle Studio's bridge in
+development, which `references/drizzle-studio.md` of the Package skill shows.
 
 <!-- /README.md#setup -->
+
+<!-- README.md#errors -->
+
+## Errors
+
+The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
+both:
+
+| failure                                       | where it lands                                                                                                                                 | the app                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| a file that does not open                     | as a failed migration, with `"open"`; the migrations and the seed do not run                                                                   | reports it, hides its splash screen, renders its own screen, and never closes the connection |
+| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                                  |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                        |
+| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                     |
+| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                                                       |
+| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words                                               |
+| the wipe                                      | a throw at its caller: before its commit every row is there, after it the rows are gone and their bytes may be on the disk                     | reports it, tells the person that the deletion did not finish, and lets them run it again    |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`                                             |
+
+A report carries the Package's operation, `"open"`, `"migrate"` or `"seed"`, and the error.
+
+<!-- /README.md#errors -->
 
 ## References
 
 - [`references/migrations.md`](references/migrations.md): open it when the app adds its database or changes its schema.
-- [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate` or seeds default rows.
-- [`references/queries.md`](references/queries.md): open it when the app writes a query function or adds a table.
+- [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate`, seeds default rows or handles a database file that does not open.
+- [`references/queries.md`](references/queries.md): open it when the app writes a query function, runs a write often, calls `.prepare()` or adds a table.
 - [`references/reads.md`](references/reads.md): open it when the app creates its `QueryClient`, or reads or invalidates rows.
-- [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data.
+- [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data with `wipeDatabase`.
 - [`references/drizzle-studio.md`](references/drizzle-studio.md): open it when the app mounts Drizzle Studio.
 - [`references/lint.md`](references/lint.md): open it when the app turns on the database's lint rules.
 - [`references/testing.md`](references/testing.md): open it when the app tests a query function on `openTestDb`.

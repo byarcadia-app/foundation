@@ -9,11 +9,13 @@ A store image is an advertisement made of the real app. The set is drawn on one 
 `bascripts`, and seen by the dev before anything reaches App Store Connect. You take it as far as
 the plan of the upload; the dev approves the images and runs the upload.
 
-| set              | when                                 | size in px                                                    | file                                       |
-| ---------------- | ------------------------------------ | ------------------------------------------------------------- | ------------------------------------------ |
-| 6.9" screenshots | always                               | 1320 × 2868                                                   | `store/shots/<locale>/<NN>-<slug>.png`     |
-| universal asset  | always                               | 5244 × 2950                                                   | `store/shots/<locale>/universal.png`       |
-| iPhone Duo       | when the dev asks; it can come later | 2853 × 2007 or 2007 × 2853, one orientation for the whole set | `store/shots/<locale>/duo/<NN>-<slug>.png` |
+| set              | when                                 | file                                       |
+| ---------------- | ------------------------------------ | ------------------------------------------ |
+| 6.9" screenshots | always                               | `store/shots/<locale>/<NN>-<slug>.png`     |
+| universal asset  | always                               | `store/shots/<locale>/universal.png`       |
+| iPhone Duo       | when the dev asks; it can come later | `store/shots/<locale>/duo/<NN>-<slug>.png` |
+
+The size of each, in points and in pixels, is in [`references/board.md`](references/board.md#the-board).
 
 A first release can go out with no iPhone Duo set until Apple requires one. Apple's
 [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
@@ -139,7 +141,7 @@ Done when the dev has agreed to the table.
 ## 3. Draw the Board
 
 Draw every set in every Locale on the store Board, as
-[`references/board.md`](references/board.md) says: it holds the names, the sizes in points and what
+[`references/board.md`](references/board.md) says: it holds the names, the sizes and what
 the export refuses. Start with the source language and look at it as a thumbnail before you draw the
 others.
 

@@ -2,8 +2,13 @@ import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { brokenForeignKeys } from "#src/database/broken-foreign-keys.ts";
 import type { Db } from "#src/database/db.ts";
+import { openFailureOf } from "#src/database/failed-open.ts";
 import { FOREIGN_KEYS_OFF, FOREIGN_KEYS_ON } from "#src/database/pragmas.ts";
+import { toError } from "#src/database/to-error.ts";
+
+import { MIGRATIONS_TABLE } from "./migrations-table.ts";
 
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
 export type Migrations = Parameters<typeof migrate>[1];
@@ -32,19 +37,15 @@ export type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   migrations: Migrations;
   /**
    * Called once for each throw of a failed step, and for a foreign key the check finds broken after
-   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   * the migrations: the app reports it, and hides its splash screen on `"open"` and `"migrate"`.
    */
-  onError: (cause: unknown, context: { operation: "migrate" | "seed" }) => void;
-  /** The app's own screen for a failed migration. */
+  onError: (cause: unknown, context: { operation: "open" | "migrate" | "seed" }) => void;
+  /** The app's own screen for a file that did not open or a failed migration. */
   renderError: (error: Error) => ReactNode;
   /** Runs once, after the migrations, while its flag reads false. */
   seed?: Seed<TSchema>;
   children: ReactNode;
 };
-
-function toError(cause: unknown): Error {
-  return cause instanceof Error ? cause : new Error(String(cause));
-}
 
 /** What the foreign key check found: the keys whose rows name no row, or SQLite's throw. */
 type ForeignKeyCheck = { brokenKeys: string[] } | { failure: Error };
@@ -56,27 +57,12 @@ type ForeignKeyCheck = { brokenKeys: string[] } | { failure: Error };
 function checkForeignKeys<TSchema extends Record<string, unknown>>(
   db: Db<TSchema>,
 ): ForeignKeyCheck {
-  let rows: unknown[][];
   try {
-    rows = db.values("PRAGMA foreign_key_check");
+    return { brokenKeys: brokenForeignKeys(db) };
   } catch (cause) {
     return { failure: toError(cause) };
   }
-  const counts = new Map<string, number>();
-  for (const [table, , parent] of rows) {
-    const key = `${String(table)} → ${String(parent)}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-
-  return {
-    brokenKeys: [...counts].map(
-      ([key, count]) => `${key} (${count} ${count === 1 ? "row" : "rows"})`,
-    ),
-  };
 }
-
-/** Drizzle's table of applied migrations: its migrator creates it and adds one row for each. */
-const MIGRATIONS_TABLE = "__drizzle_migrations";
 
 /** How many migrations the database has applied; none before Drizzle creates its table. */
 function countAppliedMigrations<TSchema extends Record<string, unknown>>(db: Db<TSchema>): number {
@@ -117,12 +103,12 @@ async function migrateWithForeignKeysOff<TSchema extends Record<string, unknown>
 
 type MigrationState =
   | { status: "running" }
-  /** A migration that failed and rolled back: the gate draws the app's error screen. */
-  | { status: "failed"; error: Error }
+  /** The file did not open, or a migration rolled back: the gate draws the app's error screen. */
+  | { status: "failed"; operation: "open" | "migrate"; error: Error }
   /** The migrations ran; what the foreign key check found is reported, and the app opens. */
   | { status: "migrated"; check: ForeignKeyCheck };
 
-/** What the app's `onError` hears about the migrations, if anything. */
+/** What the app's `onError` hears about the open and the migrations, if anything. */
 function reportOf(state: MigrationState): Error | undefined {
   if (state.status === "failed") {
     return state.error;
@@ -143,11 +129,11 @@ function reportOf(state: MigrationState): Error | undefined {
 /** The app's `onError`, the same for every schema. */
 type OnError = MigrationGateProps<never>["onError"];
 
-/** Hands the app's `onError` what the migrations left to report, if anything. */
+/** Hands the app's `onError` what the open or the migrations left to report, if anything. */
 function report(state: MigrationState, onError: OnError): void {
   const error = reportOf(state);
   if (error !== undefined) {
-    onError(error, { operation: "migrate" });
+    onError(error, { operation: state.status === "failed" ? state.operation : "migrate" });
   }
 }
 
@@ -177,7 +163,8 @@ function runSeed<TSchema extends Record<string, unknown>>(
 
 /**
  * Holds the app's tree back until its migrations, and its seed, have run: it renders nothing while
- * they run, and the children once they are done. It renders no UI of its own.
+ * they run, and the children once they are done. Over a file that did not open it runs nothing and
+ * renders the app's error screen. It renders no UI of its own.
  */
 export function MigrationGate<TSchema extends Record<string, unknown>>({
   db,
@@ -187,7 +174,13 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   seed,
   children,
 }: MigrationGateProps<TSchema>): ReactNode {
-  const [migration, setMigration] = useState<MigrationState>({ status: "running" });
+  const [migration, setMigration] = useState<MigrationState>(() => {
+    const error = openFailureOf(db);
+
+    return error === undefined
+      ? { status: "running" }
+      : { status: "failed", operation: "open", error };
+  });
   // Read as the gate mounts: from the second launch on, the children render with the migrations.
   const [isSeeded] = useState(() => seed?.storage.read() ?? true);
   // The app's `onError` may be a new function at each render; a state is reported once.
@@ -209,7 +202,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
   }, []);
 
   useEffect(() => {
-    if (migrated.current) {
+    if (migrated.current || openFailureOf(db) !== undefined) {
       return;
     }
     migrated.current = true;
@@ -246,7 +239,7 @@ export function MigrationGate<TSchema extends Record<string, unknown>>({
         setMigration(state);
       },
       (cause: unknown) => {
-        setMigration({ status: "failed", error: toError(cause) });
+        setMigration({ status: "failed", operation: "migrate", error: toError(cause) });
       },
     );
   }, [db, migrations, isSeeded]);

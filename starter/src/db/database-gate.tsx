@@ -22,11 +22,11 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
         captureException(cause, { operation });
 
         // The gate renders the error screen in place of the children, so nothing in them hides it.
-        if (operation === "migrate") {
+        if (operation !== "seed") {
           void SplashScreen.hideAsync();
         }
       }}
-      // No retry: a second migration in the same session fails the same way.
+      // No retry and no reload: a second try fails the same way, and closing a damaged file changes it.
       renderError={() => (
         <CrashScreen
           title={i18n.t("database.error.title")}

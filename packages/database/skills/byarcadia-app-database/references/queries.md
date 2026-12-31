@@ -1,6 +1,12 @@
 # Query functions and new tables
 
-Part of the `byarcadia-app-database` skill. Read it to write a query function or to add a table.
+Part of the `byarcadia-app-database` skill. Read it to write a query function, to run a write on a timer or to add a table.
+
+## Contents
+
+- [Query functions](#query-functions)
+- [A query that repeats](#a-query-that-repeats)
+- [Add a table](#add-a-table)
 
 ## Query functions
 
@@ -70,6 +76,56 @@ export function replaceItemTags(db: AppDb, itemId: number, tagIds: readonly numb
   });
 }
 ```
+
+## A query that repeats
+
+A query frees its statement once it has run, or has thrown, and `db.transaction` frees its `begin`,
+`commit` and `rollback`. So a write on a timer, a sensor or each keystroke holds no memory, and a
+query function needs nothing more.
+
+A statement made with `.prepare()` saves SQLite from reading the same SQL again on each run. It may
+stay in memory until the connection closes, so the app prepares it once and keeps it, never on each
+run. The query function that prepares it returns the function that runs it:
+
+```ts
+// src/db/queries/samples.ts
+import { sql } from "drizzle-orm";
+
+import type { AppDb } from "../client";
+import { samples } from "../schema";
+
+/** Call it once: the statement stays for as long as the database is open. */
+export function prepareAddSample(db: AppDb): (value: number) => void {
+  const statement = db
+    .insert(samples)
+    .values({
+      value: sql.placeholder("value"),
+      createdAt: sql.placeholder("now"),
+      updatedAt: sql.placeholder("now"),
+    })
+    .prepare();
+
+  return (value) => {
+    statement.run({ value, now: new Date() });
+  };
+}
+```
+
+```ts
+// src/modules/recorder/record-sample.ts
+let addSample: ReturnType<typeof prepareAddSample> | undefined;
+
+export function recordSample(value: number): void {
+  addSample ??= prepareAddSample(db);
+  addSample(value);
+}
+```
+
+- What changes from run to run is a `sql.placeholder`. `$defaultFn` and `$onUpdate` run when the
+  statement is prepared, not when it runs: without a placeholder, each row gets the time stamp of
+  the first.
+- The first write prepares it, not the module: on a first launch the module loads before
+  `MigrationGate` creates the table, and SQLite refuses a statement on a table that is not there.
 
 ## Add a table
 

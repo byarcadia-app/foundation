@@ -1,5 +1,56 @@
 # @byarcadia-app/agent-skills
 
+## 0.12.0
+
+### Minor Changes
+
+- 9bf4600: `byarcadia-app-design` says how a list of saved items, the "…" menu and a swiped row work, that content fades out softly under every header (`headerEdge="soft"` of `@byarcadia-app/ui` 0.30.0), that a sheet's title stands on the row of its "×", that a form shown after an action ends with "Done", when the main screen leads with the app's mark and name, and what stands beside the counter of a free limit. `byarcadia-app-copy` says which texts earn a place on a screen. `byarcadia-app-stack-rules` takes every menu from iOS, `Stack.Toolbar.Menu` in a native bar and the `Menu` of `@expo/ui` elsewhere, in place of HeroUI's, and gives `collapsable={false}` to a late child of a gesture handler button until 3.5.0. An app that differs on purpose notes the exception in its design rules. Run the skills sync after the bump. Nothing breaks.
+
+## 0.11.3
+
+### Patch Changes
+
+- 9d3aa48: `SheetFrame` frames a native sheet, so an app writes no side inset, height cap or sheet footer of its
+  own. With `fits="content"` a form sheet is as tall as its content, scrolls past the tallest sheet and
+  ends above the keyboard, with its `footer` always in view. By default the frame fills the sheet and
+  the app's own scroll view stands clear of the side insets.
+
+  ```tsx
+  <SheetFrame fits="content" barHeight={useHeaderHeight()} footer={<SaveButton />}>
+    <NameField />
+  </SheetFrame>
+  ```
+
+  Nothing breaks. `byarcadia-app-stack-rules` names `SheetFrame` among the frames of a sheet.
+
+## 0.11.2
+
+### Patch Changes
+
+- a67214c: `byarcadia-app-stack-rules` loads before a package is installed or the app is run too, and `byarcadia-app-design` leaves the words on a screen to `byarcadia-app-copy`. The steps of `byarcadia-app-release`, the signing of a widget extension in `byarcadia-app-app-setup` and the simulator notes of `byarcadia-app-polish` stand in references of their own, so each skill opens only what the request needs. No rule changes. Nothing breaks.
+- d904a21: `byarcadia-app-structure` says that an app which adopts `folders.test.ts` late also lists `src/shared/` in `crowded`, with the number of its files outside a topic folder. Nothing breaks.
+
+## 0.11.1
+
+### Patch Changes
+
+- 0caa69b: `byarcadia-app-structure` says which Module holds a rule several Modules need, when a file two topics use stays in one of them, how a Module imports another Module and `shared/`, and which `@byarcadia-app/oxlint-config` lets topics import each other. A review of where files lie loads it too. Nothing breaks.
+
+## 0.11.0
+
+### Minor Changes
+
+- 014bc2b: `byarcadia-app-structure` says where a file goes inside a Module, `shared/` and `infra/<name>/`, one folder for each use case, and how to split a folder that has grown. Its checks need `@byarcadia-app/oxlint-config` 0.10.0. Run the skills sync after the bump.
+
+## 0.10.1
+
+### Patch Changes
+
+- 73e94aa: An app that `pnpm new-app` makes from this release with `--widgets` or `--live-activity` passes
+  `pnpm peers check`: the release holds `expo-router` at 58.0.33, the newest patch that takes the
+  `@expo/ui` which `expo-widgets` takes. In an app that has either and holds a later patch, pin
+  `expo-router` to 58.0.33 and have its Dependabot ignore it.
+
 ## 0.10.0
 
 ### Minor Changes

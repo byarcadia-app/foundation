@@ -16,6 +16,8 @@ The subcommands come from Daylight Arc's `scripts/mcp/setup.ts`, the `skills:syn
 Daylight Arc installs the Tool in place of them
 ([ADR 0013](../../docs/adr/0013-daylight-arc-is-the-source-app.md)).
 
+The tarball ships `CHANGELOG.md`, whose **Breaking:** entries say how to migrate between versions.
+
 ## Setup
 
 Install it as an exact dev dependency, and call it from the scripts of the app's `package.json`:
@@ -324,7 +326,8 @@ way, and the app's own price stays free. Only the prices by hand reach the store
 equalized price. A price with no price point at that amount is a refusal. `--confirm` replaces the
 whole schedule, so it writes every price by hand, from today. Each `asc` request gets 120 s
 unless `ASC_TIMEOUT` says otherwise, because a page of price points can take longer than `asc`'s
-default. `--offline` checks only the shape of the file. `store price-levels` derives its numbers.
+default. `--offline` checks the shape of the file, and for an offer
+[its tie](#an-offer-and-its-full-price). `store price-levels` derives its numbers.
 
 ### `bascripts store price-levels`
 
@@ -394,9 +397,10 @@ The full price's file does not name the offer, and a file with no `fullPrice` is
 
 - **The check.** `store pricing --offline --prices store/pricing/offer.json` fails on a price set by
   hand, the base territory's included, that is under the full price by less than
-  `minimumDiscount`, and on a territory only one of the two files sets. `--check` counts the same
-  findings and `--confirm` applies nothing while there is one. The app's Gate runs it beside the
-  full price's:
+  `minimumDiscount`, and on a territory only one of the two files sets. It also fails when the two
+  files carry different `priceLevels`, when either names no `inAppPurchase`, and when both name the
+  same one. `--check` counts the same findings and `--confirm` applies nothing while there is one.
+  The app's Gate runs it beside the full price's:
 
   ```json
   {
@@ -454,6 +458,11 @@ stays out of git. Fill it with the artifact file tools on the Canvas the app's
 1. `list_files`: save its reply as `.cache/canvas/files.json`.
 2. `read_file` with `paths: ["artifact-type/dc-runtime.js"]`: copy the file it saves to
    `.cache/canvas/artifact-type/dc-runtime.js`.
+
+The reply lists the Canvas's own files under `files`, each with its `sha256`, and the artifact type's
+larger files, the runtime among them, in the string `of_type_paths_and_bytes`, one `<path> <bytes>` a
+line. The export holds the runtime to that byte count, the one fact the reply gives about it, or to
+its `sha256` in a reply that lists it under `files`.
 
 Save `list_files` again after every import or publish of the Board. The Canvas, not the cache, is
 what the Board must equal.

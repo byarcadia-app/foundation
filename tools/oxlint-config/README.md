@@ -8,6 +8,8 @@ The base settings come from Grateful Me's `.oxlintrc.json` at
 `7093192f`,
 minus its anti-slop plugin and rules and its `ignorePatterns`. Grateful Me keeps its own copy.
 
+The tarball ships `CHANGELOG.md`, whose **Breaking:** entries say how to migrate between versions.
+
 ## Setup
 
 Install it as an exact dev dependency:
@@ -232,7 +234,9 @@ What the overrides refuse, each with a message that names `docs`:
 - A Layer imports a Layer above it, or a Layer its entry in `layers` does not list.
 - A path past a folder's `index.ts`, such as `@/modules/cities/lookup`, and one past the `index.ts` of
   an `enteredWhole` Layer. A `deepImports` file takes the paths it lists.
-- A relative import that leaves its folder in an entered Layer, climbs through a folder it climbs back
+- A relative import that leaves its folder in an entered Layer, from the folder's root or from a topic
+  folder inside it, such as `src/modules/playback/search/`. Topic folders go one level deep and import
+  each other by `../`. It is refused too when it climbs through a folder it climbs back
   out of, or reaches `src/` or another Layer by a path instead of `@/`.
 - A package of `owners` outside its folder.
 - The four import bans of [The five bans](#the-five-bans), in every file of every Layer: each
@@ -298,8 +302,8 @@ types. An oxlint that lacks a rule the preset names refuses the config with
 
 A Package candidate is a folder of `src/` that imports nothing from the app (foundation ADR 0013): the
 app passes what it needs through `create<Name>`. `packageCandidateOverrides` from `./layers` returns
-one override per folder that refuses `@/…` and any `../…` path, and holds the import bans and
-`ownerPatterns` too, since it replaces the Layers' whole `no-restricted-imports` rule. Put it after
+overrides for each folder that refuse `@/…` and any relative path that leaves the folder, and hold the import bans and
+`ownerPatterns` too, since they replace the Layers' whole `no-restricted-imports` rule. Put them after
 `layerOverrides`.
 
 ```ts
@@ -329,6 +333,33 @@ export default defineConfig({
   overrides: [...layers, ...slop.overrides],
 });
 ```
+
+## The folders of `src/`: `folderProblems`
+
+oxlint reads one file at a time and never sees a folder. `folderProblems({ root, crowded })` from
+`./testing` reads the folders of `src/modules/`, `src/infra/` and `src/shared/` under `root` and
+returns one line for each break of the layout of
+[ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md): a folder named for a kind of
+file, a folder inside a topic folder, an `index.ts` in a topic folder, a file of `shared/` outside
+one, and more than 15 files beside each other, tests aside.
+
+```ts
+// folders.test.ts
+import { folderProblems } from "@byarcadia-app/oxlint-config/testing";
+import { expect, it } from "vitest";
+
+it("lays out src/ by topic", () => {
+  expect(folderProblems({ root: import.meta.dirname })).toEqual([]);
+});
+```
+
+An app with folders it has yet to split lists each with its number of files, such as
+`crowded: { "src/modules/report/": 30 }`. The number only goes down: the test fails on one file more,
+and on a number that is too high.
+
+An app whose `shared/` still holds files outside a topic folder lists `src/shared/` the same way,
+with the number of those files, tests aside: `crowded: { "src/shared/": 12 }`. A topic folder of
+`shared/` still holds 15 files at most, or what the app lists for it.
 
 ## The layers test harness: `./testing`
 

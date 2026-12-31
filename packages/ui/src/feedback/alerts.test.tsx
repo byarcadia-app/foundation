@@ -61,6 +61,38 @@ describe("showDestructiveConfirm", () => {
   });
 });
 
+describe("showConfirm", () => {
+  test("shows a cancel button and a plain confirm that acts, with the labels it is given", async () => {
+    const { ui, shownAlerts } = await launchApp();
+    const onConfirm = vi.fn();
+
+    ui.showConfirm({ title: "Not saved", message: "No network", onConfirm }, alertLabels);
+    shownAlerts[0]?.buttons[1]?.onPress?.();
+
+    expect(shownAlerts[0]).toMatchObject({
+      title: "Not saved",
+      message: "No network",
+      buttons: [{ text: "Cancel", style: "cancel" }, { text: "Confirm" }],
+    });
+    expect(shownAlerts[0]?.buttons[1]?.style).toBeUndefined();
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  test("labels the buttons with dismissText and confirmText over the defaults", async () => {
+    const { ui, shownAlerts } = await launchApp();
+    const onDismiss = vi.fn();
+
+    ui.showConfirm(
+      { title: "Not saved", dismissText: "Not now", confirmText: "Try Again", onDismiss },
+      alertLabels,
+    );
+    shownAlerts[0]?.buttons[0]?.onPress?.();
+
+    expect(shownAlerts[0]?.buttons.map((button) => button.text)).toEqual(["Not now", "Try Again"]);
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
+});
+
 describe("useAlerts", () => {
   test("shows alerts with the labels UiProvider holds", async () => {
     const { ui, renderInApp, shownAlerts } = await launchApp();
@@ -68,6 +100,7 @@ describe("useAlerts", () => {
       const alerts = ui.useAlerts();
       alerts.showNotice({ title: "Hi" });
       alerts.showDestructiveConfirm({ title: "Sure?" });
+      alerts.showConfirm({ title: "Again?" });
       return null;
     };
 
@@ -75,6 +108,7 @@ describe("useAlerts", () => {
 
     expect(shownAlerts.map((alert) => alert.buttons.map((button) => button.text))).toEqual([
       ["Done"],
+      ["Cancel", "Confirm"],
       ["Cancel", "Confirm"],
     ]);
   });

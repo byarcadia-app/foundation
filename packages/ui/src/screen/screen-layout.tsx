@@ -1,9 +1,9 @@
 import { cn } from "heroui-native";
-import { useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
-import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,18 +11,19 @@ import { withUniwind } from "uniwind";
 
 import { useUi } from "#src/provider/ui-provider.tsx";
 
-import { FOOTER_FADE, FooterLayer } from "./footer-layer.tsx";
+import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
+import type { HeaderScroll } from "./header-scroll.ts";
+import { ScreenFooter, SheetFooter } from "./screen-footer.tsx";
+import { SHEET_GROUND } from "./screen-ground.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import type { ScreenScroll } from "./screen-scroll.ts";
-import { ScrollFade } from "./scroll-fade.tsx";
 import { useSideInsets } from "./side-insets.ts";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
 
-/** Third-party views: Uniwind's wrap turns each `{name}ClassName` into `{name}Style`. */
+/** A third-party view: Uniwind's wrap turns each `{name}ClassName` into `{name}Style`. */
 const StyledKeyboardAwareScrollView = withUniwind(KeyboardAwareScrollView);
-const StyledKeyboardStickyView = withUniwind(KeyboardStickyView);
 
 /**
  * One whole literal per axis, chosen by key and joined: `cn` cannot merge `*-safe-*` classes, and
@@ -257,6 +258,23 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     scrollOffset?.set(event.contentOffset.y);
   });
 
+  // A child scroll view mounts at rest and says so with no `onScroll`, only with its first layout.
+  const [childViews] = useState(() => new WeakSet());
+  const onChildLayout = useCallback(
+    ({ target }: LayoutChangeEvent) => {
+      // A resize repeats a view; under a native header iOS keeps the offset, whose rest is below 0.
+      if (!(target instanceof Object) || childViews.has(target)) {
+        return;
+      }
+      childViews.add(target);
+      if (!hasNativeHeader) {
+        scrollY.set(0);
+        scrollOffset?.set(0);
+      }
+    },
+    [childViews, hasNativeHeader, scrollY, scrollOffset],
+  );
+
   useImperativeHandle(
     ownScroll?.scrollRef,
     () => ({
@@ -277,9 +295,15 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     bottomCover: keyboardCover,
   });
 
-  const headerScroll = useMemo(
-    () => ({ offset: scrollY, insets: { top: headerTakesInset ? top : 0, ...sideInsets } }),
-    [scrollY, headerTakesInset, top, sideInsets],
+  const groundToken = padding === "sheet" ? SHEET_GROUND : "--color-background";
+  const headerScroll = useMemo<HeaderScroll>(
+    () => ({
+      offset: scrollY,
+      insets: { top: headerTakesInset ? top : 0, ...sideInsets },
+      screenClassName: className,
+      groundToken,
+    }),
+    [scrollY, headerTakesInset, top, sideInsets, className, groundToken],
   );
   const insetAdjustment = hasNativeHeader ? "automatic" : "never";
   // No `gap-6`, which would space a list's rows.
@@ -295,6 +319,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const childScroll = useMemo<ScreenScroll>(
     () => ({
       onScroll,
+      onLayout: onChildLayout,
       contentContainerStyle: contentStyle,
       contentContainerClassName: childContentClassName,
       contentInsetAdjustmentBehavior: insetAdjustment,
@@ -302,12 +327,31 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       ...(className === undefined ? {} : { className }),
       ...(testID === undefined ? {} : { testID }),
     }),
-    [onScroll, contentStyle, childContentClassName, insetAdjustment, footerRoom, className, testID],
+    [
+      onScroll,
+      onChildLayout,
+      contentStyle,
+      childContentClassName,
+      insetAdjustment,
+      footerRoom,
+      className,
+      testID,
+    ],
   );
 
   const onContentSizeChange = (width: number, height: number) => {
     contentHeight.set(height);
     ownScroll?.onContentSizeChange?.(width, height);
+  };
+
+  const footerProps = {
+    children: footer,
+    className: cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || "",
+    bottomInset: bottom,
+    sideInsets,
+    sideMargin,
+    remaining: hasScrollFade ? remaining : undefined,
+    onLayout: onFooterLayout,
   };
 
   return (
@@ -381,20 +425,10 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         </View>
       ) : null}
 
-      {hasFooter ? (
-        <StyledKeyboardStickyView
-          className={
-            cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || ""
-          }
-          style={sideMargin}
-          offset={{ opened: bottom }}
-          onLayout={onFooterLayout}>
-          {hasScrollFade ? <ScrollFade remaining={remaining} sideInsets={sideInsets} /> : null}
-          {/* Before the footer, so the footer paints over its own layer. */}
-          <FooterLayer sideInsets={sideInsets} />
-          {footer}
-        </StyledKeyboardStickyView>
+      {hasFooter && padding === "sheet" ? (
+        <SheetFooter {...footerProps} screenClassName={className} />
       ) : null}
+      {hasFooter && padding !== "sheet" ? <ScreenFooter {...footerProps} /> : null}
 
       {fab ? (
         <View

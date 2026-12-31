@@ -7,6 +7,7 @@ import type { ViewInstance } from "react-native";
 import { IconButton } from "#src/buttons/icon-button.tsx";
 import { useUi } from "#src/provider/ui-provider.tsx";
 import { ScreenLayout } from "#src/screen/screen-layout.tsx";
+import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
 import { LargeTitleProvider, SheetBand, useLargeTitle, useSheetTitle } from "./sheet-band.tsx";
 
@@ -66,18 +67,35 @@ type SheetScrolling =
       keyboardBlock?: never;
     };
 
-export type SettingsSheetProps = SheetScrolling & {
-  /** VoiceOver's label of the ×, such as the app's "Close". */
-  closeLabel: string;
-  /** The ×, such as the app's `router.dismissTo("/")`. */
-  onClose: () => void;
-  /**
-   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
-   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
-   */
-  backLabel?: string;
-  children: ReactNode;
-};
+/** What the band holds: the ×, or on a pushed screen that asks for it an action in its place. */
+type SheetControls =
+  | {
+      /** VoiceOver's label of the ×, such as the app's "Close". */
+      closeLabel: string;
+      /** The ×, such as the app's `router.dismissTo("/")`. */
+      onClose: () => void;
+      /**
+       * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a
+       * sheet without one draws no chevron. It goes back through `UiProvider`'s `router`.
+       */
+      backLabel?: string;
+      end?: never;
+    }
+  | {
+      /** An action at the end of the band in place of the ×, such as "+" on a list. */
+      end: ReactNode;
+      /** Required: with no ×, the back chevron is the way out. */
+      backLabel: string;
+      closeLabel?: never;
+      onClose?: never;
+    };
+
+export type SettingsSheetProps = SheetScrolling &
+  SheetControls & {
+    /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+    headerEdge?: HeaderEdge;
+    children: ReactNode;
+  };
 
 export type SettingsTitleProps = {
   title: string;
@@ -106,9 +124,9 @@ export function SettingsTitle({ title, className }: SettingsTitleProps): ReactNo
 }
 
 /**
- * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
- * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
+ * in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content reads
+ * `useScreenScroll()` for its own scroll view.
  */
 export function SettingsSheet({
   title,
@@ -117,9 +135,11 @@ export function SettingsSheet({
   backLabel,
   closeLabel,
   onClose,
+  end,
   scrolls,
   gap = "base",
   keyboardBlock,
+  headerEdge,
   children,
 }: SettingsSheetProps): ReactNode {
   const { router } = useUi("SettingsSheet");
@@ -145,9 +165,9 @@ export function SettingsSheet({
     <SheetBand
       {...band}
       {...(bandsTitle === undefined ? {} : { title: bandsTitle })}
+      {...(headerEdge === undefined ? {} : { headerEdge })}
       start={start}
-      closeLabel={closeLabel}
-      onClose={onClose}
+      {...(closeLabel === undefined ? { canClose: false, end } : { closeLabel, onClose })}
     />
   );
 

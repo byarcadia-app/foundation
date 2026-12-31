@@ -6,8 +6,8 @@ import { Text, View } from "react-native";
 import { IconSymbol } from "#src/buttons/icon-symbol.tsx";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
-import { useOffColors } from "./use-off-colors.ts";
-import type { SwitchOffColors } from "./use-off-colors.ts";
+import { useSwitchColors } from "./use-switch-colors.ts";
+import type { SwitchOffColors, SwitchOnColors } from "./use-switch-colors.ts";
 
 /** The glyph at the head of a row. */
 const ROW_ICON_SIZE = 19;
@@ -54,13 +54,20 @@ export type SettingsRowProps = RowValue & {
   /** A control at the end of the row, such as a switch, in place of the suffix. */
   control?: ReactNode;
   onPress?: () => void;
+  /** Mutes the title, takes no press and reads as dimmed; a `control` is the app's to disable. */
+  isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default. */
-  accessibilityRole?: "button" | "link" | "switch";
+  /**
+   * `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. A row
+   * whose `control` is only drawn, such as a placeholder bar, passes `text`.
+   */
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityState?: { checked: boolean };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
+  /** On the pressable of the row: the automation id, such as `settings.reminders`. */
+  testID?: string;
 };
 
 function Suffix({ suffix, control }: Pick<SettingsRowProps, "suffix" | "control">): ReactNode {
@@ -92,21 +99,27 @@ export function SettingsRow({
   suffix = "none",
   control,
   onPress,
+  isDisabled = false,
   accessibilityLabel,
-  accessibilityRole = "button",
+  accessibilityRole,
   accessibilityState,
   accessibilityHint,
+  testID,
 }: SettingsRowProps): ReactNode {
   const isValueBeside = value !== undefined && !isStacked;
   const spoken = [title, subtitle, value].filter(Boolean).join(", ");
+  const readsAsText = onPress === undefined && control === undefined && !isDisabled;
 
   return (
     <ListGroup.Item
-      accessibilityRole={accessibilityRole}
+      accessibilityRole={accessibilityRole ?? (readsAsText ? "text" : "button")}
       accessibilityLabel={accessibilityLabel ?? spoken}
       accessibilityState={accessibilityState}
       accessibilityHint={accessibilityHint}
+      testID={testID}
       onPress={onPress}
+      // React Native's `Pressable` adds it to `accessibilityState`, so VoiceOver reads it dimmed.
+      {...(isDisabled ? { disabled: true } : {})}
       className={cn("min-h-[52px] gap-x-3 px-4 py-2.5", classNames?.row) || ""}>
       {icon === undefined ? null : (
         <ListGroup.ItemPrefix>
@@ -114,7 +127,10 @@ export function SettingsRow({
         </ListGroup.ItemPrefix>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className={cn(TITLE_CLASS[variant], classNames?.title) || ""}>{title}</Text>
+        <Text
+          className={cn(TITLE_CLASS[variant], isDisabled && "text-muted", classNames?.title) || ""}>
+          {title}
+        </Text>
         {subtitle === undefined ? null : (
           <Text className={cn("text-[13px] leading-[18px] text-muted", classNames?.subtitle) || ""}>
             {subtitle}
@@ -144,6 +160,8 @@ export type SwitchRowProps = {
   classNames?: SwitchRowClassNames;
   /** The track and the thumb of an off switch, by palette token; HeroUI's colours by default. */
   offColors?: SwitchOffColors;
+  /** The track and the thumb of an on switch, by palette token; HeroUI's colours by default. */
+  onColors?: SwitchOnColors;
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
   /** What VoiceOver adds after the name and the state, such as what the switch changes. */
@@ -153,6 +171,8 @@ export type SwitchRowProps = {
   value: boolean;
   /** Told the value the person asks for; the row shows it once `value` carries it. */
   onToggle: (next: boolean) => void;
+  /** On the pressable of the row: the automation id, such as `settings.haptics`. */
+  testID?: string;
 };
 
 /**
@@ -163,13 +183,15 @@ export function SwitchRow({
   label,
   classNames,
   offColors,
+  onColors,
   hint,
   icon,
   value,
   onToggle,
+  testID,
 }: SwitchRowProps): ReactNode {
   const { haptics } = useUi("SwitchRow");
-  const offProps = useOffColors(offColors);
+  const colors = useSwitchColors(offColors, onColors);
 
   const toggle = () => {
     onToggle(!value);
@@ -182,6 +204,7 @@ export function SwitchRow({
       classNames={{ row: classNames?.row, title: classNames?.title }}
       {...(icon === undefined ? {} : { icon })}
       {...(hint === undefined ? {} : { accessibilityHint: hint })}
+      {...(testID === undefined ? {} : { testID })}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       onPress={toggle}
@@ -192,8 +215,8 @@ export function SwitchRow({
           onSelectedChange={toggle}
           accessible={false}
           className={classNames?.switch ?? ""}
-          {...offProps.root}>
-          <Switch.Thumb className={classNames?.thumb ?? ""} {...offProps.thumb} />
+          {...colors.root}>
+          <Switch.Thumb className={classNames?.thumb ?? ""} {...colors.thumb} />
         </Switch>
       }
     />

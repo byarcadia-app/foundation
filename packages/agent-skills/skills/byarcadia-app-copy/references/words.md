@@ -41,6 +41,19 @@ The voice stays the same through the app. How much of it shows depends on the mo
 | the introduction, an empty state, a store image, | a payment, an error, a deletion, a permission: the person is deciding, |
 | a thing finished                                 | or worried, and wants the fact                                         |
 
+## A text earns its place
+
+A text stays on a screen only when it says something the screen does not say yet, and holds for every
+person who can see it. The rest reads as filler, however short, most of all on a form, a result or an
+empty field.
+
+- **One fact stands once.** A title, a status line and a row do not repeat each other.
+- **A default name or heading is a fact the app knows**, never a guess at what happened. It leaves out
+  the date and hour shown beside it, and tells this item from the next.
+- **A placeholder names the field**, or gives an example any person could have.
+- **An optional field stands without a line that explains or excuses it**: it is optional because
+  nothing asks for it.
+
 ## A text that fits its place
 
 - It answers what the person wants to know at that place, and says one thing.

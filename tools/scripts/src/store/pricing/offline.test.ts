@@ -5,7 +5,14 @@ import { join } from "node:path";
 
 import { afterAll, describe, it } from "vite-plus/test";
 
-import { keptOffer, keptPrices, OFFER, PRICES, removeTemporary } from "#test/store/example-app.ts";
+import {
+  FULL_PRICE,
+  keptOffer,
+  keptPrices,
+  OFFER,
+  PRICES,
+  removeTemporary,
+} from "#test/store/example-app.ts";
 import { NOWHERE, fakeAsc, inProcess, typing } from "#test/store/test-tools.ts";
 
 import { main } from "./sync.ts";
@@ -78,7 +85,7 @@ describe("store pricing --offline on an offer tied to its full price", () => {
       territories: { POL: "0.56" },
     };
     const full = {
-      ...PRICES,
+      ...FULL_PRICE,
       base: { territory: "USA", price: "1.00" },
       territories: { POL: "0.70" },
     };
@@ -103,6 +110,33 @@ describe("store pricing --offline on an offer tied to its full price", () => {
     assert.equal(result.status, 1);
     assert.match(result.stdout, /offer\.json · IND — only store\/pricing\/prices\.json sets it/);
     assert.match(result.stdout, /offer\.json · KEN — only store\/pricing\/offer\.json sets it/);
+  });
+  it("fails when the two files carry different priceLevels", async () => {
+    const priceLevels = { ...OFFER.priceLevels, floor: 0.4 };
+    const result = await offline(keptOffer({ ...OFFER, priceLevels }));
+    assert.equal(result.status, 1);
+    assert.match(
+      result.stdout,
+      /offer\.json · priceLevels — differs from that of store\/pricing\/prices\.json/,
+    );
+    assert.match(result.stderr, /1 finding\(s\) in store\/pricing\/offer\.json/);
+  });
+  it("fails on each file that names no inAppPurchase", async () => {
+    const { inAppPurchase: _, ...offer } = OFFER;
+    const result = await offline(keptOffer(offer, PRICES));
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /offer\.json · inAppPurchase — is missing/);
+    assert.match(result.stdout, /prices\.json · inAppPurchase — is missing/);
+    assert.match(result.stderr, /2 finding\(s\) in store\/pricing\/offer\.json/);
+  });
+  it("fails when both files name the same inAppPurchase", async () => {
+    const result = await offline(keptOffer(OFFER, { ...PRICES, inAppPurchase: "2000000002" }));
+    assert.equal(result.status, 1);
+    assert.match(
+      result.stdout,
+      /offer\.json · inAppPurchase — 2000000002 is that of store\/pricing\/prices\.json too/,
+    );
+    assert.match(result.stderr, /1 finding\(s\) in store\/pricing\/offer\.json/);
   });
   it("fails when the file of the full price breaks its shape or is missing", async () => {
     const broken = await offline(

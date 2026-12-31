@@ -1,5 +1,32 @@
 # @byarcadia-app/oxlint-config
 
+## 0.11.1
+
+### Patch Changes
+
+- fbf1d4b: The tarball ships `CHANGELOG.md`, so the breaks of a bump read in `node_modules`.
+
+## 0.11.0
+
+### Minor Changes
+
+- 887cee1: `folderProblems` of `./testing` takes `src/shared/` in `crowded`, with the number of its files outside a topic folder, so an app whose `shared/` is still flat can adopt the test and move them later. One file more fails, and so does a number that is too high. Nothing breaks: an app that does not list `src/shared/` gets a line for each such file.
+
+## 0.10.0
+
+### Minor Changes
+
+- 014bc2b: **Breaking:** `layerOverrides` reads the topic folders inside a folder of an `entered` Layer, such as `src/modules/playback/search/`. A file there imports the root of its Module and another topic by `../`, which was refused. A path that leaves the Module, such as `../../../infra/storage/mmkv`, got past the Layers, the pairs and each `index.ts`, and is refused: import it through `@/`. A folder inside a topic folder imports nothing by `../`.
+
+  ```diff
+  - import { storage } from "../../../infra/storage/mmkv";
+  + import { storage } from "@/infra/storage";
+  ```
+
+  `packageCandidateOverrides` lets a candidate have topic folders too. Both return more overrides than before, so an app that reads one by its index looks it up by `files`.
+
+  `folderProblems` of `./testing` says where the folders of `src/modules/`, `src/infra/` and `src/shared/` leave the layout of ADR 0012. An app runs it as a test, and lists the folders it has yet to split under `crowded`.
+
 ## 0.9.0
 
 ### Minor Changes

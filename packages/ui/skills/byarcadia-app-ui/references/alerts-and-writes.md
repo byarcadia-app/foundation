@@ -1,6 +1,6 @@
 # Alerts, guarded writes and first run
 
-Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destructive confirm, a write behind a tap that can fail, an undo toast after a removal, or a first-run flow such as onboarding.
+Part of the `byarcadia-app-ui` skill. Read it to add a native notice or confirm, a write behind a tap that can fail, an undo toast after a removal, or a first-run flow such as onboarding.
 
 ## Contents
 
@@ -11,14 +11,20 @@ Part of the `byarcadia-app-ui` skill. Read it to add a native notice or a destru
 
 ## Alerts
 
-`showNotice` and `showDestructiveConfirm` open the system's own alert, not HeroUI's `Dialog`, which
-VoiceOver already reads. Each takes the content and the app's `AlertLabels`; `useAlerts()` returns
-both with the labels `UiProvider` holds, which is how a component calls them:
+`showNotice`, `showConfirm` and `showDestructiveConfirm` open the system's own alert, not HeroUI's
+`Dialog`, which VoiceOver already reads. Each takes the content and the app's `AlertLabels`;
+`useAlerts()` returns all three with the labels `UiProvider` holds, which is how a component calls
+them:
 
 ```tsx
-const { showNotice, showDestructiveConfirm } = useAlerts();
+const { showNotice, showConfirm, showDestructiveConfirm } = useAlerts();
 
 showNotice({ title: t("saveFailed"), message: t("tryAgain") });
+showConfirm({
+  title: t("syncFailed"),
+  confirmText: t("tryAgain"),
+  onConfirm: () => sync(),
+});
 showDestructiveConfirm({
   title: t("deleteEntry"),
   confirmText: t("delete"),
@@ -26,16 +32,17 @@ showDestructiveConfirm({
 });
 ```
 
-| content       | default                           | what it does                          |
-| ------------- | --------------------------------- | ------------------------------------- |
-| `title`       | required                          | the alert's title                     |
-| `message`     |                                   | the text under it                     |
-| `dismissText` | `labels.done`, or `labels.cancel` | the button that backs out             |
-| `onDismiss`   |                                   | runs when that button is pressed      |
-| `confirmText` | `labels.confirm`                  | the destructive button (confirm only) |
-| `onConfirm`   |                                   | runs on it (confirm only)             |
+| content       | default                           | what it does                        |
+| ------------- | --------------------------------- | ----------------------------------- |
+| `title`       | required                          | the alert's title                   |
+| `message`     |                                   | the text under it                   |
+| `dismissText` | `labels.done`, or `labels.cancel` | the button that backs out           |
+| `onDismiss`   |                                   | runs when that button is pressed    |
+| `confirmText` | `labels.confirm`                  | the button that acts (confirm only) |
+| `onConfirm`   |                                   | runs on it (confirm only)           |
 
-- `confirmText` is always the button that acts, drawn as destructive.
+- `confirmText` is always the button that acts. `showConfirm` draws it plain, for a step that loses
+  nothing, such as Try Again; `showDestructiveConfirm` draws it as destructive.
 - `onConfirm` is synchronous: a rejected promise there reports nothing and shows nothing. Do the
   async work in the caller, inside [`useGuardedWrite`](#useguardedwrite).
 - A notice has one button, `dismissText`; a confirm has two.
@@ -100,7 +107,8 @@ toast.show({
 
 It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabel` and `onUndo`.
 It sets no placement of its own: it sits where `UiProviders`' `toastPlacement` puts every toast,
-HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there.
+HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there, and
+one with a native tab bar [`toastInsets`](providers.md#toasts-above-a-tab-bar) too.
 
 ## First run
 

@@ -1,5 +1,163 @@
 # @byarcadia-app/ui
 
+## 0.32.0
+
+### Minor Changes
+
+- 3891b62: `SettingsRow`, `SwitchRow`, `LanguageRow` and `UsageSwitch` take `testID`, on the pressable of the
+  row. A replay then finds a row by its id, not by a label that carries the value and changes with the
+  language. `HelpSection` takes `testIDs`, with an id for `rate`, `share` and `contact`. Nothing breaks.
+
+  ```tsx
+  <SettingsRow
+    testID="settings.calibration"
+    title="Calibration"
+    value="0.0 dB"
+    isStacked={isStacked}
+  />
+  ```
+
+- 3891b62: `SettingsRow` takes `accessibilityRole="text"`. A row whose `control` is only drawn, such as a
+  placeholder bar while a value loads, has nothing to press, and VoiceOver now reads it as text where
+  the app says so. A row with a `control` that names no role stays a button. Nothing breaks.
+
+  ```tsx
+  <SettingsRow
+    title="Last copy"
+    control={<PlaceholderBar />}
+    accessibilityRole="text"
+    accessibilityLabel="Last copy, loading"
+  />
+  ```
+
+- 3891b62: A pushed screen of a `SettingsSheet` may draw an action at the end of its band, in place of the ×. It
+  passes `end` with its `backLabel`, and no `closeLabel` or `onClose`. `SheetBand` takes `end` too, with
+  `canClose={false}`. A screen without `end` keeps its ×. Nothing breaks.
+
+  ```tsx
+  <SettingsSheet
+    title="Places"
+    backLabel="Back, Settings"
+    end={<IconButton icon="plus" accessibilityLabel="Add a place" onPress={addPlace} />}>
+  ```
+
+### Patch Changes
+
+- 3891b62: The skill shows the native menu for an ellipsis, in place of HeroUI's: the `Menu` of
+  `@expo/ui/swift-ui` in a `Host` over `GlassChromeDisc` in a header the screen draws, and
+  `Stack.Toolbar.Menu` in a native bar. No code changes.
+- 3891b62: The soft header of a `ScreenLayout` with `padding="sheet"` fades into the ground of its sheet: the
+  colour of the layout's `className`, or `--color-overlay` without one, as the sheet's footer does. It
+  faded into `--color-background` without a `className`, which showed as a patch at the sheet's top.
+
+  No signature changes. A sheet that is not on the overlay, such as one on the `contentStyle` of
+  `useScreenOptions`, passes its colour as the `className`:
+
+  ```tsx
+  <ScreenLayout padding="sheet" className="bg-background" headerMode="floating" header={<SheetBar />}>
+  ```
+
+## 0.31.0
+
+### Minor Changes
+
+- 9d3aa48: `SheetFrame` frames a native sheet, so an app writes no side inset, height cap or sheet footer of its
+  own. With `fits="content"` a form sheet is as tall as its content, scrolls past the tallest sheet and
+  ends above the keyboard, with its `footer` always in view. By default the frame fills the sheet and
+  the app's own scroll view stands clear of the side insets.
+
+  ```tsx
+  <SheetFrame fits="content" barHeight={useHeaderHeight()} footer={<SaveButton />}>
+    <NameField />
+  </SheetFrame>
+  ```
+
+  Nothing breaks. `byarcadia-app-stack-rules` names `SheetFrame` among the frames of a sheet.
+
+## 0.30.1
+
+### Patch Changes
+
+- a110c70: The footer of a `ScreenLayout` lifts only while the keyboard has a height. After iPhone Duo folded or
+  unfolded under an open sheet, it could stay lifted with no keyboard on the screen: its last line was
+  cut, and it stood on another ground. Nothing breaks.
+- a110c70: The footer of a `ScreenLayout` with `padding="sheet"` stands on the ground of its sheet, lifted and at
+  rest. Its layer and the fade of the content into it take the colour of the layout's `className`, or
+  `--color-overlay` without one, in place of `--color-background`.
+
+  No signature changes. A sheet that is not on the overlay, such as one on the `contentStyle` of
+  `useScreenOptions`, passes its colour as the `className`:
+
+  ```tsx
+  <ScreenLayout padding="sheet" className="bg-background" footer={<Save />}>
+  ```
+
+## 0.30.0
+
+### Minor Changes
+
+- 0da52ed: `UiProvider` and `UiProviders` take `headerEdge`. With `"soft"`, the band of every `ScrollHeader`,
+  `SheetBand` and `SettingsSheet` fades content out under the header, in the screen's own colour, with
+  no hairline and no step of blur. Each of the three takes a `headerEdge` of its own, which wins over
+  the provider's. Without it a header keeps its blur and its hairline.
+
+  ```tsx
+  <UiProviders headerEdge="soft" {...props} />
+  ```
+
+  A screen or sheet whose colour is not `--color-background` passes it as the `className` of its
+  `ScreenLayout`, as `SettingsSheet` does with `bg-overlay`, and the fade takes it from there.
+
+## 0.29.0
+
+### Minor Changes
+
+- 4079e70: **Breaking:** `useScreenScroll()` returns `onLayout` too, so a child scroll view with an `onLayout`
+  of its own ahead of the spread no longer type checks. Call both after the spread:
+
+  ```diff
+  - <Animated.FlatList onLayout={measureList} {...scroll} />
+  + <Animated.FlatList
+  +   {...scroll}
+  +   onLayout={(event) => {
+  +     scroll.onLayout(event);
+  +     measureList(event);
+  +   }}
+  + />
+  ```
+
+  A floating header goes back to rest when another child scroll view takes the place of a scrolled
+  one, such as a list after its Screen State: the offset, and the `scrollOffset` the screen passes,
+  return to 0. An `onLayout` of the child's own that stands after the spread and leaves out
+  `scroll.onLayout` keeps the old offset until the first scroll.
+
+### Patch Changes
+
+- 4079e70: A `ScrollHeader` title keeps clear of what stands in its row. Where a button or a label of the row
+  reaches further in than 60 pt from an edge, such as a second trailing button, the title keeps 8 pt
+  from it, stays centred and ends with an ellipsis. A title that fits clear of the row's buttons stays
+  where it is. The header reads the row itself, so the screen passes nothing.
+
+## 0.28.0
+
+### Minor Changes
+
+- ff4b968: `SettingsRow` takes `isDisabled`, which mutes the title, takes no press and tells VoiceOver that the row is dimmed.
+
+  A row with neither `onPress` nor a `control`, such as "Last copy, Dec 12", reads as text in VoiceOver, not as a button that does nothing. Nothing breaks: no export or prop changes, and no code has to change. A row that should read as a button all the same passes `accessibilityRole="button"`, and a test that finds such a row by its `button` role finds it as `text`.
+
+- ff4b968: `showConfirm`, also on `useAlerts()`, shows a cancel button and a plain button that acts, such as Try Again. It takes what `showDestructiveConfirm` takes, which draws that button as destructive. Nothing breaks.
+- ff4b968: `SwitchRow` and `UsageSwitch` take `onColors`, the `track`, the `thumb` or both of an on switch, each by palette token, as `offColors` takes the off ones. Nothing breaks: without it a switch draws as before.
+
+## 0.27.0
+
+### Minor Changes
+
+- ac5497b: `UiProviders` takes `toastInsets`, HeroUI's toast insets, so a bottom toast can stand above a native
+  tab bar: `toastPlacement="bottom"` with `toastInsets={{ bottom: 90 }}`. An edge it names replaces
+  HeroUI's distance from that edge of the screen, the safe area inset included. Nothing breaks: without
+  the prop every toast sits where it did.
+
 ## 0.26.2
 
 ### Patch Changes

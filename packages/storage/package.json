@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/storage",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "description": "Typed MMKV storage for React Native apps: one key registry, every value parsed with zod.",
   "keywords": [
     "mmkv",
@@ -48,7 +48,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-native-mmkv": "^4.0.0",
+    "react-native-mmkv": "^4.2.0",
     "zod": "^4.0.0"
   }
 }

@@ -1,7 +1,8 @@
 # @byarcadia-app/error-reporting
 
 [Sentry](https://sentry.io/) error reporting for Expo apps that sends errors, never what a person
-wrote and never the screen. `createSentryOptions` builds the options for the app's own
+wrote and never the screen; the one exception is the [message of a native crash][options], which no
+JavaScript can scrub. `createSentryOptions` builds the options for the app's own
 `Sentry.init`; `createErrorReporter` reports an error tagged with one of the app's operations;
 `createErrorBoundary` builds the root layout's `ErrorBoundary`, which reports the render error and
 draws the app's crash screen.

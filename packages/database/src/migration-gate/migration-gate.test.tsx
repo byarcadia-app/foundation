@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Component, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
+import { Boundary } from "#test/boundary.tsx";
 import { migrationsFolder, schema } from "#test/fixture/index.ts";
 import migrations from "#test/fixture/migrations/migrations.js";
 
@@ -89,21 +90,6 @@ function Cards({ db }: { db: Db<typeof schema> }) {
       ))}
     </ul>
   );
-}
-
-/** The app's error boundary: it shows the message of what its tree threw. */
-class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  override state: { error: Error | null } = { error: null };
-
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-
-  override render() {
-    const { error } = this.state;
-
-    return error === null ? this.props.children : <p role="alert">{error.message}</p>;
-  }
 }
 
 describe("MigrationGate", () => {

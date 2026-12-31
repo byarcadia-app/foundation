@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-ui
-description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, a crash screen, a screen that reads data, or an empty, failed or other Screen State; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes, moves something by a spring or animates an entrance, work in progress or a success; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
+description: "@byarcadia-app/ui: the layer an iOS Expo Router app builds on HeroUI Native, from screen frame and glass buttons to haptics and colour scheme. Use when the app adds a screen, a footer CTA, a safe-area inset, a header that blurs over scrolling content, a close, back or floating button, an SF Symbol, an Alert, a guarded write, onboarding, a swipe pager, a deep link, a haptic, a colour scheme picker, a form sheet or a settings row, switch or sheet, a rate, share or contact-support link, an Acknowledgements or licences screen, a crash screen, a screen that reads data, or an empty, failed or other Screen State; when it gates motion or glass on Reduce Motion or Reduce Transparency, lays a row out at the accessibility text sizes, moves something by a spring or animates an entrance, work in progress or a success; when it imports HeroUI's Button or sets up its stylesheet or provider; or when it bumps @byarcadia-app/ui to a version with breaking changes."
 ---
 
 # @byarcadia-app/ui
@@ -16,11 +16,13 @@ Take the Package's export in place of code of the app's own:
 - A screen or a page sheet: `ScreenLayout`, whose slots take the insets and the keyboard; a blurred
   header over scrolling content: `ScrollHeader`. No `useSafeAreaInsets().right` or `px-safe` of the
   app's own.
+- A form sheet as tall as its content, or a native sheet around the app's own scroll view:
+  `SheetFrame`. No height cap, sheet footer or side padding of the app's own.
 - The root layout's providers: `UiProviders`.
 - A close, back or floating button: `IconButton`; a word in the chrome: `CapsuleButton`; other glass
   chrome: `GlassChromeDisc`; a labelled button: `Button`, not HeroUI's; an SF Symbol: `IconSymbol`.
 - A back row or a back that a deep link may strand: `BackHeader`, `goBackOrHome`.
-- A notice or a destructive confirm: `useAlerts`, not `Alert.alert`; a write behind a tap:
+- A notice or a confirm, destructive or not: `useAlerts`, not `Alert.alert`; a write behind a tap:
   `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,
@@ -71,7 +73,7 @@ never move one the app has.
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
    expo-router's `router` and `HeaderShownContext` as `headerShownContext`, the translated `labels` of the alert buttons, if the app reports
    errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
-   `toastPlacement`, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
+   `toastPlacement`, with `toastInsets` over a native tab bar, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
    `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the
@@ -161,8 +163,9 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 
 ## Topic files
 
-- [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, or a component throws outside them.
+- [`references/providers.md`](references/providers.md): open it when the app renders or changes `UiProviders` or `UiProvider`, gives its headers a soft edge in place of the hairline, or a component throws outside them.
 - [`references/screen-layout.md`](references/screen-layout.md): open it when the app adds or changes a screen: its shape, side insets, scrolling, `ScrollHeader`, keyboard and traps.
+- [`references/sheet-frame.md`](references/sheet-frame.md): open it when the app adds or changes a native sheet: a form sheet as tall as its content, its footer, its bar, the keyboard over it, or a scroll view that fills a sheet.
 - [`references/native-options.md`](references/native-options.md): open it when a screen shows a native header or sets its title, back button, search field or blur, when a header stays light in dark mode, or when a screen presents a form sheet.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a button, an SF Symbol, a word in the chrome, a glass control of its own, a press, a test id, a `BackHeader` or a `goBackOrHome`.
 - [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding or a deep link through a first-run gate.

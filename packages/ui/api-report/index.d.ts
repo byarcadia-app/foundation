@@ -2,7 +2,7 @@ import { ComponentType, Context, ReactElement, ReactNode, RefObject } from "reac
 import { ColorValue, GestureResponderEvent, LayoutChangeEvent, ScrollViewProps, TextProps, View, ViewInstance, ViewProps } from "react-native";
 import * as z from "zod/mini";
 import { AnimatedRef, ScrollHandlerProcessed, SharedValue, WithTimingConfig } from "react-native-reanimated";
-import { Button as Button$1, ButtonRootProps, ThemeColor, ToastComponentProps } from "heroui-native";
+import { Button as Button$1, ButtonRootProps, HeroUINativeConfig, ThemeColor, ToastComponentProps } from "heroui-native";
 import { ThemeName } from "uniwind";
 import "react-native-keyboard-controller";
 /**
@@ -231,6 +231,22 @@ type AcknowledgementsSource = {
 };
 /** The app's acknowledgements list, loaded once and parsed with `acknowledgementsSchema`. */
 export declare function createAcknowledgements({ load, featured, onError }: AcknowledgementsConfig): AcknowledgementsSource;
+/** A palette token, such as `--color-accent`. */
+type PaletteToken = `--${string}`;
+/**
+ * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
+ * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
+ * the theme does not set.
+ */
+export declare function usePaletteColor(token: PaletteToken): string | undefined;
+/**
+ * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
+ * constant list declared once, outside the component: Uniwind hands back stale values for one
+ * render when the list changes.
+ */
+export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
+/** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
+type HeaderEdge = "hairline" | "soft";
 /** The sheet's gutter, then the gap between the content's children, as whole literals. */
 declare const CONTENT: {
   readonly base: "px-4 pt-2";
@@ -277,16 +293,29 @@ type SheetScrolling = (SheetTitleSource & {
   gap?: never;
   keyboardBlock?: never;
 };
-type SettingsSheetProps = SheetScrolling & {
+/** What the band holds: the ×, or on a pushed screen that asks for it an action in its place. */
+type SheetControls = {
   /** VoiceOver's label of the ×, such as the app's "Close". */
   closeLabel: string;
   /** The ×, such as the app's `router.dismissTo("/")`. */
   onClose: () => void;
   /**
-   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
-   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a
+   * sheet without one draws no chevron. It goes back through `UiProvider`'s `router`.
    */
   backLabel?: string;
+  end?: never;
+} | {
+  /** An action at the end of the band in place of the ×, such as "+" on a list. */
+  end: ReactNode;
+  /** Required: with no ×, the back chevron is the way out. */
+  backLabel: string;
+  closeLabel?: never;
+  onClose?: never;
+};
+type SettingsSheetProps = SheetScrolling & SheetControls & {
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
   children: ReactNode;
 };
 type SettingsTitleProps = {
@@ -297,11 +326,11 @@ type SettingsTitleProps = {
 /** The large title a screen of a `SettingsSheet` opens with. */
 export declare function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode;
 /**
- * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
- * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
+ * in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content reads
+ * `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, end, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
 type AcknowledgementsLabels = {
   /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
@@ -317,6 +346,8 @@ type AcknowledgementsSheetProps = Pick<SettingsSheetProps, "closeLabel" | "onClo
  */
 type ScreenScroll = {
   onScroll: ScrollHandlerProcessed;
+  /** Returns the offset to rest as another scroll view mounts, which sends no `onScroll`. */
+  onLayout: (event: LayoutChangeEvent) => void;
   /** A floating header's measured height and the side insets. */
   contentContainerStyle: {
     paddingTop?: number;
@@ -505,11 +536,14 @@ type ConfirmContent = NoticeContent & {
 export declare function showNotice({ title, message, dismissText, onDismiss }: NoticeContent, labels: AlertLabels): void;
 /** `confirmText` is always the button that acts, drawn as destructive. */
 export declare function showDestructiveConfirm({ title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent, labels: AlertLabels): void;
+/** As `showDestructiveConfirm`, with a plain button that acts, such as Try Again. */
+export declare function showConfirm({ title, message, dismissText, onDismiss, confirmText, onConfirm }: ConfirmContent, labels: AlertLabels): void;
 type Alerts = {
   showNotice: (content: NoticeContent) => void;
   showDestructiveConfirm: (content: ConfirmContent) => void;
+  showConfirm: (content: ConfirmContent) => void;
 };
-/** The two alerts with the labels `UiProvider` holds; it throws outside the provider. */
+/** The three alerts with the labels `UiProvider` holds; it throws outside the provider. */
 export declare function useAlerts(): Alerts;
 /** `icon` for close or back chrome, `fab` for a floating action button. */
 type IconButtonSize = "icon" | "fab";
@@ -522,8 +556,8 @@ type GlassChromeDiscProps = {
   size?: IconButtonSize;
 };
 /**
- * The glass disc alone, behind chrome that must own its outer node, such as a menu trigger that
- * measures its child. Where glass cannot render, it draws the surface behind a hairline.
+ * The glass disc alone, behind chrome that must own its outer node, such as the `Host` of a native
+ * menu. Where glass cannot render, it draws the surface behind a hairline.
  */
 export declare function GlassChromeDisc({ size }: GlassChromeDiscProps): ReactNode;
 type IconButtonProps = {
@@ -823,20 +857,6 @@ type IconSymbolProps = {
  * no class reaches, so it takes the value `useThemeColor` reads.
  */
 export declare function IconSymbol({ name, size, weight, color }: IconSymbolProps): ReactNode;
-/** A palette token, such as `--color-accent`. */
-type PaletteToken = `--${string}`;
-/**
- * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a
- * header's title colour, the tab bar's tint. It follows light and dark; `undefined` for a token
- * the theme does not set.
- */
-export declare function usePaletteColor(token: PaletteToken): string | undefined;
-/**
- * The values of several tokens, in their order, for a drawing such as an SVG. `tokens` is a
- * constant list declared once, outside the component: Uniwind hands back stale values for one
- * render when the list changes.
- */
-export declare function usePaletteColors(tokens: readonly PaletteToken[]): (string | undefined)[];
 /** The part of expo-router's screen options that draws a screen's background. */
 type ScreenOptions = {
   contentStyle: {
@@ -1049,12 +1069,14 @@ type ScrollHeaderTitleProps = {
 type ScrollHeaderProps = {
   /** The row: a `BackHeader`, or the screen's own row of buttons. */
   children?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 } & (ScrollHeaderTitleProps | { [Key in keyof ScrollHeaderTitleProps]?: never; });
 /**
- * The header of a floating `ScreenLayout`: a blur band that fades in as content scrolls under it,
- * ended by a hairline, and a title that arrives with it over the row.
+ * The header of a floating `ScreenLayout`: a band that fades in as content scrolls under it, a blur
+ * ended by a hairline or a soft edge, and a title that arrives with it over the row.
  */
-export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, children }: ScrollHeaderProps): ReactNode;
+export declare function ScrollHeader({ title, titleAccessibilityLabel, titleTestID, onTitlePress, onTitleArrivedChange, titleArrivalOffset, headerEdge, children }: ScrollHeaderProps): ReactNode;
 /** What the component reads of a query result, such as TanStack Query's. */
 type ScreenQuery<Data> = {
   /** `undefined` until a read succeeds. */
@@ -1101,6 +1123,11 @@ type SwitchOffColors = {
   track?: PaletteToken | undefined;
   thumb?: PaletteToken | undefined;
 };
+/** The colours of a switch that is on, each a palette token, as `usePaletteColor` takes it. */
+type SwitchOnColors = {
+  track?: PaletteToken | undefined;
+  thumb?: PaletteToken | undefined;
+};
 /** A value goes with whether it wraps under the title, as it does at an accessibility text size. */
 type RowValue = {
   /** At the end of the row; under the title when `isStacked`. */
@@ -1133,18 +1160,25 @@ type SettingsRowProps = RowValue & {
   /** A control at the end of the row, such as a switch, in place of the suffix. */
   control?: ReactNode;
   onPress?: () => void;
+  /** Mutes the title, takes no press and reads as dimmed; a `control` is the app's to disable. */
+  isDisabled?: boolean;
   /** The title, the subtitle and the value by default, so VoiceOver names no symbol the row draws. */
   accessibilityLabel?: string;
-  /** `button` by default. */
-  accessibilityRole?: "button" | "link" | "switch";
+  /**
+   * `button` by default, and `text` for a row with no `onPress`, `control` or `isDisabled`. A row
+   * whose `control` is only drawn, such as a placeholder bar, passes `text`.
+   */
+  accessibilityRole?: "button" | "link" | "switch" | "text";
   accessibilityState?: {
     checked: boolean;
   };
   /** Spoken for a mark the eye reads, such as the ↗ of a row that leaves the app. */
   accessibilityHint?: string;
+  /** On the pressable of the row: the automation id, such as `settings.reminders`. */
+  testID?: string;
 };
 /** One row of a section: the title, what sits under it or beside it, and its mark at the end. */
-export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint }: SettingsRowProps): ReactNode;
+export declare function SettingsRow({ title, classNames, variant, subtitle, value, isStacked, icon, suffix, control, onPress, isDisabled, accessibilityLabel, accessibilityRole, accessibilityState, accessibilityHint, testID }: SettingsRowProps): ReactNode;
 /** A switch row's parts that take classes, merged with HeroUI's `cn` as a `SettingsRow`'s are. */
 type SwitchRowClassNames = Pick<SettingsRowClassNames, "row" | "title"> & {
   /** The root of HeroUI's `Switch`, such as its size. */
@@ -1156,6 +1190,8 @@ type SwitchRowProps = {
   classNames?: SwitchRowClassNames;
   /** The track and the thumb of an off switch, by palette token; HeroUI's colours by default. */
   offColors?: SwitchOffColors;
+  /** The track and the thumb of an on switch, by palette token; HeroUI's colours by default. */
+  onColors?: SwitchOnColors;
   /** The row's title, which VoiceOver reads as the switch's name. */
   label: string;
   /** What VoiceOver adds after the name and the state, such as what the switch changes. */
@@ -1165,12 +1201,14 @@ type SwitchRowProps = {
   value: boolean;
   /** Told the value the person asks for; the row shows it once `value` carries it. */
   onToggle: (next: boolean) => void;
+  /** On the pressable of the row: the automation id, such as `settings.haptics`. */
+  testID?: string;
 };
 /**
  * A row that is itself the switch: a tap anywhere on it toggles, and VoiceOver reads one switch.
  * It plays the selection haptic after `onToggle`, so a haptics switch turned on is felt.
  */
-export declare function SwitchRow({ label, classNames, offColors, hint, icon, value, onToggle }: SwitchRowProps): ReactNode;
+export declare function SwitchRow({ label, classNames, offColors, onColors, hint, icon, value, onToggle, testID }: SwitchRowProps): ReactNode;
 /** A section's parts that take classes, merged over ui's own with HeroUI's `cn`. */
 type SettingsSectionClassNames = {
   card?: string | undefined;
@@ -1227,9 +1265,15 @@ type HelpSectionProps = {
   labels: HelpSectionLabels;
   /** `row` and `title` reach all three rows; `card` and `separator`, the card. */
   classNames?: HelpSectionClassNames;
+  /** The automation id of each row, on its pressable, such as `settings.contact`. */
+  testIDs?: {
+    rate?: string;
+    share?: string;
+    contact?: string;
+  };
 };
 /** Rate, Share and Contact support: the card of Settings that speaks to the app's maker. */
-export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames }: HelpSectionProps): ReactNode;
+export declare function HelpSection({ supportAddress, appStoreId, application, labels, classNames, testIDs }: HelpSectionProps): ReactNode;
 /** The app's words for `LanguageRow`: the Package ships no language. */
 type LanguageRowLabels = {
   /** VoiceOver's hint on a row that leaves the app, such as "Opens outside the app". */
@@ -1245,12 +1289,14 @@ type LanguageRowProps = {
   labels: LanguageRowLabels;
   /** `SettingsRow`'s, such as the size the app's other settings rows have. */
   classNames?: SettingsRowClassNames;
+  /** On the pressable of the row: the automation id, such as `settings.language`. */
+  testID?: string;
 };
 /**
  * The "App language" row, which opens the app's page in iPhone Settings. A page iOS cannot open goes
  * to `UiProvider`'s `onError` and is dropped without one, since a rethrow would end the app (ADR 0007).
  */
-export declare function LanguageRow({ title, value, isStacked, labels, classNames }: LanguageRowProps): ReactNode;
+export declare function LanguageRow({ title, value, isStacked, labels, classNames, testID }: LanguageRowProps): ReactNode;
 type UsageSwitchProps = {
   /** The row's words, such as "Share anonymous usage". */
   label: string;
@@ -1258,30 +1304,37 @@ type UsageSwitchProps = {
   hint?: string;
   /** The track and the thumb of the off switch, as `SwitchRow` takes them. */
   offColors?: SwitchOffColors;
+  /** The track and the thumb of the on switch, as `SwitchRow` takes them. */
+  onColors?: SwitchOnColors;
   /** The stored value, such as the app's `analyticsEnabled` entry. */
   value: boolean;
   /** The app's call that turns analytics on, which writes `value` before its first await. */
   onTurnOn: () => Promise<void>;
   /** The app's call that turns analytics off, which writes `value` before its first await. */
   onTurnOff: () => Promise<void>;
+  /** On the pressable of the row: the automation id, such as `settings.usage`. */
+  testID?: string;
 };
 /**
  * The "Share anonymous usage" switch, a bare row the app puts in its own `SettingsSection`. It moves
  * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
  */
-export declare function UsageSwitch({ label, hint, offColors, value, onTurnOn, onTurnOff }: UsageSwitchProps): ReactNode;
-/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
-type SheetBandClose = {
+export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff, testID }: UsageSwitchProps): ReactNode;
+/** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
+type SheetBandTrailing = {
   canClose?: true;
   /** VoiceOver's label of the ×. */
   closeLabel: string;
   onClose: () => void;
+  end?: never;
 } | {
   canClose: false;
   closeLabel?: never;
   onClose?: never;
+  /** What sits at the end in place of the ×: an action, such as "+" on a list. */
+  end?: ReactNode;
 };
-type SheetBandProps = SheetBandClose & {
+type SheetBandProps = SheetBandTrailing & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
   title?: string;
   /** The scroll at which the title starts to arrive: the large title's bottom edge. */
@@ -1292,6 +1345,8 @@ type SheetBandProps = SheetBandClose & {
   onTitleArrivedChange?: (hasArrived: boolean) => void;
   /** What sits at the start: a back button, or an action such as "Edit". */
   start?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 };
 /** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
 type LargeTitleProps = {
@@ -1324,10 +1379,10 @@ type LargeTitle = {
 export declare function useLargeTitle(): LargeTitle;
 /**
  * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
- * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
- * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
+ * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
-export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, ...close }: SheetBandProps): ReactNode;
+export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...trailing }: SheetBandProps): ReactNode;
 type UiProviderProps = {
   /** The app's haptics, from `createHaptics`: every button plays behind the app's own switch. */
   haptics: Haptics;
@@ -1342,6 +1397,11 @@ type UiProviderProps = {
   symbols: SymbolsModule;
   /** The app's module, `import * as Blur from "expo-blur"`, for `ScrollHeader`'s band alone. */
   blur?: BlurModule;
+  /**
+   * How every `ScrollHeader`, `SheetBand` and `SettingsSheet` ends its band: `hairline` when absent.
+   * A header's own `headerEdge` wins over it.
+   */
+  headerEdge?: HeaderEdge;
   /** The app's expo-router `router`. */
   router: UiRouter;
   /**
@@ -1362,17 +1422,24 @@ type UiProviderProps = {
   children?: ReactNode;
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
-export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, headerEdge, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
   toastPlacement?: "top" | "bottom";
+  /**
+   * HeroUI's toast insets: how far a toast stays from each edge of the screen, in points. An edge
+   * given here replaces HeroUI's distance, the safe area inset included, and an edge left out keeps
+   * it. `{ bottom: 90 }` stands a bottom toast above a native tab bar.
+   */
+  toastInsets?: ToastConfig["insets"];
 };
 /**
  * The providers of the app's root, outermost first: the gesture root, `ReduceMotionBridge`,
  * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
  * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
-export declare function UiProviders({ toastPlacement, ...ui }: UiProvidersProps): ReactElement;
+export declare function UiProviders({ toastPlacement, toastInsets, ...ui }: UiProvidersProps): ReactElement;
 /** A view of the app's that keeps a touch from the pager while its page shows. */
 type PagerClaim = {
   /** The page the view sits on, from 0. */
@@ -1444,4 +1511,35 @@ export declare function useGuardedWrite<Operation extends string = never>(operat
 export declare function useKeyboardSqueeze(): SharedValue<number>;
 /** Whether Liquid Glass renders now, so the app's own chrome chooses its path as `IconButton` does. */
 export declare function useLiquidGlass(): boolean;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };
+type SheetFrameBase = {
+  children: ReactNode;
+  /** On the view that holds the content and the footer. */
+  testID?: string;
+};
+/** Fills the sheet, whose height the app picks; the child is the scroll view, or holds it. */
+type FillingSheet = {
+  fits?: "sheet";
+  barHeight?: never;
+  footer?: never;
+  contentContainerClassName?: never;
+  footerClassName?: never;
+};
+/** As tall as its content, for a sheet that fits it; past the tallest sheet the content scrolls. */
+type FittedSheet = {
+  fits: "content";
+  /** The height of a transparent native bar, which the content starts under; 0 by default. */
+  barHeight?: number;
+  /** Below the content and always in view: a CTA. */
+  footer?: ReactNode;
+  /** Merged over the content's gutter and gap. */
+  contentContainerClassName?: string;
+  /** Merged over the footer's gutter. */
+  footerClassName?: string;
+};
+type SheetFrameProps = SheetFrameBase & (FillingSheet | FittedSheet);
+/**
+ * The frame of a native sheet: its content stands clear of the side insets, and a fitted sheet's
+ * footer clear of the home indicator and the keyboard. The sheet's ground is the `Stack`'s.
+ */
+export declare function SheetFrame(props: SheetFrameProps): ReactNode;
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HeaderEdge, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetFrameProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchOnColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };

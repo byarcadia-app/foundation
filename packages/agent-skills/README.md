@@ -1,12 +1,9 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and eight skills of its own: one holds the design rules every app shares, one takes the dev's
-remarks to tickets and to a verdict on each, one reviews an app's words in every language, one makes
-its store images, one takes a pass over the whole app before a store build, one leads the app from
-its approved design to App Review, one says where the app's rules win over a vendor's, and one sets up
-a new app on the stack. The Package holds no runtime code: the app installs it as a dev dependency,
-and the `skills` CLI puts every skill in the app's `.agents/skills/` and `.claude/skills/`.
+commit, and nine skills of its own, each described under [Agent skill](#agent-skill). The Package holds
+no runtime code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in the
+app's `.agents/skills/` and `.claude/skills/`.
 
 ## Install
 
@@ -64,10 +61,7 @@ and its `agents-map` Check reads the links to them.
 
 ## Agent skill
 
-The Package ships `skills/byarcadia-app-design/`, `skills/byarcadia-app-feedback/`,
-`skills/byarcadia-app-copy/`, `skills/byarcadia-app-store-shots/`, `skills/byarcadia-app-polish/`,
-`skills/byarcadia-app-release/`, `skills/byarcadia-app-stack-rules/` and
-`skills/byarcadia-app-app-setup/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
+The Package ships each skill below under `skills/`, beside `CHANGELOG.md`, and the `skills` field above. Sync them with the command in [Setup](#setup).
 
 ### byarcadia-app-design
 
@@ -181,15 +175,22 @@ that says for each step whether a script, an agent or the dev does it, and what 
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
-How a step is done stays in the skill, doc or command it names. The code, the work on the site and
+How a step is done stands in one reference per phase, or in the skill, doc or command it names. The code, the work on the site and
 marketing after the launch are outside it.
+
+### byarcadia-app-structure
+
+Where a file goes inside a Module, `shared/` and `infra/<name>/`, one folder for each use case, and how
+to split a folder that has grown, `skills/byarcadia-app-structure/`.
+[ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md) holds the reasons and
+[`oxlint-config`](../../tools/oxlint-config/README.md#the-folders-of-src-folderproblems) the checks.
 
 ### byarcadia-app-stack-rules
 
 The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
 their advice clashes with this one's, the rules win:
 
-- `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;
+- `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;

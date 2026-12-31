@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Context } from "react";
+import type { LayoutChangeEvent } from "react-native";
 import type { ScrollHandlerProcessed } from "react-native-reanimated";
 
 /**
@@ -8,6 +9,8 @@ import type { ScrollHandlerProcessed } from "react-native-reanimated";
  */
 export type ScreenScroll = {
   onScroll: ScrollHandlerProcessed;
+  /** Returns the offset to rest as another scroll view mounts, which sends no `onScroll`. */
+  onLayout: (event: LayoutChangeEvent) => void;
   /** A floating header's measured height and the side insets. */
   contentContainerStyle:
     | { paddingTop?: number; marginLeft?: number; marginRight?: number }

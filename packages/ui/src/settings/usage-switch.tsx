@@ -6,7 +6,7 @@ import type { UiOperation } from "#src/provider/ui-operation.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { SwitchRow } from "./settings-section.tsx";
-import type { SwitchOffColors } from "./use-off-colors.ts";
+import type { SwitchOffColors, SwitchOnColors } from "./use-switch-colors.ts";
 
 /** Runs the app's call, and sends a throw or a rejection of it on as `reportThrow` does. */
 function callReported(
@@ -31,12 +31,16 @@ export type UsageSwitchProps = {
   hint?: string;
   /** The track and the thumb of the off switch, as `SwitchRow` takes them. */
   offColors?: SwitchOffColors;
+  /** The track and the thumb of the on switch, as `SwitchRow` takes them. */
+  onColors?: SwitchOnColors;
   /** The stored value, such as the app's `analyticsEnabled` entry. */
   value: boolean;
   /** The app's call that turns analytics on, which writes `value` before its first await. */
   onTurnOn: () => Promise<void>;
   /** The app's call that turns analytics off, which writes `value` before its first await. */
   onTurnOff: () => Promise<void>;
+  /** On the pressable of the row: the automation id, such as `settings.usage`. */
+  testID?: string;
 };
 
 /**
@@ -47,9 +51,11 @@ export function UsageSwitch({
   label,
   hint,
   offColors,
+  onColors,
   value,
   onTurnOn,
   onTurnOff,
+  testID,
 }: UsageSwitchProps): ReactNode {
   const { onError } = useUi("UsageSwitch");
 
@@ -58,6 +64,8 @@ export function UsageSwitch({
       label={label}
       {...(hint === undefined ? {} : { hint })}
       {...(offColors === undefined ? {} : { offColors })}
+      {...(onColors === undefined ? {} : { onColors })}
+      {...(testID === undefined ? {} : { testID })}
       value={value}
       onToggle={(next) => {
         if (next) {
