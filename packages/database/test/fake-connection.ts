@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -26,16 +26,20 @@ type ConnectionCalls = Pick<SQLiteDatabase, "execSync"> & {
 /**
  * The app's `openDatabaseSync` connection over a node:sqlite file, with SQLite's own defaults:
  * foreign keys off and the rollback journal, as expo-sqlite opens a file. The test removes it.
- * `liveStatements` counts what `prepareSync` made and `finalizeSync` has not freed.
+ * `files` lie in its folder first, by name: the database is `app.db`.
  */
-export function createFakeConnection() {
+export function createFakeConnection(files: Record<string, Uint8Array> = {}) {
   const folder = mkdtempSync(join(tmpdir(), "database-"));
+  for (const [name, content] of Object.entries(files)) {
+    writeFileSync(join(folder, name), content);
+  }
   const sqlite = new DatabaseSync(join(folder, "app.db"), { enableForeignKeyConstraints: false });
   onTestFinished(() => {
     sqlite.close();
     rmSync(folder, { recursive: true });
   });
 
+  /** What `prepareSync` made and `finalizeSync` has not freed. */
   const live = new Set<object>();
 
   const calls: ConnectionCalls = {
@@ -100,5 +104,5 @@ export function createFakeConnection() {
   // `SQLiteDatabase` needs the native module, and its statements carry private fields.
   const connection = calls as SQLiteDatabase;
 
-  return { connection, sqlite, liveStatements: () => live.size };
+  return { connection, folder, sqlite, liveStatements: () => live.size };
 }

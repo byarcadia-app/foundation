@@ -6,21 +6,26 @@ import {
 } from "drizzle-orm/relations";
 import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core/dialect";
 
+import { refusingConnection, setOpenFailure } from "./failed-open.ts";
 import { FreeingSession, type Connection } from "./freeing-session.ts";
 import { FOREIGN_KEYS_ON, JOURNAL_MODE_WAL } from "./pragmas.ts";
+import { toError } from "./to-error.ts";
 
-/**
- * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
- * statement of each query once it has run. The app opens the connection and keeps it.
- */
-export function createDatabase<TSchema extends Record<string, unknown>>(
-  connection: Connection,
-  schema: TSchema,
-): ExpoSQLiteDatabase<TSchema> & { $client: Connection } {
+/** The second pragma is the first statement that reads the file, so a broken one throws there. */
+function turnOnPragmas(connection: Connection): void {
   connection.execSync(FOREIGN_KEYS_ON);
   connection.execSync(JOURNAL_MODE_WAL);
+}
 
-  // What Drizzle's own `drizzle(connection, { schema })` builds, over a session that frees.
+/**
+ * What Drizzle's own `drizzle(connection, { schema })` builds, over a session that frees. `client`
+ * is the connection the app reads from it, where that is not the one the queries run on.
+ */
+function overConnection<TSchema extends Record<string, unknown>>(
+  connection: Connection,
+  schema: TSchema,
+  client: Connection = connection,
+): ExpoSQLiteDatabase<TSchema> & { $client: Connection } {
   const { tables, tableNamesMap } = extractTablesRelationalConfig<
     ExtractTablesWithRelations<TSchema>
   >(schema, createTableRelationsHelpers);
@@ -33,6 +38,36 @@ export function createDatabase<TSchema extends Record<string, unknown>>(
   );
 
   return Object.assign(new ExpoSQLiteDatabase<TSchema>("sync", dialect, session, relational), {
-    $client: connection,
+    $client: client,
   });
+}
+
+/**
+ * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
+ * statement of each query once it has run. Given a function that opens the connection, it never
+ * throws for a file that does not open: `MigrationGate` reports it, and each query throws it.
+ */
+export function createDatabase<TSchema extends Record<string, unknown>>(
+  connectionOrOpen: Connection | (() => Connection),
+  schema: TSchema,
+): ExpoSQLiteDatabase<TSchema> & { $client: Connection } {
+  if ("execSync" in connectionOrOpen) {
+    turnOnPragmas(connectionOrOpen);
+    return overConnection(connectionOrOpen, schema);
+  }
+
+  let opened: Connection | undefined;
+  try {
+    opened = connectionOrOpen();
+    turnOnPragmas(opened);
+    return overConnection(opened, schema);
+  } catch (cause) {
+    const error = toError(cause);
+    const refusing = refusingConnection(error);
+    // The connection stays open, and reachable: closing it writes its log into the broken file.
+    const db = overConnection(refusing, schema, opened ?? refusing);
+    setOpenFailure(db, error);
+
+    return db;
+  }
 }

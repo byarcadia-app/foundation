@@ -11,9 +11,10 @@ import { QueryClientConfig } from "@tanstack/react-query";
 type Connection = Parameters<typeof drizzle>[0];
 /**
  * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
- * statement of each query once it has run. The app opens the connection and keeps it.
+ * statement of each query once it has run. Given a function that opens the connection, it never
+ * throws for a file that does not open: `MigrationGate` reports it, and each query throws it.
  */
-export declare function createDatabase<TSchema extends Record<string, unknown>>(connection: Connection, schema: TSchema): ExpoSQLiteDatabase<TSchema> & {
+export declare function createDatabase<TSchema extends Record<string, unknown>>(connectionOrOpen: Connection | (() => Connection), schema: TSchema): ExpoSQLiteDatabase<TSchema> & {
   $client: Connection;
 };
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
@@ -40,12 +41,12 @@ type MigrationGateProps<TSchema extends Record<string, unknown>> = {
   migrations: Migrations;
   /**
    * Called once for each throw of a failed step, and for a foreign key the check finds broken after
-   * the migrations: the app reports it, and hides its splash screen when a migration fails.
+   * the migrations: the app reports it, and hides its splash screen on `"open"` and `"migrate"`.
    */
   onError: (cause: unknown, context: {
-    operation: "migrate" | "seed";
+    operation: "open" | "migrate" | "seed";
   }) => void;
-  /** The app's own screen for a failed migration. */
+  /** The app's own screen for a file that did not open or a failed migration. */
   renderError: (error: Error) => ReactNode;
   /** Runs once, after the migrations, while its flag reads false. */
   seed?: Seed<TSchema>;
@@ -53,7 +54,8 @@ type MigrationGateProps<TSchema extends Record<string, unknown>> = {
 };
 /**
  * Holds the app's tree back until its migrations, and its seed, have run: it renders nothing while
- * they run, and the children once they are done. It renders no UI of its own.
+ * they run, and the children once they are done. Over a file that did not open it runs nothing and
+ * renders the app's error screen. It renders no UI of its own.
  */
 export declare function MigrationGate<TSchema extends Record<string, unknown>>({ db, migrations, onError, renderError, seed, children }: MigrationGateProps<TSchema>): ReactNode;
 /**

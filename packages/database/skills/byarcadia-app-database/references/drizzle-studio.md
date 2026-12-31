@@ -15,11 +15,11 @@ pnpm expo install expo-drizzle-studio-plugin
 // src/db/drizzle-studio.tsx
 import { useDrizzleStudio } from "expo-drizzle-studio-plugin";
 
-import { sqlite } from "./client";
+import { db } from "./client";
 
 /** A component, so the hook mounts behind `__DEV__` without breaking the rules of hooks. */
 export function DrizzleStudio() {
-  useDrizzleStudio(sqlite);
+  useDrizzleStudio(db.$client);
 
   return null;
 }
@@ -41,7 +41,7 @@ export default function RootLayout() {
 }
 ```
 
-- The bridge takes the connection, `sqlite` from the app's client, not the Drizzle database.
+- The bridge takes the connection, `db.$client`, not the Drizzle database.
 - It sits outside the gate, so it mounts after a failed migration too.
 - `__DEV__` is `false` in a release build, so the bridge never mounts there.
 - `shift + m` in the terminal that runs `pnpm expo start` lists the dev tools plugins, Drizzle Studio

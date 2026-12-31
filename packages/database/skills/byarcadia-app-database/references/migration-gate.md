@@ -5,13 +5,15 @@ Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in
 ## Contents
 
 - [The migration gate](#the-migration-gate)
+- [A file that does not open](#a-file-that-does-not-open)
+- [The seed](#the-seed)
 
 ## The migration gate
 
 `MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
 renders nothing while they run, its children once they are done, and the app's `renderError(error)`
-when a migration fails. It renders no UI of its own and provides no context: a screen imports `db`
-from the app's client.
+when the file does not open or a migration fails. It renders no UI of its own and provides no
+context: a screen imports `db` from the app's client.
 
 ```tsx
 // src/app/_layout.tsx
@@ -36,7 +38,7 @@ export default function RootLayout() {
       seed={seed}
       onError={(cause, { operation }) => {
         captureException(cause, { operation });
-        if (operation === "migrate") {
+        if (operation !== "seed") {
           void SplashScreen.hideAsync();
         }
       }}
@@ -53,17 +55,37 @@ export default function RootLayout() {
   [Migrations](migrations.md#migrations)).
 - The gate sits outside `QueryProvider`, the app's `QueryClientProvider` ([Reads](reads.md#reads)), so no
   query runs before the migration.
-- `onError(cause, { operation })` is called once for each failure, with `operation` either
-  `"migrate"` or `"seed"`. The app reports it with its own error reporting: the Package imports
+- `onError(cause, { operation })` is called once for each failure, with `operation` one of `"open"`,
+  `"migrate"` and `"seed"`. The app reports it with its own error reporting: the Package imports
   neither `error-reporting` nor `expo-splash-screen`.
-- The gate reports a failed migration or a broken foreign key to `onError` before the error screen
-  or the app's screens run their `useEffect` mount effects.
-- The app hides its splash screen in `onError` when a migration fails: the gate renders the error
+- The gate reports a failed open, a failed migration or a broken foreign key to `onError` before the
+  error screen or the app's screens run their `useEffect` mount effects.
+- The app hides its splash screen in `onError` on `"open"` and `"migrate"`: the gate renders the error
   screen in place of the children, so the screen that hides the splash never mounts.
 - `renderError(error)` is the app's own screen. A failed migration leaves the database in an
   unknown state, so the gate never renders the children after one.
 - A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
   `"migrate"`, and the children render (see [Migrations](migrations.md#migrations)).
+
+## A file that does not open
+
+A damaged file, or one the app may not read, does not open. `createDatabase(() => openDatabaseSync(…))`
+holds that failure instead of throwing it as the module loads, before any screen exists. The gate then
+reports it with `"open"` and renders `renderError`. It runs no migration and no seed, and each query
+throws that failure, or a `DrizzleError` with it as the `cause`.
+
+- The connection stays open, and the error screen never closes it. A close makes SQLite write its log,
+  the `-wal` file, into the damaged file and delete the log, so rows that could be saved may go.
+- So the error screen offers no reload: `Updates.reloadAsync()` closes the connection too.
+- A damaged file with a log beside it may open, since SQLite reads the log first. When the gate's own
+  reads meet the damage, it reports them with `"migrate"`. When they do not, the app opens, and the
+  first query that reads a damaged page throws. The gate runs no integrity check, which would read
+  the whole file at each launch.
+- When `openDatabaseSync` itself threw, there is no connection: `db.$client` only throws the reason.
+- `createDatabase(connection, schema)`, over a connection the app has opened, throws at the call, and
+  the gate hears nothing of it.
+
+## The seed
 
 The seed writes the app's default rows on its first launch. Its flag is an entry of the app's one storage registry,
 not a row of the database:
