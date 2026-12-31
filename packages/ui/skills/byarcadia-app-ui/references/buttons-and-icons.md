@@ -104,17 +104,42 @@ off. Otherwise it is HeroUI's `Button`, `size="sm"`, in the same capsule:
 ### GlassChromeDisc and useLiquidGlass
 
 `<GlassChromeDisc size />` is the glass disc alone, for chrome that must own its outer node, such as
-a HeroUI `Menu.Trigger`, which measures its child. The parent sizes it and holds the glyph; where
-glass cannot render, the disc is the surface behind a hairline.
+the native menu of an ellipsis in a header the screen draws. The parent sizes it, and the glyph lies
+over it; where glass cannot render, the disc is the surface behind a hairline.
+
+The menu is the `Menu` of `@expo/ui/swift-ui`, in a `Host` over the disc. The app adds `@expo/ui`
+with `pnpm expo install @expo/ui`:
 
 ```tsx
-<Menu.Trigger asChild>
-  <Pressable className="size-11 items-center justify-center" accessibilityLabel={t("more")}>
-    <GlassChromeDisc />
-    <IconSymbol name="ellipsis" size={18} />
-  </Pressable>
-</Menu.Trigger>
+import { Button, Host, Image, Menu } from "@expo/ui/swift-ui";
+import { accessibilityLabel, contentShape, frame, shapes } from "@expo/ui/swift-ui/modifiers";
+
+<View className="size-11">
+  <GlassChromeDisc />
+  <Host style={{ width: 44, height: 44 }}>
+    <Menu
+      label={
+        <Image
+          systemName="ellipsis"
+          size={18}
+          color={foreground}
+          modifiers={[
+            frame({ width: 44, height: 44 }),
+            contentShape(shapes.circle()),
+            accessibilityLabel(t("more")),
+          ]}
+        />
+      }>
+      <Button label={t("share")} systemImage="square.and.arrow.up" onPress={share} />
+      <Button label={t("delete")} systemImage="trash" role="destructive" onPress={remove} />
+    </Menu>
+  </Host>
+</View>;
 ```
+
+`foreground` is `useThemeColor("foreground")` of HeroUI. The `frame` and the `contentShape` make the
+whole disc the target, not the glyph alone. Under a native bar the menu is expo-router's
+`Stack.Toolbar.Menu`, in a `Stack.Toolbar`, and takes no disc: iOS draws the glass of its bar.
 
 `useLiquidGlass()` returns whether Liquid Glass renders now: both gates hold and Reduce
 Transparency is off. The app's own chrome reads it to choose its path the way the button does.

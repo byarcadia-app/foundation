@@ -49,8 +49,8 @@ export type GlassChromeDiscProps = {
 };
 
 /**
- * The glass disc alone, behind chrome that must own its outer node, such as a menu trigger that
- * measures its child. Where glass cannot render, it draws the surface behind a hairline.
+ * The glass disc alone, behind chrome that must own its outer node, such as the `Host` of a native
+ * menu. Where glass cannot render, it draws the surface behind a hairline.
  */
 export function GlassChromeDisc({ size = "icon" }: GlassChromeDiscProps): ReactNode {
   const glass = useLiquidGlassView("GlassChromeDisc");
