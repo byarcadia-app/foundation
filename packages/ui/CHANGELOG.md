@@ -1,5 +1,24 @@
 # @byarcadia-app/ui
 
+## 0.32.1
+
+### Patch Changes
+
+- 06c4495: A `SheetFrame` with `fits="content"` and no footer scrolls its content through the home indicator's
+  inset to the edge of the sheet, and the content still ends clear of it. The scroll area ended above
+  the inset, and the blank strip there could hide that a line was left, as on a folded iPhone Duo. The
+  height of the sheet stays the same. The skill also says how an absolute child of a `SheetFrame` keeps
+  clear of the side insets. Nothing breaks.
+- 59459fc: With Reduce Transparency on, the solid band of `ScrollHeader`, and so of `SheetBand` and
+  `SettingsSheet`, stands on the ground of its screen: the colour of the `ScreenLayout`'s `className`,
+  or without one `--color-overlay` with `padding="sheet"` and `--color-background` elsewhere. It was
+  `bg-background` everywhere, a patch of another colour in a sheet. A sheet whose route's
+  `contentStyle` sets another colour passes it as `className`. Nothing breaks.
+- 59459fc: `createRedirectSystemPath` stops a link the router cannot read, such as
+  `myapp://expo-development-client/?url=http%3A%2F%2F%5B`, which ended a Release app at launch. A cold
+  one opens `gateHref`, and one that reaches the open app is dropped; every other link passes as
+  before. An app that checks the address itself after the gate can delete that check. Nothing breaks.
+
 ## 0.32.0
 
 ### Minor Changes
