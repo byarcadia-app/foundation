@@ -4,6 +4,7 @@
     "src",
     "test",
     "bans.test.ts",
+    "folders.test.ts",
     "layers.test.ts",
     "preset.test.ts",
     "sibling-imports.test.ts",
