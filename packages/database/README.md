@@ -8,7 +8,7 @@ connection the app opens and returns its Drizzle database. `Db` types the app's 
 `queryClientOptions` holds the options of the app's `QueryClient` for a local database, and
 `useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
 the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
-`withMigrations`, from the `./metro` entry, wires the migrations into the app's Metro config.
+`wipeDatabase` deletes every row and its bytes. `withMigrations`, from the `./metro` entry, wires the migrations into the app's Metro config.
 
 ## Install
 
@@ -70,17 +70,19 @@ Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of 
 | `MigrationGate` | Holds the tree until migrations run. | [gate] |
 | `queryClientOptions` | Holds a local database's query options. | [reads] |
 | `useAppStateFocus` | Refetches on return to the foreground. | [reads] |
+| `wipeDatabase` | Deletes every row and its bytes. | [wipe] |
 | `openTestDb` | Opens a migrated database in a test. | [test] |
 | `withMigrations` | Wires migrations into Metro. | [mig] |
 
 [setup]: #setup
 [gate]: skills/byarcadia-app-database/references/migration-gate.md
 [reads]: skills/byarcadia-app-database/references/reads.md
+[wipe]: skills/byarcadia-app-database/references/wipe.md
 [test]: skills/byarcadia-app-database/references/testing.md
 [mig]: skills/byarcadia-app-database/references/migrations.md
 
 The app's side of the database has files of its own: [query functions](skills/byarcadia-app-database/references/queries.md),
-[a full wipe](skills/byarcadia-app-database/references/wipe.md), [lint rules](skills/byarcadia-app-database/references/lint.md) and
+[lint rules](skills/byarcadia-app-database/references/lint.md) and
 [Drizzle Studio](skills/byarcadia-app-database/references/drizzle-studio.md).
 
 ## Errors
@@ -88,15 +90,15 @@ The app's side of the database has files of its own: [query functions](skills/by
 The Package shows nothing of its own. Each failure lands in the app, which reports it, shows it, or
 both:
 
-| failure                                       | where it lands                                                                                                                                 | the app                                                     |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen |
-| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration       |
-| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults    |
-| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                      |
-| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words              |
-| the wipe                                      | a throw at its caller, after the rollback                                                                                                      | reports it and tells the person nothing was deleted         |
-| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`            |
+| failure                                       | where it lands                                                                                                                                 | the app                                                                                   |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                               |
+| a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                     |
+| the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                  |
+| a read                                        | the query's `isError`, at once, as `retry` is `false`                                                                                          | renders something in place of the rows                                                    |
+| a write the person started                    | the mutation's `onError`                                                                                                                       | reports it and shows a notice in its own words                                            |
+| the wipe                                      | a throw at its caller: before its commit every row is there, after it the rows are gone and their bytes may be on the disk                     | reports it, tells the person that the deletion did not finish, and lets them run it again |
+| a missing migrations folder in Metro's config | `withMigrations` throws `ENOENT` naming the folder, and Metro does not start                                                                   | fixes the `migrations` path in `metro.config.js`                                          |
 
 A report carries the Package's operation, `"migrate"` or `"seed"`, and the error.
 

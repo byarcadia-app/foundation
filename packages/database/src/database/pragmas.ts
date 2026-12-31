@@ -6,3 +6,6 @@ export const FOREIGN_KEYS_OFF = "PRAGMA foreign_keys = OFF;";
 
 /** Each commit appends to the log rather than copying pages out first. Sticky per file. */
 export const JOURNAL_MODE_WAL = "PRAGMA journal_mode = WAL;";
+
+/** Copies the log into the file and cuts it to no bytes. It answers `busy` first: 1 when it could not. */
+export const EMPTY_THE_WAL = "PRAGMA wal_checkpoint(TRUNCATE);";

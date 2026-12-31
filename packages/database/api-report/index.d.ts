@@ -63,4 +63,17 @@ export declare const queryClientOptions: QueryClientConfig;
  * to it on its own, so a query that went stale in the background refetches. Mount it once.
  */
 export declare function useAppStateFocus(): void;
-export type { Db, MigrationGateProps, Migrations, Seed, SeedStorage };
+type WipeOptions<TSchema extends Record<string, unknown>> = {
+  /**
+   * Writes the app's default rows in the wipe's transaction. It returns `undefined`, not `void`, so
+   * an async one, whose writes would land after the commit, fails the type check.
+   */
+  reseed?: (tx: Db<TSchema>) => undefined;
+};
+/**
+ * Deletes every row but the applied migrations, and its bytes from the file and its log; the words
+ * of a full-text index need a rebuild in `reseed`. A throw before the commit keeps every row; after
+ * a later one the rows are gone, and it can run again.
+ */
+export declare function wipeDatabase<TSchema extends Record<string, unknown>>(db: Db<TSchema>, { reseed }?: WipeOptions<TSchema>): void;
+export type { Db, MigrationGateProps, Migrations, Seed, SeedStorage, WipeOptions };
