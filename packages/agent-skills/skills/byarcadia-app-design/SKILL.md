@@ -88,14 +88,17 @@ one name on the Board, in the spec and in code:
 - **Content scrolls; the primary button stays pinned below it** and rides the keyboard.
 - **One header per screen**, the native bar or the screen's own, never both. The screen's large title
   moves into it as it scrolls away.
-- **The main screen may lead with the app's mark and name** in place of its own, with tabs too, when
-  its tab or its content says what the screen is. Every other tab leads with the name of its screen.
+- **The main screen may lead with the app's mark and name** in place of the screen's name, with tabs
+  too, when its tab or its content says what the screen is. Every other tab leads with the name of
+  its screen.
 - **Content passes under the header and fades out softly there**, on every screen that scrolls, tabs
   and sheets alike. A header that stands above the scroll area, or a band that stops at a hairline,
-  cuts a letter or a large figure in two. The native bar of iOS 26 ends softly by itself; the
-  screen's own does by `headerEdge="soft"` on `UiProviders`. A sheet passes the colour of its ground
-  in the `className` of its `ScreenLayout`, such as `bg-overlay`, or the fade shows as a patch. Under Reduce
-  Transparency the band stays solid, with its hairline.
+  cuts a letter or a large figure in two. A transparent native bar of iOS 26 ends softly by
+  `scrollEdgeEffects: { top: "soft" }`; a header of the screen's own by `headerEdge="soft"` on
+  `UiProviders`, with a `ScrollHeader` in a `ScreenLayout` whose `headerMode` is `"floating"`. A
+  sheet passes the colour of its ground in the `className` of its `ScreenLayout`, such as
+  `bg-overlay`, or the fade shows as a patch. Under Reduce Transparency the band stays solid, with
+  its hairline.
 - **Buttons in a bar are native glass circles of 44 pt.** Large primary buttons, second buttons and
   chips are solid. Glass is for chrome that floats over content: content, cards, forms and lists are
   plain.
@@ -110,12 +113,12 @@ of the `byarcadia-app-store-review` skill.
 
 ## Sheets
 
-- **A sheet closes with "×" on the right**, the paywall included, in place of "Done" or "Not now".
-  The sheet's title stands on the row of the "×", not under it.
-- **A form that opens by itself after an action ends with a large button, "Done" or its like**, pinned
-  at the bottom, and one short line says the thing is saved. With "×" alone a person who filled it in
-  looks for a way to save, and cannot tell whether closing keeps the entry. The "×" stays and keeps
-  the entry too.
+- **A sheet closes with "×" on the right**, the paywall included, in place of a "Done" or a "Not
+  now" in the bar. The sheet's title stands on the row of the "×", not under it.
+- **A form that opens by itself after an action ends with a large button, "Done" or its like**,
+  pinned at the bottom as the `footer` of the sheet's frame, and one short line says the thing is
+  saved. With "×" alone a person who filled it in looks for a way to save, and cannot tell whether
+  closing keeps the entry. The "×" stays and keeps the entry too.
 - **A word in the bar is an action that changes something.**
 - **An action that would take the right side, such as delete, goes to the bottom of the sheet.**
 
@@ -125,11 +128,13 @@ of the `byarcadia-app-store-review` skill.
   knows and stores nothing: a title the person empties brings the composed one back. The screen of
   one item leads with that title, not with a measured value.
 - **A row holds what tells one item from the next at a glance**: the title, its main figure and a
-  picture of its content, each always in the same place.
+  picture of its content, each always in the same place. How the row lays them out is the app's own.
 - **Search is there from the first item**, as a magnifier in the bar. It covers every word the person
   wrote, and draws the "no results" state.
 - **A filter shows only when it would hide some items and keep some.**
 - **A summary over the list stays only when it helps to find an item or to decide something.**
+- **The counter of a free limit says beside it what does not count.** To a person whose item was an
+  exception, the counter looks broken otherwise.
 
 ## Actions on an item
 
@@ -160,8 +165,6 @@ Privacy, Terms, the licences and the introduction again.
   discount offered as the paywall closes, are what developers report rejections for: a rescue offer
   comes on a later day.
 - **A benefit is marked as owned after the purchase**, such as with a tick, and not before it.
-- **The counter of a free limit says beside it what does not count.** To a person whose item was an
-  exception, the counter looks broken otherwise.
 
 ## Illustration and motion
 

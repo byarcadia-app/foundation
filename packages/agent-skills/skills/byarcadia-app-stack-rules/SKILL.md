@@ -20,15 +20,16 @@ vendor skill is open.
   `@byarcadia-app/ui` draws those: a sheet is a route framed by `SheetFrame`, `ScreenLayout` or `SettingsSheet`, with
   `useFormSheetOptions` for a form sheet; a settings row is `SettingsRow` in a `SettingsSection`, and a
   switch is `SwitchRow`. A small native control the Package does not export, such as a picker, a
-  slider, a menu or a date picker, comes from `@expo/ui`, added with `pnpm expo install @expo/ui`.
+  slider or a date picker, comes from `@expo/ui`, added with `pnpm expo install @expo/ui`.
 - **Menus are native, never HeroUI's `Menu`.** In a native bar a menu is expo-router's
-  `Stack.Toolbar.Menu`. In a header of the screen's own it is the SwiftUI `Menu` of `@expo/ui`, in a
-  `Host` over the `GlassChromeDisc` of `@byarcadia-app/ui`.
-- **A late child of a gesture handler button.** On iOS, `react-native-gesture-handler` before 3.5.0,
-  such as the 3.3.0 of Expo SDK 58, places a child that mounts after the first render one slot too
-  low, so an optional label in a row hides behind the row's background while VoiceOver reads it. Give
-  the `View` that holds a conditional child of such a button `collapsable={false}`, with a comment
-  that 3.5.0 makes it needless
+  `Stack.Toolbar.Menu`. Everywhere else it is the SwiftUI `Menu` of `@expo/ui` in a `Host`, which in
+  a header of the screen's own lies over the `GlassChromeDisc` of `@byarcadia-app/ui`.
+- **A late child of a gesture handler button.** On iOS, `react-native-gesture-handler` from 3.0.0 to
+  the fix in 3.5.0, so the 3.3.0 of Expo SDK 58 too, places a child that mounts after the first
+  render one slot too low, so an optional label in a row hides behind the row's background while
+  VoiceOver reads it. Give the `View` that holds a conditional child of such a button
+  `collapsable={false}`, with a comment that 3.5.0 makes it needless, and drop it once the Expo SDK
+  pins that version or a later one
   ([upstream](https://github.com/software-mansion/react-native-gesture-handler/issues/4602)).
 - **Metro and the simulator.** An agent never runs Metro, `expo start` or `expo run:ios` in the
   foreground: each holds the terminal until it is killed. Where the app must run, start it in the
