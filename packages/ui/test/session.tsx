@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { vi } from "vite-plus/test";
 
-import type { PressFeedback } from "#src/index.ts";
+import type { HeaderEdge, PressFeedback } from "#src/index.ts";
 
 import {
   alertLabels,
@@ -30,6 +30,8 @@ type Launch = GlassGates & {
   pressFeedback?: PressFeedback;
   /** Whether the app leaves the buttons' press haptics on; it sets nothing by default. */
   hasPressHaptics?: boolean;
+  /** How the app's headers end, handed to `UiProvider`; it sets nothing by default. */
+  headerEdge?: HeaderEdge;
   /** The app's `onError`, handed to `UiProvider`: the fake by default, or none. */
   onError?: "fake" | "none" | ((cause: unknown, context: { operation: string }) => void);
 };
@@ -46,6 +48,7 @@ export async function launchApp({
   hasBlur = true,
   pressFeedback,
   hasPressHaptics,
+  headerEdge,
   onError = "fake",
   ...gates
 }: Launch = {}) {
@@ -84,6 +87,7 @@ export async function launchApp({
         {...(hasBlur ? { blur } : {})}
         {...(pressFeedback === undefined ? {} : { pressFeedback })}
         {...(hasPressHaptics === undefined ? {} : { hasPressHaptics })}
+        {...(headerEdge === undefined ? {} : { headerEdge })}
         router={router}
         headerShownContext={headerShownContext}
         labels={alertLabels}

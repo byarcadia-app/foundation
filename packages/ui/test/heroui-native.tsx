@@ -91,6 +91,13 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return twMerge(classes.filter(Boolean).join(" "));
 }
 
+/** HeroUI's `colorKit.setAlpha`, which writes the colour and its alpha for a test to read. */
+export const colorKit = {
+  setAlpha: (color: string, alpha: number): { hex: () => string } => ({
+    hex: () => `${color}/${alpha}`,
+  }),
+};
+
 export type RenderedPressableFeedback = { animation?: PressableFeedbackProps["animation"] };
 
 /** The props of every HeroUI `PressableFeedback` rendered, in order. */

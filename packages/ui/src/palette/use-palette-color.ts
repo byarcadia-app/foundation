@@ -5,7 +5,10 @@ import * as z from "zod/mini";
 export type PaletteToken = `--${string}`;
 
 /** Uniwind flattens a palette colour to a string; a missing token paints nothing, never a guess. */
-const Color = z.catch(z.optional(z.string()), undefined);
+export const Color: z.ZodMiniCatch<z.ZodMiniOptional<z.ZodMiniString>> = z.catch(
+  z.optional(z.string()),
+  undefined,
+);
 
 /**
  * The value of a palette token, such as `--color-accent`, for a native prop no class reaches: a

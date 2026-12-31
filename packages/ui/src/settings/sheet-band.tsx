@@ -5,6 +5,7 @@ import type { LayoutChangeEvent } from "react-native";
 
 import { IconButton } from "#src/buttons/icon-button.tsx";
 import { ScrollHeader } from "#src/screen/scroll-header.tsx";
+import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
 /** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
 type SheetBandClose =
@@ -27,6 +28,8 @@ export type SheetBandProps = SheetBandClose & {
   onTitleArrivedChange?: (hasArrived: boolean) => void;
   /** What sits at the start: a back button, or an action such as "Edit". */
   start?: ReactNode;
+  /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
+  headerEdge?: HeaderEdge;
 };
 
 /** The props a sheet's large title spreads, so VoiceOver skips it while the band holds the title. */
@@ -127,6 +130,7 @@ export function SheetBand({
   onBandLayout,
   onTitleArrivedChange,
   start,
+  headerEdge,
   ...close
 }: SheetBandProps): ReactNode {
   // 14 pt above and below the 44 pt ×: iOS 26's glass grows while pressed, and the grown circle
@@ -143,10 +147,13 @@ export function SheetBand({
     </View>
   );
 
+  const edge = headerEdge === undefined ? {} : { headerEdge };
+
   return title === undefined ? (
-    <ScrollHeader>{row}</ScrollHeader>
+    <ScrollHeader {...edge}>{row}</ScrollHeader>
   ) : (
     <ScrollHeader
+      {...edge}
       title={title}
       {...(titleArrivalOffset === undefined ? {} : { titleArrivalOffset })}
       {...(onTitleArrivedChange === undefined ? {} : { onTitleArrivedChange })}>

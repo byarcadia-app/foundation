@@ -87,6 +87,17 @@ export function useCSSVariable(
     : variableIn(theme, names);
 }
 
+/** `useResolveClassNames` for the one class the Package reads: the last `bg-*`, in the painted theme. */
+export function useResolveClassNames(className: string): ViewStyle {
+  const theme = useSyncExternalStore(subscribe, () => currentTheme);
+  const token = className
+    .split(" ")
+    .filter((name) => name.startsWith("bg-"))
+    .at(-1);
+  const color = token === undefined ? undefined : variableIn(theme, `--color-${token.slice(3)}`);
+  return color === undefined ? {} : { backgroundColor: String(color) };
+}
+
 export const useUniwind: typeof realUseUniwind = () => ({
   theme: useSyncExternalStore(subscribe, () => currentTheme),
   hasAdaptiveThemes: useSyncExternalStore(subscribe, () => hasAdaptiveThemes),

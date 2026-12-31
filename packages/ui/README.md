@@ -71,7 +71,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `screenContentClasses` | Holds screen content classes. | [layout] |
 | `useScreenScroll` | Feeds scroll to the header. | [layout] |
 | `useKeyboardSqueeze` | Tells the keyboard squeeze. | [layout] |
-| `ScrollHeader` | Blurs a header over content. | [layout] |
+| `ScrollHeader` | Blurs or fades content under a header. | [layout] |
 | `EdgeFade` | Fades a scroll edge out. | [layout] |
 | `ScreenState`, `QueryScreenState` | Draw a Screen State, or pick one from a query. | [state] |
 | `IconButton`, `CapsuleButton`, `GlassChromeDisc` | Draw a glass icon button, word button or bare disc. | [btn] |
@@ -184,7 +184,7 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
 - Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
   `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
 - New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
-  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange` and motions.
+  `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange`, `headerEdge` and motions.
 
 ## License
 

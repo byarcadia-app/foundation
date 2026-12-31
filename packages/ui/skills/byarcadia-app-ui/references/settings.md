@@ -271,6 +271,7 @@ double tap then opens one sheet or screen, not two.
 | `gap`           | `"base"` | the points between the content's children: `"14"`, `"18"`, `"20"` or `"22"`                                   |
 | `classNames`    | none     | `title`, [merged over](#classnames) the large title the sheet draws from `title`                              |
 | `scrolls`       | none     | `"child"` when the content is itself the scroll view                                                          |
+| `headerEdge`    | none     | how the band ends, [over `UiProvider`'s](providers.md#the-edge-of-the-headers)                                |
 | `keyboardBlock` | none     | a ref on the block that holds a field, kept whole above the keyboard, as `ScreenLayout`'s; not with `scrolls` |
 
 - A screen that draws its own large title, inside `SettingsSheet`, draws `SettingsTitle`, or
@@ -284,7 +285,7 @@ double tap then opens one sheet or screen, not two.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
-  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`.
+  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`. It takes `headerEdge` too.
 
 ## Help links
 

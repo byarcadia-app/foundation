@@ -295,8 +295,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   });
 
   const headerScroll = useMemo(
-    () => ({ offset: scrollY, insets: { top: headerTakesInset ? top : 0, ...sideInsets } }),
-    [scrollY, headerTakesInset, top, sideInsets],
+    () => ({
+      offset: scrollY,
+      insets: { top: headerTakesInset ? top : 0, ...sideInsets },
+      screenClassName: className,
+    }),
+    [scrollY, headerTakesInset, top, sideInsets, className],
   );
   const insetAdjustment = hasNativeHeader ? "automatic" : "never";
   // No `gap-6`, which would space a list's rows.
