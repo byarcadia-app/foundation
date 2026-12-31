@@ -376,6 +376,7 @@ export function ScrollView({
   children,
   className,
   contentContainerClassName,
+  contentContainerStyle,
   contentInsetAdjustmentBehavior,
   alwaysBounceVertical,
   keyboardShouldPersistTaps,
@@ -383,10 +384,12 @@ export function ScrollView({
   children?: ReactNode;
   className?: string;
   contentContainerClassName?: string;
+  contentContainerStyle?: StyleInput;
   contentInsetAdjustmentBehavior?: string;
   alwaysBounceVertical?: boolean;
   keyboardShouldPersistTaps?: string;
 }): ReactElement {
+  const content = useHostElement(undefined, contentContainerStyle);
   return (
     <div
       className={className}
@@ -394,7 +397,13 @@ export function ScrollView({
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
       data-always-bounce-vertical={alwaysBounceVertical}
       data-keyboard-should-persist-taps={keyboardShouldPersistTaps}>
-      <div className={contentContainerClassName}>{children}</div>
+      <div
+        ref={(node) => {
+          content.attach(node);
+        }}
+        className={contentContainerClassName}>
+        {children}
+      </div>
     </div>
   );
 }

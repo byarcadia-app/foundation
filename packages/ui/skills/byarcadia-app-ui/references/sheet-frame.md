@@ -68,7 +68,8 @@ export function RenameSheet() {
   `barHeight`. A sheet with no native bar leaves it out. Under an opaque bar react-native-screens
   adds the bar's height itself, which the frame cannot see, and a long sheet's footer ends below the
   screen: keep the bar transparent.
-- iOS keeps the home indicator's inset below the frame. Pass no `pb-safe` in either class.
+- iOS keeps the home indicator's inset below the frame. With no footer the content scrolls through
+  it to the sheet's edge and ends clear of it. Pass no `pb-safe` in either class.
 - The keyboard lifts a short sheet whole. A sheet with no room to rise ends above the keyboard, with
   the footer on it and the content scrolling. A tap on a button acts while the keyboard is up.
 
@@ -90,6 +91,20 @@ holds it, and takes its own gutter, bar and keyboard: the frame adds the side in
   `transitionEnd`.
 
 ### Traps
+
+- The side insets are the frame's padding, which an absolute child of a `fits="sheet"` frame ignores,
+  whether `right-0` or `self-end` places it: on iPhone Duo an index at the edge of a list stands under
+  the status bar's column. Put the list and the absolute child in one wrapper that fills the frame.
+  The frame exports no inset to add by hand, and the window's own is too large for a sheet.
+
+  ```tsx
+  <SheetFrame>
+    <View className="flex-1">
+      <ScrollView>{rows}</ScrollView>
+      <LetterIndex className="absolute right-0 top-10" />
+    </View>
+  </SheetFrame>
+  ```
 
 - The child of a `fits="content"` frame is no scroll view: the frame scrolls it. `flex-1` and
   `grow` have no height to fill there, since the content gives the sheet its height.

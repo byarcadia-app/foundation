@@ -65,7 +65,10 @@ function FittedFrame({
   contentContainerClassName,
   footerClassName,
 }: SheetFrameBase & FittedSheet): ReactNode {
-  const { sideInsets, maxHeight, onSheetLayout } = useFittedSheet();
+  const { sideInsets, maxHeight, insetBelow, onSheetLayout } = useFittedSheet();
+  // With no footer the content scrolls on to the sheet's edge, and its end stands clear of it. The
+  // margin takes back what the padding adds, so the sheet stays as tall as its content.
+  const overhang = footer ? 0 : insetBelow;
 
   return (
     <View
@@ -78,13 +81,16 @@ function FittedFrame({
       onLayout={onSheetLayout}
       testID={testID}>
       {/* react-native-screens stretches a scroll view that stands directly in a sheet. */}
-      <View collapsable={false} className="shrink">
+      <View collapsable={false} className="shrink" style={{ marginBottom: -overhang }}>
         <ScrollView
           alwaysBounceVertical={false}
           className="shrink grow-0"
-          contentContainerClassName={cn("gap-6 px-4 pt-4 pb-4", contentContainerClassName) || ""}
+          contentContainerStyle={{ paddingBottom: overhang }}
           keyboardShouldPersistTaps="handled">
-          {children}
+          {/* The app's classes stand inside, so a `pb-` of its own adds to the overhang. */}
+          <View className={cn("gap-6 px-4 pt-4 pb-4", contentContainerClassName) || ""}>
+            {children}
+          </View>
         </ScrollView>
       </View>
       {footer ? (

@@ -159,6 +159,64 @@ describe("the height of a fitted SheetFrame", () => {
   });
 });
 
+/** How far the scroll area runs past the frame, and the room its content ends with. */
+const endOf = (app: App) => {
+  const scrollView = screen.getByTestId("native-scroll-view");
+  const [area, content] = [scrollView.parentElement, scrollView.firstElementChild];
+  if (area === null || content === null) {
+    throw new Error("the frame drew no scroll area");
+  }
+  const past = app.styleOf(area).marginBottom;
+  return { past: 0 - Number(past), room: app.styleOf(content).paddingBottom };
+};
+
+describe("the end of a fitted SheetFrame's scroll area", () => {
+  // The two are equal, so a sheet that does not scroll stays as tall as its content.
+  test("runs over the home indicator's inset, and the content ends clear of it", async () => {
+    const app = await renderFrame("content");
+
+    expect(endOf(app)).toEqual({ past: 34, room: 34 });
+  });
+
+  test("keeps the room beside an app's own padding", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+
+    await app.renderInApp(
+      <app.ui.SheetFrame fits="content" contentContainerClassName="pb-8">
+        <span data-testid="content" />
+      </app.ui.SheetFrame>,
+    );
+
+    expect(classesAround("content")).toContain("pb-8");
+    expect(endOf(app).room).toBe(34);
+    expect(screen.getByTestId("native-scroll-view").firstElementChild?.className).not.toContain(
+      "pb-",
+    );
+  });
+
+  test("ends on the keyboard while it is up", async () => {
+    const app = await renderFrame("content");
+
+    app.showKeyboard(336);
+    expect(endOf(app)).toEqual({ past: 0, room: 0 });
+
+    app.hideKeyboard();
+    expect(endOf(app)).toEqual({ past: 34, room: 34 });
+  });
+
+  test("ends above a footer", async () => {
+    const app = await launchApp({ insets: DUO_INSETS });
+
+    await app.renderInApp(
+      <app.ui.SheetFrame fits="content" footer={<span />}>
+        <span />
+      </app.ui.SheetFrame>,
+    );
+
+    expect(endOf(app)).toEqual({ past: 0, room: 0 });
+  });
+});
+
 describe.each(["sheet", "content"] as const)(
   "the side insets of a SheetFrame that fits its %s",
   (fits) => {
