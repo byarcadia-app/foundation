@@ -137,7 +137,7 @@ under the system UI.
 - A gutter adds to the side inset. The shape's gutter, and a gutter an app passes in
   `contentContainerClassName` or `footerClassName`, such as `px-6`, are padding inside the margin:
   the content starts 24 pt inside the inset, not 24 pt from the screen's edge. An app passes a
-  gutter, never a side inset of its own.
+  gutter, never a side inset.
 - `pager`'s content takes no side inset, so its pages run edge to edge. Each `step` page takes it.
 - The content's margin lands on the scaffold's content container, so its scroll view still runs to
   the screen's edges and a drag beside the content still scrolls. Under `scrolls={false}` it lands
@@ -158,7 +158,7 @@ under the system UI.
     the window's height less the sheet's height and the bottom inset, or the keyboard while it is up,
     which lifts a fitted sheet. A device that insets both sides, such as an iPhone on its side, has
     no such column, and its sheets take their overlap whatever their height.
-  - Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
+  - Only `padding="sheet"` and `SheetFrame` do this: every other shape takes the window's insets, so a screen in a
     page sheet takes `sheet`.
 - An iPhone in portrait has no side inset, so no margin.
 

@@ -17,7 +17,7 @@ vendor skill is open.
 - **Styling.** Uniwind's `className`, with HeroUI Native's theme tokens. Never `StyleSheet`, never
   NativeWind. A skill that styles with either is read as "the same in `className`".
 - **Where `@expo/ui` ends.** `expo-ui` takes `@expo/ui` for every sheet, switch and grouped form. Here
-  `@byarcadia-app/ui` draws those: a sheet is a route framed by `ScreenLayout` or `SettingsSheet`, with
+  `@byarcadia-app/ui` draws those: a sheet is a route framed by `SheetFrame`, `ScreenLayout` or `SettingsSheet`, with
   `useFormSheetOptions` for a form sheet; a settings row is `SettingsRow` in a `SettingsSection`, and a
   switch is `SwitchRow`. A small native control the Package does not export, such as a picker, a
   slider, a menu or a date picker, comes from `@expo/ui`, added with `pnpm expo install @expo/ui`. The

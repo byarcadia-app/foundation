@@ -1305,6 +1305,14 @@
       ]
     },
     {
+      "id": "ui-sheet-frame",
+      "name": "SheetFrame",
+      "group": "ui",
+      "summary": "A native sheet's frame: side insets, and for one as tall as its content a height cap, a bar's room and a footer",
+      "code": ["packages/ui/src/screen/sheet-frame.tsx", "packages/ui/src/screen/fitted-sheet.ts"],
+      "docs": ["packages/ui/skills/byarcadia-app-ui/references/sheet-frame.md#sheetframe"]
+    },
+    {
       "id": "ui-scroll-header",
       "name": "ScrollHeader",
       "group": "ui",
