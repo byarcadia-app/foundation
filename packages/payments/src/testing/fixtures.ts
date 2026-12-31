@@ -15,6 +15,7 @@ import type {
   PurchasesPackage,
   PurchasesStoreProduct,
   PurchasesStoreTransaction,
+  PurchasesSubscriptionInfo,
 } from "react-native-purchases";
 
 // The SDK's enums, typed as the SDK types them: the real ones would load its native module.
@@ -123,14 +124,46 @@ export function entitlement(
   };
 }
 
-function storeTransaction(productIdentifier: string): PurchasesStoreTransaction {
+function storeTransaction(
+  productIdentifier: string,
+  purchaseDate = PURCHASED_AT,
+): PurchasesStoreTransaction {
   return {
     transactionIdentifier: "1000000000000001",
     productIdentifier,
-    purchaseDate: PURCHASED_AT,
+    purchaseDate,
     purchaseToken: null,
     originalJson: null,
     signature: null,
+  };
+}
+
+type PeriodType = PurchasesSubscriptionInfo["periodType"];
+
+const SPECIAL_PERIODS: readonly PeriodType[] = ["TRIAL", "INTRO", "PREPAID"];
+
+/** The subscription that grants the entitlement `info`. */
+function subscription(info: PurchasesEntitlementInfo): PurchasesSubscriptionInfo {
+  return {
+    productIdentifier: info.productIdentifier,
+    purchaseDate: info.latestPurchaseDate,
+    originalPurchaseDate: info.originalPurchaseDate,
+    expiresDate: info.expirationDate,
+    store: info.store,
+    unsubscribeDetectedAt: info.unsubscribeDetectedAt,
+    isSandbox: info.isSandbox,
+    billingIssuesDetectedAt: info.billingIssueDetectedAt,
+    gracePeriodExpiresDate: null,
+    ownershipType: info.ownershipType,
+    periodType: SPECIAL_PERIODS.find((type) => type === info.periodType) ?? "NORMAL",
+    refundedAt: null,
+    storeTransactionId: null,
+    isActive: info.isActive,
+    willRenew: info.willRenew,
+    autoResumeDate: null,
+    displayName: null,
+    managementURL: null,
+    productPlanIdentifier: info.productPlanIdentifier,
   };
 }
 
@@ -144,7 +177,8 @@ export const lifetimeEntitlement: PurchasesEntitlementInfo = entitlement({
 
 /**
  * A person who owns the `active` entitlements; none is a fresh install. One with no end date is a
- * Lifetime unlock: its product is a purchase that is no subscription.
+ * Lifetime unlock: its product is a purchase that is no subscription. Each product carries the
+ * purchase dates of its entitlement.
  */
 export function customerInfo(
   active: PurchasesEntitlementInfo[] = [],
@@ -167,12 +201,18 @@ export function customerInfo(
     originalAppUserId: "$RCAnonymousID:test",
     requestDate: PURCHASED_AT,
     allExpirationDates: {},
-    allPurchaseDates: {},
+    allPurchaseDates: Object.fromEntries(
+      active.map((info) => [info.productIdentifier, info.latestPurchaseDate]),
+    ),
     originalApplicationVersion: null,
     originalPurchaseDate: null,
     managementURL,
-    nonSubscriptionTransactions: unlocks.map((info) => storeTransaction(info.productIdentifier)),
-    subscriptionsByProductIdentifier: {},
+    nonSubscriptionTransactions: unlocks.map((info) =>
+      storeTransaction(info.productIdentifier, info.latestPurchaseDate),
+    ),
+    subscriptionsByProductIdentifier: Object.fromEntries(
+      subscriptions.map((info) => [info.productIdentifier, subscription(info)]),
+    ),
   };
 }
 

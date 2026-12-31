@@ -127,6 +127,10 @@ of the `byarcadia-app-store-review` skill.
 - **Every item has a title the person can change.** Until they do, the app composes one from what it
   knows and stores nothing: a title the person empties brings the composed one back. The screen of
   one item leads with that title, not with a measured value.
+- **A title field with no title of the person's opens filled with the composed one**, so they can
+  change a part of it, and saving it unchanged stores nothing. Emptied, the field shows the composed
+  title as its placeholder, an exception to the placeholder rule of `byarcadia-app-copy`: it is what
+  the item is called while the field stays empty.
 - **A row holds what tells one item from the next at a glance**: the title, its main figure and a
   picture of its content, each always in the same place. How the row lays them out is the app's own.
 - **Search is there from the first item**, as a magnifier in the bar. It covers every word the person

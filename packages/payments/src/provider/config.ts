@@ -4,6 +4,8 @@ import type { CustomerInfo } from "react-native-purchases";
 import type { PaymentsOperation } from "#src/errors/errors.ts";
 import type { PaymentsEvent } from "#src/events/events.ts";
 
+import type { PendingPurchaseStorage } from "./pending-purchase.ts";
+
 /**
  * The SDK calls and enums this Package uses, taken from the class the app configured. `configure`
  * and `setLogLevel` are left out: the Package never configures the SDK (ADR 0007). Each enum is
@@ -50,6 +52,11 @@ export type PaymentsConfig<Source extends string = never> = {
     default?: string;
     rescue?: string;
   };
+  /**
+   * Keeps the purchase that waits for approval, so `onPurchaseApproved` still runs for it after a
+   * restart. Without it the wait lasts as long as the app stays open.
+   */
+  pendingPurchaseStorage?: PendingPurchaseStorage;
   callbacks?: {
     onError?: (cause: unknown, context: { operation: PaymentsOperation }) => void;
     onCustomerInfoUpdated?: (
@@ -57,7 +64,10 @@ export type PaymentsConfig<Source extends string = never> = {
       state: { isPro: boolean; isInTrial: boolean; expirationDate: string | null },
     ) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
-    /** The entitlement arrived for a purchase that resolved `"pending"`, such as a parent's approval. */
+    /**
+     * The store approved a purchase that resolved `"pending"`, at most 7 days after the ask, and the
+     * entitlement is active. Called once for each purchase that waits.
+     */
     onPurchaseApproved?: () => void;
   };
 };

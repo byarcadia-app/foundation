@@ -55,6 +55,11 @@
     "becomes": "  // The start of RevenueCat, and the names `payments` gives its own operations.\n  | \"payments.configure\"\n  | `payments.${PaymentsOperation}`\n  // What `ui` reports: haptics, accessibility reads and links.\n"
   },
   {
+    "file": "src/infra/storage/index.ts",
+    "at": "\n});\n",
+    "becomes": "\n  // The purchase that waits for approval, such as Ask to Buy; null for none.\n  pendingPurchase: {\n    key: \"@starter/pending-purchase\",\n    schema: z.object({ productIdentifier: z.string(), askedAt: z.number() }).nullable(),\n    default: null,\n  },\n});\n"
+  },
+  {
     "file": "oxlint.config.mts",
     "at": "    \"react-native-mmkv\": \"src/infra/storage/\",\n",
     "becomes": "    \"react-native-mmkv\": \"src/infra/storage/\",\n    \"react-native-purchases\": \"src/infra/payments/\",\n"

@@ -19,7 +19,8 @@ dev says it works and the notes hold the link.
 **13. Store status.** After the dev has attached the build to the version, run `pnpm store:status`.
 Take each finding to the step it belongs to; the age rating, the category and the content rights are
 the dev's to answer, in the app's App Information. Hold `app-privacy.md` and `notes.md` against the
-code once more. Done when it exits 0.
+code once more, and every privacy promise against `app-privacy.md`: one that fails changes in every
+place, as in step 6. Done when it exits 0.
 
 **14. By hand.** Give the dev one numbered list, each line with its page and what to choose, first
 what the command lists as "check by hand", then:

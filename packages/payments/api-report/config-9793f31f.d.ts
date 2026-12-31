@@ -2,7 +2,8 @@ import Purchases, { CustomerInfo, PurchasesPackage } from "react-native-purchase
 type PaymentsErrorCode = "INIT_FAILED" | "CUSTOMER_INFO_FAILED" | "PURCHASE_FAILED" | "PURCHASE_NOT_ENTITLED" | "OFFERINGS_FAILED" | "TRIAL_ELIGIBILITY_FAILED" | "RESTORE_FAILED";
 /**
  * What `callbacks.onError` reports. A store failure names its call; a throw from a callback of the
- * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`.
+ * app names that callback, without `on`: `onTrackEvent` reports as `"trackEvent"`. A throw from the
+ * app's `pendingPurchaseStorage` reports as `"purchaseApproved"`, the notice it keeps.
  */
 type PaymentsOperation = "init" | "customerInfo" | "purchase" | "offerings" | "trialEligibility" | "restore" | "customerInfoUpdated" | "purchaseApproved" | "trackEvent";
 type PaymentsError = {
@@ -58,6 +59,18 @@ type PaymentsEventMap<Source extends string = never> = {
  * `params` narrow with `name`.
  */
 type PaymentsEvent<Source extends string = never> = { [Name in keyof PaymentsEventMap]: [name: Name, params: PaymentsEventMap<Source>[Name]]; }[keyof PaymentsEventMap];
+/** A purchase the store holds for approval, such as Ask to Buy. */
+type PendingPurchase = {
+  /** The store's id of the product the person asked for. */
+  productIdentifier: string;
+  /** When the person asked, in epoch milliseconds. */
+  askedAt: number;
+};
+/** Where the app keeps the purchase that waits for approval; `null` for none. */
+type PendingPurchaseStorage = {
+  read: () => PendingPurchase | null;
+  write: (purchase: PendingPurchase | null) => void;
+};
 /**
  * The SDK calls and enums this Package uses, taken from the class the app configured. `configure`
  * and `setLogLevel` are left out: the Package never configures the SDK (ADR 0007). Each enum is
@@ -87,6 +100,11 @@ type PaymentsConfig<Source extends string = never> = {
     default?: string;
     rescue?: string;
   };
+  /**
+   * Keeps the purchase that waits for approval, so `onPurchaseApproved` still runs for it after a
+   * restart. Without it the wait lasts as long as the app stays open.
+   */
+  pendingPurchaseStorage?: PendingPurchaseStorage;
   callbacks?: {
     onError?: (cause: unknown, context: {
       operation: PaymentsOperation;
@@ -97,8 +115,11 @@ type PaymentsConfig<Source extends string = never> = {
       expirationDate: string | null;
     }) => void;
     onTrackEvent?: (...event: PaymentsEvent<Source>) => void;
-    /** The entitlement arrived for a purchase that resolved `"pending"`, such as a parent's approval. */
+    /**
+     * The store approved a purchase that resolved `"pending"`, at most 7 days after the ask, and the
+     * entitlement is active. Called once for each purchase that waits.
+     */
     onPurchaseApproved?: () => void;
   };
 };
-export { PaymentsEventParams as a, PaymentsOperation as c, PaymentsEventMap as i, PaymentsPurchases as n, PaymentsError as o, PaymentsEvent as r, PaymentsErrorCode as s, PaymentsConfig as t };
+export { PaymentsEvent as a, PaymentsError as c, PendingPurchaseStorage as i, PaymentsErrorCode as l, PaymentsPurchases as n, PaymentsEventMap as o, PendingPurchase as r, PaymentsEventParams as s, PaymentsConfig as t, PaymentsOperation as u };
