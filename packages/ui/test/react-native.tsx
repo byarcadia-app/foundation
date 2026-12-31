@@ -145,8 +145,13 @@ export async function settleMeasures(): Promise<void> {
 type HostNode = {
   readonly children: HostNode[];
   readonly textContent: string;
-  getBoundingClientRect: () => Rect;
+  getBoundingClientRect: () => DomRect;
 };
+
+/** A frame as the DOM reads answer it, with its edges. */
+type DomRect = Rect & { top: number; bottom: number };
+
+const domRectOf = (rect: Rect): DomRect => ({ ...rect, top: rect.y, bottom: rect.y + rect.height });
 
 /** The DOM reads a host view's ref answers; a view never placed in the window has a flat frame. */
 const hostNode = (element: Element): HostNode => ({
@@ -156,7 +161,7 @@ const hostNode = (element: Element): HostNode => ({
   get textContent() {
     return element.textContent;
   },
-  getBoundingClientRect: () => windowRects.get(element) ?? frameOf({ width: 0 }),
+  getBoundingClientRect: () => domRectOf(windowRects.get(element) ?? frameOf({ width: 0 })),
 });
 
 /** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
@@ -274,7 +279,8 @@ export function View({
       get textContent() {
         return host.node()?.textContent ?? "";
       },
-      getBoundingClientRect: () => host.node()?.getBoundingClientRect() ?? frameOf({ width: 0 }),
+      getBoundingClientRect: () =>
+        host.node()?.getBoundingClientRect() ?? domRectOf(frameOf({ width: 0 })),
     };
   });
   return (
@@ -380,6 +386,7 @@ export function ScrollView({
   contentInsetAdjustmentBehavior,
   alwaysBounceVertical,
   keyboardShouldPersistTaps,
+  contentInset,
 }: {
   children?: ReactNode;
   className?: string;
@@ -388,12 +395,14 @@ export function ScrollView({
   contentInsetAdjustmentBehavior?: string;
   alwaysBounceVertical?: boolean;
   keyboardShouldPersistTaps?: string;
+  contentInset?: { bottom?: number } | undefined;
 }): ReactElement {
   const content = useHostElement(undefined, contentContainerStyle);
   return (
     <div
       className={className}
       data-testid="native-scroll-view"
+      data-inset-bottom={contentInset?.bottom}
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
       data-always-bounce-vertical={alwaysBounceVertical}
       data-keyboard-should-persist-taps={keyboardShouldPersistTaps}>

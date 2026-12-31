@@ -84,6 +84,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | `useAlerts`, `showNotice`, `showConfirm`, `showDestructiveConfirm` | Show notices and confirms, plain or destructive. | [alert] |
 | `useGuardedWrite` | Allows one write in flight. | [alert] |
 | `UndoToast`, `UNDO_MS` | Offer to undo a removal, for a set time. | [alert] |
+| `useToastAnchor`, `useToastRoom` | Keep a toast over a pinned button; give room under a toast. | [root] |
 | `FirstRunGate` | Routes a first run. | [alert] |
 | `createRedirectSystemPath` | Guards deep links. | [alert] |
 | `SettingsSection`, `SettingsRow`, `SwitchRow` | Draw a card of rows, a row and a switch row with `offColors` and `onColors`. | [set] |

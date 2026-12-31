@@ -8,6 +8,7 @@ Part of the `byarcadia-app-ui` skill. Read it to give a native sheet its frame: 
   - [Which frame a sheet takes](#which-frame-a-sheet-takes)
   - [A sheet as tall as its content](#a-sheet-as-tall-as-its-content)
   - [A sheet its child fills](#a-sheet-its-child-fills)
+  - [Toasts over a sheet](#toasts-over-a-sheet)
   - [What stays in the app](#what-stays-in-the-app)
   - [Traps](#traps)
 
@@ -83,6 +84,13 @@ export function RenameSheet() {
 
 The app picks the height, by a page sheet or by `detents`. The child is the scroll view or list, or
 holds it, and takes its own gutter, bar and keyboard: the frame adds the side insets alone.
+
+### Toasts over a sheet
+
+With `focus` on `UiProviders`, a bottom toast [stands over the footer](providers.md#where-a-toast-stands)
+of a `fits="content"` frame, or over the home indicator's inset with no footer, and the frame's
+content scrolls clear of it. In a `fits="sheet"` frame the app's scroll view takes that room from
+`useToastRoom()`.
 
 ### What stays in the app
 

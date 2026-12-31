@@ -358,6 +358,10 @@ type ScreenScroll = {
   contentContainerClassName: string;
   /** `automatic` under a native header, which collapses a large title; `never` elsewhere. */
   contentInsetAdjustmentBehavior: "automatic" | "never";
+  /** Room under the content while a toast stands over it. */
+  contentInset?: {
+    bottom: number;
+  };
   /** Ends the scroll view at the footer's top edge. */
   style?: {
     marginBottom: number;
@@ -1426,6 +1430,17 @@ type UiProviderProps = {
 };
 /** Hands the app's haptics, modules and router to every component of the Package. */
 export declare function UiProvider({ haptics, hasPressHaptics, glassEffect, symbols, blur, headerEdge, router, headerShownContext, labels, onError, pressFeedback, children }: UiProviderProps): ReactElement;
+/** What the app hands over of its router, to tell which screen is in front. */
+type ScreenFocus = {
+  /** Whether the screen that calls it is in front: expo-router's `useIsFocused`. */
+  useIsFocused: () => boolean;
+};
+/**
+ * The room a scroll view needs under its content, in points, while a toast stands at the bottom of
+ * the screen in front; 0 otherwise. `ScreenLayout` and a fitted `SheetFrame` take it themselves: an
+ * app's own scroll view passes it as `contentInset={{ bottom }}`.
+ */
+export declare function useToastRoom(): number;
 type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
 type UiProvidersProps = UiProviderProps & {
   /** Where HeroUI's toasts sit; HeroUI's `top` when absent. */
@@ -1436,13 +1451,18 @@ type UiProvidersProps = UiProviderProps & {
    * it. `{ bottom: 90 }` stands a bottom toast above a native tab bar.
    */
   toastInsets?: ToastConfig["insets"];
+  /**
+   * The app's router, as `const focus = { useIsFocused }` over expo-router's hook. With it the screen
+   * in front says where a bottom toast stands, and `toastInsets.bottom` holds only where none does.
+   */
+  focus?: ScreenFocus;
 };
 /**
  * The providers of the app's root, outermost first: the gesture root, `ReduceMotionBridge`,
  * keyboard-controller's, HeroUI's and `UiProvider`. Reduce Motion turns HeroUI's animations off, and
  * the Package's buttons dim on a press instead. The app adds no safe-area provider.
  */
-export declare function UiProviders({ toastPlacement, toastInsets, ...ui }: UiProvidersProps): ReactElement;
+export declare function UiProviders({ toastPlacement, toastInsets, focus, ...ui }: UiProvidersProps): ReactElement;
 /** A view of the app's that keeps a touch from the pager while its page shows. */
 type PagerClaim = {
   /** The page the view sits on, from 0. */
@@ -1504,6 +1524,17 @@ type UndoToastProps = ToastComponentProps & {
  * side one would squeeze the label to a letter a line.
  */
 export declare function UndoToast({ label, actionLabel, onUndo, ...toast }: UndoToastProps): ReactNode;
+type ToastAnchor = {
+  /** For the view toasts stand above. */
+  ref: (view: ViewInstance | null) => void;
+  /** For the same view, which moves or grows. */
+  onLayout: () => void;
+};
+/**
+ * Keeps toasts above a view pinned outside a footer, such as a button at the bottom of the content:
+ * spread it on that view. It counts while the view is mounted and its screen is in front.
+ */
+export declare function useToastAnchor(): ToastAnchor;
 /**
  * One write in flight per hook instance, not per screen, and one door for what a failed one reports
  * and shows. The guard is a ref, not state: only a ref closes the frame in which two taps both see
@@ -1545,4 +1576,4 @@ type SheetFrameProps = SheetFrameBase & (FillingSheet | FittedSheet);
  * footer clear of the home indicator and the keyboard. The sheet's ground is the `Stack`'s.
  */
 export declare function SheetFrame(props: SheetFrameProps): ReactNode;
-export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HeaderEdge, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetFrameProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchOnColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };
+export type { Acknowledgement, Acknowledgements, AcknowledgementsClassNames, AcknowledgementsConfig, AcknowledgementsContentClassNames, AcknowledgementsContentProps, AcknowledgementsLabels, AcknowledgementsScreenProps, AcknowledgementsScrollProps, AcknowledgementsSheetProps, AcknowledgementsSource, AcknowledgementsState, AlertLabels, Alerts, AppFooterProps, AppVersion, ApplicationModule, BackHeaderProps, BarMaterial, BarOptions, BarVariant, BlurModule, BlurViewProps, ButtonProps, CapsuleButtonProps, CapsuleButtonVariant, ColorScheme, ColorSchemeControls, ColorSchemeStorage, ConfirmContent, CrashScreenProps, EdgeFadeProps, EntranceMotionProps, FeaturedAcknowledgementsClassNames, FeaturedAcknowledgementsContentClassNames, FeaturedAcknowledgementsContentProps, FeaturedAcknowledgementsScreenProps, FeaturedWork, FirstRunGateProps, FormSheetConfig, FormSheetOptions, GlassChromeDiscProps, GlassEffectModule, GlassViewProps, Haptics, HapticsConfig, HapticsModule, HapticsOperation, HeaderEdge, HelpSectionClassNames, HelpSectionLabels, HelpSectionProps, IconButtonProps, IconButtonSize, IconButtonVariant, IconSymbolProps, LanguageRowLabels, LanguageRowProps, LargeTitle, LargeTitleProps, LicenceClassNames, LicenceContentClassNames, LicenceContentProps, LicenceScreenProps, NoticeContent, OpenMailOptions, PagerClaim, PagerDotsClassNames, PagerDotsProps, PaletteToken, PressFeedback, QueryScreenStateProps, RedirectSystemPathConfig, ScreenFocus, ScreenLayoutProps, ScreenOptions, ScreenPadding, ScreenQuery, ScreenScroll, ScreenScrollRef, ScreenStateActionsProps, ScreenStateDescriptionProps, ScreenStateDrawingProps, ScreenStateProps, ScreenStateTitleProps, ScrollHeaderProps, SearchBarOptions, SettingsRowClassNames, SettingsRowProps, SettingsRowVariant, SettingsSectionClassNames, SettingsSectionProps, SettingsSheetClassNames, SettingsSheetGap, SettingsSheetProps, SettingsTitleProps, SheetBandProps, SheetFrameProps, SheetTitle, Spring, SpringState, Stacked, SuccessMotionProps, SupportMail, SwipePagerProps, SwitchOffColors, SwitchOnColors, SwitchRowClassNames, SwitchRowProps, SymbolViewProps, SymbolWeight, SymbolsModule, SystemPathEvent, TextLayoutEvent, ToastAnchor, UiErrorHandler, UiHref, UiOperation, UiProviderProps, UiProvidersProps, UiRouter, UndoToastProps, UsageSwitchProps, WorkingMotionProps };

@@ -1,6 +1,6 @@
 import { UiProviders as Providers } from "@byarcadia-app/ui";
 import * as GlassEffect from "expo-glass-effect";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { HeaderShownContext } from "expo-router/react-navigation";
 import * as Symbols from "expo-symbols";
 import type { ReactNode } from "react";
@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 
 import { captureException } from "@/infra/error-reporting";
 import { haptics } from "@/infra/haptics";
+
+const focus = { useIsFocused };
 
 /** ui's root providers with the app's modules, labels and reporter. */
 export function UiProviders({ children }: { children: ReactNode }) {
@@ -20,6 +22,8 @@ export function UiProviders({ children }: { children: ReactNode }) {
       symbols={Symbols}
       router={router}
       headerShownContext={HeaderShownContext}
+      focus={focus}
+      toastPlacement="bottom"
       onError={captureException}
       labels={{
         done: t("common.done"),

@@ -1,6 +1,13 @@
 import { cn } from "heroui-native";
+import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
+import type { LayoutChangeEvent, ViewInstance } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useToastPlace, useToastRoom } from "#src/feedback/toast/toast-placing.ts";
+import { SheetEndContext } from "#src/feedback/toast/use-toast-anchor.ts";
+import type { SheetEnd } from "#src/feedback/toast/use-toast-anchor.ts";
 
 import { useFittedSheet } from "./fitted-sheet.ts";
 import { useSideInsets } from "./side-insets.ts";
@@ -43,16 +50,26 @@ export function SheetFrame(props: SheetFrameProps): ReactNode {
   return props.fits === "content" ? <FittedFrame {...props} /> : <FillingFrame {...props} />;
 }
 
+/** The frame as what a view in it is measured against, with what iOS adds below the frame. */
+function useSheetEnd(below: number): SheetEnd {
+  const view = useRef<ViewInstance>(null);
+  return useMemo(() => ({ view, below }), [below]);
+}
+
 function FillingFrame({ children, testID }: SheetFrameBase): ReactNode {
   const { sideInsets, onScreenLayout } = useSideInsets(true);
+  const { bottom } = useSafeAreaInsets();
+  const sheetEnd = useSheetEnd(0);
+  useToastPlace(bottom);
 
   return (
     <View
+      ref={sheetEnd.view}
       className="flex-1"
       style={{ paddingLeft: sideInsets.left, paddingRight: sideInsets.right }}
       onLayout={onScreenLayout}
       testID={testID}>
-      {children}
+      <SheetEndContext value={sheetEnd}>{children}</SheetEndContext>
     </View>
   );
 }
@@ -70,8 +87,15 @@ function FittedFrame({
   // margin takes back what the padding adds, so the sheet stays as tall as its content.
   const overhang = footer ? 0 : insetBelow;
 
+  const { bottom } = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
+  const sheetEnd = useSheetEnd(bottom);
+  useToastPlace(footer ? bottom + footerHeight : bottom);
+  const toastRoom = useToastRoom();
+
   return (
     <View
+      ref={sheetEnd.view}
       style={{
         maxHeight,
         paddingTop: barHeight,
@@ -86,15 +110,22 @@ function FittedFrame({
           alwaysBounceVertical={false}
           className="shrink grow-0"
           contentContainerStyle={{ paddingBottom: overhang }}
+          contentInset={toastRoom > 0 ? { bottom: toastRoom } : undefined}
           keyboardShouldPersistTaps="handled">
           {/* The app's classes stand inside, so a `pb-` of its own adds to the overhang. */}
           <View className={cn("gap-6 px-4 pt-4 pb-4", contentContainerClassName) || ""}>
-            {children}
+            <SheetEndContext value={sheetEnd}>{children}</SheetEndContext>
           </View>
         </ScrollView>
       </View>
       {footer ? (
-        <View className={cn("px-4 pt-4 pb-4", footerClassName) || ""}>{footer}</View>
+        <View
+          className={cn("px-4 pt-4 pb-4", footerClassName) || ""}
+          onLayout={(event: LayoutChangeEvent) => {
+            setFooterHeight(event.nativeEvent.layout.height);
+          }}>
+          {footer}
+        </View>
       ) : null}
     </View>
   );

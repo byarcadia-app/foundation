@@ -23,7 +23,7 @@ Take the Package's export in place of code of the app's own:
   chrome: `GlassChromeDisc`; a labelled button: `Button`, not HeroUI's; an SF Symbol: `IconSymbol`.
 - A back row or a back that a deep link may strand: `BackHeader`, `goBackOrHome`.
 - A notice or a confirm, destructive or not: `useAlerts`, not `Alert.alert`; a write behind a tap:
-  `useGuardedWrite`; an undoable removal: `UndoToast`; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
+  `useGuardedWrite`; an undoable removal: `UndoToast`, and `useToastAnchor` on a button pinned outside a footer, with no list of routes for toasts; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,
   `UsageSwitch` and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
@@ -73,7 +73,7 @@ never move one the app has.
    imported whole, `expo-blur` imported whole as `blur` where a screen takes a `ScrollHeader`,
    expo-router's `router` and `HeaderShownContext` as `headerShownContext`, the translated `labels` of the alert buttons, if the app reports
    errors its `onError`, if its design sets one press, `pressFeedback`, and where its toasts sit,
-   `toastPlacement`, with `toastInsets` over a native tab bar, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
+   `toastPlacement`, with `focus`, expo-router's `useIsFocused` in an object, for toasts at the bottom, as `references/providers.md` shows. Add `UiOperation` to the app's `Operation` union. Drop the app's own
    `GestureHandlerRootView`, `KeyboardProvider`, `HeroUINativeProvider` and `ReduceMotionBridge`.
 6. Replace each glass button with `IconButton`, each `SymbolView` with `IconSymbol`, each HeroUI
    `Button` with the Package's, and each hand-built back row with `BackHeader`, which takes the

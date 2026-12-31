@@ -126,6 +126,8 @@ export async function launchApp({
     /** The person picks a text size; a component reads it on its next render. */
     setFontScale: reactNative.setFontScale,
     renderedProviderConfigs: heroui.renderedProviderConfigs,
+    /** The toasts that are up from now on; none to hide them all. */
+    setToasts: inAct(heroui.setToasts),
     /** The app's theme sets its CSS variables; a hook reads them on its next render. */
     setCSSVariables: uniwind.setCSSVariables,
     renderInApp,
