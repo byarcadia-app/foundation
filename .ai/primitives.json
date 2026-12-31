@@ -1171,6 +1171,22 @@
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/alerts-and-writes.md#undotoast"]
     },
     {
+      "id": "ui-toast-placing",
+      "name": "useToastAnchor, useToastRoom and ScreenFocus",
+      "group": "ui",
+      "summary": "A bottom toast over what the screen in front ends with, or a pinned button, and room for content under it",
+      "code": [
+        "packages/ui/src/feedback/toast/toast-lift.tsx",
+        "packages/ui/src/feedback/toast/toast-places.ts",
+        "packages/ui/src/feedback/toast/toast-placing.ts",
+        "packages/ui/src/feedback/toast/use-toast-anchor.ts"
+      ],
+      "docs": [
+        "packages/ui/skills/byarcadia-app-ui/references/providers.md#where-a-toast-stands",
+        "docs/adr/0025-the-screen-in-front-says-where-a-toast-stands.md"
+      ]
+    },
+    {
       "id": "ui-swipe-pager",
       "name": "SwipePager",
       "group": "ui",
