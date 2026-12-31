@@ -3,6 +3,7 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { DerivedValue } from "react-native-reanimated";
 
+import { groundFade } from "./ground-fade.ts";
 import type { SideInsets } from "./side-insets.ts";
 
 /** How far above the footer its layer fades in: the height a focused input keeps clear of. */
@@ -12,6 +13,8 @@ type FooterLayerProps = {
   /** How far the keyboard lifts the footer, 0 to 1. */
   lift: DerivedValue<number>;
   sideInsets: SideInsets;
+  /** A colour other than the theme's background, which classes draw. */
+  ground: string | undefined;
 };
 
 /**
@@ -19,7 +22,7 @@ type FooterLayerProps = {
  * the CTA rather than through it. It shows only while the keyboard is up, and climbs out of the
  * footer's side margins to the screen's edges.
  */
-export function FooterLayer({ lift, sideInsets }: FooterLayerProps): ReactNode {
+export function FooterLayer({ lift, sideInsets, ground }: FooterLayerProps): ReactNode {
   const animatedStyle = useAnimatedStyle(() => ({ opacity: lift.get() }));
 
   return (
@@ -32,10 +35,14 @@ export function FooterLayer({ lift, sideInsets }: FooterLayerProps): ReactNode {
       pointerEvents="none">
       {/* `/0`, not `transparent`: a stop of transparent black greys the fade on the way. */}
       <View
-        className="bg-linear-to-b from-background/0 to-background"
-        style={{ height: FOOTER_FADE }}
+        className={ground === undefined ? "bg-linear-to-b from-background/0 to-background" : ""}
+        style={{ height: FOOTER_FADE, ...groundFade(ground) }}
       />
-      <View className="flex-1 bg-background" />
+      <View
+        className={ground === undefined ? "flex-1 bg-background" : "flex-1"}
+        // No key at all without a ground: an undefined colour would win over the class.
+        style={ground === undefined ? undefined : { backgroundColor: ground }}
+      />
     </Animated.View>
   );
 }

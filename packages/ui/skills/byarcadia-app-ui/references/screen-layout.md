@@ -160,7 +160,7 @@ under the system UI.
     no such column, and its sheets take their overlap whatever their height.
   - Only `padding="sheet"` does this: every other shape takes the window's insets, so a screen in a
     page sheet takes `sheet`.
-- On a device with no side inset, such as an iPhone in portrait, no slot takes a margin.
+- An iPhone in portrait has no side inset, so no margin.
 
 ### Scrolling
 
@@ -253,7 +253,7 @@ const termTop = useRef<number | null>(null);
 the background at one edge. The background is full at the edge and clear `height` points inwards.
 It draws the Uniwind gradient from the `--background` token, so it follows light and dark with no
 `react-native-svg`, and it takes no touch. It is absolutely positioned on its parent's edge, so the
-parent is positioned; `className` merges after its own classes. `ScreenLayout`'s footer fade is one.
+parent is positioned; `className` merges after its own classes.
 
 ```tsx
 <View className="flex-1">
@@ -352,7 +352,6 @@ that fades in as content scrolls under it, with a hairline at its foot or, by `h
 - Over `scrolls="child"` the band reads the offset the child's `onScroll` feeds
   ([Scrolling](#scrolling)).
 - The reveal distances, the title's font scale cap and the blur's intensity are fixed.
-- It throws on a wrong setup ([Setup errors](#setup-errors)).
 
 ### Setup errors
 
@@ -368,13 +367,14 @@ scrolls="child".` All four are errors for the developer, never shown to the pers
 ### The keyboard
 
 - The footer rides the keyboard. While it is lifted its home-indicator inset collapses, so it sits
-  right on the keyboard. It lifts only while the keyboard has a height: iPhone Duo folding makes iOS
-  announce a keyboard of height 0, which lifts nothing.
+  right on the keyboard. The keyboard of height 0 that iOS announces as iPhone Duo folds lifts nothing.
 - The caret of a focused input stays 8 pt above the keyboard, or above the lifted footer and its
   24 pt fade.
 - On a scrolling screen with a footer, the content fades into the footer over its last 40 pt while
-  more scrolls below. While the keyboard is up, the footer stands on the background colour instead,
-  which fades in above it.
+  more scrolls below. While the keyboard is up, the footer stands on the background colour, which
+  fades in above it.
+- In a `sheet` both take the `className`'s colour, or `--color-overlay` without one. A sheet on
+  another colour passes it there, not in `contentStyle`.
 - keyboard-controller tracks only the caret. `keyboardBlock` takes a ref on the block that holds a
   field and what belongs to it, such as a link below it. As the keyboard opens, the scaffold
   scrolls that block whole into the band between the chrome and the lifted footer. Where the band

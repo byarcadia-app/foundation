@@ -1269,6 +1269,8 @@
         "packages/ui/src/screen/screen-scroll.ts",
         "packages/ui/src/screen/screen-footer.tsx",
         "packages/ui/src/screen/footer-layer.tsx",
+        "packages/ui/src/screen/ground-fade.ts",
+        "packages/ui/src/screen/screen-ground.ts",
         "packages/ui/src/screen/scroll-fade.tsx",
         "packages/ui/src/screen/use-keyboard-block.ts",
         "packages/ui/src/screen/header-scroll.ts",
@@ -1288,6 +1290,7 @@
       "summary": "A floating header's blur band that fades in as content scrolls under it, with a title that arrives with it",
       "code": [
         "packages/ui/src/screen/scroll-header.tsx",
+        "packages/ui/src/screen/soft-edge.tsx",
         "packages/ui/src/screen/title-clearance.ts"
       ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-layout.md#scrollheader"]

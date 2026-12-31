@@ -13,7 +13,7 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
-import { ScreenFooter } from "./screen-footer.tsx";
+import { ScreenFooter, SheetFooter } from "./screen-footer.tsx";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import type { ScreenScroll } from "./screen-scroll.ts";
@@ -340,6 +340,16 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     ownScroll?.onContentSizeChange?.(width, height);
   };
 
+  const footerProps = {
+    children: footer,
+    className: cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || "",
+    bottomInset: bottom,
+    sideInsets,
+    sideMargin,
+    remaining: hasScrollFade ? remaining : undefined,
+    onLayout: onFooterLayout,
+  };
+
   return (
     <>
       {/* First, so it lies under every other slot. */}
@@ -411,19 +421,10 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         </View>
       ) : null}
 
-      {hasFooter ? (
-        <ScreenFooter
-          className={
-            cn("absolute inset-x-0 bottom-0", FOOTER_PADDING[padding], footerClassName) || ""
-          }
-          bottomInset={bottom}
-          sideInsets={sideInsets}
-          sideMargin={sideMargin}
-          remaining={hasScrollFade ? remaining : undefined}
-          onLayout={onFooterLayout}>
-          {footer}
-        </ScreenFooter>
+      {hasFooter && padding === "sheet" ? (
+        <SheetFooter {...footerProps} screenClassName={className} />
       ) : null}
+      {hasFooter && padding !== "sheet" ? <ScreenFooter {...footerProps} /> : null}
 
       {fab ? (
         <View

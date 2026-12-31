@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useDerivedValue } from "react-native-reanim
 import type { DerivedValue } from "react-native-reanimated";
 
 import { FooterLayer } from "./footer-layer.tsx";
+import { useScreenGround } from "./screen-ground.ts";
 import { ScrollFade } from "./scroll-fade.tsx";
 import type { SideInsets } from "./side-insets.ts";
 
@@ -18,6 +19,8 @@ type ScreenFooterProps = {
   /** How far the content still scrolls below the viewport, where the scaffold scrolls it. */
   remaining: DerivedValue<number> | undefined;
   onLayout: (event: LayoutChangeEvent) => void;
+  /** The colour under the footer; the theme's background without one. */
+  ground?: string | undefined;
 };
 
 /**
@@ -33,6 +36,7 @@ export function ScreenFooter({
   sideMargin,
   remaining,
   onLayout,
+  ground,
 }: ScreenFooterProps): ReactNode {
   const { height, progress } = useReanimatedKeyboardAnimation();
   // The library's height is negative while the keyboard is up.
@@ -45,11 +49,19 @@ export function ScreenFooter({
   return (
     <Animated.View className={className} style={[sideMargin, animatedStyle]} onLayout={onLayout}>
       {remaining === undefined ? null : (
-        <ScrollFade remaining={remaining} lift={lift} sideInsets={sideInsets} />
+        <ScrollFade remaining={remaining} lift={lift} sideInsets={sideInsets} ground={ground} />
       )}
       {/* Before the footer, so the footer paints over its own layer. */}
-      <FooterLayer lift={lift} sideInsets={sideInsets} />
+      <FooterLayer lift={lift} sideInsets={sideInsets} ground={ground} />
       {children}
     </Animated.View>
   );
+}
+
+/** A sheet's footer: on the colour of its `className`, or on the overlay `useBarOptions` paints it in. */
+export function SheetFooter({
+  screenClassName,
+  ...props
+}: Omit<ScreenFooterProps, "ground"> & { screenClassName: string | undefined }): ReactNode {
+  return <ScreenFooter {...props} ground={useScreenGround(screenClassName, "--color-overlay")} />;
 }
