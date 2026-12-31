@@ -121,7 +121,7 @@ describe("ScrollHeader's band", () => {
     expect(app.styleOf(band()).top).toBeCloseTo(0);
   });
 
-  test("is a solid background under Reduce Transparency, and follows the setting live", async () => {
+  test("is solid under Reduce Transparency, and follows the setting live", async () => {
     const app = await renderHeader(undefined, { isReduceTransparencyEnabled: true });
 
     expect(screen.queryByTestId("blur-view")).toBeNull();

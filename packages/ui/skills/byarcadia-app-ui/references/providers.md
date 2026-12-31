@@ -130,7 +130,9 @@ those of the Acknowledgements screens included. One value covers the app:
   such as one its route's `contentStyle` sets, passes it as `className`, or the fade shows as a
   patch. A see-through `className` colour is
   drawn whole, and a clear one counts as none, so over a `background` drawing the band is plain.
-- Under Reduce Transparency the band is the solid one with its hairline, with either value.
+- Under Reduce Transparency the band is solid with its hairline, with either value, live as the setting
+  changes. It stands on the colour the fade takes, so a sheet on another colour passes it as
+  `className` for either value.
 - `scrollRef`'s `scrollTo` lands a point at the header's foot, inside the fade: pass a `y` 16 pt
   less, and the point is clear of it. A `keyboardBlock` as tall as the room above the keyboard
   stands at the foot too, with its top edge lightly faded.
