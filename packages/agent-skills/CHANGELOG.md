@@ -1,5 +1,12 @@
 # @byarcadia-app/agent-skills
 
+## 0.11.2
+
+### Patch Changes
+
+- a67214c: `byarcadia-app-stack-rules` loads before a package is installed or the app is run too, and `byarcadia-app-design` leaves the words on a screen to `byarcadia-app-copy`. The steps of `byarcadia-app-release`, the signing of a widget extension in `byarcadia-app-app-setup` and the simulator notes of `byarcadia-app-polish` stand in references of their own, so each skill opens only what the request needs. No rule changes. Nothing breaks.
+- d904a21: `byarcadia-app-structure` says that an app which adopts `folders.test.ts` late also lists `src/shared/` in `crowded`, with the number of its files outside a topic folder. Nothing breaks.
+
 ## 0.11.1
 
 ### Patch Changes
