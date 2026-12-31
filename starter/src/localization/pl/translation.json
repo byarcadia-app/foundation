@@ -12,7 +12,7 @@
   "database": {
     "error": {
       "title": "Nie można otworzyć danych",
-      "message": "Zamknij aplikację i otwórz ją ponownie. Jeśli to się powtórzy, zainstaluj ją od nowa."
+      "message": "Twoje dane nadal są na iPhonie. Zamknij aplikację i otwórz ją ponownie. Jeśli to nie pomoże, napisz do pomocy technicznej ze strony aplikacji w App Store."
     }
   }
 }

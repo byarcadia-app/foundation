@@ -27,6 +27,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
         }
       }}
       // No retry and no reload: a second try fails the same way, and closing a damaged file changes it.
+      // The message names no reinstall, which would delete the file that still holds the data.
       renderError={() => (
         <CrashScreen
           title={i18n.t("database.error.title")}

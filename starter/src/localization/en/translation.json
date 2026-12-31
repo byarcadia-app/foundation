@@ -12,7 +12,7 @@
   "database": {
     "error": {
       "title": "Your data would not open",
-      "message": "Close the app and open it again. If this keeps happening, reinstall it."
+      "message": "Your data is still on your iPhone. Close the app and open it again. If that does not help, write to support from the app's page in the App Store."
     }
   }
 }

@@ -12,7 +12,7 @@
   "database": {
     "error": {
       "title": "Deine Daten lassen sich nicht öffnen",
-      "message": "Schließe die App und öffne sie erneut. Wenn das wieder passiert, installiere sie neu."
+      "message": "Deine Daten sind noch auf deinem iPhone. Schließe die App und öffne sie erneut. Wenn das nicht hilft, wende dich über die Seite der App im App Store an den Support."
     }
   }
 }
