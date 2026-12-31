@@ -9,8 +9,8 @@ import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
-import { useToastPlace, useToastRoom } from "#src/feedback/toast/toast-placing.ts";
-import { SheetEndContext } from "#src/feedback/toast/use-toast-anchor.ts";
+import { useToastPlace, useToastRoomOver } from "#src/feedback/toast/toast-placing.ts";
+import { SheetEndContext, useToastAnchorIn } from "#src/feedback/toast/use-toast-anchor.ts";
 import type { SheetEnd } from "#src/feedback/toast/use-toast-anchor.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
@@ -236,8 +236,9 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const keyboardCover = hasFooter ? liftedFooterHeight + FOOTER_FADE : KEYBOARD_GAP;
 
   // Inside a native tab the bottom inset ends at the top of the tab bar.
-  useToastPlace(hasFooter ? Math.max(footerHeight, bottom) : bottom);
-  const toastRoom = useToastRoom();
+  const screenEnd = hasFooter ? Math.max(footerHeight, bottom) : bottom;
+  useToastPlace(screenEnd);
+  const toastRoom = useToastRoomOver(screenEnd);
   const toastInset = useMemo(
     () => (toastRoom > 0 ? { bottom: toastRoom } : undefined),
     [toastRoom],
@@ -245,6 +246,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
   const sheetView = useRef<ViewInstance>(null);
   const sheetEnd = useMemo<SheetEnd>(() => ({ view: sheetView, below: 0 }), []);
+  const fabAnchor = useToastAnchorIn(padding === "sheet" ? sheetEnd : null);
 
   const onFooterLayout = (event: LayoutChangeEvent) => {
     setFooterHeight(event.nativeEvent.layout.height);
@@ -454,6 +456,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
       {fab ? (
         <View
+          {...fabAnchor}
           className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) || ""}
           style={sideMargin}
           pointerEvents="box-none">

@@ -103,6 +103,7 @@ const focus = { useIsFocused };
 | ------------------------------------------------ | ---------------------------------------------------------------------- |
 | a `ScreenLayout` or a `SheetFrame` with a footer | the footer, as tall as it measures                                     |
 | one with no footer                               | its safe area: a native tab bar, or the home indicator                 |
+| a `ScreenLayout` with a `fab`                    | the `fab`                                                              |
 | one with a button pinned outside the footer      | the button, with [`useToastAnchor`](#a-button-pinned-outside-a-footer) |
 | one with no frame of the Package                 | `toastInsets.bottom`, or the safe area without one                     |
 
@@ -110,6 +111,7 @@ const focus = { useIsFocused };
   back as the sheet closes. The area that takes its taps moves with it.
 - A screen says its place only while it is in front, so a tab that stays mounted moves no toast.
   With two places on one screen, such as a footer and a pinned button, the higher one holds.
+- In a `SwipePager` the page that shows says its place, and the pages beside it do not.
 - A toast at the top stays where HeroUI puts it.
 - A `ScreenLayout` rendered above the routes, such as one of a gate in the root layout, where
   `useIsFocused` throws, counts as in front.
@@ -129,8 +131,10 @@ const anchor = useToastAnchor();
 </View>;
 ```
 
-It measures as the view lays out, and against the sheet's end in a sheet. A view that a transform
-moves lays out once, so the toast keeps the first place.
+In a sheet it measures against the sheet's end, so call it in a component rendered inside the
+`ScreenLayout` or the `SheetFrame`: called in the component that renders the frame, it measures
+against the window, and the toast stands far too high. It measures as the view itself lays out. A
+transform that moves the view, or content that grows below it, leaves the toast at the first place.
 
 ### Room under a toast
 
@@ -142,8 +146,12 @@ takes it from `useToastRoom()`, the points to add, 0 with no toast:
 ```tsx
 const bottom = useToastRoom();
 
-<ScrollView contentInset={{ bottom }}>{rows}</ScrollView>;
+<ScrollView contentInset={{ bottom }} contentInsetAdjustmentBehavior="automatic">
+  {rows}
+</ScrollView>;
 ```
+
+The room goes on top of the bottom safe area, which `"automatic"` or a `pb-safe` of the content adds.
 
 ### toastInsets
 

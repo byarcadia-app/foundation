@@ -15,6 +15,7 @@ import type { AnimatedRef } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { useReduceMotion } from "#src/accessibility/use-reduce-motion.ts";
+import { PageShownContext } from "#src/feedback/toast/toast-placing.ts";
 import { reduceMotionFade } from "#src/motion/reduce-motion-fade.ts";
 import { springConfig } from "#src/motion/spring.ts";
 import type { Spring } from "#src/motion/spring.ts";
@@ -203,7 +204,7 @@ export function SwipePager({
                 style={{ width }}
                 accessibilityElementsHidden={index !== page}
                 importantForAccessibility={index === page ? "auto" : "no-hide-descendants"}>
-                {content}
+                <PageShownContext value={index === page}>{content}</PageShownContext>
               </View>
             ))}
           </Animated.View>

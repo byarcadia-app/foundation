@@ -269,6 +269,56 @@ describe("where a toast stands", () => {
   });
 });
 
+describe("the slots and pages of the Package", () => {
+  test("a toast stands over the fab of a sheet", async () => {
+    const { app, show, place } = await launch();
+    const { ScreenLayout } = app.ui;
+    app.setToasts(TOAST);
+    show(
+      <Route isFocused>
+        <ScreenLayout padding="sheet" fab={<i data-testid="add" />} testID="sheet-scroll">
+          {null}
+        </ScreenLayout>
+      </Route>,
+    );
+    const fab = screen.getByTestId("add").parentElement;
+    const probe = fab?.previousElementSibling;
+    if (!(fab instanceof HTMLElement) || !(probe instanceof HTMLElement)) {
+      throw new Error("no fab");
+    }
+
+    app.placeInWindow(probe, { y: 0, height: 800 });
+    app.placeInWindow(fab, { y: 690, height: 44 });
+    app.fireLayout(fab, { height: 44 });
+
+    expect(place()).toBe(110 + GAP);
+    // The room counts from the end of the sheet, so the last row clears the lifted toast.
+    expect(roomOf("sheet-scroll")).toBe(String(TOAST.height + 16 + 110 - SAFE_BOTTOM));
+  });
+
+  test("a toast stands over the page of a pager that shows, not the one beside it", async () => {
+    const { app, show, place } = await launch();
+    const { SwipePager } = app.ui;
+    app.setToasts(TOAST);
+    const pagerAt = (page: number) => (
+      <Route isFocused>
+        <SwipePager testID="pager" page={page} onPageChange={() => {}}>
+          <Framed app={app} footer="short" />
+          <Framed app={app} footer="tall" />
+        </SwipePager>
+      </Route>
+    );
+    show(pagerAt(0));
+    app.fireLayout(screen.getByTestId("pager"), { width: 402, height: 800 });
+    layFooter(app, "short", 100);
+    layFooter(app, "tall", 300);
+    expect(place()).toBe(100 + GAP);
+
+    show(pagerAt(1));
+    expect(place()).toBe(300 + GAP);
+  });
+});
+
 describe("useToastAnchor", () => {
   test("keeps a toast over a pinned button while the button is there", async () => {
     const { app, show, place } = await launch();

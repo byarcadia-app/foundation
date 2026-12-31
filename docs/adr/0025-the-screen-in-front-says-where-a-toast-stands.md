@@ -18,5 +18,6 @@ The place moves a view inside HeroUI's `contentWrapper`. A new `toast` config wo
 ## Consequences
 
 - `ui` takes `focus` as an optional prop of `UiProviders`: without it a toast stays at the app's `toastInsets`.
+- `ui` counts a screen as in front when the hook throws, and reports nothing: expo-router's throws on every render above the routes, where a gate stands. This departs from ADR 0007, which has `ui` report or rethrow what an app's callback throws.
 - `ui` sees no view the app pins by itself, so such a view calls `useToastAnchor`.
 - `ui` reads the height of a toast from HeroUI's view tree, so a HeroUI bump that changes the tree needs a look at the room under a toast.

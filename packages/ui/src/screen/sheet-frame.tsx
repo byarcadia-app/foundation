@@ -5,7 +5,7 @@ import { ScrollView, View } from "react-native";
 import type { LayoutChangeEvent, ViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useToastPlace, useToastRoom } from "#src/feedback/toast/toast-placing.ts";
+import { useToastPlace, useToastRoomOver } from "#src/feedback/toast/toast-placing.ts";
 import { SheetEndContext } from "#src/feedback/toast/use-toast-anchor.ts";
 import type { SheetEnd } from "#src/feedback/toast/use-toast-anchor.ts";
 
@@ -90,8 +90,9 @@ function FittedFrame({
   const { bottom } = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   const sheetEnd = useSheetEnd(bottom);
-  useToastPlace(footer ? bottom + footerHeight : bottom);
-  const toastRoom = useToastRoom();
+  const contentEnd = footer ? bottom + footerHeight : bottom;
+  useToastPlace(contentEnd);
+  const toastRoom = useToastRoomOver(contentEnd);
 
   return (
     <View

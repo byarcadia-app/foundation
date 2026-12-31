@@ -32,7 +32,11 @@ export type ToastAnchor = {
  * spread it on that view. It counts while the view is mounted and its screen is in front.
  */
 export function useToastAnchor(): ToastAnchor {
-  const sheet = useContext(SheetEndContext);
+  return useToastAnchorIn(useContext(SheetEndContext));
+}
+
+/** `useToastAnchor` for a frame, which stands above the context it gives its own content. */
+export function useToastAnchorIn(sheet: SheetEnd | null): ToastAnchor {
   const { height: windowHeight } = useWindowDimensions();
   const anchor = useRef<ViewInstance | null>(null);
   const [rise, setRise] = useState<number>();
