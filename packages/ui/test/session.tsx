@@ -134,7 +134,6 @@ export async function launchApp({
     renderedButtons: heroui.renderedButtons,
     renderedPressableFeedbacks: heroui.renderedPressableFeedbacks,
     renderedScrollViews: keyboard.renderedScrollViews,
-    renderedStickyViews: keyboard.renderedStickyViews,
     themeValue: heroui.themeValue,
     setSystemSetting: reactNative.setSystemSetting,
     paintTheme: uniwind.paintTheme,

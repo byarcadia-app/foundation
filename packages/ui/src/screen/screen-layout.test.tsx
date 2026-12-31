@@ -108,8 +108,13 @@ describe("ScreenLayout", () => {
         <span />
       </app.ui.ScreenLayout>,
     );
+    expect(app.styleOf(viewAround("footer")).transform).toEqual([{ translateY: 0 }]);
 
-    expect(app.renderedStickyViews.at(-1)?.offset).toEqual({ opened: 34 });
+    app.showKeyboard(336);
+    expect(app.styleOf(viewAround("footer")).transform).toEqual([{ translateY: 34 - 336 }]);
+
+    app.hideKeyboard();
+    expect(app.styleOf(viewAround("footer")).transform).toEqual([{ translateY: 0 }]);
   });
 
   test("footerClassName joins the footer's classes and leaves its inset in place", async () => {
@@ -130,14 +135,14 @@ describe("ScreenLayout", () => {
   test("a footer passed as false renders no footer and keeps the content's bottom inset", async () => {
     const app = await launchApp();
 
-    await app.renderInApp(
+    const { container } = await app.renderInApp(
       <app.ui.ScreenLayout padding="standalone" footer={false}>
         <span data-testid="content" />
       </app.ui.ScreenLayout>,
     );
 
     expect(paddingAround("content")).toEqual(["px-4", "pt-safe-offset-4", "pb-safe-offset-8"]);
-    expect(app.renderedStickyViews).toEqual([]);
+    expect(container.querySelector(".bottom-0")).toBeNull();
   });
 
   test("a flow header takes the bare inset above the content, which drops its top inset", async () => {
@@ -675,6 +680,17 @@ type App = Awaited<ReturnType<typeof launchApp>>;
 const scrollFade = (): Element | undefined =>
   [...viewAround("footer").children].find((layer) => layer.className === "absolute inset-x-0");
 
+/** The ground a lifted footer stands on. */
+const footerLayer = (): Element => {
+  const layer = [...viewAround("footer").children].find(
+    (child) => child.className === "absolute inset-x-0 bottom-0",
+  );
+  if (layer === undefined) {
+    throw new Error("no footer layer");
+  }
+  return layer;
+};
+
 const opacityOfFade = (app: App): ViewStyle["opacity"] => {
   const fade = scrollFade();
   if (fade === undefined) {
@@ -684,8 +700,11 @@ const opacityOfFade = (app: App): ViewStyle["opacity"] => {
 };
 
 /** A footed screen whose viewport is 700 pt tall over content `contentHeight` tall. */
-const renderFootedScreen = async (contentHeight: number): Promise<App> => {
-  const app = await launchApp();
+const renderFootedScreen = async (
+  contentHeight: number,
+  launch?: Parameters<typeof launchApp>[0],
+): Promise<App> => {
+  const app = await launchApp(launch);
   await app.renderInApp(
     <app.ui.ScreenLayout padding="standalone" footer={<span data-testid="footer" />}>
       <span />
@@ -728,6 +747,23 @@ describe("ScreenLayout's scroll fade", () => {
     app.hideKeyboard();
 
     expect(opacityOfFade(app)).toBe(1);
+  });
+
+  test("stays, and the footer stays down, when iOS announces a keyboard of no height", async () => {
+    const app = await renderFootedScreen(1200, { insets: { bottom: 34 } });
+
+    // iPhone Duo folding: a `keyboardWillShow` of height 0, and no `keyboardWillHide` after it.
+    app.showKeyboard(0);
+
+    expect(app.styleOf(viewAround("footer")).transform).toEqual([{ translateY: 0 }]);
+    expect(app.styleOf(footerLayer()).opacity).toBe(0);
+    expect(opacityOfFade(app)).toBe(1);
+
+    app.showKeyboard(336);
+
+    expect(app.styleOf(viewAround("footer")).transform).toEqual([{ translateY: 34 - 336 }]);
+    expect(app.styleOf(footerLayer()).opacity).toBe(1);
+    expect(opacityOfFade(app)).toBe(0);
   });
 
   test("renders nowhere the scaffold does not scroll", async () => {

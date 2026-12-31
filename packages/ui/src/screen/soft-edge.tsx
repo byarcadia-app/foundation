@@ -1,9 +1,8 @@
-import { cn, colorKit } from "heroui-native";
+import { colorKit } from "heroui-native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useResolveClassNames } from "uniwind";
 
-import { PaintedColor, usePaletteColor } from "#src/palette/use-palette-color.ts";
+import { useScreenGround } from "./screen-ground.ts";
 
 /** How a `ScrollHeader`'s band ends: at a hairline under a blur, or in a fade with no line. */
 export type HeaderEdge = "hairline" | "soft";
@@ -32,23 +31,11 @@ function fadeOf(color: string): string {
 }
 
 /**
- * What the edge stands on, whole: a see-through ground would let content through behind the title.
- * A screen that is clear, as one over a drawing is, shows the theme's background.
- */
-function groundOf(own: string | undefined, theme: string | undefined): string | undefined {
-  const isClear = own === undefined || own === "transparent" || colorKit.getAlpha(own) === 0;
-  const color = isClear ? theme : own;
-  return color === undefined ? undefined : colorKit.setAlpha(color, 1).hex();
-}
-
-/**
  * The soft ground of a header: the screen's own colour behind the row, which fades out across the
  * header's foot. It has no blur, whose own lower edge would be a line.
  */
 export function SoftEdge({ screenClassName }: { screenClassName: string | undefined }): ReactNode {
-  const { backgroundColor: ownColor } = useResolveClassNames(cn(screenClassName));
-  const themeColor = usePaletteColor("--color-background");
-  const color = groundOf(PaintedColor.parse(ownColor), themeColor);
+  const color = useScreenGround(screenClassName, "--color-background");
 
   return (
     <>
