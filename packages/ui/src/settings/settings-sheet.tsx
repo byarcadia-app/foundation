@@ -125,8 +125,8 @@ export function SettingsTitle({ title, className }: SettingsTitleProps): ReactNo
 
 /**
  * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
- * in the band, which fades in as the content scrolls under it. A push may draw `end` for the ×. A `scrolls: "child"` content
- * reads `useScreenScroll()` for its own scroll view.
+ * in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content reads
+ * `useScreenScroll()` for its own scroll view.
  */
 export function SettingsSheet({
   title,
