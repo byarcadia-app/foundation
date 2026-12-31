@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-design
-description: "The design rules and Screen States all byArcadia apps share, and the choice of an app's own look. Use before drawing a Board, building or changing a screen, sheet or paywall, when a new app needs its look or direction, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts, printed or shared pages and the words on a screen."
+description: "The design rules and Screen States all byArcadia apps share, and the choice of an app's own look. Use before drawing a Board, building or changing a screen, sheet or paywall, when a new app needs its look or direction, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts and printed or shared pages."
 ---
 
 # byArcadia design rules
@@ -97,8 +97,7 @@ one name on the Board, in the spec and in code:
 
 ## Rating prompt
 
-The native prompt comes after a success the person has had more than once, never in the introduction
-or on the paywall, and no Board draws a question before it. The rules for the moment are in
+No Board draws a question before the native prompt. The rules for the moment are in
 [The moment](https://github.com/byarcadia-app/foundation/blob/main/packages/store-review/skills/byarcadia-app-store-review/references/asking.md#the-moment)
 of the `byarcadia-app-store-review` skill.
 
@@ -190,14 +189,8 @@ places:
 These skills, synced beside this one, hold the craft; open the one the task needs. Where their advice
 clashes with this stack, `byarcadia-app-stack-rules` says what wins.
 
-Where one is not synced, read it at the commit the Package pins, since a later one may have dropped it.
-`<ref>` is the `ref` of the `emilkowalski/skills` entry in
-`node_modules/@byarcadia-app/agent-skills/package.json`, or, with no app yet, in
-[the same file of Foundation](https://github.com/byarcadia-app/foundation/blob/main/packages/agent-skills/package.json):
-
-```sh
-gh api -H "Accept: application/vnd.github.raw" "repos/emilkowalski/skills/contents/skills/<skill>/SKILL.md?ref=<ref>"
-```
+Where one is not synced, [`references/direction.md`](references/direction.md#a-craft-skill-that-is-not-synced)
+says how to read it: open that section alone.
 
 | skill                          | open it for                                            |
 | ------------------------------ | ------------------------------------------------------ |

@@ -17,7 +17,8 @@ which calls this skill.
 
 The app's `AGENTS.md` routes to its spec, its Boards, its design rules and its simulator doc. Read
 the simulator doc first: every command below goes through `pnpm exec bascripts simulator`, written
-here as `sim`.
+here as `sim`. Then read [`references/simulator.md`](references/simulator.md), what the simulator gets
+wrong and the way round it.
 
 Where to start:
 
@@ -56,11 +57,8 @@ The step is done when every route file is in the list or is a layout.
     since a failed `create` prints its error in the udid's place.
   - With two in the list, each command takes `--udid <udid>`, and those for the Duo `--session duo`.
   - One build serves both: `xcrun simctl install <udid> <the .app>`.
-- **The development client's own chrome**, which the store build does not have. Its Tools button lies
-  over the top right corner, where many apps have a button: hide it with
-  `xcrun simctl spawn <udid> defaults write <bundle id> EXDevMenuShowFloatingActionButton -bool false`,
-  again after each `settings clear-app-state`. The first launch on a new simulator can wait behind
-  "Open in …?": answer it with `sim alert accept`, since `press` cannot reach it, and open the app again.
+- **The Tools button** of the development client hidden, by
+  [`references/simulator.md`](references/simulator.md#the-development-client).
 - **A folder for the screenshots**, outside the repository.
 
 The step is done when the current build opens on both simulators with no Tools button on it.
@@ -104,21 +102,12 @@ simulator keeps them.
 On each screen take a screenshot, scroll to its end and take another. Open every picture: a snapshot
 lists a text that is cut off, or black on black, as if it were fine.
 
-- `sim screenshot <file> --pixel-density 3 --crop-on 'id="…"'` shows one element close, when you doubt
-  whether its letters are cut.
-- Where `sim scroll bottom` answers that nothing moved, drag with `sim swipe <x1> <y1> <x2> <y2>`
-  before you call it a defect.
-- A screen whose button is out of reach is that button's defect. Go on to the screen by its link,
-  `sim open <bundle id> "<scheme>:///<route>"`. When iOS asks "Open in …?",
-  `sim alert accept` answers it.
+A screen whose button is out of reach is that button's defect. Go on to the screen by its link.
 
 **The Screen States** are looked at in run 1, each one the map lists. Reach a state as a person would
-where that works: no data, a search with no match, `sim settings permission deny <name>`, or
-`sim alert dismiss` for notifications, which that setting does not reach. For one that does not, such as
-failed, loading or a crash, force it by an edit where the data enters, and undo the edit once you have
-the screenshot. The simulator's Wi-Fi setting changes only its status bar, so offline is forced too. The
-red error screen of a development build covers the app's own: `sim react-native dismiss-overlay`
-removes it.
+where that works: no data, a search with no match, a permission denied. For one that does not, such as
+failed, loading, offline or a crash, force it by an edit where the data enters, and undo the edit once
+you have the screenshot.
 
 **iPhone Duo**, folded with `sim fold closed` and open with `sim fold open`, is asked four things and
 no more:
@@ -127,10 +116,6 @@ no more:
 2. every text is readable;
 3. every sheet closes, by its button and by a swipe down from its top edge;
 4. every action is reachable.
-
-A screenshot taken right after a fold can be black, of the panel that went dark. Run `sim wait stable`
-first, and check the size: 466 × 678 folded, 669 × 951 open, either way round. When a tap fails with
-`the display size could not be read`, shut that simulator down and boot it again.
 
 An app that answers yes four times is done there. A layout of two panes, or one that uses the open
 screen better, is no defect.

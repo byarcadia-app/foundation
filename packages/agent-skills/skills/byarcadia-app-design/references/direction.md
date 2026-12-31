@@ -175,6 +175,18 @@ rules, each answer with the Board it comes from. What nobody recorded, such as t
 directions, stays `_Open_` with the question beside it. Done when every field has a source or a
 question, and the dev has read it.
 
+## A craft skill that is not synced
+
+The skills are those under "Craft" in [the skill](../SKILL.md#craft). Where one is not synced, read it
+at the commit the Package pins, since a later one may have dropped it.
+`<ref>` is the `ref` of the `emilkowalski/skills` entry in
+`node_modules/@byarcadia-app/agent-skills/package.json`, or, with no app yet, in
+[the same file of Foundation](https://github.com/byarcadia-app/foundation/blob/main/packages/agent-skills/package.json):
+
+```sh
+gh api -H "Accept: application/vnd.github.raw" "repos/emilkowalski/skills/contents/skills/<skill>/SKILL.md?ref=<ref>"
+```
+
 ## Sources
 
 - Apple's [Branding](https://developer.apple.com/design/human-interface-guidelines/branding): how an

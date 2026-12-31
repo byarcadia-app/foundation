@@ -188,7 +188,7 @@ to split a folder that has grown, `skills/byarcadia-app-structure/`.
 ### byarcadia-app-stack-rules
 
 The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendors write for any app; where
-their advice clashes with this one's, the rules win:
+their advice clashes with this one's, the rules win. It loads before an install or a run of the app too:
 
 - `pnpm` and `pnpm dlx`, never `npm`, `npx`, `yarn` or `bun`;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
