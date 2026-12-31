@@ -66,6 +66,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 | --- | --- | --- |
 | `UiProviders`, `UiProvider` | Nest the root's providers, or hand the app's modules in. | [root] |
 | `ScreenLayout` | Frames a screen; a sheet clears Duo's column. | [layout] |
+| `SheetFrame` | Frames a native sheet, as tall as its content or filled by its child. | [sheet] |
 | `useScreenOptions` | Colours the Stack's screens. | [layout] |
 | `useBarOptions`, `useSearchBarOptions`, `barMaterial`, `useBarMaterial`, `useFormSheetOptions` | Set bar and sheet options. | [opts] |
 | `screenContentClasses` | Holds screen content classes. | [layout] |
@@ -110,6 +111,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 
 [root]: skills/byarcadia-app-ui/references/providers.md
 [layout]: skills/byarcadia-app-ui/references/screen-layout.md
+[sheet]: skills/byarcadia-app-ui/references/sheet-frame.md
 [opts]: skills/byarcadia-app-ui/references/native-options.md
 [state]: skills/byarcadia-app-ui/references/screen-states.md
 [btn]: skills/byarcadia-app-ui/references/buttons-and-icons.md
@@ -183,7 +185,7 @@ pnpm dlx skills@1.10.0 sync -a claude-code -y
   `arc-colors.ts`.
 - Cardpost: `undo-toast.tsx`, `use-palette-color.ts`, `ui-providers.tsx`, `help-section.tsx`,
   `app-footer.tsx`, `usage-section.tsx`, and `licence-text.ts` at `60e5396`.
-- New to Foundation: `CapsuleButton`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
+- New to Foundation: `CapsuleButton`, `SheetFrame`, the `sheet` shape, `useScreenScroll`, `scrollRef`,
   `pressFeedback`, `titleAccessibilityLabel`, `onTitleArrivedChange`, `headerEdge` and motions.
 
 ## License

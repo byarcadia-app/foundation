@@ -32,7 +32,7 @@ Plain option objects; `ui` imports no router. The app spreads them into its own 
 - `useFormSheetOptions({ cornerRadius?, detents?, hasGrabber? })`: `formSheet` on the
   `--color-overlay` background. `detents` is `"fitToContents"` by default, or the heights the sheet
   rests at, ascending shares from 0 to 1. `hasGrabber` is `true` by default. The title and the
-  toolbar stay the app's.
+  toolbar stay the app's, and [`SheetFrame`](sheet-frame.md) frames the content.
 
 ## The navigation theme
 
