@@ -110,3 +110,41 @@ it("asks to take a folder off the list once it is split or gone", () => {
     expect.stringContaining("Take src/modules/gone/ off crowded"),
   ]);
 });
+
+it.each([
+  [3, []],
+  [
+    2,
+    [
+      "src/shared/ holds 3 files outside a topic folder, more than 2: move each new one into a topic folder.",
+    ],
+  ],
+  [4, ["crowded lists src/shared/ with 4 files, and it holds 3: lower the number."]],
+])("holds three loose files of shared/ to the %i the app lists", (listed, problems) => {
+  const root = app([
+    ...many("src/shared", 3),
+    "src/shared/file-0.test.ts",
+    "src/shared/time/format-day.ts",
+  ]);
+
+  expect(folderProblems({ root, crowded: { "src/shared/": listed } })).toEqual(problems);
+});
+
+it("asks to take shared/ off the list once no file is loose, or it is gone", () => {
+  const crowded = { "src/shared/": 3 };
+
+  expect(folderProblems({ root: app(["src/shared/time/format-day.ts"]), crowded })).toEqual([
+    "Take src/shared/ off crowded: no file lies outside a topic folder.",
+  ]);
+  expect(folderProblems({ root: app(["src/app/index.tsx"]), crowded })).toEqual([
+    "Take src/shared/ off crowded: it is gone.",
+  ]);
+});
+
+it("holds a topic folder of a listed shared/ to 15 files, as any other", () => {
+  const root = app(["src/shared/loose.ts", ...many("src/shared/time", 16)]);
+
+  expect(folderProblems({ root, crowded: { "src/shared/": 1 } })).toEqual([
+    expect.stringContaining("src/shared/time/ holds 16 files"),
+  ]);
+});

@@ -16,12 +16,15 @@ const kinds: ReadonlySet<string> = new Set([
 
 const mostFiles = 15;
 
+const shared = "src/shared/";
+
 export type Folders = {
   /** The root of the app, which holds `src/`. */
   readonly root: string;
   /**
    * The folders an app has yet to split, each with its trailing `/` and the number of files beside
-   * each other in it, tests aside. The number only goes down.
+   * each other in it, tests aside. For `src/shared/` they are the files outside a topic folder. The
+   * number only goes down.
    */
   readonly crowded?: Readonly<Record<string, number>>;
 };
@@ -46,6 +49,11 @@ const read = (root: string, folder: string): Content => {
   };
 };
 
+const tooHigh = (folder: string, count: number, listed: number): string[] =>
+  count < listed
+    ? [`crowded lists ${folder} with ${listed} files, and it holds ${count}: lower the number.`]
+    : [];
+
 const crowdProblems = (folder: string, count: number, listed: number | undefined): string[] => {
   if (count <= mostFiles) {
     return listed === undefined
@@ -59,9 +67,23 @@ const crowdProblems = (folder: string, count: number, listed: number | undefined
     ];
   }
 
-  return count < listed
-    ? [`crowded lists ${folder} with ${listed} files, and it holds ${count}: lower the number.`]
-    : [];
+  return tooHigh(folder, count, listed);
+};
+
+const looseProblems = (files: readonly string[], listed: number | undefined): string[] => {
+  if (listed === undefined) {
+    return files.map((name) => `${shared}${name} lies outside a topic folder: move it into one.`);
+  }
+
+  if (files.length === 0) {
+    return [`Take ${shared} off crowded: no file lies outside a topic folder.`];
+  }
+
+  return files.length > listed
+    ? [
+        `${shared} holds ${files.length} files outside a topic folder, more than ${listed}: move each new one into a topic folder.`,
+      ]
+    : tooHigh(shared, files.length, listed);
 };
 
 /**
@@ -100,10 +122,11 @@ export const folderProblems = ({ root, crowded = {} }: Folders): string[] => {
       ...crowdProblems(folder, read(root, folder).files.length, crowded[folder]),
       ...inTopics(folder),
     ]),
-    ...read(root, "src/shared/").files.map(
-      (name) => `src/shared/${name} lies outside a topic folder: move it into one.`,
-    ),
-    ...inTopics("src/shared/"),
+    // A `shared/` that is gone gets only the line below.
+    ...(existsSync(join(root, shared))
+      ? looseProblems(read(root, shared).files, crowded[shared])
+      : []),
+    ...inTopics(shared),
     ...Object.keys(crowded)
       .filter((folder) => !existsSync(join(root, folder)))
       .map((folder) => `Take ${folder} off crowded: it is gone.`),
