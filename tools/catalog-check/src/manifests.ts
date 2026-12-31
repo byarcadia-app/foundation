@@ -7,6 +7,7 @@ const versionsSchema = z.optional(z.record(z.string(), z.string()));
 const manifestSchema = z.object({
   name: z.string(),
   private: z.optional(z.boolean()),
+  files: z.optional(z.array(z.string())),
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
   peerDependencies: versionsSchema,
@@ -16,6 +17,8 @@ const manifestSchema = z.object({
 export type Manifest = {
   name: string;
   private: boolean;
+  /** The paths its `files` lists. */
+  files: string[];
   /** The version it installs each of its dependencies at, dev ones included. */
   versions: Record<string, string>;
   /** The names it lists under `dependencies`, which an app installs with it. */
@@ -28,6 +31,7 @@ function toManifest(manifest: z.output<typeof manifestSchema>): Manifest {
   return {
     name: manifest.name,
     private: manifest.private === true,
+    files: manifest.files ?? [],
     versions: { ...manifest.dependencies, ...manifest.devDependencies },
     runtime: Object.keys(manifest.dependencies ?? {}),
     peers: manifest.peerDependencies ?? {},

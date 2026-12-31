@@ -731,7 +731,7 @@
       "id": "catalog-check-tool",
       "name": "catalog-check Tool",
       "group": "catalog-check",
-      "summary": "The Gate's step that fails on a breach of the pnpm catalog or Dependabot policy",
+      "summary": "The Gate's step that fails on a broken catalog or Dependabot policy, or a published unit with no changelog",
       "code": ["tools/catalog-check"],
       "docs": [
         "tools/catalog-check/README.md#usage",

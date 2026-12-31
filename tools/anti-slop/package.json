@@ -19,6 +19,7 @@
     "directory": "tools/anti-slop"
   },
   "files": [
+    "CHANGELOG.md",
     "dist",
     "upstream/LICENSE"
   ],

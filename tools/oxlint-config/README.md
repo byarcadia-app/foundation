@@ -8,6 +8,8 @@ The base settings come from Grateful Me's `.oxlintrc.json` at
 `7093192f`,
 minus its anti-slop plugin and rules and its `ignorePatterns`. Grateful Me keeps its own copy.
 
+The tarball ships `CHANGELOG.md`, whose **Breaking:** entries say how to migrate between versions.
+
 ## Setup
 
 Install it as an exact dev dependency:

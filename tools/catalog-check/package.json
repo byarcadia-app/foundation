@@ -2,7 +2,7 @@
   "name": "@byarcadia-app/catalog-check",
   "version": "0.0.0",
   "private": true,
-  "description": "The Gate's step that holds the pnpm catalog and the Dependabot ignores to the repository's policy.",
+  "description": "The Gate's step that holds the pnpm catalog and the Dependabot ignores to the repository's policy, and each published unit to shipping its changelog.",
   "license": "MIT",
   "type": "module",
   "imports": {
