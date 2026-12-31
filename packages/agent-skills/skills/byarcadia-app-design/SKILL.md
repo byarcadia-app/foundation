@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-design
-description: "The design rules and Screen States all byArcadia apps share, and the choice of an app's own look. Use before drawing a Board, building or changing a screen, sheet or paywall, when a new app needs its look or direction, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, settings, onboarding, the empty, loading and failed states, drawings, motion, charts and printed or shared pages."
+description: "The design rules and Screen States all byArcadia apps share, and the choice of an app's own look. Use before drawing a Board, building or changing a screen, sheet or paywall, when a new app needs its look or direction, and when the dev corrects how something looks or behaves. Covers headers, scrolling, spacing, lists, row actions, settings, onboarding, the empty, loading and failed states, drawings, motion, charts and printed or shared pages."
 ---
 
 # byArcadia design rules
@@ -86,9 +86,19 @@ one name on the Board, in the spec and in code:
 - **16 pt of gutter at each side, 24 pt between blocks.** A page of a pager, such as onboarding,
   takes 24 pt at the sides.
 - **Content scrolls; the primary button stays pinned below it** and rides the keyboard.
-- **One header per screen**, the native bar or the screen's own, never both. Where content runs under
-  a header of the screen's own, the header blurs as content reaches it, and the screen's large title
+- **One header per screen**, the native bar or the screen's own, never both. The screen's large title
   moves into it as it scrolls away.
+- **The main screen may lead with the app's mark and name** in place of the screen's name, with tabs
+  too, when its tab or its content says what the screen is. Every other tab leads with the name of
+  its screen.
+- **Content passes under the header and fades out softly there**, on every screen that scrolls, tabs
+  and sheets alike. A header that stands above the scroll area, or a band that stops at a hairline,
+  cuts a letter or a large figure in two. A transparent native bar of iOS 26 ends softly by
+  `scrollEdgeEffects: { top: "soft" }`; a header of the screen's own by `headerEdge="soft"` on
+  `UiProviders`, with a `ScrollHeader` in a `ScreenLayout` whose `headerMode` is `"floating"`. A
+  sheet passes the colour of its ground in the `className` of its `ScreenLayout`, such as
+  `bg-overlay`, or the fade shows as a patch. Under Reduce Transparency the band stays solid, with
+  its hairline.
 - **Buttons in a bar are native glass circles of 44 pt.** Large primary buttons, second buttons and
   chips are solid. Glass is for chrome that floats over content: content, cards, forms and lists are
   plain.
@@ -103,9 +113,36 @@ of the `byarcadia-app-store-review` skill.
 
 ## Sheets
 
-- **A sheet closes with "×" on the right**, the paywall included, in place of "Done" or "Not now".
+- **A sheet closes with "×" on the right**, the paywall included, in place of a "Done" or a "Not
+  now" in the bar. The sheet's title stands on the row of the "×", not under it.
+- **A form that opens by itself after an action ends with a large button, "Done" or its like**,
+  pinned at the bottom as the `footer` of the sheet's frame, and one short line says the thing is
+  saved. With "×" alone a person who filled it in looks for a way to save, and cannot tell whether
+  closing keeps the entry. The "×" stays and keeps the entry too.
 - **A word in the bar is an action that changes something.**
 - **An action that would take the right side, such as delete, goes to the bottom of the sheet.**
+
+## A list of saved items
+
+- **Every item has a title the person can change.** Until they do, the app composes one from what it
+  knows and stores nothing: a title the person empties brings the composed one back. The screen of
+  one item leads with that title, not with a measured value.
+- **A row holds what tells one item from the next at a glance**: the title, its main figure and a
+  picture of its content, each always in the same place. How the row lays them out is the app's own.
+- **Search is there from the first item**, as a magnifier in the bar. It covers every word the person
+  wrote, and draws the "no results" state.
+- **A filter shows only when it would hide some items and keep some.**
+- **A summary over the list stays only when it helps to find an item or to decide something.**
+- **The counter of a free limit says beside it what does not count.** To a person whose item was an
+  exception, the counter looks broken otherwise.
+
+## Actions on an item
+
+- **The "…" menu is the native one**, with a symbol on every item, and delete in a group of its own.
+  `byarcadia-app-stack-rules` names the component.
+- **A swiped row and its actions are one shape**, with no gap and no notch: the outer shape clips
+  both, and the row drops its own corners while it is open. Each action has a symbol over its word,
+  and one row is open at a time.
 
 ## Settings
 
@@ -152,12 +189,12 @@ Motion every motion becomes a fade or stands still.
 
 ## Words on a screen
 
-- **A default name says what happened** and leaves out the date and hour shown beside it: a list of
-  equal names tells nothing apart.
-
 `byarcadia-app-copy` writes the words of a Board and a screen, by the app's message and voice, and
 reviews the finished ones in every language. Call it before you draw a screen with words of its own,
-such as an introduction, an empty state, an error or a paywall.
+such as an introduction, an empty state, an error or a paywall. Which texts a screen holds at all, its
+default names and placeholders included, is settled by
+"A text earns its place" in `references/words.md` of that skill: read it before you draw a form, a
+result or an empty field.
 
 ## Charts
 

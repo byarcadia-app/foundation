@@ -116,8 +116,12 @@ Drizzle's expo-sqlite driver builds over it, with the schema for relational quer
   `onDelete: "cascade"` in the schema leaves the child rows behind.
 - `PRAGMA journal_mode = WAL`.
 
-It never opens a connection. The app keeps `sqlite` for what takes the connection itself, such as
-Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the Package skill shows.
+That database frees the statement of each query once it has run. One made with `.prepare()` stays
+for its owner, who makes it once, as `references/queries.md` of the Package skill shows.
+
+`createDatabase` never opens a connection. The app keeps `sqlite` for what takes the connection
+itself, such as Drizzle Studio's bridge in development, which `references/drizzle-studio.md` of the
+Package skill shows.
 
 <!-- /README.md#setup -->
 
@@ -146,7 +150,7 @@ A report carries the Package's operation, `"migrate"` or `"seed"`, and the error
 
 - [`references/migrations.md`](references/migrations.md): open it when the app adds its database or changes its schema.
 - [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate` or seeds default rows.
-- [`references/queries.md`](references/queries.md): open it when the app writes a query function or adds a table.
+- [`references/queries.md`](references/queries.md): open it when the app writes a query function, runs a write often, calls `.prepare()` or adds a table.
 - [`references/reads.md`](references/reads.md): open it when the app creates its `QueryClient`, or reads or invalidates rows.
 - [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data with `wipeDatabase`.
 - [`references/drizzle-studio.md`](references/drizzle-studio.md): open it when the app mounts Drizzle Studio.

@@ -19,12 +19,14 @@ type ConnectionCalls = Pick<SQLiteDatabase, "execSync"> & {
       getFirstSync: () => Row | null;
     };
     executeForRawResultSync: (params: SQLInputValue[]) => { getAllSync: () => SQLOutputValue[][] };
+    finalizeSync: () => void;
   };
 };
 
 /**
  * The app's `openDatabaseSync` connection over a node:sqlite file, with SQLite's own defaults:
  * foreign keys off and the rollback journal, as expo-sqlite opens a file. The test removes it.
+ * `liveStatements` counts what `prepareSync` made and `finalizeSync` has not freed.
  */
 export function createFakeConnection() {
   const folder = mkdtempSync(join(tmpdir(), "database-"));
@@ -34,37 +36,62 @@ export function createFakeConnection() {
     rmSync(folder, { recursive: true });
   });
 
+  const live = new Set<object>();
+
   const calls: ConnectionCalls = {
     execSync: (source) => {
       sqlite.exec(source);
     },
     prepareSync: (source) => {
       const statement = sqlite.prepare(source);
+      const handle = {};
+      live.add(handle);
+      let hasFailed = false;
+      /** Runs as the native statement does: a freed one refuses, and a failure waits for the finalize. */
+      const run = <Result>(execute: () => Result): Result => {
+        if (!live.has(handle)) {
+          throw new Error("Access to closed resource");
+        }
+        hasFailed = true;
+        const result = execute();
+        hasFailed = false;
+        return result;
+      };
       return {
-        executeSync: (params) => {
-          if (statement.columns().length === 0) {
-            const { changes, lastInsertRowid } = statement.run(...params);
-            return {
-              changes: Number(changes),
-              lastInsertRowId: Number(lastInsertRowid),
-              getAllSync: () => [],
-              getFirstSync: () => null,
-            };
+        finalizeSync: () => {
+          if (!live.delete(handle)) {
+            throw new Error("Access to closed resource");
           }
-          const rows = statement.all(...params);
-          return {
-            changes: 0,
-            lastInsertRowId: 0,
-            getAllSync: () => rows,
-            getFirstSync: () => rows[0] ?? null,
-          };
+          if (hasFailed) {
+            throw new Error("The finalize repeats the failure of the run");
+          }
         },
-        executeForRawResultSync: (params) => {
-          statement.setReturnArrays(true);
-          // Each row is an array now, which node:sqlite still types as a record.
-          const rows = statement.all(...params).map((row) => Object.values(row));
-          return { getAllSync: () => rows };
-        },
+        executeSync: (params) =>
+          run(() => {
+            if (statement.columns().length === 0) {
+              const { changes, lastInsertRowid } = statement.run(...params);
+              return {
+                changes: Number(changes),
+                lastInsertRowId: Number(lastInsertRowid),
+                getAllSync: () => [],
+                getFirstSync: () => null,
+              };
+            }
+            const rows = statement.all(...params);
+            return {
+              changes: 0,
+              lastInsertRowId: 0,
+              getAllSync: () => rows,
+              getFirstSync: () => rows[0] ?? null,
+            };
+          }),
+        executeForRawResultSync: (params) =>
+          run(() => {
+            statement.setReturnArrays(true);
+            // Each row is an array now, which node:sqlite still types as a record.
+            const rows = statement.all(...params).map((row) => Object.values(row));
+            return { getAllSync: () => rows };
+          }),
       };
     },
   };
@@ -73,5 +100,5 @@ export function createFakeConnection() {
   // `SQLiteDatabase` needs the native module, and its statements carry private fields.
   const connection = calls as SQLiteDatabase;
 
-  return { connection, sqlite };
+  return { connection, sqlite, liveStatements: () => live.size };
 }
