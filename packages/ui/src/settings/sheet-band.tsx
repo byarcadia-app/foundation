@@ -7,15 +7,22 @@ import { IconButton } from "#src/buttons/icon-button.tsx";
 import { ScrollHeader } from "#src/screen/scroll-header.tsx";
 import type { HeaderEdge } from "#src/screen/soft-edge.tsx";
 
-/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
+/** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
 type SheetBandClose =
   | {
       canClose?: true;
       /** VoiceOver's label of the ×. */
       closeLabel: string;
       onClose: () => void;
+      end?: never;
     }
-  | { canClose: false; closeLabel?: never; onClose?: never };
+  | {
+      canClose: false;
+      closeLabel?: never;
+      onClose?: never;
+      /** What sits at the end in place of the ×: an action, such as "+" on a list. */
+      end?: ReactNode;
+    };
 
 export type SheetBandProps = SheetBandClose & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
@@ -121,8 +128,8 @@ export function useLargeTitle(): LargeTitle {
 
 /**
  * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
- * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
- * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
+ * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
 export function SheetBand({
   title,
@@ -141,7 +148,9 @@ export function SheetBand({
       pointerEvents="box-none"
       className="min-h-18 flex-row items-center justify-between px-3.5 py-3.5">
       <View>{start}</View>
-      {close.canClose === false ? null : (
+      {close.canClose === false ? (
+        <View>{close.end}</View>
+      ) : (
         <IconButton icon="xmark" accessibilityLabel={close.closeLabel} onPress={close.onClose} />
       )}
     </View>

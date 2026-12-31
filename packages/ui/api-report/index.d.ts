@@ -293,16 +293,27 @@ type SheetScrolling = (SheetTitleSource & {
   gap?: never;
   keyboardBlock?: never;
 };
-type SettingsSheetProps = SheetScrolling & {
+/** What the band holds: the ×, or on a pushed screen that asks for it an action in its place. */
+type SheetControls = {
   /** VoiceOver's label of the ×, such as the app's "Close". */
   closeLabel: string;
   /** The ×, such as the app's `router.dismissTo("/")`. */
   onClose: () => void;
   /**
-   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a sheet
-   * without one draws no chevron. The chevron goes back through `UiProvider`'s `router`.
+   * VoiceOver's label of the back chevron, which shows no text, such as "Back, Settings"; a
+   * sheet without one draws no chevron. It goes back through `UiProvider`'s `router`.
    */
   backLabel?: string;
+  end?: never;
+} | {
+  /** An action at the end of the band in place of the ×, such as "+" on a list. */
+  end: ReactNode;
+  /** Required: with no ×, the back chevron is the way out. */
+  backLabel: string;
+  closeLabel?: never;
+  onClose?: never;
+};
+type SettingsSheetProps = SheetScrolling & SheetControls & {
   /** How the band ends; `UiProvider`'s `headerEdge` when absent. */
   headerEdge?: HeaderEdge;
   children: ReactNode;
@@ -315,11 +326,11 @@ type SettingsTitleProps = {
 /** The large title a screen of a `SettingsSheet` opens with. */
 export declare function SettingsTitle({ title, className }: SettingsTitleProps): ReactNode;
 /**
- * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ alone, and the
- * title in the band, which fades in as the content scrolls under it. A `scrolls: "child"` content
+ * A screen of a page sheet such as Settings: the glass ×, on a push the glass ‹ too, and the title
+ * in the band, which fades in as the content scrolls under it. A push may draw `end` for the ×. A `scrolls: "child"` content
  * reads `useScreenScroll()` for its own scroll view.
  */
-export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
+export declare function SettingsSheet({ title, bandTitle, classNames, backLabel, closeLabel, onClose, end, scrolls, gap, keyboardBlock, headerEdge, children }: SettingsSheetProps): ReactNode;
 /** The app's words for a work, which every Acknowledgements screen shows. */
 type AcknowledgementsLabels = {
   /** A work's credit, such as "© Meta Platforms, Inc. · MIT"; a work that names nobody shows its licence alone. */
@@ -1303,16 +1314,19 @@ type UsageSwitchProps = {
  * only through `value`, which the app's calls write; a rejection goes to `UiProvider`'s `onError`.
  */
 export declare function UsageSwitch({ label, hint, offColors, onColors, value, onTurnOn, onTurnOff, testID }: UsageSwitchProps): ReactNode;
-/** The × and what goes with it: a sheet that cannot close draws none and takes neither. */
+/** What stands at the end: the × and what goes with it, or `end` where the band draws no ×. */
 type SheetBandClose = {
   canClose?: true;
   /** VoiceOver's label of the ×. */
   closeLabel: string;
   onClose: () => void;
+  end?: never;
 } | {
   canClose: false;
   closeLabel?: never;
   onClose?: never;
+  /** What sits at the end in place of the ×: an action, such as "+" on a list. */
+  end?: ReactNode;
 };
 type SheetBandProps = SheetBandClose & {
   /** The sheet's title, which arrives small in the band once the large title scrolls under it. */
@@ -1359,8 +1373,8 @@ type LargeTitle = {
 export declare function useLargeTitle(): LargeTitle;
 /**
  * The header of a page sheet, for a `ScreenLayout` with `padding="sheet"` and
- * `headerMode="floating"`: `start` and the glass × in a row at the sheet's top, over the band that
- * fades in as the content scrolls under it, with the sheet's title arriving in it.
+ * `headerMode="floating"`: `start` and the glass ×, or `end`, in a row at the sheet's top, over the
+ * band that fades in as the content scrolls under it, with the sheet's title arriving in it.
  */
 export declare function SheetBand({ title, titleArrivalOffset, onBandLayout, onTitleArrivedChange, start, headerEdge, ...close }: SheetBandProps): ReactNode;
 type UiProviderProps = {

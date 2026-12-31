@@ -258,8 +258,9 @@ Tailwind's own names, so:
 ### SettingsSheet
 
 `SettingsSheet` is a screen of a page sheet such as Settings: a `ScreenLayout` with
-`padding="sheet"` under a floating `SheetBand`. The band holds the glass × at the end and, on a
-pushed screen, the glass back chevron at the start; the sheet's title arrives in it as the large
+`padding="sheet"` under a floating `SheetBand`. The band holds the glass × at the end, or
+[an action](#an-action-in-place-of-the-) on a pushed screen that asks for it, and, on a pushed
+screen, the glass back chevron at the start; the sheet's title arrives in it as the large
 title scrolls under it.
 
 A button that opens a sheet, or a screen in one, calls `router.navigate`, never `router.push`: a
@@ -281,6 +282,7 @@ double tap then opens one sheet or screen, not two.
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
 | `closeLabel`    | required | VoiceOver's label of the ×                                                                                    |
 | `onClose`       | required | the ×, such as `router.dismissTo("/")`                                                                        |
+| `end`           | none     | an action in place of the ×, on a pushed screen; takes `backLabel`, and no `closeLabel` or `onClose`          |
 | `backLabel`     | none     | VoiceOver's label of the back chevron, which goes back through `UiProvider`'s `router`; no chevron without it |
 | `title`         | none     | the large title the sheet draws over the content, and the band's title                                        |
 | `bandTitle`     | none     | the band's title alone, for a screen that draws its own large title                                           |
@@ -301,7 +303,23 @@ double tap then opens one sheet or screen, not two.
 - A sheet of another kind, such as a picker over the app, builds its header from `SheetBand` and
   `useSheetTitle()`: spread `band` on `SheetBand`, `largeTitle` on the large title, and
   `onParentLayout` on its wrapper. `SheetBand` takes a `start` slot, such as an "Edit" button, and
-  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`. It takes `headerEdge` too.
+  `canClose={false}` draws no × and takes no `closeLabel` or `onClose`; an `end` slot then stands in
+  its place. It takes `headerEdge` too.
+
+#### An action in place of the ×
+
+A pushed screen whose list a person adds to passes the action as `end`. The × is not drawn, so the
+screen passes no `closeLabel` or `onClose`, and `backLabel` is required: the back chevron and a
+swipe down are the ways out. An `IconButton` at its default size stands where the × does.
+
+```tsx
+<SettingsSheet
+  title={t("settings.places")}
+  backLabel={`${t("common.back")}, ${t("settings.title")}`}
+  end={<IconButton icon="plus" accessibilityLabel={t("places.add")} onPress={addPlace} />}>
+  <SettingsSection>{rows}</SettingsSection>
+</SettingsSheet>
+```
 
 ## Help links
 
