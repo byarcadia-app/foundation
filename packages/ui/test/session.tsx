@@ -138,12 +138,14 @@ export async function launchApp({
     setDeviceInsets: safeArea.setDeviceInsets,
     /** The stand-in's `View`, whose ref answers `measureInWindow` from `placeInWindow`. */
     View: reactNative.View,
+    dropDomReads: reactNative.dropDomReads,
     windowSize: reactNative.WINDOW,
     makeMutable: reanimated.makeMutable,
     /** Every `withTiming` and `withSpring` started since launch, in order. */
     startedAnimations: reanimated.startedAnimations,
     /** Holds every animation started from now on at the value it starts from. */
     holdAnimations: reanimated.holdAnimations,
+    stopFrameRenders: reanimated.stopFrameRenders,
     /** How many shared values an endless loop moves now. */
     runningLoopCount: reanimated.runningLoopCount,
     /** A finger pans across the last pan gesture rendered; whether it activated. */

@@ -20,6 +20,7 @@ import { useUi } from "#src/provider/ui-provider.tsx";
 import { usePaintedScheme } from "#src/provider/use-painted-scheme.ts";
 
 import { HeaderScrollContext } from "./header-scroll.ts";
+import { useTitleClearance } from "./title-clearance.ts";
 
 /**
  * The scroll over which the band reaches full opacity. Under `BackHeader`'s 8 pt foot, content
@@ -103,6 +104,7 @@ export function ScrollHeader({
   const isTransparencyReduced = useReduceTransparency();
   const isMotionReduced = useReduceMotion();
   const [hasTitleArrived, setHasTitleArrived] = useState(false);
+  const { rowRef, measureRow, clearance } = useTitleClearance();
   const toldArrived = useRef(false);
   const arrivalListener = useRef(onTitleArrivedChange);
 
@@ -111,6 +113,17 @@ export function ScrollHeader({
     (hasArrived, hadArrived) => {
       if (hasArrived !== hadArrived) {
         scheduleOnRN(setHasTitleArrived, hasArrived);
+      }
+    },
+  );
+
+  // A view of the row can add a button from its own state, which renders no header: read the row
+  // again before the title shows.
+  useAnimatedReaction(
+    () => offset.get() > titleArrivalOffset,
+    (isArriving, wasArriving) => {
+      if (isArriving && !wasArriving) {
+        scheduleOnRN(measureRow);
       }
     },
   );
@@ -196,16 +209,26 @@ export function ScrollHeader({
         />
       </Animated.View>
 
-      {children}
+      <View ref={rowRef} onLayout={measureRow} pointerEvents="box-none" testID="scroll-header-row">
+        {children}
+      </View>
 
-      {/* Over the row, never in it: centred on the frame, and 60 pt clear of each edge, past a
-          44 pt button and the 8 pt on either side of it. */}
+      {/* Over the row, never in it: centred on the frame, and clear of each edge by 60 pt, past a
+          44 pt button and the 8 pt on either side of it, or by more where the row reaches further. */}
       {title === undefined ? null : (
         <Animated.View
           pointerEvents={hasTitleArrived ? "box-none" : "none"}
           accessibilityElementsHidden={!hasTitleArrived}
-          className="absolute inset-y-0 inset-x-15 items-center justify-center"
-          style={titleStyle}
+          className={
+            cn(
+              "absolute inset-y-0 items-center justify-center",
+              clearance === undefined && "inset-x-15",
+            ) || ""
+          }
+          style={[
+            clearance === undefined ? undefined : { left: clearance, right: clearance },
+            titleStyle,
+          ]}
           testID="scroll-header-title">
           {onTitlePress === undefined ? (
             titleText({ ...spokenTitle, ...titleId, accessibilityRole: "header" })

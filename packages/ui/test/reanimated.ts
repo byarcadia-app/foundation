@@ -161,29 +161,48 @@ export function useAnimatedScrollHandler<E>(handler: (event: E) => void): (event
   return handler;
 }
 
+let areFrameRendersStopped = false;
+
+/** A frame re-renders no styled component from now on, as with real Reanimated; reactions still run. */
+export function stopFrameRenders(): void {
+  areFrameRendersStopped = true;
+}
+
 /**
  * Re-renders on any shared-value write, so a test reads the style the worklet draws by then. Real
  * Reanimated never re-renders: a value read in a render body updates here and stays stale there.
  */
 export function useAnimatedStyle<S>(style: () => S): S {
-  useSyncExternalStore(subscribeToFrames, () => frame);
+  useSyncExternalStore(subscribeToFrames, () => (areFrameRendersStopped ? 0 : frame));
   return style();
 }
 
-/** Runs `react` after each frame whose `prepare` answers anew, with the answer before it. */
+/** Runs `react` after each render or frame whose `prepare` answers anew, with the answer before. */
 export function useAnimatedReaction<T>(
   prepare: () => T,
   react: (prepared: T, previous: T | null) => void,
 ): void {
-  useSyncExternalStore(subscribeToFrames, () => frame);
   const previous = useRef<T | null>(null);
-  const prepared = prepare();
-  useEffect(() => {
-    if (prepared !== previous.current) {
-      react(prepared, previous.current);
+  const run = () => {
+    const prepared = prepare();
+    const before = previous.current;
+    if (prepared !== before) {
       previous.current = prepared;
+      react(prepared, before);
     }
+  };
+  const latest = useRef(run);
+  useEffect(() => {
+    latest.current = run;
+    run();
   });
+  useEffect(
+    () =>
+      subscribeToFrames(() => {
+        latest.current();
+      }),
+    [],
+  );
 }
 
 /** The fields of a `withTiming` or `withSpring` config the Package passes. */
@@ -299,6 +318,7 @@ export function interpolate(value: number, input: number[], output: number[]): n
 resetAfterEachTest(() => {
   launchWithReduceMotion(false);
   isHolding = false;
+  areFrameRendersStopped = false;
   isNextWriteHeld = false;
   isNextWriteLoop = false;
   loops.clear();

@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { cloneElement, createRef } from "react";
+import { cloneElement, createRef, useState } from "react";
 import type { RefObject } from "react";
 import type { ViewInstance, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
@@ -1351,6 +1351,99 @@ describe('ScreenLayout\'s floating header over scrolls="child"', () => {
     scrollChild(app.read, 120);
 
     expect(scrollOffset.get()).toBe(120);
+  });
+});
+
+/**
+ * A `scrolls="child"` screen under a floating header that draws one child scroll view after another
+ * from a single `useScreenScroll`, as a Screen State and then its list do. `show` swaps them.
+ */
+const renderSwappingChild = async ({ isUnderNativeHeader = false } = {}) => {
+  const app = await launchApp({ insets: { top: 59 } });
+  const scrollOffset = app.makeMutable(0);
+  const reads = vi.fn<(scroll: ScreenScroll, show: (next: "state" | "list") => void) => void>();
+
+  function SwappingContent() {
+    const scroll = app.ui.useScreenScroll();
+    const [shown, setShown] = useState<"state" | "list">("state");
+    reads(scroll, setShown);
+    return <app.View key={shown} testID={shown} onLayout={scroll.onLayout} />;
+  }
+
+  await app.renderInApp(
+    <app.headerShownContext value={isUnderNativeHeader}>
+      <app.ui.ScreenLayout
+        padding="sheet"
+        scrolls="child"
+        headerMode="floating"
+        scrollOffset={scrollOffset}
+        header={<app.ui.ScrollHeader />}>
+        <SwappingContent />
+      </app.ui.ScreenLayout>
+    </app.headerShownContext>,
+  );
+
+  const layOut = (testID: "state" | "list", height = 700) => {
+    app.fireLayout(screen.getByTestId(testID), { height });
+  };
+  layOut("state");
+
+  return {
+    scrollOffset,
+    layOut,
+    scroll: (y: number) => {
+      scrollChild(() => reads.mock.lastCall?.[0], y);
+    },
+    show: (next: "state" | "list") => {
+      act(() => {
+        reads.mock.lastCall?.[1](next);
+      });
+      layOut(next);
+    },
+    bandOpacity: () => app.styleOf(screen.getByTestId("scroll-header-band")).opacity,
+  };
+};
+
+describe('ScreenLayout\'s offset as scrolls="child" swaps its scroll view', () => {
+  test("goes back to rest, with scrollOffset, as another scroll view mounts", async () => {
+    const app = await renderSwappingChild();
+    app.scroll(120);
+    expect(app.bandOpacity()).toBe(1);
+
+    app.show("list");
+
+    expect(app.bandOpacity()).toBe(0);
+    expect(app.scrollOffset.get()).toBe(0);
+  });
+
+  test("goes back to rest as the first scroll view returns", async () => {
+    const app = await renderSwappingChild();
+    app.show("list");
+    app.scroll(120);
+
+    app.show("state");
+
+    expect(app.bandOpacity()).toBe(0);
+    expect(app.scrollOffset.get()).toBe(0);
+  });
+
+  test("stays while the same scroll view is laid out again, as a resize does", async () => {
+    const app = await renderSwappingChild();
+    app.scroll(120);
+
+    app.layOut("state", 300);
+
+    expect(app.bandOpacity()).toBe(1);
+    expect(app.scrollOffset.get()).toBe(120);
+  });
+
+  test("is left to iOS under a native header, where rest is below 0", async () => {
+    const app = await renderSwappingChild({ isUnderNativeHeader: true });
+    app.scroll(-91);
+
+    app.show("list");
+
+    expect(app.scrollOffset.get()).toBe(-91);
   });
 });
 

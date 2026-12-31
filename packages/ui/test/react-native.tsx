@@ -65,7 +65,11 @@ export const Alert = {
 export type Rect = { x: number; y: number; width: number; height: number };
 
 /** The event `onLayout` gets, without the synthetic event's fields no caller reads. */
-export type LayoutEvent = { nativeEvent: { layout: Rect } };
+export type LayoutEvent = {
+  nativeEvent: { layout: Rect };
+  /** The host instance the event comes from, one per mounted view. */
+  target: unknown;
+};
 
 /** An `onLayout` checked both ways, so a handler typed with React Native's `LayoutChangeEvent` fits. */
 type OnLayout = { bivarianceHack(event: LayoutEvent): void }["bivarianceHack"];
@@ -116,6 +120,8 @@ type HostElement = {
   measureInWindow: (callback: WindowCallback) => void;
   /** The frame now, as Reanimated's `measure` reads it on the UI thread; a view never placed has none. */
   windowRect: () => Rect | undefined;
+  /** The view as React Native's DOM reads it; `undefined` before it mounts. */
+  node: () => HostNode | undefined;
 };
 
 /** The timer of each `measureInWindow` call that waits for its answer. */
@@ -134,6 +140,24 @@ export async function settleMeasures(): Promise<void> {
     });
   }
 }
+
+/** The slice of a `ReactNativeElement` the Package reads: its frame, its text and its views. */
+type HostNode = {
+  readonly children: HostNode[];
+  readonly textContent: string;
+  getBoundingClientRect: () => Rect;
+};
+
+/** The DOM reads a host view's ref answers; a view never placed in the window has a flat frame. */
+const hostNode = (element: Element): HostNode => ({
+  get children() {
+    return [...element.children].map(hostNode);
+  },
+  get textContent() {
+    return element.textContent;
+  },
+  getBoundingClientRect: () => windowRects.get(element) ?? frameOf({ width: 0 }),
+});
 
 /** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
 export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
@@ -157,6 +181,7 @@ export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): H
       pendingMeasures.add(timer);
     },
     windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
+    node: () => (element.current === null ? undefined : hostNode(element.current)),
   };
 }
 
@@ -180,7 +205,7 @@ export function fireLayout(element: Element, layout: Partial<Rect>): void {
   if (onLayout === undefined) {
     throw new Error("fireLayout on a view that takes no onLayout");
   }
-  onLayout({ nativeEvent: { layout: frameOf(layout) } });
+  onLayout({ nativeEvent: { layout: frameOf(layout) }, target: element });
 }
 
 /** The style the host view drawn as `element` received, flattened. */
@@ -215,6 +240,13 @@ export function useWindowDimensions(): { width: number; height: number; fontScal
   return { ...WINDOW, fontScale };
 }
 
+let answersDomReads = true;
+
+/** A `View` ref as React Native's Jest preset hands it: its native methods alone. */
+export function dropDomReads(): void {
+  answersDomReads = false;
+}
+
 /** A host view, drawn as a `div` that keeps its class and `testID`. */
 export function View({
   children,
@@ -229,10 +261,22 @@ export function View({
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
-  useImperativeHandle(ref, () => ({
-    measureInWindow: host.measureInWindow,
-    windowRect: host.windowRect,
-  }));
+  useImperativeHandle(ref, () => {
+    const native = { measureInWindow: host.measureInWindow, windowRect: host.windowRect };
+    if (!answersDomReads) {
+      return native;
+    }
+    return {
+      ...native,
+      get children() {
+        return host.node()?.children ?? [];
+      },
+      get textContent() {
+        return host.node()?.textContent ?? "";
+      },
+      getBoundingClientRect: () => host.node()?.getBoundingClientRect() ?? frameOf({ width: 0 }),
+    };
+  });
   return (
     <div
       ref={(node) => {
@@ -422,6 +466,7 @@ resetAfterEachTest(() => {
   isEnabled.reduceTransparencyChanged = false;
   shownAlerts.length = 0;
   fontScale = 1;
+  answersDomReads = true;
   openedUrls.length = 0;
   canOpenUrls = true;
   openedSettings = 0;

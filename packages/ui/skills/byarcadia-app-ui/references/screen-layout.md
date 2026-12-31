@@ -183,6 +183,7 @@ content's offset, for a header of the app's own that reacts to it.
 | key                              | what the child scroll view does with it                                 |
 | -------------------------------- | ----------------------------------------------------------------------- |
 | `onScroll`                       | a Reanimated handler, so the child is an `Animated` list or scroll view |
+| `onLayout`                       | returns the offset to rest as another scroll view mounts                |
 | `contentContainerStyle`          | reserves a floating header's height and the side insets                 |
 | `contentContainerClassName`      | the shape's padding and the layout's `contentContainerClassName`        |
 | `contentInsetAdjustmentBehavior` | `"automatic"` under a native header, `"never"` elsewhere                |
@@ -191,7 +192,21 @@ content's offset, for a header of the app's own that reacts to it.
 
 `contentContainerStyle` is `undefined` with nothing to reserve, so a floating header's first frame
 keeps the shape's top inset. A child that sets one of these keys itself merges its value in after
-the spread. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+the spread, and one with its own `onLayout` calls both:
+
+```tsx
+<Animated.FlatList
+  {...scroll}
+  onLayout={(event) => {
+    scroll.onLayout(event);
+    measureList(event);
+  }}
+/>
+```
+
+A scroll view that takes another's place, such as a list after its Screen State, sends no
+`onScroll`: its first layout returns the offset and `scrollOffset` to 0, but under a native header,
+where iOS owns it. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
 
 ```tsx
 function Licences() {
@@ -315,11 +330,16 @@ with the band. Its children are the row: a `BackHeader`, or the screen's own but
 - As a button the title is HeroUI's `PressableFeedback`, pressing at the app's
   `pressFeedback`.
 - The title is HeroUI's `Typography`, `body-sm` in `muted` and `semibold`, on one line with an
-  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title, so it
-  keeps clear of the row's buttons at the largest sizes. Its `semibold` is HeroUI's
-  `font-semibold`, a weight on the active family, as HeroUI's own headings take it, so the title
-  has the face the app's HeroUI text has. It stays 60 pt clear of each edge, past a 44 pt button
-  and the 8 pt on either side of it. As a button its target is at least 44 pt.
+  ellipsis. Dynamic Type grows it up to 1.3 times, as far as an iOS inline navigation title. Its
+  `semibold` is HeroUI's `font-semibold`, a weight on the active family, as HeroUI's own headings
+  take it, so the title has the face the app's HeroUI text has. As a button its target is at least
+  44 pt.
+- The title keeps 60 pt from each edge, past a 44 pt button and 8 pt on either side. Where a view
+  of the row reaches further in, such as a second trailing button, both sides keep 8 pt from it.
+- The header reads the row as it renders, as the row resizes and as the title starts to arrive. A
+  view holding views that comes within 8 pt of the row's middle, or has over 48 pt to spare around
+  them, is layout. An empty view over 72 pt wide is a spacer. A text box that reaches the middle,
+  such as a `flex-1` label, leaves the title no room.
 - The band is expo-blur's `BlurView` at intensity 24, tinted with the scheme Uniwind paints: the
   SDK's default tint follows iOS. Its opacity fades; its intensity never animates, since an animated
   intensity redraws the blur every frame.
