@@ -355,6 +355,10 @@ An app with folders it has yet to split lists each with its number of files, suc
 `crowded: { "src/modules/report/": 30 }`. The number only goes down: the test fails on one file more,
 and on a number that is too high.
 
+An app whose `shared/` still holds files outside a topic folder lists `src/shared/` the same way,
+with the number of those files, tests aside: `crowded: { "src/shared/": 12 }`. A topic folder of
+`shared/` still holds 15 files at most, or what the app lists for it.
+
 ## The layers test harness: `./testing`
 
 oxlint keeps the last matching override's rule whole, so only a run of the installed oxlint over real

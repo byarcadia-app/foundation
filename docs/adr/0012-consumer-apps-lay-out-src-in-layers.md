@@ -40,7 +40,8 @@ A folder of `modules/` is laid out by topic, one use case each, as a Package is 
 
 - A module with one use case is flat. A second one gives each a folder from the start, such as `modules/playback/search/`.
 - A folder is named for its topic, never for a kind of file, such as `hooks/` or `utils/`.
-- The root of a module holds `index.ts`, its main screen and what two or more topics use. `shared/` holds no file outside a topic.
+- A file about one topic lies in that topic, also when another topic imports it.
+- The root of a module holds `index.ts`, its main screen with its parts, and what no single topic owns. `shared/` holds no file outside a topic.
 - Folders go one level deep and have no `index.ts`: topics import each other's files by `../`, and the module keeps one entry.
 
 The app keeps one agent doc for these rules, `src/AGENTS.md`, with `src/CLAUDE.md` a symlink to it. It says what each Layer holds, where a new file goes and which doc to read: this record, a Package's README or its Package skill. A module gets an `AGENTS.md` of its own only for a trap its code cannot show.
@@ -68,6 +69,6 @@ An app that already has a layout of its own keeps it. Grateful Me does not move 
 - `@byarcadia-app/oxlint-config` holds the direction and the ban on `export *`, as the subpath export `./layers`. It turns an app's map of its Layers into `no-restricted-imports` overrides and bans `export *` in each `index.ts` another Layer enters through. The preset itself sets neither, since the map is the app's.
 - Once `paired` is on, a new import between modules fails lint until its pair is listed, and the pull request that adds the pair says why the module needs it.
 - When two overrides match a file, oxlint keeps the last one's `no-restricted-imports` whole. `layerOverrides` gives each file set its full rule, so an override the app adds after the Layers, such as its Package candidates', carries `ownerPatterns` itself, or the vendor SDKs open to its files.
-- `folderProblems` of `@byarcadia-app/oxlint-config/testing` holds the folders, which a lint rule never sees: an app runs it as a test. It also refuses more than 15 files beside each other, and an app that adopts it late lists its fuller folders there.
+- `folderProblems` of `@byarcadia-app/oxlint-config/testing` holds the folders, which a lint rule never sees: an app runs it as a test. It also refuses more than 15 files beside each other, and an app that adopts it late lists there its fuller folders, and `src/shared/` with the number of its files outside a topic.
 - A deep import past an `index.ts` is listed per file in `deepImports`, such as the root layout's `@/infra/error-reporting/init`.
 - The preset and `layerOverrides` carry the native import bans ([the oxlint-config README](../../tools/oxlint-config/README.md#the-five-bans) lists them). An override replaces the preset's `no-restricted-imports` whole, so each override `layerOverrides` returns holds them too, and an override the app adds after it spreads `importBans()`.
