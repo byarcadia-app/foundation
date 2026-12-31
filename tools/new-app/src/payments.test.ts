@@ -67,6 +67,17 @@ test("with it, the root layout configures RevenueCat and mounts the provider", (
   expect(layout).toMatch(/<\/DatabaseGate>\s+<\/PaymentsProvider>\s+<\/UiProviders>/);
 });
 
+test("with it, a purchase that waits for approval outlives a restart in the app's storage", () => {
+  const app = appWith({ analytics: true, payments: "lifetime" });
+
+  expect(read(app, "src/infra/storage/index.ts")).toContain(
+    '\n  pendingPurchase: {\n    key: "@daylight-arc/pending-purchase",\n',
+  );
+  const provider = read(app, "src/providers/payments-provider.tsx");
+  expect(provider).toContain('read: () => getStored("pendingPurchase")');
+  expect(provider).toContain('setStored("pendingPurchase", purchase);');
+});
+
 test("with it, the key has its place in the env, empty", () => {
   const app = appWith({ payments: "lifetime" });
 
