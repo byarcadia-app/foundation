@@ -2,13 +2,16 @@ import { cn } from "heroui-native";
 import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import type { LayoutChangeEvent } from "react-native";
+import type { LayoutChangeEvent, ViewInstance } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
+import { useToastPlace, useToastRoomOver } from "#src/feedback/toast/toast-placing.ts";
+import { SheetEndContext, useToastAnchorIn } from "#src/feedback/toast/use-toast-anchor.ts";
+import type { SheetEnd } from "#src/feedback/toast/use-toast-anchor.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
 import { FOOTER_FADE } from "./footer-layer.tsx";
@@ -232,6 +235,19 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const liftedFooterHeight = Math.max(footerHeight - bottom, 0);
   const keyboardCover = hasFooter ? liftedFooterHeight + FOOTER_FADE : KEYBOARD_GAP;
 
+  // Inside a native tab the bottom inset ends at the top of the tab bar.
+  const screenEnd = hasFooter ? Math.max(footerHeight, bottom) : bottom;
+  useToastPlace(screenEnd);
+  const toastRoom = useToastRoomOver(screenEnd);
+  const toastInset = useMemo(
+    () => (toastRoom > 0 ? { bottom: toastRoom } : undefined),
+    [toastRoom],
+  );
+
+  const sheetView = useRef<ViewInstance>(null);
+  const sheetEnd = useMemo<SheetEnd>(() => ({ view: sheetView, below: 0 }), []);
+  const fabAnchor = useToastAnchorIn(padding === "sheet" ? sheetEnd : null);
+
   const onFooterLayout = (event: LayoutChangeEvent) => {
     setFooterHeight(event.nativeEvent.layout.height);
   };
@@ -323,6 +339,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       contentContainerStyle: contentStyle,
       contentContainerClassName: childContentClassName,
       contentInsetAdjustmentBehavior: insetAdjustment,
+      ...(toastInset === undefined ? {} : { contentInset: toastInset }),
       ...(footerRoom === undefined ? {} : { style: footerRoom }),
       ...(className === undefined ? {} : { className }),
       ...(testID === undefined ? {} : { testID }),
@@ -333,6 +350,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       contentStyle,
       childContentClassName,
       insetAdjustment,
+      toastInset,
       footerRoom,
       className,
       testID,
@@ -354,7 +372,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     onLayout: onFooterLayout,
   };
 
-  return (
+  const slots = (
     <>
       {/* First, so it lies under every other slot. */}
       {background}
@@ -376,6 +394,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
           // by them under a native header.
           contentContainerClassName={cn(hasNativeHeader ? "" : "grow", contentClasses) || ""}
           contentContainerStyle={contentStyle}
+          contentInset={toastInset}
           onScroll={readsScroll ? onScroll : undefined}
           onContentSizeChange={
             hasScrollFade || ownScroll?.onContentSizeChange !== undefined
@@ -411,7 +430,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
       {/* A sheet's width, for its side insets; after the content, which must stand first. */}
       {onScreenLayout === undefined ? null : (
-        <View className="absolute inset-0" pointerEvents="none" onLayout={onScreenLayout} />
+        <View
+          ref={sheetView}
+          className="absolute inset-0"
+          pointerEvents="none"
+          onLayout={onScreenLayout}
+        />
       )}
 
       {/* Over the content, and `box-none` so a drag between the chrome's nodes still scrolls. */}
@@ -432,6 +456,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
 
       {fab ? (
         <View
+          {...fabAnchor}
           className={cn("absolute inset-x-4 items-end", FAB_INSET[padding]) || ""}
           style={sideMargin}
           pointerEvents="box-none">
@@ -440,4 +465,6 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       ) : null}
     </>
   );
+
+  return padding === "sheet" ? <SheetEndContext value={sheetEnd}>{slots}</SheetEndContext> : slots;
 }

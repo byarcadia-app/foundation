@@ -20,6 +20,7 @@ export type RenderedScrollView = {
   contentContainerStyle?: ViewStyle | undefined;
   bottomOffset?: number | undefined;
   contentInsetAdjustmentBehavior?: string | undefined;
+  contentInset?: { bottom?: number } | undefined;
 };
 
 /** The props of every `KeyboardAwareScrollView` rendered, in order. */
@@ -56,6 +57,7 @@ export function KeyboardAwareScrollView({
   onLayout,
   onContentSizeChange,
   contentInsetAdjustmentBehavior,
+  contentInset,
   style,
   testID,
 }: ScrollViewProps): ReactElement {
@@ -84,6 +86,7 @@ export function KeyboardAwareScrollView({
       }}
       data-testid={testID ?? "scroll-view"}
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
+      data-inset-bottom={contentInset?.bottom}
       className={className}>
       <div ref={hostRef(undefined, contentContainerStyle)} className={contentContainerClassName}>
         {children}

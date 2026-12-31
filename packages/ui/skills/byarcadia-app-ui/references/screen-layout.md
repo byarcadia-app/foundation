@@ -173,7 +173,7 @@ under the system UI.
   its own, which carries what the scaffold puts on its scroll view.
 
 `headerMode="floating"` lays the header over the content, which reserves the header's measured
-height and passes under it as it scrolls. It suits content meant to run under the chrome. Its
+height and passes under it as it scrolls. Its
 header is a [`ScrollHeader`](#scrollheader), whose band backs a `plain` glyph, or a row of glass
 buttons; a `plain` glyph never floats over content with no band behind it. `scrollOffset` takes the
 content's offset, for a header of the app's own that reacts to it.
@@ -187,6 +187,7 @@ content's offset, for a header of the app's own that reacts to it.
 | `contentContainerStyle`          | reserves a floating header's height and the side insets                 |
 | `contentContainerClassName`      | the shape's padding and the layout's `contentContainerClassName`        |
 | `contentInsetAdjustmentBehavior` | `"automatic"` under a native header, `"never"` elsewhere                |
+| `contentInset`                   | room under a toast, while one is up                                     |
 | `style`                          | ends the scroll view at the footer's top edge                           |
 | `className`, `testID`            | the layout's own, when it has them                                      |
 
@@ -206,7 +207,7 @@ the spread, and one with its own `onLayout` calls both:
 
 A scroll view that takes another's place, such as a list after its Screen State, sends no
 `onScroll`: its first layout returns the offset and `scrollOffset` to 0, but under a native header,
-where iOS owns it. `useScreenScroll()` throws anywhere but in a `scrolls="child"` layout.
+where iOS owns it.
 
 ```tsx
 function Licences() {

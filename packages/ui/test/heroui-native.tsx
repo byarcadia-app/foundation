@@ -6,10 +6,11 @@ import type {
   SwitchThumbProps,
   ThemeColor,
 } from "heroui-native";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
+import { placeInWindow, View, WINDOW } from "./react-native.tsx";
 import { resetAfterEachTest } from "./stand-in-reset.ts";
 
 export type RenderedButton = {
@@ -389,7 +390,63 @@ export const Switch = Object.assign(SwitchRoot, { Thumb: SwitchThumb });
 /** The `config` of every `HeroUINativeProvider` rendered, in order. */
 export const renderedProviderConfigs: HeroUINativeConfig[] = [];
 
-/** HeroUI's provider, which keeps its `config`. */
+/** A toast that is up: where HeroUI puts it and how tall it is. */
+export type ShownToast = { placement: "top" | "bottom"; height: number };
+
+let shownToasts: readonly ShownToast[] = [];
+const toastListeners = new Set<() => void>();
+
+/** The toasts that are up from now on, as `toast.show` and `toast.hide` leave them. */
+export function setToasts(...toasts: ShownToast[]): void {
+  shownToasts = toasts;
+  for (const listener of toastListeners) {
+    listener();
+  }
+}
+
+const subscribeToToasts = (listener: () => void) => {
+  toastListeners.add(listener);
+  return () => {
+    toastListeners.delete(listener);
+  };
+};
+
+/**
+ * The window HeroUI draws its toasts in, over the app: padded by the insets, with every toast in one
+ * view inside `contentWrapper`. Like HeroUI's it mounts with the first toast.
+ */
+function ToastOverlay({
+  insets,
+  contentWrapper = (toasts) => <>{toasts}</>,
+}: Pick<ToastConfig, "insets" | "contentWrapper">): ReactNode {
+  const toasts = useSyncExternalStore(subscribeToToasts, () => shownToasts);
+  return toasts.length === 0 ? null : (
+    <View testID="toast-overlay" style={{ paddingBottom: insets?.bottom }}>
+      {contentWrapper(
+        <View>
+          {toasts.map(({ placement, height }, index) => (
+            <div
+              key={index}
+              data-testid="toast"
+              ref={(element) => {
+                if (element !== null) {
+                  placeInWindow(element, {
+                    y: placement === "top" ? 0 : WINDOW.height - height,
+                    height,
+                  });
+                }
+              }}
+            />
+          ))}
+        </View>,
+      )}
+    </View>
+  );
+}
+
+type ToastConfig = Extract<HeroUINativeConfig["toast"], object>;
+
+/** HeroUI's provider, which keeps its `config` and draws the toasts over its children. */
 export function HeroUINativeProvider({
   config = {},
   children,
@@ -398,7 +455,13 @@ export function HeroUINativeProvider({
   children?: ReactNode;
 }): ReactElement {
   renderedProviderConfigs.push(config);
-  return <div data-testid="heroui-provider">{children}</div>;
+  const toast = config.toast instanceof Object ? config.toast : {};
+  return (
+    <>
+      <div data-testid="heroui-provider">{children}</div>
+      <ToastOverlay {...toast} />
+    </>
+  );
 }
 
 type ToastStandInProps = { className?: string; children?: ReactNode };
@@ -437,4 +500,5 @@ resetAfterEachTest(() => {
   renderedButtons.length = 0;
   renderedPressableFeedbacks.length = 0;
   renderedProviderConfigs.length = 0;
+  shownToasts = [];
 });

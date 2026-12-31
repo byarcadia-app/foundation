@@ -107,8 +107,8 @@ toast.show({
 
 It takes every prop HeroUI hands a toast's `component`, and `label`, `actionLabel` and `onUndo`.
 It sets no placement of its own: it sits where `UiProviders`' `toastPlacement` puts every toast,
-HeroUI's `top` when absent, so an app that shows toasts at the bottom passes `"bottom"` there, and
-one with a native tab bar [`toastInsets`](providers.md#toasts-above-a-tab-bar) too.
+HeroUI's `top` when absent. An app that shows toasts at the bottom passes `"bottom"` and `focus`
+there, and each toast stands [over what the screen in front ends with](providers.md#where-a-toast-stands).
 
 ## First run
 

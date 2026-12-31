@@ -5,7 +5,7 @@ Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` 
 ## Contents
 
 - [UiProviders and UiProvider](#uiproviders-and-uiprovider)
-- [Toasts above a tab bar](#toasts-above-a-tab-bar)
+- [Where a toast stands](#where-a-toast-stands)
 - [The edge of the headers](#the-edge-of-the-headers)
 - [What reads UiProvider](#what-reads-uiprovider)
 
@@ -15,8 +15,8 @@ Part of the `byarcadia-app-ui` skill. Read it to render or change `UiProviders` 
 `GestureHandlerRootView`, which a toast's swipe needs, `ReduceMotionBridge`, keyboard-controller's
 `KeyboardProvider`, `HeroUINativeProvider` and `UiProvider`. It takes every prop of `UiProvider`,
 and `toastPlacement`, where HeroUI's toasts sit: `top` or `bottom`, HeroUI's `top` when absent,
-with `toastInsets`, how far they stay from the screen's edges
-([Toasts above a tab bar](#toasts-above-a-tab-bar)).
+with `focus`, which keeps a bottom toast over what the screen in front ends with, and `toastInsets`,
+how far toasts stay from the screen's edges ([Where a toast stands](#where-a-toast-stands)).
 Under Reduce Motion it sets HeroUI's `animation: "disable-all"`, so every HeroUI animation stops,
 the press scale with them, and a button of the Package dims while pressed instead. An app that
 renders a provider of its own between these renders `UiProvider` itself, inside
@@ -29,7 +29,7 @@ The app renders `UiProviders` once, in its root layout:
 import { UiProviders as Providers } from "@byarcadia-app/ui";
 import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { HeaderShownContext } from "expo-router/react-navigation";
 import * as Symbols from "expo-symbols";
 import type { ReactNode } from "react";
@@ -37,6 +37,8 @@ import { useTranslation } from "react-i18next";
 
 import { captureException } from "@/infra/error-reporting";
 import { haptics } from "@/infra/haptics";
+
+const focus = { useIsFocused };
 
 export function UiProviders({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -49,6 +51,8 @@ export function UiProviders({ children }: { children: ReactNode }) {
       blur={Blur}
       router={router}
       headerShownContext={HeaderShownContext}
+      focus={focus}
+      toastPlacement="bottom"
       labels={{ done: t("common.done"), cancel: t("common.cancel"), confirm: t("common.confirm") }}
       onError={captureException}>
       {children}
@@ -68,6 +72,7 @@ wiring of its own, and never mounts a `SafeAreaProvider`.
 | `labels`                                      | its words for the alert buttons `done`, `cancel` and `confirm`                                  |
 | `blur`, optional                              | `expo-blur` whole; only `ScrollHeader` reads it                                                 |
 | `headerEdge`, optional                        | `"soft"` for headers with [a soft edge](#the-edge-of-the-headers); `"hairline"` when absent     |
+| `focus`, optional                             | `{ useIsFocused }` from expo-router, for [where a toast stands](#where-a-toast-stands)          |
 | `onError`, optional                           | `(cause, { operation })`, as `error-reporting`'s `captureException` takes                       |
 | `hasPressHaptics`, optional                   | `false` to silence the haptic of each press, as [Press haptics](haptics.md#press-haptics) shows |
 | `pressFeedback`, optional                     | one press for the whole app, as [Press feedback](buttons-and-icons.md#press-feedback) shows     |
@@ -82,24 +87,82 @@ development build, `react-native-keyboard-controller` fails as the app launches.
 mounts: neither changes while the app runs. A component of the Package that calls `openMail` or
 `openOutside`, or reads the Acknowledgements list, fills their `onError` from `UiProvider`'s.
 
-## Toasts above a tab bar
+## Where a toast stands
 
-HeroUI keeps a bottom toast 6 pt above the safe area, which is where a native tab bar sits, so the
-toast covers it. An app with such a bar passes both:
+With `focus` a bottom toast stands 6 pt over what the screen in front ends with, and the app keeps
+no list of routes and no height of a bar. `focus` holds expo-router's `useIsFocused`, in an object
+outside the component, since React Compiler's lint takes no hook as a prop:
 
 ```tsx
-<Providers toastPlacement="bottom" toastInsets={{ bottom: 90 }}>
+const focus = { useIsFocused };
+
+<Providers toastPlacement="bottom" focus={focus}>
 ```
+
+| the screen in front                              | what a bottom toast stands over                                        |
+| ------------------------------------------------ | ---------------------------------------------------------------------- |
+| a `ScreenLayout` or a `SheetFrame` with a footer | the footer, as tall as it measures                                     |
+| one with no footer                               | its safe area: a native tab bar, or the home indicator                 |
+| a `ScreenLayout` with a `fab`                    | the `fab`                                                              |
+| one with a button pinned outside the footer      | the button, with [`useToastAnchor`](#a-button-pinned-outside-a-footer) |
+| one with no frame of the Package                 | `toastInsets.bottom`, or the safe area without one                     |
+
+- A toast that is up as a sheet opens stays over the sheet and slides to the sheet's place. It slides
+  back as the sheet closes. The area that takes its taps moves with it.
+- A screen says its place only while it is in front, so a tab that stays mounted moves no toast.
+  With two places on one screen, such as a footer and a pinned button, the higher one holds.
+- In a `SwipePager` the page that shows says its place, and the pages beside it do not.
+- A toast at the top stays where HeroUI puts it.
+- A `ScreenLayout` rendered above the routes, such as one of a gate in the root layout, where
+  `useIsFocused` throws, counts as in front.
+- A tab bar drawn in JavaScript is in no safe area: put `useToastAnchor` on it.
+- A toast does not follow the keyboard.
+
+### A button pinned outside a footer
+
+`useToastAnchor()` returns a `ref` and an `onLayout` for the pinned `View`. Toasts stand over its top
+edge while it is mounted on the screen in front:
+
+```tsx
+const anchor = useToastAnchor();
+
+<View {...anchor} className="absolute inset-x-4 bottom-20">
+  <StartButton />
+</View>;
+```
+
+In a sheet it measures against the sheet's end, so call it in a component rendered inside the
+`ScreenLayout` or the `SheetFrame`: called in the component that renders the frame, it measures
+against the window, and the toast stands far too high. It measures as the view itself lays out. A
+transform that moves the view, or content that grows below it, leaves the toast at the first place.
+
+### Room under a toast
+
+While a bottom toast is up, the scroll view of the screen in front gets room for the tallest one, so
+its last row scrolls clear. `ScreenLayout` and a `fits="content"` `SheetFrame` do it, and
+[`useScreenScroll()`](screen-layout.md) returns it as `contentInset`. A scroll view of the app's own
+takes it from `useToastRoom()`, the points to add, 0 with no toast:
+
+```tsx
+const bottom = useToastRoom();
+
+<ScrollView contentInset={{ bottom }} contentInsetAdjustmentBehavior="automatic">
+  {rows}
+</ScrollView>;
+```
+
+The room goes on top of the bottom safe area, which `"automatic"` or a `pb-safe` of the content adds.
+
+### toastInsets
 
 `toastInsets` is HeroUI's `toast.insets`, `{ top, bottom, left, right }` in points. An edge given
 there **replaces** HeroUI's distance, the safe area inset included, so the number counts from the
 screen's edge; HeroUI's own doc comment calls it an addition, and its code does not add. An edge left
 out keeps HeroUI's.
 
-90 clears iOS's floating tab bar, whose top is about 84 pt from the bottom edge with a home indicator
-or without one, as seen on an iPhone 18 Pro and an iPhone SE (3rd generation) on iOS 27.2. The
-insets are the root's, so they hold on every screen: a toast over a screen with no tab bar sits as
-high.
+Without `focus` the insets hold on every screen, and a bottom toast covers a native tab bar unless
+`bottom` clears it. 90 clears iOS's floating one, whose top is about 84 pt from the bottom edge, as
+seen on an iPhone 18 Pro and an iPhone SE (3rd generation) on iOS 27.2.
 
 ## The edge of the headers
 
@@ -142,7 +205,7 @@ those of the Acknowledgements screens included. One value covers the app:
 
 `CrashScreen`, `SettingsSection`, `AppFooter`, `UndoToast`, `usePaletteColor`,
 `usePaletteColors`, `useScreenOptions`, `useKeyboardSqueeze`, `useScreenScroll`, `useSheetTitle`, `useLargeTitle`,
-`useIsAx`, `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`,
+`useToastAnchor`, `useToastRoom`, `useIsAx`, `useStacked` and the functions `springConfig`, `springStep`, `isAtRest`, `showNotice`,
 `showConfirm`, `showDestructiveConfirm`, `goBackOrHome`, `createRedirectSystemPath`, `appVersion`, `reviewUrl`,
 `storeUrl`, `supportMailUrl`, `openMail`, `openOutside` and `createAcknowledgements` read nothing
 from `UiProvider`; the Acknowledgements screens read it through `SettingsSheet`; a `SettingsRow`

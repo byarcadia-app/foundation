@@ -19,6 +19,8 @@ export type ScreenScroll = {
   contentContainerClassName: string;
   /** `automatic` under a native header, which collapses a large title; `never` elsewhere. */
   contentInsetAdjustmentBehavior: "automatic" | "never";
+  /** Room under the content while a toast stands over it. */
+  contentInset?: { bottom: number };
   /** Ends the scroll view at the footer's top edge. */
   style?: { marginBottom: number };
   /** The layout's own. */
