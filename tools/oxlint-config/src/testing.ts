@@ -10,6 +10,8 @@ import { dirname, join, relative, resolve } from "node:path";
 import type { OxlintConfig, OxlintOverride } from "oxlint";
 import { z } from "zod";
 
+export { type Folders, folderProblems } from "./folders.ts";
+
 /** One import of a fixture file; `refused` is a part of the message oxlint refuses it with. */
 export type Import = {
   readonly file: string;

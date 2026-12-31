@@ -4,6 +4,14 @@
 import type { OxlintOverride } from "oxlint";
 
 import { type ImportBans, type Pattern, importBans } from "./bans.ts";
+import {
+  type Depth,
+  depthOf,
+  enteredPattern,
+  fileSets,
+  leavesCandidate,
+  plainFormPatterns,
+} from "./relative.ts";
 
 export type { Pattern } from "./bans.ts";
 
@@ -142,28 +150,14 @@ const wholePatterns = (map: LayerMap, reach: Reach): Pattern[] =>
       message: `src/${layer}/ is entered through its index.ts: export what you need there (${map.docs}).`,
     }));
 
-// Rust's regex has no lookahead, so the relative patterns go by depth. A folder of an entered Layer
-// is flat: from it, `../x` and `../../x` stay in `src/`, and `../../../x`, such as an asset, leaves.
-const relativePatterns = (map: LayerMap, importer: Importer): Pattern[] => [
+const relativePatterns = (map: LayerMap, importer: Importer, depth: Depth): Pattern[] => [
   map.entered.includes(importer.layer)
-    ? {
-        regex: "^(\\./)*\\.\\./(\\./)*(\\.\\./(\\./)*)?[^./]",
-        message: `A relative import stays inside its folder of src/${importer.layer}/, which has no subfolder: reach another folder through @/ (${map.docs}).`,
-      }
+    ? enteredPattern(importer.layer, depth, map.docs)
     : {
         regex: `^(\\./)*\\.\\./(\\.\\.?/)*(${Object.keys(map.layers).join("|")})(/|$)`,
         message: `Import another Layer through @/, never by a relative path (${map.docs}).`,
       },
-  {
-    // The depth above counts the leading `../`, so a `..` after a named or an empty segment, as in
-    // `./sub/../../x` or `.//../x`, would climb past it.
-    regex: "^\\.\\.?/(.*/)?(/|([^/]*[^/.][^/]*|\\.{3,})/(.*/)?\\.\\.(/|$))",
-    message: `Write a relative import in its plain form, such as ../x, never through a folder it climbs back out of (${map.docs}).`,
-  },
-  {
-    regex: "^\\.\\.?/(.*/)?src(/|$)",
-    message: `Import from src/ through @/, never by a relative path (${map.docs}).`,
-  },
+  ...plainFormPatterns(map.docs),
 ];
 
 /**
@@ -179,14 +173,14 @@ export const ownerPatterns = (owners: Owners, path: string, docs: string): Patte
       message: `${name} is imported only in ${owner}: take what you need from there (${docs}).`,
     }));
 
-const restrictions = (map: LayerMap, importer: Importer): ImportBans => {
+const restrictions = (map: LayerMap, importer: Importer, depth: Depth): ImportBans => {
   const reach = reachOf(map, importer);
   const bans = importBans({ wrapsButton: importer.wrapsButton === true });
   const patterns: Pattern[] = [
     ...layerPatterns(map, importer, reach),
     ...entryPatterns(map, importer, reach),
     ...wholePatterns(map, reach),
-    ...relativePatterns(map, importer),
+    ...relativePatterns(map, importer, depth),
     ...ownerPatterns(map.owners, importer.path, map.docs),
     ...bans.patterns,
   ];
@@ -228,10 +222,20 @@ const importerOf = (map: LayerMap, path: string): Importer => {
   return { path, label: `src/${layer}/`, layer, pairs, above: [], deep: [] };
 };
 
-const override = (map: LayerMap, importer: Importer): OxlintOverride => ({
-  files: [importer.path.endsWith("/") ? `${importer.path}**` : importer.path],
-  rules: { "no-restricted-imports": ["error", restrictions(map, importer)] },
-});
+// A folder of an entered Layer holds topic folders, whose files count their `../` from one level
+// further down, so each depth gets an override of its own.
+const overrides = (map: LayerMap, importer: Importer): OxlintOverride[] => {
+  const { layer, path } = importer;
+  const sets =
+    path.endsWith("/") && map.entered.includes(layer)
+      ? fileSets(path)
+      : [{ files: path.endsWith("/") ? `${path}**` : path, depth: depthOf(path) }];
+
+  return sets.map(({ files, depth }) => ({
+    files: [files],
+    rules: { "no-restricted-imports": ["error", restrictions(map, importer, depth)] },
+  }));
+};
 
 // A key is both a glob and a path: a glob character or a `./` would miss its files unseen.
 const plainPath = (path: string, what: string): string => {
@@ -329,9 +333,9 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
   check(map);
 
   const { paired } = map;
-  const layers = Object.keys(map.layers).map((layer) =>
+  const layers = Object.keys(map.layers).flatMap((layer) =>
     layer === paired?.layer
-      ? override(map, {
+      ? overrides(map, {
           path: `src/${layer}/`,
           label: `A folder of src/${layer}/ that ${paired.config} pairs with nothing`,
           layer,
@@ -339,7 +343,7 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
           above: [],
           deep: [],
         })
-      : override(map, importerOf(map, `src/${layer}/`)),
+      : overrides(map, importerOf(map, `src/${layer}/`)),
   );
   // A folder a lower Layer imports, such as `modules/cities` for `db`, gets its own override too.
   const prefix = `${paired?.layer ?? ""}/`;
@@ -347,14 +351,14 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
     .flat()
     .filter((name) => name.startsWith(prefix))
     .map((name) => name.slice(prefix.length));
-  const pairs = [...new Set([...Object.keys(paired?.pairs ?? {}), ...named])].map((folder) =>
-    override(map, importerOf(map, `src/${paired?.layer ?? ""}/${folder}/`)),
+  const pairs = [...new Set([...Object.keys(paired?.pairs ?? {}), ...named])].flatMap((folder) =>
+    overrides(map, importerOf(map, `src/${paired?.layer ?? ""}/${folder}/`)),
   );
   // The folder that owns a package is the one override that leaves it out of the ban. A folder
   // inside another comes after it, so its own override wins.
   const owners = [...new Set(Object.values(map.owners))]
     .sort((a, b) => a.length - b.length)
-    .map((owner) => {
+    .flatMap((owner) => {
       if (!owner.endsWith("/")) {
         throw new Error(`owners names a folder with its trailing /: ${owner}`);
       }
@@ -366,7 +370,7 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
         throw new Error(`owners names a folder inside a Layer of the map: ${owner}`);
       }
 
-      return override(map, importerOf(map, owner));
+      return overrides(map, importerOf(map, owner));
     });
   // A file of both lists gets one override, which would otherwise replace the other.
   const deepImports = Object.entries(map.deepImports ?? {}).map(([file, paths]) => ({
@@ -376,7 +380,7 @@ export const layerOverrides = (map: LayerMap): OxlintOverride[] => {
   const wrappers = (map.buttonWrappers ?? [])
     .filter((file) => !Object.hasOwn(map.deepImports ?? {}, file))
     .map((file) => ({ ...fileImporter(map, file, "buttonWrappers"), wrapsButton: true }));
-  const files = [...deepImports, ...wrappers].map((importer) => override(map, importer));
+  const files = [...deepImports, ...wrappers].flatMap((importer) => overrides(map, importer));
 
   return [...layers, ...pairs, ...owners, ...files, ...exportStarOverrides(map)];
 };
@@ -391,36 +395,37 @@ export type PackageCandidates = {
 };
 
 /**
- * The override of each Package candidate: it imports nothing from the app (`@/…` or a `../…` path).
- * It replaces the Layers' whole rule, so it holds the import and owner bans too; put it after
- * `layerOverrides`.
+ * The overrides of each Package candidate: no `@/…` and no relative path that leaves its folder. They
+ * replace the Layers' whole rule, import and owner bans too, so put them after `layerOverrides`.
  */
 export const packageCandidateOverrides = (candidates: PackageCandidates): OxlintOverride[] =>
-  candidates.folders.map((folder) => {
+  candidates.folders.flatMap((folder) => {
     if (!folder.endsWith("/")) {
       throw new Error(`packageCandidateOverrides names a folder with its trailing /: ${folder}`);
     }
 
     const bans = importBans();
+    const patterns = [
+      ...bans.patterns,
+      ...ownerPatterns(candidates.owners, folder, candidates.docs),
+    ];
 
-    return {
-      files: [`${folder}**`],
+    return fileSets(folder).map(({ files, depth }): OxlintOverride => ({
+      files: [files],
       rules: {
         "no-restricted-imports": [
           "error",
           {
             paths: bans.paths,
             patterns: [
-              ...bans.patterns,
+              ...patterns,
               {
-                // `@/`, or a relative path with any `..`, such as `./../x` or `./sub/../../x`.
-                regex: "^(@/|\\.\\.(/|$)|\\.\\.?/(.*/)?\\.\\.(/|$))",
+                regex: leavesCandidate[depth],
                 message: `A Package candidate imports nothing from the app: take it through create<Name>'s options (${candidates.docs}).`,
               },
-              ...ownerPatterns(candidates.owners, folder, candidates.docs),
             ],
           },
         ],
       },
-    };
+    }));
   });

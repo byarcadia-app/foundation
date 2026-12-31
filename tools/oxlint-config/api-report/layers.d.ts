@@ -53,9 +53,8 @@ export type PackageCandidates = {
   readonly docs: string;
 };
 /**
- * The override of each Package candidate: it imports nothing from the app (`@/…` or a `../…` path).
- * It replaces the Layers' whole rule, so it holds the import and owner bans too; put it after
- * `layerOverrides`.
+ * The overrides of each Package candidate: no `@/…` and no relative path that leaves its folder. They
+ * replace the Layers' whole rule, import and owner bans too, so put them after `layerOverrides`.
  */
 export declare const packageCandidateOverrides: (candidates: PackageCandidates) => OxlintOverride[];
 export type { Pattern };
