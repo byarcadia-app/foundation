@@ -1,5 +1,13 @@
 # @byarcadia-app/agent-skills
 
+## 0.12.1
+
+### Patch Changes
+
+- de9c9c5: `byarcadia-app-design` says how a title field shows the title the app composed: it opens filled with it, saving it unchanged stores nothing, and an emptied field shows it as the placeholder. `byarcadia-app-copy` names that placeholder as its one exception. Run the skills sync after the bump. Nothing breaks.
+- de9c9c5: `byarcadia-app-copy` says that a privacy promise says what the app itself does, such as "the app adds no notes to an error report", and never what a report or a phone never holds. A review follows a changed privacy promise through the privacy screen, the introduction, the App Store description, the App Privacy answers and the site's Privacy Policy and landing page, and `byarcadia-app-release` holds the App Privacy answers against all of them. Run the skills sync after the bump. Nothing breaks.
+- de9c9c5: `byarcadia-app-stack-rules` says that an app turns expo-router's sitemap off, with `sitemap: false` of the `expo-router` plugin, and has a `+not-found` route that leads to its first screen: any link opens the router's own pages, and the sitemap ends a Release build. An app that already runs adds both, then makes a new build. Run the skills sync after the bump. Nothing breaks.
+
 ## 0.12.0
 
 ### Minor Changes
