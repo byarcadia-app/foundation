@@ -54,7 +54,9 @@ empty field.
 - **One fact stands once.** A title, a status line and a row do not repeat each other.
 - **A default name or heading is a fact the app knows**, never a guess at what happened. It leaves out
   the date and hour shown beside it, and tells this item from the next.
-- **A placeholder names the field**, or gives an example any person could have.
+- **A placeholder names the field**, or gives an example any person could have. The one exception is
+  a title field the person emptied, which shows the title the app composed, by "A list of saved
+  items" of `byarcadia-app-design`.
 - **An optional field stands without a line that explains or excuses it**: it is optional because
   nothing asks for it.
 
