@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { cloneElement } from "react";
-import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+import { afterEach, describe, expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import type { SheetFrameProps } from "#src/index.ts";
 import { launchApp } from "#test/session.tsx";
@@ -220,6 +220,10 @@ const settle = (app: App, heightAt: (contentWidth: number) => number): number =>
 const shortText = (width: number): number => 150_800 / width;
 
 describe("a fitted SheetFrame beside the column", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // 32 pt is the gutter: the picture loses a larger share of its width than the sheet does.
   test.each([1.65, 1.8, 2, 2.1])(
     "settles with a picture %d times as tall as it is wide",
@@ -256,6 +260,41 @@ describe("a fitted SheetFrame beside the column", () => {
     settle(app, () => 570);
 
     expect(sidesOf(app)).toEqual(NO_SIDES);
+  });
+
+  test("drops the insets each time a row of a fixed height leaves", async () => {
+    const app = await renderFrame("content");
+    for (const second of [0, 2, 4]) {
+      vi.setSystemTime(second * 1000);
+      settle(app, () => 640);
+      expect(sidesOf(app)).toEqual(DUO_SIDES);
+
+      vi.setSystemTime((second + 1) * 1000);
+      settle(app, () => 570);
+      expect(sidesOf(app)).toEqual(NO_SIDES);
+    }
+  });
+
+  test("settles with a picture that takes its size a layout after its text", async () => {
+    const app = await renderFrame("content");
+    // Text of 100 pt, or 120 inset, over a picture of 500 pt, or 460 inset.
+    let picture = 500;
+    let height = 0;
+    let layouts = 0;
+    for (; layouts < 20; layouts += 1) {
+      const isInset = sidesOf(app).paddingRight !== 0;
+      const nextPicture = isInset ? 460 : 500;
+      const next = (isInset ? 120 : 100) + picture;
+      if (next === height && nextPicture === picture) {
+        break;
+      }
+      picture = nextPicture;
+      height = next;
+      app.fireLayout(frame(), { width: DUO_WIDTH, height });
+    }
+
+    expect(layouts).toBeLessThan(12);
+    expect(sidesOf(app)).toEqual(DUO_SIDES);
   });
 
   test("a sheet the keyboard lifts twice drops the insets each time it goes", async () => {

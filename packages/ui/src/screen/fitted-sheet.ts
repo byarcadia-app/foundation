@@ -9,7 +9,12 @@ import type { SideInsets } from "./side-insets.ts";
 /** Where the tallest sheet starts on a device with no top inset, such as iPhone Duo. */
 const TALLEST_SHEET_TOP = 8;
 
+/** Layouts the insets cause follow each other within frames; a person changes the content slower. */
+const ROUND_MS = 1000;
+
 type SheetLayout = {
+  /** When it was laid out, in milliseconds. */
+  at: number;
   width: number;
   height: number;
   /** Whether the content stood in from a side in this layout. */
@@ -25,9 +30,6 @@ type FittedSheet = {
   onSheetLayout: (event: LayoutChangeEvent) => void;
 };
 
-const isSameSize = (a: SheetLayout, b: SheetLayout): boolean =>
-  a.width === b.width && Math.abs(a.height - b.height) < 1;
-
 const hasSides = ({ left, right }: SideInsets): boolean => left > 0 || right > 0;
 
 /** The side insets and the height cap of a sheet as tall as its content. */
@@ -35,7 +37,7 @@ export function useFittedSheet(): FittedSheet {
   const { top, right, bottom, left } = useSafeAreaInsets();
   const window = useWindowDimensions();
   const keyboardHeight = useKeyboardHeight(true);
-  /** The last three layouts, the newest first. */
+  /** The layouts of one width in the second up to the last one, the newest first. */
   const [layouts, setLayouts] = useState<readonly SheetLayout[]>([]);
 
   // iOS puts the home indicator's inset below the content it fits, or lifts the sheet by the keyboard.
@@ -51,26 +53,33 @@ export function useFittedSheet(): FittedSheet {
       keyboardHeight,
     });
 
-  const [last, before, first] = layouts;
+  const [last, ...earlier] = layouts;
+  const own = last === undefined ? NO_SIDE_INSETS : insetsAt(last);
   // A picture gets shorter as the insets narrow it, so they can clear the column, go, and be needed
-  // again without end. Once one such round has come back to the same size, they stay.
+  // again without end. Once a round has come back to a height it had, they stay.
+  const needed = earlier.findIndex((layout) => !layout.isInset && hasSides(insetsAt(layout)));
+  const open = earlier[needed];
   const isRound =
     last?.isInset === true &&
-    before?.isInset === false &&
-    first?.isInset === true &&
-    isSameSize(last, first);
-  const own = last === undefined ? NO_SIDE_INSETS : insetsAt(last);
-  const sideInsets = isRound && !hasSides(own) ? insetsAt(before) : own;
+    earlier
+      .slice(needed + 1)
+      .some((layout) => layout.isInset && Math.abs(layout.height - last.height) < 1);
+  const sideInsets = open !== undefined && isRound && !hasSides(own) ? insetsAt(open) : own;
 
   const onSheetLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
+    const at = Date.now();
     const layout = {
+      at,
       width,
       height,
       isInset: hasSides(sideInsets),
       isCapped: height >= maxHeight - 1,
     };
-    setLayouts((previous) => [layout, ...previous.slice(0, 2)]);
+    setLayouts((previous) => [
+      layout,
+      ...previous.filter((past) => past.width === width && at - past.at < ROUND_MS),
+    ]);
   };
 
   return { sideInsets, maxHeight, onSheetLayout };
