@@ -189,7 +189,7 @@ describe("wipeDatabase", () => {
       db.transaction((tx) => {
         wipeDatabase(tx);
       });
-    }).toThrow();
+    }).toThrow("VACUUM");
 
     expect([count("lists"), count("items")]).toEqual([1, 200]);
   });
