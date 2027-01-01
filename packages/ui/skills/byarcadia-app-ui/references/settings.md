@@ -219,7 +219,7 @@ of either goes to `UiProvider`'s `onError`. It takes an optional `hint`, `offCol
 as `SwitchRow` does.
 
 `AppFooter` is the two lines Settings and About end with: `versionLabel`, given the installed
-version and build, such as "Cardpost 1.4 (37)", and `maker`. It reads no provider.
+version and build, such as "Remarks 1.4 (37)", and `maker`. It reads no provider.
 
 ### LanguageRow
 

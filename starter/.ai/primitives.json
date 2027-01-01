@@ -46,7 +46,7 @@
       "id": "infra-error-reporting",
       "name": "Error reporting",
       "group": "infra",
-      "summary": "Sentry's init, the reporter, the operations it tags and the error boundary",
+      "summary": "Sentry's init, the reporter, the operations it tags, the error boundary and the hook that reports a failed read",
       "code": ["src/infra/error-reporting"],
       "docs": ["src/AGENTS.md"]
     },
@@ -78,7 +78,7 @@
       "id": "infra-query-client",
       "name": "Query client",
       "group": "infra",
-      "summary": "The one TanStack Query client, with the database's options",
+      "summary": "The one TanStack Query client, with the database's options, and the helper that shows several reads as one",
       "code": ["src/infra/query-client"],
       "docs": ["docs/agents/database.md"]
     },

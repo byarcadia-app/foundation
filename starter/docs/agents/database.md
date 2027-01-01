@@ -18,7 +18,7 @@ A migration that has run on a device is never edited: a change is a new migratio
 
 ## Helpers over reads and writes
 
-Three helpers are in the Starter, and no screen uses them yet. Each is a small file an app owns and changes, not a Package.
+Three helpers are in the Starter. Each is a small file an app owns and changes, not a Package.
 
 | helper                    | file                                     | does                                                                                           |
 | ------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |

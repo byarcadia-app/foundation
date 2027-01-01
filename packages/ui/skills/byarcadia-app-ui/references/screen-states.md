@@ -183,7 +183,7 @@ export function RemarksList({ search }: { search: string }) {
 ```
 
 `src/db/index.ts` exports `useRemarks`: a Module enters the database through its index.
-`useReportedError` reports the failed read once; the Starter holds it, and
+`useReportedError` reports the failed read once, under an operation the app's `Operation` union lists first, such as `"remarks.read"`; the Starter holds it, and
 `references/reporting.md` of the `byarcadia-app-error-reporting` skill says how an app without it
 writes its own. `QueryScreenState` reports nothing.
 
@@ -245,6 +245,7 @@ import type { ReactNode } from "react";
 import Animated from "react-native-reanimated";
 
 import { useRemarks } from "@/db";
+import { useReportedError } from "@/infra/error-reporting";
 
 import { remarksForms } from "./remarks-forms";
 import { renderRemark } from "./render-remark";
@@ -263,6 +264,7 @@ const failedUnderTheBar = (retry: () => void) => (
 export function AllRemarks() {
   const scroll = useScreenScroll();
   const remarks = useRemarks("");
+  useReportedError(remarks.error, "remarks.read");
 
   return (
     <QueryScreenState
