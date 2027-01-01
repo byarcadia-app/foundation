@@ -144,7 +144,7 @@ The link points into `node_modules`, so each later install of the Package brings
 The code comes from a Consumer App at `10b8f2b`: `src/modules/backup/`, its `create-backup.ts`,
 `copy-without.ts`, `database-file.ts`, `replace-rows.ts`, `file-name.ts`, `errors.ts`, `types.ts` and
 their tests. The wiring the skill shows follows that app's `src/modules/icloud-copy/`,
-`src/infra/icloud/` and `src/db/copy-source.ts`. That app keeps its own copy.
+`src/infra/icloud/` and `src/db/copy-source.ts`.
 
 ## License
 

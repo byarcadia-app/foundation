@@ -29,7 +29,7 @@ type SetUp = {
   leaveOut?: (copy: TestConnection) => Promise<void>;
   prepare?: (copy: TestConnection) => Promise<void>;
   isEmpty?: () => boolean;
-  newestAt?: number | null;
+  newestAt?: () => number | null;
   /** The phone of an app that was closed, for its next launch. */
   phone?: Phone;
 };
@@ -56,7 +56,7 @@ function setUp({
   leaveOut,
   prepare = async () => {},
   isEmpty = () => false,
-  newestAt = null,
+  newestAt = () => null,
   phone,
 }: SetUp = {}) {
   const connection = phone?.connection ?? createDatabase(schema);
@@ -117,7 +117,7 @@ function setUp({
     prepare,
     isBusy,
     isEmpty,
-    newestAt: () => newestAt,
+    newestAt,
     storage: {
       read: () => stored,
       write: (next) => {
@@ -310,12 +310,12 @@ describe("a change no copy holds yet", () => {
     const newestAt = Date.now() + 500;
     vi.advanceTimersByTime(1000);
 
-    const relaunched = setUp({ phone: app, newestAt });
+    const relaunched = setUp({ phone: app, newestAt: () => newestAt });
     relaunched.backup.start();
     await relaunched.move("active");
     expect(files.size).toBe(2);
 
-    const again = setUp({ phone: relaunched, newestAt });
+    const again = setUp({ phone: relaunched, newestAt: () => newestAt });
     again.backup.start();
     await again.move("active");
     expect(cloud.writeFile).toHaveBeenCalledTimes(2);
@@ -1128,5 +1128,89 @@ describe("a throw from onError", () => {
       process.off("unhandledRejection", unhandled);
     }
     expect(unhandled).not.toHaveBeenCalled();
+  });
+});
+
+const appDown = (): never => {
+  throw new Error("app down");
+};
+
+describe("a throw from the app's own callbacks", () => {
+  it("lets onRestored find the restore settled and the backup on", async () => {
+    await setUp().backup.save();
+    const app = setUp({ state: { isEnabled: null } });
+    let seen: BackupState | null = null;
+    app.onRestored.mockImplementation(() => {
+      seen = app.state();
+    });
+
+    expect(await restore(app, await newest(app))).toEqual({ kind: "restored" });
+    expect(seen).toMatchObject({ isEnabled: true, isPending: true, restoreId: null });
+  });
+
+  it("reports a throw from isBusy as the app leaves, and throws nothing into its listener", async () => {
+    const app = setUp();
+    app.backup.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    app.isBusy.mockImplementation(appDown);
+
+    await app.move("background");
+    expect(app.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "save" });
+  });
+
+  it("stops a restore on a throw from isBusy, and keeps the rows", async () => {
+    const { app, copy } = await withOwnRows();
+    app.isBusy.mockImplementation(appDown);
+
+    await expect(restore(app, copy)).rejects.toThrow("app down");
+    expectUntouched(app);
+  });
+
+  it("rejects a save on a throw from isEmpty, and keeps the copy due", async () => {
+    const app = setUp({ isEmpty: appDown });
+
+    await expect(app.backup.save()).rejects.toThrow("app down");
+    expect(app.state().isPending).toBe(true);
+  });
+
+  it("reports a throw from newestAt at a launch, and saves what was due", async () => {
+    const app = setUp();
+    await app.backup.save();
+    const relaunched = setUp({ phone: app, newestAt: appDown });
+    relaunched.write("since");
+    relaunched.backup.start();
+    await relaunched.move("background");
+
+    expect(relaunched.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "save" });
+    expect(relaunched.state().isPending).toBe(false);
+  });
+
+  it("reports an undo file that did not close, and the restore stands", async () => {
+    const app = setUp();
+    await app.backup.save();
+    const undo = new TestConnection();
+    undo.closeAsync = () => Promise.reject(new Error("busy file"));
+    app.named.set("backup-before-restore.db", undo);
+
+    expect(await restore(app, await newest(app))).toEqual({ kind: "restored" });
+    expect(app.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "finish" });
+  });
+
+  it("reports an undo file a launch could not delete", async () => {
+    const app = setUp();
+    await app.backup.save();
+    expect(await restore(app, await newest(app))).toEqual({ kind: "restored" });
+    const relaunched = setUp({ phone: app });
+    const undo = relaunched.named.get("backup-before-restore.db");
+    if (undo === undefined) {
+      throw new Error("no undo file");
+    }
+    // It stays open, and expo-sqlite refuses to delete an open file.
+    undo.closeAsync = async () => {};
+    relaunched.backup.start();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(relaunched.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "forgetUndo" });
+    expect(relaunched.state().canUndoRestore).toBe(true);
   });
 });

@@ -30,10 +30,8 @@ const UNDO_DATABASE = "backup-before-restore.db";
 type Stop = "busy" | "changed" | null;
 
 export type Backup = {
-  /**
-   * Saves a copy when the app goes to the background, if a row changed. At once it finishes a restore the
-   * app closed in, and ends the undo of an earlier launch. Returns the stop.
-   */
+  /** Saves a copy when the app goes to the background, if a row changed. At once it finishes a restore
+   * the app closed in, and ends the undo of an earlier launch. Returns the stop. */
   start: () => () => void;
   /** Saves a copy now. */
   save: () => Promise<SaveResult>;
@@ -41,30 +39,22 @@ export type Backup = {
   find: () => Promise<FoundBackups>;
   /** Counts the changes of the data. Read it as you ask the person, and hand it to `restore`. */
   changeCount: () => number;
-  /**
-   * Replaces every row with the copy's, and turns the backup on where nobody chose yet. The person
-   * agreed to lose the data as it was at `agreedChanges`: a later change stops it.
-   */
+  /** Replaces every row with the copy's, and turns the backup on where nobody chose yet. The person
+   * agreed to lose the data as it was at `agreedChanges`: a later change stops it. */
   restore: (backup: BackupFile, agreedChanges: number) => Promise<RestoreResult>;
-  /**
-   * Puts back the data from before the last restore, and the choice the person had made. It stops at
-   * a change since the restore, or since the `agreedChanges` of a person who was asked.
-   */
+  /** Puts back the data from before the last restore, and the choice the person had made. It stops at
+   * a change since the restore, or since the `agreedChanges` of a person who was asked. */
   undoRestore: (agreedChanges?: number) => Promise<UndoResult>;
   /** Turns the backup on or off. Off keeps the copies. */
   setEnabled: (isEnabled: boolean) => void;
   /** Turns the backup off, and deletes the copies of every install. It throws `CopiesNotListedError`
    * when it could not ask which there are. */
   deleteAll: () => Promise<DeleteResult>;
-  /**
-   * Deletes the copies at these paths at once, ahead of a save that waits, and leaves the switch as it
-   * is. It throws when one stays.
-   */
+  /** Deletes the copies at these paths at once, ahead of a save that waits, and leaves the switch as
+   * it is. It throws when one stays. */
   deleteCopies: (paths: readonly string[]) => Promise<void>;
-  /**
-   * For an app that has just deleted its data: at once it turns the backup off and ends a restore
-   * that waits, then it deletes what an undo holds. It throws when that stays. The copies stay.
-   */
+  /** For an app that has just deleted its data: at once it turns the backup off and ends a restore
+   * that waits, then it deletes what an undo holds. It throws when that stays. The copies stay. */
   forgetData: () => Promise<void>;
 };
 
@@ -227,6 +217,18 @@ export function createBackup<Database extends BackupConnection>({
     }
   }
 
+  /** Kept at once, and with the switch off too: iOS may close the app before the copy is made, or
+   * before what makes it busy has written its last row. */
+  function noteLeaving(): void {
+    try {
+      if (isBusy() || hasUnsavedRows()) {
+        update({ isPending: true });
+      }
+    } catch (cause) {
+      report(cause, "save");
+    }
+  }
+
   /** Runs once the result is settled: a throw of the app's own changes nothing here. */
   function announceRestored(from: "copy" | "undo"): void {
     try {
@@ -283,10 +285,10 @@ export function createBackup<Database extends BackupConnection>({
   const changeCount = () => countChanges(connection) + replacements;
 
   function finishRestore(): void {
-    announceRestored("copy");
     // A person who turned the backup off keeps it off.
     const isEnabled = storage.read().isEnabled ?? true;
     update({ isEnabled, isPending: true, restoreId: null });
+    announceRestored("copy");
   }
 
   /** Puts the copy in the place of the rows, which the undo keeps, unless something stops it. */
@@ -447,15 +449,10 @@ export function createBackup<Database extends BackupConnection>({
       notePending();
       void savePending();
       const subscription = appState.addEventListener("change", (status) => {
-        if (status !== "background") {
-          return;
+        if (status === "background") {
+          noteLeaving();
+          void savePending();
         }
-        // Kept at once, and with the switch off too: iOS may close the app before the copy is made,
-        // or before what makes it busy has written its last row.
-        if (isBusy() || hasUnsavedRows()) {
-          update({ isPending: true });
-        }
-        void savePending();
       });
       return () => {
         subscription.remove();

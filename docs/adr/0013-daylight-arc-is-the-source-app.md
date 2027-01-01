@@ -28,6 +28,7 @@ What reaches the app as code ships through npm: an export, a lint rule or a bin.
 - `payments` covers the whole purchase flow an app runs: entitlements, offerings, purchase, restore and the paywall.
 - Each extraction pairs a pull request here with one in Daylight Arc that installs the release and deletes its copy.
 - A Package's README names the commit of the app it was extracted from.
+- `backup` is extracted from another Consumer App, which ran it on iPhones (ADR 0026).
 - No cast, wrapper or copy of a Package's code in an app stands in for a fix here. To the rest of the app, a Package candidate is an ordinary module.
 - Consumer Apps exclude `@byarcadia-app/*` from their release-age gate: a fix to one unit releases its dependents too, and the same owner publishes them all.
 - A Package may depend on another Package. Code several Packages share is a Package of its own, never a copy bundled into each: the build bundles nothing from `node_modules` (`pack.base.ts`).
