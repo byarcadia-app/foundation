@@ -47,6 +47,7 @@ arrive in:
 | `preloadFeatureFlags`       | `false`       | remote flags send the IP and the install's id      |
 | `sendFeatureFlagEvent`      | `false`       | as above                                           |
 | `disableRemoteFeatureFlags` | `true`        | as above, and a reset makes no request             |
+| `disableGeoip`              | `true`        | PostHog looks up no place for the IP               |
 | `before_send`               | the allowlist | see [The allowlist](tracking.md#the-allowlist)     |
 
 `host` and every other option are the app's: spread the options into `new PostHog` and add them.

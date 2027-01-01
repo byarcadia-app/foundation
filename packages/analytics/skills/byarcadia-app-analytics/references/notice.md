@@ -19,12 +19,35 @@ The switch is on by default, so the app says so where people see it, in three pl
 Each line holds only what the code does: check it against the registry and against
 [what the SDK adds](tracking.md#the-allowlist). A new kind of data changes all three.
 
-In the PostHog project, turn on "Discard client IP data".
+## The IP address
 
-A version that adds the notice to a released app keeps each person's switch as it is.
+Each request reaches PostHog with the IP address. Two things decide what PostHog keeps from it:
 
-## Asking first
+- **The lookup of a place** is off: every event carries `$geoip_disable`, on which PostHog's
+  [GeoIP transformation returns the event unchanged](https://github.com/PostHog/posthog/blob/91bf421c3992a75773e7b2a5194978f76b57fa22/nodejs/src/cdp/templates/_transformations/geoip/geoip.template.ts#L33-L36).
+  With `disableGeoip: false` it adds the city, region, country, postal code and coordinates of the
+  IP to the event and the person profile.
+- **"Discard client IP data"**, a setting of the PostHog project, keeps the address itself off the
+  stored events. Turn it on. It does not stop the lookup:
+  [transformations run before the address is discarded](https://posthog.com/docs/privacy/data-collection#location-data-when-ips-are-discarded),
+  and they can still use it, bot detection among them.
 
-A notice is not consent. An app whose owner wants consent stores the switch with `default: false`,
-and calls `turnAnalyticsOn()` once the person says yes. Until then no client exists and nothing is
-sent.
+PostHog's docs, linked above, do not say what else keeps the address, such as request logs, or that
+a transformation the project adds honours the mark.
+
+Places PostHog has stored stay: the mark stops new lookups and removes nothing.
+
+## App Privacy
+
+What the lookup changes in the answers of App Store Connect, by
+[Apple's definitions](https://developer.apple.com/app-store/app-privacy-details/):
+
+| lookup | declare for analytics                         |
+| ------ | --------------------------------------------- |
+| off    | no location                                   |
+| on     | Location, Coarse Location, used for Analytics |
+
+Coarse Location sits on the same events and profile as Product Interaction, so the two take the same
+answer to whether they are linked to the person. Apple asks an app that keeps IP addresses to
+declare what it uses them for: keep "Discard client IP data" on, or declare that too. With the lookup
+on, the privacy policy also says that PostHog works out an approximate place from the IP address.
