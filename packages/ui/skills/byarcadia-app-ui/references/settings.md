@@ -23,7 +23,7 @@ with its copy and its addresses: each row takes its words through props.
     value={t("settings.morningAndEvening")}
     isStacked={isStacked}
     suffix="push"
-    onPress={() => router.push("/settings/reminders")}
+    onPress={() => router.navigate("/settings/reminders")}
   />
   <SwitchRow
     key="haptics"
@@ -373,17 +373,16 @@ iPhone Duo's rail, and scrolls at accessibility text sizes. The title grows as a
 `title2` does, more slowly than the body, so at those sizes iOS breaks fewer long words in two.
 
 ```tsx
-// src/app/_layout.tsx
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
-  return (
-    <CrashScreen
-      title={i18n.t("crash.title")}
-      message={i18n.t("crash.message")}
-      retry={{ label: i18n.t("crash.retry"), onPress: () => void retry() }}
-    />
-  );
-}
+// src/infra/error-reporting/error-boundary.tsx
+<CrashScreen
+  title={i18n.t("crash.title")}
+  message={i18n.t("crash.message")}
+  retry={{ label: i18n.t("crash.retry"), onPress: retry }}
+/>
 ```
+
+`createErrorBoundary` of `@byarcadia-app/error-reporting` renders it, and reports the error:
+`references/crash-screen.md` of that Package's skill shows the whole file.
 
 `retry` is optional: a failed migration's screen takes none, since a second migration in the same
 session fails the same way.

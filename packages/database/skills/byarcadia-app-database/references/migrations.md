@@ -33,11 +33,12 @@ export default defineConfig({
 }
 ```
 
-An app wires the database with its first table, never before it: drizzle-kit writes no migration
+An app wires drizzle-kit with its first table, never before it: drizzle-kit writes no migration
 and no `migrations.js` for an empty schema, and an empty `src/db/schema/index.ts` fails the lint
-preset. Until that table exists, the app has no `DatabaseGate`, no `withMigrations` in
-`metro.config.js` and no `drizzle.config.ts`; a placeholder table or a journal written by hand only
-leaves a migration to drop.
+preset. Until that table exists, the app has no `withMigrations` in `metro.config.js` and no
+`drizzle.config.ts`, and a placeholder table only leaves a migration to drop. An app made from the
+Starter has its `DatabaseGate` from the start, over an empty journal in `src/db/database-gate.tsx`:
+the default export of `migrations.js` takes its place with the first table.
 
 After each change to the schema, `pnpm db:generate` writes the next migration, and the app commits
 it. A migration that has run on a device is never edited: Drizzle's migrator records it in

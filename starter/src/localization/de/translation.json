@@ -5,7 +5,7 @@
     "confirm": "Bestätigen"
   },
   "crash": {
-    "title": "Etwas ist schiefgelaufen",
+    "title": "Etwas ist schief\u00adgelaufen",
     "message": "In der App ist ein Fehler aufgetreten, den sie nicht überwinden konnte.",
     "retry": "Erneut versuchen"
   },

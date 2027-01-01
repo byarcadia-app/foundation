@@ -44,7 +44,7 @@ import { createReminders } from "@byarcadia-app/reminders";
 import * as Notifications from "expo-notifications";
 
 import { getStored, setStored, useStored } from "@/infra/storage";
-import i18n from "@/localization";
+import { i18n } from "@/localization";
 
 export const useStoredReminder = () => useStored("reminder")[0];
 

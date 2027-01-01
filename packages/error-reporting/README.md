@@ -26,38 +26,47 @@ The app installs Sentry and initializes it once, in a file of its own. The Packa
 options and never calls `Sentry.init` itself.
 
 ```ts
-// src/infra/error-reporting/sentry.ts
+// src/infra/error-reporting/init.ts
 import { createSentryOptions } from "@byarcadia-app/error-reporting";
 import * as Sentry from "@sentry/react-native";
 
+import { env } from "@/config";
+
 Sentry.init(
   createSentryOptions({
-    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-    environment: process.env.EXPO_PUBLIC_ENVIRONMENT ?? "unknown",
+    dsn: env.sentryDsn,
+    environment: env.environment ?? "unknown",
     keptBreadcrumbCategories: ["expo.updates"],
   }),
 );
 ```
 
+`env` is the app's own: `src/config/env.ts` alone reads `process.env`, here `EXPO_PUBLIC_SENTRY_DSN`
+and `EXPO_PUBLIC_ENVIRONMENT`.
+
 The root layout imports it first, so a throw in a later import's side effects finds Sentry ready:
 
 ```tsx
 // src/app/_layout.tsx
-import "@/infra/error-reporting/sentry";
+import "@/infra/error-reporting/init";
 ```
 
 Create the reporter once, typed by the app's own list of operations:
 
 ```ts
-// src/infra/error-reporting/index.ts
+// src/infra/error-reporting/reporter.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
 // "purchase" is the bare name a Package gives its own operation, such as payments'.
 type Operation = "post.create" | "purchase" | "render" | "settings.export-data" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
+```
 
-export { CrashScreen } from "./crash-screen";
+```ts
+// src/infra/error-reporting/index.ts
+export { ErrorBoundary } from "./error-boundary";
+export { captureException, reportRejection } from "./reporter";
 ```
 
 ```ts

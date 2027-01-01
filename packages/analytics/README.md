@@ -41,9 +41,8 @@ export const { getStored, setStored, useStored } = createStorage(mmkv, {
 import { createAnalytics } from "@byarcadia-app/analytics";
 import PostHog from "posthog-react-native";
 
+import { env } from "@/config";
 import { getStored, setStored } from "@/infra/storage";
-
-const apiKey = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
 
 export const {
   startAnalytics,
@@ -65,7 +64,7 @@ export const {
   personProperties: {
     is_premium: { kind: "boolean" },
   },
-  environment: process.env.EXPO_PUBLIC_ENVIRONMENT ?? "unknown",
+  environment: env.environment ?? "unknown",
   storage: {
     read: () => getStored("analyticsEnabled"),
     write: (isEnabled) => {
@@ -73,9 +72,14 @@ export const {
     },
   },
   createClient: (options) =>
-    apiKey ? new PostHog(apiKey, { ...options, host: "https://eu.i.posthog.com" }) : null,
+    env.posthogApiKey
+      ? new PostHog(env.posthogApiKey, { ...options, host: "https://eu.i.posthog.com" })
+      : null,
 });
 ```
+
+`env` is the app's own: `src/config/env.ts` alone reads `process.env`, here
+`EXPO_PUBLIC_POSTHOG_API_KEY` and `EXPO_PUBLIC_ENVIRONMENT`.
 
 The settings switch reads the same entry through the app's own hook, so it moves when
 `turnAnalyticsOff` or `turnAnalyticsOn` writes it:

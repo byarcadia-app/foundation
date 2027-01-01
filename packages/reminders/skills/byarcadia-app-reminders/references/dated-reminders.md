@@ -36,7 +36,7 @@ app computes the next days, and `applyDatedReminders` schedules one date trigger
 
 ```ts
 // src/modules/reminders/golden-hour-reminder.ts
-import i18n from "@/localization";
+import { i18n } from "@/localization";
 
 import { storeGoldenHourSwitch } from "./reminder-state"; // the app's own setting
 import { applyDatedReminders } from "./reminders";

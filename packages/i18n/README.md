@@ -28,7 +28,7 @@ The Package never calls `init` and never imports react-i18next or expo-localizat
 // src/localization/i18n.ts
 import { createI18n, englishPluralRule, polishPluralRule } from "@byarcadia-app/i18n";
 import { getLocales } from "expo-localization";
-import i18n from "i18next";
+import { use as addPlugin } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import en from "./en/translation.json";
@@ -41,9 +41,7 @@ export const { initOptions, getDeviceLanguage, getDeviceRegion, isSupportedLangu
   getLocales,
 });
 
-void i18n.use(initReactI18next).init(initOptions());
-
-export default i18n;
+void addPlugin(initReactI18next).init(initOptions());
 ```
 
 The rest of the app imports the instance through the folder's entry, so `@/localization` runs the
@@ -51,7 +49,8 @@ init:
 
 ```ts
 // src/localization/index.ts
-export { default } from "./i18n";
+export { default as i18n } from "i18next";
+export { getDeviceLanguage, isSupportedLanguage } from "./i18n";
 ```
 
 ## Exports

@@ -111,7 +111,7 @@ The menu is the `Menu` of `@expo/ui/swift-ui`, in a `Host` over the disc. The ap
 with `pnpm expo install @expo/ui`:
 
 ```tsx
-// src/modules/entry/components/entry-menu.tsx
+// src/modules/entry/entry-menu.tsx
 import { GlassChromeDisc } from "@byarcadia-app/ui";
 import { Button, Host, Image, Menu } from "@expo/ui/swift-ui";
 import { accessibilityLabel, contentShape, frame, shapes } from "@expo/ui/swift-ui/modifiers";
@@ -173,7 +173,7 @@ is a moment worth feeling; the app imports `Button` from `@byarcadia-app/ui`, ne
 `heroui-native`.
 
 ```tsx
-<Button onPress={() => router.push("/post/new")}>
+<Button onPress={() => router.navigate("/post/new")}>
   <Button.Label>{t("home.cta")}</Button.Label>
 </Button>
 ```

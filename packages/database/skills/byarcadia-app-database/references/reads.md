@@ -39,7 +39,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
 }
 ```
 
-Code outside React, such as a full wipe, imports `queryClient`; a hook inside the tree calls
+Code outside React imports `queryClient`; a hook inside the tree calls
 `useQueryClient()`.
 
 `queryClientOptions` sets:

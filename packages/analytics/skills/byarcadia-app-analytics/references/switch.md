@@ -17,5 +17,5 @@ Part of the `byarcadia-app-analytics` skill. Read it to turn analytics off or on
 - `resetAnalytics` keeps the install's build and version, so the lifecycle events do not fire as
   a fresh install. It keeps the described person properties too. Offline, the queue stays and leaves
   later, each event under the id it was captured with.
-- A data wipe that clears the app's storage keeps the switch: read it before the wipe and write
-  it back after.
+- A deletion of all data keeps the switch: with `@byarcadia-app/storage`, `analyticsEnabled` has the
+  owner `"app"` in `createDeletion`, so it is never cleared.

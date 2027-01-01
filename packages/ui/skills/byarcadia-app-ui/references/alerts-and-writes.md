@@ -113,8 +113,8 @@ there, and each toast stands [over what the screen in front ends with](providers
 ## First run
 
 `FirstRunGate` and `createRedirectSystemPath` keep a launch from rendering past a first-run flow
-such as onboarding. The app passes its flag as a synchronous read, such as an MMKV `getBoolean`; the
-Package reads no storage.
+such as onboarding. The app passes its flag as a synchronous read, such as `getStored` of its storage
+registry; the Package reads no storage.
 
 `FirstRunGate` is the index route, not a wrapper in the root layout, which would hold the splash
 screen. It reads the flag once and replaces with `homeHref` or `firstRunHref`, once, also under
@@ -127,7 +127,7 @@ after the first commit:
 export default function Index() {
   return (
     <FirstRunGate
-      isComplete={() => store.getBoolean("onboardingComplete") ?? false}
+      isComplete={() => getStored("onboardingComplete")}
       firstRunHref="/(app)/(onboarding)/intro"
       homeHref="/(app)/(tabs)"
     />
@@ -142,7 +142,7 @@ flag for each link and never subscribes:
 ```tsx
 // src/app/+native-intent.tsx
 export const redirectSystemPath = createRedirectSystemPath({
-  isComplete: () => store.getBoolean("onboardingComplete") ?? false,
+  isComplete: () => getStored("onboardingComplete"),
   gateHref: "/",
 });
 ```
@@ -159,4 +159,5 @@ launch link, such as `myapp://expo-development-client/?url=…` or `myapp://x?__
 Release build too, and throws on one that is no valid URL, such as `http://[`, which would end the
 app at launch. The app writes no check of its own.
 
-`+native-intent.tsx` runs outside React, so the guard takes no router.
+`+native-intent.tsx` runs outside React, so the guard takes no router. An app whose links open a detail
+calls the guard first, then opens the path it returns as the `byarcadia-app-stack-rules` skill says.
