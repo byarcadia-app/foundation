@@ -230,7 +230,14 @@ An app decides only what its own code sends. iOS puts its data in an iPhone Back
 message of a crash, and an SDK adds data of its own. So "your notes stay on your iPhone" and "no
 report holds your notes" promise more than an app can hold, and "the app sends your notes nowhere"
 does not. `bascripts privacy-promises` fails on the known wordings of the first kind, in English,
-German and Polish. It reads, from the app's root:
+German and Polish.
+
+One sentence of that shape passes: that the maker does not receive, see or store payment details, such
+as "we never receive your payment details", since Apple takes the payment. It passes only when the
+whole sentence says that, with at most Apple as the one that handles the payment before or after it.
+"Your payment details or your notes" still fails.
+
+It reads, from the app's root:
 
 - the translations: each `.json` under `src/localization/`;
 - the permission texts: the strings of `app.config.ts`, `app.config.js` or `app.json`, and the

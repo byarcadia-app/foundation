@@ -117,3 +117,62 @@ describe("a text that holds", () => {
     expect(finds.flatMap(({ holds }) => privacyPromises(holds))).toEqual([]);
   });
 });
+
+describe("a maker that gets no payment details", () => {
+  test.each<[Language, string]>([
+    ["en", "We do not receive your payment details."],
+    ["en", "Apple handles the payment, and we never receive your payment details."],
+    ["en", "We never see your card details, since Apple handles the payment."],
+    ["en", "We don't store your payment or billing information."],
+    ["en", "We can never see or store your credit card number."],
+    ["en", "The developer never receives your payment details."],
+    ["en", "We never have access to your bank details; Apple handles the payment."],
+    ["de", "Wir erhalten deine Zahlungsdaten nicht."],
+    ["de", "Apple wickelt die Zahlung ab, und wir erhalten nie deine Zahlungsdaten."],
+    ["de", "Wir sehen und speichern keine Kreditkartendaten."],
+    ["de", "Wir bekommen Ihre Kartendaten nie, denn Apple wickelt die Zahlung ab."],
+    ["de", "Wir erhalten weder deine Zahlungsdaten noch deine Kartennummer."],
+    ["de", "Der Entwickler erhält deine Zahlungsdaten nie."],
+    ["pl", "Nie dostajemy Twoich danych płatniczych."],
+    ["pl", "Płatność obsługuje Apple, a my nigdy nie dostajemy Twoich danych płatniczych."],
+    ["pl", "Nie widzimy ani nie przechowujemy danych Twojej karty płatniczej."],
+    ["pl", "Nie otrzymujemy numeru karty, bo płatność obsługuje Apple."],
+    ["pl", "Deweloper nie dostaje Twoich danych płatniczych."],
+  ])("%s passes: %s", (language, text) => {
+    expect(claims(text, language)).toEqual([]);
+    expect(claims(text)).toEqual([]);
+  });
+
+  test.each<[Language, string]>([
+    ["en", "We do not receive your notes."],
+    ["en", "We do not receive your payment details or your notes."],
+    ["en", "We do not receive your notes or your payment details."],
+    ["en", "We never receive your payment details, notes or photos."],
+    ["en", "We never receive your payment details, as well as your notes."],
+    ["en", "We never receive your payment details, and we never receive your notes."],
+    ["en", "We never receive your payment details, since your notes stay on your iPhone."],
+    ["en", "We never receive your purchased recipes."],
+    ["de", "Wir erhalten deine Notizen nie."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten oder Notizen."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten und deine Notizen."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten, und wir erhalten nie deine Notizen."],
+    ["en", "We never receive your payment details; the same goes for your notes."],
+    ["en", "We never receive your payment details; your notes neither."],
+    ["en", "We never receive your payment details, so the same is true of your notes."],
+    ["en", "As with your notes, we never receive your payment details."],
+    ["en", "Your notes are safe too: we never receive your payment details."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten; deine Notizen auch nicht."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten, denn das gilt auch für Notizen."],
+    ["de", "Genau wie deine Notizen: Wir erhalten nie deine Zahlungsdaten."],
+    ["pl", "Nie dostajemy danych płatniczych; notatek też nie."],
+    ["pl", "Tak samo jak notatek, nie dostajemy danych płatniczych."],
+    ["pl", "Reklamodawca nie dostaje Twoich danych płatniczych."],
+    ["pl", "Nasz dostawca analityki nie otrzymuje danych płatniczych."],
+    ["pl", "Nie dostajemy Twoich notatek."],
+    ["pl", "Nie dostajemy Twoich danych płatniczych ani notatek."],
+    ["pl", "Nie dostajemy danych płatniczych, notatek ani zdjęć."],
+    ["pl", "Nie dostajemy danych płatniczych i nie dostajemy notatek."],
+  ])("%s fails: %s", (language, text) => {
+    expect(claims(text, language)).not.toEqual([]);
+  });
+});
