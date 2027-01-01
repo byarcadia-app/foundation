@@ -134,13 +134,14 @@ and both RevenueCat keys.
 The dev copies `.env.example` to `.env.local`, then types each key there and into the EAS
 environments of the Expo dashboard:
 
-| variable                      | value                                                                                                 | `.env.local` | EAS environments                 | visibility |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | ---------- |
-| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally                                                         | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                                                                               | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…`                                                     | yes          | development, preview, production | plaintext  |
-| `EXPO_PUBLIC_REVENUECAT_KEY`  | `--payments` only: `test_…` locally and in development, `appl_…` in production, never a secret `sk_…` | yes          | development, production          | plaintext  |
-| `SENTRY_AUTH_TOKEN`           | the organization auth token                                                                           | no           | preview, production              | secret     |
+| variable                      | value                                                                                                                                                | `.env.local` | EAS environments                 | visibility |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | ---------- |
+| `EXPO_PUBLIC_ENVIRONMENT`     | the environment's name, `development` locally                                                                                                        | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_SENTRY_DSN`      | the DSN                                                                                                                                              | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_POSTHOG_API_KEY` | analytics only: `phc_…`, never a personal `phx_…`                                                                                                    | yes          | development, preview, production | plaintext  |
+| `EXPO_PUBLIC_REVENUECAT_KEY`  | `--payments` only: `test_…` locally and in development, `appl_…` in production, never a secret `sk_…`                                                | yes          | development, production          | plaintext  |
+| `EXPO_PUBLIC_APP_STORE_ID`    | the digits of the record's Apple ID, left for later: `byarcadia-app-release` sets it with the record. Without it Settings shows no Rate and no Share | yes          | development, preview, production | plaintext  |
+| `SENTRY_AUTH_TOKEN`           | the organization auth token                                                                                                                          | no           | preview, production              | secret     |
 
 An `EXPO_PUBLIC_*` key is optional: without it its feature is off, and a preview or production build
 on EAS names it in its log. A preview build takes no RevenueCat key and sells nothing: it refuses a

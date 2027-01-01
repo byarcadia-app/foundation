@@ -31,7 +31,7 @@ The app's own docs on its store win where they say more, such as a command they 
 | step                            | script                                 | agent                            | dev                                          | permanent                                       |
 | ------------------------------- | -------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------- |
 | **Once the design is approved** |                                        |                                  |                                              |                                                 |
-| 1. name and record              |                                        | proposes names                   | picks one, creates the record                | the SKU; the bundle id from the first upload on |
+| 1. name and record              |                                        | proposes names                   | picks one, creates the record, types its id  | the SKU; the bundle id from the first upload on |
 | 2. account                      |                                        | names what is open               | signs agreements, tax, bank, trader status   |                                                 |
 | 3. keywords                     | checks the listing                     | researches, writes the fields    | agrees                                       |                                                 |
 | 4. in-app purchases             |                                        | lists what to create             | creates them, fills RevenueCat               | each product id; Family Sharing once on         |

@@ -74,6 +74,7 @@ a Board or builds a screen:
   in layout, planned against real rivals in the App Store and compared by a fresh agent.
   `docs/design/direction.md`, which [the Starter](../../starter/docs/design/direction.md) ships as an
   open template, records the dev's pick;
+- when a screen is done: seen on the smallest iPhone, in the longest language and at the largest text;
 - the Screen States, and the rules of interaction, layout, sheets, settings, the paywall, motion,
   charts and printed pages;
 - where a correction of the dev goes: a Foundation issue labelled `needs-triage` when it holds for
@@ -123,8 +124,6 @@ All three follow one set of rules,
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
 
-The dev runs it on its own, and another skill can call it.
-
 ### byarcadia-app-store-shots
 
 The App Store images, `skills/byarcadia-app-store-shots/`, made by one method in every app and every
@@ -139,9 +138,6 @@ language:
 - the words, written and reviewed through `byarcadia-app-copy`, and the sizes against App Store Connect;
 - the dev approves the images and runs the upload.
 
-It links to `app-store-screenshots` of ParthJadhav, `apple-design` and Apple's asset best practices
-rather than repeating them.
-
 ### byarcadia-app-polish
 
 One pass over the whole app before a store build, `skills/byarcadia-app-polish/`:
@@ -152,12 +148,10 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
   text readable, every sheet closable, every action reachable;
 - about four recorded replays of the critical paths, by
   [`replays.md`](skills/byarcadia-app-polish/references/replays.md);
+- the moves between the screens: a toast over a button, and a route with an id opened from outside;
 - the words, through `byarcadia-app-copy`;
 - one list with a screenshot, a size and a proposal for each defect. The small ones are fixed, and the
   rest wait for the dev.
-
-A question about one condition, such as iPhone Duo, or a request for the replays runs only the steps it
-needs.
 
 ### byarcadia-app-release
 
@@ -175,8 +169,7 @@ that says for each step whether a script, an agent or the dev does it, and what 
 - at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
-How a step is done stands in one reference per phase, or in the skill, doc or command it names. The code, the work on the site and
-marketing after the launch are outside it.
+How a step is done stands in one reference per phase, or in the skill, doc or command it names.
 
 ### byarcadia-app-structure
 
@@ -191,9 +184,11 @@ The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendo
 their advice clashes with this one's, the rules win:
 
 - `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
+- a Package before code of the app's own, with one line for each on when to install it;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
 - the router's sitemap is off, and a `+not-found` route leads to the first screen;
+- a detail opened by a link, another tab or a sheet gets a screen of its own over its list;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;

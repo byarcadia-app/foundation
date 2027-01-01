@@ -2,6 +2,8 @@
 
 What the app does, one file per screen. Read it before you add or change a screen.
 
+The lowest iOS the app runs on is `ios.deploymentTarget` of `app.config.ts`.
+
 ## A screen's file
 
 `docs/product/spec/<screen>.md` holds:

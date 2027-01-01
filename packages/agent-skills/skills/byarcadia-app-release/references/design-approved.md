@@ -15,7 +15,8 @@ bundle id of `app.config.ts`. Then set up `store/` and take the first pull by
 once a build is uploaded, so have the dev hold it against `app.config.ts` letter by letter. A record
 deleted to start over [gives up its
 name](https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app/). Done
-when `eas.json` holds the record's id and the first pull is committed.
+when `eas.json` and `EXPO_PUBLIC_APP_STORE_ID` hold the record's id, as [`store-data.md`](store-data.md)
+says, and the first pull is committed.
 
 **2. Account.** For an app that sells anything, the Paid Apps agreement, tax and banking, which
 products and prices wait for. For the EU, the [trader
