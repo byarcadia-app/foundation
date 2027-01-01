@@ -3,6 +3,7 @@ import { runCli } from "@byarcadia-app/tool-shared/command";
 
 import { liveEnvironment, licences, parseLicences } from "./licences/command.ts";
 import { mcpSetup } from "./mcp-setup.ts";
+import { privacyPromisesCheck } from "./privacy-promises/command.ts";
 import { simulator } from "./simulator.ts";
 import { skillsSync } from "./skills-sync.ts";
 import { isStoreCommand, runStoreCommand } from "./store/cli.ts";
@@ -13,11 +14,12 @@ type Subcommand = (root: string) => number;
 const SUBCOMMANDS: Record<string, Subcommand> = {
   "mcp setup": mcpSetup,
   "skills sync": skillsSync,
+  "privacy-promises": privacyPromisesCheck,
   types,
 };
 
 const USAGE =
-  "Usage: bascripts mcp setup | skills sync | types | simulator <agent-device arguments> | licences [--check] [--file <path>] [--standard <dir>] | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export | store status";
+  "Usage: bascripts mcp setup | skills sync | types | simulator <agent-device arguments> | licences [--check] [--file <path>] [--standard <dir>] | privacy-promises | store listing | store shots | store pricing | store price-levels | store discounts | store shots-export | store status";
 
 const [group, ...rest] = process.argv.slice(2);
 

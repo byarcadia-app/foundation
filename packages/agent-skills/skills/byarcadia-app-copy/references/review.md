@@ -49,12 +49,16 @@ source.
 A **privacy promise** says what the app keeps, sends or leaves out about the person. One about what
 the phone or a vendor never does reads false, not merely unprovable: iOS and the SDKs add data of
 their own. Its replacement says what the app itself does, by [`words.md`](words.md).
+`pnpm exec bascripts privacy-promises` finds the known wordings in the app's files, where its
+`@byarcadia-app/scripts` has the command. It does not find every one, so read the texts too.
 
 A privacy promise stands in more than one place, and a change to one is a search through all of
 them, those outside the surfaces under review too:
 
 - the app's privacy screen and its introduction;
+- the permission texts iOS shows, in the app config and the files its `locales` names;
 - the App Store description;
+- the App Review notes, `store/review/notes.md`;
 - the App Privacy answers, in `store/review/app-privacy.md` and as published in App Store Connect;
 - the Privacy Policy and the landing page of the app's site, which the app's repository does not hold.
 
