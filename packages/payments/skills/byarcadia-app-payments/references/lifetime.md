@@ -6,7 +6,8 @@ store, and sell it on the main paywall or the rescue paywall.
 ## A Lifetime unlock
 
 A Lifetime unlock is a one-time purchase that grants the app's entitlement with no end date: the
-entitlement a subscription grants, so `isPro` gates both, and `isLifetime` tells its buyer apart.
+entitlement a subscription grants, so `entitlementStatus` is `"active"` for both and
+[gates the feature](provider.md#a-gated-feature), and `isLifetime` tells its buyer apart.
 
 ### In the store
 

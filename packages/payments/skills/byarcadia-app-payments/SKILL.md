@@ -155,8 +155,12 @@ shows. Read the entitlement on any screen below it:
 ```tsx
 import { usePayments } from "@byarcadia-app/payments";
 
-const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
+const { entitlementStatus, expirationDate } = usePayments();
 ```
+
+Lock a feature on `"inactive"` alone. `"loading"` and `"unknown"` say that the Package does not know
+yet, or could not find out, whether the person has bought: `references/provider.md` of the Package
+skill shows what a gated screen draws for each.
 
 Metro resolves the Package with no extra configuration. RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
@@ -243,7 +247,7 @@ A purchase the person cancels resolves `"cancelled"`, and `"busy"` needs no mess
 ## References
 
 - [`references/store-setup.md`](references/store-setup.md): open it when the app's products, offerings or entitlement are not set up in RevenueCat and App Store Connect.
-- [`references/provider.md`](references/provider.md): open it when the app renders `PaymentsProvider`, reads the entitlement or handles a start-up that fails.
+- [`references/provider.md`](references/provider.md): open it when the app renders `PaymentsProvider`, gates a feature, reads the entitlement or handles a start-up that fails.
 - [`references/paywall.md`](references/paywall.md): open it when the app loads offerings, builds a paywall, or purchases or restores.
 - [`references/events.md`](references/events.md): open it when the app sends a purchase, restore or paywall event to its analytics.
 - [`references/lifetime.md`](references/lifetime.md): open it when the app sells a Lifetime unlock, in the store or on a paywall.

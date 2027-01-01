@@ -16,6 +16,7 @@ export type { PaymentsError, PaymentsErrorCode, PaymentsOperation } from "./erro
 
 // Types
 export type { PaymentsConfig, PaymentsPurchases } from "./provider/config.ts";
+export type { EntitlementStatus } from "./provider/payments-provider.tsx";
 export type { PendingPurchase, PendingPurchaseStorage } from "./provider/pending-purchase.ts";
 export type { PaymentsEvent, PaymentsEventMap, PaymentsEventParams } from "./events/events.ts";
 export type { PurchaseOutcome, RestoreOutcome } from "./purchase-flow/use-purchase-flow.ts";
