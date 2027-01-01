@@ -1,5 +1,12 @@
 # @byarcadia-app/agent-skills
 
+## 0.14.1
+
+### Patch Changes
+
+- 5476b0b: The `byarcadia-app-app-setup` skill asks whether the new app can keep a copy of its data in the person's iCloud, passes the answer to `pnpm new-app` as `--backup`, and says what the dev does in their Apple account for the container. Nothing breaks: an app that is set up already runs none of it.
+- 8eea1b6: `byarcadia-app-stack-rules` says when to install `@byarcadia-app/backup`: for a copy of the app's database in the person's iCloud, brought back after a reinstall.
+
 ## 0.14.0
 
 ### Minor Changes
