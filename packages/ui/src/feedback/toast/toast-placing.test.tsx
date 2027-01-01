@@ -936,5 +936,67 @@ describe("the parts of a ScreenState a toast would cover", () => {
     // The screen lifts the state until its end is clear, which is more than its last part needs.
     expect(app.styleOf(held).transform).toEqual([{ translateY: 60 - LINE }]);
     expect(rise()).toBe(0);
+    expect(roomOf("native-scroll-view")).toBeUndefined();
+  });
+
+  test("rise by what a lift of the screen leaves covered", async () => {
+    const { app, show } = await launch();
+    show(screenOf(app, false));
+    const rise = layState({
+      app,
+      frame: endingAt(app, 100, 300),
+      button: endingAt(app, 110, 450),
+    });
+    const held = screen.getByTestId("native-scroll-view").parentElement;
+    if (held === null) {
+      throw new Error("no content view");
+    }
+    app.placeInWindow(held, { y: 0, height: app.windowSize.height });
+
+    app.setToasts(TOAST);
+
+    // Both ask for a lift, and the screen's alone is enough.
+    expect(app.styleOf(held).transform).toEqual([{ translateY: 100 - LINE }]);
+    expect(rise()).toBe(0);
+    expect(roomOf("native-scroll-view")).toBeUndefined();
+  });
+
+  test("rise as far after the list around them has scrolled", async () => {
+    const { app, show } = await launch();
+    const list = (
+      <div data-native-tag="RN:RCTScrollView">
+        <div data-testid="rows">{stateIn(app)}</div>
+      </div>
+    );
+    show(screenOf(app, "child", list));
+    const rows = screen.getByTestId("rows");
+    app.placeInWindow(rows, { y: 0, height: app.windowSize.height });
+    const rise = layState({ app, frame: endingAt(app, 0, 0), button: endingAt(app, 80) });
+    app.setToasts(TOAST);
+    expect(rise()).toBe(LINE - 80);
+
+    app.placeInWindow(rows, { y: -30, height: app.windowSize.height });
+    layState({ app, frame: endingAt(app, 30, -30), button: endingAt(app, 110, 170) });
+    show(
+      screenOf(app, "child", <div data-native-tag="RN:RCTScrollView">{list.props.children}</div>),
+    );
+
+    expect(rise()).toBe(LINE - 80);
+  });
+
+  test("keep an inset of the app's own beside the room", async () => {
+    const { app, show } = await launch();
+    const state = (
+      <app.ui.ScreenState contentInset={{ top: 8, bottom: 4 }}>
+        <app.View testID="button">{null}</app.View>
+      </app.ui.ScreenState>
+    );
+    show(screenOf(app, "child", state));
+    layState({ app, frame: endingAt(app, 0, 0), button: endingAt(app, 30, 24) });
+    expect(roomOf("native-scroll-view")).toBe("4");
+
+    app.setToasts(TOAST);
+
+    expect(roomOf("native-scroll-view")).toBe(String(LINE - 30));
   });
 });

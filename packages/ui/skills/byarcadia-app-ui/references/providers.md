@@ -174,7 +174,8 @@ One that comes while a toast is up, as when the last row is deleted, does the sa
 - The parts rise inside the state's own scroll view, under a floating or a native header. What stands
   beside the state on the screen stays.
 - Where the state has too little height over its parts, as at large text, they stay and scroll clear:
-  in the state, or in the list, the screen or the fitted sheet that scrolls around it.
+  in the state, or in the screen, the fitted sheet or the list that scrolls around it. A list takes its
+  room from `useScreenScroll()` or `useToastRoom()`, as it does for its rows.
 - A screen that already lifts the state, or a padding of the app's own that clears the toast, counts:
   the parts rise only by what is missing.
 

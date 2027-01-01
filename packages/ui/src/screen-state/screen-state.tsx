@@ -23,6 +23,7 @@ function ScreenStateRoot({
   className,
   contentContainerClassName,
   contentContainerStyle,
+  contentInset,
   contentInsetAdjustmentBehavior = "automatic",
   children,
   ...props
@@ -35,7 +36,11 @@ function ScreenStateRoot({
     <ScrollView
       // iOS insets the content only on the axis it scrolls, so a state that fits stays centred.
       contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
-      contentInset={room > 0 ? { bottom: room } : undefined}
+      contentInset={
+        room > 0
+          ? { ...contentInset, bottom: Math.max(room, contentInset?.bottom ?? 0) }
+          : contentInset
+      }
       alwaysBounceVertical={false}
       // Under a search field, the first tap on an action acts rather than only hiding the keyboard.
       keyboardShouldPersistTaps="handled"

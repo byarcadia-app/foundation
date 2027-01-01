@@ -17,7 +17,7 @@ import { useToastPlace, useToastRoomOver } from "#src/feedback/toast/toast-placi
 import { SheetEndContext, useToastAnchorIn } from "#src/feedback/toast/use-toast-anchor.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
-import { ScreenRiseContext, useClearOfToast } from "./clear-of-toast.ts";
+import { ScreenAroundContext, useClearOfToast } from "./clear-of-toast.ts";
 import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
 import type { HeaderScroll } from "./header-scroll.ts";
@@ -72,7 +72,7 @@ const TOP_INSET = {
 /** The gutter `TOP_INSET` adds to the inset. */
 const TOP_GUTTER = 16;
 
-/** The tallest native bar on an iPhone, without a large title. */
+/** UIKit's navigation bar without a large title: 54 pt with Liquid Glass, 44 pt before it. */
 const NATIVE_BAR = 54;
 
 /** `TOP_INSET` where a header above the content takes it. */
@@ -261,12 +261,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   );
 
   const takesTopInset = TOP_INSET[padding] !== "" && !hasFlowHeader && !hasNativeHeader;
-  const { contentRef, liftStyle, screenRise } = useClearOfToast({
+  const { contentRef, liftStyle, screenAround } = useClearOfToast({
     sheet: isSheet ? sheetEnd.view : null,
     room: reservedHeight > 0 ? reservedHeight : takesTopInset ? top + TOP_GUTTER : 0,
     // The content gives a fitted sheet its height, and a pager's pages move on their own.
     isStill: isFitted || padding === "pager" || scrolls === "child",
-    nativeHeader: hasNativeHeader ? top + NATIVE_BAR : 0,
+    nativeHeaderEnd: hasNativeHeader ? top + NATIVE_BAR : 0,
   });
 
   const onFooterLayout = (event: LayoutChangeEvent) => {
@@ -394,7 +394,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   };
 
   const slots = (
-    <ScreenRiseContext value={screenRise}>
+    <ScreenAroundContext value={screenAround}>
       {/* First, so it lies under every other slot. */}
       {background}
 
@@ -491,7 +491,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
           {fab}
         </View>
       ) : null}
-    </ScreenRiseContext>
+    </ScreenAroundContext>
   );
 
   return isSheet ? <SheetEndContext value={sheetEnd}>{slots}</SheetEndContext> : slots;

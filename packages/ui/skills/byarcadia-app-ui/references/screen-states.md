@@ -102,6 +102,10 @@ Under a large title or a transparent bar, the whole list runs under the bar: a s
 `grow` sits low, and the list scrolls by about the bar's height. Without `grow` the state stands at
 the top of the content.
 
+The list scrolls a tall state clear of a toast once it has room under its content: from
+`useScreenScroll()` in a `scrolls="child"` layout, or as any scroll view of the app's own, from
+[`useToastRoom()`](providers.md#room-under-a-toast).
+
 A list under a search field needs `keyboardShouldPersistTaps="handled"`: with React Native's default,
 the list takes the first tap to hide the keyboard, before the state's action sees it.
 
