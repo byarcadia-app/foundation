@@ -4,7 +4,7 @@ import type { OxlintConfig } from "oxlint";
 import { importBans, propertyBans } from "./bans.ts";
 
 const oxlintConfig: OxlintConfig = defineConfig({
-  plugins: ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc"],
+  plugins: ["react", "typescript", "unicorn", "import", "jsx-a11y", "oxc", "vitest"],
   categories: {
     correctness: "error",
     suspicious: "error",
@@ -68,6 +68,19 @@ const oxlintConfig: OxlintConfig = defineConfig({
     "react/no-deriving-state-in-effects": "error",
     "react/rule-suppression": "error",
 
+    "oxc/no-accumulating-spread": "error",
+
+    // The categories turn on the `vitest` rules; these fit them to how a test is written here.
+    // `expect` takes a message as its second argument.
+    "vitest/valid-expect": ["error", { maxArgs: 2 }],
+    // A test may assert through a helper named `expect…`. The other names are oxlint's defaults.
+    "vitest/expect-expect": [
+      "error",
+      { assertFunctionNames: ["expect*", "expect.*", "assert", "assert.*", "assertType"] },
+    ],
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/no-conditional-expect": "off",
+
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
     "import/no-unassigned-import": "off",
@@ -91,6 +104,8 @@ const oxlintConfig: OxlintConfig = defineConfig({
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-call": "off",
         "typescript/no-unsafe-member-access": "off",
+        // A test runs in Node, which has `toSorted`. An override replaces the rule whole.
+        "no-restricted-properties": ["error", ...propertyBans({ runsInNode: true })],
       },
     },
   ],
@@ -103,6 +118,7 @@ export type {
   ImportBans,
   ImportBansOptions,
   Pattern,
+  PropertyBansOptions,
   RestrictedPath,
   RestrictedProperty,
 } from "./bans.ts";

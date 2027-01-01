@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { createDataFile } from "#src/index.ts";
@@ -192,10 +192,16 @@ describe("exportDataFile payload type", () => {
   it("fails to compile for a Map, and for the shape of an older version", () => {
     const { exportDataFile } = setup();
 
-    // @ts-expect-error a Map is not in the schema's input
-    void exportDataFile({ fileName: "a.json", payload: { notes: new Map() } });
-    // @ts-expect-error the older file's shape is not the current payload
-    void exportDataFile({ fileName: "a.json", payload: { version: "1.0", data: { notes: [] } } });
+    expectTypeOf(exportDataFile).toBeCallableWith({
+      fileName: "a.json",
+      // @ts-expect-error a Map is not in the schema's input
+      payload: { notes: new Map() },
+    });
+    expectTypeOf(exportDataFile).toBeCallableWith({
+      fileName: "a.json",
+      // @ts-expect-error the older file's shape is not the current payload
+      payload: { version: "1.0", data: { notes: [] } },
+    });
   });
 });
 

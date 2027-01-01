@@ -14,8 +14,8 @@ export type Pattern =
   | { group: string[]; importNames?: string[]; message: string }
   | { regex: string; message: string };
 
-/** One entry of `no-restricted-properties`. */
-export type RestrictedProperty = { object: string; property: string; message: string };
+/** One entry of `no-restricted-properties`: a member of one object, or of any without `object`. */
+export type RestrictedProperty = { object?: string; property: string; message: string };
 
 /** The bans of `no-restricted-imports`, as its options take them. */
 export type ImportBans = { paths: RestrictedPath[]; patterns: Pattern[] };
@@ -24,6 +24,12 @@ export type ImportBans = { paths: RestrictedPath[]; patterns: Pattern[] };
 export type ImportBansOptions = {
   /** The file wraps heroui-native's `Button` into the app's own, so it imports it. */
   readonly wrapsButton?: boolean;
+};
+
+/** Which property bans a file is out of. */
+export type PropertyBansOptions = {
+  /** The files run in Node and never on the app's engine, such as tests and build scripts. */
+  readonly runsInNode?: boolean;
 };
 
 const button: RestrictedPath = {
@@ -65,8 +71,18 @@ export const importBans = (options: ImportBansOptions = {}): ImportBans => ({
   ],
 });
 
-/** `StyleSheet.create`, for an app's own `no-restricted-properties` entry to spread. */
-export const propertyBans = (): RestrictedProperty[] => [
+const toSorted: RestrictedProperty = {
+  property: "toSorted",
+  message:
+    "The Hermes that React Native ships lacks `toSorted`, so it type-checks and then throws on a device. Copy the array and sort the copy: `[...items].sort(compare)`.",
+};
+
+/**
+ * `StyleSheet.create` and `toSorted`, for an app's own `no-restricted-properties` entry to spread.
+ * With `runsInNode`, the `toSorted` ban is left out. Each call returns a new array.
+ */
+export const propertyBans = (options: PropertyBansOptions = {}): RestrictedProperty[] => [
+  ...(options.runsInNode === true ? [] : [toSorted]),
   {
     object: "StyleSheet",
     property: "create",

@@ -7,6 +7,7 @@
     "folders.test.ts",
     "layers.test.ts",
     "preset.test.ts",
+    "routes.test.ts",
     "sibling-imports.test.ts",
     "versions.test.ts",
     "vite.config.ts"
