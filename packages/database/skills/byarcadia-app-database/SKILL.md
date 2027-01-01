@@ -47,14 +47,15 @@ never move one the app has.
    gone keeps its rows; it needs `pnpm expo install expo-file-system`.
 6. When the app ships default rows, add the seed's flag to the app's storage and write
    `src/db/seed.ts`. Its `run` deletes its own rows, named by fixed ids, then inserts them.
-7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`, as `references/migration-gate.md` shows. Its `onError` reports
+7. Render `MigrationGate` in `src/db/database-gate.tsx`, and that gate in the root layout, outside
+   `QueryClientProvider`, as `references/migration-gate.md` shows. Its `onError` reports
    through the app's error reporter and hides the splash screen on `"open"` and `"migrate"`; `renderError` is
    the app's own screen. With `@byarcadia-app/error-reporting`, add `"open"`, `"migrate"` and `"seed"`, the Package's own names, to
    the app's list of operations.
 8. Create the app's `QueryClient` once, at module scope, from `queryClientOptions`, in
    `src/infra/query-client/index.ts`. Render `QueryClientProvider` in
    `src/providers/query-provider.tsx`, and call `useAppStateFocus()` in the same component.
-9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate, as `references/drizzle-studio.md` shows.
+9. Mount the Drizzle Studio bridge behind `__DEV__` in `src/db/database-gate.tsx`, beside `MigrationGate`, as `references/drizzle-studio.md` shows.
 10. Turn on the three lint rules of `references/lint.md`: two from `anti-slop`, one native.
 11. Write a test of a query function on `openTestDb`, as `references/testing.md` shows. A later
     migration that rewrites rows gets one on `openOlderTestDb`.

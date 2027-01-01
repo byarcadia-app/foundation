@@ -26,15 +26,13 @@ export function DrizzleStudio() {
 ```
 
 ```tsx
-// src/app/_layout.tsx
-export default function RootLayout() {
+// src/db/database-gate.tsx
+export function DatabaseGate({ children }: { children: ReactNode }) {
   return (
     <>
       {__DEV__ && <DrizzleStudio />}
       <MigrationGate db={db} migrations={migrations} onError={onError} renderError={renderError}>
-        <QueryProvider>
-          <Stack />
-        </QueryProvider>
+        {children}
       </MigrationGate>
     </>
   );

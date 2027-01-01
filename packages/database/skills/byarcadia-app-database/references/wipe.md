@@ -11,8 +11,7 @@ and the bytes of those rows. It is synchronous and returns nothing:
 // src/modules/settings/delete-all-data.ts
 import { wipeDatabase } from "@byarcadia-app/database";
 
-import { db } from "@/db/client";
-import { seed } from "@/db/seed";
+import { db, seed } from "@/db";
 import { queryClient } from "@/infra/query-client";
 
 export function deleteAllRows(): void {
@@ -20,6 +19,8 @@ export function deleteAllRows(): void {
   queryClient.clear();
 }
 ```
+
+`src/db/index.ts` exports what the other folders import, here `db` and `seed`.
 
 | parameter | type                                   |                                                             |
 | --------- | -------------------------------------- | ----------------------------------------------------------- |

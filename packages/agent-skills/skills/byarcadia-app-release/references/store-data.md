@@ -18,7 +18,12 @@ names: no command does. It needs no record, so it can come first.
 The rest of the Listing waits for the app's record in App Store Connect.
 
 1. The dev signs the `asc` CLI in with their own App Store Connect API key.
-2. `eas.json` takes the record's Apple ID as `submit.production.ios.ascAppId`.
+2. `eas.json` takes the record's Apple ID as `submit.production.ios.ascAppId`, and the dev types the
+   same digits as `EXPO_PUBLIC_APP_STORE_ID` into `.env.local` and the development, preview and
+   production environments of EAS. Settings passes it to
+   `HelpSection` as `appStoreId`, which shows no Rate and no Share without it. An app whose
+   `src/config/env.ts` reads no such key takes it first, as
+   [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/src/config/env.ts) does.
 3. The `store` scripts go into `package.json`.
 4. `pnpm store:listing --pull` writes the Listing's fields from the record.
 

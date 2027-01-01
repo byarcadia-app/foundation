@@ -52,7 +52,7 @@ The step is done when every route file is in the list or is a layout.
 ## 2. Prepare
 
 - **Simulators.** Two for the whole pass: the smallest iPhone that runs an installed runtime and the
-  app's lowest iOS version, such as `iPhone SE (3rd generation)`, and `iPhone Duo`. Make each the way
+  app's lowest iOS version, `ios.deploymentTarget` of `app.config.ts`, such as `iPhone SE (3rd generation)`, and `iPhone Duo`. Make each the way
   the simulator doc says, with these differences:
   - Name no runtime for the Duo: it has one of its own. Record a udid only once you have read it,
     since a failed `create` prints its error in the udid's place.

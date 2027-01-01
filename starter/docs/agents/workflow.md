@@ -12,6 +12,10 @@ Read this before you plan a change that touches the design, the spec or a Packag
 
 A change to how a screen looks changes its Board in the same pull request (`docs/design/README.md`).
 
+## A screen is done where it is tightest
+
+A new or changed screen is done once you have seen it on the smallest iPhone, in the longest language and at the largest text size, all three at once. The rule and what to look for are in "Done where it is tightest" of the `byarcadia-app-design` skill, the commands in `docs/agents/simulator.md`. The pull request lists what you looked at, one row per screenshot.
+
 ## Which source wins
 
 1. an ADR in `docs/adr/`;

@@ -1,5 +1,39 @@
 # @byarcadia-app/database
 
+## 0.7.0
+
+### Minor Changes
+
+- bc9f75a: An app tests a migration over the rows an older version left. `openOlderTestDb`, from `@byarcadia-app/database/testing`, opens a database as the first `applied` migrations of the folder left it. Its `migrate` runs the rest as `MigrationGate` does on the device, with foreign keys off and a double-quoted name no column has read as text, and rejects with what the gate would report. `openTestDb` is the same. Nothing breaks.
+
+  ```ts
+  const { db, sqlite, migrate } = await openOlderTestDb(schema, migrationsFolder, { applied: 3 });
+  sqlite.exec("INSERT INTO lists (id, name) VALUES (1, 'Groceries')");
+  await migrate();
+  ```
+
+- bc9f75a: An app keeps the last rows of a database whose file is gone or empty. SQLite takes such a file for a new database and deletes the WAL beside it, with the rows in it and without an error. Pass `createDatabase` the size of its files, and it looks before it opens anything. Such a WAL is then a file that does not open: nothing touches it, and `MigrationGate` reports it with `"open"` and draws `renderError`. An app that passes no `fileSize` runs as before. Nothing breaks.
+
+  ```ts
+  import { File, Paths } from "expo-file-system";
+
+  export const db = createDatabase(() => openDatabaseSync("my-app.db"), schema, {
+    fileSize: (suffix) => new File(Paths.document, "SQLite", `my-app.db${suffix}`).size,
+  });
+  ```
+
+  When nothing was opened, `getFirstSync` of `db.$client` answers `null`. It was missing there, so a unit that read the connection once as it loaded stopped the app before the error screen.
+
+### Patch Changes
+
+- 9ba4de8: The skills close what a new app met by hand. Nothing breaks.
+
+  - `byarcadia-app-design`: a screen is done once it was seen where it is tightest, on the smallest iPhone, in the longest language and at the largest text size.
+  - `byarcadia-app-stack-rules`: one line for each Package says when to install it, since a Package that is not installed brings no skill.
+  - `byarcadia-app-app-setup` and `byarcadia-app-release` say when to set `EXPO_PUBLIC_APP_STORE_ID`, without which Settings shows no Rate and no Share, and `byarcadia-app-polish` takes the lowest iOS from `ios.deploymentTarget`.
+  - `byarcadia-app-storage` lists what "Delete all data" forgets: files made for a share, files still being made, and iCloud copies that show up later.
+  - The samples of `byarcadia-app-database`, `byarcadia-app-storage` and `byarcadia-app-ui` import the database through `@/db`, as the Layers ask, and the migration gate stands in `src/db/database-gate.tsx`.
+
 ## 0.6.0
 
 ### Minor Changes

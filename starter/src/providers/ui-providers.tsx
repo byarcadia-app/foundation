@@ -1,4 +1,5 @@
 import { UiProviders as Providers } from "@byarcadia-app/ui";
+import * as Blur from "expo-blur";
 import * as GlassEffect from "expo-glass-effect";
 import { router, useIsFocused } from "expo-router";
 import { HeaderShownContext } from "expo-router/react-navigation";
@@ -20,6 +21,8 @@ export function UiProviders({ children }: { children: ReactNode }) {
       haptics={haptics}
       glassEffect={GlassEffect}
       symbols={Symbols}
+      blur={Blur}
+      headerEdge="soft"
       router={router}
       headerShownContext={HeaderShownContext}
       focus={focus}

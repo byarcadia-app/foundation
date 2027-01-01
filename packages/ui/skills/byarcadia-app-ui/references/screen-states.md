@@ -126,11 +126,29 @@ import { Skeleton } from "heroui-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { useRemarks } from "@/db/hooks/use-remarks";
+import { useRemarks } from "@/db";
 
 import { NoMatches } from "./no-matches";
 import { NoRemarks } from "./no-remarks";
 import { Remarks } from "./remarks";
+
+function RemarksFailed({ retry }: { retry: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <ScreenState>
+      <ScreenState.Title>{t("remarks.failed.title")}</ScreenState.Title>
+      <ScreenState.Actions>
+        <Button onPress={retry}>
+          <Button.Label>{t("common.tryAgain")}</Button.Label>
+        </Button>
+      </ScreenState.Actions>
+    </ScreenState>
+  );
+}
+
+// At module scope: lint refuses a prop that draws elements inside the component.
+const remarksFailed = (retry: () => void) => <RemarksFailed retry={retry} />;
 
 export function RemarksList({ search }: { search: string }) {
   const { t } = useTranslation();
@@ -147,22 +165,15 @@ export function RemarksList({ search }: { search: string }) {
         </View>
       }
       empty={search === "" ? <NoRemarks /> : <NoMatches />}
-      failed={(retry) => (
-        <ScreenState>
-          <ScreenState.Title>{t("remarks.failed.title")}</ScreenState.Title>
-          <ScreenState.Actions>
-            <Button onPress={retry}>
-              <Button.Label>{t("common.tryAgain")}</Button.Label>
-            </Button>
-          </ScreenState.Actions>
-        </ScreenState>
-      )}
+      failed={remarksFailed}
       refreshFailedNotice={t("common.refreshFailed")}>
       {(rows) => <Remarks rows={rows} />}
     </QueryScreenState>
   );
 }
 ```
+
+`src/db/index.ts` exports `useRemarks`: a Module enters the database through its index.
 
 | prop                  | what it is                                                      |
 | --------------------- | --------------------------------------------------------------- |
@@ -221,7 +232,7 @@ import { QueryScreenState, useScreenScroll } from "@byarcadia-app/ui";
 import type { ReactNode } from "react";
 import Animated from "react-native-reanimated";
 
-import { useRemarks } from "@/db/hooks/use-remarks";
+import { useRemarks } from "@/db";
 
 import { remarksForms } from "./remarks-forms";
 import { renderRemark } from "./render-remark";
@@ -233,6 +244,10 @@ function UnderTheBar({ children }: { children: ReactNode }) {
   return <Animated.ScrollView {...scroll}>{children}</Animated.ScrollView>;
 }
 
+const failedUnderTheBar = (retry: () => void) => (
+  <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>
+);
+
 export function AllRemarks() {
   const scroll = useScreenScroll();
   const remarks = useRemarks("");
@@ -242,14 +257,14 @@ export function AllRemarks() {
       {...remarksForms}
       isEmpty={() => false}
       loading={<UnderTheBar>{remarksForms.loading}</UnderTheBar>}
-      failed={(retry) => <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>}
+      failed={failedUnderTheBar}
       query={remarks}
       noticePlacement="content">
       {(rows, notice) => (
         <Animated.FlatList
           data={rows}
           renderItem={renderRemark}
-          ListHeaderComponent={notice}
+          ListHeaderComponent={notice ?? undefined}
           ListEmptyComponent={remarksForms.empty}
           {...scroll}
         />
