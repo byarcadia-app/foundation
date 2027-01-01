@@ -27,12 +27,8 @@ type BundleValue = string | number | boolean | null | readonly BundleValue[] | {
   readonly [key: string]: BundleValue;
 };
 /**
- * Each word of one language's bundle that breaks the rule of soft hyphens, for the app's tests to
- * hold to none. A word on the screen takes a soft hyphen where a stretch of it is longer than a line
- * holds at the largest text sizes, and a text that leaves the screen holds no soft hyphen.
- *
- * Throws on a listed key that no text of the bundle has: a list left behind by a renamed key would
- * otherwise check nothing.
+ * The words of one language's bundle that break the rule of soft hyphens, for a test to hold to
+ * none. Throws on a listed key that no text has, so that a renamed key cannot empty its list.
  */
 export declare function softHyphenFaults(bundle: Readonly<Record<string, BundleValue>>, { offScreen, whole, longest }: SoftHyphenOptions): SoftHyphenFault[];
 export type { BundleValue, SoftHyphenFault, SoftHyphenOptions };
