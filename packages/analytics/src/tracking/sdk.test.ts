@@ -50,6 +50,7 @@ describe("an event the SDK sends", () => {
       $screen_height: 874,
       $screen_width: 402,
       $is_identified: false,
+      $geoip_disable: true,
       environment: "preview",
     };
     expect(sent("post_saved").map(({ properties }) => properties)).toEqual([
@@ -196,6 +197,47 @@ describe("the lifecycle", () => {
     }
     expect(sent("Application Installed")).toHaveLength(1);
     expect(sent("Application Backgrounded")).toHaveLength(1);
+  });
+});
+
+/** An event of the app, the ones the SDK sends by itself, and the switch's last. */
+const sendEachKind = async ({ client, describePerson, track, turnAnalyticsOff }: App) => {
+  describePerson({ is_premium: true });
+  track("post_deleted");
+  await client.screen("(app)/post/[id]");
+  reactNative.moveAppTo("background");
+  reactNative.moveAppTo("active");
+  await turnAnalyticsOff();
+};
+const eachKind = [
+  "Application Installed",
+  "Application Opened",
+  "Application Backgrounded",
+  "$set",
+  "post_deleted",
+  "$screen",
+  "analytics_opted_out",
+];
+
+describe("the lookup of a place by IP", () => {
+  it("is marked off on every event", async () => {
+    const app = await launched();
+
+    await sendEachKind(app);
+
+    const { received } = app.server;
+    expect(received.map(({ event }) => event)).toEqual(expect.arrayContaining(eachKind));
+    expect(received.filter(({ properties }) => properties.$geoip_disable !== true)).toEqual([]);
+  });
+
+  it("carries no mark once the app turns it on after the spread", async () => {
+    const app = await launched({ disableGeoip: false });
+
+    await sendEachKind(app);
+
+    const { received } = app.server;
+    expect(received.map(({ event }) => event)).toEqual(expect.arrayContaining(eachKind));
+    expect(received.filter(({ properties }) => "$geoip_disable" in properties)).toEqual([]);
   });
 });
 

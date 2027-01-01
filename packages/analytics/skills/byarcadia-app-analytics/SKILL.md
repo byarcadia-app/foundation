@@ -19,8 +19,9 @@ from that version's README.
   holds an id.
 
 Call `posthog-react-native` directly for an option the Package leaves to the app, such as `host`,
-in `createClient`. What the Package turns off, session replay, surveys and remote feature flags,
-stays off unless the app sets the option after the spread, and then sends what that feature sends.
+in `createClient`. What the Package turns off, session replay, surveys, remote feature flags and
+the lookup of a place by IP, stays off unless the app sets the option after the spread, and then
+sends or stores what that feature does.
 
 ## Set it up in an Expo Router app
 
@@ -184,6 +185,16 @@ export default function RootLayout() {
 
   return <Stack />;
 }
+```
+
+### No lookup by IP
+
+Every event carries `$geoip_disable`, so PostHog stores no city, region, country, postal code or
+coordinates worked out from the IP. An app that wants them sets `disableGeoip: false` after the spread, and changes its
+texts as `references/notice.md` says:
+
+```ts
+new PostHog(apiKey, { ...options, disableGeoip: false, host: "https://eu.i.posthog.com" });
 ```
 
 ### No PostHogProvider
