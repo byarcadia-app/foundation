@@ -443,6 +443,17 @@
       ]
     },
     {
+      "id": "i18n-soft-hyphens",
+      "name": "softHyphenFaults, the check of soft hyphens",
+      "group": "i18n",
+      "summary": "A test's check that long words of a bundle hold a soft hyphen and its exported texts hold none",
+      "code": ["packages/i18n/src/testing/soft-hyphens.ts"],
+      "docs": [
+        "packages/i18n/skills/byarcadia-app-i18n/references/soft-hyphens.md#long-words-at-the-largest-text-sizes",
+        "packages/i18n/skills/byarcadia-app-i18n/references/soft-hyphens.md#softhyphenfaults"
+      ]
+    },
+    {
       "id": "i18n-plural-rules",
       "name": "The plural rules and their shim",
       "group": "i18n",
