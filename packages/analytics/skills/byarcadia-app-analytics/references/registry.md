@@ -50,6 +50,9 @@ arrive in:
 | `disableGeoip`              | `true`        | PostHog looks up no place for the IP               |
 | `before_send`               | the allowlist | see [The allowlist](tracking.md#the-allowlist)     |
 
+`disableGeoip` covers flag requests too: an app that turns remote flags on sets it to `false` for a
+flag that targets a location to match by the IP.
+
 `host` and every other option are the app's: spread the options into `new PostHog` and add them.
 An app that sets its own `before_send` replaces the allowlist.
 

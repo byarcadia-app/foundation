@@ -14,7 +14,12 @@ turns the lookup back on after the spread:
 
 An app that keeps the default changes its texts where they name a location: drop Coarse Location from
 App Privacy when analytics was the only reason for it, and drop the city or country from the privacy
-policy. Places PostHog has stored stay, and events an older version queued and had not delivered
-leave without the mark. An app that turns the lookup on declares Coarse Location and says in its
-policy that PostHog works out an approximate place from the IP address. "Discard client IP data" in
-the project does not stop the lookup; `references/notice.md` of the Package skill says what it does.
+policy. Do so once no phone runs a build without the mark, or once the GeoIP transformation is
+disabled in the PostHog project: until then PostHog looks up the events of older builds, and of the
+queue they left behind. Places PostHog has stored stay, so the policy names them while the project
+holds them.
+
+An app that turns the lookup on declares Coarse Location and says in its policy that PostHog works
+out an approximate place from the IP address. "Discard client IP data" in the project does not stop
+the lookup; `references/notice.md` of the Package skill says what it does. An app that turned remote
+feature flags on loses targeting by the IP's location unless it sets `disableGeoip: false`.

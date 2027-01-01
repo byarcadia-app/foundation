@@ -65,7 +65,13 @@ describe("a registry event", () => {
 });
 
 describe("the mark that stops a lookup by IP", () => {
-  for (const event of ["post_deleted", "Application Installed", "$screen", "$set"]) {
+  for (const event of [
+    "post_deleted",
+    "Application Installed",
+    "Application Updated",
+    "$screen",
+    "$set",
+  ]) {
     it(`stays on ${event}`, () => {
       const { client } = startedAnalytics();
 

@@ -189,8 +189,8 @@ export default function RootLayout() {
 
 ### No lookup by IP
 
-Every event carries `$geoip_disable`, so PostHog stores no city, postal code or coordinates worked
-out from the IP. An app that wants them sets `disableGeoip: false` after the spread, and changes its
+Every event carries `$geoip_disable`, so PostHog stores no city, region, country, postal code or
+coordinates worked out from the IP. An app that wants them sets `disableGeoip: false` after the spread, and changes its
 texts as `references/notice.md` says:
 
 ```ts
