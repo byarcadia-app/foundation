@@ -62,7 +62,9 @@ Each part is optional and takes the app's `className`, merged over ui's own as
 - VoiceOver skips the drawing and everything in it, so what a drawing says goes into the title or
   the description too.
 - It paints no background, so the screen's or the sheet's colour shows through.
-- It reads no provider.
+- While a toast is up, its button stays clear of it
+  ([A ScreenState under a toast](providers.md#a-screenstate-under-a-toast)).
+- It needs no provider.
 
 ### A whole screen
 
@@ -99,6 +101,10 @@ content `grow` to centre the state in the whole list.
 Under a large title or a transparent bar, the whole list runs under the bar: a state centred by
 `grow` sits low, and the list scrolls by about the bar's height. Without `grow` the state stands at
 the top of the content.
+
+The list scrolls a tall state clear of a toast once it has room under its content: from
+`useScreenScroll()` in a `scrolls="child"` layout, or as any scroll view of the app's own, from
+[`useToastRoom()`](providers.md#room-under-a-toast).
 
 A list under a search field needs `keyboardShouldPersistTaps="handled"`: with React Native's default,
 the list takes the first tap to hide the keyboard, before the state's action sees it.

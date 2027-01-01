@@ -1236,7 +1236,10 @@
       "name": "ScreenState",
       "group": "ui",
       "summary": "The look of a Screen State: a drawing, a title, a description and actions, the app's own, in a scroll view",
-      "code": ["packages/ui/src/screen-state/screen-state.tsx"],
+      "code": [
+        "packages/ui/src/screen-state/screen-state.tsx",
+        "packages/ui/src/screen-state/clear-state-of-toast.ts"
+      ],
       "docs": ["packages/ui/skills/byarcadia-app-ui/references/screen-states.md#screenstate"]
     },
     {

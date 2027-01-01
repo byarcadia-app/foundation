@@ -2,6 +2,9 @@ import { cn } from "heroui-native";
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import type { ScrollViewProps, TextProps, ViewProps } from "react-native";
+import Animated from "react-native-reanimated";
+
+import { useStateClearOfToast } from "./clear-state-of-toast.ts";
 
 /** `className` paints the scroll view; `contentContainerClassName` lays the parts out. */
 export type ScreenStateProps = ScrollViewProps;
@@ -19,21 +22,42 @@ export type ScreenStateActionsProps = ViewProps;
 function ScreenStateRoot({
   className,
   contentContainerClassName,
+  contentContainerStyle,
+  contentInset,
+  contentInsetAdjustmentBehavior = "automatic",
+  children,
   ...props
 }: ScreenStateProps): ReactNode {
+  const { partsRef, riseStyle, room, onPartsLayout } = useStateClearOfToast(
+    contentInsetAdjustmentBehavior === "automatic",
+  );
+
   return (
     <ScrollView
       // iOS insets the content only on the axis it scrolls, so a state that fits stays centred.
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
+      contentInset={
+        room > 0
+          ? { ...contentInset, bottom: Math.max(room, contentInset?.bottom ?? 0) }
+          : contentInset
+      }
       alwaysBounceVertical={false}
       // Under a search field, the first tap on an action acts rather than only hiding the keyboard.
       keyboardShouldPersistTaps="handled"
       {...props}
       className={cn(className) || ""}
-      contentContainerClassName={
-        cn("grow items-center justify-center gap-4 p-6", contentContainerClassName) || ""
-      }
-    />
+      contentContainerClassName="grow">
+      {/* Reanimated moves no content view of a scroll view, so the parts stand in one of their own. */}
+      <Animated.View
+        ref={partsRef}
+        className={
+          cn("grow items-center justify-center gap-4 p-6", contentContainerClassName) || ""
+        }
+        style={[contentContainerStyle, riseStyle]}
+        onLayout={onPartsLayout}>
+        {children}
+      </Animated.View>
+    </ScrollView>
   );
 }
 

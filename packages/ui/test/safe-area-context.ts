@@ -1,5 +1,5 @@
-import { createElement } from "react";
-import type { ReactElement } from "react";
+import { createContext, createElement } from "react";
+import type { Context, ReactElement } from "react";
 import type {
   Edge,
   EdgeInsets,
@@ -22,6 +22,13 @@ export function setDeviceInsets(next: Partial<EdgeInsets>): void {
 resetAfterEachTest(() => {
   insets = NO_INSETS;
 });
+
+/** `null` with no provider above, as in the library; the stand-in of HeroUI's provider gives the insets. */
+export const SafeAreaInsetsContext: Context<EdgeInsets | null> = createContext<EdgeInsets | null>(
+  null,
+);
+
+export const deviceInsets = (): EdgeInsets => insets;
 
 export const useSafeAreaInsets: typeof realUseSafeAreaInsets = () => insets;
 

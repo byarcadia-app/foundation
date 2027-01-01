@@ -452,6 +452,7 @@ export function ScrollView({
     <div
       className={className}
       data-testid="native-scroll-view"
+      data-native-tag="RN:RCTScrollView"
       data-inset-bottom={contentInset?.bottom}
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
       data-always-bounce-vertical={alwaysBounceVertical}

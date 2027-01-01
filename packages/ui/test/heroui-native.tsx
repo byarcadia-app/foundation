@@ -11,6 +11,7 @@ import type { ReactElement, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
 import { placeInWindow, View, WINDOW } from "./react-native.tsx";
+import { deviceInsets, SafeAreaInsetsContext } from "./safe-area-context.ts";
 import { resetAfterEachTest } from "./stand-in-reset.ts";
 
 export type RenderedButton = {
@@ -458,7 +459,9 @@ export function HeroUINativeProvider({
   const toast = config.toast instanceof Object ? config.toast : {};
   return (
     <>
-      <div data-testid="heroui-provider">{children}</div>
+      <SafeAreaInsetsContext value={deviceInsets()}>
+        <div data-testid="heroui-provider">{children}</div>
+      </SafeAreaInsetsContext>
       <ToastOverlay {...toast} />
     </>
   );
