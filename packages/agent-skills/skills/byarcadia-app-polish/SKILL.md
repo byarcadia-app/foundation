@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-polish
-description: "Check a byArcadia app's screens before a build. Use to polish the whole app, to see how it holds on iPhone Duo, a small phone, large text or dark mode, or to record or run a replay of a path. Use it too when the dev asks whether the app is ready for a store build or what broke between merges, and after a larger bump of @byarcadia-app/ui or Expo. Whether the release is ready is byarcadia-app-release, and a list of remarks the dev already has is byarcadia-app-feedback."
+description: "Check a byArcadia app's screens before a build. Use to polish the whole app, to see how it holds on iPhone Duo, a small phone, large text or dark mode, to check the moves between screens after a change to the routes, or to record or run a replay of a path. Use it too when the dev asks whether the app is ready for a store build or what broke between merges, and after a larger bump of @byarcadia-app/ui or Expo. Whether the release is ready is byarcadia-app-release, and a list of remarks the dev already has is byarcadia-app-feedback."
 ---
 
 # One pass before a store build
@@ -24,11 +24,13 @@ Where to start:
 - **The whole app**, before a store build or after a run of merges: step 1, then every step in order.
 - **The replays alone**, to record or run them, or after a larger bump of `@byarcadia-app/ui` or Expo:
   step 2 for the smallest iPhone, then step 3. Answer with each path and its result, and a row of
-  step 6 for one that broke.
+  step 7 for one that broke.
+- **The moves alone**, after a change to the routes, and beside the replays after a larger bump of Expo:
+  step 1, step 2 for the smallest iPhone, then step 5. Answer with the list of step 7.
 - **One condition alone**, such as iPhone Duo, a small phone, large text, dark mode, a language or the
   Screen States: step 1, step 2 for the simulator the condition needs, then step 4. iPhone Duo is
   runs 4 and 5. Any other condition replaces the five runs with one on the smallest iPhone, with that
-  setting changed and the rest at the defaults. Answer with the list of step 6.
+  setting changed and the rest at the defaults. Answer with the list of step 7.
 
 A part needs each step's "done" only for what it takes. It ends with its answer, which names what was
 looked at. Until the dev picks the rows to fix, nothing in the app changes but its replays and the
@@ -125,7 +127,34 @@ screen better, is no defect.
 The step is done when every screen has its screenshots from all five runs and every state of the map
 has one, or stands in the answer as not looked at, with the reason.
 
-## 5. The words
+## 5. Move between the screens
+
+On the smallest iPhone at the defaults.
+
+**A toast over a button**, in the development build. Raise a toast on each kind of screen that ends in
+a button: a footer, a screen that does not scroll, one that scrolls but fits, a button pinned outside
+the footer, a sheet fitted to its content. Use an action of the app, or an edit you undo where none
+raises one there. In a screenshot with the toast up, the whole button is in view without a scroll.
+
+**The ways in**, in a Release build, which a link opens as it opens the store build:
+[Links](references/simulator.md#links) holds the commands. Open each route that has an id in its path,
+with two saved items, A and B:
+
+1. a link to A with the app closed;
+2. a link to A from another tab, then a link to B over it;
+3. from another tab, while the search or A is open in the stack: a link to B, then each move of the
+   app's own that leads there, such as to the item just saved;
+4. a link to B over an open sheet.
+
+After each, the screen shows the item you asked for, and still does once you have gone to another tab
+and come back: an old item can return only then. "<" leads to the list, or where the spec says. Any
+other route gets one link with the app closed and one with it open, and "<" after each. What breaks is
+most often the detail rule of `byarcadia-app-stack-rules`.
+
+The step is done when every route has passed its ways in and each kind of screen has its screenshot,
+or is a row of the answer, and the development build is back on the simulator.
+
+## 6. The words
 
 Call the Skill tool for `byarcadia-app-copy` on the app's surface. Its rows, for the product and for
 each language, come back to you and join the one list: each keeps its own number, such as `p-2` or
@@ -138,7 +167,7 @@ when `byarcadia-app-copy` applies it: name those texts under the list.
 
 The step is done when every row for the product and for every language is in the list.
 
-## 6. The answer
+## 7. The answer
 
 One list, the worst first:
 
@@ -168,7 +197,7 @@ looked at.
 
 The step is done when every defect you saw has its row, with all six columns filled.
 
-## 7. Fix the small ones
+## 8. Fix the small ones
 
 Fix each small row, then take its screenshot again under the condition that broke it, and once at the
 defaults. A fix that turns out to touch more than its row said is not small: put it back, and change
