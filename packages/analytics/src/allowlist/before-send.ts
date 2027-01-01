@@ -55,6 +55,9 @@ const screenNameSchema = z.string().check(z.regex(/^[a-z0-9_+()[\]-]+(?:\/[a-z0-
 /** The SDK's own is a UUID; a registered or tracked `$session_id` replaces it and may hold any text. */
 const sessionIdSchema = z.uuid();
 
+/** The SDK's mark that tells PostHog to look up no place for the event's IP. */
+const GEOIP_MARK = "$geoip_disable";
+
 /** A screen's name, its segments joined; `null` for the root or a segment that is not a template. */
 export function screenNameOf(segments: readonly string[]): string | null {
   return z.safeParse(screenNameSchema, segments.join("/")).data ?? null;
@@ -144,6 +147,9 @@ export function createBeforeSend({ events, personProperties, environment }: Allo
       }
       if (key === "$session_id") {
         return z.safeParse(sessionIdSchema, value).success;
+      }
+      if (key === GEOIP_MARK) {
+        return z.safeParse(z.boolean(), value).success;
       }
       return SDK_PROPERTIES.has(key) || personAllows(key, value) || declared(key, value);
     });

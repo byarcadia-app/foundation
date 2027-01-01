@@ -32,6 +32,7 @@ Part of the `byarcadia-app-analytics` skill. Read it to track an event or a scre
   own.
 - Of the `options` a call on the client passes, it keeps `process_person_profile` alone.
 - `$screen_name` stays only as a route template.
+- `$geoip_disable`, the SDK's mark that stops the lookup of a place by IP, stays on every event.
 - `$set` carries only the declared person properties, and `$set_once` is dropped.
 - It stamps `environment` last, so the app's value wins. `register()` would wait for the SDK's
   init, which the install and open events do not.

@@ -108,6 +108,16 @@ export default function RootLayout() {
 }
 ```
 
+### No lookup by IP
+
+Every event carries `$geoip_disable`, so PostHog stores no city, region, country, postal code or
+coordinates worked out from the IP. An app that wants them sets `disableGeoip: false` after the spread, and changes its
+texts as `references/notice.md` says:
+
+```ts
+new PostHog(apiKey, { ...options, disableGeoip: false, host: "https://eu.i.posthog.com" });
+```
+
 ### No PostHogProvider
 
 The app mounts no `PostHogProvider`. The Package does without it, and what the provider adds stays
