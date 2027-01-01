@@ -81,8 +81,12 @@ shows. Read the entitlement on any screen below it:
 ```tsx
 import { usePayments } from "@byarcadia-app/payments";
 
-const { isPro, isCustomerInfoLoaded, expirationDate } = usePayments();
+const { entitlementStatus, expirationDate } = usePayments();
 ```
+
+Lock a feature on `"inactive"` alone. `"loading"` and `"unknown"` say that the Package does not know
+yet, or could not find out, whether the person has bought: `references/provider.md` of the Package
+skill shows what a gated screen draws for each.
 
 Metro resolves the Package with no extra configuration. RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
 dashboard and store setup.
