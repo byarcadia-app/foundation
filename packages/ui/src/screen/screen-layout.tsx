@@ -2,18 +2,22 @@ import { cn } from "heroui-native";
 import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import type { LayoutChangeEvent, ViewInstance } from "react-native";
+import type { LayoutChangeEvent, ViewStyle } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
-import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
+import Animated, {
+  useAnimatedScrollHandler,
+  useDerivedValue,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
 import { useToastPlace, useToastRoomOver } from "#src/feedback/toast/toast-placing.ts";
 import { SheetEndContext, useToastAnchorIn } from "#src/feedback/toast/use-toast-anchor.ts";
-import type { SheetEnd } from "#src/feedback/toast/use-toast-anchor.ts";
 import { useUi } from "#src/provider/ui-provider.tsx";
 
+import { useClearOfToast } from "./clear-of-toast.ts";
 import { FOOTER_FADE } from "./footer-layer.tsx";
 import { HeaderScrollContext } from "./header-scroll.ts";
 import type { HeaderScroll } from "./header-scroll.ts";
@@ -22,6 +26,7 @@ import { SHEET_GROUND } from "./screen-ground.ts";
 import type { ScreenLayoutProps, ScreenPadding } from "./screen-layout.types.ts";
 import { ScreenScrollContext } from "./screen-scroll.ts";
 import type { ScreenScroll } from "./screen-scroll.ts";
+import { useSheetEnd } from "./sheet-end.ts";
 import { useSideInsets } from "./side-insets.ts";
 import { KeyboardSqueezeContext, useKeyboardBlock } from "./use-keyboard-block.ts";
 
@@ -63,6 +68,9 @@ const TOP_INSET = {
   step: "",
   sheet: "",
 } satisfies Record<ScreenPadding, string>;
+
+/** The gutter `TOP_INSET` adds to the inset. */
+const TOP_GUTTER = 16;
 
 /** `TOP_INSET` where a header above the content takes it. */
 const NO_TOP_INSET = "";
@@ -172,7 +180,7 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   } = props;
   const ownScroll = props.scrolls === false || props.scrolls === "child" ? undefined : props;
 
-  const { headerShownContext } = useUi("ScreenLayout");
+  const { headerShownContext, glass } = useUi("ScreenLayout");
   const hasNativeHeader = useContext(headerShownContext);
   const { top, bottom } = useSafeAreaInsets();
   const { sideInsets, onScreenLayout } = useSideInsets(padding === "sheet");
@@ -235,8 +243,13 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
   const liftedFooterHeight = Math.max(footerHeight - bottom, 0);
   const keyboardCover = hasFooter ? liftedFooterHeight + FOOTER_FADE : KEYBOARD_GAP;
 
+  const isSheet = padding === "sheet";
+  const { sheetEnd, isFitted, onSheetLayout } = useSheetEnd(glass.isReady);
+  const fabAnchor = useToastAnchorIn(isSheet ? sheetEnd : null);
+
   // Inside a native tab the bottom inset ends at the top of the tab bar.
-  const screenEnd = hasFooter ? Math.max(footerHeight, bottom) : bottom;
+  const footerEnd = isSheet ? footerHeight * sheetEnd.scale + sheetEnd.below : footerHeight;
+  const screenEnd = hasFooter ? Math.max(footerEnd, bottom) : bottom;
   useToastPlace(screenEnd);
   const toastRoom = useToastRoomOver(screenEnd);
   const toastInset = useMemo(
@@ -244,9 +257,13 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     [toastRoom],
   );
 
-  const sheetView = useRef<ViewInstance>(null);
-  const sheetEnd = useMemo<SheetEnd>(() => ({ view: sheetView, below: 0 }), []);
-  const fabAnchor = useToastAnchorIn(padding === "sheet" ? sheetEnd : null);
+  const takesTopInset = TOP_INSET[padding] !== "" && !hasFlowHeader && !hasNativeHeader;
+  const { contentRef, liftStyle } = useClearOfToast({
+    sheet: isSheet ? sheetEnd.view : null,
+    room: reservedHeight > 0 ? reservedHeight : takesTopInset ? top + TOP_GUTTER : 0,
+    // The content gives a fitted sheet its height, and a pager's pages move on their own.
+    isStill: isFitted || padding === "pager" || scrolls === "child",
+  });
 
   const onFooterLayout = (event: LayoutChangeEvent) => {
     setFooterHeight(event.nativeEvent.layout.height);
@@ -386,9 +403,12 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
       {scrolls === true ? (
         <StyledKeyboardAwareScrollView
           ref={scrollViewRef}
+          innerViewRef={contentRef}
           bottomOffset={keyboardCover}
           className={cn("flex-1", className) || ""}
-          style={footerRoom}
+          // SAFETY: typed for a plain `ScrollView`, it hands its style on to Reanimated's.
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          style={[footerRoom, liftStyle as ViewStyle]}
           testID={testID}
           // iOS adds its insets around the content, so content grown to the whole view would scroll
           // by them under a native header.
@@ -420,21 +440,25 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
         // The child is the scroll view, so everything for it goes through `useScreenScroll`.
         <ScreenScrollContext value={childScroll}>{children}</ScreenScrollContext>
       ) : (
-        <View
+        <Animated.View
+          ref={contentRef}
           className={cn("flex-1", contentClasses, className) || ""}
-          style={{ ...contentStyle, ...footerRoom }}
+          style={[contentStyle, footerRoom, liftStyle]}
           testID={testID}>
           {children}
-        </View>
+        </Animated.View>
       )}
 
       {/* A sheet's width, for its side insets; after the content, which must stand first. */}
       {onScreenLayout === undefined ? null : (
         <View
-          ref={sheetView}
+          ref={sheetEnd.view}
           className="absolute inset-0"
           pointerEvents="none"
-          onLayout={onScreenLayout}
+          onLayout={(event: LayoutChangeEvent) => {
+            onScreenLayout(event);
+            onSheetLayout();
+          }}
         />
       )}
 
@@ -466,5 +490,5 @@ export function ScreenLayout(props: ScreenLayoutProps): ReactNode {
     </>
   );
 
-  return padding === "sheet" ? <SheetEndContext value={sheetEnd}>{slots}</SheetEndContext> : slots;
+  return isSheet ? <SheetEndContext value={sheetEnd}>{slots}</SheetEndContext> : slots;
 }

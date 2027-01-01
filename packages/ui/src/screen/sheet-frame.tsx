@@ -50,26 +50,36 @@ export function SheetFrame(props: SheetFrameProps): ReactNode {
   return props.fits === "content" ? <FittedFrame {...props} /> : <FillingFrame {...props} />;
 }
 
+type FrameEnd = { frameEnd: SheetEnd; onFrameLayout: (event: LayoutChangeEvent) => void };
+
 /** The frame as what a view in it is measured against, with what iOS adds below the frame. */
-function useSheetEnd(below: number): SheetEnd {
+function useFrameEnd(below: number): FrameEnd {
   const view = useRef<ViewInstance>(null);
-  return useMemo(() => ({ view, below }), [below]);
+  const [height, setHeight] = useState<number>();
+  const onFrameLayout = (event: LayoutChangeEvent) => {
+    setHeight(event.nativeEvent.layout.height);
+  };
+  const frameEnd = useMemo<SheetEnd>(() => ({ view, height, below, scale: 1 }), [below, height]);
+  return { frameEnd, onFrameLayout };
 }
 
 function FillingFrame({ children, testID }: SheetFrameBase): ReactNode {
   const { sideInsets, onScreenLayout } = useSideInsets(true);
   const { bottom } = useSafeAreaInsets();
-  const sheetEnd = useSheetEnd(0);
+  const { frameEnd, onFrameLayout } = useFrameEnd(0);
   useToastPlace(bottom);
 
   return (
     <View
-      ref={sheetEnd.view}
+      ref={frameEnd.view}
       className="flex-1"
       style={{ paddingLeft: sideInsets.left, paddingRight: sideInsets.right }}
-      onLayout={onScreenLayout}
+      onLayout={(event: LayoutChangeEvent) => {
+        onScreenLayout?.(event);
+        onFrameLayout(event);
+      }}
       testID={testID}>
-      <SheetEndContext value={sheetEnd}>{children}</SheetEndContext>
+      <SheetEndContext value={frameEnd}>{children}</SheetEndContext>
     </View>
   );
 }
@@ -89,21 +99,24 @@ function FittedFrame({
 
   const { bottom } = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
-  const sheetEnd = useSheetEnd(bottom);
+  const { frameEnd, onFrameLayout } = useFrameEnd(bottom);
   const contentEnd = footer ? bottom + footerHeight : bottom;
   useToastPlace(contentEnd);
   const toastRoom = useToastRoomOver(contentEnd);
 
   return (
     <View
-      ref={sheetEnd.view}
+      ref={frameEnd.view}
       style={{
         maxHeight,
         paddingTop: barHeight,
         paddingLeft: sideInsets.left,
         paddingRight: sideInsets.right,
       }}
-      onLayout={onSheetLayout}
+      onLayout={(event: LayoutChangeEvent) => {
+        onSheetLayout(event);
+        onFrameLayout(event);
+      }}
       testID={testID}>
       {/* react-native-screens stretches a scroll view that stands directly in a sheet. */}
       <View collapsable={false} className="shrink" style={{ marginBottom: -overhang }}>
@@ -115,7 +128,7 @@ function FittedFrame({
           keyboardShouldPersistTaps="handled">
           {/* The app's classes stand inside, so a `pb-` of its own adds to the overhang. */}
           <View className={cn("gap-6 px-4 pt-4 pb-4", contentContainerClassName) || ""}>
-            <SheetEndContext value={sheetEnd}>{children}</SheetEndContext>
+            <SheetEndContext value={frameEnd}>{children}</SheetEndContext>
           </View>
         </ScrollView>
       </View>

@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef } from "react";
+import { useImperativeHandle, useState } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
 import type { ViewStyle } from "react-native";
 
@@ -113,9 +113,14 @@ export function hostRef(
 // oxlint-disable-next-line max-params
 type WindowCallback = (x: number, y: number, width: number, height: number) => void;
 
-type HostElement = {
+type HostElement = HostReads & {
   /** The `ref` of the `div` that draws the host view. */
   attach: (element: Element | null) => void;
+  /** What a ref of the view answers: one object for as long as the view is mounted. */
+  reads: HostReads;
+};
+
+type HostReads = {
   /** Answers on a later task with the frame the view has by then; a view never placed throws. */
   measureInWindow: (callback: WindowCallback) => void;
   /** The frame now, as Reanimated's `measure` reads it on the UI thread; a view never placed has none. */
@@ -143,6 +148,8 @@ export async function settleMeasures(): Promise<void> {
 
 /** The slice of a `ReactNativeElement` the Package reads: its frame, its text and its views. */
 type HostNode = {
+  readonly tagName: string;
+  readonly parentElement: HostNode | null;
   readonly children: HostNode[];
   readonly textContent: string;
   getBoundingClientRect: () => DomRect;
@@ -155,38 +162,74 @@ const domRectOf = (rect: Rect): DomRect => ({ ...rect, top: rect.y, bottom: rect
 
 /** The DOM reads a host view's ref answers; a view never placed in the window has a flat frame. */
 const hostNode = (element: Element): HostNode => ({
+  // A test names a native view that is none of React Native's by `data-native-tag`.
+  tagName: element.getAttribute("data-native-tag") ?? "RN:View",
+  get parentElement() {
+    return element.parentElement === null ? null : hostNode(element.parentElement);
+  },
   get children() {
     return [...element.children].map(hostNode);
   },
   get textContent() {
     return element.textContent;
   },
-  getBoundingClientRect: () => domRectOf(windowRects.get(element) ?? frameOf({ width: 0 })),
+  getBoundingClientRect: () => {
+    const { y, ...rect } = windowRects.get(element) ?? frameOf({ width: 0 });
+    return domRectOf({ ...rect, y: y + shiftOf(element) });
+  },
+});
+
+/** How far the view and those around it are shifted down by a `translateY` of their own. */
+function shiftOf(element: Element | null): number {
+  if (element === null) {
+    return 0;
+  }
+  const { transform } = styleOf(element);
+  const moves = Array.isArray(transform) ? transform : [];
+  const own = moves.map((move) => ("translateY" in move ? Number(move.translateY) : 0));
+  return own.reduce((sum, move) => sum + move, 0) + shiftOf(element.parentElement);
+}
+
+type HostSlot = { elementRef: { current: Element | null }; reads: HostReads };
+
+/** A host view that no element draws yet. */
+const createHostSlot = (): HostSlot => {
+  const elementRef = { current: null };
+  return { elementRef, reads: hostReads(elementRef) };
+};
+
+/** What the host view drawn as the current `element` answers. */
+const hostReads = (element: { readonly current: Element | null }): HostReads => ({
+  // Native answers over the bridge, so the frame is read when the answer comes, not at the call.
+  measureInWindow: (callback) => {
+    const timer = setTimeout(() => {
+      pendingMeasures.delete(timer);
+      const rect = element.current === null ? undefined : windowRects.get(element.current);
+      if (rect === undefined) {
+        throw new Error("measureInWindow on a view the test never placed in the window");
+      }
+      callback(rect.x, rect.y, rect.width, rect.height);
+    }, 0);
+    pendingMeasures.add(timer);
+  },
+  windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
+  node: () => (element.current === null ? undefined : hostNode(element.current)),
 });
 
 /** The `div` a host view draws into, tied to its `onLayout` and style, measurable in the window. */
 export function useHostElement(onLayout: Host["onLayout"], style: StyleInput): HostElement {
-  const element = useRef<Element | null>(null);
+  const [{ elementRef, reads }] = useState(createHostSlot);
   const host = hostRef(onLayout, style);
   return {
+    ...reads,
+    reads,
     attach: (node) => {
-      element.current = node;
+      // React takes the `div` from its ref for a moment of each render; a native view stays.
+      if (node !== null) {
+        elementRef.current = node;
+      }
       host(node);
     },
-    // Native answers over the bridge, so the frame is read when the answer comes, not at the call.
-    measureInWindow: (callback) => {
-      const timer = setTimeout(() => {
-        pendingMeasures.delete(timer);
-        const rect = element.current === null ? undefined : windowRects.get(element.current);
-        if (rect === undefined) {
-          throw new Error("measureInWindow on a view the test never placed in the window");
-        }
-        callback(rect.x, rect.y, rect.width, rect.height);
-      }, 0);
-      pendingMeasures.add(timer);
-    },
-    windowRect: () => (element.current === null ? undefined : windowRects.get(element.current)),
-    node: () => (element.current === null ? undefined : hostNode(element.current)),
   };
 }
 
@@ -266,23 +309,30 @@ export function View({
   ref,
 }: ViewProps): ReactElement {
   const host = useHostElement(onLayout, style);
+  const { reads } = host;
+  // As in React Native, a render hands an unchanged ref nothing anew.
   useImperativeHandle(ref, () => {
-    const native = { measureInWindow: host.measureInWindow, windowRect: host.windowRect };
+    const { measureInWindow, windowRect, node } = reads;
+    const native = { measureInWindow, windowRect };
     if (!answersDomReads) {
       return native;
     }
     return {
       ...native,
+      tagName: "RN:View",
+      get parentElement() {
+        return node()?.parentElement ?? null;
+      },
       get children() {
-        return host.node()?.children ?? [];
+        return node()?.children ?? [];
       },
       get textContent() {
-        return host.node()?.textContent ?? "";
+        return node()?.textContent ?? "";
       },
       getBoundingClientRect: () =>
-        host.node()?.getBoundingClientRect() ?? domRectOf(frameOf({ width: 0 })),
+        node()?.getBoundingClientRect() ?? domRectOf(frameOf({ width: 0 })),
     };
-  });
+  }, [reads]);
   return (
     <div
       ref={(node) => {

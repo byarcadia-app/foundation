@@ -7,7 +7,7 @@ import type {
   KeyboardEventData,
 } from "react-native-keyboard-controller";
 
-import { WINDOW, hostRef, useHostElement } from "./react-native.tsx";
+import { View, WINDOW, useHostElement } from "./react-native.tsx";
 import type { LayoutEvent } from "./react-native.tsx";
 import { makeMutable } from "./reanimated.ts";
 import { registerScroller } from "./scrollers.ts";
@@ -29,6 +29,7 @@ export const renderedScrollViews: RenderedScrollView[] = [];
 type ScrollViewProps = RenderedScrollView & {
   children?: ReactNode;
   ref?: Ref<unknown>;
+  innerViewRef?: Ref<unknown>;
   onScroll?: ((event: ScrollEvent) => void) | undefined;
   onLayout?: ((event: LayoutEvent) => void) | undefined;
   onContentSizeChange?: ((width: number, height: number) => void) | undefined;
@@ -49,6 +50,7 @@ export const scrolledTo: ScrollTarget[] = [];
 export function KeyboardAwareScrollView({
   children,
   ref,
+  innerViewRef = null,
   className,
   contentContainerClassName,
   contentContainerStyle,
@@ -88,9 +90,12 @@ export function KeyboardAwareScrollView({
       data-content-inset-adjustment={contentInsetAdjustmentBehavior}
       data-inset-bottom={contentInset?.bottom}
       className={className}>
-      <div ref={hostRef(undefined, contentContainerStyle)} className={contentContainerClassName}>
+      <View
+        ref={innerViewRef}
+        style={contentContainerStyle}
+        className={contentContainerClassName ?? ""}>
         {children}
-      </div>
+      </View>
     </div>
   );
 }

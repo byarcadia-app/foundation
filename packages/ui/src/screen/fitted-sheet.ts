@@ -7,7 +7,7 @@ import { NO_SIDE_INSETS, sheetSideInsets, useKeyboardHeight } from "./side-inset
 import type { SideInsets } from "./side-insets.ts";
 
 /** Where the tallest sheet starts on a device with no top inset, such as iPhone Duo. */
-const TALLEST_SHEET_TOP = 8;
+export const TALLEST_SHEET_TOP = 8;
 
 /** Layouts the insets cause follow each other within frames; a person changes the content slower. */
 const ROUND_MS = 1000;

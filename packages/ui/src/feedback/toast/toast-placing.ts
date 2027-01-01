@@ -2,7 +2,7 @@ import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from
 import type { Context } from "react";
 
 import { createToastPlaces } from "./toast-places.ts";
-import type { ToastPlaces } from "./toast-places.ts";
+import type { ToastPlace, ToastPlaces } from "./toast-places.ts";
 
 /** Between a toast and what it stands over: HeroUI's own distance from the safe area on iOS. */
 export const TOAST_GAP = 6;
@@ -53,16 +53,19 @@ function useIsRouteInFront({ useIsFocused }: ToastPlacing): boolean {
 
 /**
  * Says that this screen ends `bottom` points over the window's bottom edge, for as long as it is in
- * front. `undefined` says nothing, as before a view is measured.
+ * front. `undefined` says nothing, as before a view is measured. `isPinned` marks a view of the app.
  */
-export function useToastPlace(bottom: number | undefined): void {
+export function useToastPlace(bottom: number | undefined, isPinned = false): void {
   const placing = useContext(ToastPlacingContext);
   const isInFront = useIsInFront(placing);
   const { places } = placing;
 
   useLayoutEffect(
-    () => (isInFront && bottom !== undefined ? places.report(bottom + TOAST_GAP) : undefined),
-    [places, isInFront, bottom],
+    () =>
+      isInFront && bottom !== undefined
+        ? places.report({ bottom: bottom + TOAST_GAP, isPinned })
+        : undefined,
+    [places, isInFront, bottom, isPinned],
   );
 }
 
@@ -80,12 +83,29 @@ export function useToastRoom(): number {
  * button over that end, such as a `fab`, lifts the toast.
  */
 export function useToastRoomOver(end?: number): number {
+  const { height, place } = useToastInFront();
+  const lift = end === undefined || place === undefined ? 0 : place.bottom - TOAST_GAP - end;
+
+  return height > 0 ? height + ROOM_GAP + Math.max(lift, 0) : 0;
+}
+
+/**
+ * How far over the window's bottom edge content ends clear of the toast on the screen in front; 0
+ * with none. A toast over a view the app pinned gives 0 too: that view may be part of the content.
+ */
+export function useToastLine(): number {
+  const { height, place } = useToastInFront();
+
+  return height > 0 && place?.isPinned === false ? place.bottom - TOAST_GAP + height + ROOM_GAP : 0;
+}
+
+/** The toast at the bottom of the screen in front: `height` is 0 with none, and on any other screen. */
+function useToastInFront(): { height: number; place: ToastPlace | undefined } {
   const placing = useContext(ToastPlacingContext);
   const isInFront = useIsInFront(placing);
-  const { subscribe, readHeight, readBottom } = placing.places;
+  const { subscribe, readHeight, readPlace } = placing.places;
   const height = useSyncExternalStore(subscribe, readHeight);
-  const place = useSyncExternalStore(subscribe, readBottom);
-  const lift = end === undefined || place === undefined ? 0 : place - TOAST_GAP - end;
+  const place = useSyncExternalStore(subscribe, readPlace);
 
-  return isInFront && height > 0 ? height + ROOM_GAP + Math.max(lift, 0) : 0;
+  return { height: isInFront ? height : 0, place };
 }

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { act, createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, test } from "vite-plus/test";
@@ -42,12 +42,22 @@ function Route({ isFocused, children }: { isFocused: boolean; children: ReactNod
   return <FocusContext value={isFocused}>{children}</FocusContext>;
 }
 
+type LaunchOptions = {
+  /** The home indicator's inset. */
+  bottom?: number;
+  /** Whether iOS draws Liquid Glass, and so floats a sheet. */
+  hasGlass?: boolean;
+};
+
 /** Launches the app and answers how to draw its routes, with one toast up at the bottom. */
-async function launch(props: ToastProps = { focus }) {
-  const app = await launchApp({ insets: { bottom: SAFE_BOTTOM } });
+async function launch(
+  props: ToastProps = { focus },
+  { bottom = SAFE_BOTTOM, hasGlass = true }: LaunchOptions = {},
+) {
+  const app = await launchApp({ insets: { bottom } });
   const modules = {
     haptics: createFakeHaptics(),
-    glassEffect: createFakeGlassEffect(),
+    glassEffect: createFakeGlassEffect({ isComponentAvailable: hasGlass }),
     symbols: createFakeSymbols(),
     router: createFakeRouter(),
     headerShownContext: createContext(false),
@@ -380,6 +390,41 @@ describe("useToastAnchor", () => {
 
     expect(place()).toBe(300 - 236 + SAFE_BOTTOM + GAP);
   });
+
+  test.each([
+    ["fits to its content", { fits: "content" }, SAFE_BOTTOM],
+    ["the content fills", {}, 0],
+  ] as const)(
+    "measures the button again as iOS resizes a sheet that %s",
+    async (_, props, below) => {
+      const { app, show, place } = await launch();
+      const { SheetFrame, useToastAnchor } = app.ui;
+      function Pinned() {
+        return (
+          <app.View {...useToastAnchor()} testID="pinned">
+            {null}
+          </app.View>
+        );
+      }
+      app.setToasts(TOAST);
+      show(
+        <Route isFocused>
+          <SheetFrame {...props} testID="frame">
+            <Pinned />
+          </SheetFrame>
+        </Route>,
+      );
+      const frame = screen.getByTestId("frame");
+      app.placeInWindow(frame, { y: 0, height: 700 });
+      app.placeInWindow(screen.getByTestId("pinned"), { y: 236, height: 48 });
+      app.fireLayout(frame, { height: 700 });
+
+      app.placeInWindow(frame, { y: 0, height: 300 });
+      app.fireLayout(frame, { height: 300 });
+
+      expect(place()).toBe(300 - 236 + below + GAP);
+    },
+  );
 });
 
 describe("the room under a toast", () => {
@@ -427,5 +472,295 @@ describe("the room under a toast", () => {
     expect(roomOf("list")).toBe("136");
     expect(roomOf("own")).toBe("136");
     expect(roomOf("native-scroll-view")).toBe("136");
+  });
+});
+
+type Box = { top: number; bottom: number };
+
+const endingAt = (app: App, overEdge: number, top = 200): Box => ({
+  top,
+  bottom: app.windowSize.height - overEdge,
+});
+
+const between = ({ top, bottom }: Box) => ({ y: top, height: bottom - top });
+
+/**
+ * Lays the content out in a screen as tall as the window, where it stands with no toast, and answers
+ * how far it is lifted.
+ */
+const layContent = (app: App, box: Box, isWrapped = false): (() => number) => {
+  const content = screen.getByTestId("content");
+  const outer = isWrapped ? screen.getByTestId("wrapper") : content;
+  const holder = outer.parentElement;
+  if (holder === null) {
+    throw new Error("no content view");
+  }
+  const { height } = app.windowSize;
+  app.placeInWindow(holder, { y: 0, height });
+  app.placeInWindow(outer, { y: 16, height: height - 82 });
+  app.placeInWindow(content, between(box));
+  return () => {
+    // Of two views around the content, the scroll view or the one that holds it is the one that moves.
+    const moves = [holder, holder.parentElement ?? holder].flatMap((view) => {
+      const { transform } = app.styleOf(view);
+      return Array.isArray(transform) ? transform : [];
+    });
+    const [move] = moves;
+    const moved: unknown = move === undefined ? 0 : Object.values(move)[0];
+    return 0 - Number(moved);
+  };
+};
+
+describe("centred content a toast would cover", () => {
+  /** How far over the window's bottom edge content ends clear of the toast. */
+  const LINE = SAFE_BOTTOM + TOAST.height + 16;
+
+  /** Where content that changed under a toast ends over the edge and starts, and its lift then. */
+  type Grown = { overEdge: number; top?: number; lifted: number };
+
+  type CentredProps = { app: App; scrolls: boolean; isWrapped?: boolean; padding?: "sheet" };
+
+  function Centred({ app, scrolls, isWrapped = false, padding }: CentredProps): ReactNode {
+    const { ScreenLayout } = app.ui;
+    const content = <app.View testID="content">{null}</app.View>;
+    return (
+      <Route isFocused>
+        <ScreenLayout padding={padding ?? "standalone"} {...(scrolls ? {} : { scrolls: false })}>
+          {isWrapped ? <app.View testID="wrapper">{content}</app.View> : content}
+        </ScreenLayout>
+      </Route>
+    );
+  }
+
+  test.each([
+    ["a screen that does not scroll", false, false],
+    ["a screen that scrolls", true, false],
+    ["a wrapper that fills a screen that does not scroll", false, true],
+    ["a wrapper that fills a screen that scrolls", true, true],
+  ])("ends clear of it in %s, and goes back as it leaves", async (_, scrolls, isWrapped) => {
+    const { app, show } = await launch();
+    show(<Centred app={app} scrolls={scrolls} isWrapped={isWrapped} />);
+    const lift = layContent(app, endingAt(app, 80), isWrapped);
+    expect(lift()).toBe(0);
+
+    app.setToasts(TOAST);
+    expect(lift()).toBe(LINE - 80);
+    expect(app.startedAnimations.at(-1)).toMatchObject({ kind: "timing", target: LINE - 80 });
+
+    app.setToasts();
+    expect(lift()).toBe(0);
+  });
+
+  test("moves as far as a taller toast asks, counted from where it stood", async () => {
+    const { app, show } = await launch();
+    show(<Centred app={app} scrolls={false} />);
+    const lift = layContent(app, endingAt(app, 80));
+
+    app.setToasts(TOAST);
+    app.setToasts(TOAST, { placement: "bottom", height: 100 });
+
+    expect(lift()).toBe(LINE + 28 - 80);
+  });
+
+  test.each([
+    ["rises further as it grows under the toast", { overEdge: 50, lifted: LINE - 50 }],
+    ["goes back as it grows to fill the screen", { overEdge: 50, top: 20, lifted: 0 }],
+    ["goes back as it shrinks clear of the toast", { overEdge: 200, lifted: 0 }],
+  ])("%s", async (_, { overEdge, top = 200, lifted }: Grown) => {
+    for (const scrolls of [false, true]) {
+      const { app, show } = await launch();
+      show(<Centred app={app} scrolls={scrolls} />);
+      const lift = layContent(app, endingAt(app, 80));
+      app.setToasts(TOAST);
+
+      layContent(app, endingAt(app, overEdge, top));
+      show(<Centred app={app} scrolls={scrolls} />);
+
+      expect(lift()).toBe(lifted);
+      cleanup();
+    }
+  });
+
+  test.each([
+    ["ends clear of the toast", 200, 200],
+    ["fills the screen", 16, 66],
+    ["leaves less height over it than it needs", 40, 80],
+  ])("stays where it %s", async (_, top, overEdge) => {
+    const { app, show } = await launch();
+    for (const scrolls of [false, true]) {
+      app.setToasts();
+      show(<Centred key={String(scrolls)} app={app} scrolls={scrolls} />);
+      const lift = layContent(app, endingAt(app, overEdge, top));
+
+      app.setToasts(TOAST);
+
+      expect(lift()).toBe(0);
+    }
+  });
+
+  test("stays under a toast that stands over a button pinned in it", async () => {
+    const { app, show, place } = await launch();
+    const { ScreenLayout, useToastAnchor } = app.ui;
+    function Pinned() {
+      return (
+        <app.View {...useToastAnchor()} testID="content">
+          {null}
+        </app.View>
+      );
+    }
+    show(
+      <Route isFocused>
+        <ScreenLayout padding="standalone" scrolls={false}>
+          <Pinned />
+        </ScreenLayout>
+      </Route>,
+    );
+    const lift = layContent(app, endingAt(app, 80, 600));
+    app.fireLayout(screen.getByTestId("content"), { height: 48 });
+
+    app.setToasts(TOAST);
+
+    expect(place()).toBe(app.windowSize.height - 600 + GAP);
+    expect(lift()).toBe(0);
+  });
+});
+
+const SCREEN_HEIGHT = 800;
+const WIDTH = 393;
+
+type SheetProps = { app: App; children: ReactNode; footer?: ReactNode };
+
+/** The views of react-native-screens: the sheet, as iOS sizes it, and what it holds. */
+function Sheet({ app, children, footer }: SheetProps): ReactNode {
+  const { ScreenLayout } = app.ui;
+  return (
+    <Route isFocused>
+      <div data-testid="sheet" data-native-tag="RN:RNSModalScreen">
+        <div data-testid="held" data-native-tag="RN:RNSScreenContentWrapper">
+          <ScreenLayout padding="sheet" scrolls={false} footer={footer} testID="screen">
+            {children}
+          </ScreenLayout>
+        </div>
+      </div>
+    </Route>
+  );
+}
+
+/** iOS lays the sheet out `sheet` tall, with what it holds `held` tall. */
+const laySheet = (app: App, { sheet, held }: { sheet: number; held: number }): void => {
+  const probe = screen.getByTestId("screen").nextElementSibling;
+  if (probe === null) {
+    throw new Error("no view that spans the sheet");
+  }
+  app.placeInWindow(screen.getByTestId("sheet"), { width: WIDTH, height: sheet });
+  app.placeInWindow(screen.getByTestId("held"), { width: WIDTH, height: held });
+  app.placeInWindow(probe, { width: WIDTH, height: held });
+  app.fireLayout(probe, { width: WIDTH, height: held });
+};
+
+/** Opens a sheet with a button pinned 144 pt under its top, and one toast up. */
+async function openPinned(props?: LaunchOptions) {
+  const opened = await launch({ focus }, props);
+  const { app, show } = opened;
+  const { useToastAnchor } = app.ui;
+  function Pinned() {
+    return (
+      <app.View {...useToastAnchor()} testID="pinned">
+        {null}
+      </app.View>
+    );
+  }
+  app.setToasts(TOAST);
+  show(
+    <Sheet app={app}>
+      <Pinned />
+    </Sheet>,
+  );
+  app.placeInWindow(screen.getByTestId("pinned"), { y: 144, height: 50 });
+  return opened;
+}
+
+describe("a toast over the sheet of a ScreenLayout", () => {
+  test("stands over a button pinned in a fitted one, with the inset iOS adds below", async () => {
+    const { app, place } = await openPinned({ hasGlass: false });
+
+    laySheet(app, { sheet: SCREEN_HEIGHT, held: 260 });
+
+    expect(place()).toBe(260 - 144 + SAFE_BOTTOM + GAP);
+  });
+
+  test("with no home indicator it counts from the sheet's own end", async () => {
+    const { app, place } = await openPinned({ hasGlass: false, bottom: 0 });
+
+    laySheet(app, { sheet: SCREEN_HEIGHT, held: 226 });
+
+    expect(place()).toBe(226 - 144 + GAP);
+  });
+
+  test("where iOS floats the sheet, it follows the button as iOS draws it", async () => {
+    const { app, place } = await openPinned();
+
+    laySheet(app, { sheet: SCREEN_HEIGHT, held: 260 });
+
+    const scale = (WIDTH - 16) / WIDTH;
+    expect(place()).toBeCloseTo(8 + (260 - 144 + SAFE_BOTTOM) * scale + GAP, 6);
+  });
+
+  test("a sheet iOS docks near its tallest counts with no float", async () => {
+    const { app, place } = await openPinned();
+    const held = app.windowSize.height - 8 - SAFE_BOTTOM - 10;
+
+    laySheet(app, { sheet: held + SAFE_BOTTOM, held });
+
+    expect(place()).toBe(held - 144 + SAFE_BOTTOM + GAP);
+  });
+
+  test("stays fitted as its content grows to where the sheet ended", async () => {
+    const { app, place } = await openPinned({ hasGlass: false });
+
+    laySheet(app, { sheet: SCREEN_HEIGHT, held: 226 });
+    laySheet(app, { sheet: 260, held: 260 });
+
+    expect(place()).toBe(260 - 144 + SAFE_BOTTOM + GAP);
+  });
+
+  test("one that fills its detent counts to the window's edge, again as iOS resizes it", async () => {
+    const { app, place } = await openPinned();
+    laySheet(app, { sheet: SCREEN_HEIGHT, held: SCREEN_HEIGHT });
+
+    laySheet(app, { sheet: 500, held: 500 });
+
+    expect(place()).toBe(500 - 144 + GAP);
+  });
+
+  test("stands over the footer of a fitted one", async () => {
+    const { app, show, place } = await launch({ focus }, { hasGlass: false });
+    app.setToasts(TOAST);
+    show(
+      <Sheet app={app} footer={<i data-testid="save" />}>
+        {null}
+      </Sheet>,
+    );
+
+    laySheet(app, { sheet: 294, held: 260 });
+    layFooter(app, "save", 100);
+
+    expect(place()).toBe(100 + SAFE_BOTTOM + GAP);
+  });
+
+  test("lifts no content of a fitted one, which gives the sheet its height", async () => {
+    const { app, show } = await launch();
+    show(
+      <Sheet app={app}>
+        <app.View testID="content">{null}</app.View>
+      </Sheet>,
+    );
+    laySheet(app, { sheet: 294, held: 260 });
+    const lift = layContent(app, { top: 120, bottom: 230 });
+    app.placeInWindow(screen.getByTestId("screen"), { height: 260 });
+
+    app.setToasts(TOAST);
+
+    expect(lift()).toBe(0);
   });
 });
