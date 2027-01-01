@@ -39,6 +39,34 @@ The union is the app's own list of what can fail, and each report's only tag. Ke
 - The root layout's `ErrorBoundary`, an Expo Router export that renders in place of the layout,
   reports with an operation of its own, such as `render`.
 
+## A failed read
+
+A read that fails is reported once for each new error, under an operation of the app's list, such as
+`remarks.read`. The Starter holds `useReportedError(error, operation)` in
+`src/infra/error-reporting/`, over its own `captureException`: the Package has no hook.
+
+```tsx
+// src/modules/remarks/remarks-list.tsx
+import { useReportedError } from "@/infra/error-reporting";
+
+const remarks = useRemarks(search);
+useReportedError(remarks.error, "remarks.read");
+```
+
+- A query holds one `Error` until it reads again, and a new failure is a new `Error`. The hook
+  reports each `Error` once, however often the screen renders or how many places pass it.
+- Several reads each get their own call and their own operation, so a search by tag finds the read.
+- An app without the hook reports from an effect of its own, and takes care that a render does not
+  report the same error again:
+
+```ts
+useEffect(() => {
+  if (error !== null) {
+    captureException(error, { operation: "remarks.read" });
+  }
+}, [error]);
+```
+
 ## Turn errors into messages
 
 `captureException` reports and shows nothing; the person sees only what the app renders. Decide per

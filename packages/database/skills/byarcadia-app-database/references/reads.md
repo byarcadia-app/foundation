@@ -80,10 +80,28 @@ A write invalidates what it changed:
   child table. A key over an aggregate, such as a count or a `MAX`, is neither a list nor a
   detail, so every write that moves it names it.
 
-A mutation's `onSuccess` starts its invalidation with `void` and does not return it: a returned
-`invalidateQueries` keeps `isPending` true until every matching query has refetched. Return it only
-when the caller waits for the refetched rows, such as one that awaits `mutateAsync` and then reads
-them.
+A write goes through `useWrite(write, keys)`: it runs `write` with the variables of `mutate`, and
+once it has landed it makes every read under each of `keys` again. The Starter holds it in
+`src/db/hooks/use-write.ts`, and the Package has none. Its `onSuccess` starts the invalidation with
+`void` and does not return it: a returned `invalidateQueries` keeps `isPending` true until every
+matching query has refetched.
+
+```ts
+// src/db/hooks/use-delete-list.ts
+import { db } from "../client";
+import { deleteList } from "../queries/lists";
+import { itemKeys, listKeys } from "./query-keys";
+import { useWrite } from "./use-write";
+
+export function useDeleteList() {
+  // The schema's `onDelete: "cascade"` deleted the list's items, so both tables are named.
+  return useWrite((id: number) => deleteList(db, id), [listKeys.all, itemKeys.all]);
+}
+```
+
+An app without `useWrite` writes the mutation itself, with the same `onSuccess`. Return the
+invalidation only when the caller waits for the refetched rows, such as one that awaits
+`mutateAsync` and then reads them.
 
 ```ts
 // src/db/hooks/use-delete-list.ts
