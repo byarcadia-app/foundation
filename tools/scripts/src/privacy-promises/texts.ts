@@ -48,15 +48,16 @@ export function textsOf(value: Values): Text[] {
 }
 
 const HEADING = /^#{1,6}\s+(.*?)\s*#*$/;
-// A list item, a quote or a table row starts a text of its own; any other line goes on with the last.
-const STARTS = /^\s*(?:[-*+•]\s|\d+[.)]\s|>|\|)/;
+// A list item starts a text of its own; any other line goes on with the last.
+const STARTS = /^\s*(?:[-*+•]|\d+[.)])\s/;
 
 /** Every paragraph, heading, list item and table cell of `markdown`, its wrapped lines joined. */
 export function textsOfMarkdown(markdown: string): Text[] {
   const texts: Text[] = [];
   let heading = "";
   let open: Text | undefined;
-  for (const [index, raw] of markdown.split(/\r?\n/).entries()) {
+  for (const [index, quoted] of markdown.split(/\r?\n/).entries()) {
+    const raw = quoted.replace(/^\s*(?:>\s?)+/, "");
     const line = index + 1;
     const title = HEADING.exec(raw)?.[1];
     if (title !== undefined) {
@@ -79,18 +80,36 @@ export function textsOfMarkdown(markdown: string): Text[] {
   return texts;
 }
 
-const QUOTED = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|` + "`(?:[^`\\\\]|\\\\.)*`";
-const NAMED = new RegExp(
-  String.raw`(?:([\w$]+)|["']([\w.-]+)["'])\s*[:=]\s*((?:${QUOTED})(?:\s*\+\s*(?:${QUOTED}))*)`,
-  "g",
-);
+const TOKEN =
+  /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?<string>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\[\s\S])*`)|(?<word>[\w$]+)|(?<mark>[^\s\w$()])/g;
 
-/** Every string `source`, the code of an app config, gives a property or a constant, by its name. */
+/** Every string in `source`, the code of an app config, under the property or constant it goes to. */
 export function textsOfCode(source: string): Text[] {
-  return [...source.matchAll(NAMED)].map(([, bare, quoted, value = ""]) => ({
-    key: bare ?? quoted ?? "",
-    text: [...value.matchAll(new RegExp(QUOTED, "g"))]
-      .map(([literal]) => literal.slice(1, -1).replaceAll(/\\(["'`\\])/g, "$1"))
-      .join(""),
-  }));
+  const tokens = [...source.matchAll(TOKEN)].flatMap(({ 0: raw, groups }) =>
+    groups?.string === undefined && groups?.word === undefined && groups?.mark === undefined
+      ? []
+      : [{ raw, quoted: groups.string !== undefined, mark: groups.mark !== undefined }],
+  );
+  const texts: Text[] = [];
+  let key = "";
+  for (const [index, { raw, quoted, mark }] of tokens.entries()) {
+    const before = tokens[index - 1]?.raw;
+    const after = tokens[index + 1]?.raw;
+    const value = quoted ? raw.slice(1, -1).replaceAll(/\\(["'`\\])/g, "$1") : raw;
+    // In `a ? "b" : "c"` the string before the colon is a value, and in `const a: string =` the
+    // word before the equals sign is a type.
+    const named =
+      (after === ":" && before !== "?") || (after === "=" && before !== ":") || before === "const";
+    if (!mark && named) {
+      key = value;
+    } else if (quoted) {
+      const last = texts.at(-1);
+      if (last !== undefined && before === "+" && tokens[index - 2]?.quoted === true) {
+        last.text += value;
+      } else {
+        texts.push({ key, text: value });
+      }
+    }
+  }
+  return texts;
 }

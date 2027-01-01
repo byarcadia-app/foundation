@@ -18,6 +18,9 @@ test("joins the wrapped lines of a markdown text and keeps its heading and first
     "- One",
     "  more",
     "- Two",
+    "",
+    "> Quoted",
+    "> lines",
     "| a | b |",
   ];
   expect(textsOfMarkdown(markdown.join("\n"))).toEqual([
@@ -25,8 +28,9 @@ test("joins the wrapped lines of a markdown text and keeps its heading and first
     { key: "Notes", text: "Recipes stay on the device.", line: 3 },
     { key: "Notes", text: "- One more", line: 5 },
     { key: "Notes", text: "- Two", line: 7 },
-    { key: "Notes", text: "a", line: 8 },
-    { key: "Notes", text: "b", line: 8 },
+    { key: "Notes", text: "Quoted lines", line: 9 },
+    { key: "Notes", text: "a", line: 11 },
+    { key: "Notes", text: "b", line: 11 },
   ]);
 });
 
@@ -36,9 +40,17 @@ test("reads the strings an app config gives a property or a constant", () => {
     export default { ios: { infoPlist: { "NSCameraUsageDescription": CAMERA } },
       plugins: [["expo-camera", { microphonePermission:
         "Records sound. " +
-        "It stays here." }]] };`;
+        "It stays here." }]],
+      // camera: "An old text"
+      photos: dev ? "Dev" : ("Photos"), name: /* shown */ "Example" };
+    const TITLE: string = "Title";`;
   expect(textsOfCode(source)).toEqual([
     { key: "CAMERA", text: "The app's camera" },
+    { key: "plugins", text: "expo-camera" },
     { key: "microphonePermission", text: "Records sound. It stays here." },
+    { key: "photos", text: "Dev" },
+    { key: "photos", text: "Photos" },
+    { key: "name", text: "Example" },
+    { key: "TITLE", text: "Title" },
   ]);
 });

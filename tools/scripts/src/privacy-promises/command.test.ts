@@ -48,6 +48,7 @@ describe("bascripts privacy-promises", () => {
 
   test.each([
     ["src/localization/de/recipes.json", { a: "Rezepte bleiben auf diesem iPhone." }, "a"],
+    ["src/localization/en/ui.json", { a: PROMISE }, "a"],
     ["src/localization/ios/pl.json", { a: "Przepisy zostają na tym iPhonie." }, "a"],
     ["store/listing/app-info/en-US.json", { subtitle: PROMISE }, "subtitle"],
     [
@@ -92,7 +93,7 @@ describe("bascripts privacy-promises", () => {
     const root = appWith("Done");
     write(root, "src/localization/es/translation.json", JSON.stringify({ a: "Hecho" }));
     const { status, stdout } = check(root);
-    expect(stdout).toContain("no phrases for es, whose texts it skips");
+    expect(stdout).toContain("no phrases for es: review those texts by hand");
     expect(status).toBe(0);
   });
 

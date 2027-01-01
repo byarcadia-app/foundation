@@ -53,13 +53,17 @@ function filesIn(root: string, dir: string, extension: string): string[] {
     .sort();
 }
 
-/** The language code the path of a text file names last, such as `de` in `app-info/de-DE.json`. */
+/**
+ * The language the path of a text file names, such as `de` in `app-info/de-DE.json`. A two-letter
+ * name can also be a topic, as in `en/ui.json`, so a language with phrases comes before another.
+ */
 function codeOf(file: string): string | undefined {
-  return file
+  const codes = file
     .replace(/\.json$/, "")
     .split("/")
-    .findLast((part) => /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/.test(part))
-    ?.slice(0, 2);
+    .filter((part) => /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/.test(part))
+    .map((part) => part.slice(0, 2));
+  return codes.findLast(isLanguage) ?? codes[0];
 }
 
 type Source = { file: string; texts: Text[]; code?: string | undefined };
@@ -124,16 +128,16 @@ export function privacyPromisesCheck(root: string): number {
   const exceptions = readExceptions(root);
   const sources = sourcesOf(root);
   const used = new Set<Exception>();
-  const unread = new Set<string>();
+  const unknown = new Set<string>();
   const problems: string[] = [];
 
   for (const { file, texts, code } of sources) {
-    if (code !== undefined && !isLanguage(code)) {
-      unread.add(code);
-      continue;
+    const language = code !== undefined && isLanguage(code) ? code : undefined;
+    if (code !== undefined && language === undefined) {
+      unknown.add(code);
     }
     for (const { key, text, line } of texts) {
-      for (const { sentence, holds } of privacyPromises(text, code)) {
+      for (const { sentence, holds } of privacyPromises(text, language)) {
         const covering = exceptions.filter(
           (exception) =>
             exception.file === file &&
@@ -157,8 +161,10 @@ export function privacyPromisesCheck(root: string): number {
       `${EXCEPTIONS}: no promise in ${exception.file} ${exception.key} says "${exception.sentence}": take the exception out`,
     );
   }
-  if (unread.size > 0) {
-    console.log(`privacy-promises: no phrases for ${[...unread].join(", ")}, whose texts it skips`);
+  if (unknown.size > 0) {
+    console.log(
+      `privacy-promises: no phrases for ${[...unknown].join(", ")}: review those texts by hand`,
+    );
   }
   if (problems.length === 0) {
     console.log(

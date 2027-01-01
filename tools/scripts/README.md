@@ -35,7 +35,6 @@ pnpm add -D -E @byarcadia-app/scripts
     "generate:types": "bascripts types",
     "acknowledgements": "bascripts licences",
     "acknowledgements:check": "bascripts licences --check",
-    "privacy:check": "bascripts privacy-promises",
     "store:listing": "bascripts store listing",
     "store:shots-sync": "bascripts store shots",
     "store:pricing": "bascripts store pricing",
@@ -241,8 +240,8 @@ German and Polish. It reads, from the app's root:
 
 A place the app does not have is passed over, but an app with no translations fails. The language
 comes from the path, such as `de` in `app-info/de-DE.json`. A text whose path names none, such as a
-review note, is held to the phrases of all three. The command names a language it has no phrases for
-and skips its texts.
+review note, is held to the phrases of all three. The command names a language it has no phrases for,
+whose texts a person has to review.
 
 It is one step of an app's Gate, and takes no argument:
 

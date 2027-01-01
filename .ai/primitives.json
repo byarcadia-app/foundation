@@ -1578,7 +1578,7 @@
       "id": "scripts-tool",
       "name": "scripts Tool",
       "group": "scripts",
-      "summary": "The bascripts bin: mcp setup, skills sync, types, simulator, licences, privacy-promises and store, their fakes, manifest and build",
+      "summary": "The bascripts bin: mcp setup, skills sync, types, simulator, licences, privacy-promises and store, and its build",
       "code": ["tools/scripts"],
       "docs": [
         "tools/scripts/README.md#setup",
