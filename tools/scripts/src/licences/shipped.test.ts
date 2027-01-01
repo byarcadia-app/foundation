@@ -63,6 +63,6 @@ describe("nativePackages", () => {
   });
 
   test("fails on an output of another shape", () => {
-    expect(() => nativePackages(() => "{}", tree)).toThrow();
+    expect(() => nativePackages(() => "{}", tree)).toThrow('"modules"');
   });
 });

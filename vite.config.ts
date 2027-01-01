@@ -116,16 +116,6 @@ export default defineConfig({
     overrides: [
       ...siblingImportOverrides,
       {
-        // Each holds a `toThrow()` that names no message.
-        files: [
-          "packages/database/src/wipe/wipe-database.test.ts",
-          "tools/scripts/src/licences/shipped.test.ts",
-        ],
-        rules: {
-          "vitest/require-to-throw-message": "off",
-        },
-      },
-      {
         // A Tool runs in Node, which has `toSorted`.
         files: ["tools/**"],
         rules: {
