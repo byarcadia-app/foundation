@@ -797,7 +797,7 @@
       "id": "database-create",
       "name": "createDatabase and Db",
       "group": "database",
-      "summary": "Turns on foreign keys and WAL, returns the Drizzle database; with fileSize, refuses a WAL without its file",
+      "summary": "Foreign keys and WAL on, Drizzle returned; Db types queries; fileSize guards a WAL without its file",
       "code": ["packages/database/src/database"],
       "docs": [
         "packages/database/README.md#setup",
