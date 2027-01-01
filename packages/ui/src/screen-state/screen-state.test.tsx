@@ -132,7 +132,7 @@ describe("ScreenState", () => {
 
     const scroll = screen.getByTestId("native-scroll-view");
     expect(scroll.classList).toContain("bg-surface");
-    const content = scroll.firstElementChild;
+    const content = scroll.firstElementChild?.firstElementChild;
     expect(content?.classList).toContain("justify-start");
     expect(content?.classList).not.toContain("justify-center");
 

@@ -22,4 +22,7 @@ The place moves a view inside HeroUI's `contentWrapper`. A new `toast` config wo
 - `ui` sees no view the app pins by itself, so such a view calls `useToastAnchor`.
 - `ui` reads the height of a toast from HeroUI's view tree, so a HeroUI bump that changes the tree needs a look at the room under a toast.
 - `ui` looks for centred content through a wrapper by React Native's own tag, `RN:View`, so a React Native bump needs a look at content in a wrapper under a toast.
+- `ScreenState` clears a toast by itself, since a screen cannot tell which part of a scroll view that
+  fills it has to be seen. It finds the scroll views around it by React Native's tag, `…ScrollView`, so
+  a React Native bump needs a look at a state under a toast.
 - `ui` tells a sheet that iOS fits to its content by react-native-screens' view around it, and knows how iOS floats such a sheet from measurements, so a bump of react-native-screens or a new iOS needs a look at a toast over a button pinned in one.

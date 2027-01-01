@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
-import type { RefObject } from "react";
+import { createContext, useLayoutEffect, useMemo, useRef } from "react";
+import type { Context, RefObject } from "react";
 import { useWindowDimensions } from "react-native";
 import type { ViewInstance, ViewStyle } from "react-native";
 import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import type { AnimatedStyle } from "react-native-reanimated";
+import type { AnimatedStyle, SharedValue } from "react-native-reanimated";
 
 import { MOVE_MS } from "#src/feedback/toast/toast-lift.tsx";
 import { useToastLine } from "#src/feedback/toast/toast-placing.ts";
@@ -32,7 +32,7 @@ function contentIn(view: ContentView, start: number): ContentView[] {
  * The extent of the content, or `undefined` with none. A lift moves both it and the view it is counted
  * from, so it holds at any moment: React Native counts a shift of a scroll view twice in what it holds.
  */
-function extentOf(view: ViewInstance | null, room: number): Extent | undefined {
+export function extentOf(view: ViewInstance | null, room: number): Extent | undefined {
   const box = boxOf(view);
   if (view === null || box === null) {
     return undefined;
@@ -46,6 +46,19 @@ function extentOf(view: ViewInstance | null, room: number): Extent | undefined {
       };
 }
 
+/** What a part of a screen that clears a toast by itself counts of the screen around it. */
+export type ScreenRise = {
+  /** How far the screen lifts all its content; `null` outside a `ScreenLayout`. */
+  lift: SharedValue<number> | null;
+  /** What covers the screen's top edge, in points, such as a floating header. */
+  cover: number;
+};
+
+export const ScreenRiseContext: Context<ScreenRise> = createContext<ScreenRise>({
+  lift: null,
+  cover: 0,
+});
+
 type ClearOfToastOptions = {
   /** Where the screen ends in the window; `null` for the window's own bottom edge. */
   sheet: SheetEnd["view"] | null;
@@ -53,6 +66,8 @@ type ClearOfToastOptions = {
   room: number;
   /** Whether the content stays, as a pager's does, whose pages move on their own. */
   isStill: boolean;
+  /** The height of a native header, which iOS may lay over the content. */
+  nativeHeader: number;
 };
 
 type ClearOfToast = {
@@ -60,13 +75,20 @@ type ClearOfToast = {
   contentRef: RefObject<ViewInstance | null>;
   /** For that view, or for the scroll view around it. */
   liftStyle: AnimatedStyle<ViewStyle>;
+  /** For `ScreenRiseContext`, around the content. */
+  screenRise: ScreenRise;
 };
 
 /**
  * Lifts content that a toast would cover until it ends clear of the toast, where the screen has the
  * height over it, and lets it back as the toast leaves. Content that fills the screen stays.
  */
-export function useClearOfToast({ sheet, room, isStill }: ClearOfToastOptions): ClearOfToast {
+export function useClearOfToast({
+  sheet,
+  room,
+  isStill,
+  nativeHeader,
+}: ClearOfToastOptions): ClearOfToast {
   const line = useToastLine();
   const { height: windowHeight } = useWindowDimensions();
   const contentRef = useRef<ViewInstance>(null);
@@ -99,5 +121,8 @@ export function useClearOfToast({ sheet, room, isStill }: ClearOfToastOptions): 
   // it sets on such a view: the scroll view itself moves.
   const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.get() }] }));
 
-  return { contentRef, liftStyle };
+  const cover = Math.max(room, nativeHeader);
+  const screenRise = useMemo<ScreenRise>(() => ({ lift, cover }), [lift, cover]);
+
+  return { contentRef, liftStyle, screenRise };
 }

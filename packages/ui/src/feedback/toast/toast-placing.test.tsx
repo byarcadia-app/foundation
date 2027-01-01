@@ -764,3 +764,177 @@ describe("a toast over the sheet of a ScreenLayout", () => {
     expect(lift()).toBe(0);
   });
 });
+
+const stateIn = (app: App): ReactNode => (
+  <app.ui.ScreenState>
+    <app.View testID="button">{null}</app.View>
+  </app.ui.ScreenState>
+);
+
+describe("the parts of a ScreenState a toast would cover", () => {
+  /** How far over the window's bottom edge the parts end clear of the toast. */
+  const LINE = SAFE_BOTTOM + TOAST.height + 16;
+
+  type StateBoxes = {
+    app: App;
+    /** The state's scroll view. */
+    frame: Box;
+    /** Where the last part ends with no toast, and the first one starts. */
+    button: Box;
+    /** How tall the parts and their padding are, where that is more than the scroll view. */
+    content?: number;
+    /** How far under the scroll view's top its content rests. */
+    inset?: number;
+  };
+
+  /** Lays the state out and answers how far its parts rise inside it. */
+  const layState = ({ app, frame, button, content, inset = 0 }: StateBoxes): (() => number) => {
+    const part = screen.getByTestId("button");
+    const parts = part.parentElement;
+    const state = parts?.closest("[data-testid='native-scroll-view']");
+    if (!(parts instanceof HTMLElement) || !(state instanceof HTMLElement)) {
+      throw new Error("no state");
+    }
+    app.placeInWindow(state, between(frame));
+    const held = {
+      y: frame.top + inset,
+      height: Math.max(content ?? 0, frame.bottom - frame.top),
+    };
+    app.placeInWindow(parts.parentElement ?? parts, held);
+    app.placeInWindow(parts, held);
+    app.placeInWindow(part, between(button));
+    return () => {
+      const { transform } = app.styleOf(parts);
+      const [move]: unknown[] = Array.isArray(transform) ? transform : [];
+      return move instanceof Object ? 0 - Number(Object.values(move)[0]) : 0;
+    };
+  };
+
+  type Scrolls = true | false | "child";
+
+  const screenOf = (app: App, scrolls: Scrolls, state: ReactNode = stateIn(app)): ReactNode => (
+    <Route isFocused>
+      <app.ui.ScreenLayout padding="standalone" {...(scrolls === true ? {} : { scrolls })}>
+        {state}
+      </app.ui.ScreenLayout>
+    </Route>
+  );
+
+  test.each<[string, Scrolls]>([
+    ["a screen that does not scroll", false],
+    ["a screen that scrolls", true],
+    ['a screen with scrolls="child"', "child"],
+  ])("rise clear of it in %s, and go back as it leaves", async (_, scrolls) => {
+    const { app, show } = await launch();
+    show(screenOf(app, scrolls));
+    const frame = endingAt(app, 0, 0);
+    const rise = layState({ app, frame, button: endingAt(app, 80) });
+    expect(rise()).toBe(0);
+
+    app.setToasts(TOAST);
+    expect(rise()).toBe(LINE - 80);
+    expect(roomOf("native-scroll-view")).toBeUndefined();
+    expect(app.startedAnimations.at(-1)).toMatchObject({ kind: "timing", target: LINE - 80 });
+
+    app.setToasts();
+    expect(rise()).toBe(0);
+  });
+
+  test("rise as a state comes under a toast that is up, as when the last row is deleted", async () => {
+    const { app, show } = await launch();
+    app.setToasts(TOAST);
+    show(screenOf(app, "child"));
+    const rise = layState({ app, frame: endingAt(app, 0, 0), button: endingAt(app, 80) });
+
+    const parts = screen.getByTestId("button").parentElement;
+    if (parts === null) {
+      throw new Error("no parts");
+    }
+    act(() => {
+      app.fireLayout(parts, {});
+    });
+
+    expect(rise()).toBe(LINE - 80);
+  });
+
+  test("rise from where they rest under an inset iOS adds over them", async () => {
+    const { app, show } = await launch();
+    show(screenOf(app, "child"));
+    const frame = endingAt(app, 0, 0);
+    const rise = layState({ app, frame, button: endingAt(app, 80), inset: 62 });
+
+    app.setToasts(TOAST);
+
+    expect(rise()).toBe(LINE - 80);
+  });
+
+  test("stay where they end clear of the toast", async () => {
+    const { app, show } = await launch();
+    show(screenOf(app, "child"));
+    const rise = layState({ app, frame: endingAt(app, 0, 0), button: endingAt(app, 200) });
+
+    app.setToasts(TOAST);
+
+    expect(rise()).toBe(0);
+    expect(roomOf("native-scroll-view")).toBeUndefined();
+  });
+
+  test.each<[string, Scrolls, string | undefined]>([
+    [
+      "the state scrolls them clear with nothing around it that scrolls",
+      "child",
+      String(LINE - 30),
+    ],
+    ["the scroll view around the state does", true, undefined],
+  ])("taller than the room left, %s", async (_, scrolls, room) => {
+    const { app, show } = await launch();
+    const list = <div data-native-tag="RN:RCTScrollView">{stateIn(app)}</div>;
+    show(screenOf(app, scrolls, scrolls === true ? list : undefined));
+    const rise = layState({
+      app,
+      frame: endingAt(app, 0, 0),
+      button: endingAt(app, 30, 24),
+    });
+
+    app.setToasts(TOAST);
+    expect(rise()).toBe(0);
+    expect(roomOf("native-scroll-view")).toBe(room);
+
+    app.setToasts();
+    expect(roomOf("native-scroll-view")).toBeUndefined();
+  });
+
+  test("taller than the state, they scroll clear on top of the inset iOS adds", async () => {
+    const { app, show } = await launch();
+    show(screenOf(app, "child"));
+    const { height } = app.windowSize;
+    layState({
+      app,
+      frame: endingAt(app, 0, 0),
+      button: { top: 24, bottom: height + 76 },
+      content: height + 100,
+    });
+
+    app.setToasts(TOAST);
+
+    expect(roomOf("native-scroll-view")).toBe(String(LINE - 24 - SAFE_BOTTOM));
+  });
+
+  test("rise no further than the screen already lifts them", async () => {
+    const { app, show } = await launch();
+    show(screenOf(app, false));
+    const frame = endingAt(app, 60, 300);
+    const rise = layState({ app, frame, button: endingAt(app, 84, 324) });
+    const held = screen.getByTestId("native-scroll-view").parentElement;
+    if (held === null) {
+      throw new Error("no content view");
+    }
+    app.placeInWindow(held, { y: 0, height: app.windowSize.height });
+
+    app.setToasts(TOAST);
+
+    // The screen lifts the state until its end is clear, which is more than its last part needs.
+    expect(app.styleOf(held).transform).toEqual([{ translateY: 60 - LINE }]);
+    expect(rise()).toBe(0);
+  });
+});

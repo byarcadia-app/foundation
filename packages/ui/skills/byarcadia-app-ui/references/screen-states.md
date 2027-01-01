@@ -62,7 +62,9 @@ Each part is optional and takes the app's `className`, merged over ui's own as
 - VoiceOver skips the drawing and everything in it, so what a drawing says goes into the title or
   the description too.
 - It paints no background, so the screen's or the sheet's colour shows through.
-- It reads no provider.
+- While a toast is up, its button stays clear of it
+  ([A ScreenState under a toast](providers.md#a-screenstate-under-a-toast)).
+- It needs no provider.
 
 ### A whole screen
 

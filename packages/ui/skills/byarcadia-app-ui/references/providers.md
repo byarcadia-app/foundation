@@ -149,6 +149,7 @@ While a bottom toast is up, the screen in front makes room for the tallest one:
 | of a scrolling `ScreenLayout`, taller than the screen             | stays, and its last row scrolls clear                                          |
 | of a `ScreenLayout` with `scrolls={false}`, as tall as the screen | stays, under the toast                                                         |
 | of a `ScreenLayout` with `scrolls="child"`                        | scrolls clear by the `contentInset` of [`useScreenScroll()`](screen-layout.md) |
+| of a `ScreenState`, on a screen, in a list or on a page           | rises inside the state, or [scrolls clear](#a-screenstate-under-a-toast)       |
 | of a `ScreenLayout` with `padding="pager"`                        | stays, and a page's own scroll view takes `useToastRoom()`                     |
 | of a `ScreenLayout` in a sheet that iOS fits to it                | stays, since it gives the sheet its height                                     |
 | of a `fits="content"` `SheetFrame`                                | stays, and scrolls clear                                                       |
@@ -162,6 +163,20 @@ the screen. Of several children, one that fills the screen keeps them all in pla
 The content is measured as the toast comes and each time the screen renders, so a child that grows by
 its own state while a toast is up moves with the next render. A button pinned at the end of content
 that fills the screen takes `useToastAnchor`.
+
+#### A ScreenState under a toast
+
+A [`ScreenState`](screen-states.md#screenstate) keeps its button clear of a toast by itself, with any
+`scrolls`, as a list's `ListEmptyComponent` and on a page of a `SwipePager`: the app adds no code and
+no padding. Its parts rise until they end clear, 10 pt over the toast, and go back as the toast goes.
+One that comes while a toast is up, as when the last row is deleted, does the same.
+
+- The parts rise inside the state's own scroll view, under a floating or a native header. What stands
+  beside the state on the screen stays.
+- Where the state has too little height over its parts, as at large text, they stay and scroll clear:
+  in the state, or in the list, the screen or the fitted sheet that scrolls around it.
+- A screen that already lifts the state, or a padding of the app's own that clears the toast, counts:
+  the parts rise only by what is missing.
 
 A scroll view of the app's own takes its room from `useToastRoom()`, the points to add, 0 with no
 toast:
