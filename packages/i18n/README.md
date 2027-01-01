@@ -63,7 +63,7 @@ export { default } from "./i18n";
 | `polishPluralRule`  | Counts as Polish does.                 | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
 | `SameKeys`          | Tells whether two bundles share keys.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
 | `HasPluralForms`    | Tells whether plural forms are whole.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
-| `softHyphenFaults`  | Names the words that break the rule.   | [Soft hyphens](skills/byarcadia-app-i18n/references/bundle-checks.md)     |
+| `softHyphenFaults`  | Names the words that break the rule.   | [Soft hyphens](skills/byarcadia-app-i18n/references/soft-hyphens.md)      |
 
 ## Errors
 
@@ -77,7 +77,7 @@ names the key.
 
 The `./testing` entry holds `softHyphenFaults`, which names each long word with no soft hyphen and
 each soft hyphen in an exported text, as
-[Long words](skills/byarcadia-app-i18n/references/bundle-checks.md#long-words-at-the-largest-text-sizes)
+[Long words](skills/byarcadia-app-i18n/references/soft-hyphens.md#long-words-at-the-largest-text-sizes)
 shows. It fakes nothing: a test of the translations passes the `init` options to an i18next instance
 of its own, as [Testing](skills/byarcadia-app-i18n/references/languages.md#testing) says.
 

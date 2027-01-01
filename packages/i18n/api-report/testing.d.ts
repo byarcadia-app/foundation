@@ -1,8 +1,8 @@
 /** What the app says of its texts for {@link softHyphenFaults}. */
 type SoftHyphenOptions = {
   /**
-   * The keys of the texts that are printed, exported, shared or saved, which hold no soft hyphen. A
-   * key covers the keys under it and its plural forms.
+   * The keys of the texts that are printed, exported, shared or saved, which hold no soft hyphen,
+   * nor does a text they nest with `$t(key)`. A key covers the keys under it and its plural forms.
    */
   readonly offScreen: readonly string[];
   /** The keys whose words stay whole, such as a tab's label, which shrinks instead. */

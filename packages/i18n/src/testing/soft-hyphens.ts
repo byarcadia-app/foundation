@@ -1,8 +1,8 @@
 /** What the app says of its texts for {@link softHyphenFaults}. */
 export type SoftHyphenOptions = {
   /**
-   * The keys of the texts that are printed, exported, shared or saved, which hold no soft hyphen. A
-   * key covers the keys under it and its plural forms.
+   * The keys of the texts that are printed, exported, shared or saved, which hold no soft hyphen,
+   * nor does a text they nest with `$t(key)`. A key covers the keys under it and its plural forms.
    */
   readonly offScreen: readonly string[];
   /** The keys whose words stay whole, such as a tab's label, which shrinks instead. */
@@ -35,8 +35,14 @@ export type BundleValue =
 
 const SOFT_HYPHEN = "\u00AD";
 
-/** What `t` fills in or reads as markup: `{{value}}`, `$t(key)` and the tags of `Trans`. */
-const NOT_SHOWN = /\{\{.*?\}\}|\$t\(.*?\)|<\/?[\w-]+\s*\/?>/gs;
+/** What ends a word: `{{value}}` and `$t(key)`, which `t` fills in, and a tag such as `<br/>`. */
+const BREAKS = /\{\{.*?\}\}|\$t\(.*?\)|<[\w-]+\s*\/>/gs;
+
+/** A tag of `Trans` around a stretch of text, which may stand inside a word. */
+const WRAPPING_TAG = /<\/?[\w-]+>/g;
+
+/** The key of each text that `$t(key)` nests. */
+const NESTED_KEY = /\$t\(\s*([^\s,)]+)/g;
 
 const PLURAL_SUFFIX = /(?:_ordinal)?_(?:zero|one|two|few|many|other)$/;
 
@@ -47,14 +53,39 @@ function textsOf(held: BundleValue, path: string): [key: string, text: string][]
     );
   }
 
-  return [[path, String(held)]];
+  // A number, a boolean and `null` are no text.
+  return held === String(held) ? [[path, held]] : [];
 }
 
 const covers = (listed: string, key: string): boolean =>
   key === listed || key.startsWith(`${listed}.`) || key.replace(PLURAL_SUFFIX, "") === listed;
 
+const isListed = (list: readonly string[], key: string): boolean =>
+  list.some((listed) => covers(listed, key));
+
+/** A text and each text it nests, which leave the screen with it. */
+function withNested(
+  text: string,
+  texts: readonly (readonly [key: string, text: string])[],
+  seen: ReadonlySet<string> = new Set(),
+): string[] {
+  const nested = [...text.matchAll(NESTED_KEY)].flatMap(([, named = ""]) =>
+    seen.has(named)
+      ? []
+      : texts
+          .filter(([key]) => key === named || key.replace(PLURAL_SUFFIX, "") === named)
+          .flatMap(([, under]) => withNested(under, texts, new Set([...seen, named]))),
+  );
+
+  return [text, ...nested];
+}
+
+/** The runs of letters, which a soft hyphen and U+2011, the hyphen that never breaks, do not end. */
 const wordsOf = (text: string): string[] =>
-  text.replaceAll(NOT_SHOWN, " ").match(/[\p{L}\p{M}\u00AD]+/gu) ?? [];
+  text
+    .replaceAll(BREAKS, " ")
+    .replaceAll(WRAPPING_TAG, "")
+    .match(/[\p{L}\p{M}\u00AD\u2011]+/gu) ?? [];
 
 const lettersOf = (stretch: string): number => stretch.match(/\p{L}/gu)?.length ?? 0;
 
@@ -85,15 +116,21 @@ export function softHyphenFaults(
   const isTooLong = (word: string): boolean =>
     word.split(SOFT_HYPHEN).some((stretch) => lettersOf(stretch) > longest);
 
-  return texts.flatMap(([key, text]) => {
-    const leaves = offScreen.some((listed) => covers(listed, key));
-    if (!leaves && whole.some((listed) => covers(listed, key))) {
+  const faultsOf = (key: string, text: string): SoftHyphenFault[] => {
+    if (isListed(offScreen, key)) {
+      return withNested(text, texts)
+        .flatMap(wordsOf)
+        .filter(holdsSoftHyphen)
+        .map((word) => ({ fault: "soft-hyphen", key, word: spelled(word) }));
+    }
+    if (isListed(whole, key)) {
       return [];
     }
-    const fault = leaves ? "soft-hyphen" : "long-word";
 
     return wordsOf(text)
-      .filter(leaves ? holdsSoftHyphen : isTooLong)
-      .map((word) => ({ fault, key, word: spelled(word) }) as const);
-  });
+      .filter(isTooLong)
+      .map((word) => ({ fault: "long-word", key, word: spelled(word) }));
+  };
+
+  return texts.flatMap(([key, text]) => faultsOf(key, text));
 }

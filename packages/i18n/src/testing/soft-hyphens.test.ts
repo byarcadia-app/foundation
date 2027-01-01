@@ -41,6 +41,24 @@ describe("softHyphenFaults on a text that leaves the screen", () => {
     ]);
   });
 
+  it("names a soft hyphen of a text it nests, however deep", () => {
+    const bundle = {
+      home: { title: "Öffnungs\u00ADzeiten" },
+      common: { heading_one: "$t(home.title)" },
+      export: { title: '$t(common.heading, { "count": 1 }):' },
+    };
+
+    expect(softHyphenFaults(bundle, { offScreen: ["export"] })).toEqual([
+      { fault: "soft-hyphen", key: "export.title", word: "Öffnungs\\u00adzeiten" },
+    ]);
+  });
+
+  it("ends on a text that nests itself", () => {
+    const bundle = { export: { title: "$t(export.title)" } };
+
+    expect(softHyphenFaults(bundle, { offScreen: ["export"] })).toEqual([]);
+  });
+
   it("asks no soft hyphen of a long word in it", () => {
     const bundle = { export: { pdf: { title: "Öffnungszeiten" } } };
 
@@ -74,7 +92,29 @@ describe("softHyphenFaults and what is no word of the text", () => {
   });
 
   it("passes over a value that is no text", () => {
-    expect(softHyphenFaults({ count: 3, empty: null }, { offScreen: [] })).toEqual([]);
+    const bundle = { count: 3, empty: null, on: true };
+
+    expect(softHyphenFaults(bundle, { offScreen: [], longest: 3 })).toEqual([]);
+  });
+
+  it("reads a word through a tag around a stretch of it", () => {
+    const bundle = { title: "Nutzungs<b>bedingungen</b>" };
+
+    expect(softHyphenFaults(bundle, { offScreen: [] })).toEqual([
+      { fault: "long-word", key: "title", word: "Nutzungsbedingungen" },
+    ]);
+  });
+
+  it("ends a word at a tag that closes itself", () => {
+    expect(softHyphenFaults({ title: "Öffnungs<br />zeiten" }, { offScreen: [] })).toEqual([]);
+  });
+
+  it("reads a word through a hyphen that never breaks", () => {
+    const word = "Adressen\u2011Verwaltung";
+
+    expect(softHyphenFaults({ title: word }, { offScreen: [] })).toEqual([
+      { fault: "long-word", key: "title", word },
+    ]);
   });
 });
 
