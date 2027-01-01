@@ -33,6 +33,7 @@ export const deletion = createDeletion({
   owners: {
     hapticsEnabled: "app",
     colorScheme: "app",
+    databaseSeeded: "app",
     reminder: "person",
     lastBackup: "person",
   },
@@ -172,8 +173,8 @@ export function DeletionGate({ children }: { children: ReactNode }) {
     }
     deletion.run().then(
       () => reloadAppAsync("Delete all data"),
-      (error: unknown) => {
-        captureException(error, { operation: "deleteAllData" });
+      (cause: unknown) => {
+        captureException(cause, { operation: "deleteAllData" });
         setRunning(false);
         showDeletionFailed();
       },

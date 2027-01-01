@@ -132,6 +132,24 @@ import { NoMatches } from "./no-matches";
 import { NoRemarks } from "./no-remarks";
 import { Remarks } from "./remarks";
 
+function RemarksFailed({ retry }: { retry: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <ScreenState>
+      <ScreenState.Title>{t("remarks.failed.title")}</ScreenState.Title>
+      <ScreenState.Actions>
+        <Button onPress={retry}>
+          <Button.Label>{t("common.tryAgain")}</Button.Label>
+        </Button>
+      </ScreenState.Actions>
+    </ScreenState>
+  );
+}
+
+// At module scope: lint refuses a prop that draws elements inside the component.
+const remarksFailed = (retry: () => void) => <RemarksFailed retry={retry} />;
+
 export function RemarksList({ search }: { search: string }) {
   const { t } = useTranslation();
   const remarks = useRemarks(search);
@@ -147,16 +165,7 @@ export function RemarksList({ search }: { search: string }) {
         </View>
       }
       empty={search === "" ? <NoRemarks /> : <NoMatches />}
-      failed={(retry) => (
-        <ScreenState>
-          <ScreenState.Title>{t("remarks.failed.title")}</ScreenState.Title>
-          <ScreenState.Actions>
-            <Button onPress={retry}>
-              <Button.Label>{t("common.tryAgain")}</Button.Label>
-            </Button>
-          </ScreenState.Actions>
-        </ScreenState>
-      )}
+      failed={remarksFailed}
       refreshFailedNotice={t("common.refreshFailed")}>
       {(rows) => <Remarks rows={rows} />}
     </QueryScreenState>
@@ -233,6 +242,10 @@ function UnderTheBar({ children }: { children: ReactNode }) {
   return <Animated.ScrollView {...scroll}>{children}</Animated.ScrollView>;
 }
 
+const failedUnderTheBar = (retry: () => void) => (
+  <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>
+);
+
 export function AllRemarks() {
   const scroll = useScreenScroll();
   const remarks = useRemarks("");
@@ -242,14 +255,14 @@ export function AllRemarks() {
       {...remarksForms}
       isEmpty={() => false}
       loading={<UnderTheBar>{remarksForms.loading}</UnderTheBar>}
-      failed={(retry) => <UnderTheBar>{remarksForms.failed(retry)}</UnderTheBar>}
+      failed={failedUnderTheBar}
       query={remarks}
       noticePlacement="content">
       {(rows, notice) => (
         <Animated.FlatList
           data={rows}
           renderItem={renderRemark}
-          ListHeaderComponent={notice}
+          ListHeaderComponent={notice ?? undefined}
           ListEmptyComponent={remarksForms.empty}
           {...scroll}
         />
