@@ -13,13 +13,17 @@ or "Copy now", ask whether to keep a copy, or leave rows out of a copy.
 - [emptyTables and leaveOut](#emptytables-and-leaveout)
 - [prepare](#prepare)
 - [isBusy, isEmpty and newestAt](#isbusy-isempty-and-newestat)
+- [The notice](#the-notice)
 - [The question](#the-question)
 - [The copy is a contract](#the-copy-is-a-contract)
 
 ## createBackup
 
-`createBackup(options)` is called once, at module scope, as the Setup section of `SKILL.md` shows.
-It takes:
+`createBackup(options)` is called once, at module scope, as the Setup section of `SKILL.md` shows. It
+asks there whether the app's database file opened, and never throws when it did not: the migration
+gate draws its error screen. For the whole launch, such a backup then reads and replaces no row, and
+deletes nothing on its own: `start` does nothing, `save`, `restore` and `undoRestore` answer `busy`,
+and the switch, `find` and the deletions work as ever. It takes:
 
 | option        | what it is                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------- |
@@ -31,7 +35,7 @@ It takes:
 | `leaveOut`    | optional: deletes rows from a copy ([below](#emptytables-and-leaveout))                             |
 | `prepare`     | optional: the app's migrations and reads on a copy, before it replaces the data ([below](#prepare)) |
 | `isBusy`      | optional: while `true`, nothing is saved or brought back                                            |
-| `isEmpty`     | optional: while `true`, nothing is saved                                                            |
+| `isEmpty`     | optional: while `true`, nothing is saved ([its default](#isbusy-isempty-and-newestat))              |
 | `newestAt`    | optional: when the newest row was made, in epoch milliseconds                                       |
 | `storage`     | `{ read, write }` over the app's storage entry ([below](#the-stored-state))                         |
 | `appState`    | React Native's `AppState`                                                                           |
@@ -46,8 +50,8 @@ a restore writes. `find` and `deleteCopies` run at once.
 
 The types `BackupConnection`, `BackupSQLiteModule` and `BackupCloud` list the calls the Package
 makes, so expo-sqlite's connection and module and the SDK's `CloudStorage` fit as they are, and a
-test hands in its own. The Package knows no table of the app: it reads only the Drizzle table
-`__drizzle_migrations` and SQLite's own header.
+test hands in its own. The Package knows no table of the app by name: it reads the Drizzle table
+`__drizzle_migrations`, SQLite's own header and list of tables, and whether a table holds a row.
 
 ## The stored state
 
@@ -84,13 +88,13 @@ background that fails goes to `onError` as `save`, and the next one tries the sa
 
 `save()` saves a copy now, for a "Copy now" row. It answers:
 
-| kind          | what happened                                                                 | what the app does                    |
-| ------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
-| `saved`       | the copy was handed to iCloud, which uploads it on its own; `backup` names it | adds `backup` to the list it shows   |
-| `off`         | the person has not turned it on                                               | shows the switch                     |
-| `unavailable` | iCloud is off on this iPhone, or signed out                                   | says so, and where to turn iCloud on |
-| `busy`        | `isBusy` answered `true`; the save waits for the next background              | nothing                              |
-| `empty`       | `isEmpty` answered `true`: an empty copy brings nothing back                  | nothing                              |
+| kind          | what happened                                                                   | what the app does                    |
+| ------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
+| `saved`       | the copy was handed to iCloud, which uploads it on its own; `backup` names it   | adds `backup` to the list it shows   |
+| `off`         | the person has not agreed, or turned it off                                     | shows the switch                     |
+| `unavailable` | iCloud is off on this iPhone, or signed out                                     | says so, and where to turn iCloud on |
+| `busy`        | `isBusy` answered `true`, or the database file did not open; the copy stays due | nothing                              |
+| `empty`       | the app holds no row worth a copy: an empty copy brings nothing back            | nothing                              |
 
 `saved` never means uploaded: iCloud gives no word of that. A rejection, such as a full iCloud or a
 `leaveOut` that threw, saves nothing and leaves the copy due; the app reports it and offers to try
@@ -163,15 +167,27 @@ name, and again by its `__drizzle_migrations` table.
   is dropped, and the save waits for the next background.
 - `isEmpty` answers `true` while the app holds nothing worth a copy. A new install then saves no
   empty copy that would be newer than the one of the install before, which the person wants back.
+  By default it answers `true` while no table of the app holds a row, with the tables of `emptyTables`
+  and of the migrations left out. Two kinds of row are worth no copy, and the default counts them: a
+  default row, from a seed or a migration, and a row that `leaveOut` deletes. An app that has either
+  passes an `isEmpty` of its own, which counts past them.
 - `newestAt` returns when the newest row was made. A launch compares it with `savedAt` and saves a
   copy when a row is newer, such as one written just before a crash, which sent the app to no
   background.
 
+## The notice
+
+An app whose data is not sensitive shows a notice at the first start, as
+[What the app decides](../SKILL.md#what-the-app-decides) says. Only its "OK" calls `setEnabled(true)`,
+and the first copy waits for it. It shows while `isEnabled` is `null` and
+`CloudStorage.isCloudAvailable()` answers `true`. Closed without the "OK" it changes nothing, and the
+next start shows it again.
+
 ## The question
 
-The app asks once whether to keep a copy in iCloud, as [What the app decides](../SKILL.md#what-the-app-decides)
-says. The question waits for a moment that went well and for iCloud, and gives way to any other
-prompt:
+An app with sensitive data asks once whether to keep a copy in iCloud, as
+[What the app decides](../SKILL.md#what-the-app-decides) says. The question waits for a moment that
+went well and for iCloud, and gives way to any other prompt:
 
 ```ts
 // src/modules/backup/question.ts

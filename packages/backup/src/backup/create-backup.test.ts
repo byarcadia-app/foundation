@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -55,7 +55,7 @@ function setUp({
   emptyTables = [],
   leaveOut,
   prepare = async () => {},
-  isEmpty = () => false,
+  isEmpty,
   newestAt = () => null,
   phone,
 }: SetUp = {}) {
@@ -116,7 +116,7 @@ function setUp({
     ...(leaveOut === undefined ? {} : { leaveOut }),
     prepare,
     isBusy,
-    isEmpty,
+    ...(isEmpty === undefined ? {} : { isEmpty }),
     newestAt,
     storage: {
       read: () => stored,
@@ -332,7 +332,94 @@ describe("a change no copy holds yet", () => {
   });
 });
 
+/** What `database` hands out when the file could not be opened: no row, and a throw for the rest. */
+class RefusingConnection extends TestConnection {
+  readonly #refuse = (): never => {
+    throw new Error("unable to open database file");
+  };
+  override getFirstSync = () => null;
+  override execSync = this.#refuse;
+  override getAllAsync = this.#refuse;
+  override serializeAsync = this.#refuse;
+}
+
+describe.each([
+  { file: "that could not be opened", open: () => new RefusingConnection() },
+  {
+    file: "that is no database",
+    open: () => {
+      const path = join(directory, "broken.db");
+      writeFileSync(path, "no database, and longer than the header of one".repeat(100));
+      return new TestConnection(path);
+    },
+  },
+])("over a file $file", ({ open }) => {
+  /** The next launch of an app that was fine, with its database file broken since. */
+  const relaunch = (app: ReturnType<typeof setUp>, state: Partial<BackupState> = {}) =>
+    setUp({ phone: { connection: open(), named: app.named, state: app.state }, state });
+
+  it("saves, restores and undoes nothing, and says it is busy", async () => {
+    const old = setUp();
+    await old.backup.save();
+    const copy = await newest(old);
+    await restore(old, copy);
+    cloud.writeFile.mockClear();
+
+    const app = relaunch(old);
+
+    expect(await app.backup.save()).toEqual({ kind: "busy" });
+    expect(await restore(app, copy)).toEqual({ kind: "busy" });
+    expect(await app.backup.undoRestore()).toEqual({ kind: "busy" });
+    expect(cloud.writeFile).not.toHaveBeenCalled();
+    expect(app.copyDatabase).not.toHaveBeenCalled();
+    expect(app.onError).not.toHaveBeenCalled();
+  });
+
+  it("leaves what a restore kept and the choice as they are at a launch", async () => {
+    const old = setUp();
+    await old.backup.save();
+    await restore(old, await newest(old));
+    const app = relaunch(old, { restoreId: 7 });
+    const before = app.state();
+
+    const stop = app.backup.start();
+    await app.move("background");
+    stop();
+
+    expect(app.undoDatabases()).toEqual(old.undoDatabases());
+    expect(app.state()).toEqual(before);
+    expect(files.size).toBe(1);
+    expect(app.onRestored).not.toHaveBeenCalled();
+    expect(app.onError).not.toHaveBeenCalled();
+  });
+});
+
 describe("isEmpty", () => {
+  it("counts no row of the migrations, of SQLite itself or of a table a copy holds empty", async () => {
+    const app = setUp({ emptyTables: ['raw "data"'] });
+    app.connection.raw.exec(`
+      DELETE FROM notes;
+      CREATE VIRTUAL TABLE found USING fts5(body);
+      CREATE VIEW all_notes AS SELECT 'no row of a table' AS body;
+    `);
+
+    expect(await app.backup.save()).toEqual({ kind: "empty" });
+    expect(files.size).toBe(0);
+  });
+
+  it("counts a row of any other table", async () => {
+    const app = setUp();
+    app.connection.raw.exec("DELETE FROM notes");
+
+    expect((await app.backup.save()).kind).toBe("saved");
+  });
+
+  it("is the app's own answer where it gives one", async () => {
+    const app = setUp({ isEmpty: () => false, emptyTables: ["notes", 'raw "data"'] });
+
+    expect((await app.backup.save()).kind).toBe("saved");
+  });
+
   it("puts no empty copy over the one to bring back in a new install", async () => {
     const old = setUp();
     await old.backup.save();

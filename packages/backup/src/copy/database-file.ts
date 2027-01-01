@@ -37,6 +37,16 @@ export function isIntact(connection: BackupConnection): boolean {
   return checkRow.parse(connection.getFirstSync("PRAGMA quick_check(1)")).quick_check === "ok";
 }
 
+/** Whether the file opened. SQLite reads a broken one only at the first query, which then throws, and
+ * `database` stands in for one it could not open with a connection that finds no row. */
+export function didOpen(connection: BackupConnection): boolean {
+  try {
+    return connection.getFirstSync("PRAGMA schema_version") !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Counts the rows this connection wrote since it opened. */
 export function countChanges(connection: BackupConnection): number {
   return changesRow.parse(connection.getFirstSync("SELECT total_changes() AS changes")).changes;

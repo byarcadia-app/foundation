@@ -8,7 +8,10 @@ type BackupFile = {
   /** The `when` of the last migration the copy holds. */
   schemaVersion: number;
 };
-/** `saved` means handed to the cloud, which uploads on its own: never that the upload is done. */
+/**
+ * `saved` means handed to the cloud, which uploads on its own: never that the upload is done.
+ * `busy`: `isBusy` answered `true`, or the app's database file did not open.
+ */
 type SaveResult = {
   kind: "saved";
   backup: BackupFile;
@@ -25,21 +28,23 @@ type FoundBackups = {
 type RestoreResult = {
   /**
    * `newer`: a later version of the app wrote it. `busy`: the app began or deleted something
-   * meanwhile, or an undo waits. `changed`: the data is no longer what the person agreed to lose,
-   * so ask again. In each case but `restored` the data stays.
+   * meanwhile, an undo waits, or the app's database file did not open. `changed`: the data is no
+   * longer what the person agreed to lose, so ask again. In each case but `restored` the data stays.
    */
   kind: "restored" | "newer" | "unreadable" | "busy" | "changed";
 };
 type UndoResult = {
   /**
-   * `none`: there is nothing to put back. `changed`: rows were written since the restore, or since
-   * the person agreed to lose them, so ask first.
+   * `none`: there is nothing to put back. `busy`: `isBusy` answered `true`, or the app's database
+   * file did not open. `changed`: rows were written since the restore, or since the person agreed
+   * to lose them, so ask first.
    */
   kind: "restored" | "none" | "busy" | "changed";
 };
 type DeleteResult = {
   kind: "deleted" | "unavailable";
 };
+/** The app's one backup. Over a database file that did not open it saves and restores nothing. */
 type Backup = {
   /** Saves a copy when the app goes to the background, if a row changed. At once it finishes a restore
    * the app closed in, and ends the undo of an earlier launch. Returns the stop. */

@@ -31,8 +31,11 @@ An app that keeps its data on the device loses it with the device, and deleting 
 
 ## Consequences
 
-- `backup` knows no table. The app names the tables whose rows stay on the device and deletes the rows that must not leave it; its `prepare` runs its migrations on a copy before the copy replaces the data.
-- `backup` holds no words and asks nobody. Each app decides when it asks, whether its data waits for a yes, what "Delete all data" does to the copies and what its privacy texts say, and the Package skill lists these.
+- `backup` knows no table by name. The app names the tables whose rows stay on the device and deletes the rows that must not leave it; its `prepare` runs its migrations on a copy before the copy replaces the data.
+- Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the data is sensitive. `backup` saves nothing until the app passes that answer on, and an app never turns it on by itself.
+- `backup` holds no words and asks nobody. Each app decides whether its data takes the notice or the question, when it shows, what "Delete all data" does to the copies and what its privacy texts say, and the Package skill lists these.
 - `backup`'s copy is a contract: its name, `backup_<createdAt>_<installId>_<schemaVersion>.db`, and its format, a SQLite file with Drizzle's `__drizzle_migrations`. Each version reads every copy an earlier one wrote, and its tests read copies the code it came from wrote.
+- `backup` saves no copy while the app's tables hold no row: a new install would put an empty copy over the one worth bringing back. An app whose default rows are not the person's gives its own answer.
+- `backup` over a database file that did not open throws nothing as the app loads, and saves, restores and deletes nothing on its own, so the error screen of `database`'s gate shows and what a restore kept stays.
 - `backup` keeps the last two copies of each install and never deletes the copy of another install on its own; `deleteAll` deletes those of every install.
 - `backup` runs on iOS alone. An app on Android takes a decision of its own first: react-native-cloud-storage's default there is Google Drive.

@@ -80,13 +80,13 @@ lose, the app reads `changeCount()` and restores without a question.
 where the person never answered, and calls `onRestored("copy")`. It answers a `RestoreResult`; in
 each case but `restored` the data stays as it was:
 
-| kind         | what happened                                                                 | what the app does                                          |
-| ------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `restored`   | the rows are the copy's                                                       | [After a restore](#after-a-restore)                        |
-| `newer`      | a later version of the app wrote it                                           | asks the person to update the app                          |
-| `unreadable` | the file is damaged, or `prepare` threw on it                                 | says so, and offers the copy before it of the same install |
-| `busy`       | `isBusy`, a "Delete all data" or an "Undo" came while the copy was on its way | nothing: what the person did meanwhile says enough         |
-| `changed`    | a row was written since the person agreed                                     | asks again, with a fresh `changeCount()`                   |
+| kind         | what happened                                                                                                    | what the app does                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `restored`   | the rows are the copy's                                                                                          | [After a restore](#after-a-restore)                        |
+| `newer`      | a later version of the app wrote it                                                                              | asks the person to update the app                          |
+| `unreadable` | the file is damaged, or `prepare` threw on it                                                                    | says so, and offers the copy before it of the same install |
+| `busy`       | `isBusy`, a "Delete all data" or an "Undo" came while the copy was on its way, or the database file did not open | nothing: what the person did meanwhile says enough         |
+| `changed`    | a row was written since the person agreed                                                                        | asks again, with a fresh `changeCount()`                   |
 
 A rejection, such as a copy that did not download or SQLite that copied nothing, leaves the data as
 it was. The app reports it and offers to try again. The person agreed already: the second try passes
@@ -116,7 +116,7 @@ person had it, and calls `onRestored("undo")`. It answers an `UndoResult`:
 | ---------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
 | `restored` | the data from before the restore is back                                     | closes the screens that hold a row id          |
 | `none`     | there is nothing to put back: another launch came, or "Delete all data"      | nothing                                        |
-| `busy`     | `isBusy` answered `true`                                                     | says it cannot undo now, and keeps the notice  |
+| `busy`     | `isBusy` answered `true`, or the database file did not open                  | says it cannot undo now, and keeps the notice  |
 | `changed`  | a row was written since the restore, or since the count the person agreed to | asks again, and passes a fresh `changeCount()` |
 
 Without `agreedChanges`, a row written since the restore stops it. Only the last restore is undone:
@@ -131,3 +131,6 @@ iOS may close the app in the middle of a restore. The next launch's `start()` te
 whether the rows were replaced. When they were, it finishes the restore: `onRestored("copy")` runs
 then, and the switch turns on where the person never answered. When they were not, the data is the
 one from before. Either way, nothing of the undo stays.
+
+A launch over a database file that does not open settles nothing and keeps the undo's file: the next
+launch whose file opens does both.

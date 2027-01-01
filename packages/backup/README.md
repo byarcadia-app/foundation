@@ -85,7 +85,13 @@ export function BackupSaving() {
 }
 ```
 
-Nothing is saved before the person turns it on: `backup.setEnabled(true)`.
+Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the
+data is sensitive: that answer calls `backup.setEnabled(true)`. Until then, and while the app's tables
+hold no row, nothing is saved.
+
+`createBackup` never throws for a database file that did not open, so it runs at module scope and the
+migration gate still draws its error screen. Over such a file the backup saves and restores nothing:
+`save`, `restore` and `undoRestore` answer `busy`.
 
 ## Exports
 
