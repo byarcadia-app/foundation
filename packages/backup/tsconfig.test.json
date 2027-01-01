@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.package.node-tests.json",
+  "compilerOptions": {
+    // The tests run on Node, which has `Promise.withResolvers`; the Package's code stays on ES2022.
+    "lib": ["ES2022", "ES2024.Promise"]
+  }
+}

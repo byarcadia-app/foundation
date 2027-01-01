@@ -22,6 +22,7 @@
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-cloud-storage": "catalog:",
     "react-native-gesture-handler": "catalog:",
     "react-native-keyboard-controller": "catalog:",
     "react-native-mmkv": "catalog:",
