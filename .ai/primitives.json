@@ -104,6 +104,10 @@
     {
       "id": "starter",
       "name": "Starter"
+    },
+    {
+      "id": "backup",
+      "name": "@byarcadia-app/backup"
     }
   ],
   "primitives": [
@@ -1708,6 +1712,83 @@
       "summary": "An app's workflows, Dependabot, pull request template and the licence data its Gate checks",
       "code": ["starter/.github", "starter/assets"],
       "docs": ["starter/docs/agents/gate.md"]
+    },
+    {
+      "id": "backup-package",
+      "name": "backup Package",
+      "group": "backup",
+      "summary": "Copies of an app's SQLite database in the person's iCloud: entry point, manifest, config, the copies the source wrote",
+      "code": ["packages/backup"],
+      "docs": [
+        "packages/backup/README.md#install",
+        "packages/backup/README.md#peers",
+        "packages/backup/README.md#setup",
+        "packages/backup/README.md#errors",
+        "docs/adr/0007-the-consumer-app-owns-every-vendor-sdk.md",
+        "docs/adr/0010-apps-keep-data-in-drizzle-and-read-it-through-tanstack-query.md",
+        "docs/adr/0026-a-copy-in-the-persons-icloud-stands-apart-from-database-and-data-export.md"
+      ]
+    },
+    {
+      "id": "backup-create",
+      "name": "createBackup: save, find, restore, undo and delete",
+      "group": "backup",
+      "summary": "One queue over the app's connection: saves after a change, restores after prepare with an undo, deletes copies",
+      "code": ["packages/backup/src/backup", "packages/backup/src/errors"],
+      "docs": [
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#createbackup",
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#start",
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#save",
+        "packages/backup/skills/byarcadia-app-backup/references/restoring.md#restore",
+        "packages/backup/skills/byarcadia-app-backup/references/restoring.md#undorestore",
+        "packages/backup/skills/byarcadia-app-backup/references/deleting.md#deleteall",
+        "packages/backup/skills/byarcadia-app-backup/references/deleting.md#forgetdata",
+        "packages/backup/README.md#errors"
+      ]
+    },
+    {
+      "id": "backup-copy",
+      "name": "The copy: its name and its SQLite file",
+      "group": "backup",
+      "summary": "The file name contract, the copy without emptyTables and leaveOut, its checks, and the replacement of all rows",
+      "code": ["packages/backup/src/backup-file", "packages/backup/src/copy"],
+      "docs": [
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#the-copy-is-a-contract",
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#emptytables-and-leaveout",
+        "packages/backup/skills/byarcadia-app-backup/references/restoring.md#find"
+      ]
+    },
+    {
+      "id": "backup-state",
+      "name": "backupStateSchema and DEFAULT_BACKUP_STATE",
+      "group": "backup",
+      "summary": "The backup's state in one entry of the app's storage: the choice, the install's name, the last copy, a restore under way",
+      "code": ["packages/backup/src/state"],
+      "docs": ["packages/backup/skills/byarcadia-app-backup/references/saving.md#the-stored-state"]
+    },
+    {
+      "id": "backup-testing",
+      "name": "The fake cloud folder of ./testing",
+      "group": "backup",
+      "summary": "Files in memory behind the calls createBackup makes; the shared CloudStorage an app's test config serves for the SDK",
+      "code": ["packages/backup/src/testing"],
+      "docs": [
+        "packages/backup/skills/byarcadia-app-backup/references/testing.md#testing",
+        "packages/backup/skills/byarcadia-app-backup/references/testing.md#what-the-fake-holds",
+        "packages/backup/README.md#testing"
+      ]
+    },
+    {
+      "id": "backup-skill",
+      "name": "The backup Package skill",
+      "group": "backup",
+      "summary": "The skill the tarball ships for a Consumer App's agent: setup, what the app decides, the docs of each export, migration",
+      "code": ["packages/backup/skills"],
+      "docs": [
+        "packages/backup/README.md#agent-skill",
+        "docs/contributing/adding-a-package.md#a-package-skill",
+        "docs/adr/0012-consumer-apps-lay-out-src-in-layers.md"
+      ]
     }
   ]
 }

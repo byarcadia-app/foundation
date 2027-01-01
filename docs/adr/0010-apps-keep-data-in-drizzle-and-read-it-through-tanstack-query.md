@@ -6,7 +6,7 @@ status: accepted
 
 A Consumer App that keeps relational data keeps it in one SQLite file on the device, opened with expo-sqlite and queried with Drizzle ORM, and reads it into React through TanStack Query. The `database` Package carries the setup Grateful Me runs: the connection's pragmas, the migration gate, the QueryClient options and the test database. The app owns its schema, migrations, query functions, query keys and invalidations. No other engine or ORM was weighed: this is the stack Grateful Me runs, with lint rules for its two traps, an async transaction callback and Drizzle's `useLiveQuery`, and `error-reporting` strips the query parameters Drizzle puts in an error.
 
-The data stays on the device. The stack has no sync, no backend and no CRDT, and data leaves the device only in a backup file the person exports.
+The data stays on the device. The stack has no sync, no backend and no CRDT, and data leaves the device only in a file the person exports or in a copy in their own iCloud.
 
 ## Considered options
 
@@ -22,4 +22,4 @@ The data stays on the device. The stack has no sync, no backend and no CRDT, and
 - `database` ships `wipeDatabase`, which empties the tables it finds in the file rather than a list the app keeps, so a new table is never left out. The app clears its `QueryClient` itself. A throw of the app's `reseed` reaches the caller, where ADR 0007 hands a callback's throw to `onError`: it rolls the wipe back.
 - Its `./testing` entry runs the app's migrations on `node:sqlite`, dressed as the storage Drizzle's `durable-sqlite` driver expects. That shape is Drizzle's own, so the peer range admits one minor, `^0.45.0`, and a test in Foundation fails when the shape changes.
 - drizzle-kit, the `.sql` import in Babel and Metro, and Drizzle Studio stay in the app's config, and the README shows them.
-- The file a person exports and imports back belongs to `data-export`, and any copy in iCloud to a Package of its own, rather than to `database`.
+- The file a person exports and imports back belongs to `data-export`, and the copy in the person's iCloud to `backup` (ADR 0026), rather than to `database`.

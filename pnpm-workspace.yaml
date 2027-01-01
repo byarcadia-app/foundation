@@ -101,6 +101,7 @@ catalog:
   heroui-native: 1.1.2
   i18next: 27.2.16
   posthog-react-native: 5.5.1
+  react-native-cloud-storage: 3.3.0
   react-native-mmkv: 4.3.2
   react-native-purchases: 10.16.2
   uniwind: 1.14.1

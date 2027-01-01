@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-stack-rules
-description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package, running the app, or writing by hand what an @byarcadia-app Package does: dates, text search, reminders, purchases, analytics, a rating prompt, an app lock, location, an export; when a link opens a page of the router's own, when a link, another tab or a sheet opens a detail screen or the way back from one is wrong, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
+description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package, running the app, or writing by hand what an @byarcadia-app Package does: dates, text search, reminders, purchases, analytics, a rating prompt, an app lock, location, an export, an iCloud backup; when a link opens a page of the router's own, when a link, another tab or a sheet opens a detail screen or the way back from one is wrong, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
 ---
 
 # byArcadia app stack rules
@@ -18,22 +18,23 @@ pages and on a detail also hold when no vendor skill is open.
   that one exists. When the app needs what a row names, install that Package, run `pnpm skills:sync`
   and follow its skill, `byarcadia-app-<name>`:
 
-  | the app needs                                                                    | install                          |
-  | -------------------------------------------------------------------------------- | -------------------------------- |
-  | usage analytics, a tracked event                                                 | `@byarcadia-app/analytics`       |
-  | an app lock, Face ID before an action                                            | `@byarcadia-app/biometrics`      |
-  | a backup: the person's data exported to a file and imported back                 | `@byarcadia-app/data-export`     |
-  | a day, week or month compared or shifted; a date, time or duration on the screen | `@byarcadia-app/dates`           |
-  | the location permission, the phone's position                                    | `@byarcadia-app/device-location` |
-  | a subscription, a Lifetime unlock, a paywall, a restore                          | `@byarcadia-app/payments`        |
-  | a local notification: a reminder, a trial about to end, the screen a tap opens   | `@byarcadia-app/reminders`       |
-  | search or a filter over text the person wrote, a match marked in a result        | `@byarcadia-app/search`          |
-  | the App Store rating prompt                                                      | `@byarcadia-app/store-review`    |
-  | tables on the device, and the deletion of every row                              | `@byarcadia-app/database`        |
-  | errors reported to Sentry, the crash screen's boundary                           | `@byarcadia-app/error-reporting` |
-  | translations, plural forms                                                       | `@byarcadia-app/i18n`            |
-  | a setting or another small value kept on the device, "Delete all data"           | `@byarcadia-app/storage`         |
-  | a screen frame, a sheet, a settings row, a button, a toast, haptics              | `@byarcadia-app/ui`              |
+  | the app needs                                                                           | install                          |
+  | --------------------------------------------------------------------------------------- | -------------------------------- |
+  | usage analytics, a tracked event                                                        | `@byarcadia-app/analytics`       |
+  | a backup: a copy of the database in the person's iCloud, brought back after a reinstall | `@byarcadia-app/backup`          |
+  | an app lock, Face ID before an action                                                   | `@byarcadia-app/biometrics`      |
+  | a backup: the person's data exported to a file and imported back                        | `@byarcadia-app/data-export`     |
+  | a day, week or month compared or shifted; a date, time or duration on the screen        | `@byarcadia-app/dates`           |
+  | the location permission, the phone's position                                           | `@byarcadia-app/device-location` |
+  | a subscription, a Lifetime unlock, a paywall, a restore                                 | `@byarcadia-app/payments`        |
+  | a local notification: a reminder, a trial about to end, the screen a tap opens          | `@byarcadia-app/reminders`       |
+  | search or a filter over text the person wrote, a match marked in a result               | `@byarcadia-app/search`          |
+  | the App Store rating prompt                                                             | `@byarcadia-app/store-review`    |
+  | tables on the device, and the deletion of every row                                     | `@byarcadia-app/database`        |
+  | errors reported to Sentry, the crash screen's boundary                                  | `@byarcadia-app/error-reporting` |
+  | translations, plural forms                                                              | `@byarcadia-app/i18n`            |
+  | a setting or another small value kept on the device, "Delete all data"                  | `@byarcadia-app/storage`         |
+  | a screen frame, a sheet, a settings row, a button, a toast, haptics                     | `@byarcadia-app/ui`              |
 
   An app from the Starter has the last five.
 
