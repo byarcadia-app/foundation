@@ -166,7 +166,7 @@ under the system UI.
 
 - `scrolls` defaults to `true`: the content scrolls in keyboard-controller's
   `KeyboardAwareScrollView`, which keeps a focused input above the keyboard.
-- `scrolls={false}` suits a screen that must not move, such as a pager or a centred empty state.
+- `scrolls={false}` suits a screen that must not scroll, such as a pager or a centred empty state.
   The content's insets land on a plain view.
 - `scrolls="child"` suits content that is itself the scroll view, such as a list. The scaffold
   renders no scroll view and no view around the child, so the child spreads `useScreenScroll()` on

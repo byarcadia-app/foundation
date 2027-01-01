@@ -527,7 +527,7 @@ describe("ScreenLayout under the screen", () => {
     expect(classesAround("footer")).toEqual(expect.arrayContaining(["absolute", "bottom-0"]));
     app.fireLayout(viewAround("footer"), { height: 104 });
 
-    expect(app.styleOf(scrollView())).toEqual({ marginBottom: 104 });
+    expect(app.styleOf(scrollView())).toMatchObject({ marginBottom: 104 });
   });
 
   test("puts className and testID on the scroll view, or on the content that does not scroll", async () => {
@@ -645,11 +645,11 @@ describe("ScreenLayout's floating header", () => {
       </app.ui.ScreenLayout>,
     );
 
-    expect(app.styleOf(viewAround("content"))).toEqual({});
+    expect(app.styleOf(viewAround("content")).paddingTop).toBeUndefined();
 
     app.fireLayout(viewAround("header"), { height: 103 });
 
-    expect(app.styleOf(viewAround("content"))).toEqual({ paddingTop: 103 });
+    expect(app.styleOf(viewAround("content")).paddingTop).toBe(103);
   });
 });
 

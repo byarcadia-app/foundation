@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TOAST_GAP, ToastPlacingContext } from "./toast-placing.ts";
 
-/** How long a toast that is up takes to a new place, about as long as iOS moves a sheet. */
-const MOVE_MS = 250;
+/** How long a toast, or content under it, takes to a new place: about as long as iOS moves a sheet. */
+export const MOVE_MS = 250;
 
 /** The tallest toast at the bottom of `area`, whose one child holds HeroUI's toasts; 0 with none. */
 function tallestToast(area: ViewInstance | null): number {
@@ -37,7 +37,7 @@ function ToastLift({ children }: { children: ReactNode }): ReactNode {
   const { places, fallbackBottom } = useContext(ToastPlacingContext);
   const { bottom: safeBottom } = useSafeAreaInsets();
   const place =
-    useSyncExternalStore(places.subscribe, places.readBottom) ??
+    useSyncExternalStore(places.subscribe, places.readPlace)?.bottom ??
     fallbackBottom ??
     safeBottom + TOAST_GAP;
   const area = useRef<ViewInstance>(null);

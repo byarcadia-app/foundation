@@ -9,16 +9,28 @@ import { useToastPlace } from "./toast-placing.ts";
 export type SheetEnd = {
   /** A view that ends where the sheet's own content does. */
   view: RefObject<ViewInstance | null>;
+  /** Its height once laid out: what is measured against it is measured again as this changes. */
+  height: number | undefined;
   /** What iOS adds between that end and the window's bottom edge. */
   below: number;
+  /** How large iOS draws the sheet, 1 but where it floats a sheet as wide as the window. */
+  scale: number;
 };
 
 /** `null` on a screen that ends at the window's bottom edge. */
 export const SheetEndContext: Context<SheetEnd | null> = createContext<SheetEnd | null>(null);
 
-/** The window's top and bottom of `view`, or `null` before it mounts and with a ref with no DOM reads. */
-const edgesOf = (view: ViewInstance | null): { top: number; bottom: number } | null =>
+/** The window's box of `view`, or `null` before it mounts and with a ref with no DOM reads. */
+export const boxOf = (
+  view: ViewInstance | null,
+): Pick<DOMRect, "top" | "bottom" | "width" | "height"> | null =>
   view === null || !("getBoundingClientRect" in view) ? null : view.getBoundingClientRect();
+
+/** Where a screen ends in the window: with its sheet, or at the window's own bottom edge. */
+export const screenEndOf = (
+  sheet: SheetEnd["view"] | null,
+  windowHeight: number,
+): number | undefined => (sheet === null ? windowHeight : boxOf(sheet.current)?.bottom);
 
 export type ToastAnchor = {
   /** For the view toasts stand above. */
@@ -32,18 +44,22 @@ export type ToastAnchor = {
  * spread it on that view. It counts while the view is mounted and its screen is in front.
  */
 export function useToastAnchor(): ToastAnchor {
-  return useToastAnchorIn(useContext(SheetEndContext));
+  return useAnchor(useContext(SheetEndContext), true);
 }
 
 /** `useToastAnchor` for a frame, which stands above the context it gives its own content. */
 export function useToastAnchorIn(sheet: SheetEnd | null): ToastAnchor {
+  return useAnchor(sheet, false);
+}
+
+function useAnchor(sheet: SheetEnd | null, isPinned: boolean): ToastAnchor {
   const { height: windowHeight } = useWindowDimensions();
   const anchor = useRef<ViewInstance | null>(null);
   const [rise, setRise] = useState<number>();
 
   const onLayout = useCallback(() => {
-    const end = sheet === null ? windowHeight : edgesOf(sheet.view.current)?.bottom;
-    const top = edgesOf(anchor.current)?.top;
+    const end = screenEndOf(sheet?.view ?? null, windowHeight);
+    const top = boxOf(anchor.current)?.top;
     setRise(end === undefined || top === undefined ? undefined : end - top);
   }, [sheet, windowHeight]);
 
@@ -55,7 +71,8 @@ export function useToastAnchorIn(sheet: SheetEnd | null): ToastAnchor {
     [onLayout],
   );
 
-  useToastPlace(rise === undefined ? undefined : rise + (sheet?.below ?? 0));
+  const { below, scale } = sheet ?? { below: 0, scale: 1 };
+  useToastPlace(rise === undefined ? undefined : rise * scale + below, isPinned);
 
   return { ref, onLayout };
 }

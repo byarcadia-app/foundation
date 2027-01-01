@@ -112,6 +112,9 @@ const focus = { useIsFocused };
 - A screen says its place only while it is in front, so a tab that stays mounted moves no toast.
   With two places on one screen, such as a footer and a pinned button, the higher one holds.
 - In a `SwipePager` the page that shows says its place, and the pages beside it do not.
+- In a sheet that iOS fits to its content, a toast counts the inset iOS adds below the content and, in
+  a `ScreenLayout`, how far iOS floats the sheet from the window's edge. A sheet that fills its detent
+  counts from the window's edge alone.
 - A toast at the top stays where HeroUI puts it.
 - A `ScreenLayout` rendered above the routes, such as one of a gate in the root layout, where
   `useIsFocused` throws, counts as in front.
@@ -138,10 +141,30 @@ transform that moves the view, or content that grows below it, leaves the toast 
 
 ### Room under a toast
 
-While a bottom toast is up, the scroll view of the screen in front gets room for the tallest one, so
-its last row scrolls clear. `ScreenLayout` and a `fits="content"` `SheetFrame` do it, and
-[`useScreenScroll()`](screen-layout.md) returns it as `contentInset`. A scroll view of the app's own
-takes it from `useToastRoom()`, the points to add, 0 with no toast:
+While a bottom toast is up, the screen in front makes room for the tallest one:
+
+| the content                                                       | what it does                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| of a `ScreenLayout`, centred or short, with its end under a toast | rises until it ends clear of the toast, and goes back as the toast goes        |
+| of a scrolling `ScreenLayout`, taller than the screen             | stays, and its last row scrolls clear                                          |
+| of a `ScreenLayout` with `scrolls={false}`, as tall as the screen | stays, under the toast                                                         |
+| of a `ScreenLayout` with `scrolls="child"`                        | scrolls clear by the `contentInset` of [`useScreenScroll()`](screen-layout.md) |
+| of a `ScreenLayout` with `padding="pager"`                        | stays, and a page's own scroll view takes `useToastRoom()`                     |
+| of a `ScreenLayout` in a sheet that iOS fits to it                | stays, since it gives the sheet its height                                     |
+| of a `fits="content"` `SheetFrame`                                | stays, and scrolls clear                                                       |
+| of a `SheetFrame` the content fills                               | stays, and its own scroll view takes `useToastRoom()`                          |
+| under a toast that stands over a view with `useToastAnchor`       | stays                                                                          |
+
+Content rises only where the screen has the height over it, and under Reduce Motion it does so with
+no animation. Centre it with `contentContainerClassName="justify-center"` or in one wrapper that fills
+the screen. Of several children, one that fills the screen keeps them all in place. A `pt-` in
+`contentContainerClassName` counts as height the content can rise into, so a header goes in `header`.
+The content is measured as the toast comes and each time the screen renders, so a child that grows by
+its own state while a toast is up moves with the next render. A button pinned at the end of content
+that fills the screen takes `useToastAnchor`.
+
+A scroll view of the app's own takes its room from `useToastRoom()`, the points to add, 0 with no
+toast:
 
 ```tsx
 const bottom = useToastRoom();
