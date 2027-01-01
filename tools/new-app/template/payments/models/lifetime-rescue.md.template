@@ -4,7 +4,7 @@ The app sells a Lifetime unlock, and the same unlock cheaper as a rescue offer: 
 
 ## What to create
 
-The app finds each product by its offering and its package, never by its id. Every product grants the entitlement `Pro`: `usePayments().isPro` gates a feature.
+The app finds each product by its offering and its package, never by its id. Every product grants the entitlement `Pro`: `usePayments().entitlementStatus` gates a feature, and only `"inactive"` locks it.
 
 | offering  | package                  | product in App Store Connect | read as                              |
 | --------- | ------------------------ | ---------------------------- | ------------------------------------ |

@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import type { CustomerInfo } from "react-native-purchases";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { usePurchaseFlow } from "#src/purchase-flow/use-purchase-flow.ts";
 import {
   createFakePurchases,
   customerInfo,
@@ -21,6 +22,15 @@ async function renderReady(props: ProviderProps = {}) {
   await waitFor(() => expect(rendered.result.current.isReady).toBe(true));
 
   return rendered;
+}
+
+/** The entitlement state beside Restore, as a screen that offers it reads both. */
+function renderWithRestore() {
+  return renderInPayments(() => {
+    const { restore } = usePurchaseFlow<"settings">("settings");
+
+    return { ...usePayments(), restore };
+  });
 }
 
 /** The Pro state the nearest provider holds, as a status named `label` once customer info arrives. */
@@ -66,6 +76,7 @@ describe("PaymentsProvider", () => {
 
     expect(Object.keys(result.current).sort()).toEqual([
       "customerInfoError",
+      "entitlementStatus",
       "expirationDate",
       "initError",
       "isCustomerInfoLoaded",
@@ -252,6 +263,72 @@ describe("PaymentsProvider", () => {
     expect(result.current.willRenew).toBeNull();
   });
 
+  describe("entitlementStatus", () => {
+    it.each([
+      ["inactive", "has not bought", customerInfo()],
+      ["active", "has bought", customerInfo([entitlement()])],
+    ] as const)(
+      "is loading until customer info arrives, then %s for a person who %s",
+      async (status, _person, info) => {
+        const startUpRead = deferred<CustomerInfo>();
+        vi.mocked(purchases.getCustomerInfo).mockReturnValue(startUpRead.promise);
+        const { result } = renderInPayments(() => usePayments());
+        expect(result.current.entitlementStatus).toBe("loading");
+
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+        expect(result.current.entitlementStatus).toBe("loading");
+
+        await act(async () => startUpRead.resolve(info));
+        expect(result.current.entitlementStatus).toBe(status);
+      },
+    );
+
+    it("is unknown once the start-up read fails, until customer info arrives", async () => {
+      vi.mocked(purchases.getCustomerInfo).mockRejectedValue(new Error("offline"));
+      const { result } = await renderReady();
+
+      await waitFor(() => expect(result.current.entitlementStatus).toBe("unknown"));
+
+      act(() => purchases.emitCustomerInfo(customerInfo([entitlement()])));
+
+      expect(result.current.entitlementStatus).toBe("active");
+    });
+
+    it.each([
+      ["active", "brings the entitlement back", customerInfo([entitlement()])],
+      ["inactive", "finds nothing", customerInfo()],
+    ] as const)("turns from unknown to %s when a restore %s", async (status, _restore, info) => {
+      vi.mocked(purchases.getCustomerInfo).mockRejectedValue(new Error("offline"));
+      vi.mocked(purchases.restorePurchases).mockResolvedValue(info);
+      const { result } = renderWithRestore();
+      await waitFor(() => expect(result.current.entitlementStatus).toBe("unknown"));
+
+      await act(async () => result.current.restore());
+
+      expect(result.current.entitlementStatus).toBe(status);
+    });
+
+    it("is unknown when the app never configured RevenueCat", async () => {
+      vi.mocked(purchases.isConfigured).mockResolvedValue(false);
+      const { result } = renderInPayments(() => usePayments());
+      expect(result.current.entitlementStatus).toBe("loading");
+
+      await waitFor(() => expect(result.current.entitlementStatus).toBe("unknown"));
+    });
+
+    it("is unknown when the configuration check throws, until a restore answers", async () => {
+      vi.mocked(purchases.isConfigured).mockRejectedValue(new Error("native module missing"));
+      vi.mocked(purchases.restorePurchases).mockResolvedValue(customerInfo([entitlement()]));
+      const { result } = renderWithRestore();
+      await waitFor(() => expect(result.current.entitlementStatus).toBe("unknown"));
+
+      await act(async () => result.current.restore());
+
+      expect(result.current.initError).not.toBeNull();
+      expect(result.current.entitlementStatus).toBe("active");
+    });
+  });
+
   describe("devOverride", () => {
     it("stands in for the store's entitlement in a development build", async () => {
       vi.mocked(purchases.getCustomerInfo).mockResolvedValue(customerInfo());
@@ -297,6 +374,26 @@ describe("PaymentsProvider", () => {
       expect(result.current).toMatchObject({ isPro: false, isInTrial: false });
     });
 
+    it.each([
+      [true, "active", customerInfo()],
+      [false, "inactive", customerInfo([entitlement()])],
+    ] as const)(
+      "answers entitlementStatus at once in a development build: %s is %s",
+      async (devOverride, status, info) => {
+        vi.mocked(purchases.getCustomerInfo).mockResolvedValue(info);
+        const onCustomerInfoUpdated = vi.fn();
+        const { result } = renderInPayments(() => usePayments(), {
+          devOverride,
+          callbacks: { onCustomerInfoUpdated },
+        });
+        expect(result.current.entitlementStatus).toBe(status);
+
+        await waitFor(() => expect(onCustomerInfoUpdated).toHaveBeenCalled());
+
+        expect(result.current.entitlementStatus).toBe(status);
+      },
+    );
+
     it("is ignored in a Release build", async () => {
       vi.stubGlobal("__DEV__", false);
       vi.mocked(purchases.getCustomerInfo).mockResolvedValue(cancelledTrial());
@@ -304,7 +401,12 @@ describe("PaymentsProvider", () => {
 
       await waitFor(() => expect(result.current.isCustomerInfoLoaded).toBe(true));
 
-      expect(result.current).toMatchObject({ isPro: true, isInTrial: true, willRenew: false });
+      expect(result.current).toMatchObject({
+        entitlementStatus: "active",
+        isPro: true,
+        isInTrial: true,
+        willRenew: false,
+      });
     });
   });
 

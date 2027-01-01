@@ -40,11 +40,20 @@ const rethrowLater = (cause: unknown): void => {
   }, 0);
 };
 
+/**
+ * What the Package knows of the entitlement. `"inactive"` is RevenueCat's answer that this person
+ * has none. `"loading"`: the start-up read still runs. `"unknown"`: that read failed or the SDK
+ * never started, so the person may have bought; a restore can still answer.
+ */
+export type EntitlementStatus = "loading" | "active" | "inactive" | "unknown";
+
 export type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
   /** The entitlement has no end date: a Lifetime unlock. Always false while `devOverride` stands in. */
   isLifetime: boolean;
+  /** Gate a feature on it: it tells a person who has not bought from one not known yet. */
+  entitlementStatus: EntitlementStatus;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
   isReady: boolean;
   /** Customer info has arrived, so `isPro` and `isInTrial` are known. */
@@ -91,6 +100,22 @@ const INITIAL_STATE: ProviderState = {
   initError: null,
   customerInfoError: null,
   managementURL: null,
+};
+
+const entitlementStatusOf = ({
+  isCustomerInfoLoaded,
+  isPro,
+  initError,
+  customerInfoError,
+}: Pick<
+  ProviderState,
+  "isCustomerInfoLoaded" | "isPro" | "initError" | "customerInfoError"
+>): EntitlementStatus => {
+  if (isCustomerInfoLoaded) {
+    return isPro ? "active" : "inactive";
+  }
+
+  return initError === null && customerInfoError === null ? "loading" : "unknown";
 };
 
 type PaymentsProviderProps<Source extends string> = {
@@ -409,20 +434,24 @@ export const PaymentsProvider = <Source extends string = never>({
   const override = __DEV__ ? devOverride : undefined;
   const isStoreAnswer = override === undefined;
 
+  const isPro = override ?? state.isPro;
+  const isCustomerInfoLoaded = !isStoreAnswer || state.isCustomerInfoLoaded;
+
   const value = useMemo<PaymentsContextValue>(
     () => ({
-      isPro: override ?? state.isPro,
+      isPro,
       isInTrial: isStoreAnswer && state.isInTrial,
       isLifetime: isStoreAnswer && state.isPro && state.expirationDate === null,
+      entitlementStatus: entitlementStatusOf({ ...state, isPro, isCustomerInfoLoaded }),
       isReady: state.isReady,
-      isCustomerInfoLoaded: !isStoreAnswer || state.isCustomerInfoLoaded,
+      isCustomerInfoLoaded,
       expirationDate: isStoreAnswer ? state.expirationDate : null,
       willRenew: isStoreAnswer ? state.willRenew : null,
       initError: state.initError,
       customerInfoError: state.customerInfoError,
       managementURL: state.managementURL,
     }),
-    [override, isStoreAnswer, state],
+    [isPro, isCustomerInfoLoaded, isStoreAnswer, state],
   );
 
   return (

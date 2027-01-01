@@ -1,6 +1,6 @@
 # The provider and the entitlement
 
-Part of the `byarcadia-app-payments` skill. Read it to render `PaymentsProvider`, to read the entitlement, or to handle a start-up that fails.
+Part of the `byarcadia-app-payments` skill. Read it to render `PaymentsProvider`, to gate a feature, to read the entitlement, or to handle a start-up that fails.
 
 ## Contents
 
@@ -11,6 +11,7 @@ Part of the `byarcadia-app-payments` skill. Read it to render `PaymentsProvider`
   - [devOverride](#devoverride)
   - [A Test Store key in a Release build](#a-test-store-key-in-a-release-build)
 - [usePayments](#usepayments): the entitlement's state
+  - [A gated feature](#a-gated-feature)
 
 ## PaymentsProvider
 
@@ -66,6 +67,7 @@ Each customer info that arrives sets these fields of `usePayments()`, then calls
 | `willRenew`            | that entitlement's `willRenew`, or `null` without the entitlement   |
 | `managementURL`        | its `managementURL`                                                 |
 | `isCustomerInfoLoaded` | `true`                                                              |
+| `entitlementStatus`    | `"active"` with that entitlement, `"inactive"` without it           |
 | `customerInfoError`    | `null`                                                              |
 
 ### A purchase that waits for approval
@@ -124,7 +126,8 @@ memory. An end that `write` could not store gives the notice again after a resta
 ### devOverride
 
 In a development build, where `__DEV__` is `true`, `devOverride` stands in for the store. `isPro`
-takes its value, `isCustomerInfoLoaded` is `true`, `isInTrial` and `isLifetime` are `false`, and
+takes its value, `entitlementStatus` is `"active"` or `"inactive"` to match from the first render,
+`isCustomerInfoLoaded` is `true`, `isInTrial` and `isLifetime` are `false`, and
 `expirationDate` and `willRenew` are `null`. `undefined` leaves the store to decide. The provider still reads customer
 info. A Release build ignores the prop, so an override the app stored never grants Pro there.
 
@@ -141,6 +144,7 @@ Every hook of the Package must be used inside `PaymentsProvider`.
 
 | field                  | meaning                                                                                 |
 | ---------------------- | --------------------------------------------------------------------------------------- |
+| `entitlementStatus`    | what the Package knows of the entitlement: [A gated feature](#a-gated-feature)          |
 | `isPro`, `isInTrial`   | the entitlement is active; it is in its trial period                                    |
 | `isLifetime`           | the entitlement has no end date: the person bought a Lifetime unlock                    |
 | `isReady`              | the app configured RevenueCat, and the provider listens to it                           |
@@ -158,6 +162,52 @@ a Lifetime unlock apart, as RevenueCat's SDKs disagree on its value for one: rea
 `usePayments` holds entitlement state only. A purchase and a restore go through
 [`usePurchaseFlow`](paywall.md#usepurchaseflow).
 
-Customer info may never arrive: offline on a fresh install, the start-up read fails with
-`CUSTOMER_INFO_FAILED`. So wait for `isCustomerInfoLoaded` where the entitlement decides what to
-show, such as a screen for Pro, and never before the whole app renders.
+### A gated feature
+
+Gate on `entitlementStatus`, an `EntitlementStatus`. It tells a person who has not bought from one the
+Package does not know yet. Where the screen cannot show the feature, it shows a Screen State of the
+`byarcadia-app-design` skill:
+
+| value        | when                                                                                     | the screen shows                                                              |
+| ------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `"loading"`  | the start-up read has not answered yet                                                   | loading: no lock, no price and no paywall                                     |
+| `"active"`   | RevenueCat holds the entitlement for this person                                         | the feature                                                                   |
+| `"inactive"` | RevenueCat answered without it: the person has not bought, or what they bought has ended | locked, with the way to the paywall and to Restore                            |
+| `"unknown"`  | the start-up read failed, or RevenueCat never started                                    | failed: the app could not check the purchase, never that they have not bought |
+
+```tsx
+// src/modules/floorplan/floorplan-screen.tsx
+import { usePayments } from "@byarcadia-app/payments";
+
+import { FloorplanEditor } from "./floorplan-editor";
+import { FloorplanLoading } from "./floorplan-loading";
+import { FloorplanLocked } from "./floorplan-locked";
+import { PurchaseNotChecked } from "./purchase-not-checked";
+
+export function FloorplanScreen() {
+  const { entitlementStatus } = usePayments();
+
+  switch (entitlementStatus) {
+    case "loading":
+      return <FloorplanLoading />;
+    case "active":
+      return <FloorplanEditor />;
+    case "inactive":
+      return <FloorplanLocked />;
+    case "unknown":
+      return <PurchaseNotChecked />;
+  }
+}
+```
+
+- **Never gate on `isPro` alone.** It is `false` for `"loading"` and `"unknown"` too, so it locks out
+  a person who paid, such as one offline on a fresh install.
+- **After a failed read, offer Restore.** `customerInfoError` is set. Restore, from
+  [`usePurchaseFlow`](paywall.md#usepurchaseflow), asks the store again, and customer info the SDK
+  delivers later answers too: either one turns the status to `"active"` or `"inactive"`.
+- **After a failed start, say that purchases are unavailable.** `initError` is set. The provider does
+  not listen to the SDK then, and Restore fails while RevenueCat is not configured.
+- **A locked screen leads to Restore too.** A person who bought on another phone may read
+  `"inactive"` until Restore brings the purchase.
+- **Gate the feature's screen, never the whole app.** The rest of the app needs no answer from the
+  store.

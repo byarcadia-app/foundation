@@ -1,11 +1,19 @@
 import { JSX, ReactNode } from "react";
 import { a as PaymentsEvent, c as PaymentsError, i as PendingPurchaseStorage, l as PaymentsErrorCode, n as PaymentsPurchases, o as PaymentsEventMap, r as PendingPurchase, s as PaymentsEventParams, t as PaymentsConfig, u as PaymentsOperation } from "./config-9793f31f.js";
 import { PurchasesPackage } from "react-native-purchases";
+/**
+ * What the Package knows of the entitlement. `"inactive"` is RevenueCat's answer that this person
+ * has none. `"loading"`: the start-up read still runs. `"unknown"`: that read failed or the SDK
+ * never started, so the person may have bought; a restore can still answer.
+ */
+type EntitlementStatus = "loading" | "active" | "inactive" | "unknown";
 type PaymentsContextValue = {
   isPro: boolean;
   isInTrial: boolean;
   /** The entitlement has no end date: a Lifetime unlock. Always false while `devOverride` stands in. */
   isLifetime: boolean;
+  /** Gate a feature on it: it tells a person who has not bought from one not known yet. */
+  entitlementStatus: EntitlementStatus;
   /** The SDK is configured. Says nothing yet about the person's entitlement. */
   isReady: boolean;
   /** Customer info has arrived, so `isPro` and `isInTrial` are known. */
@@ -148,4 +156,4 @@ export declare const shouldReportPaymentsError: (cause: unknown, context: {
   operation: PaymentsOperation;
   isConfigured: boolean;
 }) => boolean;
-export type { PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PaymentsPurchases, PendingPurchase, PendingPurchaseStorage, PurchaseOutcome, RestoreOutcome };
+export type { EntitlementStatus, PaymentsConfig, PaymentsError, PaymentsErrorCode, PaymentsEvent, PaymentsEventMap, PaymentsEventParams, PaymentsOperation, PaymentsPurchases, PendingPurchase, PendingPurchaseStorage, PurchaseOutcome, RestoreOutcome };

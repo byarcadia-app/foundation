@@ -12,7 +12,7 @@ RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quicks
 
 | RevenueCat object | identifier                         | holds                                     | read as                                       |
 | ----------------- | ---------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| entitlement       | the app's `entitlementName`: `Pro` | all three products                        | `usePayments().isPro`                         |
+| entitlement       | the app's `entitlementName`: `Pro` | all three products                        | `usePayments().entitlementStatus`             |
 | offering          | `default`                          | the monthly and the annual product        | `useOfferings().monthlyOffer`, `.annualOffer` |
 | offering          | `rescue`                           | the rescue product, in its Annual package | `useOfferings().rescueOffer`                  |
 
