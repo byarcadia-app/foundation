@@ -28,6 +28,8 @@ export type AppOptions = {
   widgets?: boolean | undefined;
   /** Whether the app starts with a Live Activity. */
   liveActivity?: boolean | undefined;
+  /** Whether the app is made with `@byarcadia-app/backup`. */
+  backup?: boolean | undefined;
 };
 
 /** The model `value` names, or an error that lists them. */
@@ -64,6 +66,7 @@ function additionsOf({
   payments,
   widgets = false,
   liveActivity = false,
+  backup = false,
 }: AppOptions): Addition[] {
   const sells = payments !== undefined;
   return [
@@ -102,6 +105,17 @@ function additionsOf({
       : []),
     ...(widgets ? [{ folder: "widgets", dependencies: {} }] : []),
     ...(liveActivity ? [{ folder: "live-activity", dependencies: {} }] : []),
+    ...(backup
+      ? [
+          {
+            folder: "backup",
+            dependencies: {
+              "@byarcadia-app/backup": "workspace:*",
+              "react-native-cloud-storage": "catalog:",
+            },
+          },
+        ]
+      : []),
   ];
 }
 
@@ -110,7 +124,13 @@ type Source = { root: string; ref: string };
 
 /** The option of `options` that `ref` does not hold, by the name of its flag. */
 export function missingOption(
-  { analytics = false, payments, widgets = false, liveActivity = false }: AppOptions,
+  {
+    analytics = false,
+    payments,
+    widgets = false,
+    liveActivity = false,
+    backup = false,
+  }: AppOptions,
   { root, ref }: Source,
 ): string | undefined {
   // Each flag, and the file its option cannot do without.
@@ -119,6 +139,7 @@ export function missingOption(
     payments: payments === undefined ? undefined : modelDoc(payments),
     widgets: widgets ? editsOf("widgets") : undefined,
     "live-activity": liveActivity ? editsOf("live-activity") : undefined,
+    backup: backup ? editsOf("backup") : undefined,
   };
   return Object.keys(needed).find((flag) => {
     const file = needed[flag];

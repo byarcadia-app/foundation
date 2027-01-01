@@ -1,0 +1,94 @@
+/* oxlint-disable anti-slop/no-module-mocking -- it holds what leaves the phone, so it runs the app's own backup over its own database and storage: only the native code around them is stubbed */
+import { CloudStorage } from "@byarcadia-app/backup/testing";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
+import { beforeEach, expect, it, vi } from "vitest";
+
+import { copySource, db } from "@/db";
+import { removeStored } from "@/infra/storage";
+
+import { getBackup } from "./backup";
+
+const app = vi.hoisted(() => {
+  const listeners = new Set<(status: string) => void>();
+
+  return {
+    listeners,
+    leave: () => {
+      for (const listener of listeners) {
+        listener("background");
+      }
+    },
+  };
+});
+
+vi.mock("expo-sqlite", async () => (await import("./test-sqlite")).createTestSqlite());
+// `src/db/client.ts` reads the size of the database's files with it from the first table on.
+vi.mock("expo-file-system", () => ({
+  File: class {
+    size = 0;
+  },
+  Paths: { document: "" },
+}));
+vi.mock("react-native", () => ({
+  AppState: {
+    addEventListener: (_type: string, listener: (status: string) => void) => {
+      app.listeners.add(listener);
+
+      return { remove: () => app.listeners.delete(listener) };
+    },
+  },
+}));
+vi.mock("react-native-mmkv", () => ({
+  createMMKV: () => {
+    const values = new Map<string, string>();
+
+    return {
+      getString: (key: string) => values.get(key),
+      set: (key: string, value: string) => values.set(key, value),
+      remove: (key: string) => values.delete(key),
+    };
+  },
+}));
+vi.mock("@byarcadia-app/ui", () => ({ COLOR_SCHEMES: ["light", "dark", "system"] }));
+vi.mock("@/db/database-gate", () => ({ DatabaseGate: null }));
+vi.mock("@/infra/error-reporting", () => ({
+  captureException: (cause: unknown) => {
+    throw cause;
+  },
+}));
+
+beforeEach(async () => {
+  CloudStorage.reset();
+  removeStored("backup");
+  await migrate(db, copySource.migrations);
+  db.run("DROP TABLE IF EXISTS backup_test");
+  db.run("CREATE TABLE backup_test (body TEXT)");
+});
+
+it.each([
+  { answer: "no answer", give: () => {} },
+  { answer: "a no", give: () => getBackup().setEnabled(false) },
+])("saves nothing with $answer, and a copy after a yes", async ({ give }) => {
+  const stop = getBackup().start();
+  db.run("INSERT INTO backup_test VALUES ('first')");
+  give();
+
+  app.leave();
+
+  // It runs after the save of the way out.
+  expect(await getBackup().save()).toEqual({ kind: "off" });
+  expect(CloudStorage.files.size).toBe(0);
+
+  getBackup().setEnabled(true);
+  app.leave();
+
+  await vi.waitFor(() => expect(CloudStorage.files.size).toBe(1));
+  stop();
+});
+
+it("saves no copy while the app holds no row", async () => {
+  getBackup().setEnabled(true);
+
+  expect(await getBackup().save()).toEqual({ kind: "empty" });
+  expect(CloudStorage.files.size).toBe(0);
+});

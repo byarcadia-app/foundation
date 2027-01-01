@@ -13,6 +13,8 @@ xcrun simctl bootstatus "$udid" -b
 
 The `&&` keeps a failed `create` out of the file: it prints its error where the udid would be.
 
+Make a second simulator with `create` too, never with `simctl clone` of one that has the app on it: both then run the app from one container and write to one database.
+
 iPhone Duo has an iOS runtime of its own and refuses the others. Create it as above, with `"iPhone Duo"` and no runtime named, and `simctl` picks that one. Once the file lists two simulators, each command takes `--udid <udid>`.
 
 ## Open the app

@@ -39,6 +39,16 @@ function widgetsNotice(app: string): string {
   ].join("\n");
 }
 
+/** The container only the dev can register, and the doc of the screens that turn the copies on. */
+function backupNotice(app: string, bundleId: string): string {
+  return [
+    `The app saves no copy of its data to iCloud until a screen you draw turns it on:`,
+    `  ${app}/docs/agents/backup.md: the screens to draw, and what to test on an iPhone`,
+    `  \`pnpm dlx eas-cli build --platform ios\` in your own terminal, signed in to Apple: it registers`,
+    `  the iCloud container of each variant you build, iCloud.${bundleId} for production`,
+  ].join("\n");
+}
+
 /** One path and the options, or `undefined` for any other list. */
 function parse(args: string[]): Options | undefined {
   try {
@@ -52,6 +62,7 @@ function parse(args: string[]): Options | undefined {
         payments: { type: "string" },
         widgets: { type: "boolean" },
         "live-activity": { type: "boolean" },
+        backup: { type: "boolean" },
       },
     });
     const [path] = positionals;
@@ -64,6 +75,7 @@ function parse(args: string[]): Options | undefined {
           payments: values.payments,
           widgets: values.widgets,
           liveActivity: values["live-activity"],
+          backup: values.backup,
         }
       : undefined;
   } catch {
@@ -88,6 +100,9 @@ function run(options: Options): number {
   if (options.widgets === true || options.liveActivity === true) {
     console.log(widgetsNotice(app));
   }
+  if (options.backup === true) {
+    console.log(backupNotice(app, identity.bundleId));
+  }
   if (left.length === 0) {
     console.log(`${app} is ready.`);
     return 0;
@@ -100,7 +115,7 @@ function run(options: Options): number {
 }
 
 runCli({
-  usage: `Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments ${paymentsModels.join("|")}] [--widgets] [--live-activity]`,
+  usage: `Usage: pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments ${paymentsModels.join("|")}] [--widgets] [--live-activity] [--backup]`,
   parse,
   run,
   errorPrefix: "new-app: ",

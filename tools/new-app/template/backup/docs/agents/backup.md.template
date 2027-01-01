@@ -1,0 +1,54 @@
+# The copy in iCloud
+
+`@byarcadia-app/backup` keeps a copy of the app's database in the person's own iCloud. It is wired and off: nothing is saved until the person says yes, in a screen the app draws. Read this before you draw one, add a table or wire "Delete all data". The `byarcadia-app-backup` skill holds each call and what it answers.
+
+## The wiring
+
+- `getBackup()` of `src/modules/backup/` is the app's one backup, and the screens below go in that Module. Where a sample of the skill says `backup`, call `getBackup()`, from a screen, a handler or an effect, never as a module loads: those run once the database is open, and a file that did not open gets the gate's error screen.
+- `<BackupSaving />` in the root layout saves a copy each time the app goes to the background after a row changed.
+- `backup` in `src/infra/storage/` keeps the person's choice: `isEnabled` is `null` until they answer. Read it with `useStored("backup")`; only the backup writes it.
+- `src/infra/icloud/` is the one folder that imports `react-native-cloud-storage`. A screen asks `icloud.isCloudAvailable()`.
+- `src/db/copy-source.ts` says what a copy holds, and brings an older copy to the schema of this version.
+- The plugin in `app.config.ts` gives each build variant a container of its own, `iCloud.<bundle id>`, so a development build never lists a copy of the store app.
+- `src/modules/backup/backup.test.ts` holds that nothing is saved before a yes.
+
+## With the first table
+
+An app with no row saves no copy, so the first table starts the copies. Settle in `src/db/copy-source.ts`, with the dev:
+
+- **What stays on the iPhone.** A copy holds every table. Name in `emptyTables` what is big and can be made again. Add `leaveOut` for the rows a person deleted and can still bring back. App Review Guideline 5.1.3 keeps personal health information out of iCloud.
+- **What an empty app is.** `isEmpty` counts every row. Default rows, from a seed or a migration, are not the person's, and a row `leaveOut` deletes is in no copy: count past both, or the app saves a copy worth nothing.
+- **What a good copy is.** In `prepare`, pass the schema to `createDatabase` and read the copy as the main screen does.
+- **When the newest row was made.** Add `newestAt`, so a launch after a crash saves what the crash left out.
+
+Then add a test of what a copy holds to `backup.test.ts`, as "What leaves the phone" in `references/testing.md` of the skill says. `test-sqlite.ts` beside it carries a save, also one that leaves rows out.
+
+## The screens to draw
+
+None exists yet. Each is the app's own, with its words in every language, after the design steps of `docs/agents/workflow.md`.
+
+1. **The notice**, at the first start, in an app whose data tells nothing about the person. It says that a copy goes to their iCloud and where the switch is. The first copy waits for its "OK", which calls `setEnabled(true)`. Closed without it, the notice comes again at the next start.
+2. **The question**, in place of the notice, in an app with sensitive data, such as a diary, health or money: once, after a moment that went well. An entry of the app's storage keeps that it was asked. It asks whether to keep a copy and says what it holds. Each answer calls `setEnabled`, with `true` or `false`.
+3. **Settings**: the switch, the time of the last copy (`savedAt`), "Copy now" (`save`), the list of copies (`find`) to bring one back from, and "Delete the copies" (`deleteAll`).
+4. **Bringing a copy back from the empty app**, such as after a reinstall, once `find` lists one: the newest, or the newest of each install to pick from. With no row to lose it asks nothing. From Settings, over rows, it asks first.
+5. **"Undo"** (`undoRestore`), right after a copy came back, until the person closes it or the app.
+
+What holds for all of them:
+
+- The notice and the question show only while `isEnabled` is `null` and iCloud is available, and never over another prompt.
+- A copy brought back is an answer too: it turns the copies on where the person never answered.
+- iCloud may answer late after an install. The empty app asks again every few seconds while it is in view, and shows nothing until a copy is there.
+- "Saved" means handed to iCloud, which uploads on its own: no text says that a copy has arrived.
+- After a copy comes back, close each screen and notice that holds the id of a row: it may name another one now.
+
+`references/saving.md` of the skill shows the question, `references/restoring.md` the list, the choice of a copy and "Undo". An operation a screen reports joins `src/infra/error-reporting/operation.ts`, such as `"backup.find"`.
+
+## "Delete all data"
+
+The app has none yet. Once it does, the copies are a step of it: `forgetData()` right before the rows are wiped, `deleteAll()` once they are gone, and a confirmation that says the copies go too. `references/deleting.md` of the skill shows the steps, and what a quit in the middle leaves.
+
+## By hand, by the dev
+
+1. **The container.** `pnpm dlx eas-cli build --platform ios` in their own terminal, signed in to Apple, registers `iCloud.<bundle id>` of each variant they build and assigns it. A build that signs in with an App Store Connect API key alone needs the container made in the Apple Developer portal first.
+2. **The test on an iPhone** signed in to iCloud, with iCloud Drive on. No simulator and no test shows it: a copy reaches iCloud; the app deleted and installed again lists it and brings it back; the app says what is so with iCloud off. "What only a phone shows" in the skill has the whole list.
+3. **The privacy texts.** The privacy policy and the App Store answers name the copy before the first release, as "What the app decides" in the skill says.

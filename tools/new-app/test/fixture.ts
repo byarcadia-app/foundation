@@ -123,6 +123,7 @@ export function repository(): string {
     ].join("\n"),
   );
   unit(root, "packages/analytics", { name: "@byarcadia-app/analytics", version: "0.2.7" });
+  unit(root, "packages/backup", { name: "@byarcadia-app/backup", version: "0.1.0" });
   unit(root, "packages/ui", { name: "@byarcadia-app/ui", version: "0.24.0" });
   unit(root, "packages/agent-skills", { name: "@byarcadia-app/agent-skills", version: "0.4.4" });
   unit(root, "packages/payments", { name: "@byarcadia-app/payments", version: "0.9.1" });

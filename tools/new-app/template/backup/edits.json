@@ -1,0 +1,107 @@
+[
+  {
+    "file": "app.config.ts",
+    "at": "    [\"expo-splash-screen\", { backgroundColor: \"#ffffff\", dark: { backgroundColor: \"#000000\" } }],\n",
+    "becomes": "    [\"expo-splash-screen\", { backgroundColor: \"#ffffff\", dark: { backgroundColor: \"#000000\" } }],\n    // The copy in iCloud: the entitlement, and a container of its own for each variant,\n    // `iCloud.<bundle id>`.\n    \"react-native-cloud-storage\",\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "import { NavigationTheme, useStatusBarOptions } from \"@/providers/navigation-theme\";\n",
+    "becomes": "import { BackupSaving } from \"@/modules/backup\";\nimport { NavigationTheme, useStatusBarOptions } from \"@/providers/navigation-theme\";\n"
+  },
+  {
+    "file": "src/app/_layout.tsx",
+    "at": "      <DatabaseGate>\n",
+    "becomes": "      <DatabaseGate>\n        <BackupSaving />\n"
+  },
+  {
+    "file": "src/db/database-gate.tsx",
+    "at": "import { MigrationGate, type Migrations } from \"@byarcadia-app/database\";\n",
+    "becomes": "import { MigrationGate } from \"@byarcadia-app/database\";\n"
+  },
+  {
+    "file": "src/db/database-gate.tsx",
+    "at": "import { db } from \"./client\";\n\n// No table yet, so no migration. drizzle-kit writes `migrations/migrations.js` with the first one:\n// import its default export in place of this constant.\nconst migrations: Migrations = { journal: { entries: [] }, migrations: {} };\n",
+    "becomes": "import { db } from \"./client\";\nimport { migrations } from \"./journal\";\n"
+  },
+  {
+    "file": "src/db/client.ts",
+    "at": "export const db = createDatabase(() => openDatabaseSync(\"starter.db\"), {});\n",
+    "becomes": "export const db = createDatabase(() => openDatabaseSync(\"starter.db\"), {});\n\n/** For the copy in iCloud alone, which opens files of its own and never this one. */\nexport * as sqliteModule from \"expo-sqlite\";\n"
+  },
+  {
+    "file": "src/db/index.ts",
+    "at": "export { db } from \"./client\";\n",
+    "becomes": "export { db } from \"./client\";\nexport { copySource } from \"./copy-source\";\n"
+  },
+  {
+    "file": "src/infra/storage/index.ts",
+    "at": "import { createStorage } from \"@byarcadia-app/storage\";\n",
+    "becomes": "import { backupStateSchema, DEFAULT_BACKUP_STATE } from \"@byarcadia-app/backup\";\nimport { createStorage } from \"@byarcadia-app/storage\";\n"
+  },
+  {
+    "file": "src/infra/storage/index.ts",
+    "at": "\n});\n",
+    "becomes": "\n  // Whether the person keeps a copy in iCloud, null until they answer. Only the backup writes it.\n  backup: {\n    key: \"@starter/backup\",\n    schema: backupStateSchema,\n    default: DEFAULT_BACKUP_STATE,\n  },\n});\n"
+  },
+  {
+    "file": "src/infra/error-reporting/operation.ts",
+    "at": "import type { UiOperation } from \"@byarcadia-app/ui\";\n",
+    "becomes": "import type { BackupOperation } from \"@byarcadia-app/backup\";\nimport type { UiOperation } from \"@byarcadia-app/ui\";\n"
+  },
+  {
+    "file": "src/infra/error-reporting/operation.ts",
+    "at": "  // What `ui` reports: haptics, accessibility reads and links.\n",
+    "becomes": "  // The names `backup` gives its own operations.\n  | `backup.${BackupOperation}`\n  // What `ui` reports: haptics, accessibility reads and links.\n"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "at": "    \"react-native-mmkv\": \"src/infra/storage/\",\n",
+    "becomes": "    \"react-native-cloud-storage\": \"src/infra/icloud/\",\n    \"react-native-mmkv\": \"src/infra/storage/\",\n"
+  },
+  {
+    "file": "vitest.config.mts",
+    "at": "export default defineConfig({\n  resolve: {\n",
+    "becomes": "// A migration is a `.sql` file, which `babel.config.js` turns into text for Metro alone.\nconst sqlAsText = {\n  name: \"sql-as-text\",\n  transform: (code: string, id: string) =>\n    id.endsWith(\".sql\") ? `export default ${JSON.stringify(code)}` : undefined,\n};\n\nexport default defineConfig({\n  plugins: [sqlAsText],\n  resolve: {\n"
+  },
+  {
+    "file": "vitest.config.mts",
+    "at": "    alias: [{ find: /^@\\//, replacement: fileURLToPath(new URL(\"src/\", import.meta.url)) }],\n",
+    "becomes": "    alias: [\n      { find: /^@\\//, replacement: fileURLToPath(new URL(\"src/\", import.meta.url)) },\n      // The SDK's native module does not load on Node: its `CloudStorage` is the Package's fake.\n      { find: /^react-native-cloud-storage$/, replacement: \"@byarcadia-app/backup/testing\" },\n    ],\n"
+  },
+  {
+    "file": "vitest.config.mts",
+    "at": "    env: { TZ: \"Pacific/Kiritimati\" },\n",
+    "becomes": "    env: { TZ: \"Pacific/Kiritimati\" },\n    // Vite reads it, so a test's mock of `react-native` reaches its imports.\n    server: { deps: { inline: [\"@byarcadia-app/database\"] } },\n"
+  },
+  {
+    "file": ".ai/primitives.json",
+    "at": "    {\n      \"id\": \"infra-storage\",\n",
+    "becomes": "    {\n      \"id\": \"infra-icloud\",\n      \"name\": \"Copy in iCloud\",\n      \"group\": \"infra\",\n      \"summary\": \"The one backup over the database, off until the person answers, its cloud storage SDK and what a copy holds\",\n      \"code\": [\n        \"src/infra/icloud\",\n        \"src/modules/backup\",\n        \"src/db/copy-source.ts\",\n        \"src/db/journal.ts\"\n      ],\n      \"docs\": [\"docs/agents/backup.md\"]\n    },\n    {\n      \"id\": \"infra-storage\",\n"
+  },
+  {
+    "file": ".github/dependabot.yml",
+    "at": "      - dependency-name: \"@types/node\"\n        update-types: [\"version-update:semver-major\"]\n",
+    "becomes": "      - dependency-name: \"@types/node\"\n        update-types: [\"version-update:semver-major\"]\n      # `@byarcadia-app/backup` takes one major of react-native-cloud-storage as its peer. A new one\n      # moves by hand, once a version of the Package takes it.\n      - dependency-name: \"react-native-cloud-storage\"\n        update-types: [\"version-update:semver-major\"]\n"
+  },
+  {
+    "file": "AGENTS.md",
+    "at": "| add a Step or a Check, fix a failing one,",
+    "becomes": "| the copy of the person's data in iCloud: its notice or question, the switch, bringing it back, what it holds, \"Delete all data\" | `docs/agents/backup.md` |\n| add a Step or a Check, fix a failing one,"
+  },
+  {
+    "file": "docs/agents/database.md",
+    "at": "In `src/db/database-gate.tsx`, import the default of `./migrations/migrations` in place of the empty journal.",
+    "becomes": "In `src/db/journal.ts`, export the default of `./migrations/migrations` as `migrations` in place of the empty journal: the gate runs it on the database, and `src/db/copy-source.ts` on a copy from iCloud."
+  },
+  {
+    "file": "docs/agents/database.md",
+    "at": "before the type check.\n",
+    "becomes": "before the type check.\n6. Say what a copy in iCloud holds of it (`docs/agents/backup.md`).\n"
+  },
+  {
+    "file": "docs/agents/gate.md",
+    "at": "screens, providers, wiring and routes have none.",
+    "becomes": "screens, providers, wiring and routes have none, except `src/modules/backup/`, whose test holds what leaves the phone."
+  }
+]

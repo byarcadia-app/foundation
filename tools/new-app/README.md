@@ -11,7 +11,7 @@ types.
 ## Usage
 
 ```sh
-pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity]
+pnpm new-app <path> [--name <display name>] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity] [--backup]
 pnpm new-app ../daylight-arc   # "Daylight Arc", com.byarcadia.daylightarc
 ```
 
@@ -132,6 +132,34 @@ a device does, in the dev's own Apple account.
 [`template/widgets/`](template/widgets) and [`template/live-activity/`](template/live-activity) what
 each adds of its own.
 
+## A copy of the data in iCloud
+
+`--backup` makes the app with [`@byarcadia-app/backup`](../../packages/backup/README.md), which keeps a
+copy of its database in the person's own iCloud. It is off: nothing is saved until the person says yes,
+and a test of the app holds that. Without it the app holds no code, dependency or entitlement of
+iCloud. With it, the app also holds:
+
+- the Package and `react-native-cloud-storage`, at the release's versions. The app's Dependabot
+  ignores a new major of the SDK, since the Package takes one major of it as its peer;
+- the SDK's config plugin in `app.config.ts`: the iCloud entitlement, and a container for each build
+  variant, `iCloud.<bundle id>`;
+- `src/infra/icloud/`, the one folder that imports the SDK, with its lint rule;
+- `src/modules/backup/`, with the one backup over the app's database, and the component in the root
+  layout that saves a copy as the person leaves the app;
+- `src/db/copy-source.ts`, which says what a copy holds and brings an older one to the app's schema,
+  and `src/db/journal.ts`, the migrations that it and the gate run;
+- the entry of the person's choice in the app's storage, the Package's operations in the list of error
+  reporting, and its Primitive;
+- in `vitest.config.mts`, the Package's fake in place of the SDK, and a `.sql` file read as text;
+- `docs/agents/backup.md`: what to settle with the first table, the screens to draw and when each
+  shows, the copies as a step of "Delete all data", and what the dev does by hand.
+
+The app holds no screen and no text of it: the notice or the question, the switch and "Undo" are its own
+to draw, and until one of them calls `setEnabled(true)` no copy is made. The command registers no
+container: it prints that the first build for a device does, in the dev's own Apple account.
+
+[`template/backup/`](template/backup) holds [what the option adds](#what-an-option-adds).
+
 ## What an option adds
 
 A folder of `template/` holds the option's new files, each at its path in the app plus `.template`,
@@ -150,7 +178,7 @@ pnpm new-app:check [--since <ref>]
 ```
 
 It builds, packs each public Package and Tool an app is made of, makes an app with no option and one
-with `--analytics --payments subscription-rescue --widgets --live-activity` from the Starter of
+with `--analytics --payments subscription-rescue --widgets --live-activity --backup` from the Starter of
 `HEAD`, each installing those tarballs, runs each step above except `mcp:setup`, then
 `pnpm peers check`, makes each app's first commit and runs its Gate, `pnpm check`. The commit fails
 the check when the hooks are off, when they refuse it and when they change a file. It removes the
