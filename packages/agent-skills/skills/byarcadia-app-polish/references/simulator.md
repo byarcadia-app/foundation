@@ -26,6 +26,14 @@ Its own chrome is not in the store build.
 - **One element close**, when you doubt whether its letters are cut:
   `sim screenshot <file> --pixel-density 3 --crop-on 'id="…"'`.
 
+## Links
+
+- **A Release build**, from the app's folder, which takes the place of the development build and keeps
+  its data: `SENTRY_DISABLE_AUTO_UPLOAD=true pnpm ios --no-bundler --configuration Release --device <udid>`.
+- **With the app open**: `xcrun simctl openurl <udid> "<scheme>://<route>"`, which comes from outside as
+  a person's link does. Answer "Open in …?" before you send the next one: links wait behind it.
+- **With the app closed**: `xcrun simctl terminate <udid> <bundle id>` first.
+
 ## Screen States
 
 - **No permission**: `sim settings permission deny <name>`, or `sim alert dismiss` for notifications,

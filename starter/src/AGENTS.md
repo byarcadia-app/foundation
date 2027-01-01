@@ -26,6 +26,6 @@ A file goes where the code that imports it is, never where its name points.
 - Product logic stays in `modules/`, even when every screen reads it. In doubt, the Module.
 - A Module with more than one use case has a folder for each, named for its topic and never for a kind of file: `playback/search/`, not `playback/hooks/`. The `byarcadia-app-structure` skill places a file and splits a Module that has grown; `folders.test.ts` holds the folders.
 - A file about one topic lies in that topic, also when another topic imports it. The root of a Module holds `index.ts`, the main screen with its parts, and what no single topic owns.
-- A route goes in `app/` and renders a screen its Module exports.
+- A route goes in `app/` and renders a screen its Module exports. How a link, another tab or a sheet opens a detail is in the `byarcadia-app-stack-rules` skill; `routes.test.ts` fails on a `dangerouslySingular` that ignores the id.
 - An SDK that `owners` in `oxlint.config.mts` names is imported only in the folder that wires it. A new SDK wired for the whole app joins that map.
 - A new folder of `modules/`, `infra/` or `shared/` gets its Primitive in `.ai/primitives.json`.

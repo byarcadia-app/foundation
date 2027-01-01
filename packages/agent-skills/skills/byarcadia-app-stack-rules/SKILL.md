@@ -1,14 +1,14 @@
 ---
 name: byarcadia-app-stack-rules
-description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package or running the app, when a link opens a page of the router's own, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
+description: "The rules of a byArcadia app that win over the vendor skills it syncs. Use before installing a package or running the app, when a link opens a page of the router's own, when a link, another tab or a sheet opens a detail screen or the way back from one is wrong, and before following expo-ui, expo-router, expo-overview, expo-upgrade, heroui-native, uniwind, animate-expo, apple-design, break-ui, react-native-best-practices, learn-taste or find-animation-opportunities."
 ---
 
 # byArcadia app stack rules
 
 The skills this app syncs come from their vendors, pinned by `@byarcadia-app/agent-skills`.
 They know their subject, not this app. Where one of them clashes with a rule below, the rule below wins,
-and the skill's other advice stands. The rules on the package manager, on Metro and on the router's own
-pages also hold when no vendor skill is open.
+and the skill's other advice stands. The rules on the package manager, on Metro, on the router's own
+pages and on a detail also hold when no vendor skill is open.
 
 ## Rules
 
@@ -27,6 +27,32 @@ pages also hold when no vendor skill is open.
   build, and add a `+not-found` route that leads to the first screen, as
   [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/src/app/%2Bnot-found.tsx)
   does. An app that already runs needs both.
+- **A detail opened from outside its stack**, by a link, another tab or a sheet. Each id gets a screen
+  of its own, right over the list:
+  - No `dangerouslySingular` that ignores the id on the `[id]` route, and no `router.dismissTo` to a
+    detail. Both put the next id into the mounted screen. When that screen was first opened from
+    another tab, the `transitionEnd` listener in `node_modules/expo-router/build/useScreens.js` (58.0.33)
+    puts the first id back the next time it appears. The Starter's
+    [`routes.test.ts`](https://github.com/byarcadia-app/foundation/blob/main/starter/routes.test.ts)
+    finds such a `dangerouslySingular` written in a layout: copy it into an app that lacks it.
+  - The stack's layout exports `unstable_settings = { anchor: "index" }`, or a link that opens the
+    closed app has no list under the detail.
+  - Every such move calls one function. So does `+native-intent.tsx` for a link to a detail in the open
+    app (`initial` is false), and then returns `null`:
+
+    ```ts
+    export function openItem(id: string): void {
+      const detail = { pathname: "/items/[id]", params: { id } } as const;
+
+      // From another tab `dismissTo` does nothing, so the first pair only brings the tab to the front.
+      router.dismissTo("/items");
+      router.navigate(detail, { withAnchor: true });
+      // The second clears an old search or detail from under the new one.
+      router.dismissTo("/items");
+      router.navigate(detail, { withAnchor: true });
+    }
+    ```
+
 - **Menus are native, never HeroUI's `Menu`.** In a native bar a menu is expo-router's
   `Stack.Toolbar.Menu`. Everywhere else it is the SwiftUI `Menu` of `@expo/ui` in a `Host`, which in
   a header of the screen's own lies over the `GlassChromeDisc` of `@byarcadia-app/ui`.
