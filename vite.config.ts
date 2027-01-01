@@ -133,29 +133,13 @@ export default defineConfig({
         },
       },
       {
-        // The Consumer App owns each vendor SDK's init (ADR 0007). The preset's StyleSheet ban
-        // repeats here because an override replaces the rule.
+        // The Consumer App owns each vendor SDK's init (ADR 0007). The preset's property bans
+        // repeat here because an override replaces the rule.
         files: ["packages/*/src/**"],
         rules: {
           "no-restricted-properties": [
             "error",
             ...propertyBans(),
-            {
-              object: "Sentry",
-              property: "init",
-              message:
-                "The Consumer App calls `Sentry.init`; a Package takes the configured client or builds options for the app's own call (ADR 0007).",
-            },
-          ],
-        },
-      },
-      {
-        // A Package's test runs in Node, which has `toSorted`.
-        files: ["packages/*/src/**/*.test.{ts,tsx}"],
-        rules: {
-          "no-restricted-properties": [
-            "error",
-            ...propertyBans({ runsInNode: true }),
             {
               object: "Sentry",
               property: "init",

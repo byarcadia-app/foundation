@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { createStorage, type DeletionOptions, type DeletionStep } from "#src/index.ts";
@@ -354,15 +354,13 @@ describe("a `report` that throws", () => {
 describe("the options", () => {
   it("name an owner for each stored value", () => {
     const { createDeletion } = createStorage(createFakeMMKV(), entries);
-    expect(() =>
-      createDeletion({
-        markKey: MARK,
-        // @ts-expect-error: `colorScheme` has no owner, so a new stored value does not compile.
-        owners: { nickname: "person" },
-        steps: [],
-        report: () => new Error("failed"),
-      }),
-    ).not.toThrow();
+    expectTypeOf(createDeletion).toBeCallableWith({
+      markKey: MARK,
+      // @ts-expect-error: `colorScheme` has no owner, so a new stored value does not compile.
+      owners: { nickname: "person" },
+      steps: [],
+      report: () => new Error("failed"),
+    });
   });
 
   it("refuse a mark under the key of a stored value", () => {

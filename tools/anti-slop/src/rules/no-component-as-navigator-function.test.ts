@@ -44,6 +44,13 @@ new RuleTester().run("no-component-as-navigator-function", noComponentAsNavigato
       code: `${router}const { header: Header } = props;`,
     },
     { name: "another option", code: `${router}const options = { headerStyle: Styles };` },
+    {
+      name: "a member of a constant",
+      code: `${router}const o = { headerTitle: Strings.Settings };`,
+    },
+    { name: "a layout key of an object", code: `${router}const o = { layout: GridLayout };` },
+    { name: "a header prop of a stack", code: "<Stack header={PageHeader} />;" },
+    { name: "a group that is no navigator's", code: "<List.Group layout={FadeLayout} />;" },
   ],
   invalid: [
     { name: "screenLayout", code: "<Stack screenLayout={SheetLayout} />;", errors },
@@ -54,6 +61,13 @@ new RuleTester().run("no-component-as-navigator-function", noComponentAsNavigato
       code: "const JsStack = withLayoutContext(Navigator); <JsStack layout={SheetLayout} />;",
       errors,
     },
+    { name: "a Navigator", code: "<Navigator layout={SheetLayout} />;", errors },
+    {
+      name: "a screen of a navigator the file creates",
+      code: "const Tab = createBottomTabNavigator(); <Tab.Screen layout={SheetLayout} />;",
+      errors,
+    },
+    { name: "screenLayout as a key", code: `${router}const o = { screenLayout: Layout };`, errors },
     { name: "header", code: `${router}<Stack screenOptions={{ header: Header }} />;`, errors },
     {
       name: "headerTitle",
@@ -80,7 +94,6 @@ new RuleTester().run("no-component-as-navigator-function", noComponentAsNavigato
       code: 'import { Stack } from "expo-router/stack";\nconst options = { header: Header };',
       errors,
     },
-    { name: "a compound part", code: `${router}const o = { header: Card.Header };`, errors },
     {
       name: "a branch of a ternary",
       code: `${router}const options = { headerRight: editing ? SaveButton : undefined };`,

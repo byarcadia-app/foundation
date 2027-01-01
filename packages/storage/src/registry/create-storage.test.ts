@@ -277,7 +277,7 @@ describe("the registry", () => {
     expectTypeOf(getStored).toBeCallableWith("fontSize");
   });
 
-  it("refuses a default its entry's schema would reject", () => {
+  it("does not type-check a default its entry's schema would reject", () => {
     expect(() =>
       createStorage(createFakeMMKV(), {
         // @ts-expect-error: the default of a boolean entry must be a boolean.

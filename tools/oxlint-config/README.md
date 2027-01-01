@@ -136,7 +136,7 @@ and `test/`, which run in Node. The Hermes that React Native 0.88.1 ships,
 defines `toReversed`, `toSpliced`, `with`, `findLast` and `findLastIndex` on `Array.prototype`, and
 no `toSorted`, so a call type-checks under `lib` ES2023 and throws on a device. Sort a copy:
 `[...items].sort(compare)`. A typed array of that Hermes has no `toReversed`, `toSorted` or `with`
-either; the type checker allows the first and the last, and no rule refuses them.
+either: all three type-check, and lint refuses `toSorted` alone.
 
 The two levels of `lib`:
 
@@ -412,9 +412,10 @@ with the number of those files, tests aside: `crowded: { "src/shared/": 12 }`. A
 
 ## The routes of `src/app/`: `routeProblems`
 
-A `<Stack.Screen>` of a route with an id whose `dangerouslySingular` ignores the params shows the
-first screen for a second id. `routeProblems({ root })` from `./testing` reads each `_layout.tsx` of
-`src/app/` under `root` and returns one line for each that does so.
+A screen of a route with an id whose `dangerouslySingular` ignores the params shows the first screen
+for a second id. `routeProblems({ root })` from `./testing` reads each layout of `src/app/` under
+`root`, a platform's `_layout.ios.tsx` too, and returns one line for each that gives such a
+`dangerouslySingular` to a `Screen` of `Stack`, `Tabs` or `Drawer`.
 
 ```ts
 // routes.test.ts

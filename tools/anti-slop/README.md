@@ -109,16 +109,18 @@ Where the rules stop:
   another name, a destructuring assignment such as `({ GlassView } = GlassEffect)`, a `require`
   wrapped in `as`, or a module read inside `import().then()` goes unseen. A local name that shadows
   a namespace is taken for it.
-- `no-component-as-navigator-function` covers `screenLayout`, `layout`, `header`, `headerTitle`,
-  `headerLeft`, `headerRight` and `headerBackground`. Expo Router calls each, so a component there
-  runs its hooks as the navigator's, and the app crashes when their count changes. A component is a
-  PascalCase name, or a part such as `Card.Header`, also behind a ternary or `??`. A render
-  function, an element and a `SCREAMING_CASE` constant pass.
-- As an object's key, a name counts only in a file that imports `expo-router` or
-  `@react-navigation/*`. As a JSX attribute it counts on `Stack`, `Tabs`, `Drawer`, their `.Screen`,
-  `.Group` and `.Navigator` and a `withLayoutContext` navigator, since Reanimated has a `layout` of its
-  own; `screenLayout` counts on any element. A navigator wrapped in another file, and an options
-  object in a file with no router import, go unseen.
+- `no-component-as-navigator-function` covers the `screenLayout` and `layout` props, and the
+  `screenLayout`, `header`, `headerTitle`, `headerLeft`, `headerRight` and `headerBackground`
+  options. Expo Router calls each, so a component there runs its hooks as the navigator's, and the
+  app crashes when their count changes. A component is a PascalCase name, also behind a ternary or
+  `??`. A render function, an element, a `SCREAMING_CASE` constant and a member such as
+  `Strings.Title` pass.
+- An option counts only in a file that imports `expo-router` or `@react-navigation/*`. The `layout`
+  prop counts on `Stack`, `Tabs`, `Drawer`, `Navigator` and a navigator the file makes with
+  `withLayoutContext` or `create…Navigator`, and on their `.Screen`, `.Group` and `.Navigator`, since
+  Reanimated has a `layout` of its own; the `screenLayout` prop counts on any element. A navigator
+  made in another file under another name, an options object in a file with no router import, a
+  compound part such as `Card.Header` and `memo(Header)` go unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
 - `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and

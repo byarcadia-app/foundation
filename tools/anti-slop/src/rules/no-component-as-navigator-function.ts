@@ -1,12 +1,13 @@
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree, Rule } from "@oxlint/plugins";
 
-import { staticMemberName, staticPropertyKey } from "#src/shared/syntax.ts";
+import { staticPropertyKey } from "#src/shared/syntax.ts";
 
-/** What Expo Router calls as a function: a navigator's or a screen's prop, or an option. */
-const functionNames: ReadonlySet<string> = new Set([
+// What Expo Router calls as a function. A prop of a navigator and its screens, and an option of
+// theirs; `screenLayout` is a name of its own, so it counts wherever it stands.
+const props: ReadonlySet<string> = new Set(["screenLayout", "layout"]);
+const options: ReadonlySet<string> = new Set([
   "screenLayout",
-  "layout",
   "header",
   "headerTitle",
   "headerLeft",
@@ -20,36 +21,19 @@ const lowerCase = /[a-z]/;
 
 const routerModule = /^(expo-router(\/|$)|@react-navigation\/)/;
 
-const navigatorRoots: ReadonlySet<string> = new Set(["Stack", "Tabs", "Drawer"]);
+const navigatorRoots: readonly string[] = ["Stack", "Tabs", "Drawer", "Navigator"];
 const navigatorParts: ReadonlySet<string> = new Set(["Screen", "Navigator", "Group"]);
+
+// A call that makes a navigator, such as `withLayoutContext` or `createBottomTabNavigator`.
+const navigatorFactory = /^(withLayoutContext|create\w*Navigator)$/;
 
 const isComponentName = (name: string): boolean => componentName.test(name) && lowerCase.test(name);
 
 type Found = { node: ESTree.Node; name: string };
 
-const identifierName = (node: ESTree.Expression): Found[] =>
-  node.type === "Identifier" && isComponentName(node.name) ? [{ node, name: node.name }] : [];
-
-// A compound part, such as `Card.Header`, is a component given by name too.
-const partName = (node: ESTree.MemberExpression): Found[] => {
-  const { object } = node;
-  const name = staticMemberName(node);
-
-  return object.type === "Identifier" &&
-    isComponentName(object.name) &&
-    name !== null &&
-    isComponentName(name)
-    ? [{ node, name: `${object.name}.${name}` }]
-    : [];
-};
-
 // The components an expression may hand on by name, through a ternary, a fallback and a type
-// wrapper.
+// wrapper. A member, such as `Strings.Title`, is read as a constant.
 const componentsIn = (node: ESTree.Expression): Found[] => {
-  if (node.type === "MemberExpression") {
-    return partName(node);
-  }
-
   if (node.type === "ConditionalExpression") {
     return [...componentsIn(node.consequent), ...componentsIn(node.alternate)];
   }
@@ -68,7 +52,9 @@ const componentsIn = (node: ESTree.Expression): Found[] => {
     return componentsIn(node.expression);
   }
 
-  return identifierName(node);
+  return node.type === "Identifier" && isComponentName(node.name)
+    ? [{ node, name: node.name }]
+    : [];
 };
 
 export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
@@ -85,7 +71,7 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
   },
   createOnce(context) {
     let importsRouter = false;
-    const wrapped = new Set<string>();
+    const navigators = new Set<string>(navigatorRoots);
 
     const report = (option: string, value: ESTree.Expression): void => {
       for (const { node, name } of componentsIn(value)) {
@@ -93,19 +79,27 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
       }
     };
 
-    // `layout` is Reanimated's prop too, so a JSX attribute counts on a navigator and its screens.
+    // `layout` is Reanimated's prop too, so it counts on a navigator and its screens alone.
     const isNavigator = (element: ESTree.JSXElementName): boolean => {
       if (element.type === "JSXIdentifier") {
-        return navigatorRoots.has(element.name) || wrapped.has(element.name);
+        return navigators.has(element.name);
       }
 
-      return element.type === "JSXMemberExpression" && navigatorParts.has(element.property.name);
+      return (
+        element.type === "JSXMemberExpression" &&
+        element.object.type === "JSXIdentifier" &&
+        navigators.has(element.object.name) &&
+        navigatorParts.has(element.property.name)
+      );
     };
 
     return {
       before() {
         importsRouter = false;
-        wrapped.clear();
+        navigators.clear();
+        for (const root of navigatorRoots) {
+          navigators.add(root);
+        }
       },
       ImportDeclaration(node) {
         importsRouter ||= routerModule.test(node.source.value);
@@ -116,9 +110,9 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
           id.type === "Identifier" &&
           init?.type === "CallExpression" &&
           init.callee.type === "Identifier" &&
-          init.callee.name === "withLayoutContext"
+          navigatorFactory.test(init.callee.name)
         ) {
-          wrapped.add(id.name);
+          navigators.add(id.name);
         }
       },
       JSXOpeningElement(node) {
@@ -132,7 +126,7 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
           if (
             !value ||
             value.expression.type === "JSXEmptyExpression" ||
-            !functionNames.has(name) ||
+            !props.has(name) ||
             (name !== "screenLayout" && !isNavigator(node.name))
           ) {
             continue;
@@ -141,7 +135,7 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
           report(name, value.expression);
         }
       },
-      // An option is a property of an object: a key this generic counts only beside the router.
+      // An option is a property of an object: a key such as `header` counts only beside the router.
       ObjectExpression(node) {
         if (!importsRouter) {
           return;
@@ -149,7 +143,7 @@ export const noComponentAsNavigatorFunctionRule: Rule = defineRule({
 
         for (const property of node.properties) {
           const name = staticPropertyKey(property);
-          if (property.type === "Property" && name !== null && functionNames.has(name)) {
+          if (property.type === "Property" && name !== null && options.has(name)) {
             report(name, property.value);
           }
         }

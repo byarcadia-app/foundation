@@ -3,12 +3,17 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** A `<Stack.Screen>` of a route with an id, up to the next one. */
-const detailScreen =
-  /<Stack\.Screen\b(?:(?!<Stack\.Screen\b)[\s\S])*?\bname="[^"]*\[(?:(?!<Stack\.Screen\b)[\s\S])*/g;
+/** Where a screen of a navigator starts. */
+const screenStart = /(?=<(?:Stack|Tabs|Drawer)\.Screen\b)/;
 
-/** A function that leaves out its second argument, the params, cannot tell one id from another. */
-const ignoresId = /\bdangerouslySingular=\{\s*\([^,)]*\)\s*=>/;
+/** The name of a route with an id. */
+const detailName = /\bname="[^"]*\[/;
+
+/**
+ * A function that leaves out its second argument, the params, cannot tell one id from another. It
+ * may name the type it returns.
+ */
+const ignoresId = /\bdangerouslySingular=\{\s*\([^,)]*\)(?:\s*:\s*[\w.]+)?\s*=>/;
 
 export type Routes = {
   /** The root of the app, which holds `src/app/`. */
@@ -23,12 +28,12 @@ export type Routes = {
 export const routeProblems = ({ root }: Routes): string[] => {
   const app = join(root, "src/app");
 
-  return globSync("**/_layout.tsx", { cwd: app })
+  return globSync("**/_layout*.tsx", { cwd: app })
     .toSorted()
     .filter((layout) =>
       readFileSync(join(app, layout), "utf8")
-        .match(detailScreen)
-        ?.some((screen) => ignoresId.test(screen)),
+        .split(screenStart)
+        .some((screen) => detailName.test(screen) && ignoresId.test(screen)),
     )
     .map(
       (layout) =>

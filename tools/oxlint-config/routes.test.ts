@@ -39,6 +39,7 @@ it.each([
 it.each([
   ["no argument", "() => 'city'"],
   ["the name alone", "(name) => name"],
+  ["the name alone, with its types", "(name: string): string => name"],
 ])("refuses a `dangerouslySingular` of a detail screen that takes %s", (_, callback) => {
   const root = app({
     "(tabs)/_layout.tsx": stack(
@@ -58,6 +59,33 @@ it("passes a screen of a route with no id, beside a detail screen", () => {
   });
 
   expect(routeProblems({ root })).toEqual([]);
+});
+
+it.each(["Tabs", "Drawer"])("refuses a detail screen of `%s` that ignores the id", (navigator) => {
+  const root = app({
+    "_layout.tsx": stack(`<${navigator}.Screen name="[id]" dangerouslySingular={() => "one"} />`),
+  });
+
+  expect(routeProblems({ root })).toEqual([expect.stringContaining(lineOf("_layout.tsx"))]);
+});
+
+it("reads each screen on its own, whatever its navigator", () => {
+  const root = app({
+    "_layout.tsx": stack(
+      '<Stack.Screen name="[id]" />',
+      '<Tabs.Screen name="index" dangerouslySingular={() => "index"} />',
+    ),
+  });
+
+  expect(routeProblems({ root })).toEqual([]);
+});
+
+it("reads the layout of one platform", () => {
+  const detail = stack('<Stack.Screen name="[id]" dangerouslySingular={() => "one"} />');
+
+  expect(routeProblems({ root: app({ "_layout.ios.tsx": detail }) })).toEqual([
+    expect.stringContaining(lineOf("_layout.ios.tsx")),
+  ]);
 });
 
 it("names each layout that reuses a screen", () => {
