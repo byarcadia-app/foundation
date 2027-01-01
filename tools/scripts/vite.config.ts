@@ -3,8 +3,9 @@ import type { UserWorkspaceConfig } from "vite-plus";
 
 import { base } from "../../pack.base.ts";
 
-// A command on Node and two subpaths: `bin` names the built `cli.js`, which `exports` leaves out,
-// `./store` is the modules the command runs and `./store/testing` the fake `asc` for an app's tests.
+// A command on Node and three subpaths: `bin` names the built `cli.js`, which `exports` leaves out.
+// `./store` is the modules the command runs, `./store/testing` the fake `asc` for an app's tests and
+// `./privacy-promises` the phrases that check holds a text to, for the check of a site.
 // The command is `bascripts`, not the package's name, so `bin` names it.
 const config: UserWorkspaceConfig = defineProject({
   pack: {
@@ -14,6 +15,7 @@ const config: UserWorkspaceConfig = defineProject({
     entry: {
       cli: "src/cli.ts",
       store: "src/store/index.ts",
+      "privacy-promises": "src/privacy-promises/index.ts",
       "store/testing": "src/store/testing.ts",
     },
     exports: {

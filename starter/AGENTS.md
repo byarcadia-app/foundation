@@ -28,7 +28,7 @@ Match this table before researching or coding: read every row that matches.
 | what a term of this app means                                                          | `GLOSSARY.md`                                                                           |
 | plan a change; which source wins; where a piece of knowledge belongs                   | `docs/agents/workflow.md`                                                               |
 | build or change a screen: what it does and its Screen States                           | `docs/product/spec/README.md`, `docs/product/spec/`                                     |
-| write or change a text a person reads; what the app says about itself, and its voice   | `docs/product/message.md`, the `byarcadia-app-copy` skill                               |
+| before you write a text: a screen, a permission, the listing, a review note; the voice | the `byarcadia-app-copy` skill, `docs/product/message.md`                               |
 | how a screen looks; import or publish a Board                                          | `docs/design/README.md`                                                                 |
 | draw a Board or build a screen: the design rules                                       | `docs/design/rules.md`                                                                  |
 | why the app looks as it does: its direction; draw a Board, the offer or a store image  | `docs/design/direction.md`, the `byarcadia-app-design` skill                            |

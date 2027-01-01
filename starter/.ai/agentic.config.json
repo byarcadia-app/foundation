@@ -45,6 +45,10 @@
         "hint": "Run `pnpm acknowledgements` and commit `assets/acknowledgements/licences.json`."
       },
       {
+        "command": "pnpm exec bascripts privacy-promises",
+        "hint": "Say what the app itself does with the data, by the `byarcadia-app-copy` skill. A sentence that only looks like a promise goes into `.ai/privacy-promises.json` with its reason."
+      },
+      {
         "command": "pnpm references:setup --check",
         "hint": "Run `pnpm references:setup` to write the Router, its table and the ignore rules."
       },
