@@ -1,0 +1,6 @@
+import type { Migrations } from "@byarcadia-app/database";
+
+// No table yet, so no migration. drizzle-kit writes `migrations/migrations.js` with the first one:
+// export its default from here in place of this constant.
+/** The app's migrations, which the gate runs on the database and `copy-source.ts` on a copy. */
+export const migrations: Migrations = { journal: { entries: [] }, migrations: {} };

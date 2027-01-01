@@ -39,6 +39,7 @@ const everyOption: AppOptions = {
   payments: "subscription-rescue",
   widgets: true,
   liveActivity: true,
+  backup: true,
 };
 
 /** The names of `manifest`'s dependencies that are units of the workspace. */

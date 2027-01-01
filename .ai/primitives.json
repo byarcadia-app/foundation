@@ -941,6 +941,18 @@
       ]
     },
     {
+      "id": "new-app-backup",
+      "name": "pnpm new-app --backup",
+      "group": "new-app",
+      "summary": "Wires @byarcadia-app/backup into the copy of the Starter, off until the person answers, with a doc of its screens",
+      "code": ["tools/new-app/src/options.ts", "tools/new-app/template/backup"],
+      "docs": [
+        "tools/new-app/README.md#a-copy-of-the-data-in-icloud",
+        "tools/new-app/README.md#what-an-option-adds",
+        "docs/adr/0022-a-new-app-is-copied-from-the-starter.md"
+      ]
+    },
+    {
       "id": "new-app-check",
       "name": "The check of a new app",
       "group": "new-app",

@@ -22,7 +22,8 @@ neither: the Package brings one copy back in place of the data, and never joins 
 
 ## Set it up in an Expo Router app
 
-Take these steps in order; the Setup section below holds the code they put in the app.
+An app made with `pnpm new-app --backup` is wired already, and its
+`docs/agents/backup.md` says what is left: what a copy holds, the screens to draw and the deletion. Any other app takes these steps in order; the Setup section below holds the code they put in it.
 
 The paths below follow the layered `src/` of
 [ADR 0012](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0012-consumer-apps-lay-out-src-in-layers.md).

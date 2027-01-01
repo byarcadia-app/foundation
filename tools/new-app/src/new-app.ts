@@ -23,6 +23,8 @@ export type Options = {
   widgets?: boolean | undefined;
   /** Whether the app starts with a Live Activity. */
   liveActivity?: boolean | undefined;
+  /** Whether the app is made with `@byarcadia-app/backup`. */
+  backup?: boolean | undefined;
 };
 
 export type Made = { app: string; identity: Identity; release: Release };

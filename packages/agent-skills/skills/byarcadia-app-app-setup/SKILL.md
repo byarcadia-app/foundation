@@ -35,7 +35,7 @@ it.
 
 ## 1. Decide
 
-Ask for all six at once:
+Ask for all seven at once:
 
 - **Folder**: where the app goes, outside foundation, a path that does not exist, a relative one
   counted from foundation's root. Its name is lowercase words joined by hyphens, the first opening
@@ -59,14 +59,18 @@ Ask for all six at once:
   Lock Screen and in the Dynamic Island. `--widgets` and `--live-activity` wire the extension and one
   bare example of each, which the app replaces.
 
-Done when the dev has answered all six.
+- **A copy in iCloud** or none: whether the person can keep a copy of the app's data in their own iCloud
+  and bring it back after a reinstall. `--backup` wires it, off until a screen the app draws asks the
+  person. Take it when the app will hold data nobody can write again.
+
+Done when the dev has answered all seven.
 
 ## 2. The app
 
 In the dev's clone of foundation, with its dependencies installed:
 
 ```bash
-pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity]
+pnpm new-app <path> [--name "<display name>"] [--bundle-id <id>] [--analytics] [--payments <value>] [--widgets] [--live-activity] [--backup]
 ```
 
 It takes the Starter of the last release and names that release. It installs, writes the licence
@@ -105,6 +109,10 @@ the account it made the project in. Done when `pnpm dlx eas-cli project:info` na
 With `--widgets` or `--live-activity`, read
 [`references/widget-signing.md`](references/widget-signing.md) before the first build for a device: the
 extension is signed on its own.
+
+With `--backup`, the first build for a device of each variant registers its iCloud container,
+`iCloud.<bundle id>`, and assigns it: the dev runs it in their own terminal, signed in to Apple. The
+app's `docs/agents/backup.md` holds the screens to draw and the test on an iPhone.
 
 ## 5. Sentry, PostHog and RevenueCat
 

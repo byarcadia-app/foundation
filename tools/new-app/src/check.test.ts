@@ -29,6 +29,13 @@ test("an app that sells is made of the payments Package too", () => {
   expect(units).not.toContain("packages/analytics");
 });
 
+test("an app with a copy in iCloud is made of the backup Package too", () => {
+  const units = unitsOfApp(repository(), "HEAD", { backup: true }).map(({ dir }) => dir);
+
+  expect(units).toContain("packages/backup");
+  expect(units).not.toContain("packages/analytics");
+});
+
 test.each([
   ["starter/src/app/index.tsx", true],
   ["packages/ui/src/index.ts", true],
@@ -37,6 +44,7 @@ test.each([
   ["pnpm-workspace.yaml", true],
   [".github/workflows/new-app.yaml", true],
   ["packages/payments/src/index.ts", true],
+  ["packages/backup/src/index.ts", true],
   ["packages/search/src/index.ts", false],
   ["packages/ui-kit/index.ts", false],
   ["docs/adr/0001-x.md", false],

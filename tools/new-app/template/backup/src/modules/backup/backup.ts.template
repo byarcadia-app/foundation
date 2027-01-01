@@ -1,0 +1,37 @@
+import { type Backup, createBackup } from "@byarcadia-app/backup";
+import { AppState } from "react-native";
+
+import { copySource } from "@/db";
+import { captureException } from "@/infra/error-reporting";
+import { icloud } from "@/infra/icloud";
+import { queryClient } from "@/infra/query-client";
+import { getStored, setStored } from "@/infra/storage";
+
+let backup: Backup | undefined;
+
+/**
+ * The app's one backup, made at its first use. Call it under `DatabaseGate`, never as a module loads:
+ * over a file that did not open it throws, before the gate can show its error screen.
+ */
+export function getBackup(): Backup {
+  backup ??= createBackup({
+    ...copySource,
+    cloud: icloud,
+    storage: {
+      read: () => getStored("backup"),
+      write: (state) => {
+        setStored("backup", state);
+      },
+    },
+    appState: AppState,
+    // An id may name another row now, so every read is made again.
+    onRestored: () => {
+      void queryClient.resetQueries();
+    },
+    onError: (cause, { operation }) => {
+      captureException(cause, { operation: `backup.${operation}` });
+    },
+  });
+
+  return backup;
+}

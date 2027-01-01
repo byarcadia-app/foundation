@@ -1,0 +1,4 @@
+import { CloudStorage } from "react-native-cloud-storage";
+
+/** The app's folder in the person's own iCloud, which the Files app does not show. */
+export const icloud = CloudStorage;
