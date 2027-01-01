@@ -9,8 +9,10 @@ export const env = z
       .regex(/^https:\/\/\w+@\S+\/\d+$/)
       .optional()
       .catch(undefined),
+    appStoreId: z.string().regex(/^\d+$/).optional().catch(undefined),
   })
   .parse({
     environment: process.env.EXPO_PUBLIC_ENVIRONMENT,
     sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    appStoreId: process.env.EXPO_PUBLIC_APP_STORE_ID,
   });

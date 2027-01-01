@@ -126,7 +126,7 @@ import { Skeleton } from "heroui-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { useRemarks } from "@/db/hooks/use-remarks";
+import { useRemarks } from "@/db";
 
 import { NoMatches } from "./no-matches";
 import { NoRemarks } from "./no-remarks";
@@ -221,7 +221,7 @@ import { QueryScreenState, useScreenScroll } from "@byarcadia-app/ui";
 import type { ReactNode } from "react";
 import Animated from "react-native-reanimated";
 
-import { useRemarks } from "@/db/hooks/use-remarks";
+import { useRemarks } from "@/db";
 
 import { remarksForms } from "./remarks-forms";
 import { renderRemark } from "./render-remark";

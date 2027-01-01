@@ -74,6 +74,7 @@ a Board or builds a screen:
   in layout, planned against real rivals in the App Store and compared by a fresh agent.
   `docs/design/direction.md`, which [the Starter](../../starter/docs/design/direction.md) ships as an
   open template, records the dev's pick;
+- when a screen is done: seen on the smallest iPhone, in the longest language and at the largest text;
 - the Screen States, and the rules of interaction, layout, sheets, settings, the paywall, motion,
   charts and printed pages;
 - where a correction of the dev goes: a Foundation issue labelled `needs-triage` when it holds for
@@ -152,6 +153,8 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
   text readable, every sheet closable, every action reachable;
 - about four recorded replays of the critical paths, by
   [`replays.md`](skills/byarcadia-app-polish/references/replays.md);
+- the moves between the screens: a toast over each kind of button, and each route with an id opened by
+  a link, from another tab and over a sheet;
 - the words, through `byarcadia-app-copy`;
 - one list with a screenshot, a size and a proposal for each defect. The small ones are fixed, and the
   rest wait for the dev.
@@ -191,9 +194,13 @@ The rules over the vendor skills, `skills/byarcadia-app-stack-rules/`. The vendo
 their advice clashes with this one's, the rules win:
 
 - `pnpm` and `pnpm dlx` for every install, never `npm`, `npx`, `yarn` or `bun`;
+- a Package before code of the app's own, with one line for each on when to install it, since a Package
+  that is not installed brings no skill;
 - Uniwind's `className`, never `StyleSheet` or NativeWind;
 - an agent never runs Metro or `expo run:ios` in the foreground;
 - the router's sitemap is off, and a `+not-found` route leads to the first screen;
+- a detail opened by a link, another tab or a sheet gets a screen of its own over its list, and one
+  function opens it;
 - `apple-design`'s web code is written with Reanimated, Gesture Handler and `@byarcadia-app/ui`;
 - `animate-expo` plays haptics, Reduce Motion, springs and the press of a button through
   `@byarcadia-app/ui`;

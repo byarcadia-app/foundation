@@ -32,6 +32,8 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: `${BUNDLE_ID}${variant?.suffix ?? ""}`,
     supportsTablet: false,
+    // The lowest iOS the app runs on: the spec, the build and the simulator checks all take it from here.
+    deploymentTarget: "17.0",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },

@@ -1,6 +1,6 @@
 # The migration gate
 
-Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in the root layout, to seed the database, and to handle a file that does not open or a WAL that has lost its file.
+Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in `src/db/database-gate.tsx`, to seed the database, and to handle a file that does not open or a WAL that has lost its file.
 
 ## Contents
 
@@ -17,21 +17,20 @@ when the file does not open or a migration fails. It renders no UI of its own an
 context: a screen imports `db` from the app's client.
 
 ```tsx
-// src/app/_layout.tsx
+// src/db/database-gate.tsx
 import { MigrationGate } from "@byarcadia-app/database";
-import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import type { ReactNode } from "react";
 
-import { db } from "@/db/client";
-import { DatabaseError } from "@/db/database-error";
-import migrations from "@/db/migrations/migrations";
-import { seed } from "@/db/seed";
 import { captureException } from "@/infra/error-reporting";
-import { QueryProvider } from "@/providers/query-provider";
 
-void SplashScreen.preventAutoHideAsync();
+import { db } from "./client";
+import { DatabaseError } from "./database-error";
+import migrations from "./migrations/migrations";
+import { seed } from "./seed";
 
-export default function RootLayout() {
+/** Holds the tree back until the database is migrated; sits outside the query provider. */
+export function DatabaseGate({ children }: { children: ReactNode }) {
   return (
     <MigrationGate
       db={db}
@@ -44,10 +43,35 @@ export default function RootLayout() {
         }
       }}
       renderError={(error) => <DatabaseError message={error.message} />}>
+      {children}
+    </MigrationGate>
+  );
+}
+```
+
+The folder is entered through its index, so the root layout imports the gate from `@/db`:
+
+```ts
+// src/db/index.ts
+export { db } from "./client";
+export { DatabaseGate } from "./database-gate";
+export { seed } from "./seed";
+```
+
+```tsx
+// src/app/_layout.tsx
+import { Stack } from "expo-router";
+
+import { DatabaseGate } from "@/db";
+import { QueryProvider } from "@/providers/query-provider";
+
+export default function RootLayout() {
+  return (
+    <DatabaseGate>
       <QueryProvider>
         <Stack />
       </QueryProvider>
-    </MigrationGate>
+    </DatabaseGate>
   );
 }
 ```

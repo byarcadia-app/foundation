@@ -4,9 +4,14 @@
 
 <!-- One to four bullets, one per unit of work. Nothing the diff already says. -->
 
-## Screenshots
+## What was looked at
 
-<!-- For a UI change: light and dark. Otherwise delete this section. -->
+<!-- For a UI change: one row per screenshot you opened. Each new or changed screen has a row where it
+     is tightest (docs/agents/workflow.md), and one at the defaults in light and in dark. Otherwise
+     delete this section. -->
+
+| screen and state | iPhone | language | text size | light or dark | what it showed |
+| ---------------- | ------ | -------- | --------- | ------------- | -------------- |
 
 ## Test plan
 

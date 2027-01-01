@@ -35,6 +35,19 @@ xcrun simctl spawn <udid> defaults write com.byarcadia.starter.dev EXDevMenuShow
 
 `agent-device` runs one daemon for the machine, and a daemon of another version refuses the call with `The running daemon cannot serve this client`. Other sessions drive through it, so leave it running: put `AGENT_DEVICE_STATE_DIR="$HOME/.agent-device-<worktree>"` ahead of each command, which gives this worktree a daemon of its own.
 
+## Where a screen is tightest
+
+On the smallest iPhone that runs the lowest iOS of the app, `ios.deploymentTarget` of `app.config.ts`. Make one beside the worktree's own, as [above](#the-simulator-of-the-worktree), with `"iPhone SE (3rd generation)"`, then:
+
+```sh
+pnpm ios --no-bundler --device <udid>
+pnpm exec bascripts simulator settings locale <the longest language> --udid <udid>
+pnpm exec bascripts simulator settings text-size accessibility-extra-extra-extra-large --udid <udid>
+pnpm exec bascripts simulator open com.byarcadia.starter.dev --relaunch --metro-port 8081 --udid <udid>
+```
+
+The app reads both settings as it starts. Put them back after the look, since the simulator keeps them: `settings locale reset` and `settings text-size large`.
+
 ## Drive it
 
 ```sh

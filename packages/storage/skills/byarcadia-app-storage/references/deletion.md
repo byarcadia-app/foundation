@@ -8,6 +8,7 @@ Part of the `byarcadia-app-storage` skill. Read it to delete all of the person's
 - [Owners](#owners)
 - [What runs, in order](#what-runs-in-order)
 - [Steps](#steps)
+- [What a deletion forgets](#what-a-deletion-forgets)
 - [A quit](#a-quit)
 - [A failure](#a-failure)
 - [Start it and finish it](#start-it-and-finish-it)
@@ -21,8 +22,7 @@ own steps, such as rows and files, then the stored values. Create it once, at mo
 // src/providers/deletion.ts
 import { wipeDatabase } from "@byarcadia-app/database";
 
-import { db } from "@/db/client";
-import { seed } from "@/db/seed";
+import { db, seed } from "@/db";
 import { deletionFailure } from "@/infra/error-reporting";
 import { deleteAllFiles } from "@/infra/files";
 import { createDeletion } from "@/infra/storage";
@@ -95,6 +95,23 @@ key the app must keep is an entry with the owner `"app"`.
 - A step that starts work without waiting for it reports no failure of it: return the promise.
 - No write of the person's data may come after `stop`: await a download, a recording or a sync there.
 - The names `"attempts"`, `"mark"`, `"stop"` and `"stored values"` reach `report` from the Package.
+
+## What a deletion forgets
+
+Rows, the app's own files and stored values are easy to remember. Go through these three too, and give
+each one the app has its place in `createDeletion`:
+
+| what stays behind                                                                                                             | where it goes                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A file made for a share**: a PDF, an image or an export left in `Paths.cache`, such as after a quit with the sheet open     | a step that deletes it. Write every such file into one folder of the cache, so the step deletes that folder, and add the folders libraries write to |
+| **A file still being made**: an export, a render or a recording that ends after the steps and writes its file then            | `stop` cancels the work and awaits its end                                                                                                          |
+| **An iCloud copy that shows up later**: a file this iPhone had not seen yet, or one another device uploads after the deletion | a step that deletes the files in the iCloud container, and a check of each copy that arrives                                                        |
+
+For iCloud, one step stores the time of the deletion in an entry whose owner is `"app"`. Each time the
+app lists or receives a copy, it deletes one made before that time and never shows it.
+
+Done when each place the app writes to, found by a search for its writes, is in a step, in `stop`, or in
+`owners`.
 
 ## A quit
 

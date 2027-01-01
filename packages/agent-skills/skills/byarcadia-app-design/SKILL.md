@@ -61,6 +61,28 @@ one name on the Board, in the spec and in code:
 - Loading appears after about 300 ms, so a quick read shows no flash.
 - A failed state offers a way to try again.
 
+## Done where it is tightest
+
+A new or changed screen is done once you have seen it where it is tightest. Do it with the screen, not in
+the pass before a store build, where the same defect costs a second round. Tightest is three
+conditions at once:
+
+- the smallest iPhone that runs the app's lowest iOS, `ios.deploymentTarget` of `app.config.ts`, such
+  as `iPhone SE (3rd generation)`;
+- the longest language, the one whose bundle is longest on the texts of this screen;
+- the largest text size, `accessibility-extra-extra-extra-large`.
+
+Set them the way the app's simulator doc says, or step 4 of `byarcadia-app-polish` where it says
+nothing. Open a screenshot of the top and of the end of the scroll, in each Screen State you drew or
+changed:
+
+- every text is whole: it wraps, and nothing cuts it or covers it;
+- every button and field is in view or within the scroll, and its label fits;
+- a sheet still shows its "×", and the pinned button leaves room to read the content.
+
+Mend what fails, then look once more at the defaults, in light and in dark. Done when each of these
+screenshots is opened and passes, and the pull request lists them, one row each.
+
 ## Interaction
 
 - **A platform limit in the MVP gets one honest line and a hard cap.** When iOS limits a feature, say
