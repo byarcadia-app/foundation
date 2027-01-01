@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { copySource, db } from "@/db";
 import { removeStored } from "@/infra/storage";
 
-import { getBackup } from "./backup";
+import { backup } from "./backup";
 
 const app = vi.hoisted(() => {
   const listeners = new Set<(status: string) => void>();
@@ -67,19 +67,19 @@ beforeEach(async () => {
 
 it.each([
   { answer: "no answer", give: () => {} },
-  { answer: "a no", give: () => getBackup().setEnabled(false) },
+  { answer: "a no", give: () => backup.setEnabled(false) },
 ])("saves nothing with $answer, and a copy after a yes", async ({ give }) => {
-  const stop = getBackup().start();
+  const stop = backup.start();
   db.run("INSERT INTO backup_test VALUES ('first')");
   give();
 
   app.leave();
 
   // It runs after the save of the way out.
-  expect(await getBackup().save()).toEqual({ kind: "off" });
+  expect(await backup.save()).toEqual({ kind: "off" });
   expect(CloudStorage.files.size).toBe(0);
 
-  getBackup().setEnabled(true);
+  backup.setEnabled(true);
   app.leave();
 
   await vi.waitFor(() => expect(CloudStorage.files.size).toBe(1));
@@ -87,8 +87,8 @@ it.each([
 });
 
 it("saves no copy while the app holds no row", async () => {
-  getBackup().setEnabled(true);
+  backup.setEnabled(true);
 
-  expect(await getBackup().save()).toEqual({ kind: "empty" });
+  expect(await backup.save()).toEqual({ kind: "empty" });
   expect(CloudStorage.files.size).toBe(0);
 });

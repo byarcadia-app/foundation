@@ -1,23 +1,23 @@
 # The copy in iCloud
 
-`@byarcadia-app/backup` keeps a copy of the app's database in the person's own iCloud. It is wired and off: nothing is saved until the person says yes, in a screen the app draws. Read this before you draw one, add a table or wire "Delete all data". The `byarcadia-app-backup` skill holds each call and what it answers.
+`@byarcadia-app/backup` keeps a copy of the app's database in the person's own iCloud. It is wired and off. Nothing leaves the iPhone before the person's "OK" to a notice, or their yes to a question where the data is sensitive, in a screen the app draws. Read this before you draw one, add a table or wire "Delete all data". The `byarcadia-app-backup` skill holds each call and what it answers.
 
 ## The wiring
 
-- `getBackup()` of `src/modules/backup/` is the app's one backup, and the screens below go in that Module. Where a sample of the skill says `backup`, call `getBackup()`, from a screen, a handler or an effect, never as a module loads: those run once the database is open, and a file that did not open gets the gate's error screen.
+- `backup` of `src/modules/backup/` is the app's one backup, and the screens below go in that Module. Over a database file that did not open it saves and restores nothing, and the gate shows its error screen.
 - `<BackupSaving />` in the root layout saves a copy each time the app goes to the background after a row changed.
 - `backup` in `src/infra/storage/` keeps the person's choice: `isEnabled` is `null` until they answer. Read it with `useStored("backup")`; only the backup writes it.
 - `src/infra/icloud/` is the one folder that imports `react-native-cloud-storage`. A screen asks `icloud.isCloudAvailable()`.
 - `src/db/copy-source.ts` says what a copy holds, and brings an older copy to the schema of this version.
 - The plugin in `app.config.ts` gives each build variant a container of its own, `iCloud.<bundle id>`, so a development build never lists a copy of the store app.
-- `src/modules/backup/backup.test.ts` holds that nothing is saved before a yes.
+- `src/modules/backup/backup.test.ts` holds that nothing is saved before that answer.
 
 ## With the first table
 
 An app with no row saves no copy, so the first table starts the copies. Settle in `src/db/copy-source.ts`, with the dev:
 
 - **What stays on the iPhone.** A copy holds every table. Name in `emptyTables` what is big and can be made again. Add `leaveOut` for the rows a person deleted and can still bring back. App Review Guideline 5.1.3 keeps personal health information out of iCloud.
-- **What an empty app is.** `isEmpty` counts every row. Default rows, from a seed or a migration, are not the person's, and a row `leaveOut` deletes is in no copy: count past both, or the app saves a copy worth nothing.
+- **What an empty app is.** The Package counts the rows of every table but those of `emptyTables`. Default rows, from a seed or a migration, are not the person's, and a row `leaveOut` deletes is in no copy: with either, add an `isEmpty` that counts past them, or the app saves a copy worth nothing.
 - **What a good copy is.** In `prepare`, pass the schema to `createDatabase` and read the copy as the main screen does.
 - **When the newest row was made.** Add `newestAt`, so a launch after a crash saves what the crash left out.
 
