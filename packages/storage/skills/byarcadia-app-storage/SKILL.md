@@ -113,13 +113,18 @@ export const { getStored, setStored, removeStored, useStored, createDeletion } =
 Code outside React and a component read the same entry, and get the same default:
 
 ```ts
+// src/infra/haptics/index.ts
+import { createHaptics } from "@byarcadia-app/ui";
 import * as Haptics from "expo-haptics";
 
-export function selectionHaptic() {
-  if (getStored("hapticsEnabled")) {
-    void Haptics.selectionAsync();
-  }
-}
+import { captureException } from "@/infra/error-reporting";
+import { getStored } from "@/infra/storage";
+
+export const haptics = createHaptics({
+  haptics: Haptics,
+  isEnabled: () => getStored("hapticsEnabled"),
+  onError: captureException,
+});
 ```
 
 ```tsx

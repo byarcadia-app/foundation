@@ -74,8 +74,8 @@ never cast it.
 - Call `applyStoredColorScheme()` once, at module scope in the root layout. It needs no splash gate:
   MMKV reads synchronously, so the first frame is already in the stored scheme. A `read` must answer
   synchronously for the same reason.
-- After the app clears its storage, as a "delete all data" does, call `applyStoredColorScheme()`
-  again: it paints the default, `system`.
+- After the app clears the stored choice without a restart, call `applyStoredColorScheme()` again: it
+  paints the default, `system`. A "delete all data" that restarts the app needs no such call.
 
 ### useColorScheme
 

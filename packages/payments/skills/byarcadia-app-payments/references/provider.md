@@ -89,7 +89,7 @@ pendingPurchase: {
 ```tsx
 // src/providers/payments-provider.tsx
 <PaymentsProvider
-  purchases={Purchases}
+  purchases={purchases}
   entitlementName="Pro"
   pendingPurchaseStorage={{
     read: () => getStored("pendingPurchase"),

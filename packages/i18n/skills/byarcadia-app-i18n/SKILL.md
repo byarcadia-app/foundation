@@ -42,7 +42,7 @@ never move one the app has.
 2. Install with pnpm, as the Install section below shows. `expo-localization` is a native module, so
    the development build needs a rebuild before it runs.
 3. Create `src/localization/i18n.ts` as the Setup does: `createI18n` first, then
-   `i18n.use(initReactI18next).init(initOptions())`, once, in that module.
+   `addPlugin(initReactI18next).init(initOptions())`, once, in that module.
    [Plural rules before init](references/plurals.md#plural-rules-before-init) says why the order holds.
 4. Give each language of `resources` a plural rule: `englishPluralRule`, `polishPluralRule`, or the
    app's own, as [Plural rules](references/plurals.md#plural-rules) shows.
@@ -89,7 +89,7 @@ The Package never calls `init` and never imports react-i18next or expo-localizat
 // src/localization/i18n.ts
 import { createI18n, englishPluralRule, polishPluralRule } from "@byarcadia-app/i18n";
 import { getLocales } from "expo-localization";
-import i18n from "i18next";
+import { use as addPlugin } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import en from "./en/translation.json";
@@ -102,9 +102,7 @@ export const { initOptions, getDeviceLanguage, getDeviceRegion, isSupportedLangu
   getLocales,
 });
 
-void i18n.use(initReactI18next).init(initOptions());
-
-export default i18n;
+void addPlugin(initReactI18next).init(initOptions());
 ```
 
 The rest of the app imports the instance through the folder's entry, so `@/localization` runs the
@@ -112,7 +110,8 @@ init:
 
 ```ts
 // src/localization/index.ts
-export { default } from "./i18n";
+export { default as i18n } from "i18next";
+export { getDeviceLanguage, isSupportedLanguage } from "./i18n";
 ```
 
 <!-- /README.md#setup -->

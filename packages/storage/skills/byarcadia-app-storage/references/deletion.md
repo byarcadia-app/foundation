@@ -16,13 +16,15 @@ Part of the `byarcadia-app-storage` skill. Read it to delete all of the person's
 ## createDeletion
 
 `createStorage` returns `createDeletion` beside `getStored`. It covers the whole deletion: the app's
-own steps, such as rows and files, then the stored values. Create it once, at module scope:
+own steps, such as rows and files, then the stored values. Export it from `src/infra/storage/index.ts`
+beside `getStored`, and create the deletion once, at module scope:
 
 ```ts
 // src/providers/deletion.ts
 import { wipeDatabase } from "@byarcadia-app/database";
 
 import { db, seed } from "@/db";
+import { resetAnalytics } from "@/infra/analytics";
 import { deletionFailure } from "@/infra/error-reporting";
 import { deleteAllFiles } from "@/infra/files";
 import { createDeletion } from "@/infra/storage";
@@ -31,6 +33,7 @@ import { download } from "@/modules/download";
 export const deletion = createDeletion({
   markKey: "@my-app/deletion",
   owners: {
+    analyticsEnabled: "app",
     hapticsEnabled: "app",
     colorScheme: "app",
     databaseSeeded: "app",
@@ -43,6 +46,7 @@ export const deletion = createDeletion({
   },
   steps: [
     { name: "files", run: deleteAllFiles },
+    { name: "analytics", run: resetAnalytics },
     {
       name: "rows",
       run: () => {

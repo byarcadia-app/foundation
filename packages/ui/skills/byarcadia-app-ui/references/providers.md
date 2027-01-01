@@ -49,6 +49,7 @@ export function UiProviders({ children }: { children: ReactNode }) {
       glassEffect={GlassEffect}
       symbols={Symbols}
       blur={Blur}
+      headerEdge="soft"
       router={router}
       headerShownContext={HeaderShownContext}
       focus={focus}

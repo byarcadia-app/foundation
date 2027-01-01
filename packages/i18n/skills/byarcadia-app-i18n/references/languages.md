@@ -50,9 +50,9 @@ It returns:
 
 react-i18next is the app's, and the Package never imports it:
 
-- `useTranslation` reads the instance that `i18n.use(initReactI18next)` passed to react-i18next,
-  unless an `I18nextProvider` above it passes another. In the Setup that is the default instance,
-  `import i18n from "i18next"`, so the app needs no provider.
+- `useTranslation` reads the instance that `use(initReactI18next)` passed to react-i18next, unless an
+  `I18nextProvider` above it passes another. In the Setup that is i18next's default instance, which
+  `@/localization` exports as `i18n`, so the app needs no provider.
 - Typed keys are the app's too: a `CustomTypeOptions` declaration on `i18next`, such as the one
   `i18next-cli types` writes, makes `t` refuse a key the bundles lack.
 - `useTranslation` renders its component again on `languageChanged`, so a component that builds

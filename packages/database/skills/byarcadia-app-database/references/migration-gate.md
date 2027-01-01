@@ -42,7 +42,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
           void SplashScreen.hideAsync();
         }
       }}
-      renderError={(error) => <DatabaseError message={error.message} />}>
+      renderError={() => <DatabaseError />}>
       {children}
     </MigrationGate>
   );
@@ -87,8 +87,8 @@ export default function RootLayout() {
   error screen or the app's screens run their `useEffect` mount effects.
 - The app hides its splash screen in `onError` on `"open"` and `"migrate"`: the gate renders the error
   screen in place of the children, so the screen that hides the splash never mounts.
-- `renderError(error)` is the app's own screen. A failed migration leaves the database in an
-  unknown state, so the gate never renders the children after one.
+- `renderError(error)` is the app's own screen, in the app's words: `error.message` is SQLite's, for the
+  report alone. A failed migration leaves the database in an unknown state, so the gate never renders the children after one.
 - A broken foreign key the gate finds after a launch that applied a migration reaches `onError` with
   `"migrate"`, and the children render (see [Migrations](migrations.md#migrations)).
 

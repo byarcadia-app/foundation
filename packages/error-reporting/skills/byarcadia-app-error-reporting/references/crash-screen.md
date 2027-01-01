@@ -15,19 +15,33 @@ exports as expo-router's `ErrorBoundary`. It reports the render error once, unde
 | `onReported`  | `(error: Error) => void`, optional | runs once for each error, after the report: the app hides its splash here |
 
 ```tsx
-// src/app/_layout.tsx
+// src/infra/error-reporting/error-boundary.tsx
 import { createErrorBoundary } from "@byarcadia-app/error-reporting";
+import { CrashScreen } from "@byarcadia-app/ui";
 import * as SplashScreen from "expo-splash-screen";
 
-import { captureException, CrashScreen, reportRejection } from "@/infra/error-reporting";
+import { i18n } from "@/localization";
+
+import { captureException, reportRejection } from "./reporter";
 
 export const ErrorBoundary = createErrorBoundary({
   reporter: { captureException, reportRejection },
-  renderError: ({ error, retry }) => <CrashScreen error={error} onRetry={retry} />,
+  renderError: ({ retry }) => (
+    <CrashScreen
+      title={i18n.t("crash.title")}
+      message={i18n.t("crash.message")}
+      retry={{ label: i18n.t("crash.retry"), onPress: retry }}
+    />
+  ),
   onReported: () => {
     void SplashScreen.hideAsync();
   },
 });
+```
+
+```tsx
+// src/app/_layout.tsx
+export { ErrorBoundary } from "@/infra/error-reporting";
 ```
 
 - The boundary renders in place of the root layout, so no provider of the layout stands above

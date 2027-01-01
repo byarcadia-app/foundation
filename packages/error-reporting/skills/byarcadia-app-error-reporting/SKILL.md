@@ -45,13 +45,13 @@ never move one the app has.
    module, so the development build needs a rebuild before it runs.
 3. Call `Sentry.init(createSentryOptions(...))` at module scope, as the Setup does. A module's
    imports run before its own body, so a call in the root layout's body runs after the side effects
-   of every module it imports. Put the call in its own module, `src/infra/error-reporting/sentry.ts`, and import
+   of every module it imports. Put the call in its own module, `src/infra/error-reporting/init.ts`, and import
    that first in the root layout: a throw in a later import's side effects then finds Sentry ready.
 4. Wrap nothing in `Sentry.wrap`; [No Sentry.wrap](#no-sentrywrap) says why. A wrap the app already
    has stays where it is: name it to the owner, with what it adds there, such as touch and rage-tap
    breadcrumbs, which reach Sentry only once the app lists `touch` or `ui.multiClick`, or the app
    start span, once it turns tracing on, and remove it only when the owner asks.
-5. Declare the app's `Operation` union and create the reporter, in `src/infra/error-reporting/index.ts`,
+5. Declare the app's `Operation` union and create the reporter, in `src/infra/error-reporting/reporter.ts`,
    as `references/reporting.md` says.
 6. Leave `keptBreadcrumbCategories` at `["expo.updates"]` unless the owner names another category,
    after a check that it carries nothing a person wrote or touched.
@@ -96,38 +96,47 @@ The app installs Sentry and initializes it once, in a file of its own. The Packa
 options and never calls `Sentry.init` itself.
 
 ```ts
-// src/infra/error-reporting/sentry.ts
+// src/infra/error-reporting/init.ts
 import { createSentryOptions } from "@byarcadia-app/error-reporting";
 import * as Sentry from "@sentry/react-native";
 
+import { env } from "@/config";
+
 Sentry.init(
   createSentryOptions({
-    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-    environment: process.env.EXPO_PUBLIC_ENVIRONMENT ?? "unknown",
+    dsn: env.sentryDsn,
+    environment: env.environment ?? "unknown",
     keptBreadcrumbCategories: ["expo.updates"],
   }),
 );
 ```
 
+`env` is the app's own: `src/config/env.ts` alone reads `process.env`, here `EXPO_PUBLIC_SENTRY_DSN`
+and `EXPO_PUBLIC_ENVIRONMENT`.
+
 The root layout imports it first, so a throw in a later import's side effects finds Sentry ready:
 
 ```tsx
 // src/app/_layout.tsx
-import "@/infra/error-reporting/sentry";
+import "@/infra/error-reporting/init";
 ```
 
 Create the reporter once, typed by the app's own list of operations:
 
 ```ts
-// src/infra/error-reporting/index.ts
+// src/infra/error-reporting/reporter.ts
 import { createErrorReporter } from "@byarcadia-app/error-reporting";
 
 // "purchase" is the bare name a Package gives its own operation, such as payments'.
 type Operation = "post.create" | "purchase" | "render" | "settings.export-data" | "widget.update";
 
 export const { captureException, reportRejection } = createErrorReporter<Operation>();
+```
 
-export { CrashScreen } from "./crash-screen";
+```ts
+// src/infra/error-reporting/index.ts
+export { ErrorBoundary } from "./error-boundary";
+export { captureException, reportRejection } from "./reporter";
 ```
 
 ```ts

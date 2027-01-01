@@ -8,17 +8,16 @@ Part of the `byarcadia-app-database` skill. Read it to delete all of the person'
 and the bytes of those rows. It is synchronous and returns nothing:
 
 ```ts
-// src/modules/settings/delete-all-data.ts
+// src/providers/deletion.ts
 import { wipeDatabase } from "@byarcadia-app/database";
 
 import { db, seed } from "@/db";
-import { queryClient } from "@/infra/query-client";
 
-export function deleteAllRows(): void {
-  wipeDatabase(db, { reseed: seed.run });
-  queryClient.clear();
-}
+wipeDatabase(db, { reseed: seed.run });
 ```
+
+"Delete all data" also covers stored values and files, and has to survive a quit. With
+`@byarcadia-app/storage` the call is a step of the app's one deletion, as `references/deletion.md` of the `byarcadia-app-storage` skill shows.
 
 `src/db/index.ts` exports what the other folders import, here `db` and `seed`.
 
@@ -61,9 +60,8 @@ An app with a first-launch seed takes one of two ways:
 
 ## The screens
 
-`queryClient.clear()` runs after the wipe. A screen still mounted keeps its rows until it renders
-again, so the caller then restarts the app, or moves to a screen that mounts after the wipe, such as
-the app's first screen with `router.replace`.
+The query cache and every mounted screen still hold the rows after the wipe. The app restarts once its
+deletion is done, which drops both.
 
 ## A full-text table
 

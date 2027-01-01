@@ -21,49 +21,62 @@ pnpm add @byarcadia-app/payments react-native-purchases
 
 ## Setup
 
-The app installs RevenueCat, configures it once at module scope in its root layout, and hands the
-configured `Purchases` to `PaymentsProvider` as `purchases`. The Package never configures the SDK:
-its `PaymentsPurchases` type leaves out `configure` and `setLogLevel`, and it imports only types from
+The app installs RevenueCat, configures it once at module scope in its root layout, and hands it
+to `PaymentsProvider` as `purchases`. The Package never configures the SDK: its `PaymentsPurchases`
+type leaves out `configure` and `setLogLevel`, and it imports only types from
 `react-native-purchases`.
 
-```tsx
-// src/app/_layout.tsx
+```ts
+// src/infra/payments/index.ts
 import {
   isTestStoreKeyInRelease,
-  PaymentsProvider,
   type PaymentsOperation,
   shouldReportPaymentsError,
 } from "@byarcadia-app/payments";
-import { Stack } from "expo-router";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 
-import { captureException } from "@/infra/error-reporting";
+import { env } from "@/config"; // reads EXPO_PUBLIC_REVENUECAT_KEY
+import { captureException, reportRejection } from "@/infra/error-reporting";
 
-const apiKey = process.env.EXPO_PUBLIC_REVENUECAT_KEY;
 let isConfigured = false;
 
-// RevenueCat aborts a Release build configured with a Test Store key.
-if (isTestStoreKeyInRelease(apiKey)) {
-  captureException(new Error("A Test Store key in a Release build"), {
-    operation: "payments.configure",
-  });
-} else if (apiKey) {
-  void Purchases.setLogLevel(LOG_LEVEL.ERROR);
-  Purchases.configure({ apiKey });
-  isConfigured = true;
+export function configurePayments() {
+  const apiKey = env.revenueCatKey;
+
+  // RevenueCat aborts a Release build configured with a Test Store key.
+  if (isTestStoreKeyInRelease(apiKey)) {
+    captureException(new Error("A Test Store key in a Release build"), {
+      operation: "payments.configure",
+    });
+  } else if (apiKey) {
+    Purchases.setLogLevel(LOG_LEVEL.ERROR).catch(reportRejection("payments.configure"));
+    Purchases.configure({ apiKey });
+    isConfigured = true;
+  }
 }
 
-// The failures the app reports, by the policy of Errors below.
-function reportPayments(cause: unknown, { operation }: { operation: PaymentsOperation }) {
+export function reportPayments(cause: unknown, { operation }: { operation: PaymentsOperation }) {
   if (shouldReportPaymentsError(cause, { operation, isConfigured })) {
     captureException(cause, { operation: `payments.${operation}` });
   }
 }
 
+export { Purchases as purchases };
+```
+
+```tsx
+// src/app/_layout.tsx
+import { PaymentsProvider } from "@byarcadia-app/payments";
+import { Stack } from "expo-router";
+
+import { configurePayments, purchases, reportPayments } from "@/infra/payments";
+
+configurePayments();
+
 export default function RootLayout() {
   return (
     <PaymentsProvider
-      purchases={Purchases}
+      purchases={purchases}
       entitlementName="Pro"
       callbacks={{
         onError: reportPayments,
@@ -75,8 +88,8 @@ export default function RootLayout() {
 }
 ```
 
-`trackPayments` is the app's analytics handler, which `references/events.md` of the Package skill
-shows. Read the entitlement on any screen below it:
+`trackPayments` is the app's analytics handler, as `references/events.md` shows. Read the
+entitlement on any screen below it:
 
 ```tsx
 import { usePayments } from "@byarcadia-app/payments";
@@ -88,8 +101,7 @@ Lock a feature on `"inactive"` alone. `"loading"` and `"unknown"` say that the P
 yet, or could not find out, whether the person has bought: `references/provider.md` of the Package
 skill shows what a gated screen draws for each.
 
-Metro resolves the Package with no extra configuration. RevenueCat's [quickstart](https://www.revenuecat.com/docs/getting-started/quickstart) covers the
-dashboard and store setup.
+`references/store-setup.md` of the Package skill covers the store and the dashboard.
 
 ## Exports
 
