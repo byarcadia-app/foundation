@@ -3,6 +3,7 @@ import { expect, test } from "vite-plus/test";
 import oxlintConfig from "./src/index.ts";
 import {
   consumerApp,
+  diagnosticsIn,
   findings,
   findingsIn,
   oxlintConfigMts,
@@ -122,6 +123,85 @@ test("an unused parameter named with `_` passes", () => {
   expect(findings({ "index.ts": index })).toEqual([]);
 });
 
+test("a reducer that spreads its accumulator fails", () => {
+  const index =
+    "export const all = (values: string[][]): string[] =>\n  values.reduce<string[]>((found, value) => [...found, ...value], []);\n";
+
+  expect(findings({ "index.ts": index })).toEqual(["oxc(no-accumulating-spread)"]);
+});
+
+// A test file of vitest that imports `names` and holds `tests`.
+function testFile(names: string, tests: string[]): string {
+  return [`import { ${names} } from "vitest";`, "", ...tests, ""].join("\n");
+}
+
+const vitestLocks: [rule: string, test: string][] = [
+  ["vitest(no-focused-tests)", 'it.only("adds", () => {\n  expect(1).toBe(1);\n});'],
+  ["vitest(no-disabled-tests)", 'it.skip("adds", () => {\n  expect(1).toBe(1);\n});'],
+  [
+    "vitest(valid-expect)",
+    'it("loads", async () => {\n  expect(Promise.resolve(1)).resolves.toBe(1);\n});',
+  ],
+];
+
+test.each(vitestLocks)("%s fails in a test file", (rule, source) => {
+  expect(findings({ "index.test.ts": testFile("expect, it", [source]) })).toEqual([rule]);
+});
+
+test("a message, an `expect…` helper, an untyped mock and a conditional `expect` pass", () => {
+  const source = testFile("describe, expect, it, vi", [
+    "declare const message: string;",
+    "declare const expectEmpty: () => void;",
+    'describe("add", () => {',
+    '  it("takes a message", () => {',
+    "    expect(1, message).toBe(1);",
+    "  });",
+    '  it("asserts through a helper", () => {',
+    "    expectEmpty();",
+    "  });",
+    '  it("mocks", () => {',
+    "    const spy = vi.fn();",
+    "    if (spy.mock.calls.length === 0) {",
+    "      expect(spy).not.toHaveBeenCalled();",
+    "    }",
+    "  });",
+    "});",
+  ]);
+
+  expect(findings({ "index.test.ts": source })).toEqual([]);
+});
+
+const toSorted = "export const sorted = [3, 1, 2].toSorted((a, b) => a - b);\n";
+
+test("`toSorted` fails in app code, since Hermes lacks it", () => {
+  const [found] = diagnosticsIn(consumerApp({ "src/index.ts": toSorted }), oxlintConfigMts, [
+    "src",
+  ]);
+
+  expect(found?.code).toBe("eslint(no-restricted-properties)");
+  expect(found?.help).toContain("ships lacks `toSorted`");
+});
+
+test.each(["index.test.ts", "index.test.tsx", "test/fake.ts"])(
+  "`toSorted` passes in `%s`, which runs in Node",
+  (file) => {
+    expect(findings({ [file]: toSorted })).toEqual([]);
+  },
+);
+
+test("the `StyleSheet.create` ban holds in a test file", () => {
+  const source =
+    'import { StyleSheet } from "react-native";\n\nexport const styles = StyleSheet.create({});\n';
+
+  expect(findings({ "index.test.ts": source })).toEqual(["eslint(no-restricted-properties)"]);
+});
+
+test("`toReversed`, `toSpliced` and `with` pass, since Hermes has them", () => {
+  const index = "export const copy = [1, 2].toReversed().toSpliced(0, 1).with(0, 3);\n";
+
+  expect(findings({ "index.ts": index })).toEqual([]);
+});
+
 test("a copy sorted in place passes, since Hermes lacks `toSorted`", () => {
   const index = "export const sorted = [3, 1, 2].slice().sort((a, b) => a - b);\n";
 
@@ -141,7 +221,7 @@ test("a type assertion passes: the cast policy is anti-slop's, beside the preset
   expect(findings({ "index.ts": index }, ["--type-aware"])).toEqual([]);
 });
 
-test("oxlint knows each rule the preset lists, and each sets a level its category does not", () => {
+test("oxlint knows each rule the preset lists, and each sets a level or options of its own", () => {
   const { plugins, categories, rules = {} } = oxlintConfig;
   const fromPreset = resolvedRules(oxlintConfigMts);
   const fromCategories = resolvedRules(withoutPreset({ plugins, categories }));
@@ -150,7 +230,14 @@ test("oxlint knows each rule the preset lists, and each sets a level its categor
     // A config names the plugin `jsx-a11y`, and `--print-config` prints it as `jsx_a11y`.
     .map((rule) => rule.replace(/^jsx_a11y\//, "jsx-a11y/"));
 
-  expect(changed.toSorted(byName)).toEqual(Object.keys(rules).toSorted(byName));
+  // A rule its category already sets to `error` is listed only for the options it takes.
+  const optionsOnly = Object.entries(rules)
+    .filter(([rule, entry]) => Array.isArray(entry) && entry.length > 1 && !changed.includes(rule))
+    .map(([rule]) => rule);
+
+  expect([...changed, ...optionsOnly].toSorted(byName)).toEqual(
+    Object.keys(rules).toSorted(byName),
+  );
 });
 
 test("the app's JS plugins, its ignores and when type-aware rules run stay the app's to set", () => {

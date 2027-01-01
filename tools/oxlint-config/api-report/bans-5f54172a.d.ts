@@ -14,9 +14,9 @@ type Pattern = {
   regex: string;
   message: string;
 };
-/** One entry of `no-restricted-properties`. */
+/** One entry of `no-restricted-properties`: a member of one object, or of any without `object`. */
 type RestrictedProperty = {
-  object: string;
+  object?: string;
   property: string;
   message: string;
 };
@@ -30,12 +30,20 @@ type ImportBansOptions = {
   /** The file wraps heroui-native's `Button` into the app's own, so it imports it. */
   readonly wrapsButton?: boolean;
 };
+/** Which property bans a file is out of. */
+type PropertyBansOptions = {
+  /** The files run in Node and never on the app's engine, such as tests and build scripts. */
+  readonly runsInNode?: boolean;
+};
 /**
  * heroui-native's `Button`, Reanimated's `runOnJS` and `runOnUI`, drizzle's `useLiveQuery` and code
  * from `references/`, for an app's own `no-restricted-imports` entry to spread. Each call returns
  * new arrays.
  */
 declare const importBans: (options?: ImportBansOptions) => ImportBans;
-/** `StyleSheet.create`, for an app's own `no-restricted-properties` entry to spread. */
-declare const propertyBans: () => RestrictedProperty[];
-export { RestrictedProperty as a, RestrictedPath as i, ImportBansOptions as n, importBans as o, Pattern as r, propertyBans as s, ImportBans as t };
+/**
+ * `StyleSheet.create` and `toSorted`, for an app's own `no-restricted-properties` entry to spread.
+ * With `runsInNode`, the `toSorted` ban is left out. Each call returns a new array.
+ */
+declare const propertyBans: (options?: PropertyBansOptions) => RestrictedProperty[];
+export { RestrictedPath as a, propertyBans as c, PropertyBansOptions as i, ImportBansOptions as n, RestrictedProperty as o, Pattern as r, importBans as s, ImportBans as t };

@@ -11,6 +11,7 @@ import type { OxlintConfig, OxlintOverride } from "oxlint";
 import { z } from "zod";
 
 export { type Folders, folderProblems } from "./folders.ts";
+export { type Routes, routeProblems } from "./routes.ts";
 
 /** One import of a fixture file; `refused` is a part of the message oxlint refuses it with. */
 export type Import = {

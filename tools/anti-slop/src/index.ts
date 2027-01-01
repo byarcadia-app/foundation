@@ -21,6 +21,7 @@ import { noAnimationCallbackWithoutReduceMotionRule } from "./rules/no-animation
 import { noAsyncTransactionCallbackRule } from "./rules/no-async-transaction-callback.ts";
 import { noCardSpacingClassRule } from "./rules/no-card-spacing-class.ts";
 import { noCollapsedListGroupContentRule } from "./rules/no-collapsed-list-group-content.ts";
+import { noComponentAsNavigatorFunctionRule } from "./rules/no-component-as-navigator-function.ts";
 import { noDatabaseOpenOutsideClientRule } from "./rules/no-database-open-outside-client.ts";
 import { noDynamicClassNameRule } from "./rules/no-dynamic-class-name.ts";
 import { noDynamicProcessEnvRule } from "./rules/no-dynamic-process-env.ts";
@@ -62,6 +63,7 @@ const plugin: Plugin = definePlugin({
     "no-async-transaction-callback": noAsyncTransactionCallbackRule,
     "no-card-spacing-class": noCardSpacingClassRule,
     "no-collapsed-list-group-content": noCollapsedListGroupContentRule,
+    "no-component-as-navigator-function": noComponentAsNavigatorFunctionRule,
     "no-database-open-outside-client": noDatabaseOpenOutsideClientRule,
     "no-dynamic-class-name": noDynamicClassNameRule,
     "no-dynamic-process-env": noDynamicProcessEnvRule,

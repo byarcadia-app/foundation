@@ -14,6 +14,16 @@ type Folders = {
  * `src/shared/`, one line each. An app's test expects none.
  */
 export declare const folderProblems: ({ root, crowded }: Folders) => string[];
+type Routes = {
+  /** The root of the app, which holds `src/app/`. */
+  readonly root: string;
+};
+/**
+ * Each layout of `src/app/` that gives a detail screen a `dangerouslySingular` that ignores the
+ * params, one line each: a screen shown for a second id then goes back to the first one. An app's
+ * test expects none.
+ */
+export declare const routeProblems: ({ root }: Routes) => string[];
 /** One import of a fixture file; `refused` is a part of the message oxlint refuses it with. */
 export type Import = {
   readonly file: string;
@@ -37,4 +47,4 @@ export type Verdict = {
  * refused it as the entry says. A test asserts `ok`, or `refusals` for the message.
  */
 export declare const lintImports: (config: Pick<OxlintConfig, "overrides">, imports: readonly Import[]) => Verdict[];
-export type { Folders };
+export type { Folders, Routes };

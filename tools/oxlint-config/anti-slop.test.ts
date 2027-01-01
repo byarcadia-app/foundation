@@ -9,8 +9,8 @@ describe("antiSlop", () => {
     expect(preset.jsPlugins).toEqual(["@byarcadia-app/anti-slop"]);
   });
 
-  it("turns on 30 rules, all of the plugin", () => {
-    expect(Object.keys(preset.rules)).toHaveLength(30);
+  it("turns on 31 rules, all of the plugin", () => {
+    expect(Object.keys(preset.rules)).toHaveLength(31);
     expect(Object.keys(preset.rules).every((name) => name.startsWith("anti-slop/"))).toBe(true);
   });
 
