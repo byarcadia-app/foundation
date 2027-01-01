@@ -72,7 +72,7 @@ resolves once everything is gone. A second `run()` while one runs returns the sa
 - `"app"`: what the app must not forget, such as the time of the last rating prompt or an offer shown
   only once, or a look the app keeps. The deletion never removes it, so it is never cleared and written back.
 
-The flag of a first-launch seed is the app's, and the step that deletes the rows writes the default ones
+The flag of a first-launch seed, `databaseSeeded` in an app that has one, is the app's, and the step that deletes the rows writes the default ones
 itself: a deletion that fails after that step then still leaves the app its default rows.
 
 A new entry does not compile until `owners` names it. Every key of the instance that no entry has goes
@@ -100,19 +100,19 @@ key the app must keep is an entry with the owner `"app"`.
 ## What a deletion forgets
 
 Rows, the app's own files and stored values are easy to remember. Go through these three too, and give
-each one the app has its place in `createDeletion`:
+each one the app has its place:
 
-| what stays behind                                                                                                             | where it goes                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A file made for a share**: a PDF, an image or an export left in `Paths.cache`, such as after a quit with the sheet open     | a step that deletes it. Write every such file into one folder of the cache, so the step deletes that folder, and add the folders libraries write to |
-| **A file still being made**: an export, a render or a recording that ends after the steps and writes its file then            | `stop` cancels the work and awaits its end                                                                                                          |
-| **An iCloud copy that shows up later**: a file this iPhone had not seen yet, or one another device uploads after the deletion | a step that deletes the files in the iCloud container, and a check of each copy that arrives                                                        |
+| what stays behind                                                                                                             | where it goes                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A file made for a share**: a PDF, an image or an export left in `Paths.cache`, such as after a quit with the sheet open     | a step that deletes it. Write the app's own into one folder of the cache and delete that folder. `@byarcadia-app/data-export` makes a folder for each export, so delete each one whose name opens with `export-`, and the folders of other libraries that write there |
+| **A file still being made**: an export, a render or a recording that ends after the steps and writes its file then            | `stop` cancels the work and awaits its end                                                                                                                                                                                                                            |
+| **An iCloud copy that shows up later**: a file this iPhone had not seen yet, or one another device uploads after the deletion | a step that deletes the files in the iCloud container, and a check of each copy that arrives                                                                                                                                                                          |
 
 For iCloud, one step stores the time of the deletion in an entry whose owner is `"app"`. Each time the
 app lists or receives a copy, it deletes one made before that time and never shows it.
 
-Done when each place the app writes to, found by a search for its writes, is in a step, in `stop`, or in
-`owners`.
+Done when each place the app writes to, found by a search for its writes, is in a step, in `stop` or in
+`owners`, and each iCloud copy that arrives is checked against the time of the deletion.
 
 ## A quit
 

@@ -14,7 +14,7 @@ Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in
 `MigrationGate` runs the app's migrations with Drizzle's Expo migrator, then the app's seed. It
 renders nothing while they run, its children once they are done, and the app's `renderError(error)`
 when the file does not open or a migration fails. It renders no UI of its own and provides no
-context: a screen imports `db` from the app's client.
+context: a screen imports `db` from `@/db`.
 
 ```tsx
 // src/db/database-gate.tsx

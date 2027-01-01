@@ -37,7 +37,7 @@ xcrun simctl spawn <udid> defaults write com.byarcadia.starter.dev EXDevMenuShow
 
 ## Where a screen is tightest
 
-On the smallest iPhone that runs the lowest iOS of the app, `ios.deploymentTarget` of `app.config.ts`. Make one beside the worktree's own, as [above](#the-simulator-of-the-worktree), with `"iPhone SE (3rd generation)"`, then:
+On the smallest iPhone that runs the lowest iOS of the app, `ios.deploymentTarget` of `app.config.ts`, on any installed runtime. Make one beside the worktree's own, as [above](#the-simulator-of-the-worktree), with `"iPhone SE (3rd generation)"`, then:
 
 ```sh
 pnpm ios --no-bundler --device <udid>

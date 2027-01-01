@@ -173,6 +173,8 @@ export function RemarksList({ search }: { search: string }) {
 }
 ```
 
+`src/db/index.ts` exports `useRemarks`: a Module enters the database through its index.
+
 | prop                  | what it is                                                      |
 | --------------------- | --------------------------------------------------------------- |
 | `query`               | `data`, `isError` and `refetch`, as TanStack Query returns      |

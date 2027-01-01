@@ -68,7 +68,7 @@ the pass before a store build, where the same defect costs a second round. Tight
 conditions at once:
 
 - the smallest iPhone that runs the app's lowest iOS, `ios.deploymentTarget` of `app.config.ts`, such
-  as `iPhone SE (3rd generation)`;
+  as `iPhone SE (3rd generation)`, on any installed runtime;
 - the longest language, the one whose bundle is longest on the texts of this screen;
 - the largest text size, `accessibility-extra-extra-extra-large`.
 
