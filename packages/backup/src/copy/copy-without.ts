@@ -2,9 +2,9 @@ import * as z from "zod/mini";
 
 import type { BackupConnection, BackupOptions } from "#src/backup/options.ts";
 
-const schemaRows = z.array(z.object({ type: z.string(), name: z.string(), sql: z.string() }));
+import { quote } from "./quote.ts";
 
-const quote = (name: string): string => `"${name.replaceAll('"', '""')}"`;
+const schemaRows = z.array(z.object({ type: z.string(), name: z.string(), sql: z.string() }));
 
 /**
  * Fills an empty database with every table and index of the file at `path`, and every row but those

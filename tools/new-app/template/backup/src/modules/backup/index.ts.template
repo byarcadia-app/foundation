@@ -1,2 +1,2 @@
-export { getBackup } from "./backup";
+export { backup } from "./backup";
 export { BackupSaving } from "./backup-saving";

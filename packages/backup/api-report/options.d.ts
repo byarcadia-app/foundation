@@ -66,7 +66,7 @@ type BackupCloud = {
 };
 type BackupOperation = "save" | "prune" | "prepare" | "restored" | "finish" | "forgetUndo";
 type BackupOptions<Database extends BackupConnection> = {
-  /** The app's one open connection. */
+  /** The app's one open connection, or what stands in for it when the file did not open. */
   connection: Database;
   /** The app's expo-sqlite module. */
   sqlite: BackupSQLiteModule<Database>;
@@ -95,7 +95,11 @@ type BackupOptions<Database extends BackupConnection> = {
   prepare?: (copy: Database) => Promise<void>;
   /** While `true`, such as while the app writes work that is not finished, nothing is saved or restored. */
   isBusy?: () => boolean;
-  /** While `true` nothing is saved: an empty copy brings nothing back. */
+  /**
+   * While `true` nothing is saved: an empty copy brings nothing back. By default it is `true` while
+   * no table of the app has a row, `emptyTables` and the migrations left out. Pass your own where
+   * some rows are not the person's, such as default ones.
+   */
   isEmpty?: () => boolean;
   /**
    * When the newest of what the app keeps was made, in epoch milliseconds. A launch copies what is

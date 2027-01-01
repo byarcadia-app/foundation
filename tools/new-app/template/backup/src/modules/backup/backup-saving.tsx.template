@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 
-import { getBackup } from "./backup";
+import { backup } from "./backup";
 
 /** Saves a copy as the person leaves the app, once they turned it on. Mounted once, under the gate. */
 export function BackupSaving() {
-  useEffect(() => getBackup().start(), []);
+  useEffect(() => backup.start(), []);
 
   return null;
 }

@@ -1767,6 +1767,7 @@
       "docs": [
         "packages/backup/skills/byarcadia-app-backup/references/saving.md#the-copy-is-a-contract",
         "packages/backup/skills/byarcadia-app-backup/references/saving.md#emptytables-and-leaveout",
+        "packages/backup/skills/byarcadia-app-backup/references/saving.md#isbusy-isempty-and-newestat",
         "packages/backup/skills/byarcadia-app-backup/references/restoring.md#find"
       ]
     },

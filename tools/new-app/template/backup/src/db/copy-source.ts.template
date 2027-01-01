@@ -1,5 +1,4 @@
 import { createDatabase } from "@byarcadia-app/database";
-import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import type { SQLiteDatabase } from "expo-sqlite";
 
@@ -8,19 +7,6 @@ import { migrations } from "./journal";
 
 /** The tables whose rows stay on the iPhone, such as a cache: a copy holds them empty. */
 const emptyTables: string[] = [];
-
-/** Whether no table a copy holds has a row: such a copy would hide the one worth bringing back. */
-function isEmpty(): boolean {
-  const tables = db.values<[name: string]>(
-    sql`SELECT name FROM pragma_table_list
-        WHERE schema = 'main' AND type = 'table'
-          AND name NOT LIKE 'sqlite_%' AND name <> '__drizzle_migrations'`,
-  );
-
-  return tables
-    .filter(([name]) => !emptyTables.includes(name))
-    .every(([name]) => db.values(sql`SELECT 1 FROM ${sql.identifier(name)} LIMIT 1`).length === 0);
-}
 
 /**
  * Brings a copy to this version's schema, in memory, before it takes the place of the data. A throw
@@ -41,6 +27,5 @@ export const copySource = {
   sqlite: sqliteModule,
   migrations,
   emptyTables,
-  isEmpty,
   prepare,
 };

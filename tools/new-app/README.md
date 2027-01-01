@@ -135,9 +135,10 @@ each adds of its own.
 ## A copy of the data in iCloud
 
 `--backup` makes the app with [`@byarcadia-app/backup`](../../packages/backup/README.md), which keeps a
-copy of its database in the person's own iCloud. It is off: nothing is saved until the person says yes,
-and a test of the app holds that. Without it the app holds no code, dependency or entitlement of
-iCloud. With it, the app also holds:
+copy of its database in the person's own iCloud. It is off: nothing leaves the device before
+the person's "OK" to a notice, or their yes to a question where the data is sensitive, and a test of
+the app holds that. Without it the app holds no code, dependency or entitlement of iCloud. With it,
+the app also holds:
 
 - the Package and `react-native-cloud-storage`, at the release's versions. The app's Dependabot
   ignores a new major of the SDK, since the Package takes one major of it as its peer;
@@ -155,8 +156,8 @@ iCloud. With it, the app also holds:
   shows, the copies as a step of "Delete all data", and what the dev does by hand.
 
 The app holds no screen and no text of it: the notice or the question, the switch and "Undo" are its own
-to draw, and until one of them calls `setEnabled(true)` no copy is made. The command registers no
-container: it prints that the first build for a device does, in the dev's own Apple account.
+to draw, and until the person's answer calls `setEnabled(true)` no copy is made. The command registers
+no container: it prints that the first build for a device does, in the dev's own Apple account.
 
 [`template/backup/`](template/backup) holds [what the option adds](#what-an-option-adds).
 

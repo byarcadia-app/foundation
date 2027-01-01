@@ -35,7 +35,8 @@ never move one the app has.
    identifier of each variant; `src/db/`, for the connection, the migrations and the tables; and
    `src/infra/storage/index.ts`.
 2. Settle [what the app decides](#what-the-app-decides) with the dev before any code: what stays out
-   of a copy, and when the person is asked. The answers shape the options below.
+   of a copy, and whether a notice or a question comes before the first one. The answers shape the
+   options below.
 3. Install with pnpm, as the Install section below shows. The SDK is a native module with an
    entitlement, so the development build needs a rebuild before it runs.
 4. Add the config plugin, the storage entry and the Module, as the Setup section below shows. Name
@@ -44,8 +45,8 @@ never move one the app has.
    [Saving copies](references/saving.md#prepare) shows.
 5. Mount the component that calls `start()` once, inside the migration gate, so it runs over a
    migrated database.
-6. Build the settings rows, the question, the screen that brings a copy back and the deletion from
-   the Topic files below, with the app's own words and alerts.
+6. Build the settings rows, the notice or the question, the screen that brings a copy back and the
+   deletion from the Topic files below, with the app's own words and alerts.
 7. With `@byarcadia-app/error-reporting`, add the Package's operations, as [Errors](#errors) lists
    them, to the app's list of operations.
 8. Run the app's type check and tests, then the app. List for the dev what only an iPhone with
@@ -136,7 +137,12 @@ export function BackupSaving() {
 }
 ```
 
-Nothing is saved before the person turns it on: `backup.setEnabled(true)`.
+Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the
+data is sensitive: that answer calls `backup.setEnabled(true)`, and a copy the person brings back
+answers too. Until then, and while the app's tables hold no row, nothing is saved.
+
+`createBackup` is safe at module scope: over a database file that did not open it throws nothing, saves
+and restores nothing, and leaves the error screen to the migration gate.
 
 <!-- /README.md#setup -->
 
@@ -151,16 +157,19 @@ in the spec of the feature.
   a copy outlives the app, and nobody takes a row out of it later. App Review Guideline 5.1.3 keeps
   personal health information out of iCloud: health data stays out of the copy, or the app's notes
   for App Review say what the copy holds.
-- **Off until the person says yes.** `isEnabled` is `null` until the person answers, and nothing is
-  saved before a `true`. For data that tells something about the person, such as a diary, health
-  or money, the app asks first and saves nothing before the yes. For data that tells nothing about
-  them, the app may turn it on at the first launch with `setEnabled(true)` and tell them in one
-  line where the switch is. A switch the person turned off stays off, through a restore and an undo.
-- **When to ask.** Once, after a moment that went well, such as the return to the list after the
-  first entry was saved; never over another prompt, such as the rating request, and only while
-  `CloudStorage.isCloudAvailable()` answers `true`. An answer either way settles the question for
-  good, and so does a copy the person brought back. [Saving copies](references/saving.md#the-question)
-  shows it.
+- **A notice or a question.** Nothing leaves the device before the person's "OK" to a notice, or their
+  yes to a question where the data is sensitive. `isEnabled` is `null` until that answer calls
+  `setEnabled`, or until they bring a copy back, which answers too. Nothing is saved before a `true`,
+  and no launch turns the backup on by itself. Data
+  that tells something about the person, such as a diary, health or money, takes the question. Other
+  data takes the notice, at the first start: it says that a copy goes to their iCloud and where the
+  switch is, and comes again at the next start when it was closed without its "OK". A switch the
+  person turned off stays off, through a restore and an undo.
+- **When to ask the question.** Once, after a moment that went well, such as the return to the list
+  after the first entry was saved; never over another prompt, such as the rating request, and only
+  while `CloudStorage.isCloudAvailable()` answers `true`. An answer either way settles the question
+  for good, and so does a copy the person brought back.
+  [Saving copies](references/saving.md#the-question) shows it.
 - **What "Delete all data" does to the copies.** `forgetData()`, called in the step that wipes the
   rows, turns the backup off and deletes the rows an undo holds, which are the person's data too. The copies in iCloud
   go with `deleteAll()`, and the confirmation says so. A copy that stays, from an iCloud that was
@@ -169,7 +178,7 @@ in the spec of the feature.
 - **What the privacy texts say.** The privacy policy and the App Store answers name the copy: it
   goes to the person's own iCloud, in a folder of the app that the Files app does not show; only the
   person's Apple account reads it, and byArcadia runs no server that sees it; it is off until they
-  turn it on, and says what it leaves out; turning it off keeps the copies, and "Delete all data"
+  agree, and says what it leaves out; turning it off keeps the copies, and "Delete all data"
   deletes them; a copy stays in iCloud after the app is deleted, until the person deletes it in
   Settings, under their name, iCloud, Storage. The texts name iCloud beside each other use of the
   network, such as purchases and crash reports.

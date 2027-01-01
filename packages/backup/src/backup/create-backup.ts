@@ -2,24 +2,21 @@ import { type BackupFile, backupPath, parseBackups } from "#src/backup-file/back
 import { copyWithout } from "#src/copy/copy-without.ts";
 import {
   countChanges,
+  didOpen,
   isDatabaseFile,
   isIntact,
   schemaVersionOf,
   withoutWal,
 } from "#src/copy/database-file.ts";
+import { hasNoRow } from "#src/copy/has-no-row.ts";
 import { newReplacementId, replaceRows, replacementIdOf } from "#src/copy/replace-rows.ts";
 import { CopiesNotListedError } from "#src/errors/copies-not-listed.ts";
 import { createReport } from "#src/errors/report-error.ts";
 import type { BackupState } from "#src/state/state.ts";
 
+import type { Backup } from "./backup.ts";
 import type { BackupConnection, BackupOptions } from "./options.ts";
-import type {
-  DeleteResult,
-  FoundBackups,
-  RestoreResult,
-  SaveResult,
-  UndoResult,
-} from "./results.ts";
+import type { DeleteResult, RestoreResult, SaveResult, UndoResult } from "./results.ts";
 
 /** The copies one install keeps: the last, and the one before it in case the last is damaged. */
 const KEPT_COPIES = 2;
@@ -28,35 +25,6 @@ const UNDO_DATABASE = "backup-before-restore.db";
 
 /** What keeps a restore from replacing the rows, or `null`. */
 type Stop = "busy" | "changed" | null;
-
-export type Backup = {
-  /** Saves a copy when the app goes to the background, if a row changed. At once it finishes a restore
-   * the app closed in, and ends the undo of an earlier launch. Returns the stop. */
-  start: () => () => void;
-  /** Saves a copy now. */
-  save: () => Promise<SaveResult>;
-  /** The copies of every install of this person, whatever `isEnabled` says. */
-  find: () => Promise<FoundBackups>;
-  /** Counts the changes of the data. Read it as you ask the person, and hand it to `restore`. */
-  changeCount: () => number;
-  /** Replaces every row with the copy's, and turns the backup on where nobody chose yet. The person
-   * agreed to lose the data as it was at `agreedChanges`: a later change stops it. */
-  restore: (backup: BackupFile, agreedChanges: number) => Promise<RestoreResult>;
-  /** Puts back the data from before the last restore, and the choice the person had made. It stops at
-   * a change since the restore, or since the `agreedChanges` of a person who was asked. */
-  undoRestore: (agreedChanges?: number) => Promise<UndoResult>;
-  /** Turns the backup on or off. Off keeps the copies. */
-  setEnabled: (isEnabled: boolean) => void;
-  /** Turns the backup off, and deletes the copies of every install. It throws `CopiesNotListedError`
-   * when it could not ask which there are. */
-  deleteAll: () => Promise<DeleteResult>;
-  /** Deletes the copies at these paths at once, ahead of a save that waits, and leaves the switch as
-   * it is. It throws when one stays. */
-  deleteCopies: (paths: readonly string[]) => Promise<void>;
-  /** For an app that has just deleted its data: at once it turns the backup off and ends a restore
-   * that waits, then it deletes what an undo holds. It throws when that stays. The copies stay. */
-  forgetData: () => Promise<void>;
-};
 
 /** Keeps copies of the app's database in the person's own cloud folder, and restores one. */
 export function createBackup<Database extends BackupConnection>({
@@ -68,7 +36,7 @@ export function createBackup<Database extends BackupConnection>({
   leaveOut,
   prepare = async () => {},
   isBusy = () => false,
-  isEmpty = () => false,
+  isEmpty,
   newestAt = () => null,
   storage,
   appState,
@@ -77,7 +45,9 @@ export function createBackup<Database extends BackupConnection>({
 }: BackupOptions<Database>): Backup {
   const report = createReport(onError);
   const latestSchema = Math.max(0, ...migrations.journal.entries.map(({ when }) => when));
-  let savedChanges = countChanges(connection);
+  // Asked once: a file that fails later rejects what the app awaits, and is no `busy`.
+  const isOpen = didOpen(connection);
+  let savedChanges = isOpen ? countChanges(connection) : 0;
   let queue: Promise<unknown> = Promise.resolve();
   /** Counts the calls of `forgetData`: a restore that began before one brings nothing back. */
   let forgotten = 0;
@@ -98,6 +68,9 @@ export function createBackup<Database extends BackupConnection>({
     queue = result.catch(() => undefined);
     return result;
   }
+
+  /** Whether nothing may read the rows or replace them now. */
+  const isBlocked = () => !isOpen || isBusy();
 
   function update(change: Partial<BackupState>): void {
     storage.write({ ...storage.read(), ...change });
@@ -159,10 +132,10 @@ export function createBackup<Database extends BackupConnection>({
       return { kind: "off" };
     }
     update({ isPending: true });
-    if (isBusy()) {
+    if (isBlocked()) {
       return { kind: "busy" };
     }
-    if (isEmpty()) {
+    if (isEmpty === undefined ? await hasNoRow(connection, emptyTables) : isEmpty()) {
       return { kind: "empty" };
     }
     if (!(await cloud.isCloudAvailable())) {
@@ -178,7 +151,7 @@ export function createBackup<Database extends BackupConnection>({
       return { kind: "off" };
     }
     // What began meanwhile may be in the bytes, unfinished.
-    if (isBusy()) {
+    if (isBlocked()) {
       return { kind: "busy" };
     }
     await cloud.writeFile(path, bytes, { mimeType: "application/vnd.sqlite3" });
@@ -282,7 +255,7 @@ export function createBackup<Database extends BackupConnection>({
   }
 
   /** Moves with every row written, and with every replacement: a yes to lose the rows counts once. */
-  const changeCount = () => countChanges(connection) + replacements;
+  const changeCount = () => (isOpen ? countChanges(connection) : 0) + replacements;
 
   function finishRestore(): void {
     // A person who turned the backup off keeps it off.
@@ -333,7 +306,7 @@ export function createBackup<Database extends BackupConnection>({
   }
 
   async function restoreNow(backup: BackupFile, whatStops: () => Stop): Promise<RestoreResult> {
-    if (isBusy()) {
+    if (isBlocked()) {
       return { kind: "busy" };
     }
     if (backup.schemaVersion > latestSchema) {
@@ -369,7 +342,7 @@ export function createBackup<Database extends BackupConnection>({
       if (isEnded()) {
         return { kind: "none" };
       }
-      if (isBusy()) {
+      if (isBlocked()) {
         return { kind: "busy" };
       }
       if (changeCount() !== (agreedChanges ?? restoredChanges)) {
@@ -445,6 +418,10 @@ export function createBackup<Database extends BackupConnection>({
 
   return {
     start: () => {
+      // Nothing is settled or deleted: what a restore kept may be the only rows left.
+      if (!isOpen) {
+        return () => {};
+      }
       void enqueue(settleRestore);
       notePending();
       void savePending();
@@ -467,7 +444,7 @@ export function createBackup<Database extends BackupConnection>({
     restore: (backup, agreedChanges) => {
       const isEnded = watchForgotten();
       const whatStops = () => {
-        if (isBusy() || isEnded() || undosWaiting > 0) {
+        if (isBlocked() || isEnded() || undosWaiting > 0) {
           return "busy";
         }
         return changeCount() === agreedChanges ? null : "changed";

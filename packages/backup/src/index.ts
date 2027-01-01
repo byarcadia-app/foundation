@@ -1,4 +1,5 @@
-export { createBackup, type Backup } from "./backup/create-backup.ts";
+export type { Backup } from "./backup/backup.ts";
+export { createBackup } from "./backup/create-backup.ts";
 export type {
   BackupCloud,
   BackupConnection,
