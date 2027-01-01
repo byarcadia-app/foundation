@@ -64,6 +64,32 @@ describe("a registry event", () => {
   });
 });
 
+describe("the mark that stops a lookup by IP", () => {
+  for (const event of [
+    "post_deleted",
+    "Application Installed",
+    "Application Updated",
+    "$screen",
+    "$set",
+  ]) {
+    it(`stays on ${event}`, () => {
+      const { client } = startedAnalytics();
+
+      client.capture(event, { $geoip_disable: true });
+
+      expect(sentProperties(client)).toEqual([{ ...STAMP, $geoip_disable: true }]);
+    });
+  }
+
+  it("is cut when it is no boolean", () => {
+    const { client } = startedAnalytics();
+
+    client.capture("post_deleted", { $geoip_disable: "Mama" });
+
+    expect(sentProperties(client)).toEqual([{ ...STAMP }]);
+  });
+});
+
 describe("the environment", () => {
   it("is stamped on every event, a lifecycle event included", () => {
     const { client, track } = startedAnalytics();

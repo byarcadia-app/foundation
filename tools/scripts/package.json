@@ -1,7 +1,7 @@
 {
   "name": "@byarcadia-app/scripts",
   "version": "0.12.1",
-  "description": "The stack scripts of a byArcadia Expo app, one `bascripts` subcommand each: MCP server setup, skills sync, generated types, the simulator of the worktree, the acknowledgements file and the App Store Connect sync of its store data.",
+  "description": "The stack scripts of a byArcadia Expo app, one `bascripts` subcommand each: MCP server setup, skills sync, generated types, the simulator of the worktree, the acknowledgements file, the check of privacy promises and the App Store Connect sync of its store data.",
   "keywords": [
     "app-store-connect",
     "expo",
@@ -33,6 +33,7 @@
   },
   "exports": {
     "./store": "./dist/store.js",
+    "./privacy-promises": "./dist/privacy-promises.js",
     "./store/testing": "./dist/store/testing.js",
     "./package.json": "./package.json"
   },

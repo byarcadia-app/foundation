@@ -3,7 +3,8 @@
 The stack scripts of a byArcadia Expo app, one subcommand of the `bascripts` bin each: `mcp setup`
 registers the stack's MCP servers with `claude`, `skills sync` installs the stack skills, `types`
 writes the declaration files the typecheck reads, `simulator` drives the worktree's iOS simulator,
-`licences` writes and checks the acknowledgements file, `store listing`, `store shots` and `store pricing` sync the app's store data with App
+`licences` writes and checks the acknowledgements file, `privacy-promises` checks what the app's texts
+promise about a person's data, `store listing`, `store shots` and `store pricing` sync the app's store data with App
 Store Connect, `store price-levels` derives prices by each territory's price level, `store
 discounts` prints what an offer takes off its full price, `store shots-export` renders the
 Store shots, and `store status` lists what a release still misses. Each is a script the next app would write again.
@@ -222,6 +223,68 @@ the file, or without a field, that field is empty:
 
 A file that is no JSON, has a field of the wrong shape or has a field the Tool does not know (a typo), exits 1 with the path of the file and the
 field, such as `assets/acknowledgements/project.json: works.0.files: Too small`.
+
+## `bascripts privacy-promises`
+
+An app decides only what its own code sends. iOS puts its data in an iPhone Backup and writes the
+message of a crash, and an SDK adds data of its own. So "your notes stay on your iPhone" and "no
+report holds your notes" promise more than an app can hold, and "the app sends your notes nowhere"
+does not. `bascripts privacy-promises` fails on the known wordings of the first kind, in English,
+German and Polish. It reads, from the app's root:
+
+- the translations: each `.json` under `src/localization/`;
+- the permission texts: the strings of `app.config.ts`, `app.config.js` or `app.json`, and the
+  `.json` files it names, such as those of `locales`;
+- the listing: `store/listing/app-info/` and `store/listing/version/`;
+- the review notes: each `.md` under `store/review/`.
+
+A place the app does not have is passed over, but an app with no translations fails. The language
+comes from the path, such as `de` in `app-info/de-DE.json`. A text whose path names none, such as a
+review note, is held to the phrases of all three. The command names a language it has no phrases for,
+whose texts a person has to review.
+
+It is one step of an app's Gate, and takes no argument:
+
+```json
+{
+  "command": "pnpm exec bascripts privacy-promises",
+  "hint": "Say what the app itself does, by the `byarcadia-app-copy` skill."
+}
+```
+
+Each find names the file, the key, the sentence and an example of a wording that holds. Write that
+wording for the app's own data, and only when the code bears it out:
+
+```text
+src/localization/en/translation.json settings.privacy
+  says: Your notes stay on this iPhone.
+  holds: The app keeps your notes on this iPhone and sends none of them.
+```
+
+It finds known wordings, not every false promise: the review of the `byarcadia-app-copy` skill reads
+the rest.
+
+### An exception
+
+A sentence can read like a promise and only say where a thing is, such as a file after a step that
+failed. It goes into `.ai/privacy-promises.json`, with its reason:
+
+```json
+{
+  "exceptions": [
+    {
+      "file": "src/localization/en/translation.json",
+      "key": "move.failed",
+      "sentence": "The old file stays on this iPhone.",
+      "reason": "says what the failed move left alone"
+    }
+  ]
+}
+```
+
+The `key` of a review note is the heading it stands under. An exception covers that one sentence at
+that one place. The command fails on an exception without a reason, and on one that covers nothing,
+so a sentence that changes is read again.
 
 ## `bascripts store`
 
@@ -568,6 +631,31 @@ const { asc, calls } = fakeAsc((call) => (call.startsWith("apps list") ? { data:
 
 `--version` answers by itself with `ASC_VERSION`, so `asc.requirePinned()` passes, and `calls` logs
 every call as one line.
+
+## `@byarcadia-app/scripts/privacy-promises`
+
+The same phrases for texts the command does not read, such as those of an app's site:
+
+```ts
+import { readFileSync } from "node:fs";
+
+import { privacyPromises, textsOfMarkdown } from "@byarcadia-app/scripts/privacy-promises";
+import { expect, it } from "vitest";
+
+it("promises only what the app itself does", () => {
+  const policy = textsOfMarkdown(readFileSync("src/legal/de/privacy.md", "utf8"));
+  expect(policy.flatMap(({ text }) => privacyPromises(text, "de"))).toEqual([]);
+});
+```
+
+| export                             | what it does                                                                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `privacyPromises(text, language?)` | each sentence of `text` no app can hold, as a `PrivacyPromise`: `sentence`, `claim`, `language` and `holds`; every language without one |
+| `textsOf(value)`                   | every string of a dictionary or a parsed JSON file, as a `Text`: its dotted `key` and its `text`                                        |
+| `textsOfMarkdown(markdown)`        | every paragraph, heading, list item and table cell, its wrapped lines joined, with its heading as `key` and its `line`                  |
+| `LANGUAGES`, `Language`            | the languages the phrases are written in                                                                                                |
+| `Claim`                            | what a promise says: `stays` on the phone, never `leaves` it, who `gets` the data, what a `report` holds                                |
+| `Values`                           | what `textsOf` reads                                                                                                                    |
 
 ## What it leaves to the app
 

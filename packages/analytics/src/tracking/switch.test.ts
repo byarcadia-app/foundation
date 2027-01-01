@@ -12,7 +12,7 @@ describe("startAnalytics", () => {
     expect(clients).toEqual([]);
   });
 
-  it("builds the client with the allowlist and no replay, surveys or feature flags", () => {
+  it("builds the client with the allowlist and no replay, surveys, feature flags or lookup by IP", () => {
     const { startAnalytics, client } = createAppAnalytics();
 
     startAnalytics();
@@ -25,6 +25,7 @@ describe("startAnalytics", () => {
       preloadFeatureFlags: false,
       sendFeatureFlagEvent: false,
       disableRemoteFeatureFlags: true,
+      disableGeoip: true,
       before_send: [expect.any(Function)],
     });
   });

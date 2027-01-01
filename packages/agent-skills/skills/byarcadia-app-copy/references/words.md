@@ -8,10 +8,22 @@ message and its own voice, stands in its `docs/product/message.md`.
 - **True.** A text says only what the app does today, or, for a part not built yet, what its spec
   says. A fact, a number or a promise comes from the spec, the code or the prices file. A missing
   one is a question to the dev.
-- **A privacy promise says what the app itself does.** "The app adds no notes to an error report",
-  never "no error report holds your notes": iOS writes the message of a crash, which can quote the
-  name of a file, and an SDK adds data of its own, so the app's code cannot bear out what a report
-  never holds. It holds for every text, the listing included.
+- **A privacy promise says what the app itself does**, never what the phone, a report or a vendor
+  does. The app's code decides only what the app sends: an iPhone Backup holds the app's files, iOS
+  writes the message of a crash, which can quote the name of a file, and an SDK adds data of its
+  own. It holds for every text, the listing, the permission texts and the App Review notes included.
+  The code has to bear out the new wording too:
+
+  | nobody can hold it               | the app can hold it                                              |
+  | -------------------------------- | ---------------------------------------------------------------- |
+  | Your places stay on your iPhone  | The app keeps your places on this iPhone and sends none of them. |
+  | It never leaves your iPhone      | The app sends it nowhere.                                        |
+  | Your notes are never sent to us  | The app sends your notes to no one.                              |
+  | No error report holds your notes | The app adds no notes to an error report.                        |
+
+  A sentence that says where a thing is after a step, such as "the old file stays on this iPhone"
+  when a move failed, is no such promise.
+
 - **Plain.** The words the person would use for the thing, not the app's inside words or the
   developer's view of it.
 - **To one person, as "you"**, informal in a language that has the choice.

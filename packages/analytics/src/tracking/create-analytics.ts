@@ -107,6 +107,8 @@ export function createAnalytics<
       preloadFeatureFlags: false,
       sendFeatureFlagEvent: false,
       disableRemoteFeatureFlags: true,
+      // PostHog would store the city and coordinates of the IP, on the event and the profile.
+      disableGeoip: true,
       before_send: [createBeforeSend(config)],
     });
   };
