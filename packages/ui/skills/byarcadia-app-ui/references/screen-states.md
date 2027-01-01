@@ -13,6 +13,7 @@ place of its content: [`ScreenState`](#screenstate) is the look, and
 - [QueryScreenState](#queryscreenstate)
   - [The state it shows](#the-state-it-shows)
   - [A list that fills the screen](#a-list-that-fills-the-screen)
+  - [Several reads as one](#several-reads-as-one)
 
 ## ScreenState
 
@@ -133,6 +134,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { useRemarks } from "@/db";
+import { useReportedError } from "@/infra/error-reporting";
 
 import { NoMatches } from "./no-matches";
 import { NoRemarks } from "./no-remarks";
@@ -159,6 +161,7 @@ const remarksFailed = (retry: () => void) => <RemarksFailed retry={retry} />;
 export function RemarksList({ search }: { search: string }) {
   const { t } = useTranslation();
   const remarks = useRemarks(search);
+  useReportedError(remarks.error, "remarks.read");
 
   return (
     <QueryScreenState
@@ -180,6 +183,9 @@ export function RemarksList({ search }: { search: string }) {
 ```
 
 `src/db/index.ts` exports `useRemarks`: a Module enters the database through its index.
+`useReportedError` reports the failed read once, under an operation the app's `Operation` union lists first, such as `"remarks.read"`; the Starter holds it, and
+`references/reporting.md` of the `byarcadia-app-error-reporting` skill says how an app without it
+writes its own. `QueryScreenState` reports nothing.
 
 | prop                  | what it is                                                      |
 | --------------------- | --------------------------------------------------------------- |
@@ -239,6 +245,7 @@ import type { ReactNode } from "react";
 import Animated from "react-native-reanimated";
 
 import { useRemarks } from "@/db";
+import { useReportedError } from "@/infra/error-reporting";
 
 import { remarksForms } from "./remarks-forms";
 import { renderRemark } from "./render-remark";
@@ -257,6 +264,7 @@ const failedUnderTheBar = (retry: () => void) => (
 export function AllRemarks() {
   const scroll = useScreenScroll();
   const remarks = useRemarks("");
+  useReportedError(remarks.error, "remarks.read");
 
   return (
     <QueryScreenState
@@ -281,3 +289,45 @@ export function AllRemarks() {
 ```
 
 `remarksForms` holds the other props of the example above, its `empty` a `ScreenState` element.
+
+### Several reads as one
+
+A screen that needs two reads hands `QueryScreenState` one query: it has failed once either of them
+has, and "Try Again" reads only the failed ones again. The Starter holds `readsAsOne` in
+`src/infra/query-client/`; the Package has none.
+
+```tsx
+// src/modules/remarks/remarks-with-authors.tsx
+import { QueryScreenState } from "@byarcadia-app/ui";
+
+import { useAuthors, useRemarks } from "@/db";
+import { useReportedError } from "@/infra/error-reporting";
+import { readsAsOne } from "@/infra/query-client";
+
+export function RemarksWithAuthors() {
+  const remarks = useRemarks("");
+  const authors = useAuthors();
+  useReportedError(remarks.error, "remarks.read");
+  useReportedError(authors.error, "authors.read");
+
+  const data =
+    remarks.data !== undefined && authors.data !== undefined
+      ? { remarks: remarks.data, authors: authors.data }
+      : undefined;
+
+  return (
+    <QueryScreenState
+      {...remarksForms}
+      query={{ data, ...readsAsOne([remarks, authors]) }}
+      isEmpty={({ remarks }) => remarks.length === 0}>
+      {({ remarks, authors }) => <Remarks remarks={remarks} authors={authors} />}
+    </QueryScreenState>
+  );
+}
+```
+
+- `data` is there once every read has landed, and `isError` is true once one has failed: the
+  screen keeps its data through a failed refresh, as with one read.
+- `refetch` reads the failed reads only. A read that holds is not read again.
+- An app without `readsAsOne` filters the reads that `isError` names and calls `refetch` on each of
+  them.

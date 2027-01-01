@@ -30,7 +30,7 @@ Take the Package's export in place of code of the app's own:
 - An empty, failed or other Screen State, on a screen or in a list: `ScreenState`, not a centred
   `View` of the app's own.
 - A screen that reads data: `QueryScreenState`, not `isPending` and `isError` branches of the app's
-  own.
+  own; several reads on one screen: the Starter's `readsAsOne`, as `references/screen-states.md` shows.
 - A haptic: `createHaptics`, not `expo-haptics`; the colour scheme: `createColorScheme`, not
   `Uniwind.setTheme`.
 - Reduce Motion, Reduce Transparency, large text and springs: `useReduceMotion`,

@@ -15,3 +15,15 @@ The `byarcadia-app-database` skill holds each file, `references/migrations.md` o
 It is done when `pnpm check` is green and the app opens on a simulator with the table.
 
 A migration that has run on a device is never edited: a change is a new migration.
+
+## Helpers over reads and writes
+
+Three helpers are in the Starter. Each is a small file an app owns and changes, not a Package.
+
+| helper                    | file                                     | does                                                                                           |
+| ------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `useWrite(write, keys)`   | `src/db/hooks/use-write.ts`, from `@/db` | runs a write, then makes every read under `keys` again; `isPending` ends with the write        |
+| `useReportedError(e, op)` | `src/infra/error-reporting/`             | reports the error of a failed read once for each new one, under an operation of the app's list |
+| `readsAsOne(reads)`       | `src/infra/query-client/`                | several reads as one: failed once one has, and `refetch` reads only the failed ones again      |
+
+The `byarcadia-app-database`, `byarcadia-app-error-reporting` and `byarcadia-app-ui` skills show each in use. A read's operation joins the `Operation` union first, such as `"remarks.read"`.
