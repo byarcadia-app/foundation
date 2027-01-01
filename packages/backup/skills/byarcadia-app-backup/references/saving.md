@@ -22,8 +22,8 @@ or "Copy now", ask whether to keep a copy, or leave rows out of a copy.
 `createBackup(options)` is called once, at module scope, as the Setup section of `SKILL.md` shows. It
 asks there whether the app's database file opened, and never throws when it did not: the migration
 gate draws its error screen. For the whole launch, such a backup then reads and replaces no row, and
-deletes nothing on its own: `start` does nothing, `save`, `restore` and `undoRestore` answer `busy`,
-and the switch, `find` and the deletions work as ever. It takes:
+deletes nothing on its own: `start` does nothing, and `save`, `restore` and `undoRestore` answer `busy` where they would read or
+replace rows. The switch, `find` and the deletions work as ever. It takes:
 
 | option        | what it is                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------- |

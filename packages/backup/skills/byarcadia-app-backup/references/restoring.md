@@ -80,13 +80,13 @@ lose, the app reads `changeCount()` and restores without a question.
 where the person never answered, and calls `onRestored("copy")`. It answers a `RestoreResult`; in
 each case but `restored` the data stays as it was:
 
-| kind         | what happened                                                                                                    | what the app does                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `restored`   | the rows are the copy's                                                                                          | [After a restore](#after-a-restore)                        |
-| `newer`      | a later version of the app wrote it                                                                              | asks the person to update the app                          |
-| `unreadable` | the file is damaged, or `prepare` threw on it                                                                    | says so, and offers the copy before it of the same install |
-| `busy`       | `isBusy`, a "Delete all data" or an "Undo" came while the copy was on its way, or the database file did not open | nothing: what the person did meanwhile says enough         |
-| `changed`    | a row was written since the person agreed                                                                        | asks again, with a fresh `changeCount()`                   |
+| kind         | what happened                                                                                                    | what the app does                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `restored`   | the rows are the copy's                                                                                          | [After a restore](#after-a-restore)                                             |
+| `newer`      | a later version of the app wrote it                                                                              | asks the person to update the app                                               |
+| `unreadable` | the file is damaged, or `prepare` threw on it                                                                    | says so, and offers the copy before it of the same install                      |
+| `busy`       | `isBusy`, a "Delete all data" or an "Undo" came while the copy was on its way, or the database file did not open | nothing: what the person did meanwhile, or the gate's error screen, says enough |
+| `changed`    | a row was written since the person agreed                                                                        | asks again, with a fresh `changeCount()`                                        |
 
 A rejection, such as a copy that did not download or SQLite that copied nothing, leaves the data as
 it was. The app reports it and offers to try again. The person agreed already: the second try passes

@@ -138,12 +138,11 @@ export function BackupSaving() {
 ```
 
 Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the
-data is sensitive: that answer calls `backup.setEnabled(true)`. Until then, and while the app's tables
-hold no row, nothing is saved.
+data is sensitive: that answer calls `backup.setEnabled(true)`, and a copy the person brings back
+answers too. Until then, and while the app's tables hold no row, nothing is saved.
 
-`createBackup` never throws for a database file that did not open, so it runs at module scope and the
-migration gate still draws its error screen. Over such a file the backup saves and restores nothing:
-`save`, `restore` and `undoRestore` answer `busy`.
+`createBackup` is safe at module scope: over a database file that did not open it throws nothing, saves
+and restores nothing, and leaves the error screen to the migration gate.
 
 <!-- /README.md#setup -->
 
@@ -160,7 +159,8 @@ in the spec of the feature.
   for App Review say what the copy holds.
 - **A notice or a question.** Nothing leaves the device before the person's "OK" to a notice, or their
   yes to a question where the data is sensitive. `isEnabled` is `null` until that answer calls
-  `setEnabled`, and nothing is saved before a `true`: no launch turns the backup on by itself. Data
+  `setEnabled`, or until they bring a copy back, which answers too. Nothing is saved before a `true`,
+  and no launch turns the backup on by itself. Data
   that tells something about the person, such as a diary, health or money, takes the question. Other
   data takes the notice, at the first start: it says that a copy goes to their iCloud and where the
   switch is, and comes again at the next start when it was closed without its "OK". A switch the

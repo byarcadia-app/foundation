@@ -32,7 +32,7 @@ An app that keeps its data on the device loses it with the device, and deleting 
 ## Consequences
 
 - `backup` knows no table by name. The app names the tables whose rows stay on the device and deletes the rows that must not leave it; its `prepare` runs its migrations on a copy before the copy replaces the data.
-- Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the data is sensitive. `backup` saves nothing until the app passes that answer on, and an app never turns it on by itself.
+- `backup` lets nothing leave the device before the person's "OK" to a notice, or their yes to a question where the data is sensitive. The app passes that answer on, and never turns the copies on by itself; a copy the person brings back is a yes too.
 - `backup` holds no words and asks nobody. Each app decides whether its data takes the notice or the question, when it shows, what "Delete all data" does to the copies and what its privacy texts say, and the Package skill lists these.
 - `backup`'s copy is a contract: its name, `backup_<createdAt>_<installId>_<schemaVersion>.db`, and its format, a SQLite file with Drizzle's `__drizzle_migrations`. Each version reads every copy an earlier one wrote, and its tests read copies the code it came from wrote.
 - `backup` saves no copy while the app's tables hold no row: a new install would put an empty copy over the one worth bringing back. An app whose default rows are not the person's gives its own answer.

@@ -86,12 +86,11 @@ export function BackupSaving() {
 ```
 
 Nothing leaves the device before the person's "OK" to a notice, or their yes to a question where the
-data is sensitive: that answer calls `backup.setEnabled(true)`. Until then, and while the app's tables
-hold no row, nothing is saved.
+data is sensitive: that answer calls `backup.setEnabled(true)`, and a copy the person brings back
+answers too. Until then, and while the app's tables hold no row, nothing is saved.
 
-`createBackup` never throws for a database file that did not open, so it runs at module scope and the
-migration gate still draws its error screen. Over such a file the backup saves and restores nothing:
-`save`, `restore` and `undoRestore` answer `busy`.
+`createBackup` is safe at module scope: over a database file that did not open it throws nothing, saves
+and restores nothing, and leaves the error screen to the migration gate.
 
 ## Exports
 

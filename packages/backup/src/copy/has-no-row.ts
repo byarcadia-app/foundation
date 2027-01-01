@@ -2,6 +2,7 @@ import * as z from "zod/mini";
 
 import type { BackupConnection } from "#src/backup/options.ts";
 
+import { MIGRATIONS_TABLE } from "./database-file.ts";
 import { quote } from "./quote.ts";
 
 const tableRows = z.array(z.object({ schema: z.string(), name: z.string(), type: z.string() }));
@@ -14,13 +15,13 @@ export async function hasNoRow(
   // The statement, never `SELECT … FROM pragma_table_list`: SQLite 3.53 crashes the app on that one
   // over a connection that was deserialized.
   const listed = tableRows.parse(await connection.getAllAsync("PRAGMA table_list"));
-  // `type` tells a view, and a table that a full-text index fills on its own, from the app's.
+  // A `shadow` table is one that a full-text table, itself `virtual`, fills on its own.
   const tables = listed.filter(
     ({ schema, name, type }) =>
       schema === "main" &&
-      type === "table" &&
+      (type === "table" || type === "virtual") &&
       !name.startsWith("sqlite_") &&
-      name !== "__drizzle_migrations" &&
+      name !== MIGRATIONS_TABLE &&
       !emptyTables.includes(name),
   );
   return tables.every(

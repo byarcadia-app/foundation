@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -343,6 +343,17 @@ class RefusingConnection extends TestConnection {
   override serializeAsync = this.#refuse;
 }
 
+/** A connection to a file of the app, damaged by `damage`. */
+function openDamaged(damage: (bytes: Buffer) => void): TestConnection {
+  const connection = createDatabase(SCHEMA);
+  connection.raw.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  connection.raw.close();
+  const bytes = readFileSync(connection.databasePath);
+  damage(bytes);
+  writeFileSync(connection.databasePath, bytes);
+  return new TestConnection(connection.databasePath);
+}
+
 describe.each([
   { file: "that could not be opened", open: () => new RefusingConnection() },
   {
@@ -352,6 +363,14 @@ describe.each([
       writeFileSync(path, "no database, and longer than the header of one".repeat(100));
       return new TestConnection(path);
     },
+  },
+  {
+    file: "with a good header over a lost first page",
+    open: () => openDamaged((bytes) => bytes.fill(0, 100, 4096)),
+  },
+  {
+    file: "with a schema SQLite cannot read",
+    open: () => openDamaged((bytes) => bytes.write("CREATE?TABLE", bytes.indexOf("CREATE TABLE"))),
   },
 ])("over a file $file", ({ open }) => {
   /** The next launch of an app that was fine, with its database file broken since. */
@@ -392,6 +411,20 @@ describe.each([
     expect(app.onRestored).not.toHaveBeenCalled();
     expect(app.onError).not.toHaveBeenCalled();
   });
+
+  it("still lists the copies, and deletes them and what an undo holds", async () => {
+    const old = setUp();
+    await old.backup.save();
+    await restore(old, await newest(old));
+    const app = relaunch(old);
+
+    expect((await newest(app)).installId).toBe(old.state().installId);
+    await app.backup.forgetData();
+    expect(app.undoDatabases()).toEqual([]);
+    expect(await app.backup.deleteAll()).toEqual({ kind: "deleted" });
+    expect(files.size).toBe(0);
+    expect(app.state().isEnabled).toBe(false);
+  });
 });
 
 describe("isEmpty", () => {
@@ -410,6 +443,18 @@ describe("isEmpty", () => {
   it("counts a row of any other table", async () => {
     const app = setUp();
     app.connection.raw.exec("DELETE FROM notes");
+
+    expect((await app.backup.save()).kind).toBe("saved");
+  });
+
+  it("counts a row that only a full-text table holds", async () => {
+    const app = setUp();
+    app.connection.raw.exec(`
+      DELETE FROM notes;
+      DELETE FROM "raw ""data""";
+      CREATE VIRTUAL TABLE found USING fts5(body);
+      INSERT INTO found VALUES ('written by the person');
+    `);
 
     expect((await app.backup.save()).kind).toBe("saved");
   });
