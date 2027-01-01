@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -23,20 +23,39 @@ type ConnectionCalls = Pick<SQLiteDatabase, "execSync"> & {
   };
 };
 
-/**
- * The app's `openDatabaseSync` connection over a node:sqlite file, with SQLite's own defaults:
- * foreign keys off and the rollback journal, as expo-sqlite opens a file. The test removes it.
- * `files` lie in its folder first, by name: the database is `app.db`.
- */
-export function createFakeConnection(files: Record<string, Uint8Array> = {}) {
+/** The folder the app's database lies in, with `files` in it by name. The test removes it. */
+export function createDatabaseFolder(files: Record<string, Uint8Array>) {
   const folder = mkdtempSync(join(tmpdir(), "database-"));
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true });
+  });
   for (const [name, content] of Object.entries(files)) {
     writeFileSync(join(folder, name), content);
   }
+
+  return {
+    folder,
+    /** What the `size` of expo-file-system's `File` reads: 0 for a file that is not there. */
+    fileSize: (suffix: string) =>
+      statSync(join(folder, `app.db${suffix}`), { throwIfNoEntry: false })?.size ?? 0,
+  };
+}
+
+/** A fake connection over a folder of its own, where `files` lie first. */
+export function createFakeConnection(files: Record<string, Uint8Array> = {}) {
+  const { folder } = createDatabaseFolder(files);
+
+  return { ...openFakeConnection(folder), folder };
+}
+
+/**
+ * The app's `openDatabaseSync` connection over a node:sqlite file, with SQLite's own defaults:
+ * foreign keys off and the rollback journal, as expo-sqlite opens a file. The file is `app.db`.
+ */
+export function openFakeConnection(folder: string) {
   const sqlite = new DatabaseSync(join(folder, "app.db"), { enableForeignKeyConstraints: false });
   onTestFinished(() => {
     sqlite.close();
-    rmSync(folder, { recursive: true });
   });
 
   /** What `prepareSync` made and `finalizeSync` has not freed. */
@@ -104,5 +123,5 @@ export function createFakeConnection(files: Record<string, Uint8Array> = {}) {
   // `SQLiteDatabase` needs the native module, and its statements carry private fields.
   const connection = calls as SQLiteDatabase;
 
-  return { connection, folder, sqlite, liveStatements: () => live.size };
+  return { connection, sqlite, liveStatements: () => live.size };
 }

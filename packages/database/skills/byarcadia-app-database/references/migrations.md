@@ -41,7 +41,8 @@ leaves a migration to drop.
 
 After each change to the schema, `pnpm db:generate` writes the next migration, and the app commits
 it. A migration that has run on a device is never edited: Drizzle's migrator records it in
-`__drizzle_migrations` and never runs it again. A change goes in a new migration.
+`__drizzle_migrations` and never runs it again. A change goes in a new migration. One that rewrites
+rows gets a test over old rows, as [Testing](testing.md#a-migration-over-old-rows) shows.
 
 `MigrationGate` turns foreign keys off on the connection before the migrations and back on after
 them, so a table drizzle-kit recreates does not take its children's rows with it.

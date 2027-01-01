@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createDatabase, MigrationGate, type MigrationGateProps } from "#src/index.ts";
 import { Boundary } from "#test/boundary.tsx";
-import { createFakeConnection } from "#test/fake-connection.ts";
+import {
+  createDatabaseFolder,
+  createFakeConnection,
+  openFakeConnection,
+} from "#test/fake-connection.ts";
 import { BROKEN_FILE, schema } from "#test/fixture/index.ts";
 import migrations from "#test/fixture/migrations/migrations.js";
 
@@ -119,6 +123,31 @@ describe("MigrationGate over a file that does not open", () => {
     expect(onError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), { operation: "migrate" });
     expect(sqlite.isOpen).toBe(true);
     expect(bytesIn(folder)).toEqual(before);
+  });
+
+  it.each([
+    { file: "is gone", main: {} },
+    { file: "is empty", main: { "app.db": new Uint8Array() } },
+    { file: "holds one byte, which SQLite reads as none", main: { "app.db": new Uint8Array(1) } },
+  ])("reports a WAL whose database file $file, and touches neither", async ({ main }) => {
+    const { log } = await filesOfTheApp();
+    const { folder, fileSize } = createDatabaseFolder({ ...main, "app.db-wal": log });
+    const before = readdirSync(folder);
+    const open = vi.fn(() => openFakeConnection(folder).connection);
+    const db = createDatabase(open, schema, { fileSize });
+    const onError = vi.fn();
+
+    render(<App db={db} onError={onError} />);
+    await Promise.resolve();
+
+    expect(screen.getByRole("alert").textContent).toContain("WAL");
+    expect(onError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: expect.stringContaining("WAL") }),
+      { operation: "open" },
+    );
+    expect(open).not.toHaveBeenCalled();
+    expect(readdirSync(folder)).toEqual(before);
+    expect(readFileSync(join(folder, "app.db-wal"))).toEqual(log);
   });
 
   it("hands an onError that throws to the app's error boundary", () => {

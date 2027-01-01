@@ -1,8 +1,33 @@
-import { describe, expect, it } from "vite-plus/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createDatabase, wipeDatabase } from "#src/index.ts";
-import { createFakeConnection } from "#test/fake-connection.ts";
+import {
+  createDatabaseFolder,
+  createFakeConnection,
+  openFakeConnection,
+} from "#test/fake-connection.ts";
 import { applyMigrations, BROKEN_FILE, lists, schema } from "#test/fixture/index.ts";
+
+/** What an app that was stopped leaves on the disk: its file, and the last row in the WAL alone. */
+function filesOfStoppedApp(): { main: Uint8Array; wal: Uint8Array } {
+  const { connection, sqlite, folder } = createFakeConnection();
+  applyMigrations(sqlite);
+  createDatabase(connection, schema).insert(lists).values({ name: "Groceries" }).run();
+
+  return {
+    main: readFileSync(join(folder, "app.db")),
+    wal: readFileSync(join(folder, "app.db-wal")),
+  };
+}
+
+/** What `$client` is when `openDatabaseSync` throws. */
+const standIn = () =>
+  createDatabase(() => {
+    throw new Error("unable to open database file");
+  }, schema).$client;
 
 describe("createDatabase", () => {
   it("turns on foreign keys and WAL on the app's connection", () => {
@@ -69,5 +94,89 @@ describe("createDatabase", () => {
         }),
       }),
     );
+  });
+});
+
+describe("createDatabase with the size of its files", () => {
+  it("opens a file with its WAL, and reads the last row", () => {
+    const { main, wal } = filesOfStoppedApp();
+    const { folder, fileSize } = createDatabaseFolder({ "app.db": main, "app.db-wal": wal });
+
+    const db = createDatabase(() => openFakeConnection(folder).connection, schema, { fileSize });
+
+    expect(db.select().from(lists).all()).toEqual([{ id: 1, name: "Groceries" }]);
+  });
+
+  it.each([
+    { start: "the first launch, with no file yet", files: {} },
+    { start: "an empty WAL, which holds no row", files: { "app.db-wal": new Uint8Array() } },
+  ])("opens a new database on $start", ({ files }) => {
+    const { folder, fileSize } = createDatabaseFolder(files);
+
+    const db = createDatabase(() => openFakeConnection(folder).connection, schema, { fileSize });
+
+    expect(db.values("PRAGMA journal_mode")).toEqual([["wal"]]);
+  });
+
+  it("throws for a WAL without its file when the app has opened the connection, and keeps the WAL", () => {
+    const { wal } = filesOfStoppedApp();
+    const { folder, fileSize } = createDatabaseFolder({ "app.db-wal": wal });
+    const { connection } = openFakeConnection(folder);
+
+    expect(() => createDatabase(connection, schema, { fileSize })).toThrow("WAL");
+
+    expect(readFileSync(join(folder, "app.db-wal"))).toEqual(Buffer.from(wal));
+  });
+
+  describe.each(["", "-wal"])('with a `fileSize` that throws for "%s"', (broken) => {
+    const fileSize = (suffix: string) => {
+      if (suffix === broken) {
+        throw new Error("The file module failed");
+      }
+      return 0;
+    };
+
+    it("opens nothing, and answers each query with that failure", () => {
+      const open = vi.fn(() => createFakeConnection().connection);
+
+      const db = createDatabase(open, schema, { fileSize });
+
+      expect(open).not.toHaveBeenCalled();
+      expect(() => db.select().from(lists).all()).toThrow("The file module failed");
+    });
+
+    it("throws that failure over a connection the app has opened, and keeps the WAL", () => {
+      const { wal } = filesOfStoppedApp();
+      const { folder } = createDatabaseFolder({ "app.db-wal": wal });
+      const { connection } = openFakeConnection(folder);
+
+      expect(() => createDatabase(connection, schema, { fileSize })).toThrow(
+        "The file module failed",
+      );
+
+      expect(readFileSync(join(folder, "app.db-wal"))).toEqual(Buffer.from(wal));
+    });
+  });
+
+  it("leaves a WAL without its file to SQLite, which deletes it, when the app passes no size", () => {
+    const { wal } = filesOfStoppedApp();
+    const { folder } = createDatabaseFolder({ "app.db-wal": wal });
+
+    const db = createDatabase(() => openFakeConnection(folder).connection, schema);
+
+    expect(db.values("SELECT name FROM sqlite_master")).toEqual([]);
+    expect(readFileSync(join(folder, "app.db-wal"))).toEqual(Buffer.alloc(0));
+  });
+});
+
+describe("the connection that stands in for a file that did not open", () => {
+  it("finds no row, so a unit that reads once as it loads still loads", () => {
+    expect(standIn().getFirstSync("SELECT total_changes() AS changes")).toBeNull();
+  });
+
+  it("refuses a write with the failure of the open", () => {
+    expect(() => {
+      standIn().execSync("DELETE FROM lists");
+    }).toThrow("unable to open database file");
   });
 });

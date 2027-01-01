@@ -43,7 +43,8 @@ never move one the app has.
    scripts, as `references/migrations.md` shows. `withMigrations` goes inside the app's other Metro
    wrappers; Uniwind's `withUniwindConfig` stays the outermost. Run `pnpm db:generate`, and add `pnpm db:check` to the app's Gate.
 5. Create `src/db/client.ts`: `createDatabase` over the one `openDatabaseSync`, and the app's `Db`
-   type.
+   type. Pass it `fileSize`, as `references/migration-gate.md` shows, so a WAL whose database file is
+   gone keeps its rows; it needs `pnpm expo install expo-file-system`.
 6. When the app ships default rows, add the seed's flag to the app's storage and write
    `src/db/seed.ts`. Its `run` deletes its own rows, named by fixed ids, then inserts them.
 7. Render `MigrationGate` in the root layout, outside `QueryClientProvider`, as `references/migration-gate.md` shows. Its `onError` reports
@@ -55,7 +56,8 @@ never move one the app has.
    `src/providers/query-provider.tsx`, and call `useAppStateFocus()` in the same component.
 9. Mount the Drizzle Studio bridge behind `__DEV__`, outside the gate, as `references/drizzle-studio.md` shows.
 10. Turn on the three lint rules of `references/lint.md`: two from `anti-slop`, one native.
-11. Write a test of a query function on `openTestDb`, as `references/testing.md` shows.
+11. Write a test of a query function on `openTestDb`, as `references/testing.md` shows. A later
+    migration that rewrites rows gets one on `openOlderTestDb`.
 12. Run the app's type check, lint and tests, then the app.
 
 <!-- README.md#install -->
@@ -121,6 +123,11 @@ A file that does not open throws nothing here, where a throw would stop the app 
 `MigrationGate` reports it and draws the error screen, as `references/migration-gate.md` of the
 Package skill shows. `createDatabase` also takes a connection the app has opened, and then throws.
 
+SQLite keeps the last rows in a WAL, the `-wal` file beside the database. When the database file is
+gone or empty, it takes that for a new database and deletes the WAL, without an error. Pass
+`{ fileSize }` as the third argument, and such a WAL is a file that does not open: nothing touches
+it. `references/migration-gate.md` of the Package skill shows `fileSize` over expo-file-system.
+
 `db.$client` is the connection, for what takes it as it is, such as Drizzle Studio's bridge in
 development, which `references/drizzle-studio.md` of the Package skill shows.
 
@@ -136,6 +143,7 @@ both:
 | failure                                       | where it lands                                                                                                                                 | the app                                                                                      |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | a file that does not open                     | as a failed migration, with `"open"`; the migrations and the seed do not run                                                                   | reports it, hides its splash screen, renders its own screen, and never closes the connection |
+| a WAL whose database file is gone or empty    | the same, with `"open"`, when the app passes `fileSize`; without it SQLite deletes the WAL and reports nothing                                 | the same, and leaves both files as they are                                                  |
 | a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                                  |
 | a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                        |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                     |
@@ -151,13 +159,13 @@ A report carries the Package's operation, `"open"`, `"migrate"` or `"seed"`, and
 ## References
 
 - [`references/migrations.md`](references/migrations.md): open it when the app adds its database or changes its schema.
-- [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate`, seeds default rows or handles a database file that does not open.
+- [`references/migration-gate.md`](references/migration-gate.md): open it when the app renders `MigrationGate`, seeds default rows, handles a database file that does not open or passes `fileSize`.
 - [`references/queries.md`](references/queries.md): open it when the app writes a query function, runs a write often, calls `.prepare()` or adds a table.
 - [`references/reads.md`](references/reads.md): open it when the app creates its `QueryClient`, or reads or invalidates rows.
 - [`references/wipe.md`](references/wipe.md): open it when the app deletes all of the person's data with `wipeDatabase`.
 - [`references/drizzle-studio.md`](references/drizzle-studio.md): open it when the app mounts Drizzle Studio.
 - [`references/lint.md`](references/lint.md): open it when the app turns on the database's lint rules.
-- [`references/testing.md`](references/testing.md): open it when the app tests a query function on `openTestDb`.
+- [`references/testing.md`](references/testing.md): open it when the app tests a query function on `openTestDb`, or a migration over old rows.
 
 ## Migrate between versions
 

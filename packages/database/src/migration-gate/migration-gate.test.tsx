@@ -6,7 +6,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 import { type Db, MigrationGate, type Migrations, type Seed } from "#src/index.ts";
 import { openTestDb } from "#src/testing/index.ts";
 import { Boundary } from "#test/boundary.tsx";
-import { migrationsFolder, schema } from "#test/fixture/index.ts";
+import { migrationsFolder, RECREATE_LISTS, schema } from "#test/fixture/index.ts";
 import migrations from "#test/fixture/migrations/migrations.js";
 
 /** A table only the gate's migration creates: a child that reads it fails before that migration. */
@@ -39,16 +39,6 @@ function withMigration(statement: string): Migrations {
     migrations: { ...migrations.migrations, [`m000${idx}`]: statement },
   };
 }
-
-/** What drizzle-kit 0.31.11 writes when `lists.name` gains a default: SQLite recreates the table. */
-const RECREATE_LISTS = [
-  "PRAGMA foreign_keys=OFF;",
-  "CREATE TABLE `__new_lists` (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `name` text DEFAULT 'List' NOT NULL);",
-  'INSERT INTO `__new_lists`("id", "name") SELECT "id", "name" FROM `lists`;',
-  "DROP TABLE `lists`;",
-  "ALTER TABLE `__new_lists` RENAME TO `lists`;",
-  "PRAGMA foreign_keys=ON;",
-].join("--> statement-breakpoint\n");
 
 /** A migration that deletes list 1: the check finds the foreign key of an item in it broken. */
 const ORPHAN_ITEMS = `${CREATE_NOTES}--> statement-breakpoint\nDELETE FROM \`lists\` WHERE \`id\` = 1;`;
