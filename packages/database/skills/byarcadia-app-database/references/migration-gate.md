@@ -1,11 +1,12 @@
 # The migration gate
 
-Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in the root layout and to seed the database.
+Part of the `byarcadia-app-database` skill. Read it to render `MigrationGate` in the root layout, to seed the database, and to handle a file that does not open or a WAL that has lost its file.
 
 ## Contents
 
 - [The migration gate](#the-migration-gate)
 - [A file that does not open](#a-file-that-does-not-open)
+- [A WAL without its file](#a-wal-without-its-file)
 - [The seed](#the-seed)
 
 ## The migration gate
@@ -81,9 +82,54 @@ throws that failure, or a `DrizzleError` with it as the `cause`.
   reads meet the damage, it reports them with `"migrate"`. When they do not, the app opens, and the
   first query that reads a damaged page throws. The gate runs no integrity check, which would read
   the whole file at each launch.
-- When `openDatabaseSync` itself threw, there is no connection: `db.$client` only throws the reason.
+- When `openDatabaseSync` itself threw, or never ran, there is no connection, and `db.$client` stands
+  in for it: `getFirstSync` answers `null`, and every other call throws. So a unit that reads the
+  connection once as it loads still loads, and the gate can draw the error screen. That `null` does
+  not say the database is empty: delete nothing on its word.
+- A damaged file that did open keeps its connection as `db.$client`, and each read of it throws
+  SQLite's error. A unit that reads it as it loads catches that throw, or the app stops there.
 - `createDatabase(connection, schema)`, over a connection the app has opened, throws at the call, and
   the gate hears nothing of it.
+
+## A WAL without its file
+
+SQLite keeps the last rows in the WAL, the `-wal` file, until it copies them into the database file.
+When that file is gone or empty, SQLite takes it for a new database: the first read deletes the WAL,
+and the last rows with it, without an error. The Package imports no file module, so it can look first
+only when the app passes `fileSize`, here over expo-file-system (`pnpm expo install expo-file-system`):
+
+```ts
+// src/db/client.ts
+import { createDatabase } from "@byarcadia-app/database";
+import { File, Paths } from "expo-file-system";
+import { openDatabaseSync } from "expo-sqlite";
+
+import * as schema from "./schema";
+
+const DATABASE = "my-app.db";
+
+/** The app's one connection: import `db`, never call `openDatabaseSync` a second time. */
+export const db = createDatabase(() => openDatabaseSync(DATABASE), schema, {
+  // expo-sqlite keeps its files in the `SQLite` folder of the documents.
+  fileSize: (suffix) => new File(Paths.document, "SQLite", `${DATABASE}${suffix}`).size,
+});
+```
+
+- `fileSize(suffix)` returns the bytes of the database file for `""` and of its WAL for `"-wal"`, and
+  0 for a file that is not there, as the `size` of expo-file-system's `File` does.
+- `createDatabase` calls it before it opens anything. A WAL with bytes beside a file that is gone or
+  empty is a file that does not open: the gate reports it with `"open"` and draws `renderError`, and
+  SQLite never sees either file. Each launch ends there until the files change. An app that offers a
+  new database, once the person agrees, moves the `-wal` file away with its file module before
+  `createDatabase` runs: `deleteDatabaseSync` throws for a database file that is gone.
+- The first launch, with neither file, opens a new database, and so does an empty WAL, which holds no
+  row.
+- A `fileSize` that throws is a failed open too: nothing says that the WAL is safe. The `size` of
+  expo-file-system's `File` never throws, and reads 0 for a size it cannot read.
+- A path to another folder reads 0 twice, and the guard never acts. An app that passes
+  `openDatabaseSync` a `directory` reads the sizes there.
+- Over a connection the app has opened, `createDatabase(connection, schema, { fileSize })` throws
+  both failures before its first read, so the WAL stays.
 
 ## The seed
 

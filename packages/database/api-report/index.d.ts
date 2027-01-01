@@ -4,17 +4,29 @@ import "drizzle-orm/relations";
 import "drizzle-orm/sqlite-core/dialect";
 import "drizzle-orm/sqlite-core/session";
 import { t as Db } from "./db.js";
-import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { ReactNode } from "react";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { QueryClientConfig } from "@tanstack/react-query";
 /** The connection the app opens once with expo-sqlite's `openDatabaseSync`. */
 type Connection = Parameters<typeof drizzle>[0];
+/**
+ * Reads the size in bytes of one of the database's files, by what follows its name: `""` for the
+ * main file and `"-wal"` for its WAL. It reads 0 for a file that is not there.
+ */
+type FileSize = (suffix: "" | "-wal") => number;
+type CreateDatabaseOptions = {
+  /**
+   * Reads the size of the database's files before anything opens them. With it, a WAL whose main file
+   * is gone or empty is a file that does not open; without it, SQLite deletes that WAL.
+   */
+  fileSize?: FileSize;
+};
 /**
  * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
  * statement of each query once it has run. Given a function that opens the connection, it never
  * throws for a file that does not open: `MigrationGate` reports it, and each query throws it.
  */
-export declare function createDatabase<TSchema extends Record<string, unknown>>(connectionOrOpen: Connection | (() => Connection), schema: TSchema): ExpoSQLiteDatabase<TSchema> & {
+export declare function createDatabase<TSchema extends Record<string, unknown>>(connectionOrOpen: Connection | (() => Connection), schema: TSchema, { fileSize }?: CreateDatabaseOptions): ExpoSQLiteDatabase<TSchema> & {
   $client: Connection;
 };
 /** The object drizzle-kit writes to `migrations.js` under `driver: "expo"`. */
@@ -82,4 +94,4 @@ type WipeOptions<TSchema extends Record<string, unknown>> = {
  * a later one the rows are gone, and it can run again.
  */
 export declare function wipeDatabase<TSchema extends Record<string, unknown>>(db: Db<TSchema>, { reseed }?: WipeOptions<TSchema>): void;
-export type { Db, MigrationGateProps, Migrations, Seed, SeedStorage, WipeOptions };
+export type { CreateDatabaseOptions, Db, MigrationGateProps, Migrations, Seed, SeedStorage, WipeOptions };

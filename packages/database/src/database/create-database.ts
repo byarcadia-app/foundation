@@ -8,6 +8,7 @@ import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core/dialect";
 
 import { refusingConnection, setOpenFailure } from "./failed-open.ts";
 import { FreeingSession, type Connection } from "./freeing-session.ts";
+import { refuseOrphanedWal, type FileSize } from "./orphaned-wal.ts";
 import { FOREIGN_KEYS_ON, JOURNAL_MODE_WAL } from "./pragmas.ts";
 import { toError } from "./to-error.ts";
 
@@ -42,6 +43,14 @@ function overConnection<TSchema extends Record<string, unknown>>(
   });
 }
 
+export type CreateDatabaseOptions = {
+  /**
+   * Reads the size of the database's files before anything opens them. With it, a WAL whose main file
+   * is gone or empty is a file that does not open; without it, SQLite deletes that WAL.
+   */
+  fileSize?: FileSize;
+};
+
 /**
  * Turns on the app connection's pragmas and returns the Drizzle database over it, which frees the
  * statement of each query once it has run. Given a function that opens the connection, it never
@@ -50,14 +59,17 @@ function overConnection<TSchema extends Record<string, unknown>>(
 export function createDatabase<TSchema extends Record<string, unknown>>(
   connectionOrOpen: Connection | (() => Connection),
   schema: TSchema,
+  { fileSize }: CreateDatabaseOptions = {},
 ): ExpoSQLiteDatabase<TSchema> & { $client: Connection } {
   if ("execSync" in connectionOrOpen) {
+    refuseOrphanedWal(fileSize);
     turnOnPragmas(connectionOrOpen);
     return overConnection(connectionOrOpen, schema);
   }
 
   let opened: Connection | undefined;
   try {
+    refuseOrphanedWal(fileSize);
     opened = connectionOrOpen();
     turnOnPragmas(opened);
     return overConnection(opened, schema);

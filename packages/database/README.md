@@ -8,7 +8,8 @@ connection the app opens and returns its Drizzle database. `Db` types the app's 
 and draws the app's error screen when the file does not open.
 `queryClientOptions` holds the options of the app's `QueryClient` for a local database, and
 `useAppStateFocus` tells TanStack Query when the app returns to the foreground. `openTestDb`, from
-the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node.
+the `./testing` entry, gives the app's tests a fresh database at its latest migration, on Node, and
+`openOlderTestDb` one at an older migration, to run the next ones over old rows.
 `wipeDatabase` deletes every row and its bytes. `withMigrations`, from the `./metro` entry, wires the migrations into the app's Metro config.
 
 ## Install
@@ -64,6 +65,11 @@ A file that does not open throws nothing here, where a throw would stop the app 
 `MigrationGate` reports it and draws the error screen, as `references/migration-gate.md` of the
 Package skill shows. `createDatabase` also takes a connection the app has opened, and then throws.
 
+SQLite keeps the last rows in a WAL, the `-wal` file beside the database. When the database file is
+gone or empty, it takes that for a new database and deletes the WAL, without an error. Pass
+`{ fileSize }` as the third argument, and such a WAL is a file that does not open: nothing touches
+it. `references/migration-gate.md` of the Package skill shows `fileSize` over expo-file-system.
+
 `db.$client` is the connection, for what takes it as it is, such as Drizzle Studio's bridge in
 development, which `references/drizzle-studio.md` of the Package skill shows.
 
@@ -78,6 +84,7 @@ development, which `references/drizzle-studio.md` of the Package skill shows.
 | `useAppStateFocus` | Refetches on return to the foreground. | [reads] |
 | `wipeDatabase` | Deletes every row and its bytes. | [wipe] |
 | `openTestDb` | Opens a migrated database in a test. | [test] |
+| `openOlderTestDb` | Opens a test database some migrations back. | [older] |
 | `withMigrations` | Wires migrations into Metro. | [mig] |
 
 [setup]: #setup
@@ -85,6 +92,7 @@ development, which `references/drizzle-studio.md` of the Package skill shows.
 [reads]: skills/byarcadia-app-database/references/reads.md
 [wipe]: skills/byarcadia-app-database/references/wipe.md
 [test]: skills/byarcadia-app-database/references/testing.md
+[older]: skills/byarcadia-app-database/references/testing.md#a-migration-over-old-rows
 [mig]: skills/byarcadia-app-database/references/migrations.md
 
 The app's side of the database has files of its own: [query functions](skills/byarcadia-app-database/references/queries.md),
@@ -99,6 +107,7 @@ both:
 | failure                                       | where it lands                                                                                                                                 | the app                                                                                      |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | a file that does not open                     | as a failed migration, with `"open"`; the migrations and the seed do not run                                                                   | reports it, hides its splash screen, renders its own screen, and never closes the connection |
+| a WAL whose database file is gone or empty    | the same, with `"open"`, when the app passes `fileSize`; without it SQLite deletes the WAL and reports nothing                                 | the same, and leaves both files as they are                                                  |
 | a migration                                   | `renderError` builds the error screen; `onError` with `"migrate"` reports before the error screen paints or runs its `useEffect` mount effects | reports it, hides its splash screen, renders its own screen                                  |
 | a broken foreign key after the migrations     | `onError` with `"migrate"`, once, on the launch that applied the migration; the children render                                                | reports it and fixes the rows with its next migration                                        |
 | the seed's run, or a flag that fails to write | `onError` with `"seed"`                                                                                                                        | reports it; the person sees the app without its defaults                                     |
@@ -112,7 +121,9 @@ A report carries the Package's operation, `"open"`, `"migrate"` or `"seed"`, and
 ## Testing
 
 `@byarcadia-app/database/testing` opens a fresh database at its latest migration, on Node, so the
-app's tests run its own query functions. [Testing](skills/byarcadia-app-database/references/testing.md) shows a test.
+app's tests run its own query functions. `openOlderTestDb` opens one as the first migrations left it,
+and its `migrate` runs the rest as `MigrationGate` does.
+[Testing](skills/byarcadia-app-database/references/testing.md) shows a test of each.
 
 ## Agent skill
 

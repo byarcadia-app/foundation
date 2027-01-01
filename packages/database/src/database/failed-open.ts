@@ -18,19 +18,24 @@ export function openFailureOf<TSchema extends Record<string, unknown>>(
   return failures.get(db);
 }
 
-/** Stands in for the connection of a file that did not open: each query throws the reason. */
+/**
+ * Stands in for the connection of a file that did not open: each query of Drizzle throws the reason.
+ * `getFirstSync` finds no row instead. A unit may read `$client` once as it loads, and a throw there
+ * would stop the app before the gate can draw the error screen.
+ */
 export function refusingConnection(error: Error): Connection {
   const refuse = () => {
     throw error;
   };
 
-  const calls: Pick<Connection, "execSync" | "prepareSync"> = {
+  const calls: Pick<Connection, "execSync" | "prepareSync" | "getFirstSync"> = {
     execSync: refuse,
     prepareSync: refuse,
+    getFirstSync: () => null,
   };
 
-  // SAFETY: Drizzle's expo-sqlite driver and the Package call these two only. `$client` is this
-  // stand-in when `openDatabaseSync` threw, and then no connection exists to hand out.
+  // SAFETY: Drizzle's expo-sqlite driver and the Package call the first two only. `$client` is this
+  // stand-in when nothing was opened, and then no connection exists to hand out.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return calls as Connection;
 }
