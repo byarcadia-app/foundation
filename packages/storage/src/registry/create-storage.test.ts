@@ -134,7 +134,7 @@ describe("setStored", () => {
 
     expect(() => {
       setStored("nickname", "   ");
-    }).toThrow();
+    }).toThrow("does not fit its schema");
     expect(getStored("nickname")).toBe("Ada");
   });
 
@@ -144,7 +144,7 @@ describe("setStored", () => {
 
     expect(() => {
       setStored("streak", Number.NaN);
-    }).toThrow();
+    }).toThrow("does not fit its schema");
     expect(getStored("streak")).toBe(3);
     expect(mmkv.getString("@app/streak")).toBe("3");
   });
@@ -238,7 +238,7 @@ describe("useStored", () => {
 
     expect(() => {
       result.current[1](Number.NaN);
-    }).toThrow();
+    }).toThrow("does not fit its schema");
     expect(result.current[0]).toBe(0);
   });
 
@@ -278,9 +278,11 @@ describe("the registry", () => {
   });
 
   it("refuses a default its entry's schema would reject", () => {
-    createStorage(createFakeMMKV(), {
-      // @ts-expect-error: the default of a boolean entry must be a boolean.
-      hapticsEnabled: { key: "@app/haptics-enabled", schema: z.boolean(), default: "on" },
-    });
+    expect(() =>
+      createStorage(createFakeMMKV(), {
+        // @ts-expect-error: the default of a boolean entry must be a boolean.
+        hapticsEnabled: { key: "@app/haptics-enabled", schema: z.boolean(), default: "on" },
+      }),
+    ).not.toThrow();
   });
 });

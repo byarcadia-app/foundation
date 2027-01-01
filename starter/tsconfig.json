@@ -4,6 +4,9 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
+    // The Hermes that React Native ships has ES2023 but for `toSorted`, which lint refuses. Without
+    // `lib` the app inherits `ESNext` and `DOM`.
+    "lib": ["ES2023"],
     "types": ["node"],
     // `app.config.ts` imports `src/config/env.ts` by its extension, which Node resolves.
     "allowImportingTsExtensions": true,

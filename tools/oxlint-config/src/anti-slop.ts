@@ -28,6 +28,7 @@ export const antiSlop = (options: AntiSlopOptions): AntiSlopPreset => ({
     "anti-slop/no-card-spacing-class": "error",
     "anti-slop/no-chained-type-assertions": "error",
     "anti-slop/no-collapsed-list-group-content": "error",
+    "anti-slop/no-component-as-navigator-function": "error",
     "anti-slop/no-database-open-outside-client": ["error", { owner: options.databaseOwner }],
     "anti-slop/no-dynamic-class-name": "error",
     "anti-slop/no-dynamic-process-env": "error",

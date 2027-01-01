@@ -73,29 +73,33 @@ export default defineConfig({
 
 ## What it sets
 
-| setting                                                                                          | why                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins`                                                                                        | `react`, `typescript`, `unicorn`, `import`, `jsx-a11y`, `oxc`. oxlint joins the plugin lists of a config and what it extends; an app that names none adds oxlint's defaults, which the list already holds. |
-| `categories`                                                                                     | `correctness` and `suspicious` at `error`. An oxlint bump that adds a rule to either fails lint instead of printing a warning.                                                                             |
-| `reportUnusedDisableDirectives`                                                                  | A disable comment that disables nothing fails.                                                                                                                                                             |
-| `typescript/no-explicit-any`, `typescript/consistent-type-imports`                               | `any` has to be argued for. The second pairs with `verbatimModuleSyntax` in the app's `tsconfig.json` and fixes itself.                                                                                    |
-| 22 type-aware `typescript/*` rules                                                               | Their categories, `pedantic`, `style`, `restriction` and `nursery`, stay off. Foundation's root `vite.config.ts` runs them too.                                                                            |
-| `react/no-deriving-state-in-effects`, `react/rule-suppression`                                   | Two React Compiler checks outside the two categories: state an effect derives from props or state, and a React rule disabled where the compiler does not check it itself.                                  |
-| `react/self-closing-comp`                                                                        | An element with no children closes itself.                                                                                                                                                                 |
-| `import/no-cycle`, `import/no-duplicates`                                                        | Modules import each other in one direction only, and each module is imported once per file.                                                                                                                |
-| `typescript/no-unsafe-assignment`, `-return`, `-argument`, `-call`, `-member-access`             | A value of type `any` flows nowhere unparsed. Off in `*.test.ts(x)` and `test/` files, where vitest's asymmetric matchers (`expect.any`) type as `any`.                                                    |
-| `typescript/no-non-null-assertion`, `typescript/ban-ts-comment`                                  | No `!` and no `@ts-ignore`; the type says what the code does not know.                                                                                                                                     |
-| `typescript/no-unsafe-function-type`, `typescript/consistent-indexed-object-style`               | `Function` is no type, and an index signature is a `Record`.                                                                                                                                               |
-| `typescript/no-import-type-side-effects`, `typescript/consistent-type-definitions: type`         | An import of types only is `import type`, and a type is a `type` alias, never an `interface`.                                                                                                              |
-| `unicorn/filename-case`, `react/rules-of-hooks`, `react/jsx-no-constructed-context-values`       | Kebab-case file names, hooks called unconditionally, and a context value that is no new object on each render.                                                                                             |
-| `max-params: 3`                                                                                  | A fourth parameter is a named type or a function split in two.                                                                                                                                             |
-| `typescript/no-unsafe-type-assertion` off                                                        | The cast policy is anti-slop's: `require-safety-comment-for-type-assertion` keeps a cast legal when a comment argues for it, which this rule would forbid.                                                 |
-| `typescript/consistent-return` off                                                               | It reports a `switch` that covers every case and an effect that returns early.                                                                                                                             |
-| `unicorn/no-array-sort`, `unicorn/no-array-reverse` off                                          | Their advice, `toSorted` and `toReversed`, is ES2023, which Hermes lacks; the app's `tsconfig.json` stops `lib` at ES2022. Copy the array, then sort or reverse the copy.                                  |
-| `react/react-in-jsx-scope` off                                                                   | React 19 uses the automatic JSX transform.                                                                                                                                                                 |
-| `import/no-unassigned-import` off                                                                | An Expo app imports some modules for their side effects alone, such as a global stylesheet.                                                                                                                |
-| `jsx-a11y/anchor-is-valid`, `click-events-have-key-events`, `no-static-element-interactions` off | They check DOM elements and their handlers: an `<a>`'s `href`, a key handler beside `onClick`, a role on a `<div>` that handles one. React Native's components are none of these.                          |
-| `no-restricted-properties`, `no-restricted-imports`                                              | The five bans below, each with the message the reader sees.                                                                                                                                                |
+| setting                                                                                          | why                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins`                                                                                        | `react`, `typescript`, `unicorn`, `import`, `jsx-a11y`, `oxc`, `vitest`. oxlint joins the plugin lists of a config and what it extends; an app that names none adds oxlint's defaults, which the list already holds.               |
+| `categories`                                                                                     | `correctness` and `suspicious` at `error`. An oxlint bump that adds a rule to either fails lint instead of printing a warning.                                                                                                     |
+| `reportUnusedDisableDirectives`                                                                  | A disable comment that disables nothing fails.                                                                                                                                                                                     |
+| `typescript/no-explicit-any`, `typescript/consistent-type-imports`                               | `any` has to be argued for. The second pairs with `verbatimModuleSyntax` in the app's `tsconfig.json` and fixes itself.                                                                                                            |
+| 22 type-aware `typescript/*` rules                                                               | Their categories, `pedantic`, `style`, `restriction` and `nursery`, stay off. Foundation's root `vite.config.ts` runs them too.                                                                                                    |
+| `react/no-deriving-state-in-effects`, `react/rule-suppression`                                   | Two React Compiler checks outside the two categories: state an effect derives from props or state, and a React rule disabled where the compiler does not check it itself.                                                          |
+| `react/self-closing-comp`                                                                        | An element with no children closes itself.                                                                                                                                                                                         |
+| `import/no-cycle`, `import/no-duplicates`                                                        | Modules import each other in one direction only, and each module is imported once per file.                                                                                                                                        |
+| `typescript/no-unsafe-assignment`, `-return`, `-argument`, `-call`, `-member-access`             | A value of type `any` flows nowhere unparsed. Off in `*.test.ts(x)` and `test/` files, where vitest's asymmetric matchers (`expect.any`) type as `any`.                                                                            |
+| `typescript/no-non-null-assertion`, `typescript/ban-ts-comment`                                  | No `!` and no `@ts-ignore`; the type says what the code does not know.                                                                                                                                                             |
+| `typescript/no-unsafe-function-type`, `typescript/consistent-indexed-object-style`               | `Function` is no type, and an index signature is a `Record`.                                                                                                                                                                       |
+| `typescript/no-import-type-side-effects`, `typescript/consistent-type-definitions: type`         | An import of types only is `import type`, and a type is a `type` alias, never an `interface`.                                                                                                                                      |
+| `unicorn/filename-case`, `react/rules-of-hooks`, `react/jsx-no-constructed-context-values`       | Kebab-case file names, hooks called unconditionally, and a context value that is no new object on each render.                                                                                                                     |
+| `max-params: 3`                                                                                  | A fourth parameter is a named type or a function split in two.                                                                                                                                                                     |
+| `typescript/no-unsafe-type-assertion` off                                                        | The cast policy is anti-slop's: `require-safety-comment-for-type-assertion` keeps a cast legal when a comment argues for it, which this rule would forbid.                                                                         |
+| `typescript/consistent-return` off                                                               | It reports a `switch` that covers every case and an effect that returns early.                                                                                                                                                     |
+| `unicorn/no-array-sort`, `unicorn/no-array-reverse` off                                          | Their advice is `toSorted`, which the shipped Hermes lacks, and `toReversed`, which it has but the `lib` ES2022 of a Package does not ([The engine](#the-engine-tosorted-and-lib)). Copy the array, then sort or reverse the copy. |
+| `oxc/no-accumulating-spread`                                                                     | A spread of the accumulator copies it on every step of a loop or a `reduce`.                                                                                                                                                       |
+| `vitest/valid-expect` with `maxArgs: 2`                                                          | `expect` takes a message as its second argument.                                                                                                                                                                                   |
+| `vitest/expect-expect` with `assertFunctionNames`                                                | A test may assert through a helper named `expect…`.                                                                                                                                                                                |
+| `vitest/require-mock-type-parameters`, `vitest/no-conditional-expect` off                        | An untyped `vi.fn()` and an `expect` behind a condition are no fault here.                                                                                                                                                         |
+| `react/react-in-jsx-scope` off                                                                   | React 19 uses the automatic JSX transform.                                                                                                                                                                                         |
+| `import/no-unassigned-import` off                                                                | An Expo app imports some modules for their side effects alone, such as a global stylesheet.                                                                                                                                        |
+| `jsx-a11y/anchor-is-valid`, `click-events-have-key-events`, `no-static-element-interactions` off | They check DOM elements and their handlers: an `<a>`'s `href`, a key handler beside `onClick`, a role on a `<div>` that handles one. React Native's components are none of these.                                                  |
+| `no-restricted-properties`, `no-restricted-imports`                                              | [The five bans](#the-five-bans) and [`toSorted`](#the-engine-tosorted-and-lib), each with the message the reader sees.                                                                                                             |
 
 The preset lists only a rule whose level it changes, and the test checks that. A rule the categories
 already set to `error` stays out, and so does each entry of Grateful Me's that sets oxlint's default:
@@ -117,6 +121,46 @@ component therefore fails under the compiler's own rule for the same fault, such
 `react/exhaustive-effect-dependencies`, `react/memo-dependencies` or `react/hooks`. A comment that names
 that rule too passes: `react/rule-suppression` reports neither.
 
+### The `vitest` rules
+
+The two categories turn on the `vitest` rules in them, on imports from `vitest` and from
+`vite-plus/test`. Among what they refuse: a test left on `.only` or `.skip`, which a local run
+passes; an `expect(…).resolves` or `.rejects` that nobody awaits; a test with no assertion; and a
+`toThrow()` that names no error.
+
+## The engine: `toSorted` and `lib`
+
+The preset refuses `toSorted` through `no-restricted-properties`, in every file but `*.test.ts(x)`
+and `test/`, which run in Node. The Hermes that React Native 0.88.1 ships,
+[`hermes-v260318099.0.5`](https://github.com/facebook/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Array.cpp),
+defines `toReversed`, `toSpliced`, `with`, `findLast` and `findLastIndex` on `Array.prototype`, and
+no `toSorted`, so a call type-checks under `lib` ES2023 and throws on a device. Sort a copy:
+`[...items].sort(compare)`. A typed array of that Hermes has no `toReversed`, `toSorted` or `with`
+either; the type checker allows the first and the last, and no rule refuses them.
+
+The two levels of `lib`:
+
+| code           | `lib`                                                                                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a Package      | ES2022, with `target` ([ADR 0003](../../docs/adr/0003-es2022-is-the-ceiling.md)): it runs in apps on any Hermes it supports                                                                    |
+| a Consumer App | ES2023, as the [Starter's `tsconfig.json`](../../starter/tsconfig.json) sets, since the app knows its Hermes. An app that sets no `lib` inherits `ESNext` with `DOM` from `expo/tsconfig.base` |
+
+## Fixing what the preset reports
+
+| report                                                | fix                                                                                            |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `oxc/no-accumulating-spread`                          | push into the accumulator, or use `flatMap`                                                    |
+| `vitest/no-focused-tests`, `vitest/no-disabled-tests` | take `.only` or `.skip` off                                                                    |
+| `vitest/valid-expect`                                 | `await` or `return` the assertion                                                              |
+| `vitest/require-to-throw-message`                     | name the error: `toThrow("a part of its message")` or `toThrow(ErrorClass)`                    |
+| `vitest/expect-expect`                                | assert, or name the helper `expect…`. A test that only type-checks asserts with `expectTypeOf` |
+| `no-restricted-properties` on `toSorted`              | `[...items].sort(compare)`                                                                     |
+| `anti-slop/no-component-as-navigator-function`        | pass a render function, `(props) => <Header {...props} />`                                     |
+
+`antiSlop` names `no-component-as-navigator-function`, so the app takes the `@byarcadia-app/anti-slop`
+release that registers it in the same commit: oxlint refuses a config that names a rule its plugin
+lacks.
+
 ## The five bans
 
 The preset bans what an agent's guides and skills teach and a byArcadia app does another way. Each
@@ -137,7 +181,12 @@ sees `require` or `await import()`.
 A rule takes one entry, and an app that sets its own `no-restricted-imports` or
 `no-restricted-properties`, at the top or in an override, replaces the preset's whole. So the main
 export also holds the bans as `importBans()` and `propertyBans()`, for the app to spread into its own
-entry. Each call returns new arrays.
+entry. Each call returns new arrays. `propertyBans()` holds the `toSorted` ban too, and
+`propertyBans({ runsInNode: true })` leaves it out, for files such as build scripts that run in Node.
+
+The preset's override for test files sets `no-restricted-properties` whole, so an app's own entry at
+the top does not reach its tests. An app that bans a property in tests too adds an override for them
+that spreads `propertyBans({ runsInNode: true })`.
 
 ```ts
 // oxlint.config.mts
@@ -360,6 +409,22 @@ and on a number that is too high.
 An app whose `shared/` still holds files outside a topic folder lists `src/shared/` the same way,
 with the number of those files, tests aside: `crowded: { "src/shared/": 12 }`. A topic folder of
 `shared/` still holds 15 files at most, or what the app lists for it.
+
+## The routes of `src/app/`: `routeProblems`
+
+A `<Stack.Screen>` of a route with an id whose `dangerouslySingular` ignores the params shows the
+first screen for a second id. `routeProblems({ root })` from `./testing` reads each `_layout.tsx` of
+`src/app/` under `root` and returns one line for each that does so.
+
+```ts
+// routes.test.ts
+import { routeProblems } from "@byarcadia-app/oxlint-config/testing";
+import { expect, it } from "vitest";
+
+it("gives each id of a detail route a screen of its own", () => {
+  expect(routeProblems({ root: import.meta.dirname })).toEqual([]);
+});
+```
 
 ## The layers test harness: `./testing`
 

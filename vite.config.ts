@@ -72,8 +72,6 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
 
       // anti-slop, loaded above. Its rules have no category, so each rule Foundation runs is listed.
-      // Pairs with `anti-slop/no-reduce-accumulator-copy`.
-      "oxc/no-accumulating-spread": "error",
       "anti-slop/no-chained-type-assertions": "error",
       "anti-slop/no-module-mocking": "error",
       "anti-slop/no-object-parameters": "error",
@@ -95,6 +93,7 @@ export default defineConfig({
       "anti-slop/no-async-transaction-callback": "error",
       "anti-slop/no-card-spacing-class": "error",
       "anti-slop/no-collapsed-list-group-content": "error",
+      "anti-slop/no-component-as-navigator-function": "error",
       // Foundation has no file at the default owner, so the rule reports every opener it finds: a
       // Package never opens the app's connection (ADR 0010).
       "anti-slop/no-database-open-outside-client": "error",
@@ -117,6 +116,23 @@ export default defineConfig({
     overrides: [
       ...siblingImportOverrides,
       {
+        // Each holds a `toThrow()` that names no message.
+        files: [
+          "packages/database/src/wipe/wipe-database.test.ts",
+          "tools/scripts/src/licences/shipped.test.ts",
+        ],
+        rules: {
+          "vitest/require-to-throw-message": "off",
+        },
+      },
+      {
+        // A Tool runs in Node, which has `toSorted`.
+        files: ["tools/**"],
+        rules: {
+          "no-restricted-properties": ["error", ...propertyBans({ runsInNode: true })],
+        },
+      },
+      {
         // The Consumer App owns each vendor SDK's init (ADR 0007). The preset's StyleSheet ban
         // repeats here because an override replaces the rule.
         files: ["packages/*/src/**"],
@@ -124,6 +140,22 @@ export default defineConfig({
           "no-restricted-properties": [
             "error",
             ...propertyBans(),
+            {
+              object: "Sentry",
+              property: "init",
+              message:
+                "The Consumer App calls `Sentry.init`; a Package takes the configured client or builds options for the app's own call (ADR 0007).",
+            },
+          ],
+        },
+      },
+      {
+        // A Package's test runs in Node, which has `toSorted`.
+        files: ["packages/*/src/**/*.test.{ts,tsx}"],
+        rules: {
+          "no-restricted-properties": [
+            "error",
+            ...propertyBans({ runsInNode: true }),
             {
               object: "Sentry",
               property: "init",

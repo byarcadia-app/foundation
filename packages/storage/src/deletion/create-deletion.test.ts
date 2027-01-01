@@ -354,13 +354,15 @@ describe("a `report` that throws", () => {
 describe("the options", () => {
   it("name an owner for each stored value", () => {
     const { createDeletion } = createStorage(createFakeMMKV(), entries);
-    createDeletion({
-      markKey: MARK,
-      // @ts-expect-error: `colorScheme` has no owner, so a new stored value does not compile.
-      owners: { nickname: "person" },
-      steps: [],
-      report: () => new Error("failed"),
-    });
+    expect(() =>
+      createDeletion({
+        markKey: MARK,
+        // @ts-expect-error: `colorScheme` has no owner, so a new stored value does not compile.
+        owners: { nickname: "person" },
+        steps: [],
+        report: () => new Error("failed"),
+      }),
+    ).not.toThrow();
   });
 
   it("refuse a mark under the key of a stored value", () => {

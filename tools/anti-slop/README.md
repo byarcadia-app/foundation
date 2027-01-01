@@ -75,6 +75,7 @@ from `./rules/`.
 | `no-async-transaction-callback`               | first-party | an `async` callback passed to a `transaction()` method                                                                | error                                                                              |
 | `no-card-spacing-class`                       | first-party | padding, radius, overflow or border-curve classes on HeroUI's `Card`                                                  | error                                                                              |
 | `no-collapsed-list-group-content`             | first-party | collapsing classes on HeroUI's `ListGroup.ItemContent`, and text in the suffix beside it                              | error                                                                              |
+| `no-component-as-navigator-function`          | first-party | a component given by name where Expo Router calls a function, such as `screenLayout` or the `header` option           | error                                                                              |
 | `no-database-open-outside-client`             | first-party | opening the app's database outside the file `{ "owner": "src/db/client.ts" }` names                                   | error: no Package opens the app's connection (ADR 0010)                            |
 | `no-dynamic-class-name`                       | first-party | a class name assembled at runtime                                                                                     | error                                                                              |
 | `no-dynamic-process-env`                      | first-party | `process.env` read through a computed key, or destructured                                                            | error                                                                              |
@@ -108,6 +109,16 @@ Where the rules stop:
   another name, a destructuring assignment such as `({ GlassView } = GlassEffect)`, a `require`
   wrapped in `as`, or a module read inside `import().then()` goes unseen. A local name that shadows
   a namespace is taken for it.
+- `no-component-as-navigator-function` covers `screenLayout`, `layout`, `header`, `headerTitle`,
+  `headerLeft`, `headerRight` and `headerBackground`. Expo Router calls each, so a component there
+  runs its hooks as the navigator's, and the app crashes when their count changes. A component is a
+  PascalCase name, or a part such as `Card.Header`, also behind a ternary or `??`. A render
+  function, an element and a `SCREAMING_CASE` constant pass.
+- As an object's key, a name counts only in a file that imports `expo-router` or
+  `@react-navigation/*`. As a JSX attribute it counts on `Stack`, `Tabs`, `Drawer`, their `.Screen`,
+  `.Group` and `.Navigator` and a `withLayoutContext` navigator, since Reanimated has a `layout` of its
+  own; `screenLayout` counts on any element. A navigator wrapped in another file, and an options
+  object in a file with no router import, go unseen.
 - `no-pressable-around-chip` reports a `Chip` that is the touchable's direct child, not one behind
   a condition.
 - `no-database-open-outside-client` reports `openDatabaseSync`, `openDatabaseAsync` and
@@ -141,8 +152,8 @@ Where the rules stop:
 ## Bans oxlint covers
 
 A ban that oxlint expresses is an entry of oxlint's own `no-restricted-properties` or
-`no-restricted-imports`, with the message the reader sees. `@byarcadia-app/oxlint-config` ships five
-of them, and its `src/bans.ts` holds their messages: an app gets them from the preset it extends and
+`no-restricted-imports`, with the message the reader sees. `@byarcadia-app/oxlint-config` ships them,
+and its `src/bans.ts` holds their messages: an app gets them from the preset it extends and
 from `layerOverrides`, and writes none by hand. Each rule takes one entry, so an app that sets its
 own, at the top or in an override, replaces the preset's whole and spreads `importBans()` and
 `propertyBans()` into it ([The five bans](../oxlint-config/README.md#the-five-bans)), as Foundation's
@@ -156,7 +167,7 @@ import oxlintConfig from "@byarcadia-app/oxlint-config";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  // The five bans, with their messages.
+  // The bans, with their messages.
   extends: [oxlintConfig],
   rules: {
     "react/jsx-no-literals": "error",
@@ -167,6 +178,7 @@ export default defineConfig({
 | ban                                                           | native entry                                                                                                                                                                                                         | in an app                                                                                                                              |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `StyleSheet.create`                                           | `no-restricted-properties`                                                                                                                                                                                           | `@byarcadia-app/oxlint-config`'s preset; an app's own entry spreads `propertyBans()`                                                   |
+| `toSorted`, which Hermes lacks                                | `no-restricted-properties`, off in test files                                                                                                                                                                        | the preset; an app's own entry spreads `propertyBans()`                                                                                |
 | heroui-native's `Button`                                      | `no-restricted-imports` `paths`; `ui`'s two wrappers turn it off                                                                                                                                                     | the preset and `layerOverrides`; an app's wrapper is in `buttonWrappers`, or its own entry spreads `importBans({ wrapsButton: true })` |
 | Reanimated's `runOnJS` and `runOnUI`                          | `no-restricted-imports` `paths`, one entry each, for the replacement each names                                                                                                                                      | the preset and `layerOverrides`; an app's own entry spreads `importBans()`                                                             |
 | drizzle's `useLiveQuery`                                      | `no-restricted-imports` `patterns` with `importNames`                                                                                                                                                                | the preset and `layerOverrides`; an app's own entry spreads `importBans()`                                                             |
