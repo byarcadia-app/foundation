@@ -1,41 +1,34 @@
 // "We do not receive your payment details" holds: Apple takes the payment, and the app's own code
-// never has them. Only a clause whose whole object is payment details is let through, and the rest
-// of its sentence is held to the phrases, so notes named beside them are still found.
+// never has them. The whole sentence has to say that and no more, beside Apple as the one that takes
+// the payment: a longer sentence can put notes under the same "never", and is held to the phrases.
 
 import type { Language } from "./phrases.ts";
 
-const some = (item: string, joint: string): string => `${item}(?:(?:${joint}) ${item})*`;
-
-// What may follow the object. Anything else could add to it, such as "or your notes".
-const END = {
-  en: `(?=[.!?…"”“»]*$|;|, (?:since|because|so) )`,
-  de: `(?=[.!?…"”“»]*$|;|, (?:denn|weil|da) )`,
-  pl: `(?=[.!?…"”“»]*$|;|, (?:bo|ponieważ|gdyż) )`,
-};
+const listOf = (item: string, joint: string): string => `${item}(?:(?:${joint}) ${item})*`;
 
 function en(): string {
-  const verbs = some("(?:receives?|gets?|sees?|stores?|have access to)", ",| or| and| nor");
-  const kind = some("(?:payment|billing|bank|(?:credit |debit )?card)", " or| and");
+  const verbs = listOf("(?:receives?|gets?|sees?|stores?|have access to)", ",| or| and| nor");
+  const kind = listOf("(?:payment|billing|bank|(?:credit |debit )?card)", " or| and");
   const details = `${kind} (?:details|data|information|numbers?)`;
-  const object = some(`(?:(?:any of )?your |the |any )?${details}`, ",| or| and| nor");
+  const object = listOf(`(?:(?:any of )?your |the |any )?${details}`, ",| or| and| nor");
   const maker = "(?:we|the developers?)";
   const never = "(?:(?:do|does) not|don't|doesn't|never|cannot|can't|can never)(?: ever)?";
   return `${maker} (?:also )?${never} ${verbs} ${object}`;
 }
 
 function de(): string {
-  const verbs = some(
+  const verbs = listOf(
     "(?:erhalten|erhält|bekommen|bekommt|sehen|sieht|speichern|speichert)",
     ",| und| oder",
   );
   const details =
     "(?:zahlungs(?:daten|informationen|angaben|details)|(?:kredit)?karten(?:daten|nummern?|informationen)|bankdaten)";
   const one = `(?:(?:deine|ihre|die) )?${details}`;
-  const object = some(one, ",| und| oder");
+  const object = listOf(one, ",| und| oder");
   const never = "(?:nie|niemals|nicht)";
   const negated = [
     `${never} ${object}`,
-    `keine ${some(details, ",| und| oder")}`,
+    `keine ${listOf(details, ",| und| oder")}`,
     `weder ${one}(?: noch ${one})+`,
     `${object} ${never}`,
   ].join("|");
@@ -43,24 +36,46 @@ function de(): string {
 }
 
 function pl(): string {
-  const verbs = some(
-    "(?:dostajemy|otrzymujemy|widzimy|przechowujemy|zapisujemy|dostaje|otrzymuje|widzi)",
-    "(?:,| ani| i)(?: nie)?",
-  );
+  const joint = "(?:,| ani| i)(?: nie)?";
+  const we = listOf("(?:dostajemy|otrzymujemy|widzimy|przechowujemy|zapisujemy)", joint);
+  const maker = listOf("(?:dostaje|otrzymuje|widzi|przechowuje|zapisuje)", joint);
   const yours = "(?:(?:twojej|twojego) )?";
   const card = `${yours}karty(?: (?:płatniczej|kredytowej))?`;
   const details = `(?:danych (?:${yours}płatniczych|${card}|o płatności(?:ach)?)|numer(?:u|ów) ${card})`;
-  const object = some(`(?:(?:żadnych|twoich) )?${details}`, ",| ani| i| lub| oraz");
-  return `(?:deweloper )?(?:nigdy )?nie ${verbs} ${object}`;
+  const object = listOf(`(?:(?:żadnych|twoich) )?${details}`, ",| ani| i| lub| oraz");
+  return `(?:(?:my )?(?:nigdy )?nie ${we}|deweloper (?:nigdy )?nie ${maker}) ${object}`;
 }
 
-const CLAUSES: Record<Language, RegExp> = {
-  en: new RegExp(`(?<!\\p{L})${en()}${END.en}`, "giu"),
-  de: new RegExp(`(?<!\\p{L})${de()}${END.de}`, "giu"),
-  pl: new RegExp(`(?<!\\p{L})${pl()}${END.pl}`, "giu"),
+type Sentence = { clause: string; apple: string; before: string; after: string };
+
+const SENTENCES: Record<Language, Sentence> = {
+  en: {
+    clause: en(),
+    apple: "apple (?:handles|processes) (?:the |your |all )?payments?",
+    before: ", (?:and|so) ",
+    after: "(?:;|, (?:since|because|so)) ",
+  },
+  de: {
+    clause: de(),
+    apple:
+      "apple (?:(?:wickelt|verarbeitet) (?:die |alle )?zahlung(?:en)?(?: ab)?|(?:die |alle )?zahlung(?:en)? abwickelt)",
+    before: ", (?:und|also) ",
+    after: "(?:;|, (?:denn|weil|da)) ",
+  },
+  pl: {
+    clause: pl(),
+    apple: "(?:płatnoś(?:ć|ci) obsługuje apple|apple obsługuje płatnoś(?:ć|ci))",
+    before: ", (?:a|więc) ",
+    after: "(?:;|, (?:bo|ponieważ|gdyż)) ",
+  },
 };
 
-/** `sentence` without the clauses that say the maker gets no payment details. */
-export function withoutPaymentClauses(sentence: string, language: Language): string {
-  return sentence.replace(CLAUSES[language], "");
+const PATTERNS = Object.values(SENTENCES).map(
+  ({ clause, apple, before, after }) =>
+    new RegExp(`^(?:${apple}${before})?${clause}(?:${after}${apple})?[.!?…]*$`, "iu"),
+);
+
+/** Whether `sentence` says that the maker gets no payment details, and says nothing else. */
+export function saysNoPaymentDetails(sentence: string): boolean {
+  return PATTERNS.some((pattern) => pattern.test(sentence));
 }

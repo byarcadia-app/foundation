@@ -233,8 +233,9 @@ does not. `bascripts privacy-promises` fails on the known wordings of the first 
 German and Polish.
 
 One sentence of that shape passes: that the maker does not receive, see or store payment details, such
-as "we never receive your payment details", since Apple takes the payment. It passes only when payment
-details are all it names, so "your payment details or your notes" still fails.
+as "we never receive your payment details", since Apple takes the payment. It passes only when the
+whole sentence says that, with at most Apple as the one that handles the payment before or after it.
+"Your payment details or your notes" still fails.
 
 It reads, from the app's root:
 

@@ -1,7 +1,7 @@
 // The known wordings of a privacy promise an app cannot hold: it decides only what its own code
 // sends, and iOS, an iPhone Backup and the SDKs do the rest. Every check reads them from here.
 
-import { withoutPaymentClauses } from "./payment.ts";
+import { saysNoPaymentDetails } from "./payment.ts";
 
 /** What a promise says: where the data stays, that it never leaves, who gets it, what a report holds. */
 export type Claim = "stays" | "leaves" | "gets" | "report";
@@ -250,9 +250,9 @@ export function privacyPromises(text: string, language?: Language): PrivacyPromi
     .split("\n")
     .flatMap((line) => plain(line).split(/(?<=[.!?…]["”“»]?) /))
     .flatMap((sentence) => {
-      const found = phrases.find(({ pattern, language: of }) =>
-        pattern.test(withoutPaymentClauses(sentence, of)),
-      );
+      const found = saysNoPaymentDetails(sentence)
+        ? undefined
+        : phrases.find(({ pattern }) => pattern.test(sentence));
       return found === undefined
         ? []
         : [
