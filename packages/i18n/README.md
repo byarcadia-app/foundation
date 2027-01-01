@@ -2,7 +2,8 @@
 
 [i18next](https://www.i18next.com) setup for Expo apps. The app declares its bundles once, by
 language: `createI18n` builds the options for the app's own `init`, reads the device's language,
-and counts plurals on Hermes, which ships no `Intl.PluralRules`.
+and counts plurals on Hermes, which ships no `Intl.PluralRules`. Its `./testing` entry checks the
+soft hyphens of long words in the app's tests.
 
 ## Install
 
@@ -62,17 +63,23 @@ export { default } from "./i18n";
 | `polishPluralRule`  | Counts as Polish does.                 | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
 | `SameKeys`          | Tells whether two bundles share keys.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
 | `HasPluralForms`    | Tells whether plural forms are whole.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
+| `softHyphenFaults`  | Names the words that break the rule.   | [Soft hyphens](skills/byarcadia-app-i18n/references/soft-hyphens.md)      |
 
 ## Errors
 
 The Package shows nothing and reports nothing. `createI18n` throws on a language key that is not a
 bare, lowercase language code, such as `pl-PL` (see createI18n in `references/languages.md`). TypeScript refuses a
 `fallbackLanguage` outside `resources` and a `pluralRules` that leaves a language out.
+`softHyphenFaults`, in a test, throws on a listed key that no text of the bundle has: the message
+names the key.
 
 ## Testing
 
-The Package ships no `./testing` entry: a test passes the `init` options to an i18next instance of
-its own, as [Testing](skills/byarcadia-app-i18n/references/languages.md#testing) says.
+The `./testing` entry holds `softHyphenFaults`, which names each long word with no soft hyphen and
+each soft hyphen in an exported text, as
+[Long words](skills/byarcadia-app-i18n/references/soft-hyphens.md#long-words-at-the-largest-text-sizes)
+shows. It fakes nothing: a test of the translations passes the `init` options to an i18next instance
+of its own, as [Testing](skills/byarcadia-app-i18n/references/languages.md#testing) says.
 
 ## Agent skill
 
@@ -93,7 +100,7 @@ The code comes from Grateful Me at
 `7093192f`:
 `src/utils/i18n.ts`, `src/utils/get-device-language.ts` and `src/utils/plural-rules.ts`. The tests
 hold the plural rules equal to Node's `Intl.PluralRules` over the counts of
-`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy.
+`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy. `softHyphenFaults` is written here.
 
 ## License
 

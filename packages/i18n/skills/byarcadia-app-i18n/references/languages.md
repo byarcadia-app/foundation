@@ -63,6 +63,6 @@ react-i18next is the app's, and the Package never imports it:
 
 ## Testing
 
-The Package ships no `./testing` entry. `createI18n` builds the options for the app's own `init`, so
+The Package fakes nothing for a test. `createI18n` builds the options for the app's own `init`, so
 a test passes them to an i18next instance of its own. Its tests hold the plural rules equal to
 Node's `Intl.PluralRules`.

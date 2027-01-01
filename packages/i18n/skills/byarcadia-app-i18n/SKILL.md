@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-i18n
-description: "@byarcadia-app/i18n: i18next options in the device's language, with the plural rules Hermes lacks installed first. Use when the app adds translations, a language or a plural key; when a plural picks the wrong form on Hermes; when it follows the device's language again; or when it bumps @byarcadia-app/i18n to a version with breaking changes."
+description: "@byarcadia-app/i18n: i18next options in the device's language, with the plural rules Hermes lacks installed first. Use when the app adds translations, a language or a plural key; when a plural picks the wrong form on Hermes; when a long word breaks with no hyphen at large text sizes; when it follows the device's language again; or when it bumps @byarcadia-app/i18n to a version with breaking changes."
 ---
 
 # @byarcadia-app/i18n
@@ -15,6 +15,9 @@ from that version's README.
   and follows the device's language.
 - It counts plurals in a language with more forms than English, such as Polish, on Hermes, which
   ships no `Intl.PluralRules`.
+- Its texts hold long words, as German and Polish do, that break with no hyphen at the largest text
+  sizes: [Long words](references/soft-hyphens.md#long-words-at-the-largest-text-sizes) holds the
+  rule of soft hyphens and its check.
 
 Call i18next and react-i18next directly for everything after `init`: `t`, `useTranslation`,
 `Trans`, `changeLanguage`, `addResourceBundle`, and any option `initOptions()` leaves unset. The app
@@ -47,7 +50,9 @@ never move one the app has.
    app reports errors to Sentry, its Sentry module comes first, and this one second.
 6. Keep react-i18next on the default instance, as [The app's react-i18next](references/languages.md#the-apps-react-i18next)
    says.
-7. Run the app's type check, then the app with the device in each language of `resources`, and in
+7. Add the test of the soft hyphens, as
+   [Long words](references/soft-hyphens.md#long-words-at-the-largest-text-sizes) shows.
+8. Run the app's type check, then the app with the device in each language of `resources`, and in
    one the app lacks, which shows the fallback. In Polish, a count of 2, 5 and 22 picks `_few`,
    `_many` and `_few`.
 
@@ -117,6 +122,7 @@ export { default } from "./i18n";
 - [`references/languages.md`](references/languages.md): open it when the app adds a language, changes the `init` options, follows the device's language again, wires react-i18next or tests its translations.
 - [`references/plurals.md`](references/plurals.md): open it when the app adds a plural key or a plural rule, or a plural picks the wrong form.
 - [`references/bundle-checks.md`](references/bundle-checks.md): open it when the app checks that its bundles hold the same keys.
+- [`references/soft-hyphens.md`](references/soft-hyphens.md): open it when a long word breaks with no hyphen at large text sizes, or a soft hyphen reaches a file or a share.
 
 <!-- README.md#errors -->
 
@@ -125,6 +131,8 @@ export { default } from "./i18n";
 The Package shows nothing and reports nothing. `createI18n` throws on a language key that is not a
 bare, lowercase language code, such as `pl-PL` (see createI18n in `references/languages.md`). TypeScript refuses a
 `fallbackLanguage` outside `resources` and a `pluralRules` that leaves a language out.
+`softHyphenFaults`, in a test, throws on a listed key that no text of the bundle has: the message
+names the key.
 
 <!-- /README.md#errors -->
 
