@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-release
-description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
+description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, to track the keywords of a released app, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
 ---
 
 # From the approved design to App Review

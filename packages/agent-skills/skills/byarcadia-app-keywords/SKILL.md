@@ -9,7 +9,7 @@ Applyra is the one source for keyword data, through its MCP server, `applyra`.
 
 A **Reading** is the traffic and the difficulty of a keyword from one tool, store, country and day.
 Write it as `traffic/difficulty` with the tool, the country and the date, such as
-`52/31, Applyra, US, <date>`. The traffic and difficulty a document cites come from `inspect_keyword`.
+`52/31, Applyra, US, <date>`.
 
 A **Diamond** is a keyword with traffic >= 40 and difficulty <= 40. Both thresholds are a proposal
 until the first research round tests them: say so wherever a decision rests on them.
@@ -20,7 +20,8 @@ until the first research round tests them: say so wherever a decision rests on t
    `list_niche_analyses` before asking for the same thing again.
 2. **Find candidates** in each country the question covers, in its language: from the words of the
    idea, from `run_autocomplete`, and from the related keywords of an inspection. `run_niche_analysis`
-   is for finding ideas: its opportunity score stays out of every score of ours.
+   is for finding ideas: its opportunity score stays out of every score of ours, and the numbers a
+   document cites come from `inspect_keyword`.
 3. **Read** each candidate with `inspect_keyword`. Judge it by traffic and difficulty, and leave out
    the KEI it returns: that is traffic divided by difficulty, so a keyword with almost no traffic can
    read "excellent".

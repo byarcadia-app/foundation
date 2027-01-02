@@ -43,7 +43,7 @@ describe("register", () => {
 });
 
 describe("setup", () => {
-  test("tries every server, and exits 1 when one fails", () => {
+  test("exits 1 when a server fails", () => {
     const { claude, calls: log } = recorder([], false);
     expect(setup(claude, () => {})).toBe(1);
     expect(log.filter((args) => args[1] === "add")).toHaveLength(SERVERS.length);
