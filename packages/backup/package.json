@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/backup",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Copies of an Expo app's SQLite database in the person's own iCloud, for React Native apps: saved in the background after a change, listed per install, brought back after the app's migrations ran on them, with an undo.",
   "keywords": [
     "backup",
