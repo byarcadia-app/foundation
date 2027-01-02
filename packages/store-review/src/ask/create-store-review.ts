@@ -131,8 +131,9 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
   };
 
   /** The second look, right before the prompt: a failure or a "no" may have come since the call. */
-  const isStillAllowed = (): boolean => {
-    if (failureDay.isNotedOn(new Date())) {
+  const isStillAllowed = (calledAt: Date): boolean => {
+    // The day of the call too: midnight may fall between a failure and the prompt.
+    if (failureDay.isNotedOn(calledAt, new Date())) {
       return false;
     }
 
@@ -160,7 +161,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
     }
 
     // After the last await, so nothing runs between this check and the prompt.
-    if (!isStillAllowed()) {
+    if (!isStillAllowed(new Date(next.at))) {
       return;
     }
 

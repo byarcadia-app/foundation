@@ -135,6 +135,8 @@ passes one straight to the other. It hears seven operations:
 - A throw from `storage.read`, or from `isEligible` at the call, reaches the caller of
   `askForStoreReviewIfDue`.
 - A `failureDayStorage.read` that throws counts as a failure day: nothing asks until it reads.
+- An app that calls `noteFailure()` from the reporter it passes as `onError` also holds the asks for
+  the rest of the day after the Package's own failures.
 
 In a release build React Native's global handler ends the app once Sentry has sent the event, so
 pass `onError` in production: a failed write then reports instead of crashing.

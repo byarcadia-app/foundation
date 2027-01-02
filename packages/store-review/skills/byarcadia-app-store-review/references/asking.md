@@ -42,7 +42,8 @@ in the HIG, and [Google Play's in-app review](https://developer.android.com/guid
 - `isEligible` holds what only the app knows: a count of saved moments, a later day than another
   one-time sheet, a Premium state. The Package adds the days opened and the days between asks.
 - `noteFailure()` records the device's local day, and no ask opens on it; the next day may ask. With
-  `failureDayStorage`, a relaunch on that day still does not ask. It writes a day once.
+  `failureDayStorage`, a relaunch on that day still does not ask. A write that threw is tried again
+  at the next `noteFailure()`.
 - The Package keeps no key of its own. To make the next call ask in a development build, clear the
   stored ask, and make `isEligible()` true when the app passes it.
 - `onAsked` is the Package's one event: the app tracks it under a name its own registry declares.

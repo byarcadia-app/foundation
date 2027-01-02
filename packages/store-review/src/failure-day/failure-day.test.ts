@@ -59,6 +59,24 @@ describe("noteFailure", () => {
     expect(app.requestReview).not.toHaveBeenCalled();
     expect(app.storedLastAsk()).toBeNull();
     expect(app.onAsked).not.toHaveBeenCalled();
+
+    vi.setSystemTime(TOMORROW);
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("holds a waiting ask when midnight falls between the failure and the prompt", async () => {
+    const app = appStoreReview();
+
+    vi.setSystemTime(new Date(2026, 9, 1, 23, 59, 59, 200));
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(300);
+    app.noteFailure();
+    await vi.advanceTimersByTimeAsync(700);
+
+    expect(app.requestReview).not.toHaveBeenCalled();
   });
 
   it("still counts the day as opened", () => {
@@ -98,7 +116,32 @@ describe("noteFailure", () => {
     expect(relaunched.requestReview).toHaveBeenCalledOnce();
   });
 
-  it("writes a day once, so an onError that notes the failure of its write ends", () => {
+  it("writes a day once", () => {
+    const write = vi.fn();
+    const app = appStoreReview({ failureDayStorage: { read: () => null, write } });
+
+    app.noteFailure();
+    app.noteFailure();
+
+    expect(write).toHaveBeenCalledExactlyOnceWith("2026-10-01");
+  });
+
+  it("writes a day again at the next noteFailure after a write that threw", () => {
+    const write = vi.fn<(day: string) => void>().mockImplementationOnce(() => {
+      throw new Error("storage is full");
+    });
+    const app = appStoreReview({
+      failureDayStorage: { read: () => null, write },
+      onError: () => {},
+    });
+
+    app.noteFailure();
+    app.noteFailure();
+
+    expect(write).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends when onError notes the failure of its own write", () => {
     const storageBug = new Error("storage is full");
     const write = vi.fn(() => {
       throw storageBug;

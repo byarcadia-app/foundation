@@ -9,8 +9,8 @@ export type FailureDayStorage = {
 
 type FailureDay = {
   note: () => void;
-  /** Whether a failure was noted on the day of `now`; a storage nobody can read counts as one. */
-  isNotedOn: (now: Date) => boolean;
+  /** Whether a failure was noted on the day of a date; a storage nobody can read counts as one. */
+  isNotedOn: (...dates: readonly Date[]) => boolean;
 };
 
 /** The day of the last failure, in memory and, when the app passes `storage`, in the app's storage. */
@@ -19,30 +19,37 @@ export function createFailureDay(
   report: ReturnType<typeof createReport>,
 ): FailureDay {
   let ownDay: string | null = null;
+  let writtenDay: string | null = null;
+  let isWriting = false;
 
   const note: FailureDay["note"] = () => {
     const today = dayKey(new Date());
-    // Once a day: an `onError` that notes the failure of this write would loop otherwise.
-    if (ownDay === today) {
+    ownDay = today;
+    // An `onError` that notes the failure of this write would loop otherwise.
+    if (isWriting || writtenDay === today) {
       return;
     }
 
-    ownDay = today;
+    isWriting = true;
     try {
       storage?.write(today);
+      writtenDay = today;
     } catch (cause) {
       report(cause, "failureDay");
+    } finally {
+      isWriting = false;
     }
   };
 
-  const isNotedOn: FailureDay["isNotedOn"] = (now) => {
-    const day = dayKey(now);
-    if (ownDay === day) {
+  const isNotedOn: FailureDay["isNotedOn"] = (...dates) => {
+    const days = dates.map(dayKey);
+    if (ownDay !== null && days.includes(ownDay)) {
       return true;
     }
 
     try {
-      return storage?.read() === day;
+      const stored = storage?.read();
+      return Boolean(stored && days.includes(stored));
     } catch (cause) {
       report(cause, "failureDay");
       return true;
