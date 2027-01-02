@@ -134,8 +134,8 @@ keeps offering "Undo".
 
 iOS may close the app in the middle of a restore. The next launch's `start()` tells from the file
 whether the rows were replaced. When they were, it finishes the restore: the switch turns on where
-the person never answered, and `onRestored("copy")` runs, again where the app closed in it. When they were not, the data is the
-one from before. Either way, nothing of the undo stays.
+the person never answered, and `onRestored("copy")` runs, a second time if the app closed inside it.
+When they were not, the data is the one from before. Either way, nothing of the undo stays.
 
 A launch over a database file that does not open settles nothing and keeps the undo's file: the next
 launch whose file opens does both.

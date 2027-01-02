@@ -262,7 +262,7 @@ export function createBackup<Database extends BackupConnection>({
     const isEnabled = storage.read().isEnabled ?? true;
     update({ isEnabled, isPending: true });
     announceRestored("copy");
-    // Only now: a launch calls an `onRestored` the app closed in. One that threw is done with.
+    // Cleared after the call: a launch repeats a call the app closed in, but not one that threw.
     update({ restoreId: null });
   }
 
