@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { appI18n, initI18next } from "#test/app-i18n.ts";
+import {
+  createI18n,
+  dutchPluralRule,
+  englishPluralRule,
+  frenchPluralRule,
+  polishPluralRule,
+  spanishPluralRule,
+} from "#src/index.ts";
+import { appI18n, deviceIn, initI18next } from "#test/app-i18n.ts";
 import {
   englishOnlyPluralRules,
   NodePluralRules,
@@ -17,6 +25,37 @@ async function cyclesIn(languageCode: string, counts: readonly number[]): Promis
   return counts.map((count) => i18n.t("cycle", { count }));
 }
 
+/** An app in every language the Package ships a rule for. */
+const everyLanguage = {
+  resources: {
+    en: { translation: {} },
+    pl: { translation: {} },
+    fr: {
+      translation: {
+        cycle_one: "{{count}} cycle",
+        cycle_many: "{{count}} de cycles",
+        cycle_other: "{{count}} cycles",
+      },
+    },
+    es: {
+      translation: {
+        cycle_one: "{{count}} ciclo",
+        cycle_many: "{{count}} de ciclos",
+        cycle_other: "{{count}} ciclos",
+      },
+    },
+    nl: { translation: {} },
+  },
+  fallbackLanguage: "en",
+  pluralRules: {
+    en: englishPluralRule,
+    pl: polishPluralRule,
+    fr: frenchPluralRule,
+    es: spanishPluralRule,
+    nl: dutchPluralRule,
+  },
+} as const;
+
 describe("on an engine without Intl.PluralRules", () => {
   it("counts Polish in its four forms", async () => {
     removePluralRules();
@@ -29,6 +68,18 @@ describe("on an engine without Intl.PluralRules", () => {
       "22 cykle",
       "1.5 cyklu",
     ]);
+  });
+
+  it.each([
+    ["fr", ["0 cycle", "1 cycle", "1.5 cycle", "2 cycles", "1000000 de cycles"]],
+    ["es", ["0 ciclos", "1 ciclo", "1.5 ciclos", "2 ciclos", "1000000 de ciclos"]],
+  ])("counts %s in its three forms", async (language, expected) => {
+    removePluralRules();
+    const i18n = await initI18next(
+      createI18n({ ...everyLanguage, getLocales: deviceIn(language) }),
+    );
+
+    expect([0, 1, 1.5, 2, 1_000_000].map((count) => i18n.t("cycle", { count }))).toEqual(expected);
   });
 
   // Every count a screen can show, whole millions, fractions, and values `select` must survive.
@@ -54,18 +105,21 @@ describe("on an engine without Intl.PluralRules", () => {
     Number.POSITIVE_INFINITY,
   ];
 
-  // `de` and `nl` lie outside the table, so they count by `englishPluralRule`.
-  it.each(["en", "pl", "de", "nl"])("counts %s as Node's Intl.PluralRules does", (language) => {
-    removePluralRules();
-    appI18n("pl");
-    const shim = new Intl.PluralRules(language);
-    const node = new NodePluralRules(language);
+  // `de` lies outside the table, so it counts by `englishPluralRule`.
+  it.each(["en", "pl", "fr", "es", "nl", "de"])(
+    "counts %s as Node's Intl.PluralRules does",
+    (language) => {
+      removePluralRules();
+      createI18n({ ...everyLanguage, getLocales: deviceIn(language) });
+      const shim = new Intl.PluralRules(language);
+      const node = new NodePluralRules(language);
 
-    expect([...shim.resolvedOptions().pluralCategories].sort()).toEqual(
-      [...node.resolvedOptions().pluralCategories].sort(),
-    );
-    expect(COUNTS.filter((count) => shim.select(count) !== node.select(count))).toEqual([]);
-  });
+      expect([...shim.resolvedOptions().pluralCategories].sort()).toEqual(
+        [...node.resolvedOptions().pluralCategories].sort(),
+      );
+      expect(COUNTS.filter((count) => shim.select(count) !== node.select(count))).toEqual([]);
+    },
+  );
 
   it("reads a locale by its language", () => {
     removePluralRules();

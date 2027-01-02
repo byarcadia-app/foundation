@@ -43,7 +43,9 @@ export function appI18n(languageCode: string | null): I18n<"en" | "pl"> {
 }
 
 /** What the app's `init` does with the options, on an instance of its own. */
-export async function initI18next({ initOptions }: I18n<"en" | "pl">): Promise<i18n> {
+export async function initI18next({
+  initOptions,
+}: Pick<I18n<string>, "initOptions">): Promise<i18n> {
   const instance = createInstance();
   await instance.init(initOptions());
   return instance;
