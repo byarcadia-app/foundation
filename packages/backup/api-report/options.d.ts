@@ -13,10 +13,18 @@ type BackupState = {
   canUndoRestore: boolean;
   /** Tells the rows of a restore whose `onRestored` has not returned, for the next launch. */
   restoreId: number | null;
+  /**
+   * An undo whose `onRestored` has not returned, for the next launch: `id` tells its rows, and
+   * `isEnabled` is the switch it returns to.
+   */
+  unfinishedUndo: {
+    id: number;
+    isEnabled: boolean | null;
+  } | null;
 };
 /**
- * The state as the app's storage entry parses it. A state stored without `restoreId` reads it as
- * `null`, no restore under way.
+ * The state as the app's storage entry parses it. A state stored without `restoreId` or
+ * `unfinishedUndo` reads it as `null`, nothing under way.
  */
 declare const backupStateSchema: z.ZodMiniType<BackupState>;
 /** The state of an install that was never asked: the default of the app's storage entry. */
@@ -118,8 +126,8 @@ type BackupOptions<Database extends BackupConnection> = {
     };
   };
   /**
-   * The connection holds other rows: those of a copy, or those an undo put back. For a copy, a
-   * launch calls it when the app closed before it returned, so it may run twice for one restore.
+   * The connection holds other rows: those of a copy, or those an undo put back. A launch calls it
+   * when the app closed before it returned, so it may run twice for one restore or one undo.
    */
   onRestored: (from: "copy" | "undo") => void;
   /** A failure nobody awaits, such as a save in the background or an old copy that stays. */

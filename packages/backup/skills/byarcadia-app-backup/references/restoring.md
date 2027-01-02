@@ -10,7 +10,7 @@ after it.
 - [restore](#restore)
 - [After a restore](#after-a-restore)
 - [undoRestore](#undorestore)
-- [A restore the app closed in](#a-restore-the-app-closed-in)
+- [A restore or an undo the app closed in](#a-restore-or-an-undo-the-app-closed-in)
 
 ## find
 
@@ -130,12 +130,22 @@ next launch, whose `start()` deletes it, so the notice that offers it may stay u
 closes it. A rejection keeps the restored rows and the undo, and a second try may succeed: the app
 keeps offering "Undo".
 
-## A restore the app closed in
+A throw from `onRestored("undo")` goes to `onError` as `restored`, the undo still stands, and no
+launch calls it again. It may run twice for one undo: an app that closed before it returned gets it
+again at the next launch. So what the app does there must be safe to run a second time, as
+[after a restore](#after-a-restore).
+
+## A restore or an undo the app closed in
 
 iOS may close the app in the middle of a restore. The next launch's `start()` tells from the file
 whether the rows were replaced. When they were, it finishes the restore: the switch turns on where
 the person never answered, and `onRestored("copy")` runs, a second time if the app closed inside it.
 When they were not, the data is the one from before. Either way, nothing of the undo stays.
+
+The same holds for an app closed in an undo. When the rows from before the restore are back, the
+next launch's `start()` puts the switch as the person had it and calls
+`onRestored("undo")`, a second time if the app closed inside it. When they are not, the rows of the
+restore stay. Either way, there is nothing left to undo.
 
 A launch over a database file that does not open settles nothing and keeps the undo's file: the next
 launch whose file opens does both.

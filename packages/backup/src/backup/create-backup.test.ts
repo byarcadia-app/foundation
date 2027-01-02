@@ -67,6 +67,7 @@ function setUp({
     isPending: false,
     canUndoRestore: false,
     restoreId: null,
+    unfinishedUndo: null,
     ...phone?.state(),
     ...state,
   };
@@ -913,18 +914,33 @@ describe("rows the person did not agree to lose", () => {
   });
 });
 
+/** The next launch of a phone, once it has settled what the app closed in. */
+async function launch(phone: Phone) {
+  const app = setUp({ phone });
+  app.backup.start();
+  await app.move("active");
+  return app;
+}
+
 /** Closes the app in an undo, and gives its next launch. */
-async function closeInUndo(replace: (app: ReturnType<typeof setUp>) => void) {
-  const { app, copy } = await withOwnRows();
+async function closeInUndo(close: (app: ReturnType<typeof setUp>) => void, options: SetUp = {}) {
+  const { app, copy } = await withOwnRows(options);
   await restore(app, copy);
-  replace(app);
-  await expect(app.backup.undoRestore()).rejects.toThrow("closed");
-  const relaunched = setUp({ phone: app });
-  relaunched.backup.start();
-  await relaunched.move("active");
+  close(app);
+  // A close inside `onRestored` is caught as its throw is, so the undo may still answer.
+  await app.backup.undoRestore().catch(() => {});
+  const relaunched = await launch(app);
   expect(relaunched.onError).not.toHaveBeenCalled();
   expect(relaunched.undoDatabases()).toEqual([]);
   return relaunched;
+}
+
+/** Closes the app once the rows of the undo are back, before anything follows them. */
+function closeAfterTheRows(app: ReturnType<typeof setUp>) {
+  app.copyDatabase.mockImplementationOnce((from, to) => {
+    copyRows(from, to);
+    app.close();
+  });
 }
 
 describe("an app closed in the middle of an undo", () => {
@@ -933,16 +949,53 @@ describe("an app closed in the middle of an undo", () => {
       app.copyDatabase.mockImplementationOnce(app.close),
     );
     expect(relaunched.notes()).toEqual(["first"]);
+    expect(relaunched.onRestored).not.toHaveBeenCalled();
+    expect(relaunched.state()).toMatchObject({ isEnabled: true, unfinishedUndo: null });
   });
 
   it("has the rows from before the restore when it closed after", async () => {
-    const relaunched = await closeInUndo((app) =>
-      app.copyDatabase.mockImplementationOnce((from, to) => {
-        copyRows(from, to);
-        app.close();
-      }),
-    );
+    const relaunched = await closeInUndo(closeAfterTheRows);
     expect(relaunched.notes()).toEqual(["first", "mine"]);
+    expect(relaunched.onRestored.mock.calls).toEqual([["undo"]]);
+    expect(relaunched.state()).toMatchObject({ isPending: true, unfinishedUndo: null });
+  });
+
+  it("calls onRestored again when it closed before onRestored returned", async () => {
+    const relaunched = await closeInUndo((app) => app.onRestored.mockImplementationOnce(app.close));
+    expect(relaunched.notes()).toEqual(["first", "mine"]);
+    expect(relaunched.onRestored.mock.calls).toEqual([["undo"]]);
+    expect((await launch(relaunched)).onRestored).not.toHaveBeenCalled();
+  });
+
+  it.each([null, false, true])(
+    "leaves the switch at %s, as the undo would have",
+    async (isEnabled) => {
+      const relaunched = await closeInUndo(closeAfterTheRows, { state: { isEnabled } });
+      expect(relaunched.state().isEnabled).toBe(isEnabled);
+    },
+  );
+
+  it("reports a throw from onRestored, and no launch calls it", async () => {
+    const { app, copy } = await withOwnRows();
+    await restore(app, copy);
+    app.onRestored.mockImplementation(appDown);
+    expect(await app.backup.undoRestore()).toEqual({ kind: "restored" });
+    expect(app.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "restored" });
+    expect((await launch(app)).onRestored).not.toHaveBeenCalled();
+  });
+
+  it("reports a throw from the onRestored it calls at a launch, and calls it no more", async () => {
+    const { app, copy } = await withOwnRows();
+    await restore(app, copy);
+    app.onRestored.mockImplementationOnce(app.close);
+    await app.backup.undoRestore();
+
+    const relaunched = setUp({ phone: app });
+    relaunched.onRestored.mockImplementation(appDown);
+    relaunched.backup.start();
+    await relaunched.move("active");
+    expect(relaunched.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "restored" });
+    expect((await launch(relaunched)).onRestored).not.toHaveBeenCalled();
   });
 });
 

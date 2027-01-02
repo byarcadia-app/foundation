@@ -266,6 +266,13 @@ export function createBackup<Database extends BackupConnection>({
     update({ restoreId: null });
   }
 
+  function finishUndo(isEnabled: boolean | null): void {
+    update({ isEnabled, isPending: true });
+    announceRestored("undo");
+    // Cleared after the call, as in `finishRestore`.
+    update({ unfinishedUndo: null });
+  }
+
   /** Puts the copy in the place of the rows, which the undo keeps, unless something stops it. */
   async function replaceWith(source: Database, whatStops: () => Stop): Promise<RestoreResult> {
     let kind: RestoreResult["kind"] = "busy";
@@ -350,10 +357,12 @@ export function createBackup<Database extends BackupConnection>({
       if (changeCount() !== (agreedChanges ?? restoredChanges)) {
         return { kind: "changed" };
       }
-      replaceRows(sqlite, { from: undo, to: connection, id: newReplacementId() });
+      const id = newReplacementId();
+      // Kept before the rows are back: a launch that finds them returns the switch with them.
+      update({ unfinishedUndo: { id, isEnabled: isEnabledBefore } });
+      replaceRows(sqlite, { from: undo, to: connection, id });
       replacements += 1;
-      update({ isEnabled: isEnabledBefore, isPending: true });
-      announceRestored("undo");
+      finishUndo(isEnabledBefore);
     } finally {
       await close(undo);
     }
@@ -380,14 +389,16 @@ export function createBackup<Database extends BackupConnection>({
     }
   }
 
-  /** The app may have closed in a restore: the id tells whether the rows were replaced. */
+  /** The app may have closed in a restore or an undo: its id tells whether the rows were replaced. */
   async function settleRestore(): Promise<void> {
     try {
-      const { restoreId } = storage.read();
+      const { restoreId, unfinishedUndo } = storage.read();
       if (restoreId !== null && replacementIdOf(connection) === restoreId) {
         finishRestore();
-      } else if (restoreId !== null) {
-        update({ restoreId: null });
+      } else if (unfinishedUndo !== null && replacementIdOf(connection) === unfinishedUndo.id) {
+        finishUndo(unfinishedUndo.isEnabled);
+      } else if (restoreId !== null || unfinishedUndo !== null) {
+        update({ restoreId: null, unfinishedUndo: null });
       }
     } catch (cause) {
       report(cause, "finish");
