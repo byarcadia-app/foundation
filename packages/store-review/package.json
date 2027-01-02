@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/store-review",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The App Store and Google Play rating prompt for React Native apps: when to ask, and how long to wait between asks.",
   "keywords": [
     "app-store",
