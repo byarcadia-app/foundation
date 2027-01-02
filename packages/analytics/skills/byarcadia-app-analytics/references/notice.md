@@ -7,10 +7,11 @@ Part of the `byarcadia-app-analytics` skill. Read it to tell people that the app
 The switch is on by default, so the app says so where people see it, in three places
 ([ADR 0024](https://github.com/byarcadia-app/foundation/blob/main/docs/adr/0024-an-app-tells-people-that-it-counts-usage.md)):
 
-- **The first screen of the introduction** holds one line of small text with a link to the privacy
-  policy: the app counts how it is used, what for, and where to turn that off. It is a statement, with
-  no button and no question of its own. For example: "Daybook counts which features are used, never
-  what you write. You can turn this off in Settings. Privacy Policy".
+- **A page of the introduction**, the first unless the app picks a later one, holds one line of
+  small text with a link to the privacy policy: the app counts how it is used, what for, and where
+  to turn that off. It is a statement, with no button and no question of its own. For example:
+  "Daybook counts which features are used, never what you write. You can turn this off in Settings.
+  Privacy Policy".
 - **Settings** holds the switch, with a line under it that says what it covers and what is still sent
   while it is off, such as crash reports.
 - **The privacy policy** names what is sent, what for, PostHog as the processor and where it stores
@@ -18,6 +19,9 @@ The switch is on by default, so the app says so where people see it, in three pl
 
 Each line holds only what the code does: check it against the registry and against
 [what the SDK adds](tracking.md#the-allowlist). A new kind of data changes all three.
+
+A person who skips the introduction before a later page does not see the notice there. An app that
+picks a later page accepts that, and records the choice in an ADR of its own.
 
 A version that adds the notice to a released app keeps each person's switch as it is.
 
