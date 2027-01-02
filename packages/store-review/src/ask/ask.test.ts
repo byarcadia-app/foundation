@@ -53,15 +53,92 @@ describe("askForStoreReviewIfDue", () => {
     expect(app.requestReview).not.toHaveBeenCalled();
   });
 
-  it("decides at the call, so a moment that stops being eligible within the second still asks", async () => {
+  it("checks isEligible again before the prompt, and spends nothing on a no", async () => {
     let isEligible = true;
-    const app = appStoreReview({ isEligible: () => isEligible });
+    const write = vi.fn();
+    const app = appStoreReview({ isEligible: () => isEligible, write });
 
     app.askForStoreReviewIfDue();
     isEligible = false;
     await vi.advanceTimersByTimeAsync(1000);
 
+    expect(app.requestReview).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    expect(app.onAsked).not.toHaveBeenCalled();
+
+    isEligible = true;
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
     expect(app.requestReview).toHaveBeenCalledOnce();
+    expect(write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ count: 1 }));
+  });
+
+  it("checks isEligible after isAvailableAsync, right before the prompt", async () => {
+    let isEligible = true;
+    const app = appStoreReview({
+      isEligible: () => isEligible,
+      isAvailableAsync: async () => {
+        isEligible = false;
+        return true;
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).not.toHaveBeenCalled();
+    expect(app.storedLastAsk()).toBeNull();
+  });
+
+  it("reports an isEligible that throws before the prompt, spends nothing, and asks at the next call", async () => {
+    const ruleBug = new Error("the rule is broken");
+    const onError = vi.fn();
+    let isBroken = false;
+    const app = appStoreReview({
+      isEligible: () => {
+        if (isBroken) {
+          throw ruleBug;
+        }
+        return true;
+      },
+      onError,
+    });
+
+    app.askForStoreReviewIfDue();
+    isBroken = true;
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(ruleBug, { operation: "isEligible" });
+    expect(app.requestReview).not.toHaveBeenCalled();
+    expect(app.storedLastAsk()).toBeNull();
+    expect(app.onAsked).not.toHaveBeenCalled();
+
+    isBroken = false;
+    app.askForStoreReviewIfDue();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).toHaveBeenCalledOnce();
+  });
+
+  it("rethrows an isEligible that throws before the prompt on a later task without onError", async () => {
+    const ruleBug = new Error("the rule is broken");
+    let isBroken = false;
+    const app = appStoreReview({
+      isEligible: () => {
+        if (isBroken) {
+          throw ruleBug;
+        }
+        return true;
+      },
+    });
+
+    app.askForStoreReviewIfDue();
+    isBroken = true;
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(app.requestReview).not.toHaveBeenCalled();
+    expect(() => vi.runOnlyPendingTimers()).toThrow(ruleBug);
   });
 
   it("schedules one ask for a second call within the second, as a double tap makes", async () => {

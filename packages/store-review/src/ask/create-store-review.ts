@@ -8,6 +8,8 @@ import {
 import type { DaysOpenedConfig } from "#src/days-opened/days-opened.ts";
 import { createReport } from "#src/errors/report-error.ts";
 import type { StoreReviewOperation } from "#src/errors/report-error.ts";
+import { createFailureDay } from "#src/failure-day/failure-day.ts";
+import type { FailureDayStorage } from "#src/failure-day/failure-day.ts";
 
 /** The last ask: its time in epoch milliseconds, and how many asks went out with it, from 1. */
 export type StoreReviewAsk = {
@@ -27,8 +29,8 @@ export type StoreReviewConfig = {
   /** `requestReview` from expo-store-review. */
   requestReview: () => Promise<void>;
   /**
-   * The app's own rule for whether the moment may ask at all, read at the call. Without it, every
-   * moment the app calls at may ask.
+   * The app's own rule for whether the moment may ask at all, read at the call and again right
+   * before the prompt. Without it, every moment the app calls at may ask.
    */
   isEligible?: () => boolean;
   storage: StoreReviewStorage;
@@ -37,11 +39,17 @@ export type StoreReviewConfig = {
    * checked before `isEligible`. `watchDaysOpened` and each call that may ask record them.
    */
   daysOpened: DaysOpenedConfig;
+  /**
+   * Keeps the day `noteFailure` records, so a relaunch on that day still does not ask. Without it,
+   * the day lives in memory.
+   */
+  failureDayStorage?: FailureDayStorage;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
   /**
    * Called with each failure. Without it, a rejection from the SDK is dropped, and a throw from
-   * `storage.write`, `onAsked` or `daysOpened.storage` is rethrown on a later task.
+   * the app's own code is rethrown on a later task: `storage.write`, `onAsked`,
+   * `daysOpened.storage`, `failureDayStorage`, or `isEligible` before the prompt.
    */
   onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
@@ -49,6 +57,8 @@ export type StoreReviewConfig = {
 export type StoreReview = {
   /** Decides at the call whether an ask is due, and asks a second later while the app is active. */
   askForStoreReviewIfDue: () => void;
+  /** Records today, the device's local day, as one something failed on: no ask opens on it. */
+  noteFailure: () => void;
   /**
    * Counts today among the days the app was opened, now and at every return to the foreground,
    * and returns the unsubscribe.
@@ -78,6 +88,7 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
   // storage cannot keep it.
   let ownAsk: StoreReviewAsk | null = null;
   const report = createReport(config);
+  const failureDay = createFailureDay(config.failureDayStorage, report);
 
   const readLastAsk = (): StoreReviewAsk | null => {
     const stored = config.storage.read();
@@ -108,11 +119,30 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       return false;
     }
 
+    if (failureDay.isNotedOn(now)) {
+      return false;
+    }
+
     if (config.isEligible && !config.isEligible()) {
       return false;
     }
 
     return !lastAsk || isGapOver(lastAsk, now);
+  };
+
+  /** The second look, right before the prompt: a failure or a "no" may have come since the call. */
+  const isStillAllowed = (calledAt: Date): boolean => {
+    // The day of the call too: midnight may fall between a failure and the prompt.
+    if (failureDay.isNotedOn(calledAt, new Date())) {
+      return false;
+    }
+
+    try {
+      return config.isEligible?.() ?? true;
+    } catch (cause) {
+      report(cause, "isEligible");
+      return false;
+    }
   };
 
   // `ask` runs inside a timer, so nothing in it may reject.
@@ -127,6 +157,11 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
       }
     } catch (cause) {
       report(cause, "isAvailable");
+      return;
+    }
+
+    // After the last await, so nothing runs between this check and the prompt.
+    if (!isStillAllowed(new Date(next.at))) {
       return;
     }
 
@@ -199,5 +234,5 @@ export function createStoreReview(config: StoreReviewConfig): StoreReview {
     };
   };
 
-  return { askForStoreReviewIfDue, watchDaysOpened };
+  return { askForStoreReviewIfDue, noteFailure: failureDay.note, watchDaysOpened };
 }

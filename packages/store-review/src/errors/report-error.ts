@@ -1,15 +1,17 @@
 import type { StoreReviewConfig } from "#src/ask/create-store-review.ts";
 
 /**
- * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
- * `onAsked`, or the app's storage while the Package records a day.
+ * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write`,
+ * `onAsked` or `isEligible` before the prompt, or its storage of the days opened or the failure day.
  */
 export type StoreReviewOperation =
   | "isAvailable"
   | "requestReview"
   | "write"
   | "asked"
-  | "daysOpened";
+  | "daysOpened"
+  | "isEligible"
+  | "failureDay";
 
 const SDK_OPERATIONS: ReadonlySet<StoreReviewOperation> = new Set(["isAvailable", "requestReview"]);
 

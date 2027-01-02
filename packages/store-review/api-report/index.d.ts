@@ -10,10 +10,15 @@ type DaysOpenedConfig = {
   storage: DaysOpenedStorage;
 };
 /**
- * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write` or
- * `onAsked`, or the app's storage while the Package records a day.
+ * What failed: the SDK's `isAvailableAsync` or `requestReview`, the app's `storage.write`,
+ * `onAsked` or `isEligible` before the prompt, or its storage of the days opened or the failure day.
  */
-type StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked" | "daysOpened";
+type StoreReviewOperation = "isAvailable" | "requestReview" | "write" | "asked" | "daysOpened" | "isEligible" | "failureDay";
+/** Where the app keeps the day of the last failure, as a `YYYY-MM-DD` key; `null` for none. */
+type FailureDayStorage = {
+  read: () => string | null;
+  write: (day: string) => void;
+};
 /** The last ask: its time in epoch milliseconds, and how many asks went out with it, from 1. */
 type StoreReviewAsk = {
   at: number;
@@ -30,8 +35,8 @@ type StoreReviewConfig = {
   /** `requestReview` from expo-store-review. */
   requestReview: () => Promise<void>;
   /**
-   * The app's own rule for whether the moment may ask at all, read at the call. Without it, every
-   * moment the app calls at may ask.
+   * The app's own rule for whether the moment may ask at all, read at the call and again right
+   * before the prompt. Without it, every moment the app calls at may ask.
    */
   isEligible?: () => boolean;
   storage: StoreReviewStorage;
@@ -40,11 +45,17 @@ type StoreReviewConfig = {
    * checked before `isEligible`. `watchDaysOpened` and each call that may ask record them.
    */
   daysOpened: DaysOpenedConfig;
+  /**
+   * Keeps the day `noteFailure` records, so a relaunch on that day still does not ask. Without it,
+   * the day lives in memory.
+   */
+  failureDayStorage?: FailureDayStorage;
   /** Called once `requestReview` returns: the ask is spent. */
   onAsked?: () => void;
   /**
    * Called with each failure. Without it, a rejection from the SDK is dropped, and a throw from
-   * `storage.write`, `onAsked` or `daysOpened.storage` is rethrown on a later task.
+   * the app's own code is rethrown on a later task: `storage.write`, `onAsked`,
+   * `daysOpened.storage`, `failureDayStorage`, or `isEligible` before the prompt.
    */
   onError?: (cause: unknown, context: {
     operation: StoreReviewOperation;
@@ -53,6 +64,8 @@ type StoreReviewConfig = {
 type StoreReview = {
   /** Decides at the call whether an ask is due, and asks a second later while the app is active. */
   askForStoreReviewIfDue: () => void;
+  /** Records today, the device's local day, as one something failed on: no ask opens on it. */
+  noteFailure: () => void;
   /**
    * Counts today among the days the app was opened, now and at every return to the foreground,
    * and returns the unsubscribe.
@@ -64,4 +77,4 @@ type StoreReview = {
  * first, the third 7 days later, then every 30 days. The app keeps the last ask.
  */
 export declare function createStoreReview(config: StoreReviewConfig): StoreReview;
-export type { DaysOpenedConfig, DaysOpenedStorage, StoreReview, StoreReviewAsk, StoreReviewConfig, StoreReviewOperation, StoreReviewStorage };
+export type { DaysOpenedConfig, DaysOpenedStorage, FailureDayStorage, StoreReview, StoreReviewAsk, StoreReviewConfig, StoreReviewOperation, StoreReviewStorage };

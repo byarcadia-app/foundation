@@ -482,7 +482,7 @@
       "id": "store-review-ask",
       "name": "createStoreReview and the ask",
       "group": "store-review",
-      "summary": "Decides at the call whether an ask is due, 3, 7, then 30 days apart, and asks a second later while the app is active",
+      "summary": "Decides at the call whether an ask is due, 3, 7, then 30 days apart, checked again a second later at the prompt",
       "code": [
         "packages/store-review/src/ask/create-store-review.ts",
         "packages/store-review/src/errors/report-error.ts"
@@ -503,6 +503,17 @@
       "code": ["packages/store-review/src/days-opened/days-opened.ts"],
       "docs": [
         "packages/store-review/skills/byarcadia-app-store-review/references/days-opened.md#days-opened"
+      ]
+    },
+    {
+      "id": "store-review-failure-day",
+      "name": "noteFailure and the failure day",
+      "group": "store-review",
+      "summary": "Holds every ask on a day the app noted a failure, kept in memory and, with an optional storage, across a relaunch",
+      "code": ["packages/store-review/src/failure-day/failure-day.ts"],
+      "docs": [
+        "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#createstorereview",
+        "packages/store-review/skills/byarcadia-app-store-review/references/asking.md#when-it-asks"
       ]
     },
     {

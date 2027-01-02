@@ -1,7 +1,12 @@
 import { vi } from "vite-plus/test";
 
 import { createStoreReview } from "#src/index.ts";
-import type { StoreReview, StoreReviewAsk, StoreReviewOperation } from "#src/index.ts";
+import type {
+  FailureDayStorage,
+  StoreReview,
+  StoreReviewAsk,
+  StoreReviewOperation,
+} from "#src/index.ts";
 
 type Setup = {
   /** The last ask the app's storage holds. */
@@ -27,6 +32,8 @@ type Setup = {
     read?: () => readonly string[];
     write?: (days: readonly string[]) => void;
   };
+  /** The app's `failureDayStorage`; the app passes none by default. */
+  failureDayStorage?: FailureDayStorage;
   /** The app's `onError`; the app passes none by default. */
   onError?: (cause: unknown, context: { operation: StoreReviewOperation }) => void;
 };
@@ -62,6 +69,7 @@ export function appStoreReview(setup: Setup = {}) {
           }),
       },
     },
+    ...(setup.failureDayStorage ? { failureDayStorage: setup.failureDayStorage } : {}),
     ...(setup.onError ? { onError: setup.onError } : {}),
   });
 
