@@ -50,7 +50,11 @@ pages and on a detail also hold when no vendor skill is open.
   with `["expo-router", { sitemap: false }]` in the `plugins` of the app config, which takes a new
   build, and add a `+not-found` route that leads to the first screen, as
   [the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/src/app/%2Bnot-found.tsx)
-  does. An app that already runs needs both.
+  does. An app that already runs needs both. An onboarding that stands as a modal over the first screen
+  needs a guard too, or that route closes it unread, `gestureEnabled: false` or not: export
+  `createRedirectSystemPath` of `@byarcadia-app/ui` from `+native-intent.tsx`, with the app's stored
+  "seen" flag as its `isComplete`. It stops every link until the flag is true, one to a real screen
+  too; the `byarcadia-app-ui` skill says where each goes.
 - **A detail opened from outside its stack**, by a link, another tab or a sheet. Each id gets a screen
   of its own, right over the list:
   - No `dangerouslySingular` that ignores the id on the `[id]` route, and no `router.dismissTo` to a

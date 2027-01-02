@@ -23,7 +23,7 @@ Take the Package's export in place of code of the app's own:
   chrome: `GlassChromeDisc`; a labelled button: `Button`, not HeroUI's; an SF Symbol: `IconSymbol`.
 - A back row or a back that a deep link may strand: `BackHeader`, `goBackOrHome`.
 - A notice or a confirm, destructive or not: `useAlerts`, not `Alert.alert`; a write behind a tap:
-  `useGuardedWrite`; an undoable removal: `UndoToast`, and `useToastAnchor` on a button pinned outside a footer, with no list of routes for toasts; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout.
+  `useGuardedWrite`; an undoable removal: `UndoToast`, and `useToastAnchor` on a button pinned outside a footer, with no list of routes for toasts; onboarding and deep links: `FirstRunGate`, with no conditional wrapper in the root layout, and `createRedirectSystemPath`, which an onboarding opened as a modal over the first screen takes alone.
 - Pages a person swipes through: `SwipePager`, not a `ScrollView` with `pagingEnabled`.
 - A settings screen: `SettingsSection` and its rows, `SettingsSheet`, `HelpSection`, `LanguageRow`,
   `UsageSwitch` and `AppFooter`; licences: the Acknowledgements screens; a crash: `CrashScreen`.
@@ -89,7 +89,8 @@ never move one the app has.
    `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
    `useGuardedWrite<Operation>`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
-   index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
+   index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`. An
+   onboarding that opens as a modal over the first screen takes that export alone.
 9. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.
@@ -168,7 +169,7 @@ in place of the gesture root, `ReduceMotionBridge`, `KeyboardProvider` and `Hero
 - [`references/sheet-frame.md`](references/sheet-frame.md): open it when the app adds or changes a native sheet: a form sheet as tall as its content, its footer, its bar, the keyboard over it, or a scroll view that fills a sheet.
 - [`references/native-options.md`](references/native-options.md): open it when a screen shows a native header or sets its title, back button, search field or blur, when a header stays light in dark mode, or when a screen presents a form sheet.
 - [`references/buttons-and-icons.md`](references/buttons-and-icons.md): open it when the app adds a button, an SF Symbol, a word in the chrome, a glass control of its own, a press, a test id, a `BackHeader` or a `goBackOrHome`.
-- [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding or a deep link through a first-run gate.
+- [`references/alerts-and-writes.md`](references/alerts-and-writes.md): open it when the app shows an Alert, guards a write behind a tap, shows an undo toast, or adds onboarding, behind a first-run gate or as a modal over the first screen, or a deep link.
 - [`references/settings.md`](references/settings.md): open it when the app adds a settings screen, a row or a switch row, the help card, the usage switch, the footer, a screen of a page sheet, a rate, share or contact-support row, or a crash screen.
 - [`references/acknowledgements.md`](references/acknowledgements.md): open it when the app adds an Acknowledgements screen, a licence's text or a list of the works it is built on.
 - [`references/haptics.md`](references/haptics.md): open it when the app adds a haptic, a haptics switch or a call of `expo-haptics`.
