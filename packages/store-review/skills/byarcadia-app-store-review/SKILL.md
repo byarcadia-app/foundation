@@ -33,18 +33,20 @@ never move one the app has.
    - the app's storage registry, and its analytics registry when it has one.
 2. Install with pnpm, as the Install section below shows. `expo-store-review` is a native module, so
    the development build needs a rebuild before it runs.
-3. Add two entries to the app's storage registry: the last ask, `null` by default, and the days
-   opened, `[]` by default.
+3. Add three entries to the app's storage registry: the last ask, `null` by default, the days
+   opened, `[]` by default, and the failure day, `null` by default.
 4. Pick the moments by [The moment](references/asking.md#the-moment) and propose them to the owner:
    where the app calls the ask, and the rule `isEligible` returns there, if any. Keep
    `daysOpened.count` at 2 unless the owner wants to wait longer, and call `watchDaysOpened()` once
    in the root layout.
 5. Call `askForStoreReviewIfDue()` from the tap that ends that moment, then navigate. Pass
-   `onError: captureException`, and with `@byarcadia-app/error-reporting` add the Package's five
+   `onError: captureException`, and with `@byarcadia-app/error-reporting` add the Package's seven
    operations, as [Errors](#errors) lists them, to the app's list of operations.
 6. Wire `onAsked` to the app's analytics. With `@byarcadia-app/analytics`, the app's registry
    declares the event, or its allowlist drops it.
-7. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
+7. Call `noteFailure()` where the app catches an error or shows the person a failure, as
+   [The moment](references/asking.md#the-moment) says.
+8. Run the app's type check, then the app. The prompt never shows on TestFlight. To ask again in a
    development build, clear the stored ask.
 
 <!-- README.md#install -->
@@ -73,14 +75,15 @@ pnpm expo install expo-store-review
 ## Setup
 
 The app installs expo-store-review and passes `isAvailableAsync` and `requestReview` in, so the
-SDK's major follows the app's Expo SDK. It keeps the last ask and the days it was opened as two
-entries of the app's one storage registry. With `@byarcadia-app/storage`:
+SDK's major follows the app's Expo SDK. It keeps the last ask, the days it was opened and the day of
+its last failure as three entries of the app's one storage registry. With `@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
 export const { getStored, setStored } = createStorage(mmkv, {
   savedPostCount: { key: "@my-app/saved-post-count", schema: z.int().min(0), default: 0 },
   daysOpened: { key: "@my-app/days-opened", schema: z.array(z.string()), default: [] },
+  failureDay: { key: "@my-app/failure-day", schema: z.string().nullable(), default: null },
   lastStoreReviewAsk: {
     key: "@my-app/last-store-review-ask",
     schema: z.object({ at: z.number(), count: z.int().min(1) }).nullable(),
@@ -97,7 +100,7 @@ import { isAvailableAsync, requestReview } from "expo-store-review";
 import { track } from "@/infra/analytics";
 import { getStored, setStored } from "@/infra/storage";
 
-export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
+export const { askForStoreReviewIfDue, noteFailure, watchDaysOpened } = createStoreReview({
   isAvailableAsync,
   requestReview,
   isEligible: () => getStored("savedPostCount") >= 3,
@@ -108,6 +111,12 @@ export const { askForStoreReviewIfDue, watchDaysOpened } = createStoreReview({
       write: (days) => {
         setStored("daysOpened", [...days]);
       },
+    },
+  },
+  failureDayStorage: {
+    read: () => getStored("failureDay"),
+    write: (day) => {
+      setStored("failureDay", day);
     },
   },
   storage: {
@@ -126,6 +135,17 @@ Count the days the app is opened, once, in the root layout:
 
 ```tsx
 useEffect(() => watchDaysOpened(), []);
+```
+
+Note a failure where the app catches one, so no ask opens for the rest of that day:
+
+```ts
+try {
+  await savePost(post);
+} catch (cause) {
+  noteFailure();
+  captureException(cause, { operation: "post.save" });
+}
 ```
 
 Ask from the tap that ends a good moment, then navigate. The prompt opens a second later, over
@@ -150,22 +170,27 @@ const finish = () => {
 ## Errors
 
 `onError(cause, { operation })` has the shape of `error-reporting`'s `captureException`, so an app
-passes one straight to the other. It hears five operations:
+passes one straight to the other. It hears seven operations:
 
-| operation       | what failed                 | the ask                     |
-| --------------- | --------------------------- | --------------------------- |
-| `isAvailable`   | `isAvailableAsync` rejected | not spent; next call asks   |
-| `requestReview` | `requestReview` rejected    | not spent; next call asks   |
-| `write`         | `storage.write` threw       | spent; `onAsked` still runs |
-| `asked`         | `onAsked` threw             | spent                       |
-| `daysOpened`    | recording a day threw       | not affected                |
+| operation       | what failed                          | the ask                     |
+| --------------- | ------------------------------------ | --------------------------- |
+| `isAvailable`   | `isAvailableAsync` rejected          | not spent; next call asks   |
+| `requestReview` | `requestReview` rejected             | not spent; next call asks   |
+| `write`         | `storage.write` threw                | spent; `onAsked` still runs |
+| `asked`         | `onAsked` threw                      | spent                       |
+| `daysOpened`    | recording a day threw                | not affected                |
+| `isEligible`    | `isEligible` threw before the prompt | not spent; next call asks   |
+| `failureDay`    | `failureDayStorage` threw            | not spent; no ask if unread |
 
 - A rejection from the SDK is the platform's answer, so without `onError` it is dropped, never
   rethrown. Nothing showed, so the next call asks.
-- A throw from `storage.write`, `onAsked` or `daysOpened.storage` is the app's own. Without `onError` it is rethrown on a
-  later task, where React Native's global handler, and Sentry with it, receives it.
+- A throw from `storage.write`, `onAsked`, `daysOpened.storage`, `failureDayStorage` or `isEligible`
+  before the prompt is the app's own. Without `onError` it is rethrown on a later task, where React
+  Native's global handler, and Sentry with it, receives it.
 - A throw from `onError` itself is rethrown on a later task, and the ask carries on.
-- A throw from `isEligible` or `storage.read` reaches the caller of `askForStoreReviewIfDue`.
+- A throw from `storage.read`, or from `isEligible` at the call, reaches the caller of
+  `askForStoreReviewIfDue`.
+- A `failureDayStorage.read` that throws counts as a failure day: nothing asks until it reads.
 
 In a release build React Native's global handler ends the app once Sentry has sent the event, so
 pass `onError` in production: a failed write then reports instead of crashing.
