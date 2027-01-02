@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-keywords
-description: "Research an app idea or niche, propose a new app's listing and look at a released app, with Applyra. Use for whether an idea or niche has demand, who its competitors are, which keywords a listing aims at, comparing keywords, ideas or markets, any other App Store keyword research, proposing a new app's name, subtitle and keyword field, and how a released app ranks or what a listing change did. Not for the description or a review of words: that is byarcadia-app-copy."
+description: "App Store keywords and listings with Applyra. Use for whether an idea or niche has demand, who its competitors are, which keywords a listing aims at, comparing keywords, ideas or markets, any other App Store keyword research, proposing a new app's name, subtitle and keyword field, and how a released app ranks or what a listing change did. Not for the description or a review of words: that is byarcadia-app-copy."
 ---
 
 # App Store keywords
@@ -40,17 +40,17 @@ It runs as often as the dev asks, also for a niche with no app. With no market n
 5. **Name the competitors**: the apps that rank for the keywords that matter, and what `top_charts`
    shows of the niche's category, where a chart says something about it.
 6. **Report** a table of Readings with the Diamonds marked, the second evidence beside each keyword
-   that carries a decision, and the competitors. Write it into [the record](#the-record).
+   that carries a decision, and the competitors. Write it into [the research file](#the-research-file).
 
 Done when every candidate has a dated Reading in every country asked about, every keyword that
 carries a decision names its second evidence, the keywords that matter name their competitors, and
-the record holds it all.
+the research file holds it all.
 
-## The record
+## The research file
 
 In an app, research goes to `store/research/<date>-applyra.md`: the Readings, the competitors, and
 after a listing proposal its variants and the drafts of the other Locales, each with its scores and
-simulation id, the pick for every Locale and why. With no
+simulation id, the pick for every Locale, the second name and why. With no
 repository for the app yet, it goes where the repository you work in keeps its research.
 
 ## Readings of another tool

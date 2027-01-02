@@ -44,7 +44,7 @@ there to step 13.
 
 **15. Tracking.** Once the app is in the App Store, add it to Applyra for each of its markets, the
 country codes of `store/listing/tracked-keywords.json`, and track there the keywords of each. Follow
-there too the competitors of the record in `store/research/` that the dev agrees to. The `applyra` MCP
+there too the competitors of the research in `store/research/` that the dev agrees to. The `applyra` MCP
 server does all of it; ask it first what it tracks already. How the app does from then on is a request
 to `byarcadia-app-keywords`, which looks at a released app. Done when Applyra tracks every keyword of
 the file and each agreed competitor.
@@ -55,7 +55,7 @@ When the dev asks for it, before submission. It reports, and the dev decides. An
 that it holds, or with what differs:
 
 1. The name, subtitle and keyword field of each Locale in `store/listing/` are the pick of the newest
-   record in `store/research/` that holds one. With no such record, say so.
+   research file in `store/research/` that holds one. With no such file, say so.
 2. `check_metadata` is valid for every Locale.
 3. `pnpm bascripts store listing --stats` shows no word repeated across the three fields.
 4. `pnpm listing:check` is green.

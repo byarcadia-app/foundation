@@ -86,8 +86,8 @@ a command's exit, or the dev's word. Tell the dev of a permanent choice before t
 **A new version of a released app** starts with the version itself: the dev [creates
 it](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/) in App
 Store Connect, and you rename `store/listing/version/<old>/` to the new number with `git mv` and write
-what's new. Step 1 is a new app's: a released app takes no listing proposal.
-Of steps 2 to 6 it takes only what changed, and step 15 follows the keywords that did. A change of the
+what's new. Step 1 is a new app's: a released app takes no listing proposal, and its
+fields in `store/listing/` stay as they are unless the dev asks to change them. Of steps 2 to 6 it takes only what changed, and step 15 follows the keywords that did. A change of the
 listing gets a note in Applyra on the day it reaches the store, by `byarcadia-app-keywords`.
 
 ## The steps

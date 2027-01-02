@@ -10,7 +10,7 @@ later steps review only the store's. It returns its list to you: ask the dev whi
 tickets and which copy rows to apply, through `byarcadia-app-copy`. Done when the pass is, and the
 defects the dev picked are fixed.
 
-**8. Listing.** The name, the subtitle and the keywords stay as picked at step 1. Call
+**8. Listing.** The name, the subtitle and the keywords stay as they are in `store/listing/`. Call
 `byarcadia-app-copy` to write the fields still empty in the source language,
 and to review the surface "listing" there. Once the dev has decided on its rows, it applies them,
 writes what is still empty in the other Locales from the agreed text and reviews them. An app with subscriptions names its

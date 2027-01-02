@@ -6,12 +6,9 @@ Step 1 comes before step 2, since the record takes the name. Steps 1 to 3 go fir
 under `store/` are filled from the record and Apple takes its time, so start step 3 at once. The price
 of an in-app purchase waits for step 4. The rest run beside each other.
 
-**1. Research and listing.** Write `store/listing/listing.json`, by "The brand and the Locales" in
-[`store-data.md`](store-data.md). Then call the Skill tool for `byarcadia-app-keywords`: research, then
-the listing proposal. The names it proposes fit guideline
-[2.3.7](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata). A name is only
-known to be free once the record takes it, so have a second one agreed. Done when the dev has picked
-and the record in `store/research/` holds the pick.
+**1. Research and listing.** Call the Skill tool for `byarcadia-app-keywords` and take its listing
+proposal, research first. Done when the dev has picked and the research file in `store/research/`
+holds the pick.
 
 **2. Name and record.** The dev makes the record, with the picked name, by Apple's [add a new
 app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/), with the
