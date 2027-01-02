@@ -266,6 +266,20 @@ export function createBackup<Database extends BackupConnection>({
     update({ restoreId: null });
   }
 
+  function finishUndo(isEnabled: boolean | null): void {
+    update({ isEnabled, isPending: true });
+    announceRestored("undo");
+    // Cleared after the call, as in `finishRestore`.
+    update({ unfinishedUndo: null });
+  }
+
+  /** An undo returns to the person's last choice, also one a launch has yet to finish. */
+  function chooseSwitch(isEnabled: boolean, change: Partial<BackupState> = {}): void {
+    const { unfinishedUndo: undo } = storage.read();
+    isEnabledBefore = isEnabled;
+    update({ ...change, isEnabled, unfinishedUndo: undo && { ...undo, isEnabled } });
+  }
+
   /** Puts the copy in the place of the rows, which the undo keeps, unless something stops it. */
   async function replaceWith(source: Database, whatStops: () => Stop): Promise<RestoreResult> {
     let kind: RestoreResult["kind"] = "busy";
@@ -350,10 +364,12 @@ export function createBackup<Database extends BackupConnection>({
       if (changeCount() !== (agreedChanges ?? restoredChanges)) {
         return { kind: "changed" };
       }
-      replaceRows(sqlite, { from: undo, to: connection, id: newReplacementId() });
+      const id = newReplacementId();
+      // Kept before the rows are back: a launch that finds them returns the switch with them.
+      update({ unfinishedUndo: { id, isEnabled: isEnabledBefore } });
+      replaceRows(sqlite, { from: undo, to: connection, id });
       replacements += 1;
-      update({ isEnabled: isEnabledBefore, isPending: true });
-      announceRestored("undo");
+      finishUndo(isEnabledBefore);
     } finally {
       await close(undo);
     }
@@ -380,14 +396,16 @@ export function createBackup<Database extends BackupConnection>({
     }
   }
 
-  /** The app may have closed in a restore: the id tells whether the rows were replaced. */
-  async function settleRestore(): Promise<void> {
+  /** The app may have closed in a restore or an undo: its id tells whether the rows were replaced. */
+  async function settleReplacement(): Promise<void> {
     try {
-      const { restoreId } = storage.read();
+      const { restoreId, unfinishedUndo } = storage.read();
       if (restoreId !== null && replacementIdOf(connection) === restoreId) {
         finishRestore();
-      } else if (restoreId !== null) {
-        update({ restoreId: null });
+      } else if (unfinishedUndo !== null && replacementIdOf(connection) === unfinishedUndo.id) {
+        finishUndo(unfinishedUndo.isEnabled);
+      } else if (restoreId !== null || unfinishedUndo !== null) {
+        update({ restoreId: null, unfinishedUndo: null });
       }
     } catch (cause) {
       report(cause, "finish");
@@ -396,8 +414,7 @@ export function createBackup<Database extends BackupConnection>({
   }
 
   async function deleteNow(): Promise<DeleteResult> {
-    isEnabledBefore = false;
-    update({ isEnabled: false, isPending: false });
+    chooseSwitch(false, { isPending: false });
     let listed: BackupFile[];
     try {
       if (!(await cloud.isCloudAvailable())) {
@@ -424,7 +441,7 @@ export function createBackup<Database extends BackupConnection>({
       if (!isOpen) {
         return () => {};
       }
-      void enqueue(settleRestore);
+      void enqueue(settleReplacement);
       notePending();
       void savePending();
       const subscription = appState.addEventListener("change", (status) => {
@@ -461,14 +478,13 @@ export function createBackup<Database extends BackupConnection>({
       });
     },
     setEnabled: (isEnabled) => {
-      isEnabledBefore = isEnabled;
-      update({ isEnabled });
+      chooseSwitch(isEnabled);
     },
     deleteAll: () => enqueue(deleteNow),
     deleteCopies: deleteEach,
     forgetData: () => {
       forgotten += 1;
-      update({ isEnabled: false, isPending: false });
+      chooseSwitch(false, { isPending: false });
       // With nothing to delete it does not wait for what the cloud is still busy with.
       return storage.read().canUndoRestore ? enqueue(deleteUndo) : Promise.resolve();
     },

@@ -67,6 +67,7 @@ of `SKILL.md` shows. The key is part of what people stored: renaming it loses th
 | `isPending`      | the data changed since the last copy, or that copy did not finish                  |
 | `canUndoRestore` | the data from before the last restore may still be on the device                   |
 | `restoreId`      | tells the next launch of a restore whose `onRestored` has not returned             |
+| `unfinishedUndo` | tells the next launch of an undo whose `onRestored` has not returned               |
 
 A settings screen reads it with `useStored("backup")`: the switch is `isEnabled === true`, and
 `savedAt` says when the last copy went. Only the Package writes it; the app changes the switch with
@@ -75,9 +76,10 @@ A settings screen reads it with `useStored("backup")`: the switch is `isEnabled 
 ## start
 
 `start()` runs once per launch, from a component mounted inside the migration gate, and returns the
-function that stops it, the cleanup of a `useEffect`. At once it finishes a restore the app closed
-in, or drops one that replaced nothing; it deletes what the undo of an earlier launch kept; and it
-saves a copy when one is due, such as after a save that failed or rows that a crash left behind.
+function that stops it, the cleanup of a `useEffect`. At once it finishes a restore or an undo the
+app closed in, or drops one that replaced nothing; it deletes what the undo of an earlier launch
+kept; and it saves a copy when one is due, such as after a save that failed or rows that a crash
+left behind.
 
 From then on it saves a copy each time the app goes to the background, if a row changed since the
 last copy. It notes the change at once, with the switch off too, so a launch after iOS closed the

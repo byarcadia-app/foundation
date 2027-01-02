@@ -10,6 +10,7 @@ const saved = {
   isPending: false,
   canUndoRestore: true,
   restoreId: 41,
+  unfinishedUndo: { id: 42, isEnabled: null },
 };
 
 it("reads a stored state as it was written", () => {
@@ -21,6 +22,12 @@ it("reads a state stored without restoreId as one with no restore under way", ()
   const { restoreId: _, ...older } = saved;
 
   expect(z.parse(backupStateSchema, older)).toEqual({ ...older, restoreId: null });
+});
+
+it("reads a state stored without unfinishedUndo as one with no undo under way", () => {
+  const { unfinishedUndo: _, ...older } = saved;
+
+  expect(z.parse(backupStateSchema, older)).toEqual({ ...older, unfinishedUndo: null });
 });
 
 it("refuses a state that lacks the person's choice", () => {
@@ -37,5 +44,6 @@ it("starts as an install that was never asked", () => {
     isPending: false,
     canUndoRestore: false,
     restoreId: null,
+    unfinishedUndo: null,
   });
 });
