@@ -105,7 +105,12 @@ now, so the app forgets all it read:
 - it settles the question whether to keep a copy, as [The question](saving.md#the-question) says.
 
 Then it offers "Undo" in a notice with the day of the copy. A throw from `onRestored` goes to
-`onError` as `restored`, and the restore still stands.
+`onError` as `restored`, the restore still stands, and no launch calls it again.
+
+`onRestored("copy")` may run twice for one restore: an app that closed before it returned gets it
+again at the next launch. So each step above must be safe to run a second time: set what is counted
+from the rows, never add to what it held. The Package waits for nothing the app starts there: an app
+that closes after `onRestored` returned gets no second call.
 
 ## undoRestore
 
@@ -128,9 +133,9 @@ keeps offering "Undo".
 ## A restore the app closed in
 
 iOS may close the app in the middle of a restore. The next launch's `start()` tells from the file
-whether the rows were replaced. When they were, it finishes the restore: `onRestored("copy")` runs
-then, and the switch turns on where the person never answered. When they were not, the data is the
-one from before. Either way, nothing of the undo stays.
+whether the rows were replaced. When they were, it finishes the restore: the switch turns on where
+the person never answered, and `onRestored("copy")` runs, a second time if the app closed inside it.
+When they were not, the data is the one from before. Either way, nothing of the undo stays.
 
 A launch over a database file that does not open settles nothing and keeps the undo's file: the next
 launch whose file opens does both.

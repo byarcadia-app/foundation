@@ -618,7 +618,7 @@ describe("restore", () => {
     expect(app.state().canUndoRestore).toBe(false);
   });
 
-  it("stays restored when the app's onRestored throws", async () => {
+  it("stays restored when the app's onRestored throws, and no launch calls it again", async () => {
     const app = setUp();
     await app.backup.save();
     app.onRestored.mockImplementation(() => {
@@ -626,6 +626,11 @@ describe("restore", () => {
     });
     expect(await restore(app, await newest(app))).toEqual({ kind: "restored" });
     expect(app.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "restored" });
+
+    const relaunched = setUp({ phone: app });
+    relaunched.backup.start();
+    await relaunched.move("active");
+    expect(relaunched.onRestored).not.toHaveBeenCalled();
   });
 });
 
@@ -962,6 +967,35 @@ describe("an app closed in the middle of a restore", () => {
     expect(relaunched.undoDatabases()).toEqual([]);
   });
 
+  it("calls onRestored again when it closed before onRestored returned", async () => {
+    const { app, copy } = await withOwnRows();
+    app.onRestored.mockImplementationOnce(app.close);
+    await restore(app, copy);
+
+    const relaunched = setUp({ phone: app });
+    relaunched.backup.start();
+    await relaunched.move("active");
+    expect(relaunched.onRestored.mock.calls).toEqual([["copy"]]);
+    expect(relaunched.notes()).toEqual(["first"]);
+  });
+
+  it("reports a throw from the onRestored it calls at a launch, and calls it no more", async () => {
+    const { app, copy } = await withOwnRows();
+    app.onRestored.mockImplementationOnce(app.close);
+    await restore(app, copy);
+
+    const relaunched = setUp({ phone: app });
+    relaunched.onRestored.mockImplementation(appDown);
+    relaunched.backup.start();
+    await relaunched.move("active");
+    expect(relaunched.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "restored" });
+
+    const later = setUp({ phone: relaunched });
+    later.backup.start();
+    await later.move("active");
+    expect(later.onRestored).not.toHaveBeenCalled();
+  });
+
   it("keeps the switch off at the next launch when the person had turned it off", async () => {
     const { app, copy } = await withOwnRows({ state: { isEnabled: false } });
     app.copyDatabase.mockImplementationOnce(copyRows).mockImplementationOnce((from, to) => {
@@ -1277,7 +1311,7 @@ describe("a throw from the app's own callbacks", () => {
     });
 
     expect(await restore(app, await newest(app))).toEqual({ kind: "restored" });
-    expect(seen).toMatchObject({ isEnabled: true, isPending: true, restoreId: null });
+    expect(seen).toMatchObject({ isEnabled: true, isPending: true });
   });
 
   it("reports a throw from isBusy as the app leaves, and throws nothing into its listener", async () => {

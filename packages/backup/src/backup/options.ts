@@ -83,8 +83,8 @@ export type BackupOptions<Database extends BackupConnection> = {
     ) => { remove: () => void };
   };
   /**
-   * The connection holds other rows: those of a copy, or those an undo put back. For a copy it runs
-   * at the next launch when the app closed before it was done.
+   * The connection holds other rows: those of a copy, or those an undo put back. For a copy, a
+   * launch calls it when the app closed before it returned, so it may run twice for one restore.
    */
   onRestored: (from: "copy" | "undo") => void;
   /** A failure nobody awaits, such as a save in the background or an old copy that stays. */

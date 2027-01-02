@@ -25,22 +25,22 @@ gate draws its error screen. For the whole launch, such a backup then reads and 
 deletes nothing on its own: `start` does nothing, and `save`, `restore` and `undoRestore` answer `busy` where they would read or
 replace rows. The switch, `find` and the deletions work as ever. It takes:
 
-| option        | what it is                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| `connection`  | the app's one open expo-sqlite connection, `db.$client` with `@byarcadia-app/database`              |
-| `sqlite`      | the app's expo-sqlite module, `import * as SQLite from "expo-sqlite"`                               |
-| `cloud`       | react-native-cloud-storage's `CloudStorage`, in its default scope                                   |
-| `migrations`  | the default export of the app's drizzle-kit `migrations.js`                                         |
-| `emptyTables` | optional: tables a copy holds empty ([below](#emptytables-and-leaveout))                            |
-| `leaveOut`    | optional: deletes rows from a copy ([below](#emptytables-and-leaveout))                             |
-| `prepare`     | optional: the app's migrations and reads on a copy, before it replaces the data ([below](#prepare)) |
-| `isBusy`      | optional: while `true`, nothing is saved or brought back                                            |
-| `isEmpty`     | optional: while `true`, nothing is saved ([its default](#isbusy-isempty-and-newestat))              |
-| `newestAt`    | optional: when the newest row was made, in epoch milliseconds                                       |
-| `storage`     | `{ read, write }` over the app's storage entry ([below](#the-stored-state))                         |
-| `appState`    | React Native's `AppState`                                                                           |
-| `onRestored`  | `(from: "copy" \| "undo") => void`: the connection holds other rows now                             |
-| `onError`     | `(cause, { operation }) => void`: what no caller awaits, as the Errors section of `SKILL.md` lists  |
+| option        | what it is                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `connection`  | the app's one open expo-sqlite connection, `db.$client` with `@byarcadia-app/database`                                 |
+| `sqlite`      | the app's expo-sqlite module, `import * as SQLite from "expo-sqlite"`                                                  |
+| `cloud`       | react-native-cloud-storage's `CloudStorage`, in its default scope                                                      |
+| `migrations`  | the default export of the app's drizzle-kit `migrations.js`                                                            |
+| `emptyTables` | optional: tables a copy holds empty ([below](#emptytables-and-leaveout))                                               |
+| `leaveOut`    | optional: deletes rows from a copy ([below](#emptytables-and-leaveout))                                                |
+| `prepare`     | optional: the app's migrations and reads on a copy, before it replaces the data ([below](#prepare))                    |
+| `isBusy`      | optional: while `true`, nothing is saved or brought back                                                               |
+| `isEmpty`     | optional: while `true`, nothing is saved ([its default](#isbusy-isempty-and-newestat))                                 |
+| `newestAt`    | optional: when the newest row was made, in epoch milliseconds                                                          |
+| `storage`     | `{ read, write }` over the app's storage entry ([below](#the-stored-state))                                            |
+| `appState`    | React Native's `AppState`                                                                                              |
+| `onRestored`  | `(from: "copy" \| "undo") => void`: the connection holds other rows now; [may run twice](restoring.md#after-a-restore) |
+| `onError`     | `(cause, { operation }) => void`: what no caller awaits, as the Errors section of `SKILL.md` lists                     |
 
 It returns a `Backup`: `start` and `save` and `setEnabled` below; `find`, `changeCount`, `restore` and
 `undoRestore` in [Bringing a copy back](restoring.md); `deleteAll`, `deleteCopies` and `forgetData`
@@ -66,7 +66,7 @@ of `SKILL.md` shows. The key is part of what people stored: renaming it loses th
 | `savedAt`        | when the last copy was handed to the cloud, in epoch milliseconds; `null` for none |
 | `isPending`      | the data changed since the last copy, or that copy did not finish                  |
 | `canUndoRestore` | the data from before the last restore may still be on the device                   |
-| `restoreId`      | tells whether a restore the app closed in replaced the rows                        |
+| `restoreId`      | tells the next launch of a restore whose `onRestored` has not returned             |
 
 A settings screen reads it with `useStored("backup")`: the switch is `isEnabled === true`, and
 `savedAt` says when the last copy went. Only the Package writes it; the app changes the switch with

@@ -12,7 +12,7 @@ export type BackupState = {
   isPending: boolean;
   /** The data from before the last restore may still be on the device. */
   canUndoRestore: boolean;
-  /** Tells the rows of a restore that has not finished, for the launch after an app closed in it. */
+  /** Tells the rows of a restore whose `onRestored` has not returned, for the next launch. */
   restoreId: number | null;
 };
 
