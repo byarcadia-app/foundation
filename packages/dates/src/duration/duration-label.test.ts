@@ -7,6 +7,13 @@ function nbsp(text: string): string {
   return text.replaceAll("~", "\u00A0");
 }
 
+// Every kind of space read as a plain one, since ICU picks its own.
+function plain(text: string): string {
+  return text.replaceAll(/\s/gu, " ");
+}
+
+const languages = ["en", "de", "pl", "fr", "es", "nl"];
+
 const nineTwelve = 9 * 3600 + 12 * 60;
 const sevenFiftyTwo = 7 * 3600 + 52 * 60;
 const minusTwoFortyFive = -(2 * 60 + 45);
@@ -31,7 +38,7 @@ describe("durationLabel", () => {
   });
 
   it("writes a trimmed duration of an hour or more as the written one", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       for (const seconds of [3600, nineTwelve, 9 * 3600 + 5 * 60, 24 * 3600]) {
         expect(durationLabel(language, seconds, "trimmed")).toBe(durationLabel(language, seconds));
       }
@@ -67,7 +74,7 @@ describe("durationLabel", () => {
   });
 
   it("writes a short trimmed duration of an hour or more as the short one", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       for (const seconds of [3600, sevenFiftyTwo, 9 * 3600 + 5 * 60, 24 * 3600]) {
         expect(durationLabel(language, seconds, "shortTrimmed")).toBe(
           durationLabel(language, seconds, "short"),
@@ -102,11 +109,15 @@ describe("durationLabel", () => {
   it("reads a region's language as the language, and any other in English", () => {
     expect(durationLabel("pl-PL", nineTwelve)).toBe(nbsp("9~godz. 12~min"));
     expect(durationLabel("de_AT", nineTwelve)).toBe(nbsp("9~Std. 12~Min."));
-    expect(durationLabel("fr", nineTwelve)).toBe(nbsp("9~h 12~m"));
+    expect(durationLabel("fr-CA", nineTwelve)).toBe(nbsp("9~h 12~min"));
+    expect(durationLabel("es_MX", nineTwelve)).toBe(nbsp("9~h 12~min"));
+    expect(durationLabel("NL-be", nineTwelve)).toBe(nbsp("9~uur 12~min"));
+    expect(durationLabel("it", nineTwelve)).toBe(nbsp("9~h 12~m"));
+    expect(durationLabel("constructor", nineTwelve)).toBe(nbsp("9~h 12~m"));
   });
 
   it("never parts a count and its unit, and wraps only between the parts", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       for (const style of ["written", "trimmed", "short", "shortTrimmed"] as const) {
         const label = durationLabel(language, nineTwelve, style);
 
@@ -145,7 +156,7 @@ describe("durationChangeLabel", () => {
   });
 
   it("writes a written change with the unit words of a written and a trimmed duration", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       const change = durationChangeLabel(language, nineTwelve, "written");
 
       for (const style of ["written", "trimmed"] as const) {
@@ -155,7 +166,7 @@ describe("durationChangeLabel", () => {
   });
 
   it("writes a short change with the unit words of a short and a short trimmed duration", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       const change = durationChangeLabel(language, nineTwelve, "short");
 
       for (const style of ["short", "shortTrimmed"] as const) {
@@ -199,7 +210,7 @@ describe("durationChangeLabel", () => {
   });
 
   it("never parts a count and its unit, and wraps only between the parts", () => {
-    for (const language of ["en", "de", "pl"]) {
+    for (const language of languages) {
       for (const style of ["written", "long", "short"] as const) {
         const label = durationChangeLabel(language, -(3600 + 2 * 60 + 45), style);
 
@@ -211,5 +222,114 @@ describe("durationChangeLabel", () => {
 
   it("throws a RangeError for a non-finite change", () => {
     expect(() => durationChangeLabel("en", Number.NaN, "long")).toThrow(RangeError);
+  });
+});
+
+describe.each([
+  {
+    language: "fr",
+    written: ["9~h 12~min", "42~min", "−2~min 45~s"],
+    long: "+1~h 02~min 45~s",
+    short: ["7h 52min", "42min", "−2min 45s"],
+    singular: ["1 heure 1 minute", "plus 1 heure 1 minute 1 seconde"],
+    plural: ["2 heures 2 minutes", "moins 2 heures 2 minutes 2 secondes"],
+    zero: ["0 minute", "0 seconde"],
+  },
+  {
+    language: "es",
+    written: ["9~h 12~min", "42~min", "−2~min 45~s"],
+    long: "+1~h 02~min 45~s",
+    short: ["7h 52min", "42min", "−2min 45s"],
+    singular: ["1 hora 1 minuto", "más 1 hora 1 minuto 1 segundo"],
+    plural: ["2 horas 2 minutos", "menos 2 horas 2 minutos 2 segundos"],
+    zero: ["0 minutos", "0 segundos"],
+  },
+  {
+    language: "nl",
+    written: ["9~uur 12~min", "42~min", "−2~min 45~sec"],
+    long: "+1~uur 02~min 45~sec",
+    short: ["7~u 52~m", "42~m", "−2~m 45~s"],
+    singular: ["1 uur 1 minuut", "plus 1 uur 1 minuut 1 seconde"],
+    plural: ["2 uur 2 minuten", "min 2 uur 2 minuten 2 seconden"],
+    zero: ["0 minuten", "0 seconden"],
+  },
+])("durations in $language", ({ language, written, long, short, singular, plural, zero }) => {
+  it("writes a duration and a change in each notation, with the signs", () => {
+    expect([
+      durationLabel(language, nineTwelve),
+      durationLabel(language, 42 * 60, "trimmed"),
+      durationChangeLabel(language, minusTwoFortyFive, "written"),
+    ]).toEqual(written.map(nbsp));
+    expect(durationChangeLabel(language, 3600 + 2 * 60 + 45, "long")).toBe(nbsp(long));
+    expect([
+      durationLabel(language, sevenFiftyTwo, "short"),
+      durationLabel(language, 42 * 60, "shortTrimmed"),
+      durationChangeLabel(language, minusTwoFortyFive, "short"),
+    ]).toEqual(short.map(nbsp));
+  });
+
+  it("speaks the singular, the plural and zero, with the signs", () => {
+    expect([
+      durationLabel(language, 3600 + 60, "spoken"),
+      durationChangeLabel(language, 3600 + 60 + 1, "spoken"),
+    ]).toEqual(singular);
+    expect([
+      durationLabel(language, 2 * 3600 + 2 * 60, "spoken"),
+      durationChangeLabel(language, -(2 * 3600 + 2 * 60 + 2), "spoken"),
+    ]).toEqual(plural);
+    expect([
+      durationLabel(language, 0, "spoken"),
+      durationChangeLabel(language, 0, "spoken"),
+    ]).toEqual(zero);
+  });
+
+  // CLDR holds the unit words, and Node's ICU reads them; it has no words for a spoken sign.
+  it("spells every unit as CLDR does", () => {
+    const cldr = (unitDisplay: "long" | "short" | "narrow", counts: number[]) =>
+      ["hour", "minute", "second"]
+        .slice(0, counts.length)
+        .map((unit, index) =>
+          new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay }).format(
+            counts[index] ?? 0,
+          ),
+        )
+        .join(" ");
+    const seconds = nineTwelve + 45;
+    const counts = [9, 12, 45];
+
+    for (const style of ["written", "long"] as const) {
+      expect(plain(durationChangeLabel(language, seconds, style))).toBe(
+        plain(`+${cldr("short", counts)}`),
+      );
+    }
+    expect(plain(durationChangeLabel(language, seconds, "short"))).toBe(
+      plain(`+${cldr("narrow", counts)}`),
+    );
+
+    for (const count of [0, 1, 2, 5, 21]) {
+      expect(durationLabel(language, count * 60, "spoken")).toBe(
+        plain(
+          new Intl.NumberFormat(language, {
+            style: "unit",
+            unit: "minute",
+            unitDisplay: "long",
+          }).format(count),
+        ),
+      );
+    }
+    for (const count of [1, 2]) {
+      expect(durationLabel(language, count * 3660, "spoken")).toBe(
+        plain(cldr("long", [count, count])),
+      );
+      expect(durationChangeLabel(language, count, "spoken")).toContain(
+        plain(
+          new Intl.NumberFormat(language, {
+            style: "unit",
+            unit: "second",
+            unitDisplay: "long",
+          }).format(count),
+        ),
+      );
+    }
   });
 });
