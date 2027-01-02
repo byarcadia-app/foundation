@@ -14,11 +14,15 @@ const APP_CONFIGS = ["app.config.ts", "app.config.js", "app.json"];
 
 const filled = z.string().check(z.trim(), z.minLength(1, "is empty"));
 const exceptionsSchema = z.strictObject({
-  exceptions: z.array(
-    z.strictObject({ file: filled, key: filled, sentence: filled, reason: filled }),
+  exceptions: z.optional(
+    z.array(z.strictObject({ file: filled, key: filled, sentence: filled, reason: filled })),
   ),
+  // The languages without phrases whose texts a person reads instead.
+  unchecked: z.optional(z.array(z.strictObject({ language: filled, reason: filled }))),
 });
-type Exception = z.infer<typeof exceptionsSchema>["exceptions"][number];
+type Parsed = z.infer<typeof exceptionsSchema>;
+type ExceptionsFile = { [Key in keyof Parsed]-?: NonNullable<Parsed[Key]> };
+type Exception = ExceptionsFile["exceptions"][number];
 
 function read(root: string, file: string): string {
   return readFileSync(join(root, file), "utf8");
@@ -108,11 +112,11 @@ function sourcesOf(root: string): Source[] {
   return [...new Map(all.map((source) => [source.file, source])).values()];
 }
 
-function readExceptions(root: string): Exception[] {
-  if (!existsSync(join(root, EXCEPTIONS))) {
-    return [];
-  }
-  return readJson(root, EXCEPTIONS, exceptionsSchema).exceptions;
+function readExceptions(root: string): ExceptionsFile {
+  const { exceptions = [], unchecked = [] } = existsSync(join(root, EXCEPTIONS))
+    ? readJson(root, EXCEPTIONS, exceptionsSchema)
+    : {};
+  return { exceptions, unchecked };
 }
 
 function isLanguage(code: string): code is Language {
@@ -120,21 +124,22 @@ function isLanguage(code: string): code is Language {
 }
 
 /**
- * `bascripts privacy-promises`: holds the translations, the permission texts, the listing and the
- * review notes of the app at `root` to what the app itself does with a person's data. Returns 1 when
- * a text makes a promise no exception covers, or when an exception covers nothing.
+ * `bascripts privacy-promises`: holds the texts of the app at `root` to what the app itself does with
+ * a person's data. Returns 1 on a promise no exception covers, on a language with neither phrases nor
+ * a person to read it, and on an entry of the exceptions file that covers nothing.
  */
 export function privacyPromisesCheck(root: string): number {
-  const exceptions = readExceptions(root);
+  const { exceptions, unchecked } = readExceptions(root);
   const sources = sourcesOf(root);
   const used = new Set<Exception>();
-  const unknown = new Set<string>();
+  // Each language without phrases, and the files that hold its texts.
+  const unknown = new Map<string, string[]>();
   const problems: string[] = [];
 
   for (const { file, texts, code } of sources) {
     const language = code !== undefined && isLanguage(code) ? code : undefined;
     if (code !== undefined && language === undefined) {
-      unknown.add(code);
+      unknown.set(code, [...(unknown.get(code) ?? []), file]);
     }
     for (const { key, text, line } of texts) {
       for (const { sentence, holds } of privacyPromises(text, language)) {
@@ -161,14 +166,27 @@ export function privacyPromisesCheck(root: string): number {
       `${EXCEPTIONS}: no promise in ${exception.file} ${exception.key} says "${exception.sentence}": take the exception out`,
     );
   }
-  if (unknown.size > 0) {
-    console.log(
-      `privacy-promises: no phrases for ${[...unknown].join(", ")}: review those texts by hand`,
-    );
+  const leftToAPerson = new Set(unchecked.map(({ language }) => language));
+  for (const [code, files] of unknown) {
+    if (!leftToAPerson.has(code)) {
+      problems.push(
+        `UNCHECKED ${code}: no phrases for this language, so this is not a pass (${files.join(", ")})\n  have a person who reads it check these texts, then add {"language": "${code}", "reason": …} to "unchecked" in ${EXCEPTIONS}`,
+      );
+    }
+  }
+  for (const code of leftToAPerson) {
+    if (!unknown.has(code)) {
+      problems.push(
+        `${EXCEPTIONS}: no text is left unchecked in "${code}": take it out of "unchecked"`,
+      );
+    }
   }
   if (problems.length === 0) {
+    const counts = `files read: ${sources.length}, exceptions: ${exceptions.length}`;
     console.log(
-      `privacy-promises: files read: ${sources.length}, exceptions: ${exceptions.length}, no promise left`,
+      unknown.size === 0
+        ? `privacy-promises: ${counts}, no promise left`
+        : `privacy-promises: ${counts}, UNCHECKED, left to a person: ${[...unknown.keys()].join(", ")}; no promise left in the other texts`,
     );
     return 0;
   }

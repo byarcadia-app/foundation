@@ -46,6 +46,60 @@ function pl(): string {
   return `(?:(?:my )?(?:nigdy )?nie ${we}|deweloper (?:nigdy )?nie ${maker}) ${object}`;
 }
 
+// French negates around the verb: "ne recevons jamais", "ne voyons ni ne conservons".
+function frNever(verbs: string): string {
+  const first = `(?:ne |n')${verbs}`;
+  const next = `(?:(?:,| ni| et| ou) (?:(?:ne |n'))?${verbs})`;
+  const access = "(?:n'avons|n'a) (?:jamais|pas) accès à";
+  return `(?:${first} (?:jamais|pas)${next}*|${first} ni (?:ne |n')${verbs}|${access})`;
+}
+
+function fr(): string {
+  const we = "(?:recevons|voyons|obtenons|enregistrons|conservons|stockons)";
+  const maker = "(?:reçoit|voit|obtient|enregistre|conserve|stocke)";
+  const card = "carte(?: (?:bancaire|de crédit))?";
+  const details = `(?:(?:données|informations|coordonnées) (?:de (?:paiement|facturation|(?:votre )?${card})|bancaires)|numéros? de (?:votre )?${card})`;
+  const object = listOf(`(?:(?:vos|votre|les|la|le) )?${details}`, ",| ni| et| ou");
+  return `(?:nous ${frNever(we)}|le développeur ${frNever(maker)}) ${object}`;
+}
+
+function es(): string {
+  const joint = " ni| y| o";
+  const we = listOf(
+    "(?:recibimos|vemos|obtenemos|guardamos|almacenamos|conservamos|tenemos acceso a)",
+    joint,
+  );
+  const maker = listOf("(?:recibe|ve|obtiene|guarda|almacena|conserva|tiene acceso a)", joint);
+  const card = "tarjeta(?: de (?:crédito|débito))?";
+  const details = `(?:(?:datos|información) (?:de (?:pago|facturación|(?:(?:tu|su|la) )?${card})|bancari[oa]s?)|números? de (?:(?:tu|su) )?${card})`;
+  const object = listOf(`(?:(?:tus|tu|sus|su|los|la|el) )?${details}`, ",| ni| y| o");
+  const never = "(?:no|nunca|jamás)";
+  return `(?:(?:nosotros )?${never} ${we}|(?:el desarrollador|la desarrolladora) ${never} ${maker}) ${object}`;
+}
+
+function nl(): string {
+  const joint = ",| en| of";
+  const verbs = listOf(
+    "(?:ontvangen|ontvangt|krijgen|krijgt|zien|ziet|bewaren|bewaart)(?: te zien)?",
+    joint,
+  );
+  const details =
+    "(?:(?:betaal|betalings)(?:gegevens|informatie)|(?:credit)?(?:kaart|card)(?:gegevens|nummers?|informatie)|bankgegevens)";
+  const one = `(?:(?:je|jouw|uw|de) )?${details}`;
+  const object = listOf(one, joint);
+  const never = "(?:nooit|niet)";
+  const negated = [
+    `${never} ${object}`,
+    `geen ${listOf(details, joint)}`,
+    `noch ${one}(?: noch ${one})+`,
+    `${object} ${never}(?: te zien)?`,
+  ].join("|");
+  const access = `(?:hebben|heeft) (?:nooit|geen) toegang tot ${object}`;
+  const maker = "(?:wij|we|de ontwikkelaar)";
+  // Dutch puts the verb first after "dus": "dus ontvangen we".
+  return `(?:${maker} (?:${verbs} (?:${negated})(?: te zien)?|${access})|${verbs} ${maker} (?:${negated})(?: te zien)?|${object} ${verbs} ${maker} ${never})`;
+}
+
 type Sentence = { clause: string; apple: string; before: string; after: string };
 
 const SENTENCES: Record<Language, Sentence> = {
@@ -67,6 +121,28 @@ const SENTENCES: Record<Language, Sentence> = {
     apple: "(?:płatnoś(?:ć|ci) obsługuje apple|apple obsługuje płatnoś(?:ć|ci))",
     before: ", (?:a|więc) ",
     after: "(?:;|, (?:bo|ponieważ|gdyż)) ",
+  },
+  fr: {
+    clause: fr(),
+    apple:
+      "(?:apple (?:gère|traite) (?:le |les |tous les )paiements?|le paiement (?:est géré|est traité|passe) par apple|apple s'en charge)",
+    before: "(?:, (?:(?:et|donc) )?| ?: )",
+    // French puts a space before a semicolon.
+    after: "(?: ?[;:] |, (?:car |puisque |puisqu'|parce que |parce qu')?)",
+  },
+  es: {
+    clause: es(),
+    apple:
+      "(?:apple (?:gestiona|procesa) (?:el |los |todos los )pagos?|apple se encarga (?:del pago|de los pagos)|el pago lo (?:gestiona|procesa) apple)",
+    before: ", (?:y|así que) ",
+    after: "(?:;|, (?:porque|ya que|pues)) ",
+  },
+  nl: {
+    clause: nl(),
+    apple:
+      "(?:de betaling(?:en)? (?:loopt|lopen|gaat|gaan|verloopt|verlopen) via apple|apple (?:(?:regelt|verwerkt) (?:de |alle )?betaling(?:en)?|handelt (?:de |alle )?betaling(?:en)? af|(?:de |alle )?betaling(?:en)? (?:regelt|verwerkt|afhandelt)))",
+    before: "(?:, (?:en|dus)|;) ",
+    after: "(?:;|, (?:want|omdat|aangezien)) ",
   },
 };
 

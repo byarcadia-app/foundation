@@ -2,7 +2,7 @@ import "zod/mini";
 /** What a promise says: where the data stays, that it never leaves, who gets it, what a report holds. */
 type Claim = "stays" | "leaves" | "gets" | "report";
 /** A language the phrases are written in. */
-type Language = "en" | "de" | "pl";
+type Language = "en" | "de" | "pl" | "fr" | "es" | "nl";
 /** The languages the phrases are written in. */
 export declare const LANGUAGES: readonly Language[];
 /** A sentence that promises what the phone, a report or a vendor does with a person's data. */
