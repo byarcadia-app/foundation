@@ -13,11 +13,13 @@ An iOS Consumer App of byArcadia's `@byarcadia-app/*` Packages: Expo Router, Rea
 | `pnpm lint:fix`, `pnpm format:fix` | write what lint and the formatter can fix                                                                                 |
 | `pnpm acknowledgements`            | writes the licence list of what the release app ships                                                                     |
 | `pnpm skills:sync`                 | syncs the Packages' and the stack's agent skills and links every skill for Claude Code; `pnpm install` in a clone runs it |
-| `pnpm mcp:setup`                   | registers the Expo and Astro MCP servers on this machine, once                                                            |
+| `pnpm mcp:setup`                   | registers the Expo MCP server on this machine, once                                                                       |
 
 `pnpm install` in a clone turns on the git hooks of `.husky/`: a commit lints and formats the staged files, and a push runs `pnpm check` (`docs/agents/gate.md`).
 
 Env keys are optional: copy `.env.example` to `.env.local`. Only `src/config/` reads them.
+
+`.mcp.json` declares the `applyra` MCP server, for keyword research. It reads `APPLYRA_API_KEY` from your shell: the key goes into no file.
 
 ## Task Router
 

@@ -16,21 +16,18 @@ function recorder(known: string[], addOk = true): { claude: Claude; calls: strin
 }
 
 describe("register", () => {
-  test.each([
-    { server: SERVERS[0], scope: "local", name: "expo", url: "https://mcp.expo.dev/mcp" },
-    { server: SERVERS[1], scope: "user", name: "astro", url: "http://127.0.0.1:8089/mcp" },
-  ])("adds an unknown $name in $scope scope over http", ({ server, scope, name, url }) => {
+  test("adds an unknown expo in local scope over http", () => {
     const { claude, calls: log } = recorder([]);
-    expect(register(server, claude)).toBe("registered");
+    expect(register(SERVERS[0], claude)).toBe("registered");
     expect(log.at(-1)).toStrictEqual([
       "mcp",
       "add",
       "--scope",
-      scope,
+      "local",
       "--transport",
       "http",
-      name,
-      url,
+      "expo",
+      "https://mcp.expo.dev/mcp",
     ]);
   });
 
@@ -41,12 +38,12 @@ describe("register", () => {
   });
 
   test("reports a refused add", () => {
-    expect(register(SERVERS[1], recorder([], false).claude)).toBe("failed");
+    expect(register(SERVERS[0], recorder([], false).claude)).toBe("failed");
   });
 });
 
 describe("setup", () => {
-  test("tries every server after one fails, and exits 1", () => {
+  test("exits 1 when a server fails", () => {
     const { claude, calls: log } = recorder([], false);
     expect(setup(claude, () => {})).toBe(1);
     expect(log.filter((args) => args[1] === "add")).toHaveLength(SERVERS.length);
@@ -54,39 +51,29 @@ describe("setup", () => {
 });
 
 describe("bascripts mcp setup", () => {
-  test("registers expo and astro on a clean machine and changes nothing on a second run", () => {
+  test("registers expo alone on a clean machine and changes nothing on a second run", () => {
     const root = app();
     const path = fakeClaude(root);
 
     const first = run(root, ["mcp", "setup"], { path });
-    expect(first.stdout).toBe("expo: registered\nastro: registered\n");
+    expect(first.stdout).toBe("expo: registered\n");
     expect(first.status).toBe(0);
     expect(calls(root, "claude").filter((args) => args[1] === "add")).toStrictEqual([
       ["mcp", "add", "--scope", "local", "--transport", "http", "expo", "https://mcp.expo.dev/mcp"],
-      [
-        "mcp",
-        "add",
-        "--scope",
-        "user",
-        "--transport",
-        "http",
-        "astro",
-        "http://127.0.0.1:8089/mcp",
-      ],
     ]);
 
     const second = run(root, ["mcp", "setup"], { path });
-    expect(second.stdout).toBe("expo: skipped\nastro: skipped\n");
+    expect(second.stdout).toBe("expo: skipped\n");
     expect(second.status).toBe(0);
-    expect(calls(root, "claude").filter((args) => args[1] === "add")).toHaveLength(2);
+    expect(calls(root, "claude").filter((args) => args[1] === "add")).toHaveLength(1);
   });
 
-  test("exits 1 when a server is refused, after it tried the rest", () => {
+  test("exits 1 when a server is refused", () => {
     const root = app();
     const path = fakeClaude(root, { refuseAdd: "expo" });
 
     const { status, stdout } = run(root, ["mcp", "setup"], { path });
-    expect(stdout).toBe("expo: failed\nastro: registered\n");
+    expect(stdout).toBe("expo: failed\n");
     expect(status).toBe(1);
   });
 

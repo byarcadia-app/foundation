@@ -1,7 +1,7 @@
 # @byarcadia-app/agent-skills
 
 The agent skills every byArcadia Expo app uses, from the vendors that write them, each pinned to a
-commit, and nine skills of its own, each described under [Agent skill](#agent-skill). The Package holds
+commit, and ten skills of its own, each described under [Agent skill](#agent-skill). The Package holds
 no runtime code: the app installs it as a dev dependency, and the `skills` CLI puts every skill in the
 app's `.agents/skills/` and `.claude/skills/`.
 
@@ -124,6 +124,11 @@ All three follow one set of rules,
 - one table for the product and one per language, with the text, the proposal and the reason. Nothing
   changes before the dev agrees.
 
+### byarcadia-app-keywords
+
+Whether an app idea has demand and which keywords a listing aims at,
+`skills/byarcadia-app-keywords/`, read in Applyra, before an app exists and at its release.
+
 ### byarcadia-app-store-shots
 
 The App Store images, `skills/byarcadia-app-store-shots/`, made by one method in every app and every
@@ -155,21 +160,21 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
 
 ### byarcadia-app-release
 
-The way from an approved design to App Review, `skills/byarcadia-app-release/`, in an ordered list
-that says for each step whether a script, an agent or the dev does it, and what Apple keeps for good:
+The way from an approved design to App Review, `skills/byarcadia-app-release/`, as an ordered list
+of who does each step, and what Apple keeps for good:
 
 - beside the code, once the design is approved: the name and the App Store Connect record, the
-  agreements, the keywords, the in-app purchases with RevenueCat, the price, and the App Privacy
-  answers;
+  agreements, the keywords through `byarcadia-app-keywords`, the in-app purchases with RevenueCat,
+  the price, and the App Privacy answers;
 - near the end: `byarcadia-app-polish`, the listing in every language through `byarcadia-app-copy`,
   the images through `byarcadia-app-store-shots`, the App Review notes, and, for an app with a site,
   the dev's run of `byarcadia-app-website-sync` in the site's repository;
 - the App Store data: `store/`, the prices files and their checks in the Gate, by
   [`store-data.md`](skills/byarcadia-app-release/references/store-data.md);
-- at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand.
+- at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand;
+- once released: the app and its tracked keywords in Applyra.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
-How a step is done stands in one reference per phase, or in the skill, doc or command it names.
 
 ### byarcadia-app-structure
 
@@ -215,11 +220,8 @@ and keeps what a copy cannot do, saying for each step what the dev does and what
 - the app's message and voice, through `byarcadia-app-copy`, then its look, through
   `byarcadia-app-design`, before the first Board.
 
-The App Store side is `byarcadia-app-release`, once the design is approved.
-
-The config, the root layout, the Layers of `src/`
-([ADR 0012](../../docs/adr/0012-consumer-apps-lay-out-src-in-layers.md)), CI and the agent docs and
-skills come with the copy, as do its git hooks, so the skill repeats none of them.
+The App Store side is `byarcadia-app-release`. The config, the root layout, the Layers of `src/`, CI,
+the agent docs and skills and the git hooks come with the copy.
 
 ## Source
 

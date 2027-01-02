@@ -24,11 +24,12 @@ status](https://developer.apple.com/help/app-store-connect/manage-compliance-inf
 Both belong to the account, so a second app often finds them done. Done when the dev says they are
 active.
 
-**3. Keywords.** Research them in the `astro` MCP server, which `pnpm mcp:setup` registers and which
-answers while the dev has Astro open. The name, the subtitle and the keyword field of each Locale are
-one budget, and each word counts once across them. The files are in "The data" of the scripts README,
-the Blocked terms and the statistics in "`bascripts store listing`". Done when every Locale has its
-three fields and `pnpm listing:check` is green and a Step of the Gate, by
+**3. Keywords.** Call the Skill tool for `byarcadia-app-keywords` and research the markets of the
+Listing's Locales. The name, the subtitle and the keyword field of each Locale are one budget, and
+each word counts once across them. The keywords the release follows go into
+`store/listing/tracked-keywords.json`, by two-letter country code. The files are in "The data" of the
+scripts README, the Blocked terms and the statistics in "`bascripts store listing`". Done when every
+Locale has its three fields and `pnpm listing:check` is green and a Step of the Gate, by
 [`store-data.md`](store-data.md).
 
 **4. In-app purchases.** `docs/agents/payments.md` of the app lists the products, packages and

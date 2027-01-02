@@ -84,9 +84,9 @@ export const versionSchema: z.ZodMiniType<VersionFields> = z.strictObject({
   whatsNew: optionalText,
 });
 
-// The keywords Astro follows, by Astro's two-letter store code (GLOSSARY.md → Tracked keyword).
+// The keywords Applyra tracks for the app, by the two-letter country code of each store.
 const trackedKeywordsSchema = z.record(
-  z.string().check(z.regex(/^[a-z]{2}$/, "a store is Astro's two-letter code, e.g. us")),
+  z.string().check(z.regex(/^[a-z]{2}$/, "a store is a two-letter country code, e.g. us")),
   z.array(z.string().check(z.trim(), z.minLength(1, "a keyword is not empty"))),
 );
 
