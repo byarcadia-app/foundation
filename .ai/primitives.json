@@ -461,7 +461,7 @@
       "id": "i18n-plural-rules",
       "name": "The plural rules and their shim",
       "group": "i18n",
-      "summary": "English and Polish rules, and the Intl.PluralRules shim installed where the engine cannot count a language",
+      "summary": "English, Polish, French, Spanish and Dutch rules, and the Intl.PluralRules shim for a language the engine cannot count",
       "code": ["packages/i18n/src/plurals/plural-rules.ts"],
       "docs": ["packages/i18n/skills/byarcadia-app-i18n/references/plurals.md#plural-rules"]
     },
@@ -637,7 +637,7 @@
       "id": "dates-duration-labels",
       "name": "The duration labels",
       "group": "dates",
-      "summary": "Writes and speaks a span of seconds and its signed change in en, de and pl, with their plural forms",
+      "summary": "Writes and speaks a span of seconds and its signed change in en, de, pl, fr, es and nl, with their plural forms",
       "code": ["packages/dates/src/duration"],
       "docs": ["packages/dates/skills/byarcadia-app-dates/references/durations.md#durations"]
     },
