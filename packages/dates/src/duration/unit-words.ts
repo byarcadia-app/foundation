@@ -1,6 +1,9 @@
 export type Unit = "hour" | "minute" | "second";
 
-/** CLDR's integer plural categories. English and German spell `few` and `many` alike. */
+/**
+ * The plural forms a count takes: CLDR's `one`, `few` and `many`, where `many` also stands for its
+ * `other`. Only Polish spells `few` and `many` apart.
+ */
 type PluralCategory = "one" | "few" | "many";
 
 /** How one language writes and speaks the units of a duration. */
@@ -20,6 +23,11 @@ export type UnitWords = {
 
 function oneOrMany(count: number): PluralCategory {
   return count === 1 ? "one" : "many";
+}
+
+// CLDR's French integer rule: one for 0 and 1. Its `many`, for millions, spells like its `other`.
+function frenchPluralCategory(count: number): PluralCategory {
+  return count < 2 ? "one" : "many";
 }
 
 // CLDR's Polish integer rule: one for 1, few for 2–4 outside 12–14, many for the rest, 0 included.
@@ -79,18 +87,62 @@ const polish: UnitWords = {
   pluralCategory: polishPluralCategory,
 };
 
+const french: UnitWords = {
+  written: { hour: "h", minute: "min", second: "s" },
+  long: { hour: "h", minute: "min", second: "s" },
+  short: { units: { hour: "h", minute: "min", second: "s" }, spaced: false },
+  spoken: {
+    hour: { one: "heure", few: "heures", many: "heures" },
+    minute: { one: "minute", few: "minutes", many: "minutes" },
+    second: { one: "seconde", few: "secondes", many: "secondes" },
+  },
+  minus: "moins",
+  plus: "plus",
+  pluralCategory: frenchPluralCategory,
+};
+
+const spanish: UnitWords = {
+  written: { hour: "h", minute: "min", second: "s" },
+  long: { hour: "h", minute: "min", second: "s" },
+  short: { units: { hour: "h", minute: "min", second: "s" }, spaced: false },
+  spoken: {
+    hour: { one: "hora", few: "horas", many: "horas" },
+    minute: { one: "minuto", few: "minutos", many: "minutos" },
+    second: { one: "segundo", few: "segundos", many: "segundos" },
+  },
+  minus: "menos",
+  plus: "más",
+  pluralCategory: oneOrMany,
+};
+
+const dutch: UnitWords = {
+  written: { hour: "uur", minute: "min", second: "sec" },
+  long: { hour: "uur", minute: "min", second: "sec" },
+  short: { units: { hour: "u", minute: "m", second: "s" }, spaced: true },
+  spoken: {
+    hour: { one: "uur", few: "uur", many: "uur" },
+    minute: { one: "minuut", few: "minuten", many: "minuten" },
+    second: { one: "seconde", few: "seconden", many: "seconden" },
+  },
+  minus: "min",
+  plus: "plus",
+  pluralCategory: oneOrMany,
+};
+
+// A Map, so that no tag finds a member of `Object.prototype`.
+const languages = new Map([
+  ["de", german],
+  ["es", spanish],
+  ["fr", french],
+  ["nl", dutch],
+  ["pl", polish],
+]);
+
 /** The words of `language` by its primary subtag, `pl-PL` as `pl`; English for any other. */
 export function unitWords(language: string): UnitWords {
-  const primary = language.toLowerCase().split(/[-_]/u)[0];
+  const [primary = ""] = language.toLowerCase().split(/[-_]/u);
 
-  if (primary === "de") {
-    return german;
-  }
-  if (primary === "pl") {
-    return polish;
-  }
-
-  return english;
+  return languages.get(primary) ?? english;
 }
 
 /** A count with its unit in words: `1 minuta`, `2 minuty`, `5 minut`. */

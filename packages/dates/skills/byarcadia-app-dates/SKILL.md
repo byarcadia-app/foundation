@@ -71,8 +71,8 @@ neither, so a Node test of the app imports it with no stand-in. Hermes ships `In
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
-`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
-pl, and the Polish plural rule, itself.
+`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de, pl,
+fr, es and nl, and the Polish and French plural rules, itself.
 
 <!-- /README.md#peers -->
 
