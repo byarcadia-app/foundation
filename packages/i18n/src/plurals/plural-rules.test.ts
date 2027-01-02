@@ -106,17 +106,20 @@ describe("on an engine without Intl.PluralRules", () => {
   ];
 
   // `de` lies outside the table, so it counts by `englishPluralRule`.
-  it.each(["en", "pl", "fr", "es", "nl", "de"])("counts %s as Node's does", (language) => {
-    removePluralRules();
-    createI18n({ ...everyLanguage, getLocales: deviceIn(language) });
-    const shim = new Intl.PluralRules(language);
-    const node = new NodePluralRules(language);
+  it.each(["en", "pl", "fr", "es", "nl", "de"])(
+    "counts %s as Node's Intl.PluralRules does",
+    (language) => {
+      removePluralRules();
+      createI18n({ ...everyLanguage, getLocales: deviceIn(language) });
+      const shim = new Intl.PluralRules(language);
+      const node = new NodePluralRules(language);
 
-    expect([...shim.resolvedOptions().pluralCategories].sort()).toEqual(
-      [...node.resolvedOptions().pluralCategories].sort(),
-    );
-    expect(COUNTS.filter((count) => shim.select(count) !== node.select(count))).toEqual([]);
-  });
+      expect([...shim.resolvedOptions().pluralCategories].sort()).toEqual(
+        [...node.resolvedOptions().pluralCategories].sort(),
+      );
+      expect(COUNTS.filter((count) => shim.select(count) !== node.select(count))).toEqual([]);
+    },
+  );
 
   it("reads a locale by its language", () => {
     removePluralRules();

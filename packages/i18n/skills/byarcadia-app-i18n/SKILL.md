@@ -44,9 +44,9 @@ never move one the app has.
 3. Create `src/localization/i18n.ts` as the Setup does: `createI18n` first, then
    `addPlugin(initReactI18next).init(initOptions())`, once, in that module.
    [Plural rules before init](references/plurals.md#plural-rules-before-init) says why the order holds.
-4. Give each language of `resources` a plural rule: the Package's for English, German, Polish,
-   French, Spanish or Dutch, and the app's own for another. Give each bundle the plural forms of its
-   rule. [Plural rules](references/plurals.md#plural-rules) lists both.
+4. Give each language of `resources` a plural rule, the Package's where it ships one and the app's
+   own otherwise, and give each bundle the plural forms of its rule.
+   [Plural rules](references/plurals.md#plural-rules) lists the Package's rules and their forms.
 5. Import `@/localization` in the root layout before any module that renders or calls `t`. When the
    app reports errors to Sentry, its Sentry module comes first, and this one second.
 6. Keep react-i18next on the default instance, as [The app's react-i18next](references/languages.md#the-apps-react-i18next)

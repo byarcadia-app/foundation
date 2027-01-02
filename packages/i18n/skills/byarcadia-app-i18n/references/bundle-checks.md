@@ -8,8 +8,8 @@ Part of the `byarcadia-app-i18n` skill. Read it to fail the type check when a bu
 each language has its own plural forms. `HasPluralForms<Source, Bundle, Forms>` is `true` when
 `Bundle` holds each of `Forms`, a `PluralSuffix` union, for every plural key of `Source`. Both are
 `false` otherwise. `Forms` are those of the bundle's language, which
-[Plural rules](plurals.md#plural-rules) lists. They are types only: the app asserts them for each bundle, and a missing key
-fails its type check.
+[Plural rules](plurals.md#plural-rules) lists. They are types only: the app asserts them for each
+bundle, and a missing key fails its type check.
 
 ```ts
 // src/localization/bundles.check.ts
