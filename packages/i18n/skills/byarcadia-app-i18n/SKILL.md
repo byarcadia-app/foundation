@@ -44,8 +44,9 @@ never move one the app has.
 3. Create `src/localization/i18n.ts` as the Setup does: `createI18n` first, then
    `addPlugin(initReactI18next).init(initOptions())`, once, in that module.
    [Plural rules before init](references/plurals.md#plural-rules-before-init) says why the order holds.
-4. Give each language of `resources` a plural rule: `englishPluralRule`, `polishPluralRule`, or the
-   app's own, as [Plural rules](references/plurals.md#plural-rules) shows.
+4. Give each language of `resources` a plural rule, the Package's where it ships one and the app's
+   own otherwise, and give each bundle the plural forms of its rule.
+   [Plural rules](references/plurals.md#plural-rules) lists the Package's rules and their forms.
 5. Import `@/localization` in the root layout before any module that renders or calls `t`. When the
    app reports errors to Sentry, its Sentry module comes first, and this one second.
 6. Keep react-i18next on the default instance, as [The app's react-i18next](references/languages.md#the-apps-react-i18next)
@@ -54,7 +55,7 @@ never move one the app has.
    [Long words](references/soft-hyphens.md#long-words-at-the-largest-text-sizes) shows.
 8. Run the app's type check, then the app with the device in each language of `resources`, and in
    one the app lacks, which shows the fallback. In Polish, a count of 2, 5 and 22 picks `_few`,
-   `_many` and `_few`.
+   `_many` and `_few`. In French and Spanish, a count of 1 000 000 picks `_many`.
 
 <!-- README.md#install -->
 

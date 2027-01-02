@@ -13,6 +13,12 @@ type PluralRule = {
 export declare const englishPluralRule: PluralRule;
 /** Polish: one, few for 2–4 outside the teens, many for the other integers, other for a fraction. */
 export declare const polishPluralRule: PluralRule;
+/** French: one for integer digits 0 or 1, fractions included, many for whole millions, else other. */
+export declare const frenchPluralRule: PluralRule;
+/** Spanish: one for a bare 1, many for whole millions, other for every other count. */
+export declare const spanishPluralRule: PluralRule;
+/** Dutch: one for a bare 1, other for every other count, as English counts. */
+export declare const dutchPluralRule: PluralRule;
 /** A locale as `getLocales` from `expo-localization` reports it. */
 type DeviceLocale = {
   readonly languageCode: string | null;

@@ -33,6 +33,34 @@ export const polishPluralRule: PluralRule = {
   },
 };
 
+/** A whole number of millions, which French and Spanish count as `many`: as in "un million de jours". */
+const isMillions = ({ i, v }: PluralOperands): boolean => v === 0 && i !== 0 && i % 1_000_000 === 0;
+
+/** French: one for integer digits 0 or 1, fractions included, many for whole millions, else other. */
+export const frenchPluralRule: PluralRule = {
+  categories: ["one", "many", "other"],
+  select(operands) {
+    if (operands.i === 0 || operands.i === 1) {
+      return "one";
+    }
+    return isMillions(operands) ? "many" : "other";
+  },
+};
+
+/** Spanish: one for a bare 1, many for whole millions, other for every other count. */
+export const spanishPluralRule: PluralRule = {
+  categories: ["one", "many", "other"],
+  select(operands) {
+    if (operands.i === 1 && operands.v === 0) {
+      return "one";
+    }
+    return isMillions(operands) ? "many" : "other";
+  },
+};
+
+/** Dutch: one for a bare 1, other for every other count, as English counts. */
+export const dutchPluralRule: PluralRule = englishPluralRule;
+
 /** An ordinal counts with the one category every language has. */
 const ordinalRule: PluralRule = {
   categories: ["other"],

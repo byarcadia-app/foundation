@@ -60,6 +60,9 @@ export { getDeviceLanguage, isSupportedLanguage } from "./i18n";
 | `createI18n`        | Builds the `init` options and helpers. | [Languages](skills/byarcadia-app-i18n/references/languages.md)            |
 | `englishPluralRule` | Counts as English does.                | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
 | `polishPluralRule`  | Counts as Polish does.                 | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
+| `frenchPluralRule`  | Counts as French does.                 | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
+| `spanishPluralRule` | Counts as Spanish does.                | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
+| `dutchPluralRule`   | Counts as Dutch does.                  | [Plurals](skills/byarcadia-app-i18n/references/plurals.md)                |
 | `SameKeys`          | Tells whether two bundles share keys.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
 | `HasPluralForms`    | Tells whether plural forms are whole.  | [Checking bundles](skills/byarcadia-app-i18n/references/bundle-checks.md) |
 | `softHyphenFaults`  | Names the words that break the rule.   | [Soft hyphens](skills/byarcadia-app-i18n/references/soft-hyphens.md)      |
@@ -99,7 +102,8 @@ The code comes from Grateful Me at
 `7093192f`:
 `src/utils/i18n.ts`, `src/utils/get-device-language.ts` and `src/utils/plural-rules.ts`. The tests
 hold the plural rules equal to Node's `Intl.PluralRules` over the counts of
-`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy. `softHyphenFaults` is written here.
+`scripts/check-plural-rules.mjs`. Grateful Me keeps its own copy. The French, Spanish and Dutch
+rules and `softHyphenFaults` are written here.
 
 ## License
 
