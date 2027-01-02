@@ -19,13 +19,21 @@ The shim:
 - counts every ordinal as `other`, so an `_ordinal_` key resolves to its `_ordinal_other` form.
 - counts every fraction digit a count shows, where Node's `Intl.PluralRules` rounds to three.
 
-The Package ships two rules. The tests hold them equal to Node's `Intl.PluralRules` over every
-integer up to 20 000, whole millions, and fractions of one or two digits:
+The Package ships five rules. The tests hold them equal to Node's `Intl.PluralRules` over every
+integer up to 20 000, whole millions, and fractions of one or two digits. A bundle holds, for each
+plural key, the forms of its language's rule:
 
-| rule                | categories                    | counts as it                 |
-| ------------------- | ----------------------------- | ---------------------------- |
-| `englishPluralRule` | `one`, `other`                | English, and German or Dutch |
-| `polishPluralRule`  | `one`, `few`, `many`, `other` | Polish                       |
+| rule                | language        | forms a bundle needs              | counts that take `_one`        |
+| ------------------- | --------------- | --------------------------------- | ------------------------------ |
+| `englishPluralRule` | English, German | `_one`, `_other`                  | 1                              |
+| `polishPluralRule`  | Polish          | `_one`, `_few`, `_many`, `_other` | 1                              |
+| `frenchPluralRule`  | French          | `_one`, `_many`, `_other`         | 0, 1 and each fraction under 2 |
+| `spanishPluralRule` | Spanish         | `_one`, `_many`, `_other`         | 1                              |
+| `dutchPluralRule`   | Dutch           | `_one`, `_other`                  | 1                              |
+
+In French and Spanish, `_many` is for a whole number of millions, such as 1 000 000, which takes
+"de" before its noun: "1 000 000 de jours", "1 000 000 de días". A bundle without `_many` reads its
+own `_other` there, with no "de".
 
 A `PluralRule` for another language names its categories and picks one from CLDR's operands `i`,
 the integer digits, and `v`, how many fraction digits the count shows. The
@@ -58,5 +66,5 @@ so the rules are in place before `init` runs:
   nowhere else.
 - On Hermes the shim replaces `Intl.PluralRules` for the whole app, not for i18next alone: any other
   code that counts with it counts by the same table.
-- A plural key carries each category its language's rule names: Polish needs `_one`, `_few`,
-  `_many` and `_other`, the last for a fraction.
+- A plural key carries each category its language's rule names, as the table of
+  [Plural rules](#plural-rules) lists. In Polish, `_other` is for a fraction.
