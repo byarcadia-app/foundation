@@ -89,11 +89,11 @@ describe("bascripts privacy-promises", () => {
     expect(status).toBe(1);
   });
 
-  test("says which languages it has no phrases for", () => {
+  test.each(["fr", "es", "nl"])("has phrases for %s", (language) => {
     const root = appWith("Done");
-    write(root, "src/localization/es/translation.json", JSON.stringify({ a: "Hecho" }));
+    write(root, `src/localization/${language}/translation.json`, JSON.stringify({ a: "OK" }));
     const { status, stdout } = check(root);
-    expect(stdout).toContain("no phrases for es: review those texts by hand");
+    expect(stdout).toBe("privacy-promises: files read: 2, exceptions: 0, no promise left\n");
     expect(status).toBe(0);
   });
 
@@ -130,6 +130,55 @@ describe("an exception", () => {
     const { status, stderr } = check(root);
     expect(stderr).toContain("says: Your photos stay on this iPhone.");
     expect(stderr).toContain("take the exception out");
+    expect(status).toBe(1);
+  });
+});
+
+function writeUnchecked(root: string, language: string): void {
+  const unchecked = [{ language, reason: "a person who reads it checks each release" }];
+  write(root, EXCEPTIONS, JSON.stringify({ unchecked }));
+}
+
+describe("a language with no phrases", () => {
+  const ITALIAN = "src/localization/it/translation.json";
+
+  function italianApp(): string {
+    const root = appWith("Done");
+    write(root, ITALIAN, JSON.stringify({ a: "Le ricette restano su questo iPhone." }));
+    return root;
+  }
+
+  test("fails, and says its texts are unchecked", () => {
+    const { status, stdout, stderr } = check(italianApp());
+    expect(stderr).toContain(
+      `UNCHECKED it: no phrases for this language, so this is not a pass (${ITALIAN})`,
+    );
+    expect(stdout).not.toContain("no promise left");
+    expect(status).toBe(1);
+  });
+
+  test("passes once a person reads it, and is still named as unchecked", () => {
+    const root = italianApp();
+    writeUnchecked(root, "it");
+    const { status, stdout } = check(root);
+    expect(stdout).toContain("UNCHECKED, left to a person: it; no promise left in the other texts");
+    expect(status).toBe(0);
+  });
+
+  test.each(["ja", "fr"])("fails on an entry for %s, which no unchecked text names", (language) => {
+    const root = appWith("Done");
+    writeUnchecked(root, language);
+    const { status, stderr } = check(root);
+    expect(stderr).toContain(`take it out of "unchecked"`);
+    expect(stderr).toContain(language);
+    expect(status).toBe(1);
+  });
+
+  test("fails with no reason", () => {
+    const root = italianApp();
+    write(root, EXCEPTIONS, JSON.stringify({ unchecked: [{ language: "it" }] }));
+    const { status, stderr } = check(root);
+    expect(stderr).toContain(`${EXCEPTIONS}: unchecked.0.reason: `);
     expect(status).toBe(1);
   });
 });

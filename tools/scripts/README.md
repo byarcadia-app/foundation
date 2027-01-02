@@ -223,7 +223,7 @@ An app decides only what its own code sends. iOS puts its data in an iPhone Back
 message of a crash, and an SDK adds data of its own. So "your notes stay on your iPhone" and "no
 report holds your notes" promise more than an app can hold, and "the app sends your notes nowhere"
 does not. `bascripts privacy-promises` fails on the known wordings of the first kind, in English,
-German and Polish.
+German, Polish, French, Spanish and Dutch.
 
 One sentence of that shape passes: that the maker does not receive, see or store payment details, such
 as "we never receive your payment details", since Apple takes the payment. It passes only when the
@@ -240,8 +240,10 @@ It reads, from the app's root:
 
 A place the app does not have is passed over, but an app with no translations fails. The language
 comes from the path, such as `de` in `app-info/de-DE.json`. A text whose path names none, such as a
-review note, is held to the phrases of all three. The command names a language it has no phrases for,
-whose texts a person has to review.
+review note, is held to the phrases of all six.
+
+A language with no phrases, such as Italian, fails the command: its texts are reported as
+`UNCHECKED`, with their files. [A person reads them](#a-language-with-no-phrases) instead.
 
 It is one step of an app's Gate, and takes no argument:
 
@@ -285,6 +287,21 @@ failed. It goes into `.ai/privacy-promises.json`, with its reason:
 The `key` of a review note is the heading it stands under. An exception covers that one sentence at
 that one place. The command fails on an exception without a reason, and on one that covers nothing,
 so a sentence that changes is read again.
+
+### A language with no phrases
+
+Once a person who reads the language has checked its texts, name it under `unchecked` in
+`.ai/privacy-promises.json`, with a reason:
+
+```json
+{
+  "unchecked": [{ "language": "it", "reason": "a native speaker reads each release" }]
+}
+```
+
+The command then passes, and its last line still names the language as `UNCHECKED`. The entry covers
+texts written later too, so the person reads each change. The command fails on an entry without a
+reason, and on one whose language no text has or the phrases now cover.
 
 ## `bascripts store`
 
