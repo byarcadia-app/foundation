@@ -123,7 +123,7 @@ fails: until an environment holds the token, set `SENTRY_DISABLE_AUTO_UPLOAD=tru
 
 With analytics, the dev creates a PostHog project in the EU region. A project in the US region
 takes its host in `src/infra/analytics/index.ts`. They turn on "Discard client IP data" in its
-settings. The first screen of the introduction says that the app counts usage, as
+settings. A page of the introduction, the first by default, says that the app counts usage, as
 `references/notice.md` of the app's `byarcadia-app-analytics` skill shows.
 
 With `--payments`, the dev creates a RevenueCat project with the entitlement `Pro`, and in it an App

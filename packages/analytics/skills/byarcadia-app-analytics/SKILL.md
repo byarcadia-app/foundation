@@ -69,8 +69,9 @@ never move one the app has.
 8. Track the events of every other Package, as
    `references/tracking.md` shows.
 9. Point the settings switch at `turnAnalyticsOff` and `turnAnalyticsOn`, and a data wipe at
-   `resetAnalytics`, as `references/switch.md` says. Then tell people: the line on the first screen,
-   the line under the switch and the privacy policy, as `references/notice.md` says.
+   `resetAnalytics`, as `references/switch.md` says. Then tell people: the line in the introduction, on
+   the first page unless the app picks a later one, the line under the switch and the privacy
+   policy, as `references/notice.md` says.
 10. Run the app's type check, then the app: in development each `track` logs `[analytics] <event>`
     with its props. PostHog's activity view shows what passed the allowlist.
 
@@ -105,8 +106,9 @@ function it passes to the Package. The Package calls that function only while th
 client that is never built sends nothing, where `optOut()` alone still fetches remote config with
 the IP.
 
-The switch is an entry of the app's one storage registry, on by default, and the app says so on its
-first screen, as `references/notice.md` shows. With `@byarcadia-app/storage`:
+The switch is an entry of the app's one storage registry, on by default, and the app says so on the first
+page of its introduction, or on a later one it picks, as `references/notice.md` shows. With
+`@byarcadia-app/storage`:
 
 ```ts
 // src/infra/storage/index.ts
@@ -223,7 +225,7 @@ out:
 
 - [`references/registry.md`](references/registry.md): open it when the app declares an event, a prop or a person property, changes the client's options, or misses one in PostHog.
 - [`references/tracking.md`](references/tracking.md): open it when the app tracks an event or a screen, describes the person, or wires another Package's `onTrackEvent`.
-- [`references/notice.md`](references/notice.md): open it when the app tells people that it counts usage, on its first screen, in Settings or in its privacy policy, or when its owner wants to ask first.
+- [`references/notice.md`](references/notice.md): open it when the app tells people that it counts usage, in its introduction, in Settings or in its privacy policy, or when its owner wants to ask first.
 - [`references/switch.md`](references/switch.md): open it when the app adds the settings switch, or wipes its data.
 - [`references/testing.md`](references/testing.md): open it when the app tests its registry or the allowlist.
 

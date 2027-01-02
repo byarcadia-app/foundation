@@ -22,9 +22,10 @@ Write the surface as one piece, by [`words.md`](words.md) and the app's voice: t
 matters most, and none repeats another. Then read it as the person, top to bottom, with only the
 screen in front of you.
 
-- **An introduction** says on its first page what the app is and, in an app with analytics, that it
-  counts usage, by `references/notice.md` of the `byarcadia-app-analytics` skill. A number in it that is an example cannot be
-  taken for the person's own.
+- **An introduction** says on its first page what the app is. In an app with analytics, the
+  introduction also says that the app counts usage, on the first page unless the app picks a later
+  one, by `references/notice.md` of the `byarcadia-app-analytics` skill. A number in the introduction
+  that is an example cannot be taken for the person's own.
 - **A screen** has a text for each Screen State it draws.
 - **A paywall** opens on what the person gets for the thing they were just doing. Price, length and
   renewal are said once and plainly.
