@@ -11,7 +11,7 @@ the day the design is approved, beside the code, and the end holds only what nee
 This skill holds the order, who does each step and what is **permanent**: what Apple keeps for good
 once it is done. How a step is done stands in the file of its phase, under [The steps](#the-steps), and
 in the skill, doc or command named there: open them when the step comes up. The code, the work on the
-site and marketing after the launch are outside it, apart from the one look of step 11. A step that
+site and marketing after the launch are outside it, apart from steps 11 and 15. A step that
 needs a page of the site, such as the privacy policy, asks the dev for its address.
 
 ## Who does what
@@ -47,6 +47,8 @@ The app's own docs on its store win where they say more, such as a command they 
 | 12. build                       | the Gate, the replays                  | says what it holds               | builds, uploads, tries and records it        | the bundle id, if this is the first upload      |
 | 13. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                 |
 | 14. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                   |
+| **Once it is released**         |                                        |                                  |                                              |                                                 |
+| 15. keyword tracking            |                                        | adds the app to Applyra          | says it is in the App Store                  |                                                 |
 
 ## Where the app stands
 
@@ -81,7 +83,7 @@ a command's exit, or the dev's word. Tell the dev of a permanent choice before t
 **A new version of a released app** starts with the version itself: the dev [creates
 it](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/) in App
 Store Connect, and you rename `store/listing/version/<old>/` to the new number with `git mv` and write
-what's new. Of steps 1 to 6 it takes only what changed.
+what's new. Of steps 1 to 6 it takes only what changed, and step 15 follows the keywords that did.
 
 ## The steps
 
@@ -93,3 +95,4 @@ for a step the sources above leave in doubt, and read that step's "Done when" al
 | Once the design is approved | 1 to 6   | [`references/design-approved.md`](references/design-approved.md)                                    |
 | Near the end                | 7 to 11  | [`references/near-the-end.md`](references/near-the-end.md)                                          |
 | At submission               | 12 to 14 | [`references/at-submission.md`](references/at-submission.md), also for a version App Review refused |
+| Once it is released         | 15       | [`references/at-submission.md`](references/at-submission.md)                                        |

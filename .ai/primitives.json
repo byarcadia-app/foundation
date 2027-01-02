@@ -1560,6 +1560,17 @@
       ]
     },
     {
+      "id": "agent-skills-keywords",
+      "name": "The byarcadia-app-keywords skill",
+      "group": "agent-skills",
+      "summary": "How App Store keywords are chosen and judged with Applyra: Readings, Diamonds and second evidence",
+      "code": ["packages/agent-skills/skills/byarcadia-app-keywords"],
+      "docs": [
+        "packages/agent-skills/README.md#byarcadia-app-keywords",
+        "docs/contributing/adding-a-package.md#a-package-skill"
+      ]
+    },
+    {
       "id": "agent-skills-store-shots",
       "name": "The byarcadia-app-store-shots skill",
       "group": "agent-skills",

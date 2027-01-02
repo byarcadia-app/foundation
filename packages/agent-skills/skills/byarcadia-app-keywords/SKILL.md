@@ -1,0 +1,51 @@
+---
+name: byarcadia-app-keywords
+description: "Choose and judge App Store keywords with Applyra. Use for whether an app idea has demand, which keywords a listing aims at, comparing keywords, ideas or markets, and any other keyword research, before an app exists and at its release. Not for the words of a listing: that is byarcadia-app-copy."
+---
+
+# App Store keywords
+
+Applyra is the one source for keyword data, through its MCP server, `applyra`.
+
+A **Reading** is the traffic and the difficulty of a keyword from one tool, store, country and day.
+Write it as `traffic/difficulty` with the tool, the country and the date, such as
+`52/31, Applyra, US, <date>`. The traffic and difficulty a document cites come from `inspect_keyword`.
+
+A **Diamond** is a keyword with traffic >= 40 and difficulty <= 40. Both thresholds are a proposal
+until the first research round tests them: say so wherever a decision rests on them.
+
+## Research
+
+1. **Reuse.** The plan allows 10,000 API requests a month, so look at `list_keyword_inspections` and
+   `list_niche_analyses` before asking for the same thing again.
+2. **Find candidates** in each country the question covers, in its language: from the words of the
+   idea, from `run_autocomplete`, and from the related keywords of an inspection. `run_niche_analysis`
+   is for finding ideas: its opportunity score stays out of every score of ours.
+3. **Read** each candidate with `inspect_keyword`. Judge it by traffic and difficulty, and leave out
+   the KEI it returns: that is traffic divided by difficulty, so a keyword with almost no traffic can
+   read "excellent".
+4. **Prove demand** for each keyword that carries a decision about an app, such as whether to build
+   it or what its name aims at. A Reading is not enough: add second evidence from Google Trends,
+   App Store autocomplete or the number of ratings of the leaders, and say what it shows, also when it
+   speaks against the Reading. The other keywords of a list need none.
+5. **Report** a table of Readings with the Diamonds marked, and the second evidence beside each
+   keyword that carries a decision.
+
+Done when every candidate has a dated Reading in every country asked about, and every keyword that
+carries a decision names its second evidence.
+
+## Readings of another tool
+
+A table or a ranking holds the Readings of one tool. Older documents hold Readings of another tool:
+they stay as they are. To compare an old idea with a new one, read the keywords of the old one again
+in Applyra.
+
+## When the server does not answer
+
+A repository declares the server in its committed `.mcp.json`, with the entry of
+[the Starter's](https://github.com/byarcadia-app/foundation/blob/main/starter/.mcp.json).
+
+- The server reads `APPLYRA_API_KEY` from the shell of the dev. Ask the dev to set it there: the key
+  goes into no file of a repository.
+- `CONNECTION_CLOSED` is what a pinned version younger than 7 days gives, since `pnpm dlx` refuses
+  it. Pin one at least 7 days old.

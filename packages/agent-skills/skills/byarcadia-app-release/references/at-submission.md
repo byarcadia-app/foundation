@@ -1,6 +1,6 @@
-# At submission
+# At submission and after the release
 
-Steps 12 to 14 of the `byarcadia-app-release` skill, whose table says who does each.
+Steps 12 to 15 of the `byarcadia-app-release` skill, whose table says who does each.
 
 **12. Build.** From `main`, with `pnpm check` green, the version in `app.config.ts` that of the
 version in App Store Connect, and the replays of step 7 green on the code as it is now. The dev runs
@@ -37,6 +37,11 @@ what the command lists as "check by hand", then:
    [taken back](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/remove-a-submission-from-review/),
    and the review then starts over.
 
-Done when the dev says it is submitted. Write that in the release issue and stop there: the skill ends
-at App Review. If App Review refuses the version, take what it says to the step it touches, draft the
-reply for the dev to send, and go on from there to step 13.
+Done when the dev says it is submitted. Write that in the release issue. If App Review refuses the
+version, take what it says to the step it touches, draft the reply for the dev to send, and go on from
+there to step 13.
+
+**15. Keyword tracking.** Once the app is in the App Store, add it to Applyra for each of its markets,
+the country codes of `store/listing/tracked-keywords.json`, and track there the keywords of each. The
+`applyra` MCP server does both; ask it first what it tracks already. Done when it tracks every keyword
+of the file.

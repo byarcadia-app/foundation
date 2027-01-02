@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "applyra": {
+      "command": "pnpm",
+      "args": ["dlx", "@applyra/mcp-server@1.10.0"],
+      "env": { "APPLYRA_API_KEY": "${APPLYRA_API_KEY}" }
+    }
+  }
+}

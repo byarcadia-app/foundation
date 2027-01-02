@@ -1,13 +1,7 @@
 import { spawnSync } from "node:child_process";
 
 /** The servers every app of the stack registers with `claude`, each in its scope. */
-export const SERVERS = [
-  { name: "expo", url: "https://mcp.expo.dev/mcp", scope: "local" },
-  // Astro is the maintainer's App Store Optimization app, not a website: it answers only while
-  // Astro.app runs with its MCP server switched on, at its default port. One app holds the keywords
-  // of every app, so the account registers it once.
-  { name: "astro", url: "http://127.0.0.1:8089/mcp", scope: "user" },
-] as const;
+export const SERVERS = [{ name: "expo", url: "https://mcp.expo.dev/mcp", scope: "local" }] as const;
 
 export type Server = (typeof SERVERS)[number];
 
