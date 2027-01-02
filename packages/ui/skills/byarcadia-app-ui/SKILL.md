@@ -89,7 +89,8 @@ never move one the app has.
    `UiProviders` renders `ReduceMotionBridge`.
 8. Replace each `Alert.alert` with `useAlerts`, each hand-rolled in-flight flag around a write with
    `useGuardedWrite<Operation>`, and each `router.back()` with `goBackOrHome`. For a first-run flow, make the
-   index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`.
+   index route a `FirstRunGate` and export `createRedirectSystemPath` from `+native-intent.tsx`. An
+   onboarding that opens as a modal over the first screen takes that export alone.
 9. Run the app's type check, then the app on an iOS 26 device. Turn Reduce Transparency on in iOS
    Settings → Accessibility → Display & Text Size while it runs: each glass button turns into
    HeroUI's.

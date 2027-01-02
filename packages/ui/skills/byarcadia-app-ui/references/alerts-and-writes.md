@@ -154,6 +154,12 @@ export const redirectSystemPath = createRedirectSystemPath({
 
 A warm link is dropped because `gateHref` would stack the first run over the screen on show.
 
+An app that opens its onboarding as a modal over the first screen needs the guard as well, and no
+`FirstRunGate`: `isComplete` reads the flag the onboarding sets as the person finishes it, and
+`gateHref` stays `"/"`, the first screen. Without the guard a link no route matches ends in
+`+not-found`, whose `router.dismissTo("/")` closes the unread onboarding, `gestureEnabled: false`
+or not.
+
 An unreadable link is one the router throws on. The router takes the address out of a development
 launch link, such as `myapp://expo-development-client/?url=…` or `myapp://x?__expo_url=…`, in a
 Release build too, and throws on one that is no valid URL, such as `http://[`, which would end the
