@@ -34,9 +34,10 @@ It runs as often as the dev asks, also for a niche with no app. With no market n
    the KEI it returns: that is traffic divided by difficulty, so a keyword with almost no traffic can
    read "excellent".
 4. **Prove demand** for each keyword that carries a decision about an app, such as whether to build
-   it or what its name aims at. A Reading is not enough: add second evidence from Google Trends,
-   App Store autocomplete or the number of ratings of the leaders, and say what it shows, also when it
-   speaks against the Reading. The other keywords of a list need none.
+   it or what its name aims at. A Reading is not enough: add second evidence from Google Trends or
+   the number of ratings of the leaders, and say what it shows, also when it speaks against the
+   Reading. App Store autocomplete is none: Applyra [reads traffic from
+   it](https://www.applyra.io/docs/concepts/traffic-score). The other keywords of a list need none.
 5. **Name the competitors**: the apps that rank for the keywords that matter, and what `top_charts`
    shows of the niche's category, where a chart says something about it.
 6. **Report** a table of Readings with the Diamonds marked, the second evidence beside each keyword
