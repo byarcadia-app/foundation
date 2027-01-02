@@ -260,8 +260,10 @@ export function createBackup<Database extends BackupConnection>({
   function finishRestore(): void {
     // A person who turned the backup off keeps it off.
     const isEnabled = storage.read().isEnabled ?? true;
-    update({ isEnabled, isPending: true, restoreId: null });
+    update({ isEnabled, isPending: true });
     announceRestored("copy");
+    // Only now: a launch calls an `onRestored` the app closed in. One that threw is done with.
+    update({ restoreId: null });
   }
 
   /** Puts the copy in the place of the rows, which the undo keeps, unless something stops it. */

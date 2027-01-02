@@ -11,7 +11,7 @@ type BackupState = {
   isPending: boolean;
   /** The data from before the last restore may still be on the device. */
   canUndoRestore: boolean;
-  /** Tells the rows of a restore that has not finished, for the launch after an app closed in it. */
+  /** Tells the rows of a restore whose `onRestored` has not returned, for the next launch. */
   restoreId: number | null;
 };
 /**
@@ -118,8 +118,8 @@ type BackupOptions<Database extends BackupConnection> = {
     };
   };
   /**
-   * The connection holds other rows: those of a copy, or those an undo put back. For a copy it runs
-   * at the next launch when the app closed before it was done.
+   * The connection holds other rows: those of a copy, or those an undo put back. For a copy, a
+   * launch calls it when the app closed before it returned, so it may run twice for one restore.
    */
   onRestored: (from: "copy" | "undo") => void;
   /** A failure nobody awaits, such as a save in the background or an old copy that stays. */
