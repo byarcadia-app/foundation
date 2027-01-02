@@ -1,6 +1,7 @@
 # At submission and after the release
 
-Steps 12 to 15 of the `byarcadia-app-release` skill, whose table says who does each.
+Steps 12 to 15 of the `byarcadia-app-release` skill, whose table says who does each, and
+[the listing check](#the-listing-check).
 
 **12. Build.** From `main`, with `pnpm check` green, the version in `app.config.ts` that of the
 version in App Store Connect, and the replays of step 7 green on the code as it is now. The dev runs
@@ -41,7 +42,20 @@ Done when the dev says it is submitted. Write that in the release issue. If App 
 version, take what it says to the step it touches, draft the reply for the dev to send, and go on from
 there to step 13.
 
-**15. Keyword tracking.** Once the app is in the App Store, add it to Applyra for each of its markets,
-the country codes of `store/listing/tracked-keywords.json`, and track there the keywords of each. The
-`applyra` MCP server does both; ask it first what it tracks already. Done when it tracks every keyword
-of the file.
+**15. Tracking.** Once the app is in the App Store, add it to Applyra for each of its markets, the
+country codes of `store/listing/tracked-keywords.json`, and track there the keywords of each. Follow
+there too the competitors of the research in `store/research/` that the dev agrees to. The `applyra` MCP
+server does all of it; ask it first what it tracks already. How the app does from then on is a request
+to `byarcadia-app-keywords`, which looks at a released app. Done when Applyra tracks every keyword of
+the file and each agreed competitor.
+
+## The listing check
+
+When the dev asks for it, before submission. It reports, and the dev decides. Answer for each line
+that it holds, or with what differs:
+
+1. The name, subtitle and keyword field of each Locale in `store/listing/` are the pick of the newest
+   research file in `store/research/` that holds one. With no such file, say so.
+2. `check_metadata` is valid for every Locale.
+3. `pnpm bascripts store listing --stats` shows no word repeated across the three fields.
+4. `pnpm listing:check` is green.

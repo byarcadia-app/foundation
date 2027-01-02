@@ -50,7 +50,7 @@ Each offline check joins `gate.steps` of `.ai/agentic.config.json` once what it 
 
 | check           | joins with                                                           |
 | --------------- | -------------------------------------------------------------------- |
-| `listing:check` | the keywords, step 3 of the release: a pull leaves it red            |
+| `listing:check` | the picked listing, step 2 of the release: a pull leaves it red      |
 | `pricing:check` | the first prices file                                                |
 | `shots:check`   | the images `byarcadia-app-store-shots` makes, once the screens stand |
 

@@ -186,5 +186,5 @@ Steps 4 to 8 edit the app after its first push: with `pnpm check` green, they la
 through a pull request, since the app protects `main`. Then go down the table and report each row as
 done, or as what is left for the dev, with the exact place or command.
 
-The store side, from the App Store Connect record on, is `byarcadia-app-release`, once the design is
+The store side, from the listing proposal on, is `byarcadia-app-release`, once the design is
 approved.

@@ -126,8 +126,8 @@ All three follow one set of rules,
 
 ### byarcadia-app-keywords
 
-Whether an app idea has demand and which keywords a listing aims at,
-`skills/byarcadia-app-keywords/`, read in Applyra, before an app exists and at its release.
+Research of an idea or a niche, a new app's listing proposal and a look at a released app, in
+Applyra, `skills/byarcadia-app-keywords/`.
 
 ### byarcadia-app-store-shots
 
@@ -163,16 +163,17 @@ One pass over the whole app before a store build, `skills/byarcadia-app-polish/`
 The way from an approved design to App Review, `skills/byarcadia-app-release/`, as an ordered list
 of who does each step, and what Apple keeps for good:
 
-- beside the code, once the design is approved: the name and the App Store Connect record, the
-  agreements, the keywords through `byarcadia-app-keywords`, the in-app purchases with RevenueCat,
-  the price, and the App Privacy answers;
+- beside the code, once the design is approved: the listing proposal of `byarcadia-app-keywords`,
+  the record with the picked name, the agreements, in-app purchases with RevenueCat, the price, and
+  the App Privacy answers;
 - near the end: `byarcadia-app-polish`, the listing in every language through `byarcadia-app-copy`,
   the images through `byarcadia-app-store-shots`, the App Review notes, and, for an app with a site,
   the dev's run of `byarcadia-app-website-sync` in the site's repository;
 - the App Store data: `store/`, the prices files and their checks in the Gate, by
   [`store-data.md`](skills/byarcadia-app-release/references/store-data.md);
-- at submission: the build, `bascripts store status`, and a list of what the dev clicks by hand;
-- once released: the app and its tracked keywords in Applyra.
+- at submission: the build, `bascripts store status`, a listing check on request, and what the dev
+  clicks by hand;
+- once released: its keywords and competitors tracked in Applyra.
 
 The dev submits, applies a price and creates a product; the skill hands them the command or the page.
 
