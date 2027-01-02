@@ -130,7 +130,7 @@ next launch, whose `start()` deletes it, so the notice that offers it may stay u
 closes it. A rejection keeps the restored rows and the undo, and a second try may succeed: the app
 keeps offering "Undo".
 
-A throw from `onRestored("undo")` goes to `onError` as `restored`, the undo still stands, and no
+A throw from `onRestored("undo")` goes to `onError` as `restored`, the rows stay undone, and no
 launch calls it again. It may run twice for one undo: an app that closed before it returned gets it
 again at the next launch. So what the app does there must be safe to run a second time, as
 [after a restore](#after-a-restore).
@@ -143,9 +143,9 @@ the person never answered, and `onRestored("copy")` runs, a second time if the a
 When they were not, the data is the one from before. Either way, nothing of the undo stays.
 
 The same holds for an app closed in an undo. When the rows from before the restore are back, the
-next launch's `start()` puts the switch as the person had it and calls
-`onRestored("undo")`, a second time if the app closed inside it. When they are not, the rows of the
-restore stay. Either way, there is nothing left to undo.
+next launch's `start()` puts the switch as the person had it, unless they chose anew since, and
+calls `onRestored("undo")`, a second time if the app closed inside it. When they are not, the rows
+of the restore stay. Either way, there is nothing left to undo.
 
 A launch over a database file that does not open settles nothing and keeps the undo's file: the next
 launch whose file opens does both.

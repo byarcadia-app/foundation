@@ -915,8 +915,12 @@ describe("rows the person did not agree to lose", () => {
 });
 
 /** The next launch of a phone, once it has settled what the app closed in. */
-async function launch(phone: Phone) {
+async function launch(
+  phone: Phone,
+  beforeStart: (app: ReturnType<typeof setUp>) => void = () => {},
+) {
   const app = setUp({ phone });
+  beforeStart(app);
   app.backup.start();
   await app.move("active");
   return app;
@@ -990,12 +994,24 @@ describe("an app closed in the middle of an undo", () => {
     app.onRestored.mockImplementationOnce(app.close);
     await app.backup.undoRestore();
 
-    const relaunched = setUp({ phone: app });
-    relaunched.onRestored.mockImplementation(appDown);
-    relaunched.backup.start();
-    await relaunched.move("active");
+    const relaunched = await launch(app, (next) => next.onRestored.mockImplementation(appDown));
     expect(relaunched.onError).toHaveBeenCalledWith(expect.any(Error), { operation: "restored" });
     expect((await launch(relaunched)).onRestored).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, (app: ReturnType<typeof setUp>) => void]>([
+    ["setEnabled(false)", (app) => app.backup.setEnabled(false)],
+    ["deleteAll", (app) => void app.backup.deleteAll()],
+    ["forgetData", (app) => void app.backup.forgetData()],
+  ])("keeps the switch off after %s, made before the undo is finished", async (_, turnOff) => {
+    const { app, copy } = await withOwnRows({ state: { isEnabled: true } });
+    await restore(app, copy);
+    closeAfterTheRows(app);
+    await app.backup.undoRestore().catch(() => {});
+
+    const relaunched = await launch(app, turnOff);
+    expect(relaunched.state().isEnabled).toBe(false);
+    expect(relaunched.onRestored.mock.calls).toEqual([["undo"]]);
   });
 });
 

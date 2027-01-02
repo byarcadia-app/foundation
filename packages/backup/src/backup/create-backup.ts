@@ -273,6 +273,13 @@ export function createBackup<Database extends BackupConnection>({
     update({ unfinishedUndo: null });
   }
 
+  /** An undo returns to the person's last choice, also one a launch has yet to finish. */
+  function chooseSwitch(isEnabled: boolean, change: Partial<BackupState> = {}): void {
+    const { unfinishedUndo: undo } = storage.read();
+    isEnabledBefore = isEnabled;
+    update({ ...change, isEnabled, unfinishedUndo: undo && { ...undo, isEnabled } });
+  }
+
   /** Puts the copy in the place of the rows, which the undo keeps, unless something stops it. */
   async function replaceWith(source: Database, whatStops: () => Stop): Promise<RestoreResult> {
     let kind: RestoreResult["kind"] = "busy";
@@ -390,7 +397,7 @@ export function createBackup<Database extends BackupConnection>({
   }
 
   /** The app may have closed in a restore or an undo: its id tells whether the rows were replaced. */
-  async function settleRestore(): Promise<void> {
+  async function settleReplacement(): Promise<void> {
     try {
       const { restoreId, unfinishedUndo } = storage.read();
       if (restoreId !== null && replacementIdOf(connection) === restoreId) {
@@ -407,8 +414,7 @@ export function createBackup<Database extends BackupConnection>({
   }
 
   async function deleteNow(): Promise<DeleteResult> {
-    isEnabledBefore = false;
-    update({ isEnabled: false, isPending: false });
+    chooseSwitch(false, { isPending: false });
     let listed: BackupFile[];
     try {
       if (!(await cloud.isCloudAvailable())) {
@@ -435,7 +441,7 @@ export function createBackup<Database extends BackupConnection>({
       if (!isOpen) {
         return () => {};
       }
-      void enqueue(settleRestore);
+      void enqueue(settleReplacement);
       notePending();
       void savePending();
       const subscription = appState.addEventListener("change", (status) => {
@@ -472,14 +478,13 @@ export function createBackup<Database extends BackupConnection>({
       });
     },
     setEnabled: (isEnabled) => {
-      isEnabledBefore = isEnabled;
-      update({ isEnabled });
+      chooseSwitch(isEnabled);
     },
     deleteAll: () => enqueue(deleteNow),
     deleteCopies: deleteEach,
     forgetData: () => {
       forgotten += 1;
-      update({ isEnabled: false, isPending: false });
+      chooseSwitch(false, { isPending: false });
       // With nothing to delete it does not wait for what the cloud is still busy with.
       return storage.read().canUndoRestore ? enqueue(deleteUndo) : Promise.resolve();
     },
