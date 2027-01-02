@@ -6,9 +6,9 @@ date. The date and time labels come from `Intl.DateTimeFormat` in the language t
 `relativeDayLabel` reads a recent day as today, yesterday or its weekday in the app's own words.
 `upcomingDayLabel` reads a day ahead as today, tomorrow or its date, in a time zone the app chooses.
 `timeLabel` reads the clock of an instant in any IANA time zone, and `durationLabel` and
-`durationChangeLabel` write a span of seconds and its change in en, de and pl. `useNow`, from the
-`@byarcadia-app/dates/react` entry, is the present, renewed each minute and at each return to the
-foreground.
+`durationChangeLabel` write a span of seconds and its change in en, de, pl, fr, es and nl.
+`useNow`, from the `@byarcadia-app/dates/react` entry, is the present, renewed each minute and at
+each return to the foreground.
 
 ## Install
 
@@ -24,8 +24,8 @@ neither, so a Node test of the app imports it with no stand-in. Hermes ships `In
 with every option these labels pass, and formats through each platform's own locale data
 ([Hermes' Intl notes](https://github.com/facebook/hermes/blob/static_h/doc/IntlAPIs.md)). A label can
 read slightly differently on Android, on iOS and on Node, where tests run. Hermes ships no
-`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de and
-pl, and the Polish plural rule, itself.
+`Intl.PluralRules` and no `Intl.DurationFormat`, so the Package holds the unit words of en, de, pl,
+fr, es and nl, and the Polish and French plural rules, itself.
 
 ## Setup
 
