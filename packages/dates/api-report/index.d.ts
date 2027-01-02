@@ -57,8 +57,8 @@ type DurationLabelStyle = "written" | "trimmed" | "short" | "shortTrimmed" | "sp
 type DurationChangeLabelStyle = "written" | "long" | "short" | "spoken";
 /**
  * A duration in hours and minutes, rounded to the nearest minute: `9 h 12 m`, `9 Std. 12 Min.`,
- * `9 godz. 12 min`. Under an hour, `written` reads `0 h 05 m` and `trimmed` `5 m`. A no-break space
- * (U+00A0), or none in a short English, French or Spanish one, joins a count to its unit: a line wraps between parts.
+ * `9 godz. 12 min`. Under an hour, `written` reads `0 h 05 m` and `trimmed` `5 m`. A no-break
+ * space, or none in a short en, fr or es one, joins count and unit: a line wraps between parts.
  */
 export declare function durationLabel(language: string, seconds: number, style?: DurationLabelStyle): string;
 /**

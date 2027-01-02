@@ -12,6 +12,15 @@ function plain(text: string): string {
   return text.replaceAll(/\s/gu, " ");
 }
 
+function cldrCount(
+  language: string,
+  unit: "hour" | "minute" | "second",
+  unitDisplay: "long" | "short" | "narrow",
+  count: number,
+): string {
+  return plain(new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay }).format(count));
+}
+
 const languages = ["en", "de", "pl", "fr", "es", "nl"];
 
 const nineTwelve = 9 * 3600 + 12 * 60;
@@ -285,50 +294,39 @@ describe.each([
 
   // CLDR holds the unit words, and Node's ICU reads them; it has no words for a spoken sign.
   it("spells every unit as CLDR does", () => {
-    const cldr = (unitDisplay: "long" | "short" | "narrow", counts: number[]) =>
-      ["hour", "minute", "second"]
-        .slice(0, counts.length)
-        .map((unit, index) =>
-          new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay }).format(
-            counts[index] ?? 0,
-          ),
-        )
-        .join(" ");
+    const parts = (unitDisplay: "long" | "short" | "narrow", counts: [number, number, number?]) => {
+      const [hours, minutes, seconds] = counts;
+      const spelled = [
+        cldrCount(language, "hour", unitDisplay, hours),
+        cldrCount(language, "minute", unitDisplay, minutes),
+      ];
+
+      if (seconds !== undefined) {
+        spelled.push(cldrCount(language, "second", unitDisplay, seconds));
+      }
+
+      return spelled.join(" ");
+    };
     const seconds = nineTwelve + 45;
-    const counts = [9, 12, 45];
 
     for (const style of ["written", "long"] as const) {
       expect(plain(durationChangeLabel(language, seconds, style))).toBe(
-        plain(`+${cldr("short", counts)}`),
+        `+${parts("short", [9, 12, 45])}`,
       );
     }
     expect(plain(durationChangeLabel(language, seconds, "short"))).toBe(
-      plain(`+${cldr("narrow", counts)}`),
+      `+${parts("narrow", [9, 12, 45])}`,
     );
 
     for (const count of [0, 1, 2, 5, 21]) {
       expect(durationLabel(language, count * 60, "spoken")).toBe(
-        plain(
-          new Intl.NumberFormat(language, {
-            style: "unit",
-            unit: "minute",
-            unitDisplay: "long",
-          }).format(count),
-        ),
+        cldrCount(language, "minute", "long", count),
       );
     }
     for (const count of [1, 2]) {
-      expect(durationLabel(language, count * 3660, "spoken")).toBe(
-        plain(cldr("long", [count, count])),
-      );
-      expect(durationChangeLabel(language, count, "spoken")).toContain(
-        plain(
-          new Intl.NumberFormat(language, {
-            style: "unit",
-            unit: "second",
-            unitDisplay: "long",
-          }).format(count),
-        ),
+      expect(durationLabel(language, count * 3660, "spoken")).toBe(parts("long", [count, count]));
+      expect(durationChangeLabel(language, count, "spoken").split(" ").slice(1).join(" ")).toBe(
+        cldrCount(language, "second", "long", count),
       );
     }
   });
