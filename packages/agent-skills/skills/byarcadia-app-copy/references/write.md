@@ -29,7 +29,8 @@ screen in front of you.
 - **A paywall** opens on what the person gets for the thing they were just doing. Price, length and
   renewal are said once and plainly.
 - **A listing** opens on what the app is and for whom, then on what is free and what is paid: the
-  store folds the rest away. The name, the subtitle and the keywords are chosen by `byarcadia-app-release`.
+  store folds the rest away. The name, the subtitle and the keywords are not chosen here: a new app's are the dev's pick from the
+  listing proposal of `byarcadia-app-keywords`.
 - **A store image** has one headline with one idea, read at the size of a thumbnail.
 
 Where you hesitate between two, show both and say what each gains. More than two leaves the work to

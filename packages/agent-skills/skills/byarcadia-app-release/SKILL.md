@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-release
-description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to submit the app or a new version, to track the keywords of a released app, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, keywords, price, in-app purchases and App Privacy answers. Not for how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
+description: "Lead a byArcadia app from approved design to App Review. Use when its store side can start, to ask what is left before a release, to check the listing before submission, to submit the app or a new version, to start tracking a released app in Applyra, or for App Review notes. Covers the name, the App Store Connect record and the data in `store/`, the listing proposal, price, in-app purchases and App Privacy answers. Not for keyword research or how a released app ranks, which byarcadia-app-keywords does, how the app itself holds up, which byarcadia-app-polish checks, the store images alone, which byarcadia-app-store-shots makes, or a new app's repository and keys: byarcadia-app-app-setup."
 ---
 
 # From the approved design to App Review
@@ -31,9 +31,9 @@ The app's own docs on its store win where they say more, such as a command they 
 | step                            | script                                 | agent                            | dev                                          | permanent                                       |
 | ------------------------------- | -------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------- |
 | **Once the design is approved** |                                        |                                  |                                              |                                                 |
-| 1. name and record              |                                        | proposes names                   | picks one, creates the record, types its id  | the SKU; the bundle id from the first upload on |
-| 2. account                      |                                        | names what is open               | signs agreements, tax, bank, trader status   |                                                 |
-| 3. keywords                     | checks the listing                     | researches, writes the fields    | agrees                                       |                                                 |
+| 1. research and listing         |                                        | researches, proposes variants    | picks one                                    |                                                 |
+| 2. name and record              | checks the listing                     | writes the pick into `store/`    | creates the record, types its id             | the SKU; the bundle id from the first upload on |
+| 3. account                      |                                        | names what is open               | signs agreements, tax, bank, trader status   |                                                 |
 | 4. in-app purchases             |                                        | lists what to create             | creates them, fills RevenueCat               | each product id; Family Sharing once on         |
 | 5. price                        | derives it, checks it, prints the plan | writes the file                  | gives the numbers, applies                   |                                                 |
 | 6. App Privacy                  |                                        | drafts the answers from the code | publishes them                               |                                                 |
@@ -48,7 +48,10 @@ The app's own docs on its store win where they say more, such as a command they 
 | 13. store status                | reads what is missing                  | sends each finding to its step   |                                              |                                                 |
 | 14. by hand                     |                                        | writes the list                  | clicks through it and submits                | a version once it is released                   |
 | **Once it is released**         |                                        |                                  |                                              |                                                 |
-| 15. keyword tracking            |                                        | adds the app to Applyra          | says it is in the App Store                  |                                                 |
+| 15. tracking                    |                                        | adds the app to Applyra          | says it is in the App Store                  |                                                 |
+
+Before submission the dev can ask for the **listing check** of
+[`references/at-submission.md`](references/at-submission.md#the-listing-check).
 
 ## Where the app stands
 
@@ -83,7 +86,9 @@ a command's exit, or the dev's word. Tell the dev of a permanent choice before t
 **A new version of a released app** starts with the version itself: the dev [creates
 it](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/) in App
 Store Connect, and you rename `store/listing/version/<old>/` to the new number with `git mv` and write
-what's new. Of steps 1 to 6 it takes only what changed, and step 15 follows the keywords that did.
+what's new. Step 1 is a new app's: a released app takes no listing proposal.
+Of steps 2 to 6 it takes only what changed, and step 15 follows the keywords that did. A change of the
+listing gets a note in Applyra on the day it reaches the store, by `byarcadia-app-keywords`.
 
 ## The steps
 

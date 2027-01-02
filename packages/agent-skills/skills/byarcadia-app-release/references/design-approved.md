@@ -2,35 +2,34 @@
 
 Steps 1 to 6 of the `byarcadia-app-release` skill, whose table says who does each.
 
-Steps 1 and 2 go first, since the files under `store/` are filled from the record and Apple takes its
-time. The price of an in-app purchase waits for step 4. The rest run beside each other.
+Step 1 comes before step 2, since the record takes the name. Steps 1 to 3 go first, since the files
+under `store/` are filled from the record and Apple takes its time, so start step 3 at once. The price
+of an in-app purchase waits for step 4. The rest run beside each other.
 
-**1. Name and record.** Propose names that fit Apple's 30 characters and guideline
+**1. Research and listing.** Write `store/listing/listing.json`, by "The brand and the Locales" in
+[`store-data.md`](store-data.md). Then call the Skill tool for `byarcadia-app-keywords`: research, then
+the listing proposal. The names it proposes fit guideline
 [2.3.7](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata). A name is only
-known to be free once the record takes it, so have a second one agreed. The dev makes the record by
-Apple's [add a new
+known to be free once the record takes it, so have a second one agreed. Done when the dev has picked
+and the record in `store/research/` holds the pick.
+
+**2. Name and record.** The dev makes the record, with the picked name, by Apple's [add a new
 app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/), with the
 bundle id of `app.config.ts`. Then set up `store/` and take the first pull by
-[`store-data.md`](store-data.md). Permanent: the SKU, at once, and the bundle id
-once a build is uploaded, so have the dev hold it against `app.config.ts` letter by letter. A record
-deleted to start over [gives up its
+[`store-data.md`](store-data.md), and write the pick into `store/listing/` over it. The keywords the
+release follows go into `store/listing/tracked-keywords.json`, by two-letter country code. The files
+are in "The data" of the scripts README, the Blocked terms in "`bascripts store listing`". Permanent:
+the SKU, at once, and the bundle id once a build is uploaded, so have the dev hold it against
+`app.config.ts` letter by letter. A record deleted to start over [gives up its
 name](https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app/). Done
 when `eas.json` and `EXPO_PUBLIC_APP_STORE_ID` hold the record's id, as [`store-data.md`](store-data.md)
-says, and the first pull is committed.
+says, every Locale holds its picked fields, and `pnpm listing:check` is green and a Step of the Gate.
 
-**2. Account.** For an app that sells anything, the Paid Apps agreement, tax and banking, which
+**3. Account.** For an app that sells anything, the Paid Apps agreement, tax and banking, which
 products and prices wait for. For the EU, the [trader
 status](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/).
 Both belong to the account, so a second app often finds them done. Done when the dev says they are
 active.
-
-**3. Keywords.** Call the Skill tool for `byarcadia-app-keywords` and research the markets of the
-Listing's Locales. The name, the subtitle and the keyword field of each Locale are one budget, and
-each word counts once across them. The keywords the release follows go into
-`store/listing/tracked-keywords.json`, by two-letter country code. The files are in "The data" of the
-scripts README, the Blocked terms and the statistics in "`bascripts store listing`". Done when every
-Locale has its three fields and `pnpm listing:check` is green and a Step of the Gate, by
-[`store-data.md`](store-data.md).
 
 **4. In-app purchases.** `docs/agents/payments.md` of the app lists the products, packages and
 offerings. The dev creates the products in App Store Connect, connects RevenueCat to it and fills the

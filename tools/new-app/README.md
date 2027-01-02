@@ -42,8 +42,8 @@ all it needs before it writes, so a refusal writes no app. Its steps:
    again, with exit code 1. After a failed install none of the others runs. The install turns the
    app's git hooks on, in the repository of step 5.
 
-The command creates no account, record, key or remote repository. `mcp setup` registers the stack's
-MCP servers with `claude` on this machine.
+The command creates no account, record, key or remote repository. `mcp setup` registers `expo`
+with `claude` on this machine.
 
 ## Analytics
 
